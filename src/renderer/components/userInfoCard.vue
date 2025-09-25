@@ -313,7 +313,6 @@ watch(reportShow, (newValue, oldValue) => {
           @update:reportShow="reportShow = $event"
         />
       </div>
-
       <ul class="userinfo-list">
         <div class="userinfo-list-top">
           <li>

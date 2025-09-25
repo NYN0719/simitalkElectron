@@ -744,7 +744,7 @@ const showCard = async (event, id, objInfo) => {
       x: event.pageX - 300,
       y: event.pageY,
       userInfo: {
-        isFriend: true,
+        isFriend: !friend.isBlacklisted,
         ...friend,
       },
     };
@@ -998,9 +998,13 @@ watch(
 );
 watch(
   () => chatStore.navInd,
-  (newVal) => {
+  async (newVal) => {
     if(nowSession?.value.thirdType == 1){
       sessionGG(nowSession.value);
+    }else{
+      if(newVal == 1){
+        chatStore.getIsFriendFn(nowSession.value.thirdID)
+      }
     }
   },
   { deep: true }

@@ -162,12 +162,8 @@ const selectSession = async (items) => {
       await nextTick();
     }
   }else{
-    chatStore.setIsFriend(true)
-    const global = await getState();
-    const data = await useAsyncData('isFriend', {friendUserId:items.thirdID, userId: global.userInfo.id})
-    if(data.resultCode == 2){
-      chatStore.setIsFriend(false)
-    }
+    // 获取是否是好友
+    chatStore.getIsFriendFn(items.thirdID)
   }
   // 加载消息列表
   try {

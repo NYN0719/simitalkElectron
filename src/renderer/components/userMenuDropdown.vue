@@ -14,8 +14,11 @@
       <div class="menu-item" @click.stop="handleReport">
         <span>{{ getI18nPath('report') }}</span>
       </div>
-      <div class="menu-item" @click.stop="handleBlacklist">
+      <div class="menu-item" @click.stop="handleBlacklist" v-if="!showBlacklist">
         <span>{{ getI18nPath('blacklist') }}</span>
+      </div>
+      <div class="menu-item" @click.stop="handleRemoveBlacklist" v-else>
+        <span>移出黑名单</span>
       </div>
       <div class="menu-item danger" @click.stop="handleDelete">
         <span>{{ getI18nPath('deleteContact') }}</span>
@@ -32,7 +35,7 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, computed, ref, nextTick } from "vue";
+import { onMounted, onUnmounted, computed, ref, nextTick, watch } from "vue";
 import { ElMessageBox } from "element-plus";
 import { getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
@@ -43,7 +46,11 @@ import { showDeleteFriendConfirm } from "@/common/utils/confirmDialog";
 import { deleteSessionHistory, deleteSessionGroud } from "@/common/utils/ipcRendererEvents";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
-
+import { getFriendReq } from '@/api/addressBook'
+import {
+  getBlacklistList,
+  getFriendListAndGroupList
+} from "@/common/utils/init";
 import { FORWARD_MSG_TYPE } from "@/constants";
 const chatStore = useChatStore();
 const props = defineProps({
@@ -90,8 +97,16 @@ const handleClickOutside = (event) => {
     emit("close");
   }
 };
+const showBlacklist = ref(false)
+const getBlack = async () => {
+  window.api.getFriendByUserId(props.userInfo.userId).then(res => {
+    // console.log('res',res)
+    showBlacklist.value = res.isBlacklisted || false
+ })
+}
+getBlack()
 onMounted(() => {
-  document.addEventListener("click", handleClickOutside);
+  document.addEventListener("click", handleClickOutside); 
   // initBlackList()
 });
 
@@ -163,12 +178,47 @@ const handleBlacklist = async () => {
     });
     if (data.resultCode == 200) {
       createMessage(getI18nPath('operationSuccess'));
+      getFriendListAndGroupList()
+      getBlacklistList()
+      showBlacklist.value = true
       emit("close");
     }
   } catch {
     // 用户取消，只关闭下拉菜单
     emit("close");
   }
+};
+const  handleRemoveBlacklist = async () => {
+  emit("close");
+  emit("hideCard");
+  try {
+    await ElMessageBox.confirm(
+      '移除黑名单，你将继续接收对方的消息',
+      {
+        confirmButtonText: getI18nPath('confirm'),
+        cancelButtonText: getI18nPath('cancel'),
+        showClose: false,
+        center: true,
+        customClass: "group-name-confirm-dialog",
+      }
+    );
+    const userInfo = await getUserInfo();
+    const res = await useAsyncData("removeBlackList", {
+      userId: userInfo.id,
+      friendUserId: props.userInfo.userId,
+    });
+    if (res.resultCode == 200) {
+      createMessage('移出黑名单成功');
+      showBlacklist.value = false
+      getFriendListAndGroupList()
+      getBlackUserList()
+      emit("close");
+
+    }
+  } catch (error) { 
+    emit("close");
+  }
+ 
 };
 // 删除联系人
 const handleDelete = async () => {
@@ -207,6 +257,8 @@ const handleDelete = async () => {
           } catch (error) {
             console.error("清理会话数据失败:", error);
           }
+          getFriendListAndGroupList()
+          getBlacklistList()
         }
       }
     }

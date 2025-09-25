@@ -477,7 +477,6 @@ const handleContactDelete = async (targetId) => {
         removeGroupLocally(targetId); // 本地移除
         closeContextMenu(); // 关闭菜单
         await getGroupList();
-        
         if (result.checkboxValue) {
           try {
             deleteSessionHistory({
