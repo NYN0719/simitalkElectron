@@ -119,6 +119,10 @@ const fetchCommunityInfo = async () => {
         if (response?.data?.resultCode == '200') {
             const data = response.data.content.data
             data.headUrl = data?.headUrl?.replace(data.headUrl.split('/n')[0], BASE_OSS_URL)
+            // 处理用户头像列表的OSS地址替换
+            if (data.userHeadUrlList && Array.isArray(data.userHeadUrlList)) {
+                data.userHeadUrlList = data.userHeadUrlList.map(url => url ? url.replace(url.split('/n')[0], BASE_OSS_URL) : url)
+            }
             communityInfo.value  = data
         }
     } catch (error) {
@@ -175,7 +179,7 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
             const data = response.data.content.data
             communityList.value = Object.values(data)
             const newList = communityList.value[3].map(item => ({
-                userHeadUrl: item.userHeadUrl,
+                userHeadUrl: item.userHeadUrl ? item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL) : item.userHeadUrl,
                 userNick: item.userNick,
                 relativeTime: item.relativeTime,
                 contentPreview: item.contentPreview,
@@ -190,14 +194,14 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
                 articleId: item.articleId,
                 content: item.content,
                 groupName: item.groupName,
-                groupHeadUrl: item.groupHeadUrl,
+                groupHeadUrl: item.groupHeadUrl ? item.groupHeadUrl.replace(item.groupHeadUrl.split('/n')[0], BASE_OSS_URL) : item.groupHeadUrl,
                 groupCurrenPersonNum: item.groupCurrenPersonNum,
                 userName: item.userName,
                 // 存储 authTypeInfo 信息
                 authTypeInfo: item.authTypeInfo ? {
                     authType: item.authTypeInfo.authType,
                     color: item.authTypeInfo.color,
-                    iconUrl: item.authTypeInfo.iconUrl
+                    iconUrl: item.authTypeInfo.iconUrl ? item.authTypeInfo.iconUrl.replace(item.authTypeInfo.iconUrl.split('/n')[0], BASE_OSS_URL) : item.authTypeInfo.iconUrl
                 } : null
             }))
             if (isAppend) {
@@ -248,11 +252,15 @@ const changeImage = (postIndex, direction) => {
 
 
 const handleScroll = () => {
-    if (loading1.value || !hasMore.value) return
     const scrollTop = window.scrollY || document.documentElement.scrollTop
     const windowHeight = window.innerHeight
     const docHeight = document.documentElement.scrollHeight
-    if (scrollTop + windowHeight >= docHeight - 100) { // 距底100px时加载
+    
+    // 处理滚动按钮显示/隐藏
+    handleScrollButtonsVisibility()
+    
+    // 处理加载更多
+    if (!loading1.value && hasMore.value && scrollTop + windowHeight >= docHeight - 100) { // 距底100px时加载
         page.value++
         // fetchData1(activeContentTab.value === 'announcement', true) // 注释掉原来的
         fetchData1(false, true) // 添加这行，用于加载更多数据
@@ -355,6 +363,33 @@ const processTextWithLinks = (text) => {
 const handleLinkClick = (event, url) => {
   event.stopPropagation()
   window.open(url, '_blank', 'noopener,noreferrer')
+}
+
+// 滚动按钮功能
+const showScrollButtons = ref(false)
+
+// 监听滚动显示/隐藏按钮
+const handleScrollButtonsVisibility = () => {
+  const scrollTop = window.scrollY || document.documentElement.scrollTop
+  showScrollButtons.value = scrollTop > 60 // 滚动超过300px时显示按钮
+}
+
+// 回到顶部
+const scrollToTop = () => {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  })
+}
+
+// 向下滚动一页
+const scrollDown = () => {
+  const windowHeight = window.innerHeight
+  const currentScroll = window.scrollY || document.documentElement.scrollTop
+  window.scrollTo({
+    top: currentScroll + windowHeight,
+    behavior: 'smooth'
+  })
 }
 
 
@@ -701,10 +736,26 @@ const handleLinkClick = (event, url) => {
                     </div>
                 </template>
             </div>
-            <div class="down-tips" @click="goDownload" v-if="getUrlParam('source') != 1">
+            <!-- <div class="down-tips" @click="goDownload" v-if="getUrlParam('source') != 1">
                 <span class="downTips-text">{{ t('homeView.message.downTips') }}</span>
-            </div>
+            </div> -->
         </div>
+        
+        <!-- 滚动按钮 -->
+        <transition name="fade">
+            <div v-if="showScrollButtons" class="scroll-buttons">
+                <div class="scroll-btn top-btn" @click="scrollToTop">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 4L6 10H10V20H14V10H18L12 4Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="scroll-btn down-btn" @click="scrollDown">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 20L18 14H14V4H10V14H6L12 20Z" fill="currentColor"/>
+                    </svg>
+                </div>
+            </div>
+        </transition>
     </div>
     <!-- filepath: /Users/cuiqinglong/Desktop/Simi_PC/community-h5/src/views/homeView.vue -->
     <AppDialog v-model="showDialog" :title="t('AppDialog.title')" :desc="t('AppDialog.desc')"
@@ -2142,5 +2193,54 @@ const handleLinkClick = (event, url) => {
 :deep(.swiper-pagination-bullet-active) {
     background: #3D8AF5;
     opacity: 1;
+}
+
+/* 滚动按钮样式 */
+.scroll-buttons {
+    position: fixed;
+    right: 20px;
+    bottom: 50px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 999;
+}
+
+.scroll-btn {
+    width: 48px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(61, 138, 245, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: rgba(61, 138, 245, 0.8);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.scroll-btn:hover {
+    background: rgba(61, 138, 245, 0.6);
+    color: #fff;
+    border-color: rgba(61, 138, 245, 0.6);
+    transform: scale(1.1);
+    box-shadow: 0 4px 16px rgba(61, 138, 245, 0.2);
+}
+
+.scroll-btn:active {
+    transform: scale(0.95);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
 }
 </style>

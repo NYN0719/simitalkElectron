@@ -188,11 +188,17 @@ const fetchMemberList = async (isLoadMore = false) => {
   }
 }
 
+// 滚动按钮功能
+const showScrollButtons = ref(false)
+
 // 滚动加载更多
 const handleScroll = () => {
   const scrollTop = document.documentElement.scrollTop || document.body.scrollTop
   const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight
   const clientHeight = document.documentElement.clientHeight || window.innerHeight
+  
+  // 处理滚动按钮显示/隐藏
+  showScrollButtons.value = scrollTop > 60
   
   // 当滚动到距离底部100px时开始加载
   if (scrollTop + clientHeight >= scrollHeight - 100) {
@@ -207,6 +213,24 @@ const handleScroll = () => {
       fetchVipList(true)
     }
   }
+}
+
+// 回到顶部
+const scrollToTop = () => {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  })
+}
+
+// 向下滚动一页
+const scrollDown = () => {
+  const windowHeight = window.innerHeight
+  const currentScroll = window.scrollY || document.documentElement.scrollTop
+  window.scrollTo({
+    top: currentScroll + windowHeight,
+    behavior: 'smooth'
+  })
 }
 
 // 返回上一页
@@ -343,6 +367,22 @@ onUnmounted(() => {
             </div>
         </div>
     </div>
+    
+    <!-- 滚动按钮 -->
+    <transition name="fade">
+        <div v-if="showScrollButtons" class="scroll-buttons">
+            <div class="scroll-btn top-btn" @click="scrollToTop">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 4L6 10H10V20H14V10H18L12 4Z" fill="currentColor"/>
+                </svg>
+            </div>
+            <div class="scroll-btn down-btn" @click="scrollDown">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 20L18 14H14V4H10V14H6L12 20Z" fill="currentColor"/>
+                </svg>
+            </div>
+        </div>
+    </transition>
 </div>
 </template>
 
@@ -469,5 +509,54 @@ onUnmounted(() => {
 
 .no-more-item {
     color: #ccc;
+}
+
+/* 滚动按钮样式 */
+.scroll-buttons {
+    position: fixed;
+    right: 20px;
+    bottom: 50px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 999;
+}
+
+.scroll-btn {
+    width: 48px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(61, 138, 245, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: rgba(61, 138, 245, 0.8);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.scroll-btn:hover {
+    background: rgba(61, 138, 245, 0.6);
+    color: #fff;
+    border-color: rgba(61, 138, 245, 0.6);
+    transform: scale(1.1);
+    box-shadow: 0 4px 16px rgba(61, 138, 245, 0.2);
+}
+
+.scroll-btn:active {
+    transform: scale(0.95);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
 }
 </style>

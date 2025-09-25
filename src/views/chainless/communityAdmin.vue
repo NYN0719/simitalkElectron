@@ -1,8 +1,9 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getUserInfo, getMyCommunity, getCommunityListNew } from '@/api/home'
+import { BASE_OSS_URL } from '@/config'
 
 const route = useRoute()
 const router = useRouter()
@@ -147,6 +148,33 @@ const handleLinkClick = (event, url) => {
   window.open(url, '_blank', 'noopener,noreferrer')
 }
 
+// 滚动按钮功能
+const showScrollButtons = ref(false)
+
+// 监听滚动显示/隐藏按钮
+const handleScrollButtonsVisibility = () => {
+  const scrollTop = window.scrollY || document.documentElement.scrollTop
+  showScrollButtons.value = scrollTop > 60 // 滚动超过60px时显示按钮
+}
+
+// 回到顶部
+const scrollToTop = () => {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  })
+}
+
+// 向下滚动一页
+const scrollDown = () => {
+  const windowHeight = window.innerHeight
+  const currentScroll = window.scrollY || document.documentElement.scrollTop
+  window.scrollTo({
+    top: currentScroll + windowHeight,
+    behavior: 'smooth'
+  })
+}
+
 // 返回上一页
 const goBack = () => {
     router.go(-1)
@@ -164,7 +192,7 @@ const fetchUserInfo = async () => {
         attentionCount: data.attentionCount || 0,
         fansCount: data.fansCount || 0,
         userName: data.userName || '',
-        userHeadUrl: data.userHeadUrl || '',
+        userHeadUrl: data.userHeadUrl ? data.userHeadUrl.replace(data.userHeadUrl.split('/n')[0], BASE_OSS_URL) : data.userHeadUrl,
         userNick: data.userNick || '',
         userSign: data.userSign || '',
         facebook: data.facebook || '',
@@ -175,7 +203,7 @@ const fetchUserInfo = async () => {
         authTypeInfo: data.authTypeInfo ? {
           authType: data.authTypeInfo.authType,
           color: data.authTypeInfo.color,
-          iconUrl: data.authTypeInfo.iconUrl
+          iconUrl: data.authTypeInfo.iconUrl ? data.authTypeInfo.iconUrl.replace(data.authTypeInfo.iconUrl.split('/n')[0], BASE_OSS_URL) : data.authTypeInfo.iconUrl
         } : null
       }
       
@@ -200,7 +228,7 @@ const fetchMyCommunity = async () => {
       myCommunityList.value = response.data.content.data.list.map(item => ({
         id: item.id,
         name: item.name,
-        headUrl: item.headUrl,
+        headUrl: item.headUrl ? item.headUrl.replace(item.headUrl.split('/n')[0], BASE_OSS_URL) : item.headUrl,
         introduction: item.introduction,
         currentNum: item.currentNum,
         communityType: item.communityType,
@@ -227,27 +255,27 @@ const fetchCommunityList = async (userId) => {
       // 存储动态列表数据
       dynamicList.value = response.data.content.data.list.map(item => ({
         articleId: item.articleId,
-        userHeadUrl: item.userHeadUrl,
+        userHeadUrl: item.userHeadUrl ? item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL) : item.userHeadUrl,
         userNick: item.userNick,
         userName: item.userName,
         content: item.content,
         contentPreview: item.contentPreview,
         topics: item.topics || [],
-        thumbnailImages: item.thumbnailImages || [],
+        thumbnailImages: item.thumbnailImages ? item.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img) : [],
         likeCount: item.likeCount || 0,
         commentCount: item.commentCount || 0,
         forwardCount: item.forwardCount || 0,
         browseCount: item.browseCount || 0,
         createTime: item.createTime,
         relativeTime: item.relativeTime,
-        groupHeadUrl: item.groupHeadUrl,
+        groupHeadUrl: item.groupHeadUrl ? item.groupHeadUrl.replace(item.groupHeadUrl.split('/n')[0], BASE_OSS_URL) : item.groupHeadUrl,
         groupName: item.groupName,
         groupCurrenPersonNum: item.groupCurrenPersonNum,
         // 存储 authTypeInfo 信息
         authTypeInfo: item.authTypeInfo ? {
           authType: item.authTypeInfo.authType,
           color: item.authTypeInfo.color,
-          iconUrl: item.authTypeInfo.iconUrl
+          iconUrl: item.authTypeInfo.iconUrl ? item.authTypeInfo.iconUrl.replace(item.authTypeInfo.iconUrl.split('/n')[0], BASE_OSS_URL) : item.authTypeInfo.iconUrl
         } : null
       }))
       console.log('用户动态列表获取成功:', dynamicList.value)
@@ -261,6 +289,13 @@ const fetchCommunityList = async (userId) => {
 onMounted(() => {
   fetchUserInfo()
   fetchMyCommunity()
+  // 添加滚动监听
+  window.addEventListener('scroll', handleScrollButtonsVisibility)
+})
+
+// 页面卸载时移除监听器
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScrollButtonsVisibility)
 })
 </script>
 
@@ -512,6 +547,22 @@ onMounted(() => {
                 <div class="line"></div>
             </div>
         </div>
+        
+        <!-- 滚动按钮 -->
+        <transition name="fade">
+            <div v-if="showScrollButtons" class="scroll-buttons">
+                <div class="scroll-btn top-btn" @click="scrollToTop">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 4L6 10H10V20H14V10H18L12 4Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="scroll-btn down-btn" @click="scrollDown">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 20L18 14H14V4H10V14H6L12 20Z" fill="currentColor"/>
+                    </svg>
+                </div>
+            </div>
+        </transition>
         
         <!-- Toast 消息 -->
         <transition name="fade">
@@ -1314,5 +1365,44 @@ line-height: normal;
     width: 105%;
     height: 10px;
     background-color: #F1F1F1;
+}
+
+/* 滚动按钮样式 */
+.scroll-buttons {
+    position: fixed;
+    right: 20px;
+    bottom: 50px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 999;
+}
+
+.scroll-btn {
+    width: 48px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(61, 138, 245, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: rgba(61, 138, 245, 0.8);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.scroll-btn:hover {
+    background: rgba(61, 138, 245, 0.6);
+    color: #fff;
+    border-color: rgba(61, 138, 245, 0.6);
+    transform: scale(1.1);
+    box-shadow: 0 4px 16px rgba(61, 138, 245, 0.2);
+}
+
+.scroll-btn:active {
+    transform: scale(0.95);
 }
 </style>
