@@ -274,7 +274,12 @@ const selectContentTab = (tab) => {
 }
 
 const goToDetails = (item) => {
-    // 传递帖子id
+    // 先滚动到顶部
+    window.scrollTo({
+        top: 0,
+        behavior: 'instant' // 使用 'instant' 而不是 'smooth' 以避免动画延迟
+    })
+    // 然后再跳转
     router.push({ name: 'articledetail', params: { id: item.articleId } })
 }
 
@@ -496,8 +501,8 @@ const scrollDown = () => {
                     <div class="bottom">
                         <div class="bottom-text">
                             <span>{{t('homeView.message.communityIntroduction')}}：{{ processedIntroduction }}</span>
-                            <span v-if="needShowMore && !isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">...更多</span>
-                            <span v-if="needShowMore && isIntroductionExpanded" class="more-btn" @click="toggleIntroduction"> 收起</span>
+                            <span v-if="needShowMore && !isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">...{{t('homeView.message.more')}}</span>
+                            <span v-if="needShowMore && isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">{{t('homeView.message.close')}}</span>
                         </div>
                         <!-- <img src="@/assets/images/newBack.png" class="group-icon2"> -->
                     </div>

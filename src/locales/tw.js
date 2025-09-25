@@ -29,6 +29,8 @@ export default {
       all:'全部',
       people:'成員',
       communityIntroduction:'社區簡介',
+      close:'收起',
+      more:'更多',
     },
   },
     detailsView:{

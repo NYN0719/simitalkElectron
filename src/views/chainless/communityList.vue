@@ -300,7 +300,7 @@ onUnmounted(() => {
         <div class="list">
             <!-- 群组类型显示 -->
             <div class="item" v-if="pageType === 'group'" v-for="(group, index) in groupList" :key="group.id">
-                <div class="people-info">
+                <div class="people-info" @click="goDownload">
                     <img v-lazy="group.groupHeadUrl || '@/assets/images/Twitter.png'" class="avatar">
                     <div class="name-cid">
                         <div class="name">
@@ -318,7 +318,7 @@ onUnmounted(() => {
             
             <!-- VIP类型显示 -->
             <div class="item" v-else-if="pageType === 'vip'" v-for="(vip, index) in vipList" :key="vip.id">
-                <div class="people-info">
+                <div class="people-info" @click="goDownload">
                     <img v-lazy="vip.userHeadUrl || '@/assets/images/Twitter.png'" class="avatar">
                     <div class="name-cid">
                         <div class="name">
@@ -336,7 +336,7 @@ onUnmounted(() => {
             
             <!-- 成员类型显示 -->
             <div class="item" v-else-if="pageType === 'member'" v-for="(member, index) in memberList" :key="member.id">
-                <div class="people-info">
+                <div class="people-info"  @click="goDownload">
                     <img v-lazy="member.userHeadUrl || '@/assets/images/Twitter.png'" class="avatar">
                     <div class="name-cid">
                         <div class="name">

@@ -6,7 +6,6 @@ export default {
         allPeople:"全部",
         topic:"话题",
         allTopic:"全部",
-        moreTopic:"更多",
         moment:"广场精选",
         announcement:"官方公告",
         new:"最新",
@@ -29,6 +28,8 @@ export default {
         all:'全部',
         people:'成员',
         communityIntroduction:'社区简介',
+        close:'收起',
+        more:'更多',
       },
     },
     detailsView:{

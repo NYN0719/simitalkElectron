@@ -415,7 +415,7 @@ const goDownload = () => {
         </div>
               <!-- 群组信息 -->
       <div class="card-group" v-if="detail.groupHeadUrl && detail.groupName && detail.groupCurrenPersonNum"
-          @click="handleShare" :class="{ 'loading': isLoading }">
+          @click="goDownload" :class="{ 'loading': isLoading }">
           <div class="group-info">
               <div class="group-head">
                   <img :src="detail.groupHeadUrl" class="group-avatar" />
@@ -1254,6 +1254,10 @@ const goDownload = () => {
     align-items: center;
     justify-content: center;
     z-index: 9999;
+    touch-action: none; /* 禁止触摸操作 */
+    overflow: hidden; /* 禁止滚动 */
+
+
 }
 
 .preview-img {

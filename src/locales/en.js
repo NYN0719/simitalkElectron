@@ -29,6 +29,8 @@ export default {
         all:'Latest',
         people:'Members',
         communityIntroduction:'Intro',
+        close:'Close',
+        more:'More',
       },
     },
     detailsView:{
