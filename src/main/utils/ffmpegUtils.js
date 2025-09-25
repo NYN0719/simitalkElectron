@@ -24,31 +24,48 @@ if(is.dev) {
 }
 ffmpeg.setFfmpegPath(ffmpegPath);
 ipcMain.handle('capture-first-frame', async (event, videoPath) => {
-  // 生成临时图片路径
-  const outputDir = path.join(app.getPath('temp'), 'simitalk-thumbs');
-  if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
-  const outputPath = path.join(outputDir, `thumb_${Date.now()}.png`);
+  try {
+    // 生成临时图片路径
+    const outputDir = path.join(app.getPath('temp'), 'simitalk-thumbs');
+    if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
+    const outputPath = path.join(outputDir, `thumb_${Date.now()}.png`);
 
-  // 截取第一帧
-  await new Promise((resolve, reject) => {
-    ffmpeg(videoPath)
-      .on('end', resolve)
-      .on('error', reject)
-      .screenshots({
-        timestamps: [0],
-        filename: path.basename(outputPath),
-        folder: outputDir,
-      });
-  });
+    // 截取第一秒的画面（1秒=1.0秒）
+    await new Promise((resolve, reject) => {
+      ffmpeg(videoPath)
+        .on('end', resolve)
+        .on('error', (err) => {
+          console.error('FFmpeg error:', err);
+          reject(err);
+        })
+        .screenshots({
+          timestamps: [1.0], // 截取第1秒的画面
+          filename: path.basename(outputPath),
+          folder: outputDir,
+        });
+    });
 
-  // 读取图片为 base64
-  const imgBuffer = fs.readFileSync(outputPath);
-  const base64 = 'data:image/png;base64,' + imgBuffer.toString('base64');
+    // 检查输出文件是否生成成功
+    if (!fs.existsSync(outputPath)) {
+      throw new Error('Failed to generate thumbnail');
+    }
 
-  // 可选：删除临时图片
-  fs.unlinkSync(outputPath);
+    // 读取图片为 base64
+    const imgBuffer = fs.readFileSync(outputPath);
+    const base64 = 'data:image/png;base64,' + imgBuffer.toString('base64');
 
-  return base64;
+    // 删除临时图片
+    try {
+      fs.unlinkSync(outputPath);
+    } catch (cleanupError) {
+      console.warn('Failed to cleanup temp file:', cleanupError);
+    }
+
+    return base64;
+  } catch (error) {
+    console.error('Error in capture-first-frame:', error);
+    throw error;
+  }
 });
 
 // 获取图片宽和高度
