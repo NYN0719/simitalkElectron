@@ -142,7 +142,6 @@ export default function useFile() {
               
               // 确保 result 存在且有 resultCode 属性
               if (result && result.resultCode === "200") {
-                console.log("视频封面上传成功:", result.content.fileUrl);
                 fileData.messageBody.videoImageUrl = result.content.fileUrl;
                 fileData.messageBody.videoImageWidth = result.content.fileWidth;
                 fileData.messageBody.videoImageHeight = result.content.fileHeight;
@@ -394,7 +393,6 @@ export default function useFile() {
             
             // 确保 result 存在且有 resultCode 属性
             if (result && result.resultCode === "200") {
-              console.log("视频封面上传成功:", result.content.fileUrl);
               fileData.messageBody.videoImageUrl = result.content.fileUrl;
               fileData.messageBody.videoImageWidth = result.content.fileWidth;
               fileData.messageBody.videoImageHeight = result.content.fileHeight;
