@@ -20,7 +20,15 @@ export default {
         member:"Group",
         downTips:'Download SimiTalk',
         shareTips:'Copied to clipboard, share with your friends',
-        downAppTips:"Please download the App to view"
+        downAppTips:"Please download the App to view",
+        gps:'Shortcuts',
+        communityAdmin:'Owner',
+        communityGroup:'Groups',
+        communityVip:'Infuencers',
+        communityList:'Members',
+        all:'Latest',
+        people:'Members',
+        communityIntroduction:'Intro',
       },
     },
     detailsView:{
@@ -58,6 +66,26 @@ export default {
         community: 'Shared an article with you',
         default: ''
       }
-    }
-
+    },
+    communityAdmin:{
+      title:'Personal Center',
+      Dynamic:'Dynamic',
+      Like:'Liked',
+      Follow:'Fans',
+      create:'created',
+      chainlessCommunity:'Chainless Community',
+    },
+    communityGroup:{
+      title:'Groups',
+      join:'View',
+      loading:'Loading...',
+      empty:'No group data',
+      loadingMore:'Loading more...',
+      nodata:'No more data',
+      vipTitle:'Influencers',
+      follow:'Follow',
+      noVipdata:'No influencer data',
+      noMemberdata:'No member data',
+      member:'Member',
+    },
 }

@@ -1,11 +1,13 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { useI18n } from "vue-i18n";
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter, } from 'vue-router'
 import { isMobile } from '@/utils/isMobile'
+
 
 const { t } = useI18n();
 const route = useRoute()
+const router = useRouter()
 const isAppInstalled = ref(false)
 const isLoading = ref(false)
 
@@ -40,14 +42,14 @@ const checkAppInstalled = () => {
   if (device === 'ios' || device === 'android') {
     // 移动端设备，尝试检测 App
     const scheme = device === 'ios' ? APP_SCHEME_IOS : APP_SCHEME_ANDROID
-    
+
     // 使用 iframe 方式检测（iOS 兼容性更好）
     const iframe = document.createElement('iframe')
     iframe.style.display = 'none'
     iframe.src = scheme
-    
+
     const startTime = Date.now()
-    
+
     iframe.onload = () => {
       const endTime = Date.now()
       // 如果加载时间很短，说明 App 已安装
@@ -59,25 +61,19 @@ const checkAppInstalled = () => {
         }
       }
     }
-    
+
     iframe.onerror = () => {
       // 加载失败，说明 App 未安装
       isAppInstalled.value = false
     }
-    
+
     // 设置超时检测
     setTimeout(() => {
       if (iframe.parentNode) {
         iframe.parentNode.removeChild(iframe)
       }
-      // 超时后也尝试显示提示
-      if (!isAppInstalled.value) {
-        if (confirm('是否尝试打开 SimiTalk 应用？')) {
-          handleDownload()
-        }
-      }
     }, 300)
-    
+
     document.body.appendChild(iframe)
   }
 }
@@ -128,41 +124,62 @@ const handleDownload = () => {
     }
   }, 2000);
 };
+
+// 返回上一页
+const goBack = () => {
+  try {
+    // 检查是否有历史记录可以返回
+    if (window.history.length > 1) {
+      router.go(-1)
+    } else {
+      // 如果没有历史记录，跳转到首页
+      router.push({ name: 'homeView' })
+    }
+  } catch (error) {
+    console.error('Error going back:', error)
+    // 如果发生错误，跳转到首页
+    router.push({ name: 'homeView' })
+  }
+}
+
 </script>
 
 <template>
   <div class="box">
     <div class="down-tips" v-if="showDownTips">
-            <div class="down-top">
-                <div class="app-info">
-                    <img src="@/assets/images/down-tips.png" class="down-tips-icon">
-                    SimiTalk
-                </div>
+      <div class="down-top">
+        <div class="app-info">
+          <img src="@/assets/images/down-tips.png" class="down-tips-icon">
+          SimiTalk
+        </div>
         <div class="down-btn" @click="handleDownload">
           <!-- <template v-if="isLoading">
             正在加载...
           </template> -->
-          {{t('shareToUser.download')}}
+          {{ t('shareToUser.download') }}
           <!-- <template v-else>
             下载
           </template> -->
-                </div>
-            </div>
-            <div class="down-doc">
+        </div>
+      </div>
+      <div class="down-doc">
         {{ shareText }}
-            </div>
-        </div>
-        <div class="line">
-        </div>
+      </div>
+    </div>
+    <div class="line">
+    </div>
+    <div @click="goBack">
+      <img src="@/assets/images/back.png" class="back">
+    </div>
     <div class="header">
       <div class="header_logo">
         <img src="@/assets/images/icon.png" class="icon-img" />
       </div>
     </div>
     <div class="header_text">
-        <div class="header_text_title">SimiTalk</div>
-        <div class="header_text_desc">{{ t("downView.downAppTips") }}</div>
-      </div>
+      <div class="header_text_title">SimiTalk</div>
+      <div class="header_text_desc">{{ t("downView.downAppTips") }}</div>
+    </div>
     <div class="content">
       <img src="@/assets/images/downloadConten.png" alt="" />
     </div>
@@ -174,8 +191,10 @@ const handleDownload = () => {
         <span class="down-text">
           <template v-if="isLoading">
             <svg class="loading-icon" viewBox="0 0 50 50" width="18" height="18">
-              <circle cx="25" cy="25" r="20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="31.4 31.4" transform="rotate(-90 25 25)">
-                <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite"/>
+              <circle cx="25" cy="25" r="20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"
+                stroke-dasharray="31.4 31.4" transform="rotate(-90 25 25)">
+                <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s"
+                  repeatCount="indefinite" />
               </circle>
             </svg>
             正在加载...
@@ -189,8 +208,10 @@ const handleDownload = () => {
         <span class="down-text">
           <template v-if="isLoading">
             <svg class="loading-icon" viewBox="0 0 50 50" width="18" height="18">
-              <circle cx="25" cy="25" r="20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="31.4 31.4" transform="rotate(-90 25 25)">
-                <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite"/>
+              <circle cx="25" cy="25" r="20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"
+                stroke-dasharray="31.4 31.4" transform="rotate(-90 25 25)">
+                <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s"
+                  repeatCount="indefinite" />
               </circle>
             </svg>
             正在加载...
@@ -205,12 +226,15 @@ const handleDownload = () => {
 </template>
 
 <style scoped lang="less">
-html, body, #app {
+html,
+body,
+#app {
   height: 100vh;
   margin: 0;
   padding: 0;
   overflow-x: hidden;
 }
+
 .box {
   background-size: 100% 100%;
   width: 100vw;
@@ -234,9 +258,9 @@ html, body, #app {
 }
 
 .line {
-    width: 100%;
-    height: 10px;
-    background-color: #F8F8F8;
+  width: 100%;
+  height: 10px;
+  background-color: #F8F8F8;
 }
 
 .down-top {
@@ -246,19 +270,19 @@ html, body, #app {
   width: 95%;
 
   color: #3D8AF5;
-font-family: "PingFang SC";
-font-size: 16px;
-font-style: normal;
-font-weight: 600;
+  font-family: "PingFang SC";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
   line-height: 150%;
   /* 24px */
 }
 
 .app-info {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 
 }
 
@@ -268,28 +292,28 @@ font-weight: 600;
 }
 
 .down-btn {
-    color: #FFF;
-    font-family: "PingFang SC";
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 500;
+  color: #FFF;
+  font-family: "PingFang SC";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
   line-height: 150%;
   /* 21px */
 
-    border-radius: 24px;
-    background: #3D8AF5;
-    padding: 5px 20px;
+  border-radius: 24px;
+  background: #3D8AF5;
+  padding: 5px 20px;
 }
 
 .down-doc {
   width: 95%;
-    margin-top: 8px;
+  margin-top: 8px;
 
-    color: #000;
-font-family: "PingFang SC";
-font-size: 14px;
-font-style: normal;
-font-weight: 400;
+  color: #000;
+  font-family: "PingFang SC";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
   line-height: 150%;
   /* 21px */
 
@@ -305,19 +329,28 @@ font-weight: 400;
   justify-content: center;
   margin-top: 40px;
 }
+
 .header_logo {
   width: 80px;
   height: 80px;
   margin-bottom: 15px;
 }
+
 .icon-img {
   width: 100%;
+}
+.back{
+  width: 20px;
+  height: 20px;
+  margin-left: 10px;
+  margin-top: 10px;
 }
 .header_text {
   display: flex;
   flex-direction: column;
   text-align: center;
 }
+
 .header_text_title {
   color: #000;
   text-align: center;
@@ -327,6 +360,7 @@ font-weight: 400;
   font-weight: 400;
   margin-bottom: 5px;
 }
+
 .header_text_desc {
   color: #000;
   text-align: center;
@@ -335,9 +369,10 @@ font-weight: 400;
   font-style: normal;
   font-weight: 500;
 }
+
 .content {
   margin: 0 auto;
-  margin-top: 16px; 
+  margin-top: 16px;
   height: 290px;
   display: flex;
   align-items: center;
@@ -345,11 +380,13 @@ font-weight: 400;
   overflow: hidden;
   width: 300px;
 }
+
 .content img {
   width: 100%;
   height: 100%;
   border-radius: 10px;
 }
+
 .footer_down {
   width: 100%;
   min-width: 320px;
@@ -360,7 +397,9 @@ font-weight: 400;
   margin-top: -130px;
   // padding: 60px 0;
 }
-.down, .open {
+
+.down,
+.open {
   width: 80%;
   max-width: 420px;
   height: 60px;
@@ -372,13 +411,16 @@ font-weight: 400;
   cursor: pointer;
   border: none;
 }
+
 .down {
   background: #1777FF;
 }
+
 .open {
   border: 2px solid #3D8AF5;
   background: #fff;
 }
+
 .down-text {
   color: #FFF;
   text-align: center;
@@ -387,6 +429,7 @@ font-weight: 400;
   font-style: normal;
   font-weight: 600;
 }
+
 .open-text {
   color: #3D8AF5;
   text-align: center;
@@ -395,23 +438,29 @@ font-weight: 400;
   font-style: normal;
   font-weight: 500;
 }
+
 .loading-icon {
   vertical-align: middle;
   margin-right: 6px;
 }
-.down[disabled], .open[disabled] {
+
+.down[disabled],
+.open[disabled] {
   opacity: 0.6;
   pointer-events: none;
 }
-.footer_bg{
+
+.footer_bg {
   width: 100%;
   height: 170px;
   margin-top: -30px;
-  img{
+
+  img {
     width: 100%;
     height: 100%;
   }
 }
+
 // @media (max-width: 500px) {
 //   .box {
 //     width: 100vw;
@@ -427,5 +476,4 @@ font-weight: 400;
 //     margin-top: -70px;
 //     padding-top: 70px;
 //   }
-// }
-</style>
+// }</style>

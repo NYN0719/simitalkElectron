@@ -318,7 +318,7 @@ onUnmounted(() => {
         <div class="content">
             <div class="back" @click="goBack">
                 <img src="@/assets/images/back.png" class="back-img">
-                <div class="back-title">个人中心</div>
+                <div class="back-title">{{t('communityAdmin.title')}}</div>
             </div>
             <div class="people-info">
                 <div class="header">
@@ -345,7 +345,7 @@ onUnmounted(() => {
                                 {{ userInfo?.blogsCount }}
                             </div>
                             <div class="number-text">
-                            动态
+                                {{t('communityAdmin.Dynamic')}}
                             </div>
                         </div>
                         <div class="info">
@@ -353,7 +353,7 @@ onUnmounted(() => {
                                 {{ userInfo?.byLikeCount }}
                             </div>
                             <div class="number-text">
-                            点赞
+                                {{t('communityAdmin.Like')}}
                             </div>
                         </div>
                         <div class="info">
@@ -361,7 +361,7 @@ onUnmounted(() => {
                                 {{ userInfo?.attentionCount }}
                             </div>
                             <div class="number-text">
-                            关注
+                                {{t('communityAdmin.Follow')}}
                             </div>
                         </div>
                     </div>
@@ -392,7 +392,7 @@ onUnmounted(() => {
             <div class="my-community">
                 <div class="my-community-title">
                     <div class="title">
-                        Ta创建的社区
+                        {{t('communityAdmin.create')}}
                     </div>
                     <!-- <div class="see-more">
                         查看更多 
@@ -469,7 +469,7 @@ onUnmounted(() => {
                 <div class="card-mark">
                     <div class="mark-time">
                        <img src="@/assets/images/communityMark.png" class="communityMark" />
-                       <div class="card-time">无链社区</div>
+                       <div class="card-time">{{t('communityAdmin.chainlessCommunity')}}</div>
                     </div>
                 </div>
                 <div class="card-text" @click="goToDetails(item)">
@@ -567,14 +567,10 @@ onUnmounted(() => {
         <transition name="fade">
             <div v-if="showScrollButtons" class="scroll-buttons">
                 <div v-if="showTopButton" class="scroll-btn top-btn" @click="scrollToTop">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 4L6 10H10V20H14V10H18L12 4Z" fill="currentColor"/>
-                    </svg>
+                    <img src="@/assets/images/upPage.png" class="top-btn-img">
                 </div>
                 <div v-if="showDownButton" class="scroll-btn down-btn" @click="scrollDown">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 20L18 14H14V4H10V14H6L12 20Z" fill="currentColor"/>
-                    </svg>
+                    <img src="@/assets/images/nextPage.png" class="top-btn-img">
                 </div>
             </div>
         </transition>
@@ -1405,30 +1401,25 @@ line-height: normal;
 }
 
 .scroll-btn {
-    width: 48px;
-    height: 48px;
-    background: rgba(255, 255, 255, 0.4);
-    border: 1px solid rgba(61, 138, 245, 0.3);
+    width: 40px;
+    height: 40px;
+    background: #fff;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: rgba(61, 138, 245, 0.8);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    color: #3D8AF5;
+    box-shadow: 0px 4px 12.3px rgba(0, 0, 0, 0.25);
     transition: all 0.3s ease;
-    backdrop-filter: blur(10px);
-}
-
-.scroll-btn:hover {
-    background: rgba(61, 138, 245, 0.6);
-    color: #fff;
-    border-color: rgba(61, 138, 245, 0.6);
-    transform: scale(1.1);
-    box-shadow: 0 4px 16px rgba(61, 138, 245, 0.2);
 }
 
 .scroll-btn:active {
     transform: scale(0.95);
+}
+
+.top-btn-img {
+    width: 24px;
+    height: 24px;
 }
 </style>

@@ -364,6 +364,36 @@ const showScrollButtons = ref(false)
 const showTopButton = ref(false)
 const showDownButton = ref(false)
 
+// 社区简介展开/收起状态
+const isIntroductionExpanded = ref(false)
+
+// 切换社区简介展开状态
+const toggleIntroduction = () => {
+  isIntroductionExpanded.value = !isIntroductionExpanded.value
+}
+
+// 处理社区简介显示
+const processedIntroduction = computed(() => {
+  const introduction = communityInfo.value.introduction || ''
+  if (!introduction) return ''
+  
+  if (introduction.length <= 50) {
+    return introduction
+  }
+  
+  if (isIntroductionExpanded.value) {
+    return introduction
+  }
+  
+  return introduction.slice(0, 50)
+})
+
+// 是否需要显示"更多"按钮
+const needShowMore = computed(() => {
+  const introduction = communityInfo.value.introduction || ''
+  return introduction.length > 50
+})
+
 // 监听滚动显示/隐藏按钮
 const handleScrollButtonsVisibility = () => {
   const scrollTop = window.scrollY || document.documentElement.scrollTop
@@ -428,14 +458,14 @@ const scrollDown = () => {
                 </div>
             </div>
         </div>
-        <div class="header-down"  v-if="!getUrlParam('source')">
+        <!-- <div class="header-down"  v-if="!getUrlParam('source')">
             <div class="header-down-text">
                 <span>{{t('headerTop.title')}}</span>
             </div>
             <div class="header-down-content-box">
                 <span>{{t('headerTop.desc')}}</span>
             </div>
-        </div>
+        </div> -->
         <div class="header-down-content">
             <div class="content">
                 <div class="community-header">
@@ -455,13 +485,15 @@ const scrollDown = () => {
                                 <div class="people-num">
                                     <img v-for="item in communityInfo?.userHeadUrlList" class="people-img" v-lazy="item" index="2" alt="">
                                 </div>
-                                <div class="people-num-text">{{ formattedMemberCount }}成员</div>
+                                <div class="people-num-text">{{ formattedMemberCount }}{{t('homeView.message.people')}}</div>
                             </div>
                         </div>
                     </div>
                     <div class="bottom">
                         <div class="bottom-text">
-                            社区简介：{{ communityInfo.introduction }}
+                            <span>{{t('homeView.message.communityIntroduction')}}：{{ processedIntroduction }}</span>
+                            <span v-if="needShowMore && !isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">...更多</span>
+                            <span v-if="needShowMore && isIntroductionExpanded" class="more-btn" @click="toggleIntroduction"> 收起</span>
                         </div>
                         <!-- <img src="@/assets/images/newBack.png" class="group-icon2"> -->
                     </div>
@@ -470,30 +502,30 @@ const scrollDown = () => {
                 </div>
                 <div class="gps">
                     <div class="gps-name">
-                        快捷导航
+                        {{t('homeView.message.gps')}}
                     </div>
                     <div class="gps-bottom">
                         <div class="community-admin" @click="goToCommunityAdmin">
                             <img src="@/assets/images/community-admin.png" class="gps-icon">
-                            社区主
+                            {{t('homeView.message.communityAdmin')}}
                         </div>
                         <div class="community-admin" @click="goToCommunityGroup">
                             <img src="@/assets/images/community-group.png" class="gps-icon">
-                            社区群
+                            {{t('homeView.message.communityGroup')}}
                         </div>
                         <div class="community-admin" @click="goToCommunityVip">
                             <img src="@/assets/images/people-vip.png" class="gps-icon">
-                            社区大V
+                            {{t('homeView.message.communityVip')}}
                         </div>
                         <div class="community-admin" @click="goToCommunityList">
                             <img src="@/assets/images/people-list.png" class="gps-icon">
-                            成员列表
+                            {{t('homeView.message.communityList')}}
                         </div>
                     </div>
                 </div>
                 <div class="tab-content">
                     <div class="tab-left">
-                        全部
+                        {{t('homeView.message.all')}}
                     </div>
                     <div class="time">
                         <div class="time-text" @click="showFilter = !showFilter">{{ currentSortLabel }}</div>
@@ -525,125 +557,127 @@ const scrollDown = () => {
                     </div>
                 </template>
                 <template v-else>
-                    <div class="card" v-for="(item, index) in userInfo" :key="index">
-                        <div class="card-header">
-                            <div class="personal-info"  @click="goDownload">
-                                <img v-lazy="item.userHeadUrl" class="avatar-img" />
-                                <div class="name-time">
-                                        <div class="mark" v-if="item.authTypeInfo" :style="{ borderColor: item.authTypeInfo.color }">
-                                         <img v-lazy="item.authTypeInfo.iconUrl" class="mark-img" />
-                                         <div class="name" :style="{ color: item.authTypeInfo.color }">
-                                             {{ item.userNick }}
-                                         </div>
-                                     </div>
-                                     <div class="name" v-else>
-                                         {{ item.userNick }}
-                                     </div>
-                                    <div class="card-time">ID:{{item.userName}}</div>
-                                    <div class="card-time">{{ item.relativeTime}}</div>
+                    <div class="card-over">
+                        <div class="card" v-for="(item, index) in userInfo" :key="index">
+                            <div class="card-header">
+                                <div class="personal-info"  @click="goDownload">
+                                    <img v-lazy="item.userHeadUrl" class="avatar-img" />
+                                    <div class="name-time">
+                                            <div class="mark" v-if="item.authTypeInfo" :style="{ borderColor: item.authTypeInfo.color }">
+                                            <img v-lazy="item.authTypeInfo.iconUrl" class="mark-img" />
+                                            <div class="name" :style="{ color: item.authTypeInfo.color }">
+                                                {{ item.userNick }}
+                                            </div>
+                                        </div>
+                                        <div class="name" v-else>
+                                            {{ item.userNick }}
+                                        </div>
+                                        <div class="card-time">ID:{{item.userName}}</div>
+                                        <div class="card-time">{{ item.relativeTime}}</div>
+                                    </div>
+                                </div>
+                                <div class="follow-info">
+                                    <div class="follow-btn"  @click="goDownload">
+                                        <span class="follow-text">{{ t('homeView.message.follow') }}</span>
+                                    </div>
+                                    <div class="card-menu-icon"  @click="goDownload">
+                                        <img src="@/assets/images/card-menu.png" class="card-menu-img" />
+                                    </div>
                                 </div>
                             </div>
-                            <div class="follow-info">
-                                <div class="follow-btn"  @click="goDownload">
-                                    <span class="follow-text">{{ t('homeView.message.follow') }}</span>
+                            <div class="card-text" @click="goToDetails(item)">
+                                <div class="card-text-content" v-html="processTextWithLinks(item.contentPreview)">
                                 </div>
-                                <div class="card-menu-icon"  @click="goDownload">
-                                    <img src="@/assets/images/card-menu.png" class="card-menu-img" />
+                                <span v-if="showMoreContent(item)" class="more-text" @click.stop="goToDetails(item)">
+                                    ...More</span>
+                                <!-- <br> -->
+                                <div class="card-text-topic" v-for="(topic, idx) in item.topics" :key="idx">
+                                    <div class="Newtopic">#</div>{{ topic }}
                                 </div>
                             </div>
-                        </div>
-                        <div class="card-text" @click="goToDetails(item)">
-                            <div class="card-text-content" v-html="processTextWithLinks(item.contentPreview)">
-                            </div>
-                            <span v-if="showMoreContent(item)" class="more-text" @click.stop="goToDetails(item)">
-                                ...More</span>
-                            <!-- <br> -->
-                            <div class="card-text-topic" v-for="(topic, idx) in item.topics" :key="idx">
-                                <div class="Newtopic">#</div>{{ topic }}
-                            </div>
-                        </div>
-                        <div class="card-img" v-if="item.thumbnailImages && item.thumbnailImages.length"
-                            @click="goToDetails(item)">
-                            <!-- 单张图片 -->
-                            <div v-if="item.thumbnailImages.length === 1" class="single-image">
-                                <img v-lazy="item.thumbnailImages[0]" class="card-img-icon" />
-                            </div>
+                            <div class="card-img" v-if="item.thumbnailImages && item.thumbnailImages.length"
+                                @click="goToDetails(item)">
+                                <!-- 单张图片 -->
+                                <div v-if="item.thumbnailImages.length === 1" class="single-image">
+                                    <img v-lazy="item.thumbnailImages[0]" class="card-img-icon" />
+                                </div>
 
-                            <!-- 两张图片：左右平分 -->
-                            <div v-else-if="item.thumbnailImages.length === 2" class="two-images">
-                                <img v-lazy="item.thumbnailImages[0]" class="two-img-item" />
-                                <img v-lazy="item.thumbnailImages[1]" class="two-img-item" />
-                            </div>
+                                <!-- 两张图片：左右平分 -->
+                                <div v-else-if="item.thumbnailImages.length === 2" class="two-images">
+                                    <img v-lazy="item.thumbnailImages[0]" class="two-img-item" />
+                                    <img v-lazy="item.thumbnailImages[1]" class="two-img-item" />
+                                </div>
 
-                            <!-- 三张图片：左边一张大图，右边两张小图上下排列 -->
-                            <div v-else-if="item.thumbnailImages.length === 3" class="three-images">
-                                <div class="three-left">
-                                    <img v-lazy="item.thumbnailImages[0]" class="three-left-img" />
+                                <!-- 三张图片：左边一张大图，右边两张小图上下排列 -->
+                                <div v-else-if="item.thumbnailImages.length === 3" class="three-images">
+                                    <div class="three-left">
+                                        <img v-lazy="item.thumbnailImages[0]" class="three-left-img" />
+                                    </div>
+                                    <div class="three-right">
+                                        <img v-lazy="item.thumbnailImages[1]" class="three-right-img" />
+                                        <img v-lazy="item.thumbnailImages[2]" class="three-right-img" />
+                                    </div>
                                 </div>
-                                <div class="three-right">
-                                    <img v-lazy="item.thumbnailImages[1]" class="three-right-img" />
-                                    <img v-lazy="item.thumbnailImages[2]" class="three-right-img" />
+
+                                <!-- 四张及以上图片：2x2网格，第四张显示剩余数量 -->
+                                <div v-else class="four-plus-images">
+                                    <div class="grid-row">
+                                        <img v-lazy="item.thumbnailImages[0]" class="grid-img" />
+                                        <img v-lazy="item.thumbnailImages[1]" class="grid-img" />
+                                    </div>
+                                    <div class="grid-row">
+                                        <img v-lazy="item.thumbnailImages[2]" class="grid-img" />
+                                        <div v-if="item.thumbnailImages.length > 4" class="grid-img more-images-overlay">
+                                            <img v-lazy="item.thumbnailImages[3]" class="grid-img-bg" />
+                                            <div class="overlay-content">
+                                                <span class="more-count">+{{ item.thumbnailImages.length - 4 }}</span>
+                                            </div>
+                                        </div>
+                                        <img v-else v-lazy="item.thumbnailImages[3]" class="grid-img" />
+                                    </div>
                                 </div>
                             </div>
-
-                            <!-- 四张及以上图片：2x2网格，第四张显示剩余数量 -->
-                            <div v-else class="four-plus-images">
-                                <div class="grid-row">
-                                    <img v-lazy="item.thumbnailImages[0]" class="grid-img" />
-                                    <img v-lazy="item.thumbnailImages[1]" class="grid-img" />
-                                </div>
-                                <div class="grid-row">
-                                    <img v-lazy="item.thumbnailImages[2]" class="grid-img" />
-                                    <div v-if="item.thumbnailImages.length > 4" class="grid-img more-images-overlay">
-                                        <img v-lazy="item.thumbnailImages[3]" class="grid-img-bg" />
-                                        <div class="overlay-content">
-                                            <span class="more-count">+{{ item.thumbnailImages.length - 4 }}</span>
+                            <div 
+                                class="card-group" 
+                                v-if="item.groupHeadUrl && item.groupName && item.groupCurrenPersonNum"
+                                @click="goToDetails(item)"
+                            >
+                                <div class="group-info">
+                                    <div class="group-head">
+                                        <img v-lazy="item.groupHeadUrl" class="group-avatar" />
+                                        <div class="group-name">
+                                            <span>{{ item.groupName && item.groupName.length > 10 ? item.groupName.slice(0,
+                                                10) + '...' : item.groupName }}</span>
+                                            <img src="@/assets/images/group-icon.png" class="group1" />
                                         </div>
                                     </div>
-                                    <img v-else v-lazy="item.thumbnailImages[3]" class="grid-img" />
-                                </div>
-                            </div>
-                        </div>
-                        <div 
-                            class="card-group" 
-                            v-if="item.groupHeadUrl && item.groupName && item.groupCurrenPersonNum"
-                            @click="goToDetails(item)"
-                        >
-                            <div class="group-info">
-                                <div class="group-head">
-                                    <img v-lazy="item.groupHeadUrl" class="group-avatar" />
-                                    <div class="group-name">
-                                        <span>{{ item.groupName && item.groupName.length > 10 ? item.groupName.slice(0,
-                                            10) + '...' : item.groupName }}</span>
-                                        <img src="@/assets/images/group-icon.png" class="group1" />
+                                    <div class="group-num">
+                                        <span>{{ t('homeView.message.member') }}({{ item.groupCurrenPersonNum }})</span>
+                                        <img src="@/assets/images/group-icon2.png" class="group2" />
                                     </div>
                                 </div>
-                                <div class="group-num">
-                                    <span>{{ t('homeView.message.member') }}({{ item.groupCurrenPersonNum }})</span>
-                                    <img src="@/assets/images/group-icon2.png" class="group2" />
+                            </div>
+                            <div class="card-menu">
+                                <div class="like menu-div" @click="goToDetails(item)">
+                                    <img src="@/assets/images/nolike-icon.png" class="menu-icon" />
+                                    <span class="menu-text">{{ item.likeCount }}</span>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="card-menu">
-                            <div class="like menu-div" @click="goToDetails(item)">
-                                <img src="@/assets/images/nolike-icon.png" class="menu-icon" />
-                                <span class="menu-text">{{ item.likeCount }}</span>
-                            </div>
-                            <div class="comment menu-div" @click="goToDetails(item)">
-                                <img src="@/assets/images/comment-icon.png" class="menu-icon" />
-                                <span class="menu-text">{{ item.commentCount }}</span>
-                            </div>
-                            <div class="forward menu-div" @click="goToDetails(item)" >
-                                <img src="@/assets/images/forward-icon.png" class="menu-icon" />
-                                <span class="menu-text">{{ item.forwardCount }}</span>
-                            </div>
-                            <div class="hot menu-div" @click="goToDetails(item)">
-                                <img src="@/assets/images/hot-icon.png" class="menu-icon" />
-                                <span class="menu-text">{{ item.browseCount }}</span>
-                            </div>
+                                <div class="comment menu-div" @click="goToDetails(item)">
+                                    <img src="@/assets/images/comment-icon.png" class="menu-icon" />
+                                    <span class="menu-text">{{ item.commentCount }}</span>
+                                </div>
+                                <div class="forward menu-div" @click="goToDetails(item)" >
+                                    <img src="@/assets/images/forward-icon.png" class="menu-icon" />
+                                    <span class="menu-text">{{ item.forwardCount }}</span>
+                                </div>
+                                <div class="hot menu-div" @click="goToDetails(item)">
+                                    <img src="@/assets/images/hot-icon.png" class="menu-icon" />
+                                    <span class="menu-text">{{ item.browseCount }}</span>
+                                </div>
 
-                        </div>
-                        <div class="line">
+                            </div>
+                            <div class="line">
+                            </div>
                         </div>
                     </div>
                 </template>
@@ -658,14 +692,10 @@ const scrollDown = () => {
         <transition name="fade">
             <div v-if="showScrollButtons" class="scroll-buttons">
                 <div v-if="showTopButton" class="scroll-btn top-btn" @click="scrollToTop">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 4L6 10H10V20H14V10H18L12 4Z" fill="currentColor"/>
-                    </svg>
+                    <img src="@/assets/images/upPage.png" class="top-btn-img">
                 </div>
                 <div v-if="showDownButton" class="scroll-btn down-btn" @click="scrollDown">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 20L18 14H14V4H10V14H6L12 20Z" fill="currentColor"/>
-                    </svg>
+                    <img src="@/assets/images/nextPage.png" class="top-btn-img">
                 </div>
             </div>
         </transition>
@@ -1314,7 +1344,7 @@ const scrollDown = () => {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    width: 95%;
+    width: 100%;
     margin: 0 auto;
 }
 
@@ -1322,7 +1352,7 @@ const scrollDown = () => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 100%;
+    width: 95%;
     margin-top: 10px;
 }
 
@@ -1416,7 +1446,7 @@ const scrollDown = () => {
     justify-content: flex-start;
     align-items: flex-start;
     flex-wrap: wrap;
-    width: 100%;
+    width: 95%;
     margin-top: 10px;
 }
 
@@ -1467,7 +1497,7 @@ const scrollDown = () => {
 .card-img {
     display: flex;
     margin-top: 20px;
-    width: 100%;
+    width: 95%;
     max-height: 400px;
     min-height: 200px;
     cursor: pointer;
@@ -1624,7 +1654,7 @@ const scrollDown = () => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 100%;
+    width: 95%;
     padding: 10px 0px;
 }
 
@@ -1634,10 +1664,10 @@ const scrollDown = () => {
 }
 
 .line {
-    width: 105%;
+    width: 100%;
     height: 10px;
     background-color: #F1F1F1;
-    ;
+    
 }
 
 .image-container {
@@ -1695,7 +1725,7 @@ const scrollDown = () => {
     align-items: center;
     justify-content: flex-start;
     background-color: #F1F1F1;
-    width: 100%;
+    width: 95%;
     margin-top: 8px;
     border-radius: 8px;
 }
@@ -1946,14 +1976,23 @@ const scrollDown = () => {
     justify-content: space-between;
 }
 .bottom-text{
-
     color: #555;
     font-family: "PingFang SC";
     font-size: 16px;
     font-style: normal;
     font-weight: 400;
     line-height: 1.2;
+}
 
+.more-btn {
+    color: #3D8AF5;
+    cursor: pointer;
+    font-weight: 500;
+    margin-left: 2px;
+}
+
+.more-btn:hover {
+    color: #2563eb;
 }
 .group-icon2{
     width: 14px;
@@ -2125,31 +2164,26 @@ const scrollDown = () => {
 }
 
 .scroll-btn {
-    width: 48px;
-    height: 48px;
-    background: rgba(255, 255, 255, 0.4);
-    border: 1px solid rgba(61, 138, 245, 0.3);
+    width: 40px;
+    height: 40px;
+    background: #fff;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: rgba(61, 138, 245, 0.8);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    color: #3D8AF5;
+    box-shadow: 0px 4px 12.3px rgba(0, 0, 0, 0.25);
     transition: all 0.3s ease;
-    backdrop-filter: blur(10px);
-}
-
-.scroll-btn:hover {
-    background: rgba(61, 138, 245, 0.6);
-    color: #fff;
-    border-color: rgba(61, 138, 245, 0.6);
-    transform: scale(1.1);
-    box-shadow: 0 4px 16px rgba(61, 138, 245, 0.2);
 }
 
 .scroll-btn:active {
     transform: scale(0.95);
+}
+
+.top-btn-img {
+    width: 24px;
+    height: 24px;
 }
 
 .fade-enter-active,

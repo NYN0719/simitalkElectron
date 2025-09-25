@@ -3,6 +3,8 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getCommunityGroupList, communityRecommend, getCommunityUserList } from '@/api/home'
 import { isMobile } from '@/utils/isMobile'
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const route = useRoute()
 const router = useRouter()
@@ -42,11 +44,11 @@ const isLoadingMoreVips = ref(false)
 const pageTitle = computed(() => {
   switch (pageType.value) {
     case 'member':
-      return '社区成员'
+      return t('communityGroup.member')
     case 'group':
-      return '社区群'
+      return t('communityGroup.title')
     case 'vip':
-      return '社区大V'
+      return t('communityGroup.vipTitle')
     default:
       return '社区成员'
   }
@@ -140,7 +142,7 @@ const fetchVipList = async (isLoadMore = false) => {
       const pageInfo = response.data.content.data
       vipHasNextPage.value = pageInfo.hasNextPage
       
-      console.log('社区大V列表获取成功:', vipList.value.length, '/', pageInfo.total)
+    
     }
   } catch (error) {
     console.error('获取社区大V列表失败:', error)
@@ -310,7 +312,7 @@ onUnmounted(() => {
                     </div>
                 </div>
                 <div class="follow" @click="goDownload">
-                    进入
+                    {{ t('communityGroup.join') }}
                 </div>
             </div>
             
@@ -328,7 +330,7 @@ onUnmounted(() => {
                     </div>
                 </div>
                 <div class="follow" @click="goDownload">
-                    关注
+                    {{ t('communityGroup.follow') }}
                 </div>
             </div>
             
@@ -346,45 +348,45 @@ onUnmounted(() => {
                     </div>
                 </div>
                 <div class="follow" @click="goDownload">
-                    关注
+                    {{ t('communityGroup.follow') }}
                 </div>
             </div>         
             <!-- 加载状态显示 -->
             <div v-if="loading && (pageType === 'group' || pageType === 'vip' || pageType === 'member')" class="loading-item">
-                加载中...
+                {{ t('communityGroup.loading') }}
             </div>
             
             <!-- 无数据时显示 -->
             <div v-if="!loading && pageType === 'group' && groupList.length === 0" class="empty-item">
-                暂无群组数据
+              {{ t('communityGroup.empty') }}
             </div>
             <div v-if="!loading && pageType === 'vip' && vipList.length === 0" class="empty-item">
-                暂无大V数据
+                {{t('communityGroup.noVipdata')}}
             </div>
             <div v-if="!loading && pageType === 'member' && memberList.length === 0" class="empty-item">
-                暂无成员数据
+               {{ t('communityGroup.noMemberdata') }}
             </div>
             
             <!-- 加载更多提示 -->
             <div v-if="pageType === 'member' && isLoadingMore" class="loading-more-item">
-                正在加载更多...
+                {{ t('communityGroup.loadingMore') }}
             </div>
             <div v-if="pageType === 'group' && isLoadingMoreGroups" class="loading-more-item">
-                正在加载更多...
+               {{ t('communityGroup.loadingMore') }}
             </div>
             <div v-if="pageType === 'vip' && isLoadingMoreVips" class="loading-more-item">
-                正在加载更多...
+                {{ t('communityGroup.loadingMore') }}
             </div>
             
             <!-- 没有更多数据提示 -->
             <div v-if="pageType === 'member' && !loading && !hasNextPage && memberList.length > 0" class="no-more-item">
-                没有更多数据了
+              {{ t('communityGroup.nodata') }}
             </div>
             <div v-if="pageType === 'group' && !loading && !groupHasNextPage && groupList.length > 0" class="no-more-item">
-                没有更多数据了
+              {{ t('communityGroup.nodata') }}
             </div>
             <div v-if="pageType === 'vip' && !loading && !vipHasNextPage && vipList.length > 0" class="no-more-item">
-                没有更多数据了
+              {{ t('communityGroup.nodata') }}
             </div>
         </div>
     </div>
@@ -393,14 +395,10 @@ onUnmounted(() => {
     <transition name="fade">
         <div v-if="showScrollButtons" class="scroll-buttons">
             <div v-if="showTopButton" class="scroll-btn top-btn" @click="scrollToTop">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 4L6 10H10V20H14V10H18L12 4Z" fill="currentColor"/>
-                </svg>
+                <img src="@/assets/images/upPage.png" class="top-btn-img">
             </div>
             <div v-if="showDownButton" class="scroll-btn down-btn" @click="scrollDown">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 20L18 14H14V4H10V14H6L12 20Z" fill="currentColor"/>
-                </svg>
+                <img src="@/assets/images/nextPage.png" class="top-btn-img">
             </div>
         </div>
     </transition>
@@ -545,27 +543,17 @@ onUnmounted(() => {
 }
 
 .scroll-btn {
-    width: 48px;
-    height: 48px;
-    background: rgba(255, 255, 255, 0.4);
-    border: 1px solid rgba(61, 138, 245, 0.3);
+    width: 40px;
+    height: 40px;
+    background: #fff;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: rgba(61, 138, 245, 0.8);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    color: #3D8AF5;
+    box-shadow: 0px 4px 12.3px rgba(0, 0, 0, 0.25);
     transition: all 0.3s ease;
-    backdrop-filter: blur(10px);
-}
-
-.scroll-btn:hover {
-    background: rgba(61, 138, 245, 0.6);
-    color: #fff;
-    border-color: rgba(61, 138, 245, 0.6);
-    transform: scale(1.1);
-    box-shadow: 0 4px 16px rgba(61, 138, 245, 0.2);
 }
 
 .scroll-btn:active {
@@ -580,5 +568,10 @@ onUnmounted(() => {
 .fade-enter-from,
 .fade-leave-to {
     opacity: 0;
+}
+
+.top-btn-img {
+    width: 24px;
+    height: 24px;
 }
 </style>

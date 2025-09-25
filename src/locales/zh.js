@@ -20,7 +20,15 @@ export default {
         member:'成员',
         downTips:'下载SimiTalk',
         shareTips:'已复制到剪贴板，分享给你的朋友吧',
-        downAppTips:"请下载App后查看"
+        downAppTips:"请下载App后查看",
+        gps:'快捷导航',
+        communityAdmin:'社区主',
+        communityGroup:'社区群',
+        communityVip:'社区大V',
+        communityList:'成员列表',
+        all:'全部',
+        people:'成员',
+        communityIntroduction:'社区简介',
       },
     },
     detailsView:{
@@ -59,5 +67,27 @@ export default {
         community: '给你分享了一个文章',
         default: ''
       }
-    } 
+    } ,
+    communityAdmin:{
+      title:'个人中心',
+      Dynamic:'动态',
+      Like:'点赞',
+      Follow:'关注',
+      create:'Ta创建的社区',
+      chainlessCommunity:'无链社区',
+    },
+    communityGroup:{
+      title:'社区群',
+      join:'进入',
+      loading:'加载中...',
+      empty:'暂无群组数据',
+      loadingMore:'正在加载更多...',
+      nodata:'没有更多数据了',
+      vipTitle:'社区大V',
+      follow:'关注',
+      noVipdata:'暂无大V数据',
+      noMemberdata:'暂无成员数据',
+      member:'成员',
+    },
+
 }
