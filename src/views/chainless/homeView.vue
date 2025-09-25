@@ -1,9 +1,9 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter} from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import BaseToast from '@/components/simiPublic/BaseToast.vue'
-import { getTopicList, getCommunityById , getDownloadUrl, getCommunityListNew } from '@/api/home'
+import { getTopicList, getCommunityById , getCommunityListNew } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
 import { getUrlParam } from '@/utils/getUrlParam'
 import { isMobile } from '@/utils/isMobile'
@@ -20,9 +20,6 @@ const page = ref(1)
 const pagesize = ref(10)
 const hasMore = ref(true)
 const router = useRouter()
-const selectTab = (tab) => {
-    activeTab.value = tab
-}
 const currentSortLabel = computed(() => {
     const found = sortOptions.find(opt => opt.value === sortField.value)
     return found ? found.label : ''
@@ -400,13 +397,11 @@ const scrollDown = () => {
     behavior: 'smooth'
   })
 }
-
-
 </script>
 
 <template>
     <div class="box">
-        <div class="header-top">
+        <div class="header-top" v-if="!getUrlParam('source')">
             <div class="header-top-content">
                 <div class="header-top-left">
                     <img src="@/assets/images/header-top-logo.png" class="logo-img">
@@ -433,7 +428,7 @@ const scrollDown = () => {
                 </div>
             </div>
         </div>
-        <div class="header-down">
+        <div class="header-down"  v-if="!getUrlParam('source')">
             <div class="header-down-text">
                 <span>{{t('headerTop.title')}}</span>
             </div>
@@ -653,7 +648,8 @@ const scrollDown = () => {
                     </div>
                 </template>
             </div>
-            <div class="down-tips" @click="goDownload" v-if="getUrlParam('source') != 1">
+            <!-- 如果source为空，则显示下载提示 -->
+            <div class="down-tips" @click="goDownload" v-if="!getUrlParam('source')">
                 <span class="downTips-text">{{ t('homeView.message.downTips') }}</span>
             </div>
         </div>
