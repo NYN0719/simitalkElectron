@@ -323,24 +323,28 @@ const goDownload = () => {
           <div class="name-time">
             <span class="name">{{ detail.userNick }}</span>
             <span class="card-time">ID:{{ detail.userName }}</span>
-            <div class="card-time">{{ formatTime(detail.createTime) }}</div>
           </div>
         </div>
         <div class="follow-info" @click="goDownload">
           <div class="follow-btn">
             <span class="follow-text">{{ t("homeView.message.follow") }}</span>
           </div>
-          <div class="card-menu-icon">
-            <img src="@/assets/images/card-menu.png" class="card-menu-img" />
-          </div>
         </div>
       </div>
       <div class="card-mark">
                     <div class="mark-time">
-                       <img src="@/assets/images/communityMark.png" class="communityMark" />
-                       <div class="card-time">无链社区</div>
+                      <div class="mark-time">
+                        <img src="@/assets/images/communityMark.png" class="communityMark" />
+                        <div class="card-community">无链社区</div>
+                      </div>
+                      <div class="card-time">{{ formatTime(detail.createTime) }}</div>
                     </div>
-                </div>
+                    <div class="card-right"  @click="goDownload">
+                      <div class="card-menu-icon">
+                        <img src="@/assets/images/card-menu.png" class="card-menu-img" />
+                      </div>
+                    </div>
+        </div>
       <div class="card-text">
         <div class="card-text-content" v-html="detail?.content ? processTextWithLinks(detail.content) : ''"></div>
         <!-- <br> -->
@@ -411,7 +415,7 @@ const goDownload = () => {
         </div>
               <!-- 群组信息 -->
       <div class="card-group" v-if="detail.groupHeadUrl && detail.groupName && detail.groupCurrenPersonNum"
-          @click="handleShowToast(t('homeView.message.downAppTips'))">
+          @click="handleShare" :class="{ 'loading': isLoading }">
           <div class="group-info">
               <div class="group-head">
                   <img :src="detail.groupHeadUrl" class="group-avatar" />
@@ -595,8 +599,8 @@ const goDownload = () => {
 }
 
 .avatar-img {
-  width: 37px;
-  height: 37px;
+  width: 60px;
+  height: 60px;
   border-radius: 10px;
 }
 
@@ -604,7 +608,7 @@ const goDownload = () => {
   color: #000;
   font-feature-settings: "liga" off, "clig" off;
   font-family: "Helvetica Neue";
-  font-size: 14px;
+  font-size: 16px;
   font-style: normal;
   font-weight: 700;
 }
@@ -612,10 +616,10 @@ const goDownload = () => {
 .card-time {
   color: #6e6e6e;
   font-feature-settings: "liga" off, "clig" off;
-  font-family: "Helvetica Neue";
-  font-size: 12px;
+  font-size: 14px;
   font-style: normal;
   font-weight: 400;
+  margin: 1px 0px;
 }
 
 .follow-info {
@@ -630,7 +634,7 @@ const goDownload = () => {
   border-radius: 19px;
   border: 1px solid #3d8af5;
   background: #3d8af5;
-  padding: 3px 10px;
+  padding: 5px 10px;
   justify-content: center;
   align-items: center;
 }
@@ -653,16 +657,26 @@ const goDownload = () => {
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    margin-top: 8px;
+    margin-top: 12px;
 }
 .mark-time{
     display: flex;
     align-items: center;
-    margin-right: 2px;
+    margin-right: 5px;
+}
+.card-community{
+  color: #3D8AF5;
+  font-feature-settings: 'liga' off, 'clig' off;
+  
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
 }
 .communityMark{
     width: 12px;
     height: 12px;
+    margin-right: 2px;
 }
 .card-text {
   /* display: flex; */
@@ -883,12 +897,12 @@ const goDownload = () => {
   line-height: normal;
 }
 .comment-time {
-  color: #999;
-  font-family: Roboto;
-  font-size: 14px;
+  color: #6e6e6e;
+  font-feature-settings: "liga" off, "clig" off;
+  font-family: "Helvetica Neue";
+  font-size: 12px;
   font-style: normal;
   font-weight: 400;
-  line-height: normal;
 }
 
 .comment-content {

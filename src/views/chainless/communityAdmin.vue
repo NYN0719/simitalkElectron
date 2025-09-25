@@ -290,7 +290,7 @@ const fetchCommunityList = async (userId) => {
           iconUrl: item.authTypeInfo.iconUrl ? item.authTypeInfo.iconUrl.replace(item.authTypeInfo.iconUrl.split('/n')[0], BASE_OSS_URL) : item.authTypeInfo.iconUrl
         } : null
       }))
-      console.log('用户动态列表获取成功:', dynamicList.value)
+     
     }
   } catch (error) {
     console.error('获取用户动态列表失败:', error)
@@ -616,6 +616,7 @@ onUnmounted(() => {
 .back-img {
     width: 14px;
     height: 14px;
+    margin-right: 5px;
 }
 .back-title{    
     color: #000;
