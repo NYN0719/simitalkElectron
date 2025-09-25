@@ -56,6 +56,7 @@ const sortOptions = [
 const recommendList = ref([]) // 推荐用户列表
 const topicsParam = ref([]) // 选中的话题参数，初始为空数组
 
+
 function handleShowToast(msg) {
     if (getUrlParam('source') == 1) {
         showToast.value = true;
@@ -99,7 +100,7 @@ onMounted(() => {
     fetchData()
     fetchData1(false)
     fetchCommunityInfo()
-    window.addEventListener('scroll', handleScroll)
+    window.addEventListener('scroll', throttle(handleScroll, 16))
     document.addEventListener('click', () => {
         showDownloadMenu.value = false
     })
@@ -364,40 +365,43 @@ const showScrollButtons = ref(false)
 const showTopButton = ref(false)
 const showDownButton = ref(false)
 
-// 社区简介展开/收起状态
-const isIntroductionExpanded = ref(false)
+// 吸顶效果相关
+const tabContent = ref(null)
+const isSticky = ref(false)
+const originalOffsetTop = ref(0)
 
-// 切换社区简介展开状态
-const toggleIntroduction = () => {
-  isIntroductionExpanded.value = !isIntroductionExpanded.value
+// 节流函数
+let scrollTimer = null
+const throttle = (func, delay) => {
+  return (...args) => {
+    if (scrollTimer) return
+    scrollTimer = setTimeout(() => {
+      func.apply(this, args)
+      scrollTimer = null
+    }, delay)
+  }
 }
-
-// 处理社区简介显示
-const processedIntroduction = computed(() => {
-  const introduction = communityInfo.value.introduction || ''
-  if (!introduction) return ''
-  
-  if (introduction.length <= 50) {
-    return introduction
-  }
-  
-  if (isIntroductionExpanded.value) {
-    return introduction
-  }
-  
-  return introduction.slice(0, 50)
-})
-
-// 是否需要显示"更多"按钮
-const needShowMore = computed(() => {
-  const introduction = communityInfo.value.introduction || ''
-  return introduction.length > 50
-})
 
 // 监听滚动显示/隐藏按钮
 const handleScrollButtonsVisibility = () => {
   const scrollTop = window.scrollY || document.documentElement.scrollTop
   const windowHeight = window.innerHeight
+  
+  // 吸顶效果逻辑 - 优化防闪屏
+  if (tabContent.value) {
+    // 记录原始位置
+    if (originalOffsetTop.value === 0) {
+      originalOffsetTop.value = tabContent.value.offsetTop
+    }
+    
+    // 更精确的吸顶判断，避免闪屏
+    const shouldStick = scrollTop >= originalOffsetTop.value
+    
+    // 使用防抖避免频繁切换
+    if (shouldStick !== isSticky.value) {
+      isSticky.value = shouldStick
+    }
+  }
   const docHeight = document.documentElement.scrollHeight
   
   // TOP按钮：滚动超过60px时显示
@@ -523,14 +527,17 @@ const scrollDown = () => {
                         </div>
                     </div>
                 </div>
-                <div class="tab-content">
+                <div class="tab-content" :class="{ sticky: isSticky }" ref="tabContent">
                     <div class="tab-left">
                         {{t('homeView.message.all')}}
                     </div>
                     <div class="time">
                         <div class="time-text" @click="showFilter = !showFilter">{{ currentSortLabel }}</div>
-                        <img src="@/assets/images/down-arrow.png" class="down-arrow" />
+                        <img src="@/assets/images/down-arrow.png" class="down-arrow" :style="{ transform: showFilter ? 'rotate(180deg)' : 'none' }" />
                     </div>
+                </div>
+                <!-- 吸顶占位元素，防止内容跳跃 -->
+                <div v-if="isSticky" class="tab-content-placeholder"></div>
                     <transition name="fade">
                         <div v-if="showFilter" class="filter-mask" @click="showFilter = false">
                             <div class="filter" v-if="showFilter">
@@ -699,7 +706,6 @@ const scrollDown = () => {
                 </div>
             </div>
         </transition>
-    </div>
     <!-- filepath: /Users/cuiqinglong/Desktop/Simi_PC/community-h5/src/views/homeView.vue -->
     <AppDialog v-model="showDialog" :title="t('AppDialog.title')" :desc="t('AppDialog.desc')"
         :btnText="t('AppDialog.btnText')" />
@@ -994,6 +1000,9 @@ const scrollDown = () => {
         linear-gradient(#fff 0 0) content-box,
         linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
     mask-composite: exclude;
     pointer-events: none;
 }
@@ -1227,6 +1236,27 @@ const scrollDown = () => {
     margin: 0 auto;
     background: #F6F6F6;
     margin-top: 15px;
+    transition: box-shadow 0.2s ease;
+}
+
+/* 吸顶效果样式 - 优化防闪屏 */
+.tab-content.sticky {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    margin-top: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    /* 确保吸顶时保持原有样式 */
+    background: #F6F6F6;
+    padding: 10px 15px;
+}
+
+/* 吸顶占位元素样式 */
+.tab-content-placeholder {
+    height: 50px; /* 与tab-content高度一致 */
+    background: transparent;
 }
 
 .tab-left {
