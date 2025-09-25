@@ -483,14 +483,14 @@ const scrollDown = () => {
                 </div>
             </div>
         </div>
-        <div class="header-down"  v-if="!getUrlParam('source')">
+        <!-- <div class="header-down"  v-if="!getUrlParam('source')">
             <div class="header-down-text">
                 <span>{{t('headerTop.title')}}</span>
             </div>
             <div class="header-down-content-box">
                 <span>{{t('headerTop.desc')}}</span>
             </div>
-        </div>
+        </div> -->
         <div class="header-down-content">
             <div class="content">
                 <div class="community-header">
