@@ -28,11 +28,6 @@ const currentSortLabel = computed(() => {
     return found ? found.label : ''
 })
 const communityInfo = ref({}) // 存储社区信息
-const communityName = ref('') // 存储社区名称
-const communityHeadUrl = ref('') // 存储社区头像
-const userHeadUrlList = ref([]) // 存储用户头像列表
-const introduction = ref('') // 存储社区简介
-const communityCurrenPersonNum = ref(0) // 存储社区当前人数
 
 // 添加格式化成员数量的计算属性
 const formattedMemberCount = computed(() => {
@@ -175,7 +170,7 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
             const data = response.data.content.data
             communityList.value = Object.values(data)
             const newList = communityList.value[3].map(item => ({
-                userHeadUrl: item.userHeadUrl,
+                userHeadUrl: item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL),
                 userNick: item.userNick,
                 relativeTime: item.relativeTime,
                 contentPreview: item.contentPreview,
@@ -362,7 +357,7 @@ const handleLinkClick = (event, url) => {
 
 <template>
     <div class="box">
-        <!-- <div class="header-top">
+        <div class="header-top">
             <div class="header-top-content">
                 <div class="header-top-left">
                     <img src="@/assets/images/header-top-logo.png" class="logo-img">
@@ -388,110 +383,17 @@ const handleLinkClick = (event, url) => {
                     </div>
                 </div>
             </div>
-        </div> -->
-        <!-- <div class="header-down">
+        </div>
+        <div class="header-down">
             <div class="header-down-text">
                 <span>{{t('headerTop.title')}}</span>
             </div>
             <div class="header-down-content-box">
                 <span>{{t('headerTop.desc')}}</span>
             </div>
-        </div> -->
+        </div>
         <div class="header-down-content">
-            <!-- <div class="header">
-                <div class="left">
-                    <div class="discover" @click="selectTab('discover')">
-                        <span :class="{ 'active-tab': activeTab === 'discover' }">{{t('homeView.message.discover')}}</span>
-                    </div>
-                </div>
-                <div class="right">
-                    <div class="post" @click="handleShowDialog">
-                        <span class="post-text">{{t('homeView.message.post')}}</span>
-                    </div>
-                </div>
-            </div> -->
-            <!-- <div class="banner">
-            <div class="bannerList">
-              
-                <template v-if="loading">
-                <div class="skeleton-avatar" v-for="n in 5" :key="n"></div>
-                </template>
-<template v-else>
-                <div class="banner-info" @click="handleShowDialog" v-for="user in recommendList" :key="user.userNick + user.userHeadUrl">
-                    <div class="avatar">
-                        <img v-lazy="user.userHeadUrl" class="recommend-avatar">
-                    </div>
-                    <div class="recommend-name">
-                        <span class="name-text">{{ user.userNick.length > 4 ? user.userNick.slice(0, 4) + '...' : user.userNick }}</span>
-                    </div>
-                </div>
-                </template>
-</div>
-<div class="more" @click="handleShowDialog">
-    <span class="all">{{t('homeView.message.allPeople')}}</span>
-</div>
-</div> -->
-
-            <!-- <div class="topic">
-                <span class="topic-text">{{t('homeView.message.topic')}}</span>
-                <img src="@/assets/images/sort.png" class="sort-icon"  @click="handleShowDialog" />
-            </div>
-            <div class="topic-list">
-                <div class="all-topic" @click="selectAllTopic">
-                    <span 
-                    class="all-topic-text"
-                    :class="{ 'active-topic': topicsParam.length === 0 }"
-                    >{{t('homeView.message.allTopic')}}</span>
-                </div>
-                 
-                <template v-if="loading">
-                <div class="skeleton-topic" v-for="n in 5" :key="n"></div>
-                </template>
-                <template v-else>
-                <div class="topic-item" v-for="(item, index) in topicNames" :key="index">
-                    <span 
-                        class="topic-item-text" 
-                        :class="{ 'active-topic': topicsParam[0] === item }"
-                        @click="selectTopic(item)"
-                    >{{ item }}</span>
-                </div>
-                </template>
-                <div class="topic-more" @click="handleShowDialog">
-                    <span class="topic-more-text">{{t('homeView.message.moreTopic')}}</span>
-                </div>
-            </div>-->
             <div class="content">
-                <!-- <div class="tab">
-                    <div class="tab-content">
-                        <div class="tab-left">
-                            <div class="Featured" @click="selectContentTab('featured')">
-                                <span class="Featured-text" :class="{ 'active-content-tab': activeContentTab === 'featured' }">{{t('homeView.message.moment')}}</span>
-                            </div>
-                            <div class="announcement" @click="selectContentTab('announcement')">
-                                <span class="announcement-text" :class="{ 'active-content-tab': activeContentTab === 'announcement' }">{{t('homeView.message.announcement')}}</span>
-                            </div>
-                        </div>
-                        <div class="time">
-                            <span class="time-text" @click="showFilter = !showFilter">{{ currentSortLabel }}</span>
-                            <img src="@/assets/images/down-arrow.png" class="down-arrow" />
-                        </div>
-                    </div>
-                    <transition name="fade">
-                        <div v-if="showFilter" class="filter-mask" @click="showFilter = false">
-                            <div class="filter" v-if="showFilter">
-                                <div class="fileter-menu fileter-line"></div>
-                                <div 
-                                v-for="option in sortOptions" 
-                                :key="option.value" 
-                                class="filter-menu"
-                                :class="{active: sortField === option.value}"
-                                @click="handleSort(option)"
-                                >{{ option.label }}</div>
-                                <div class="cancel" @click="showFilter = false">{{t('homeView.message.cancel')}}</div>
-                            </div>
-                        </div>
-                    </transition>
-                </div> -->
                 <div class="community-header">
                     <div class="top">
                         <img v-lazy="communityInfo.headUrl" class="newTop">
