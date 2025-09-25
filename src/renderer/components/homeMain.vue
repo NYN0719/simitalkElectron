@@ -744,7 +744,7 @@ const showCard = async (event, id, objInfo) => {
       x: event.pageX - 300,
       y: event.pageY,
       userInfo: {
-        isFriend: !friend.isBlacklisted,
+        isFriend: true,
         ...friend,
       },
     };

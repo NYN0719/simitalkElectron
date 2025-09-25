@@ -551,7 +551,8 @@ export default {
             file: "Файл",
             outLink: "Внешняя пересылка",
             recentlyChat:'Недавние чаты',
-            preview:'Нажмите на изображение/видео для предпросмотра'
+            preview:'Нажмите на изображение/видео для предпросмотра',
+            personalCard: "Личная карта",
           },
           friendList: {
             //好友列表
@@ -574,9 +575,15 @@ export default {
             noRegistered: "Этот пользователь не зарегистрирован",
             contacts: "Контакты",
             startVoiceCall: "Голосовой звонок",
-          netWorkTip:'Текущая сеть недоступна, голосовой чат невозможен, проверьте настройки сети и попробуйте снова',
-          save: "Сохранить",
-          addressBook: "Управление адресной книгой",
+            netWorkTip:'Текущая сеть недоступна, голосовой чат невозможен, проверьте настройки сети и попробуйте снова',
+            save: "Сохранить",
+            addressBook: "Управление адресной книгой",
+            groupExitSuccess: "Выход из группы успешно",
+            groupExitError: "Выход из группы не удалось",
+            groupDissolveSuccess: "Распустить группу успешно",
+            groupDissolveError: "Распустить группу не удалось",
+            deleteFriendSuccess: "Удалить друга успешно",
+            deleteFriendError: "Удалить друга не удалось",
         },
           groupFileList: {
             //群文件
@@ -886,6 +893,9 @@ export default {
             removeBlackTips: "После удаления из черного список, можно получать сообщения от пользователя",
             removeBlack: "Удалить из черного списка",
             operationSuccess: "Операция выполнена успешно",
+            removeBlacklist: "Удалить из черного списка",
+            removeBlacklistTips: "Удалить из черного списка, можно получать сообщения от пользователя",
+            removeBlacklistSuccess: "Удалить из черного списка успешно",
           },
           universalContextMenu: {
             sendMessage: "Отправить сообщение",

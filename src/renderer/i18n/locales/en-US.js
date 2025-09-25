@@ -545,6 +545,7 @@ export default {
           outLink: "Out forward message",
           recentlyChat:"Recently chatting",
           preview:'Click image/video to preview',
+          personalCard: "Personal card",
         },
         friendList: {
           //Friend list
@@ -570,6 +571,12 @@ export default {
           netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
           save: "Save",
           addressBook: "Address Book Management",
+          groupExitSuccess: "Group exit successfully",
+          groupExitError: "Group exit failed",
+          groupDissolveSuccess: "Group dissolve successfully",
+          groupDissolveError: "Group dissolve failed",
+          deleteFriendSuccess: "Delete friend successfully",
+          deleteFriendError: "Delete friend failed",
         },
         groupFileList: {
           //Group files
@@ -899,6 +906,9 @@ export default {
           removeBlackTips: "Remove from blacklist, you can receive messages from this person",
           removeBlack: "Remove from blacklist",
           operationSuccess: "Operation successful",
+          removeBlacklist: "Remove from blacklist",
+          removeBlacklistTips: "Remove from blacklist, you can receive messages from this person",
+          removeBlacklistSuccess: "Remove from blacklist successfully",
         },
         universalContextMenu: {
           sendMessage: "Send message",

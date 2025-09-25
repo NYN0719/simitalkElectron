@@ -205,7 +205,7 @@
                         </div>
                       </div>
                       <div class="card-footer">
-                        个人名片
+                        {{ getI18nPath("personalCard") }}
                       </div>
                     </div>
                   </div>

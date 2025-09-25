@@ -18,7 +18,7 @@
         <span>{{ getI18nPath('blacklist') }}</span>
       </div>
       <div class="menu-item" @click.stop="handleRemoveBlacklist" v-else>
-        <span>移出黑名单</span>
+        <span>{{ getI18nPath('removeBlacklist') }}</span>
       </div>
       <div class="menu-item danger" @click.stop="handleDelete">
         <span>{{ getI18nPath('deleteContact') }}</span>
@@ -193,7 +193,7 @@ const  handleRemoveBlacklist = async () => {
   emit("hideCard");
   try {
     await ElMessageBox.confirm(
-      '移除黑名单，你将继续接收对方的消息',
+      getI18nPath('removeBlacklistTips'),
       {
         confirmButtonText: getI18nPath('confirm'),
         cancelButtonText: getI18nPath('cancel'),
@@ -208,7 +208,7 @@ const  handleRemoveBlacklist = async () => {
       friendUserId: props.userInfo.userId,
     });
     if (res.resultCode == 200) {
-      createMessage('移出黑名单成功');
+      createMessage(getI18nPath('removeBlacklistSuccess'));
       showBlacklist.value = false
       getFriendListAndGroupList()
       getBlackUserList()

@@ -377,7 +377,7 @@ const handleGroupExit = async (targetId) => {
       const res = await apiController.request("signOutGroup", data);
       
       if (res?.resultCode == 200) {
-        createMessage("退出群聊成功");
+        createMessage(getI18nPath("groupExitSuccess"));
         removeGroupLocally(targetId);
         closeContextMenu();
         await getGroupList();
@@ -399,7 +399,7 @@ const handleGroupExit = async (targetId) => {
           // TODO: 清理本地文件的逻辑
         }
       } else {
-        createMessage("退出群聊失败");
+        createMessage(getI18nPath("groupExitError"));
       }
     }
   } catch (error) {
@@ -420,7 +420,7 @@ const handleGroupDissolve = async (targetId) => {
       });
       
       if (res?.resultCode == 200) {
-        createMessage("解散群聊成功");
+        createMessage(getI18nPath("groupDissolveSuccess"));
         // 本地移除，并关闭菜单
         removeGroupLocally(targetId); // 本地移除
         closeContextMenu(); // 关闭菜单
@@ -453,7 +453,7 @@ const handleGroupDissolve = async (targetId) => {
           // }
         }
       } else {
-        createMessage("解散群聊失败");
+        createMessage(getI18nPath("groupDissolveError"));
       }
     }
   } catch (error) {
@@ -472,7 +472,7 @@ const handleContactDelete = async (targetId) => {
       });
       
       if (res?.resultCode == 200) {
-        createMessage("删除好友成功");
+        createMessage(getI18nPath("deleteFriendSuccess"));
         // 本地移除，并关闭菜单
         removeGroupLocally(targetId); // 本地移除
         closeContextMenu(); // 关闭菜单
@@ -493,7 +493,7 @@ const handleContactDelete = async (targetId) => {
           }
         }
       } else {
-        createMessage("删除好友失败");
+        createMessage(getI18nPath("deleteFriendError"));
       }
     }
   } catch (error) {

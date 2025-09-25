@@ -541,7 +541,8 @@ export default {
           file: "文件",
           outLink: "外部转发消息",
           recentlyChat:'最近聊天',
-          preview:'点击图片/视频可预览'
+          preview:'点击图片/视频可预览',
+          personalCard: "个人名片",
         },
         friendList: {
           //好友列表
@@ -567,6 +568,12 @@ export default {
           netWorkTip:'当前网络不可用，无法语音聊天，检查网络设置后再试',
           save: "保存",
           addressBook: "通讯录管理",
+          groupExitSuccess: "退出群聊成功",
+          groupExitError: "退出群聊失败",
+          groupDissolveSuccess: "解散群聊成功",
+          groupDissolveError: "解散群聊失败",
+          deleteFriendSuccess: "删除好友成功",
+          deleteFriendError: "删除好友失败",
 
         },
         groupFileList: {
@@ -876,6 +883,10 @@ export default {
           removeBlackTips: "移除黑名单后，可以接收用户消息",
           removeBlack: "移出黑名单",
           operationSuccess: "操作成功",
+          removeBlacklist: "移出黑名单",
+          removeBlacklistTips: "移除黑名单后，可以接收用户消息",
+          removeBlacklistSuccess: "移出黑名单成功",
+
         },
         universalContextMenu: {
           sendMessage: "发送消息",
