@@ -2,10 +2,17 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getCommunityGroupList, communityRecommend, getCommunityUserList } from '@/api/home'
+import { isMobile } from '@/utils/isMobile'
 
 const route = useRoute()
 const router = useRouter()
-
+const goDownload = () => {
+    if (isMobile()) {
+        router.push('/appdownload')
+    } else {
+        window.open('http://simitalk.top/appdownload/ios', '_blank');
+    }
+}
 // 根据路由参数确定页面类型
 const pageType = ref(route.params.type || 'member')
 
@@ -190,6 +197,8 @@ const fetchMemberList = async (isLoadMore = false) => {
 
 // 滚动按钮功能
 const showScrollButtons = ref(false)
+const showTopButton = ref(false)
+const showDownButton = ref(false)
 
 // 滚动加载更多
 const handleScroll = () => {
@@ -198,7 +207,14 @@ const handleScroll = () => {
   const clientHeight = document.documentElement.clientHeight || window.innerHeight
   
   // 处理滚动按钮显示/隐藏
-  showScrollButtons.value = scrollTop > 60
+  // TOP按钮：滚动超过60px时显示
+  showTopButton.value = scrollTop > 60
+  
+  // 向下按钮：在页面顶部显示，距离底部100px时隐藏
+  showDownButton.value = scrollTop + clientHeight < scrollHeight - 100
+  
+  // 只有当至少有一个按钮需要显示时才显示按钮组
+  showScrollButtons.value = showTopButton.value || showDownButton.value
   
   // 当滚动到距离底部100px时开始加载
   if (scrollTop + clientHeight >= scrollHeight - 100) {
@@ -255,6 +271,11 @@ onMounted(() => {
   
   // 为所有类型添加滚动监听
   window.addEventListener('scroll', handleScroll)
+  
+  // 初始化滚动按钮状态
+  setTimeout(() => {
+    handleScroll() // 使用现有的handleScroll函数来初始化按钮状态
+  }, 100) // 稍微延迟确保页面内容已加载
 })
 
 // 组件卸载时清理滚动监听
@@ -288,7 +309,7 @@ onUnmounted(() => {
                         </div>
                     </div>
                 </div>
-                <div class="follow">
+                <div class="follow" @click="goDownload">
                     进入
                 </div>
             </div>
@@ -306,7 +327,7 @@ onUnmounted(() => {
                         </div>
                     </div>
                 </div>
-                <div class="follow">
+                <div class="follow" @click="goDownload">
                     关注
                 </div>
             </div>
@@ -324,7 +345,7 @@ onUnmounted(() => {
                         </div>
                     </div>
                 </div>
-                <div class="follow">
+                <div class="follow" @click="goDownload">
                     关注
                 </div>
             </div>         
@@ -371,12 +392,12 @@ onUnmounted(() => {
     <!-- 滚动按钮 -->
     <transition name="fade">
         <div v-if="showScrollButtons" class="scroll-buttons">
-            <div class="scroll-btn top-btn" @click="scrollToTop">
+            <div v-if="showTopButton" class="scroll-btn top-btn" @click="scrollToTop">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                     <path d="M12 4L6 10H10V20H14V10H18L12 4Z" fill="currentColor"/>
                 </svg>
             </div>
-            <div class="scroll-btn down-btn" @click="scrollDown">
+            <div v-if="showDownButton" class="scroll-btn down-btn" @click="scrollDown">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                     <path d="M12 20L18 14H14V4H10V14H6L12 20Z" fill="currentColor"/>
                 </svg>

@@ -5,6 +5,8 @@ import BaseToast from "@/components/simiPublic/BaseToast.vue";
 import { useI18n } from "vue-i18n";
 import { getCommunityInfo, getCommunityInfoNew, getCommentList, getLikeUserList } from "@/api/home";
 import { BASE_OSS_URL } from "@/config";
+import { isMobile } from '@/utils/isMobile'
+
 
 import AppDialog from "@/components/simiPublic/AppDialog.vue";
 const { t } = useI18n();
@@ -296,6 +298,14 @@ function handleForward() {
     handleShowToast(t("homeView.message.shareTips"));
   }
 }
+
+const goDownload = () => {
+    if (isMobile()) {
+        router.push('/appdownload')
+    } else {
+        window.open('http://simitalk.top/appdownload/ios', '_blank');
+    }
+}
 </script>
 
 <template>
@@ -316,7 +326,7 @@ function handleForward() {
             <div class="card-time">{{ formatTime(detail.createTime) }}</div>
           </div>
         </div>
-        <div class="follow-info" @click="handleShowDialog">
+        <div class="follow-info" @click="goDownload">
           <div class="follow-btn">
             <span class="follow-text">{{ t("homeView.message.follow") }}</span>
           </div>
@@ -417,11 +427,11 @@ function handleForward() {
           </div>
       </div>
       <div class="card-menu">
-        <div class="like menu-div">
+        <div class="like menu-div" @click="handleShare" :class="{ 'loading': isLoading }">
           <img src="@/assets/images/nolike-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.likeCount }}</span>
         </div>
-        <div class="comment menu-div">
+        <div class="comment menu-div" @click="handleShare" :class="{ 'loading': isLoading }">
           <img src="@/assets/images/comment-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.commentCount }}</span>
         </div>
@@ -429,7 +439,7 @@ function handleForward() {
           <img src="@/assets/images/forward-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.forwardCount }}</span>
         </div>
-        <div class="hot menu-div">
+        <div class="hot menu-div" @click="handleShare" :class="{ 'loading': isLoading }">
           <img src="@/assets/images/hot-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.browseCount }}</span>
         </div>
