@@ -437,10 +437,7 @@ const scrollDown = () => {
     behavior: 'smooth'
   })
 }
-if(route.query.source){
-    localStorage.setItem('app_source', route.query.source)
-}
-const appSource = localStorage.getItem('app_source')
+const appSource = localStorage.getItem('appSource')
 </script>
 
 <template>

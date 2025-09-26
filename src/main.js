@@ -13,6 +13,37 @@ import { getUrlParam } from '@/utils/getUrlParam'
 axios.defaults.headers.post['Content-Type'] = 'application/json'
 axios.defaults.timeout = 10000
 
+// 防止双击放大和触摸缩放
+document.addEventListener('DOMContentLoaded', function() {
+    // 防止双击放大
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', function (event) {
+        const now = (new Date()).getTime();
+        if (now - lastTouchEnd <= 300) {
+            event.preventDefault();
+        }
+        lastTouchEnd = now;
+    }, false);
+
+    // 防止双指缩放
+    document.addEventListener('touchstart', function (event) {
+        if (event.touches.length > 1) {
+            event.preventDefault();
+        }
+    });
+
+    document.addEventListener('touchmove', function (event) {
+        if (event.touches.length > 1) {
+            event.preventDefault();
+        }
+    }, { passive: false });
+
+    // 防止双击放大
+    document.addEventListener('dblclick', function (event) {
+        event.preventDefault();
+    });
+});
+
 // 在应用挂载前等待地址初始化，确保渲染前就已替换
 initOssBaseUrl().finally(() => {
     const app = createApp(App)
@@ -25,3 +56,4 @@ initOssBaseUrl().finally(() => {
     app.config.globalProperties.$getUrlParam = getUrlParam
     app.mount('#app')
 })
+
