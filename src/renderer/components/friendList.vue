@@ -650,15 +650,22 @@ const handleGlobalClick = (event) => {
     showFriendMenu.value = false;
   }
 };
-
+const refreshAddressBook = (event,data) => {
+  if(data.friendUserIds&&data.friendUserIds.includes(nowSession.value.thirdID)) {
+    // 如果当前的联系人是被删除的联系人，清空选中
+    chatStore.setNowSession({})
+    chatStore.setLastSelectedThirdID(null);
+  }
+  initFriendList();
+}
 onMounted(() => {
-  ipcRenderer.on("refreshAddressBook", initFriendList);
+  ipcRenderer.on("refreshAddressBook", refreshAddressBook);
   // 添加全局点击事件监听器
   document.addEventListener('click', handleGlobalClick);
 });
 
 onUnmounted(() => {
-  ipcRenderer.removeListener("refreshAddressBook",initFriendList);
+  ipcRenderer.removeListener("refreshAddressBook",refreshAddressBook);
   // 移除全局点击事件监听器
   document.removeEventListener('click', handleGlobalClick);
 });

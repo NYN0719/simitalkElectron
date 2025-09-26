@@ -439,6 +439,9 @@ const handleDeleteAction = async () => {
       getAllFriendList();
       ipcRenderer.send("messageToMain", {
         type: "refreshAddressBook",
+        data: {
+          friendUserIds: friendUserIds,
+        },
       });
     }
   } catch (error) {
