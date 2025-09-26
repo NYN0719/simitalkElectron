@@ -22,7 +22,7 @@ export const fetchDownloadInfo = async () => {
     
     const response = await getDownloadUrl()
     
-    if (response?.data?.resultCode === '200' && response?.data?.content) {
+    if (response?.data?.resultCode == '200' && response?.data?.content) {
       const content = response.data.content
       
       // 更新下载链接
