@@ -137,40 +137,39 @@ const handleShare = () => {
         // iOS设备：使用包含communityId的URL Scheme
         scheme = `simi://community?communityId=${communityId}`
         
-        // 使用系统级弹窗方式
-        window.location.href = scheme
+        // 先尝试使用iframe方式，避免显示错误提示
+        const iframe = document.createElement('iframe')
+        iframe.style.display = 'none'
+        iframe.src = scheme
+        document.body.appendChild(iframe)
         
-        // 设置超时重置
+        // 设置超时检测
         setTimeout(() => {
+            document.body.removeChild(iframe)
             isLoading.value = false
-        }, 2000)
+            // 如果App没有安装，跳转到下载页面
+            router.push('/appdownload')
+        }, 1500)
         
         return
     }
     
-    // Android设备：使用visibilitychange检测逻辑
+    // Android设备：使用iframe方式避免错误提示
     scheme = `simi://community?communityId=${communityId}`
     
-    let timer
+    // 使用iframe方式，避免显示错误提示
+    const iframe = document.createElement('iframe')
+    iframe.style.display = 'none'
+    iframe.src = scheme
+    document.body.appendChild(iframe)
     
-    function onVisibilityChange() {
-        if (document.visibilityState === "hidden") {
-            clearTimeout(timer)
-            document.removeEventListener("visibilitychange", onVisibilityChange)
-            isLoading.value = false
-        }
-    }
-    
-    document.addEventListener("visibilitychange", onVisibilityChange)
-    window.location.href = scheme
-    
-    // 添加超时重置，确保isLoading状态能正确重置
-    timer = setTimeout(() => {
-        document.removeEventListener("visibilitychange", onVisibilityChange)
+    // 设置超时检测
+    setTimeout(() => {
+        document.body.removeChild(iframe)
         isLoading.value = false
-        // 如果App没有安装，这里可以添加下载引导逻辑
-        // 但目前和首页保持一致，不自动跳转下载
-    }, 2000)
+        // 如果App没有安装，跳转到下载页面
+        router.push('/appdownload')
+    }, 1500)
 }
 
 onMounted(async () => {
