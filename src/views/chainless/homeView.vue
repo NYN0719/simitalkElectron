@@ -60,7 +60,7 @@ const topicsParam = ref([]) // 选中的话题参数，初始为空数组
 
 
 function handleShowToast(msg) {
-    if (getUrlParam('source') == 1) {
+    if (localStorage.getItem('appSource') == 1 || localStorage.getItem('appSource') == '1') {
         showToast.value = true;
         toastMsg.value = msg;
         return;

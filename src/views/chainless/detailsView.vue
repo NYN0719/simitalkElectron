@@ -104,7 +104,7 @@ const isLoading = ref(false)
 
 // 定义应用 URL Scheme
 const APP_SCHEME_ANDROID = "simi://open"
-const APP_SCHEME_IOS = "simi://open"
+const APP_SCHEME_IOS = "simi://"
 
 // 设备类型检测
 const detectDevice = () => {
@@ -134,42 +134,37 @@ const handleShare = () => {
     let scheme
     
     if (device === "ios") {
-        // iOS设备：使用包含communityId的URL Scheme
-        scheme = `simi://community?communityId=${communityId}`
+        // iOS设备：直接尝试打开App
+        const appScheme = `simi://community?communityId=${communityId}`
+        console.log('尝试打开iOS App:', appScheme)
         
-        // 先尝试使用iframe方式，避免显示错误提示
-        const iframe = document.createElement('iframe')
-        iframe.style.display = 'none'
-        iframe.src = scheme
-        document.body.appendChild(iframe)
+        // 直接使用window.location.href，这是iOS上最可靠的方法
+        window.location.href = appScheme
         
-        // 设置超时检测
+        // 设置一个较短的超时，如果App没有安装，用户会看到错误提示
+        // 然后我们跳转到下载页面
         setTimeout(() => {
-            document.body.removeChild(iframe)
             isLoading.value = false
-            // 如果App没有安装，跳转到下载页面
+            console.log('App可能未安装，跳转到下载页面')
             router.push('/appdownload')
-        }, 1500)
+        }, 2000)
         
         return
     }
     
-    // Android设备：使用iframe方式避免错误提示
-    scheme = `simi://community?communityId=${communityId}`
+    // Android设备：直接尝试打开App
+    const appScheme = `simi://community?communityId=${communityId}`
+    console.log('尝试打开Android App:', appScheme)
     
-    // 使用iframe方式，避免显示错误提示
-    const iframe = document.createElement('iframe')
-    iframe.style.display = 'none'
-    iframe.src = scheme
-    document.body.appendChild(iframe)
+    // 直接使用window.location.href
+    window.location.href = appScheme
     
     // 设置超时检测
     setTimeout(() => {
-        document.body.removeChild(iframe)
         isLoading.value = false
-        // 如果App没有安装，跳转到下载页面
+        console.log('App可能未安装，跳转到下载页面')
         router.push('/appdownload')
-    }, 1500)
+    }, 2000)
 }
 
 onMounted(async () => {

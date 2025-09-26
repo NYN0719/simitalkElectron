@@ -23,7 +23,7 @@ const shareText = computed(() => {
 
 // 定义应用 URL Scheme（需替换为实际值）
 const APP_SCHEME_ANDROID = "simi://open"
-const APP_SCHEME_IOS = "k9j36d://"
+const APP_SCHEME_IOS = "simi://community"
 
 
 // 设备类型检测
@@ -121,25 +121,15 @@ const handleDownload = () => {
     return;
   }
 
-  // 如果已经检测到App已安装，直接打开应用
-  if (isAppInstalled.value) {
-    const scheme = device === 'ios' ? APP_SCHEME_IOS : APP_SCHEME_ANDROID;
-    window.location.href = scheme;
-    isLoading.value = false;
-    return;
-  }
-
+  // 直接尝试打开App
   const scheme = device === 'ios' ? APP_SCHEME_IOS : APP_SCHEME_ANDROID;
+  console.log('尝试打开App:', scheme);
   
-  // 使用iframe方式尝试打开应用，避免显示错误提示
-  const iframe = document.createElement('iframe');
-  iframe.style.display = 'none';
-  iframe.src = scheme;
-  document.body.appendChild(iframe);
-
+  // 直接使用window.location.href打开App
+  window.location.href = scheme;
+  
   // 设置超时检测
   setTimeout(() => {
-    document.body.removeChild(iframe);
     isLoading.value = false;
     // 如果App没有安装，跳转到下载页面
     const links = getDownloadLinks()
@@ -148,7 +138,7 @@ const handleDownload = () => {
     } else if (device === 'android') {
       window.location.href = links.android;
     }
-  }, 1500);
+  }, 2000);
 };
 
 // 页面可见性变化处理
