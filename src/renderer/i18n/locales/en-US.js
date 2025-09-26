@@ -168,7 +168,7 @@ export default {
           },
           chatItemCard: {
             //Business card message
-            cid: "CID",
+            cid: "ID",
             userCard: "Personal card",
           },
           chatItemFile: {
@@ -376,7 +376,9 @@ export default {
           cancelMuteMyself: 'You were unmuted',
           inviteTips:'The group invite has been sent to the group owner and admins. Please wait for their confirmation.',
           changedGroupName: "The group owner modified the group name",
-
+          notFriend: "The other party has enabled friend verification. You are not yet friends, please send a friend request first. After the other party accepts your request, you can chat.",
+          isFriend: "The other party is your friend, cannot send messages",
+          addFriend: "Send friend request",
         },
         contextMenu: {
           //Message interaction & add group friends
@@ -437,7 +439,7 @@ export default {
           choseFriend: "Selected contacts",
           cancel: "Cancel",
           confirm: "Confirm",
-          search: "Support search by remark、nickname、CID",
+          search: "Support search by remark、nickname、ID",
           inputMessage: "Please enter your message",
         },
         draggableRegion: {
@@ -481,7 +483,7 @@ export default {
           cancel: "Cancel",
           recentUse: "Recently used",
           allEmoji: "All emojis",
-          search: "Support search by remark、nickname、CID",
+          search: "Support search by remark、nickname、ID",
           allUser: "Everyone",
           messageTooLong:'Message too long, please re-enter!',
           notActive:'Unregistered',
@@ -543,6 +545,7 @@ export default {
           outLink: "Out forward message",
           recentlyChat:"Recently chatting",
           preview:'Click image/video to preview',
+          personalCard: "Personal card",
         },
         friendList: {
           //Friend list
@@ -554,7 +557,7 @@ export default {
           getVoiceAudioTokenFailTips: "Failed to get audio/video call token!",
           search: "Search",
           name: "Nickname",
-          cid: "CID",
+          cid: "ID",
           sign: "Personal signature:",
           remark: "Note:",
           inputRemark: "Please enter note",
@@ -567,6 +570,13 @@ export default {
           startVoiceCall: "Voice Call",
           netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
           save: "Save",
+          addressBook: "Address Book Management",
+          groupExitSuccess: "Group exit successfully",
+          groupExitError: "Group exit failed",
+          groupDissolveSuccess: "Group dissolve successfully",
+          groupDissolveError: "Group dissolve failed",
+          deleteFriendSuccess: "Delete friend successfully",
+          deleteFriendError: "Delete friend failed",
         },
         groupFileList: {
           //Group files
@@ -605,7 +615,7 @@ export default {
           number: "items",
           networkTips:
             "Current network is unavailable, please check your network settings.",
-          searchGroupUser: "Support search by remark、nickname、CID",
+          searchGroupUser: "Support search by remark、nickname、ID",
           add: "Add",
           delete: "Delete",
           seeMore: "See more",
@@ -828,7 +838,7 @@ export default {
                 choseFriend: "Selected group members",
                 cancel: "Cancel",
                 confirm: "Confirm",
-                search: "Support remark, nickname,CID search",
+                search: "Support remark, nickname,ID search",
                 maxNum:'You can select up to {limit} group members',
             }
           },
@@ -853,7 +863,7 @@ export default {
             cancel:'Cancel',
           },
             MuteManagement: {
-            search:'Support search by remark, nickname,CID',
+            search:'Support search by remark, nickname,ID',
             master:'Group owner',
             deputyMaster:'Administrators',
             member:'Group members',
@@ -872,7 +882,40 @@ export default {
             confirm:'Confirm',
             cancel:'Cancel',
           },
-        }
+        },
+        addFriendReqDialog: {
+          addFriendTittle: "Send friend request message",
+          sendGreet: "Say hello to your new friend!",
+          greet: "Greeting",
+          setFriendRemark: "Set friend remark",
+          remark: "Remark",
+          cancel: "Cancel",
+          send: "Send",
+          sended: "Sent",
+        },
+        userMenuDropdown: {
+          recommendCard: "Recommend card to friend",
+          report: "Report",
+          blacklist: "Add to blacklist",
+          deleteContact: "Delete contact",
+          addBlackTips: "Add to blacklist, you will no longer receive messages from this person",
+          addBlackTips: "Add to blacklist, you will no longer receive messages from this person",
+          addBlack: "Add to blacklist",
+          confirm: "Confirm",
+          cancel: "Cancel",
+          removeBlackTips: "Remove from blacklist, you can receive messages from this person",
+          removeBlack: "Remove from blacklist",
+          operationSuccess: "Operation successful",
+          removeBlacklist: "Remove from blacklist",
+          removeBlacklistTips: "Remove from blacklist, you can receive messages from this person",
+          removeBlacklistSuccess: "Remove from blacklist successfully",
+        },
+        universalContextMenu: {
+          sendMessage: "Send message",
+          dissolveGroup: "Dissolve group",
+          exitGroup: "Exit group",
+          deleteContact: "Delete contact",
+        },
       },
       hook: {
         useBlack: {
@@ -881,6 +924,9 @@ export default {
           addBlack: "Add to blacklist",
           confirm: "Confirm",
           cancel: "Cancel",
+          removeBlackTips: "Remove from blacklist, you can receive messages from this person",
+          removeBlack: "Remove from blacklist",
+          operationSuccess: "Operation successful",
         },
         useFile: {
           greaterThan:'You can only send up to 9 files at a time',
@@ -1172,7 +1218,45 @@ export default {
           disbandGroup: 'Disband Group',
           title:'Group Management',
         },
+        AddressBook: {
+          addressBook: "Address Book Management",
+          all: "All",
+          blacklist: "Blacklist",
+          nickname: "Nickname",
+          remark: "Remark",
+          cid: "ID",
+          search: "Support search by nickname, remark, ID",
+          choosed: "Choosed",
+          cancelChoose: "Cancel Choose",
+          delete: "Delete",
+          removeBlacklist: "Remove Blacklist",
+          saveRemarkFailed: "Save remark failed",
+          saveRemarkSuccess: "Remark modified successfully",
+          person: "Person",
+          deleteSuccess: "Delete successfully",
+          addRemark: "Add remark",
+        },
       },
+      utils:{
+        confirmDialog:{
+          showConfirmWithCheckboxTitle: "Are you sure you want to execute this operation?",
+          showConfirmWithCheckboxCheckboxText: "Clean chat records and delete local images/videos/files",
+          cancel: "Cancel",
+          confirm: "Confirm",
+          showDeleteContactsConfirmMessage: "Are you sure you want to delete this contact? This operation cannot be restored!",
+          showDeleteContactsConfirmMessageBatch: "Are you sure you want to delete the selected {count} contacts? This operation cannot be restored!",
+          showDeleteContactsConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDeleteFriendConfirmMessage: "Are you sure you want to delete the friend {friendName}?",
+          showDeleteFriendConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDeleteSessionConfirmMessage: "Are you sure you want to delete this conversation?",
+          showDeleteSessionConfirmMessageWithName: "Are you sure you want to delete the session {sessionName}?",
+          showDeleteSessionConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showExitGroupConfirmMessage: "Are you sure you want to exit the group {groupName}?",
+          showExitGroupConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDissolveGroupConfirmMessage: "Are you sure you want to dissolve the group {groupName}?",
+          showDissolveGroupConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+        }
+      }
     },
     index: {
       tittle: "SimiTalk",

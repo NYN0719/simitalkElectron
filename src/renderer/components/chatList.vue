@@ -16,7 +16,7 @@
           :key="itemData.clientMsgID"
           :chatItem="itemData"
           :lastItemTime="getLastItemTime(index)"
-          @media-loaded="handleMediaLoaded"
+          @addFriend="addFriend"
         />
         <SensitiveWordsCheck :msg="itemData" />
       </template>
@@ -29,6 +29,7 @@
       <img src="@/assets/doubleArrow.svg" />
       {{unreadInfo.unreadNewMsgCount>99?'99+':unreadInfo.unreadNewMsgCount}} {{ getI18nPath("newMsg") }}
     </div>
+    <AddFriendReqDialog v-model:visible="addFriendShow" :userId="nowSession.thirdID" />
   </div>
 </template>
 
@@ -49,6 +50,7 @@ import SensitiveWordsCheck from "./sensitiveWordsCheck.vue";
 import eventBus from "../common/utils/eventBus.js";
 import { VirtList } from "vue-virt-list";
 import useI18nPath from "@/hook/useI18n";
+import AddFriendReqDialog from "./addFriendReqDialog.vue";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const scroller = ref(null);
 const chatStore = useChatStore();
@@ -56,7 +58,7 @@ const chatListObj = computed(() => chatStore.chatList);
 const nowSession = computed(() => chatStore.nowSession);
 const unreadInfo = computed(() => chatStore.unreadInfo);
 const observer = ref(null);
-
+const addFriendShow = ref(false);
 const loading = ref(false);
 
 // 优化获取上一条消息时间的逻辑
@@ -181,7 +183,9 @@ const scrollToMessage = (clientMsgID) => {
     })
   }
 }
-
+const addFriend = () => {
+  addFriendShow.value = true
+}
 onMounted(() => {
   eventBus.on("scrollToBottom", scrollToBottom);
   eventBus.on("scrollToMessage", scrollToMessage);

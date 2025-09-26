@@ -55,9 +55,13 @@
                         style="width: 100%; height: 100%"
                       />
                     </div>
-                    <span class="markNameClass">{{
-                      item.markName || item.groupName || item.userNick
-                    }}</span>
+                    <AuthBadge 
+                      class="markNameClass"
+                      :nickname="item.markName || item.groupName || item.userNick"
+                      :userId="item.userHeadUrl ? item.userId : null"
+                      :groupId="item.userHeadUrl ? null : item.id"
+                      :type="item.userHeadUrl ? 'user' : 'group'"
+                    />
                   </el-checkbox>
                 </div>
               </div>
@@ -89,9 +93,13 @@
                   style="width: 100%; height: 100%"
                 />
               </div>
-              <span class="markNameClass">{{
-                data.markName || data.groupName || data.userNick
-              }}</span>
+              <AuthBadge 
+                class="markNameClass"
+                :nickname="data.markName || data.groupName || data.userNick"
+                :userId="data.userHeadUrl ? data.userId : null"
+                :groupId="data.userHeadUrl ? null : data.id"
+                :type="data.userHeadUrl ? 'user' : 'group'"
+              />
               <div class="deleicon" @click="deleSelectFriend(data, i)">
                 <el-icon>
                   <CircleClose />
@@ -181,6 +189,26 @@
                   <div v-if="item.msgType == 5" class="contentClass">
                     {{ item.fileName }} {{ getI18nPath("file") }}
                   </div>
+                  <div v-if="item.msgType == 6" class="contentClass">
+                    <div class="userInfoCard">
+                      <div class="card-content">
+                        <div class="card-header">
+                          <CommonAvatarImage 
+                            :url="getParseDataProp(item,'userHeadUrl')" 
+                            :name="`user-${getParseDataProp(item,'userId')}`" 
+                            alt="card avatar" 
+                          />
+                        </div>
+                        <div class="card-body">
+                          <div class="card-title">{{ parsedData(item).userNick }}</div>
+                          <div>ID:{{ parsedData(item).userName }}</div>
+                        </div>
+                      </div>
+                      <div class="card-footer">
+                        {{ getI18nPath("personalCard") }}
+                      </div>
+                    </div>
+                  </div>
                   <div v-if="item.msgType == 70" class="contentClass">
                     {{ getI18nPath("outLink") }}
                   </div>
@@ -262,6 +290,7 @@ import useNowSession from "@/hook/useNowSeesion";
 const { nowSession } = useNowSession();
 import ChatItemForward from "@/components/chatItems/chatItemForward.vue";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import AuthBadge from "@/components/AuthBadge.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { PREVIEW_SOURCE } from "@/constants/index";
@@ -394,13 +423,18 @@ watch(
 
 const parsedData = (item) => {
   try {
-    if (item?.msgType == 25) {
+    if (item?.msgType == 25 || item?.msgType == 6) {
       return JSON.parse(item?.msgContent);
     }
   } catch (e) {
     return item?.msgContent;
   }
 };
+
+const getParseDataProp = (item,prop) => {
+  return parsedData(item)[prop];
+}
+
 const getUrl = async (localUrl) => {
   const message = await getImageBase64(localUrl);
   if (message.code == 200) {
@@ -559,7 +593,7 @@ const filteredList = computed(() => {
   const fList = friendList.value
     .map((item) => {
       // 保留原始选中状态
-      const filteredData = item.data
+      let filteredData = item.data
         .map((ele) => {
           const key = ele.userId || ele.id;
           return {
@@ -576,6 +610,11 @@ const filteredList = computed(() => {
             ele.groupName?.toLowerCase().includes(searchKeyLower) ||
             ele.userNick?.toLowerCase().includes(searchKeyLower) 
         );
+
+      if(props.forwardMsgList.length == 1 && props.forwardMsgList[0].msgType == 6){
+        const userInfo = JSON.parse(props.forwardMsgList[0].msgContent);
+        filteredData = filteredData.filter(ele => ele.userId != userInfo.userId);
+      }
 
       return filteredData;
     })
@@ -656,7 +695,8 @@ const submitForwardOneByOne = async () => {
         data.msgContent = getChatItemContent(data);
         data.msgType = 0;
       }
-      console.log('data',data)
+      
+      
       const message = messageManager.getMessage(data);
       sendForwardMessage.messageList[i].push(message);
     });
@@ -834,6 +874,23 @@ onMounted(async () => {
   color: #000;
   padding-bottom: 2px;
 }
+
+// AuthBadge 组件样式 - 边框宽度跟随昵称长度
+:deep(.auth-container) {
+  display: inline-flex !important;
+  width: auto !important;
+  margin-left: 5px;
+  max-width: 165px;
+  
+  .nickname {
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+.deleicon{
+  margin-left: auto;
+}
 .mt-10 {
   margin-bottom: 20px;
 }
@@ -887,6 +944,7 @@ onMounted(async () => {
 .header-box {
   width: 36px;
   height: 36px;
+  margin-right: 2px;
 }
 .header {
   border-radius: 12px;
@@ -899,7 +957,7 @@ onMounted(async () => {
   max-width: 100%;
   /* 确保不超出父容器 */
   overflow: hidden;
-  padding: 8px 12px;
+  padding: 8px 10px;
   border-radius: 8px;
   transition: background-color 0.2s ease;
   cursor: pointer;
@@ -1115,6 +1173,59 @@ onMounted(async () => {
 }
 .forwardMessageClass{
   border: #f2f2f2 solid 1px;
+}
+
+.userInfoCard{
+  width: 200px;
+  border: #eaeaea solid 1px;
+  border-radius: 10px;
+  padding: 10px;
+  margin: 0 auto;
+  .card-content{
+    display: flex;
+  }
+  .card-header{
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    overflow: hidden;
+    min-width: 40px;
+    img{
+      width: 100%;
+      height: 100%;
+    }
+  }
+  .card-body{
+    margin-left: 10px;
+    color: #999;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    .card-title{
+      color: #000;
+      font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px;
+    }
+    .card-id{
+      font-size: 14px;
+      color: #999;
+    }
+    .card-name{
+      font-size: 16px;
+      font-weight: bold;
+    }
+  }
+  .card-footer{
+    font-size: 14px;
+    color: #999;
+    text-align: left;
+    margin-top: 10px;
+    border-top: #eaeaea solid 1px;
+    padding-top: 10px;
+  }
 }
 </style>
 <style>

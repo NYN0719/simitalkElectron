@@ -54,7 +54,7 @@
           </div>
         </div>
         <div class="editContent_item">
-          <div class="editContent_item_left">CID</div>
+          <div class="editContent_item_left">ID</div>
           <div
             class="editContent_item_right"
             @click="copyTost(userInfo.userName)"

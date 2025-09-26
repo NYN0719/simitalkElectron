@@ -134,7 +134,7 @@ import { userStore } from '../ipcMain/ipcMainUserStore'
   *   messageTranslateContent 翻译内容
   *   messageTranslateStatus 翻译状态
  */
-interface ChatDataStruct {
+export interface ChatDataStruct {
   ID?: number;
   // 消息所属会话id
   sessionID: number;

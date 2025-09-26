@@ -30,7 +30,8 @@ import {
   getSingleChatById,
 } from "@/common/utils/ipcRender/ipcRenderChat";
 import CommonAvatarImage from "./commonAvatarImage.vue";
-import { MESSAGE_MAX_LENGTH } from "@/constants";
+import AuthBadge from "@/components/authBadge.vue";
+import { MESSAGE_MAX_LENGTH,LOCALMESSAGE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 import { createMessage } from "@/common/plugins/globalMessage";
 import { getState, setState } from "@/store";
@@ -713,6 +714,17 @@ const insertTextAtCaret = (text) => {
   }
 };
 const sendContent = async (nowSession) => {
+  let isFirend = true
+  if(!chatStore.isFriend&&nowSession.thirdType==0){
+    isFirend = false
+    // 滞后 插入本地消息
+    nextTick(()=>{
+      ipcRenderer.send("insertLocalMessage", {
+        messageType: LOCALMESSAGE.NOT_FRIEND,
+        sessionID: nowSession.thirdID,
+      });
+    })
+  }
   // 获取所有图片元素和文本内容
   eventBus.emit("scrollToBottom");
   const images = editor.value.getElementsByTagName("img");
@@ -780,6 +792,7 @@ const sendContent = async (nowSession) => {
         targetID: nowSession.thirdID,
         disturbSetting: nowSession.disturbSetting,
         isTop: nowSession.isTop,
+        msgState: isFirend?2:3,
         messageBody: {
           clientMessageId,
           callIdList: chatStore.callListArr.map((item) => item.userId),
@@ -791,6 +804,7 @@ const sendContent = async (nowSession) => {
         "sendMessage",
         `${nowSession.thirdType == 1 ? "group" : "friend"}_${nowSession.thirdID}`
       );
+      
       // eventBus.emit("scrollToBottom");
     }
   }
@@ -1999,7 +2013,11 @@ function startVoiceCall(){
                 class="user-avatar"
               />
             </div>
-            <div class="userName">{{ item.userMarkName || item.userNick }}</div>
+            <AuthBadge 
+              :nickname="item.userMarkName || item.userNick"
+              :user-id="item.userId"
+              type="user"
+            />
             <!-- 未注册 -->
             <div class="unregistered" v-if="item.notActive == 1">
               {{ getI18nPath("notActive") }}

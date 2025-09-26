@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from "vue";
+import { ref, computed, watch, onMounted, nextTick, h } from "vue";
 import { useAsyncData, UseAsyncDataController } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import { setUserState, getUserState } from "@/store/userStore";
@@ -13,11 +13,13 @@ import groupFileList from "@/components/groupFileList.vue"; // 群文件
 import forwardSession from "@/components/forwardSession.vue"; // 转发
 import hebingMsg from "@/components/message/hebingMsg.vue";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import AuthBadge from "@/components/AuthBadge.vue";
 import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
-import { ElMessageBox, ElMessage } from "element-plus";
+import { ElMessageBox, ElMessage,ElCheckbox } from "element-plus";
 import { getGroupList } from "@/common/utils/init";
+import { showExitGroupConfirm, showDeleteSessionConfirm, showSimpleConfirm } from "@/common/utils/confirmDialog";
 import ChatWarning from "./chatWarning.vue";
 import { updateSessionStatus } from "@/api/session";
 import MultiSelectBar from "@/components/MultiSelectBar.vue";
@@ -38,7 +40,6 @@ import {
   changeSessionTableDist,
   sendMessage,
 } from "@/common/utils/ipcRendererEvents.js";
-import useBlack from "@/hook/useBlack";
 import { useOnline } from "@/store/store";
 import useTranslate from "@/hook/useTranslate";
 import { debounce } from "@/common/utils";
@@ -46,32 +47,17 @@ import { debounce } from "@/common/utils";
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline;
 const chatStore = useChatStore();
-const { addblack } = useBlack();
-const nowSession = computed(() => {
-  return ref(chatStore.nowSession).value;
-});
-const nowGroup = computed(() => {
-  return ref(chatStore.nowGroup).value;
-});
+const nowSession = computed(() => chatStore.nowSession);
+const nowGroup = computed(() => chatStore.nowGroup);
 
-const forwardSessionShow = ref(false);
+
 const chatHistoryloading = ref(false);
 
-const forwardMsgList = computed(() => {
-  return chatStore.forwardMsgList;
-});
+
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const groupNameInputRef = ref(null);
 
-watch(
-  () => forwardMsgList.value,
-  (newText) => {
-    if (newText.length > 0) {
-      forwardSessionShow.value = true;
-    }
-  }
-);
 
 //窗口可拖动
 const isDragging = ref(false);
@@ -177,7 +163,7 @@ const sessionGG = async (nowSession) => {
                 setUserState("sessionListMap", sessionListMap);
               }
               }
-             
+
             })
             .catch((error) => {
               if (error.code !== "ERR_CANCELED") {
@@ -363,25 +349,6 @@ const changeGroupUserSetting = (num) => {
   // chatStore.setNowSession(nowSession.value);
 
   return;
-  // }
-  // const userInfo = await getUserInfo();
-  // const reData = {
-  //   userId: userInfo.id,
-  //   groupId: nowSession.value.thirdID,
-  //   disturbSetting: moredrawerObj.value.disturbSetting ? 1 : 0,
-  //   isTopChat: moredrawerObj.value.isTopChat ? 1 : 0,
-  //   isShowCard: 1,
-  // };
-  // await useAsyncData("groupUpdateUserSetting", reData).then(async (res) => {
-  //   nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
-  //   nowSession.value.disturbSetting = moredrawerObj.value.disturbSetting
-  //     ? 1
-  //     : 0;
-  //   nowSession.value.unreadNum = 0;
-  //   changeSessionTableDist(nowSession.value);
-  //   // chatStore.setNowSession(nowSession.value);
-  //   updateSessionobj(nowSession.value);
-  // });
 };
 const changeGroupSetting = async () => {
   const userInfo = await getUserInfo();
@@ -408,13 +375,9 @@ const addFriendClcik = async (val, num) => {
   moredrawer.value = false;
   addFriendShow.value = true;
 };
-// 黑名单
-const addblackClick = async () => {
-  moredrawer.value = false;
-  addblack(); // 加入黑名单
-};
+
 const groupQrCodeVisible = computed(()=>{
-  return nowSession.value.thirdType === 1 
+  return nowSession.value.thirdType === 1
 })
 // 显示群二维码
 const showGroupQrCode = async () => {
@@ -426,7 +389,7 @@ const showGroupQrCode = async () => {
     groupInfo =  groupDetail.value
   }else{
     // 从通讯录进入该群后 群详情接口防抖没有数据所以取pinia的
-    groupInfo = nowGroup.value 
+    groupInfo = nowGroup.value
   }
   if (!groupInfo || !groupInfo.groupQrcodeUrl) {
     return;
@@ -443,7 +406,7 @@ const showGroupQrCode = async () => {
 
 const groupManagementVisible = computed(()=>{
   return nowSession.value.thirdType === 1&&
-  (moredrawerObj.value.isGroupMaster||moredrawerObj.value.isDeputyGroupMaster) 
+  (moredrawerObj.value.isGroupMaster||moredrawerObj.value.isDeputyGroupMaster)
 })
 // 显示群组管理
 const showGroupManagement = async () => {
@@ -455,7 +418,7 @@ const showGroupManagement = async () => {
     isGroupMaster:  moredrawerObj.value.isGroupMaster,
     isDeputyGroupMaster: moredrawerObj.value.isDeputyGroupMaster,
   };
-  
+
   ipcRenderer.send("open-group-management", data);
   await syncReplaceGroupUsers(nowSession.value.thirdID)
 };
@@ -472,7 +435,13 @@ function clearMsg() {
   ElMessageBox.confirm(getI18nPath("cleanMsgHistoryTips"), {
     confirmButtonText: getI18nPath("confirm"),
     cancelButtonText: getI18nPath("cancel"),
-    showClose: true,
+    center: true,
+    customClass: "group-name-confirm-dialogFriendList",
+    lockScroll: false,
+    modal: true,
+    distinguishCancelAndClose: true,
+    dangerouslyUseHTMLString: false,
+    showClose: false,
   }).then(() => {
     deleteSessionHistory(nowSession.value);
     nowSession.value.sessionContent = "";
@@ -485,27 +454,45 @@ function clearMsg() {
 }
 // 退出群聊
 const exitChat = async () => {
-  moredrawer.value = false;
-  const userInfo = await getUserInfo();
-  const msg = ref(getI18nPath("exitGroup"));
-  ElMessageBox.confirm(msg.value, {
-    confirmButtonText: getI18nPath("confirm"),
-    cancelButtonText: getI18nPath("cancel"),
-  }).then(async () => {
-    // 群主
-    const data = {
-      userId: userInfo.id,
-      groupId: nowSession.value.thirdID,
-    };
-  
-    await apiController.request("signOutGroup", data);
-    ElMessage({
-      type: "success",
-      message: getI18nPath("success"),
-    });
-    getGroupList();
-    sessionGG(nowSession.value);
-  });
+  try {
+    const result = await showExitGroupConfirm();
+    
+    if (result.confirmed) {
+      moredrawer.value = false;
+      
+      // 后续逻辑保持不变
+      const userInfo = await getUserInfo();
+      const data = {
+        userId: userInfo.id,
+        groupId: nowSession.value.thirdID,
+      };
+      const res = await apiController.request("signOutGroup", data);
+      if (res?.resultCode == 200) {
+       
+        if (result.checkboxValue) {
+          try {
+            deleteSessionHistory(nowSession.value);
+            deleteSessionGroud(nowSession.value);
+            console.log("清理会话数据成功");
+          } catch (error) {
+            console.error("清理会话数据失败:", error);
+          }
+          chatStore.setNowSession({});
+          chatStore.setLastSelectedThirdID(null);
+          nowSession.value.ID = "";
+          nowSession.value.sessionContent = "";
+          setState({}, "selectedfriend");
+          // TODO: 清理本地文件的逻辑
+        }
+        getGroupList();
+        sessionGG(nowSession.value);
+      } else {
+        createMessage("退出群聊失败");
+      }
+    }
+  } catch (error) {
+    console.error("退出群组操作失败:", error);
+  }
 };
 // 群公告
 const announcementShow = ref(false);
@@ -533,7 +520,7 @@ const filteredList = computed(() => {
           .includes(searchGroupName.value.toLowerCase()) ||
         item.userNick
           .toLowerCase()
-          .includes(searchGroupName.value.toLowerCase()) || 
+          .includes(searchGroupName.value.toLowerCase()) ||
           item.userName
           .toLowerCase()
           .includes(searchGroupName.value.toLowerCase())
@@ -618,9 +605,9 @@ const updateFriendMarkName = async () => {
   if (isProcessing) {
     return;
   }
-  
+
   isProcessing = true;
-  
+
   try {
     if (newGroupName.value.trim() === "") {
       ElMessage.error(getI18nPath("groupNameNull"));
@@ -631,7 +618,7 @@ const updateFriendMarkName = async () => {
       return;
     }
     else {
-      
+
       // 显示二次确认框
       try {
         await ElMessageBox.confirm(
@@ -645,7 +632,7 @@ const updateFriendMarkName = async () => {
 
           }
         );
-        
+
         // 用户点击确认后执行修改逻辑
         inputMarkName.value = false;
         const userInfo = await getUserInfo();
@@ -682,11 +669,11 @@ const updateFriendMarkName = async () => {
       } catch (error) {
         // 用户点击取消或关闭对话框的回调处理
         console.log('用户取消了群名称修改');
-        
+
         // 重置输入框状态
         inputMarkName.value = false;
         showEditIcon.value = false;
-        
+
         // 恢复原始群名称
         newGroupName.value = nowSession.value.sessionName;
       }
@@ -808,28 +795,42 @@ const isShow = computed(() => {
   }
 });
 const delSession = async () => {
-  ElMessageBox.confirm(getI18nPath("deleteSessionTips"), {
-    confirmButtonText: getI18nPath("confirm"),
-    cancelButtonText: getI18nPath("cancel"),
-  }).then(() => {
-    deleteSessionGroud(nowSession.value);
-    moredrawer.value = false;
-    nowSession.value.ID = "";
-    ElMessage({
-      type: "success",
-      message: getI18nPath("deleteSuccess"),
-    });
-    nowSession.value.sessionContent = "";
-    chatStore.setNowSession({});
-    deleteSessionHistory(nowSession.value);
-    chatStore.setLastSelectedThirdID(null);
-    setState({}, "selectedfriend");
-  });
-};
+  try {
+    const result = await showDeleteSessionConfirm();
+    
+    if (result.confirmed) {
+      if (result.checkboxValue) {
+        deleteSessionGroud(nowSession.value); // 删除会话
+        moredrawer.value = false; // 关闭详情
+        deleteSessionHistory(nowSession.value); // 删除会话历史
+        nowSession.value.sessionContent = ""; // 清空会话内容 
+        setState({}, "selectedfriend"); // 清空最后选择的会话
+        chatStore.setNowSession({}); // 清空会话
+        chatStore.setLastSelectedThirdID(null); // 清空最后选择的会话
+        nowSession.value.ID = ""; // 清空会话ID
+      } else {
+        deleteSessionGroud(nowSession.value);
+        moredrawer.value = false;
+        chatStore.setNowSession({});
+        nowSession.value.ID = "";
+        setState({}, "selectedfriend");
+      }
+    }
+  } catch (error) {
+    console.error("删除会话操作失败:", error);
+  }
+}
 const deleteGrounp = () => {
   ElMessageBox.confirm(getI18nPath("deleteGroupTips"), {
     confirmButtonText: getI18nPath("confirm"),
     cancelButtonText: getI18nPath("cancel"),
+    center: true,
+    customClass: "group-name-confirm-dialogFriendList",
+    lockScroll: false,
+    modal: true,
+    distinguishCancelAndClose: true,
+    dangerouslyUseHTMLString: false,
+    showClose: false,
   }).then(() => {
     deleteSessionGroud(nowSession.value);
     moredrawer.value = false;
@@ -995,6 +996,19 @@ watch(
   },
   { deep: true }
 );
+watch(
+  () => chatStore.navInd,
+  async (newVal) => {
+    if(nowSession?.value.thirdType == 1){
+      sessionGG(nowSession.value);
+    }else{
+      if(newVal == 1){
+        chatStore.getIsFriendFn(nowSession.value.thirdID)
+      }
+    }
+  },
+  { deep: true }
+);
 
 const handleSidebarMouseEnter = () => {
   const sidebar = document.querySelector(".sidebar");
@@ -1002,7 +1016,7 @@ const handleSidebarMouseEnter = () => {
     sidebar.style.overflow = "auto";
   }
 };
- 
+
 const isMac = ref(false);
 
 onMounted(async () => {
@@ -1010,15 +1024,15 @@ onMounted(async () => {
   // 监听群邀请横幅事件
   ipcRenderer.on('group-invite-banner', (event, data) => {
 
-    
+
     // 无论是否为当前会话，均更新到全局 banner 状态，供会话列表展示
     chatStore.setGroupInviteBanner(data);
   });
-  
+
   // 测试监听器：监听所有特殊事件
   ipcRenderer.on('execute-special-event', (event, data) => {
 
-    
+
     // 测试：只要是objectType为10就显示提示
     if (data.objectType === 10) {
       // 无论是否为当前会话，均更新到全局 banner 状态，供会话列表展示
@@ -1030,14 +1044,16 @@ onMounted(async () => {
       });
     }
   });
-  
+
   ipcRenderer.on("refreshGroupDetail", () => {
     sessionGG(nowSession.value)
   });
-  
+
   ipcRenderer.on("user-mute", (event, data) => {
     sessionGG(nowSession.value)
   })
+
+  
   // 获取系统信息
   try {
     const systemInfo = await ipcRenderer.invoke("get-system-info");
@@ -1169,17 +1185,14 @@ const changeNewSession = (session) => {
 // 处理横幅点击事件
 const handleBannerClick = (event) => {
 
-  
+
   // 隐藏当前用户的横幅
   chatStore.hideGroupInviteBanner(nowSession.value.thirdID);
 
-  
+
   // 打开群管理功能
   showGroupManagement();
 };
-
-
-
 </script>
 <template>
   <div class="homemain">
@@ -1235,7 +1248,12 @@ const handleBannerClick = (event) => {
             }"
           >
             <p class="main-box-top-title" @click="showMore">
-              {{ nowSession.sessionName }}
+              <AuthBadge 
+                :nickname="nowSession.sessionName"
+                :userId="nowSession.thirdType === 0 ? nowSession.thirdID : null"
+                :groupId="nowSession.thirdType === 1 ? nowSession.thirdID : null"
+                :type="nowSession.thirdType === 0 ? 'user' : 'group'"
+              />
             </p>
             <span
               @click="showMore"
@@ -1251,17 +1269,22 @@ const handleBannerClick = (event) => {
               alt=""
               class="icon_more"
               @click="showMore"
-              :style="{marginTop:!isMac ? '10px' : '0px'}"
+              :style="{ marginTop: !isMac ? '10px' : '0px' }"
             />
           </div>
-          <div class="group-invite-tips" 
-               v-if="chatStore.isGroupInviteBannerVisible(nowSession.thirdID)" 
-               @click="handleBannerClick"
-               @touchstart="handleBannerClick"
-               @touchend="handleBannerClick"
-               style="app-region: no-drag;"
-               :data-debug="`show: ${chatStore.isGroupInviteBannerVisible(nowSession.thirdID)}, thirdID: ${nowSession.thirdID}`">
-            <img src="../assets/images/group-invite.png" class="group-invite-icon">
+          <div
+            class="group-invite-tips"
+            v-if="chatStore.isGroupInviteBannerVisible(nowSession.thirdID)"
+            @click="handleBannerClick"
+            @touchstart="handleBannerClick"
+            @touchend="handleBannerClick"
+            style="app-region: no-drag"
+            :data-debug="`show: ${chatStore.isGroupInviteBannerVisible(nowSession.thirdID)}, thirdID: ${nowSession.thirdID}`"
+          >
+            <img
+              src="../assets/images/group-invite.png"
+              class="group-invite-icon"
+            />
             <span>{{ getI18nPath("newInviteGroup") }}</span>
           </div>
           <el-tooltip
@@ -1351,10 +1374,7 @@ const handleBannerClick = (event) => {
         :destroy-on-close="false"
         append-to="#main-chat-contain"
       >
-        <div
-          class="moredrawer"
-          v-if="!groupDetails"
-        >
+        <div class="moredrawer" v-if="!groupDetails">
           <div class="moredrawer-input">
             <el-input
               class="moredrawer-top-search"
@@ -1391,12 +1411,21 @@ const handleBannerClick = (event) => {
                       {{ getI18nPath("notReg") }}
                     </div>
                   </div>
-                  <span> {{ item.userMarkName || item.userNick }}</span>
+                  <AuthBadge 
+                    :nickname="item.userMarkName || item.userNick"
+                    :userId="item.userId"
+                    type="user"
+                    :border-radius="4"
+                  />
                 </li>
               </template>
               <template v-else>
                 <!-- 骨架屏显示 -->
-                <li v-for="i in 14" :key="`skeleton-${i}`" class="skeleton-item">
+                <li
+                  v-for="i in 14"
+                  :key="`skeleton-${i}`"
+                  class="skeleton-item"
+                >
                   <div class="skeleton-avatar"></div>
                   <div class="skeleton-text"></div>
                 </li>
@@ -1415,7 +1444,13 @@ const handleBannerClick = (event) => {
                   :name="`user-${nowSession.thirdID}`"
                   alt=""
                 />
-                <span>{{ nowSession.sessionName }}</span>
+                <AuthBadge 
+                  :nickname="nowSession.sessionName"
+                  :userId="nowSession.thirdType === 0 ? nowSession.thirdID : null"
+                  :groupId="nowSession.thirdType === 1 ? nowSession.thirdID : null"
+                  :type="nowSession.thirdType === 0 ? 'user' : 'group'"
+                  class="session-list-info-name"
+                />
               </li>
               <li class="add" @click="addFriendClcik(nowSession.thirdType, 0)">
                 <img
@@ -1458,28 +1493,32 @@ const handleBannerClick = (event) => {
                 @click="typeShow = true"
               >
                 {{ getI18nPath("seeMore") }}
-                <img src="../assets/images/icon_arrow.png" alt="" style="width: 12px; height: 12px; transform: rotate(90deg);"/>
+                <img
+                  src="../assets/images/icon_arrow.png"
+                  alt=""
+                  style="width: 12px; height: 12px; transform: rotate(90deg)"
+                />
               </div>
             </ul>
             <div class="moredrawer-top-box">
               <!-- 群组名称部分 -->
               <template v-if="!showMoreLoading">
-                <div v-if="nowSession.thirdType === 1" class="groupNameContainer">
+                <div
+                  v-if="nowSession.thirdType === 1"
+                  class="groupNameContainer"
+                >
                   <div class="top-box-title">
-                  {{ getI18nPath("groupName") }}
+                    {{ getI18nPath("groupName") }}
                   </div>
                   <div style="justify-content: flex-end">
-                    <div
-                      v-if="!inputMarkName"
-                      class="seesionName-container"
-                    >
+                    <div v-if="!inputMarkName" class="seesionName-container">
                       <p class="seesionName">
-                        {{ nowSession.sessionName }} 
+                        {{ nowSession.sessionName }}
                       </p>
                       <el-icon
                         size="16"
                         v-show="moredrawerObj.isGroupMaster"
-                        style="cursor: pointer; color: #7f7f7f;"
+                        style="cursor: pointer; color: #7f7f7f"
                         @click="toggleMarkNameInput"
                         ><Edit
                       /></el-icon>
@@ -1489,7 +1528,7 @@ const handleBannerClick = (event) => {
                       v-model="newGroupName"
                       :placeholder="getI18nPath('inputRemark')"
                       class="remark-input"
-                      style="width: 100%;"
+                      style="width: 100%"
                       size="small"
                       ref="groupNameInputRef"
                       @blur="handleBlur"
@@ -1497,11 +1536,13 @@ const handleBannerClick = (event) => {
                       @keyup.enter="handleEnter"
                     />
                   </div>
-                  
                 </div>
               </template>
               <!-- 骨架屏显示 -->
-              <div v-if="showMoreLoading && nowSession.thirdType === 1" class="skeleton-box">
+              <div
+                v-if="showMoreLoading && nowSession.thirdType === 1"
+                class="skeleton-box"
+              >
                 <div class="skeleton-title"></div>
                 <div class="skeleton-content"></div>
               </div>
@@ -1534,10 +1575,13 @@ const handleBannerClick = (event) => {
                 </div>
               </template>
               <!-- 群公告骨架屏 -->
-              <div v-if="showMoreLoading && nowSession.thirdType === 1" class="skeleton-box">
+              <div
+                v-if="showMoreLoading && nowSession.thirdType === 1"
+                class="skeleton-box"
+              >
                 <div>
-                  <div class="skeleton-title" style="margin-bottom: 8px;"></div>
-                  <div class="skeleton-content" style="width: 180px;"></div>
+                  <div class="skeleton-title" style="margin-bottom: 8px"></div>
+                  <div class="skeleton-content" style="width: 180px"></div>
                 </div>
                 <div class="skeleton-arrow"></div>
               </div>
@@ -1555,23 +1599,20 @@ const handleBannerClick = (event) => {
               </div>
               <div v-if="groupManagementVisible" @click="showGroupManagement">
                 <div>
-                  <p class="top-box-title">{{ getI18nPath("groupManagement") }}</p>
+                  <p class="top-box-title">
+                    {{ getI18nPath("groupManagement") }}
+                  </p>
                 </div>
                 <img src="../assets/images/icon_arrow.png" alt="" />
               </div>
-              
+              <!-- 举报 -->
               <div @click="reportclcik">
                 <div>
                   <p class="top-box-title">{{ getI18nPath("report") }}</p>
                 </div>
                 <img src="../assets/images/icon_arrow.png" alt="" />
               </div>
-              <!-- <div @click="addblackClick" v-if="nowSession.thirdType !== 1">
-              <div>
-                <p class="top-box-title">黑名单</p>
-              </div>
-              <img src="../assets/images/icon_arrow.png" alt="" />
-            </div> -->
+            
             </div>
             <div class="moredrawer-top-box">
               <div>
@@ -1611,12 +1652,10 @@ const handleBannerClick = (event) => {
           <!-- <p class="moredrawer-btn" @click="deleFriend">删除好友</p> -->
           <p
             class="moredrawer-btn"
-            v-if="nowSession.thirdType === 1&& !moredrawerObj.isGroupMaster"
+            v-if="nowSession.thirdType === 1 && !moredrawerObj.isGroupMaster"
             @click="exitChat()"
           >
-            {{
-              getI18nPath("exitGroup")
-            }}
+            {{ getI18nPath("exitGroup") }}
           </p>
           <p class="moredrawer-btn" @click="clearMsg()">
             {{ getI18nPath("cleanMsgHistory") }}
@@ -1662,10 +1701,13 @@ const handleBannerClick = (event) => {
       :userInfoMsg="userInfoMsg"
       :isGroupMaster="moredrawerObj.isGroupMaster"
       :noticeMsg="noticeMsg"
-      :isDeputyGroupMaster="(filteredList || []).some(
-      (item) =>
-        item.isDeputyGroupMaster == 1 && item.userId == chatStore.userInfo?.id
-    )"
+      :isDeputyGroupMaster="
+        (filteredList || []).some(
+          (item) =>
+            item.isDeputyGroupMaster == 1 &&
+            item.userId == chatStore.userInfo?.id
+        )
+      "
       @getannuncementList="sessionGG(nowSession)"
     ></announcement>
     <!-- 群文件 -->
@@ -1674,12 +1716,7 @@ const handleBannerClick = (event) => {
       v-model:groupFileShow="groupFileShow"
       :nowSession="nowSession"
     ></groupFileList>
-    <!-- 转发 -->
-    <forwardSession
-      v-if="forwardSessionShow"
-      v-model:forwardSessionShow="forwardSessionShow"
-      :forwardMsgList="forwardMsgList"
-    ></forwardSession>
+    
     <hebingMsg v-if="chatStore.hebingMsgData.show" />
     <save-file-dialog
       v-if="saveDialogVisible"
@@ -1798,7 +1835,7 @@ const handleBannerClick = (event) => {
         // padding-left: 27px;
         position: relative;
         flex-direction: column;
-        padding:20px 0 5px 25px;
+        padding: 20px 0 5px 25px;
         min-height: 39px;
         .main-box-top-title {
           line-height: 22px;
@@ -1921,6 +1958,31 @@ const handleBannerClick = (event) => {
             margin-top: 8px;
             padding-bottom: 2px;
           }
+          
+          // AuthBadge 组件样式定制 - 与 session-list-info-name 保持一致
+          :deep(.auth-container) {
+          
+            justify-content: center;
+            margin-top: 2px;
+            max-width: 90%;
+            
+            
+            .nickname {
+              font-size: 12px;
+              text-align: center;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
+            &.user-auth {
+              padding: 2px ;            // 更大内边距
+            }
+            .user-auth-icon {
+              width: 12px;                 // 更小图标
+              height: 12px;
+              margin-right: 2px;           // 更大间距
+            }
+          }
         }
 
         li:nth-child(4n) {
@@ -1931,6 +1993,25 @@ const handleBannerClick = (event) => {
           img {
             border-radius: 10px;
           }
+          .session-list-info-name{
+            font-size: 13px;
+            margin-top: 5px;
+            // width: 100%;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+            
+            :deep(.auth-container) {
+              max-width: 100%;
+              overflow: hidden;
+              
+              .nickname {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+              }
+            }
+          }
         }
       }
 
@@ -1938,11 +2019,11 @@ const handleBannerClick = (event) => {
         width: 100%;
         padding: 10px 0;
         border-bottom: 1px solid #ebebeb;
-        
+
         .top-box-title {
-            font-weight: 600;
-            flex-shrink: 0;
-          }
+          font-weight: 600;
+          flex-shrink: 0;
+        }
         div {
           display: flex;
           align-items: center;
@@ -1960,7 +2041,7 @@ const handleBannerClick = (event) => {
             color: #191919;
             max-width: 90%;
             // flex-shrink: 0;
-          
+
             .seesionName-container {
               display: flex;
               align-items: center;
@@ -1970,12 +2051,12 @@ const handleBannerClick = (event) => {
               transition: all 0.2s ease;
               padding: 4px 8px;
               border-radius: 4px;
-              
+
               &:hover {
                 background-color: rgba(0, 0, 0, 0.05);
               }
             }
-            
+
             .seesionName {
               white-space: nowrap;
               /* 确保文本在一行内显示 */
@@ -1988,7 +2069,7 @@ const handleBannerClick = (event) => {
               flex: 1;
               margin-right: 8px;
             }
-            
+
             .edit-icon {
               width: 14px;
               height: 14px;
@@ -2020,24 +2101,32 @@ const handleBannerClick = (event) => {
             height: 20px;
           }
         }
-        .groupNameContainer{
+        .groupNameContainer {
           display: block;
-          .top-box-title{margin-bottom: 10px;}
-          .seesionName-container{
+          .top-box-title {
+            margin-bottom: 10px;
+          }
+          .seesionName-container {
             align-items: start;
             padding: 0;
             flex-direction: row;
             justify-content: start;
-            .seesionName{max-width: 90%;}
-            p{flex: none!important;}
-            &:hover{
+            .seesionName {
+              max-width: 90%;
+            }
+            p {
+              flex: none !important;
+            }
+            &:hover {
               background-color: transparent;
             }
-            
           }
-          input{
-            padding:0; border: none; font-size: 14px; background: rgba(0, 0, 0, 0.05);
-            &:focus{
+          input {
+            padding: 0;
+            border: none;
+            font-size: 14px;
+            background: rgba(0, 0, 0, 0.05);
+            &:focus {
               outline: none;
             }
           }
@@ -2175,7 +2264,7 @@ const handleBannerClick = (event) => {
 }
 .userHead {
   position: relative;
-  .header{
+  .header {
     object-fit: cover;
   }
 }
@@ -2279,9 +2368,9 @@ const handleBannerClick = (event) => {
   line-height: 32px !important;
 }
 :deep(.el-input__wrapper) {
-    background: #eaeaea !important;
-    border-radius: 6px !important;
-    outline: none !important;
+  background: #eaeaea !important;
+  border-radius: 6px !important;
+  outline: none !important;
 }
 </style>
 <style>
@@ -2319,7 +2408,7 @@ const handleBannerClick = (event) => {
 
 .group-name-confirm-dialog .el-message-box__btns {
   text-align: center;
-  padding-bottom:15px;
+  padding-bottom: 15px;
   padding-top: 30px;
 }
 

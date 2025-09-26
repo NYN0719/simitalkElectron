@@ -1,0 +1,867 @@
+<template>
+  <div class="address-book">
+    <div class="main-content">
+      <!-- 左侧导航栏 -->
+      <div class="sidebar">
+        <div class="title">
+          <h3 v-show="!isMac">{{ getI18nPath("addressBook") }}</h3>
+        </div>
+        <div
+          class="nav-item"
+          :class="{ active: activeTab === 'all' }"
+          @click="activeTab = 'all'"
+        >
+          {{ getI18nPath("all") }} ({{ allContacts.length }})
+        </div>
+        <div
+          class="nav-item"
+          :class="{ active: activeTab === 'blacklist' }"
+          @click="activeTab = 'blacklist'"
+        >
+          {{ getI18nPath("blacklist") }} ({{ blacklistContacts.length }})
+        </div>
+      </div>
+
+      <!-- 右侧内容区域 -->
+      <div class="content">
+        <!-- 顶部标题栏 -->
+        <div class="top-bar">
+          <div class="title" v-show="isMac">
+            {{ getI18nPath("addressBook") }}
+          </div>
+          <div class="search-box">
+            <el-input
+              v-model="searchKeyword"
+              :placeholder="getI18nPath('search')"
+              prefix-icon="Search"
+              clearable
+            />
+          </div>
+        </div>
+        <!-- 联系人列表 -->
+        <div class="contact-list">
+          <div class="list-header">
+            <div class="checkbox-column">
+              <el-checkbox
+                class="address-checkbox"
+                v-model="selectAll"
+                @change="handleSelectAll"
+                :indeterminate="isIndeterminate"
+              />
+            </div>
+            <div class="nickname-column">
+              {{ getI18nPath("nickname") }}</div>
+            <div class="remark-column">{{ getI18nPath("remark") }}</div>
+            <div class="cid-column">{{ getI18nPath("cid") }}</div>
+          </div>
+          <div
+            class="contact-list-container"
+            v-loading="loading"
+            element-loading-background="rgba(255, 255, 255, 0.3)"
+            :style="{
+              height: filteredContacts.length * 62 + 'px',
+              maxHeight:selectedCount > 0 ? 'calc(100vh - 240px)' : 'calc(100vh - 130px)',
+            }"
+          >
+            <RecycleScroller
+              ref="scrollerRef"
+              :items="filteredContacts"
+              :item-size="60"
+              key-field="id"
+              :buffer="200"
+              :prerender="10"
+              v-slot="{ item: contact }"
+              style="height: 100%"
+            >
+              <div
+                :key="contact.id"
+                class="contact-item"
+                :class="{ selected: contact.selected }"
+                @click="handleContactClick(contact)"
+              >
+                <div class="checkbox-column">
+                  <el-checkbox
+                    class="address-checkbox"
+                    v-model="contact.selected"
+                    :disabled="contact.artificialType == 2"
+                    @click.stop
+                  />
+                </div>
+                <div class="nick-box">
+                  <div class="avatar-column">
+                  <el-avatar :size="32" :src="contact.avatar" shape="square">
+                    {{ contact.nickname?.charAt(0) || "U" }}
+                  </el-avatar>
+                </div>
+                <div class="nickname-column">
+                  <AuthBadge 
+                    :nickname="contact.nickname"
+                    :user-id="contact.id"
+                    type="user"
+                    :border-radius="20"
+                    custom-padding="4px 8px"
+                    :search-keyword="searchKeyword"
+                    :icon-size="16"
+                />
+                </div>
+                </div>
+                <div class="remark-column" @click.stop="focusRemark(contact)">
+                  <el-input
+                    :ref="(el) => setItemRef(el, contact)"
+                    v-if="contact.editRemark"
+                    :maxlength="18"
+                    v-model.trim="contact.remark"
+                    @blur="blurRemark(contact)"
+                    @keyup.enter="saveRemark(contact)"
+                    @click.stop
+                  />
+                  <span
+                    v-else-if="contact.remark"
+                    v-html="getHighlightedText(contact.remark || '')"
+                  ></span>
+                  <span v-else class="add-remark">{{ getI18nPath('addRemark') }}</span>
+                </div>
+                <div
+                  class="cid-column"
+                  v-html="getHighlightedText(contact.cid)"
+                ></div>
+              </div>
+            </RecycleScroller>
+          </div>
+        </div>
+
+        <!-- 底部操作栏 -->
+        <div class="footer-actions" v-show="selectedCount > 0">
+          <div class="selection-info">
+            <span
+              >{{ getI18nPath("choosed") }} {{ selectedCount }}
+              {{ getI18nPath("person") }}</span
+            >
+            <el-link
+              @click="clearSelection"
+              v-if="selectedCount > 0"
+              style="color: #5e6b8f"
+            >
+              {{ getI18nPath("cancelChoose") }}
+            </el-link>
+          </div>
+
+          <div class="action-buttons">
+            <div
+              class="btn-item"
+              @click="
+                handleBlacklistAction(activeTab === 'all' ? 'add' : 'remove')
+              "
+            >
+              <img src="../assets/images/addressBook/black.png" alt="" />
+              <span>{{
+                activeTab === "all"
+                  ? getI18nPath("blacklist")
+                  : getI18nPath("removeBlacklist")
+              }}</span>
+            </div>
+
+            <div
+              class="btn-item"
+              @click="handleDeleteAction"
+              v-if="activeTab === 'all'"
+            >
+              <img src="../assets/images/addressBook/delete.png" alt="" />
+              <span>{{ getI18nPath("delete") }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, watch, nextTick } from "vue";
+import { ElCheckbox } from "element-plus";
+import { useAsyncData } from "@/api";
+import { getUserInfo } from "@/store";
+import useI18nPath from "@/hook/useI18n";
+import useBlack from "@/hook/useBlack";
+import { showDeleteContactsConfirm } from "@/common/utils/confirmDialog";
+const { batchAddBlack, batchRemoveBlack } = useBlack();
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { ipcRenderer } = window.electron;
+import {
+  getFriendList as syncFriendListToDB,
+  getBlacklistList as syncBlacklistListToDB,
+} from "@/common/utils/init";
+import { createMessage } from "@/common/plugins/globalMessage";
+import AuthBadge from "@/components/authBadge.vue";
+
+// 响应式数据
+const activeTab = ref("all");
+const searchKeyword = ref("");
+const selectAll = ref(false);
+const isIndeterminate = ref(false);
+const remarkInputRef = ref({});
+const scrollerRef = ref(null);
+const loading = ref(false);
+// 联系人数据
+const allContacts = ref([]);
+
+const blacklistContacts = ref([]);
+
+// 计算属性
+const filteredContacts = computed(() => {
+  const contacts =
+    activeTab.value === "all" ? allContacts.value : blacklistContacts.value;
+
+  if (!searchKeyword.value?.trim()) {
+    return contacts;
+  }
+
+  // 优化：预处理搜索关键词，避免重复转换
+  const searchTerm = searchKeyword.value.toLowerCase().trim();
+
+  return contacts.filter((contact) => {
+    // 优化：添加空值检查并使用可选链操作符
+    const nickname = contact.nickname?.toLowerCase() || "";
+    const remark = contact.remark?.toLowerCase() || "";
+    const cid = contact.cid?.toLowerCase() || "";
+
+    return (
+      nickname.includes(searchTerm) ||
+      remark.includes(searchTerm) ||
+      cid.includes(searchTerm)
+    );
+  });
+});
+
+const selectedCount = computed(() => {
+  return filteredContacts.value.filter((contact) => contact.selected).length;
+});
+
+// 滚动到选中的联系人
+const scrollToSelectedContact = () => {
+  if (!scrollerRef.value) return;
+  
+  const selectedContacts = filteredContacts.value.filter(contact => contact.selected);
+  if (selectedContacts.length === 0) return;
+  
+  // 找到第一个选中的联系人在列表中的索引
+  const firstSelectedIndex = filteredContacts.value.findIndex(contact => contact.selected);
+  if (firstSelectedIndex === -1) return;
+  
+  // 滚动到该位置
+  nextTick(() => {
+    if (scrollerRef.value) {
+      // 尝试不同的滚动方法
+      if (scrollerRef.value.scrollToItem) {
+        scrollerRef.value.scrollToItem(firstSelectedIndex);
+      } else if (scrollerRef.value.scrollToIndex) {
+        scrollerRef.value.scrollToIndex(firstSelectedIndex);
+      } else if (scrollerRef.value.scrollTo) {
+        scrollerRef.value.scrollTo(firstSelectedIndex * 62); // 60是item-size
+      }
+    }
+  });
+};
+
+// 监听选中状态变化，自动滚动到选中项
+watch(selectedCount, (newCount, oldCount) => {
+  if (newCount > 0 && oldCount === 0) {
+    // 从0个选中变为有选中时，滚动到选中项
+    scrollToSelectedContact();
+  }
+});
+
+// 创建高亮HTML字符串
+const getHighlightedText = (text) => {
+  if (!text || !searchKeyword.value?.trim()) {
+    return text || "";
+  }
+
+  const searchTerms = searchKeyword.value
+    .trim()
+    .split(/\s+/)
+    .filter((term) => term.length > 0);
+  if (searchTerms.length === 0) {
+    return text;
+  }
+
+  let highlightedText = text.toString();
+
+  // 对每个搜索词进行高亮
+  searchTerms.forEach((term) => {
+    const regex = new RegExp(
+      `(${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`,
+      "gi"
+    );
+    highlightedText = highlightedText.replace(
+      regex,
+      '<span class="search-highlight">$1</span>'
+    );
+  });
+
+  return highlightedText;
+};
+const setItemRef = (el, item) => {
+  remarkInputRef.value[item.id] = el;
+};
+const focusRemark = (contact) => {
+  const copyRemark = contact.remark;
+  filteredContacts.value.forEach((contact) => {
+    contact.editRemark = false;
+  });
+  contact.editRemark = true;
+  contact.copyRemark = copyRemark;
+  nextTick(() => {
+    remarkInputRef.value[contact.id]?.focus();
+  });
+};
+const blurRemark = (contact) => {
+  contact.editRemark = false;
+  contact.remark = contact.copyRemark;
+};
+const saveRemark = async (contact) => {
+  if(!contact.remark) {
+    blurRemark(contact);
+    return;
+  }
+  const reData = {
+    userId: userInfo.value.id,
+    friendUserId: contact.id,
+    friendMarkName: contact.remark ? contact.remark : contact.nickname,
+  };
+  contact.remark = contact.remark ? contact.remark : contact.nickname;
+  const res = await useAsyncData("userUpdateFriendMarkName", reData);
+  if (res.resultCode !== "200") {
+    createMessage(getI18nPath("saveRemarkFailed"));
+    return;
+  } else {
+    createMessage(getI18nPath("saveRemarkSuccess"));
+    syncFriendListToDB();
+    contact.editRemark = false;
+    // 通知主渲染进程更新会话
+    ipcRenderer.send("messageToMain", {
+      type: "refreshSessionItem",
+      data: {
+        thirdID: contact.id,
+        sessionName: contact.remark ? contact.remark : contact.nickname,
+      },
+    });
+  }
+};
+
+const handleSelectAll = (checked) => {
+  filteredContacts.value.forEach((contact) => {
+    if (contact.artificialType !== 2) {
+      contact.selected = checked;
+    }
+  });
+  updateSelectAllState();
+};
+
+const updateSelectAllState = () => {
+  const selectedContacts = filteredContacts.value.filter(
+    (contact) => contact.selected && contact.artificialType != 2
+  );
+  const totalContacts = filteredContacts.value.length;
+
+  if (selectedContacts.length === 0) {
+    selectAll.value = false;
+    isIndeterminate.value = false;
+  } else if (selectedContacts.length === totalContacts) {
+    selectAll.value = true;
+    isIndeterminate.value = false;
+  } else {
+    selectAll.value = false;
+    isIndeterminate.value = true;
+  }
+};
+
+const clearSelection = () => {
+  filteredContacts.value.forEach((contact) => {
+    contact.selected = false;
+  });
+  selectAll.value = false;
+  isIndeterminate.value = false;
+};
+
+const handleBlacklistAction = async (type = "add") => {
+  const selectedContacts = filteredContacts.value.filter(
+    (contact) => contact.selected && contact.artificialType != 2
+  );
+
+  if (selectedContacts.length === 0) {
+    return;
+  }
+
+  const userIds = selectedContacts.map((contact) => contact.id);
+  if (type === "add") {
+    const { friendList, blacklistList } = await batchAddBlack(userIds);
+    getAllFriendList(friendList);
+    getBlackList(blacklistList);
+  } else {
+    const { friendList, blacklistList } = await batchRemoveBlack(userIds);
+    getAllFriendList(friendList);
+    getBlackList(blacklistList);
+  }
+  clearSelection();
+};
+
+const handleDeleteAction = async () => {
+  const selectedContacts = filteredContacts.value.filter(
+    (contact) => contact.selected && contact.artificialType != 2
+  );
+
+  if (selectedContacts.length === 0) {
+    return;
+  }
+
+  try {
+    const result = await showDeleteContactsConfirm(selectedContacts.length);
+    if (result.confirmed) {
+      const friendUserIds = selectedContacts.map((contact) => contact.id);
+      const reData = {
+        userId: userInfo.value.id,
+        friendUserIds: friendUserIds,
+      };
+      await useAsyncData("batchDeleteFriend", reData);
+
+      if (result.checkboxValue) {
+        ipcRenderer.send("messageToMain", {
+          type: "batchClearFriendAndHistory",
+          data: {
+            friendUserIds: friendUserIds,
+          },
+        });
+      }
+      createMessage(getI18nPath("deleteSuccess"));
+      clearSelection();
+      syncFriendListToDB();
+      getAllFriendList();
+      ipcRenderer.send("messageToMain", {
+        type: "refreshAddressBook",
+      });
+    }
+  } catch (error) {
+    console.error("删除联系人失败:", error);
+  }
+};
+const getBlackList = async (inputData) => {
+  try {
+    let blackListData = [];
+    if (inputData) {
+      blackListData = inputData;
+    } else {
+      const params = { userId: userInfo.value.id };
+      const data = await useAsyncData("blackList", params);
+      blackListData = data?.content?.data;
+    }
+    if (Array.isArray(blackListData) && blackListData.length > 0) {
+      const contacts = blackListData
+        .flatMap((e) => (Array.isArray(e?.data) ? e.data : []))
+        .map((friend) => genFriendData(friend))
+        .filter((contact) => contact !== null);
+
+      blacklistContacts.value = contacts;
+    } else {
+      blacklistContacts.value = [];
+    }
+  } catch (error) {
+    console.error("获取黑名单失败:", error);
+    blacklistContacts.value = [];
+  }
+};
+
+const handleContactClick = (contact) => {
+  // 客服不允许删除和拉黑
+  if (contact.artificialType == 2) {
+    return;
+  }
+  contact.selected = !contact.selected;
+};
+watch(
+  () => activeTab.value,
+  () => {
+    if (activeTab.value === "blacklist") {
+      getBlackList();
+    } else {
+      getAllFriendList();
+    }
+    clearSelection();
+  }
+);
+const isMac = ref(false);
+const genFriendData = (friend) => {
+  return {
+    id: friend.userId,
+    nickname: friend.userNick,
+    remark: friend.markName,
+    cid: friend.userName,
+    avatar: friend.userHeadUrl,
+    artificialType: friend.artificialType,
+    selected: false,
+    editRemark: false,
+  };
+};
+const getAllFriendList = async (inputData) => {
+  loading.value = true;
+  try {
+    let friendData = [];
+    if (inputData) {
+      friendData = inputData;
+    } else {
+      const reData = {
+        userId: userInfo.value.id,
+      };
+      const data = await useAsyncData("userFiendList", reData);
+      friendData = data?.content?.data || [];
+    }
+    const friendListData = friendData.flatMap((e) =>
+      Array.isArray(e?.data) ? e.data : []
+    );
+    if (Array.isArray(friendListData) && friendListData.length > 0) {
+      const result = [];
+      for (let i = 0; i < friendListData.length; i++) {
+        const item = friendListData[i];
+        if (!item || item.notActive === 1) {
+          continue;
+        }
+        const contact = genFriendData(item);
+        if (contact !== null) {
+          result.push(contact);
+        }
+      }
+      allContacts.value = result;
+    } else {
+      // 处理空数据情况
+      allContacts.value = [];
+    }
+  } catch (error) {
+    console.error("加载联系人数据失败:", error);
+    allContacts.value = [];
+  } finally {
+    loading.value = false;
+  }
+};
+const initAndSyncDataDB = async () => {
+  const [friendList, blacklistList] = await Promise.all([
+    syncFriendListToDB(),
+    syncBlacklistListToDB(),
+  ]);
+  getAllFriendList(friendList);
+  getBlackList(blacklistList);
+};
+const userInfo = ref(null);
+// 生命周期
+onMounted(async () => {
+  userInfo.value = await getUserInfo();
+  initAndSyncDataDB();
+  const systemInfo = await ipcRenderer.invoke("get-system-info");
+  if (systemInfo.osName !== "macOS") {
+    isMac.value = false;
+  } else {
+    isMac.value = true;
+  }
+});
+</script>
+
+<style scoped lang="less">
+.address-book {
+  height: 100vh;
+  background-color: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+
+  .main-content {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+
+    .sidebar {
+      width: 240px;
+      background-color: #ededed;
+      padding: 0;
+      .title {
+        height: 48px;
+        line-height: 48px;
+        font-size: 16px;
+        padding-left: 20px;
+        font-weight: 600;
+        color: #333;
+        app-region: drag;
+      }
+      .nav-item {
+        padding: 16px 20px;
+        cursor: pointer;
+        color: #666;
+        font-size: 14px;
+        transition: all 0.2s;
+        // border-bottom: 1px solid #e0e0e0;
+
+        &:hover {
+          background-color: #e8e8e8;
+        }
+
+        &.active {
+          background-color: #e1e1e1;
+          color: #333;
+          font-weight: 500;
+        }
+      }
+    }
+
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: #fff;
+      .top-bar {
+        height: 48px;
+        background-color: #fff;
+        // border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        color: #000;
+        justify-content: space-between;
+        app-region: drag;
+        .title {
+          font-size: 18px;
+          font-weight: 600;
+          color: #333;
+        }
+
+        .search-box {
+          width: 300px;
+          app-region: no-drag;
+          :deep(.el-input__wrapper) {
+            background-color: #eaeaea;
+            border: none;
+            box-shadow: none;
+          }
+        }
+      }
+      .address-checkbox {
+        margin: 6px 5px 0 5px;
+        :deep(.el-checkbox__inner) {
+          width: 20px;
+          height: 20px;
+          border-radius: 20px !important;
+          // 取消原本动画
+          transition: all 0s !important;
+          &::after {
+            // 取消原本动画
+            transition: all 0s !important;
+          }
+        }
+        :deep(.el-checkbox__input.is-indeterminate .el-checkbox__inner:before) {
+          top: 8px !important;
+        }
+      }
+      .contact-list-container {
+        overflow-y: auto;
+      }
+      .contact-list {
+        flex: 1;
+        overflow-y: auto;
+
+        .list-header {
+          display: flex;
+          align-items: center;
+          padding: 3px 20px;
+          // background-color: #fafafa;
+          border-bottom: 1px solid #ededed;
+          font-weight: 500;
+          color: #666;
+          font-size: 14px;
+          position: sticky;
+          top: 0;
+          background-color: #fff;
+          z-index: 10;
+
+          .checkbox-column {
+            width: 50px;
+            display: flex;
+            justify-content: center;
+          }
+
+          .nickname-column {
+            flex: 1;
+            color: #000;
+            padding: 0 10px;
+            min-width: 0; // 允许flex项目缩小
+            overflow: hidden; // 确保超出部分被隐藏
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            
+            :deep(.auth-container) {
+              /* 方法1: 使用 clamp() 函数 - 响应式宽度 */
+              width: clamp(60px, 80%, 200px); /* 最小60px，首选80%，最大200px */
+              
+              /* 方法2: 使用 min() 函数 - 选择较小值 */
+              /* width: min(80px, 50%); */
+              
+              /* 方法3: 使用 max() 函数 - 选择较大值 */
+              /* width: max(60px, 30%); */
+              
+              /* 方法4: 使用 calc() 函数 - 计算值 */
+              /* width: calc(80px + 0%); */ /* 固定宽度 */
+              /* width: calc(0px + 80%); */ /* 百分比宽度 */
+              
+              min-width: 0;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
+          }
+
+          .remark-column {
+            flex: 1;
+            color: #000;
+            padding: 0 10px;
+            .add-remark {
+              color: #5e6b8f;
+              cursor: pointer;
+            }
+          }
+
+          .cid-column {
+            flex: 1;
+            color: #000;
+            padding: 0 10px;
+          }
+        }
+
+        .contact-item {
+          display: flex;
+          align-items: center;
+          padding: 12px 20px;
+          transition: background-color 0.2s;
+          position: relative;
+
+          // 使用伪元素创建从昵称开始的连续边框
+          &::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 90px; // 复选框(50px) + 头像(40px)
+            right: 0;
+            height: 1px;
+            background-color: #f0f0f0;
+          }
+
+          &:hover {
+            background-color: #f9f9f9;
+          }
+
+          &.selected {
+            background-color: #f2f2f2 !important;
+          }
+          .nick-box{
+            flex: 1;
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            padding: 0 10px;
+          }
+          .checkbox-column {
+            width: 50px;
+            display: flex;
+            justify-content: center;
+          }
+
+          .avatar-column {
+            width: 40px;
+            white-space: nowrap;
+            .el-avatar {
+              background-color: #ddd;
+              color: #666;
+              font-size: 14px;
+            }
+          }
+
+          .nickname-column {
+            font-weight: 500;
+            color: #000;
+            overflow: hidden; // 确保超出部分被隐藏
+            
+            :deep(.nickname) {
+              display: inline-block;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              max-width: calc(30vw - 180px);
+            }
+          }
+
+          .remark-column {
+            flex: 1;
+            padding: 0 10px;
+            color: #000;
+            min-width: 100px;
+            min-height: 16px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+
+          .cid-column {
+            flex: 1;
+            color: #000;
+            padding: 0 10px;
+          }
+        }
+      }
+
+      .footer-actions {
+        height: 146px;
+        background-color: #ededed;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        .selection-info {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          color: #000;
+          font-size: 14px;
+          align-self: end;
+          margin-bottom: 30px;
+        }
+
+        .action-buttons {
+          display: flex;
+
+          .btn-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 58px;
+            margin: 10px 13px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #191919;
+            img {
+              width: 36px;
+              height: 36px;
+              padding: 10px;
+              border-radius: 50%;
+              background: #fff;
+              margin-bottom: 10px;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// 搜索高亮样式
+:deep(.search-highlight) {
+  color: #397ff9 !important;
+  font-weight: bold !important;
+  transition: all 0.2s ease !important;
+}
+</style>

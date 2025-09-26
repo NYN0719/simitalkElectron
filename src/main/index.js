@@ -49,6 +49,7 @@ import './ipcMain/ipcMainPreview';
 import './ipcMain/ipcMainVoiceCall';
 import "./ipcMain/ipcMainSetup";
 import './ipcMain/ipcMainGroupManagement';
+import './ipcMain/ipcMainAddressBook';
 import { registerMediaHandlers } from "./mediaManager";
 import { registerHotkeyIpcHandlers } from "./ipcMain/ipcMainHotKey.js";
 import "./appShortcuts.js"; // 导入应用内快捷键管理器
@@ -85,6 +86,11 @@ let messageCount = 0;
 let messageStartTime = 0;
 let isAppInitialized = false; // 添加启动标志
 let isWindowReady = false; // 添加窗口就绪标志
+
+// Windows任务栏闪烁相关变量
+let taskbarFlashInterval = null;
+let taskbarFlashCount = 0;
+const MAX_TASKBAR_FLASH_COUNT = 10; // 最大闪烁次数
 
 // 修改播放声音的函数
 async function playNotificationSound(msgBelong) {
@@ -175,6 +181,38 @@ async function playNotificationSound(msgBelong) {
   lastPlayTime = now;
 }
 
+// Windows任务栏闪烁功能
+function startTaskbarFlash() {
+  if (process.platform !== "win32" || !myWindow || taskbarFlashInterval) {
+    return;
+  }
+  
+  taskbarFlashCount = 0;
+  taskbarFlashInterval = setInterval(() => {
+    if (taskbarFlashCount >= MAX_TASKBAR_FLASH_COUNT) {
+      stopTaskbarFlash();
+      return;
+    }
+    
+    // 使用Windows API让任务栏图标闪烁
+    myWindow.flashFrame(true);
+    taskbarFlashCount++;
+  }, 1000); // 每秒闪烁一次
+}
+
+function stopTaskbarFlash() {
+  if (taskbarFlashInterval) {
+    clearInterval(taskbarFlashInterval);
+    taskbarFlashInterval = null;
+    taskbarFlashCount = 0;
+    
+    // 停止闪烁
+    if (myWindow && process.platform === "win32") {
+      myWindow.flashFrame(false);
+    }
+  }
+}
+
 // 修改 updateUnreadCount 函数
 function updateUnreadCount(count, msgBelong = 1) {
   if (count > unreadCount) {
@@ -200,6 +238,15 @@ function updateUnreadCount(count, msgBelong = 1) {
       if (tray) {
         tray.setTitle("");
       }
+    }
+  } else if (process.platform === "win32") {
+    // Windows: 任务栏闪烁
+    if (count > 0 && myWindow && myWindow.isMinimized()) {
+      // 开始任务栏闪烁
+      startTaskbarFlash();
+    } else if (count === 0) {
+      // 停止任务栏闪烁
+      stopTaskbarFlash();
     }
   }
 }
@@ -246,10 +293,22 @@ function createWindow() {
     mainWindow.show();
   });
 
+  // 监听窗口显示事件
+  mainWindow.on("show", () => {
+    // 停止任务栏闪烁
+    if (process.platform === "win32") {
+      stopTaskbarFlash();
+    }
+  });
+
   // 监听窗口获得焦点事件
   mainWindow.on("focus", () => {
     // 清除未读消息计数
     // updateUnreadCount(0);
+    // 停止任务栏闪烁
+    if (process.platform === "win32") {
+      stopTaskbarFlash();
+    }
   });
   mainWindow.on("blur", () => {
     notifyRenderer("windowBlur", {});
@@ -539,7 +598,10 @@ if (!gotTheLock) {
       }
     });
     app.on("before-quit", () => {
-
+      // 清理任务栏闪烁定时器
+      if (process.platform === "win32") {
+        stopTaskbarFlash();
+      }
       // 在这里执行清理或保存状态
       app.quit();
       // 例如，保存用户数据或状态

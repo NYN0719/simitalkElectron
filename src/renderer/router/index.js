@@ -50,6 +50,13 @@ const routes = [
 		exact: true
 	},
 	// 添加托盘悬停窗口路由
+	// 添加通讯录管理窗口路由
+	{
+		path: '/addressBook',
+		name: 'AddressBook',
+		component: () => import('@/views/AddressBook.vue'),
+		exact: true
+	},
 	{
 		path: '/tray-hover',
 		name: 'TrayHover',

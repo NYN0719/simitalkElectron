@@ -1,0 +1,67 @@
+// 认证标志样式
+
+// 用户认证图标 - 只是图标本身，无边框
+.user-auth-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain; // 替代background-size: contain
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+
+// 群组认证图标 - 显示在昵称后方，无边框
+.group-auth-badge {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain; // 替代background-size: contain
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+// 认证容器 - 用于包装昵称和认证标志
+.auth-container {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  
+  // 用户认证容器 - 整个容器有圆形边框，包含图标+昵称
+  &.user-auth {
+    border: 1px solid;
+    border-radius: 12px; // 圆角边框
+    padding: 2px 6px;
+    border-color: #F5993D; // 默认边框颜色，会被动态设置覆盖
+    min-width: 0; // 允许容器缩小
+    
+    .user-auth-icon {
+      order: 1;
+      flex-shrink: 0; // 确保图标不会被压缩
+    }
+    .nickname {
+      order: 2;
+      flex: 1;
+      min-width: 0; // 允许flex项目缩小到内容以下
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+  }
+  
+  // 群组认证容器 - 标志在后，无边框
+  &.group-auth {
+    .nickname {
+      order: 1;
+    }
+    .group-auth-badge {
+      order: 2;
+    }
+  }
+}
+
+// // 昵称样式
+// .nickname {
+//   // display: inline-block;
+// }
+

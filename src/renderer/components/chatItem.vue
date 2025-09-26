@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
 import AvatarImage from "@/components/AvatarImage.vue";
+import AuthBadge from "@/components/authBadge.vue";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, isMsgCanSelect } from "@/common/utils";
 import { useAsyncData } from "@/api";
@@ -12,7 +13,7 @@ import { ElMessage } from "element-plus";
 const { nowSession } = useNowSession();
 const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
-import { MESSAGE_TYPE } from "@/constants";
+import { MESSAGE_TYPE , LOCALMESSAGE} from "@/constants";
 import ChatItemText from "./chatItems/chatItemText.vue";
 import ChatItemImage from "./chatItems/chatItemImage.vue";
 import ChatItemVideo from "./chatItems/chatItemVideo.vue";
@@ -25,9 +26,10 @@ import ChatItemForward from "./chatItems/chatItemForward.vue";
 import ChatItemQuote from "./chatItems/chatItemQuote.vue";
 import TranslateContent from "./translateContent.vue";
 import ChatTranslateBtn from "@/components/chatTranslateBtn.vue";
-import ChatItemOutLink from "./chatItems/chatItemOutLink.vue";
+import ChatItemOutLink from "./chatItems/chatItemOutLink.vue";  
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import useI18nPath from "@/hook/useI18n";
+import { createMessage } from "@/common/plugins/globalMessage";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { checkStrIsCurrentLanguage } from "@/common/utils/checkStrIsCurrentLanguage";
 import UserSetting from "./settingWindow/userSetting.vue";
@@ -403,7 +405,14 @@ const isNotViewLanguage = computed(()=>{
 const isHasTranslateContent = computed(()=>{
   return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(props.chatItem.msgType)
 })
-
+const emit = defineEmits(["addFriend"])
+const addFriend = () => {
+  if(!chatStore.isFriend){
+    emit("addFriend")
+  } else{
+    createMessage(getI18nPath('isFriend'))
+  }
+}
 </script>
 <template>
   <div
@@ -461,6 +470,9 @@ const isHasTranslateContent = computed(()=>{
     </div>
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.INTOGROUP" class="chat-item-revoke">
       <p>{{getI18nPath('inviteTips')}}</p>
+    </div>
+    <div v-else-if="chatItem.msgType === LOCALMESSAGE.NOT_FRIEND" class="chat-item-revoke" >
+      <p>{{getI18nPath('notFriend')}} <span @click="addFriend" class="not-friend-msg">{{getI18nPath('addFriend')}}</span></p>
     </div>
     <div
       v-else-if="
@@ -559,8 +571,17 @@ const isHasTranslateContent = computed(()=>{
                   }"
                   >{{ chatItem.userName }}</span
                 >
-
-                {{ chatItem.markName || chatItem.nickName || chatItem.userNick }}
+                <div style="display: inline-block; margin-left: 2px;">
+                  <AuthBadge 
+                    :nickname="chatItem.markName || chatItem.nickName || chatItem.userNick"
+                    :user-id="chatItem.senderID"
+                    type="user"
+                    :border-radius="4"
+                    custom-padding="1px 2px"
+                    :icon-size="12"
+                    class="chat-item-auth-badge"
+                  />
+                </div>
               </div>
               <div
                 class="content-box"
@@ -652,8 +673,10 @@ const isHasTranslateContent = computed(()=>{
       </div>
     </div>
   </div>
+
 </template>
 <style lang="less">
+
 .self-left {
   position: absolute;
   top: 50%;
@@ -729,8 +752,9 @@ const isHasTranslateContent = computed(()=>{
   }
 
   .chat-item-revoke {
-    width: 100%;
+    width: 85%;
     text-align: center;
+    margin: 0 auto;
 
     p {
       width: 100%;
@@ -739,13 +763,21 @@ const isHasTranslateContent = computed(()=>{
       line-height: var(--global-font-size);
       padding: 10px 0;
       white-space: pre-wrap;
+      line-height: 1.6;
       word-break: break-word;
       span {
         color: #3d8af5;
         cursor: pointer;
       }
     }
+    .not-friend-msg {
+      // line-height: 1.6;
+      color: #409eff;
+      cursor: pointer;
+      margin: 0 10px;
+    }
   }
+  
 
   .chat-item {
     display: flex;
@@ -785,6 +817,9 @@ const isHasTranslateContent = computed(()=>{
         padding: 6px 0 5px 0px;
         line-height: calc(var(--global-font-size) * 0.8125);
         user-select: text;
+        display: flex;
+        align-items: center;
+
       }
       .chatItemClass {
         max-width: 60%;
@@ -886,6 +921,7 @@ const isHasTranslateContent = computed(()=>{
     white-space: break-spaces;
   }
 }
+
 </style>
 <style>
 .el-message-box__message {

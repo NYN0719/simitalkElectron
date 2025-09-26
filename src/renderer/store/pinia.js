@@ -13,6 +13,7 @@ import { getState } from "@/store";
 import { getUserState, setUserState } from "@/store/userStore";
 import useI18nPath from "@/hook/useI18n";
 import { MESSAGE_TYPE, MESSAGE_TRANSLATE_STATUS } from "@/constants";
+import { useAsyncData } from "@/api";
 const { getI18nPath } = useI18nPath("message.renderer.store.pinia");
 import { updateChatMsgToTable } from "@/common/utils/ipcRender/ipcRenderChat";
 import { FORWARD_MSG_TYPE } from "@/constants";
@@ -27,6 +28,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const nowSession = ref({}); //当前选择的会话
   const nowGroup = ref({}); //当前选择的群组，用于获取群组成员头像和名称
   const navInd = ref(1); //当前的导航栏索引
+  
   const contextMenu = ref({
     //聊天记录右键菜单是否展示和坐标
     show: false,
@@ -862,7 +864,19 @@ export const useChatStore = defineStore("SimiTalk", () => {
       newMessageSessionIds.value.has(String(session.thirdID))
     );
   });
-
+  const isFriend = ref(true);
+  const setIsFriend = (value) => {
+    isFriend.value = value;
+  };
+  // 检测是否是好友方法
+  const getIsFriendFn = async (friendUserId) => {
+    const global = await getState();
+      setIsFriend(true)
+    const data = await useAsyncData('isFriend', {friendUserId, userId: global.userInfo.id})
+    if(data?.resultCode == 2){
+      setIsFriend(false)
+    }
+  };
   return {
     // State
     userInfo,
@@ -900,6 +914,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     autoTranslate,
     hasRevokePermission,
     isGetChatListFinish,
+    isFriend,
     // Actions
     setHasRevokePermission,
     setCheckSessionStatusId,
@@ -962,5 +977,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     removeNewMessageSessionId,
     clearNewMessageSessionIds,
     getNewMessageSessions,
+    setIsFriend,
+    getIsFriendFn,
   };
 });

@@ -1,0 +1,364 @@
+<template>
+  <div>
+    <div
+      ref="dropdownRef"
+      class="user-menu-dropdown"
+      v-show="visible"
+      @click.stop
+      :style="dropdownStyle"
+    >
+      <!-- 调试信息 -->
+      <div class="menu-item" @click.stop="handleRecommend">
+        <span>{{ getI18nPath('recommendCard') }}</span>
+      </div>
+      <div class="menu-item" @click.stop="handleReport">
+        <span>{{ getI18nPath('report') }}</span>
+      </div>
+      <div class="menu-item" @click.stop="handleBlacklist" v-if="!showBlacklist">
+        <span>{{ getI18nPath('blacklist') }}</span>
+      </div>
+      <div class="menu-item" @click.stop="handleRemoveBlacklist" v-else>
+        <span>{{ getI18nPath('removeBlacklist') }}</span>
+      </div>
+      <div class="menu-item danger" @click.stop="handleDelete">
+        <span>{{ getI18nPath('deleteContact') }}</span>
+      </div>
+    </div>
+  </div>
+  <reportItem
+    v-if="props.reportShow"
+    :reportShow="props.reportShow"
+    :nowSession="{thirdType:0,thirdID:props.userInfo.userId}"
+    @close="handleReportClose"
+    @update:reportShow="emit('update:reportShow', $event)"
+  />
+</template>
+
+<script setup>
+import { onMounted, onUnmounted, computed, ref, nextTick, watch } from "vue";
+import { ElMessageBox } from "element-plus";
+import { getUserInfo } from "@/store";
+import { useAsyncData } from "@/api";
+import { createMessage } from "@/common/plugins/globalMessage";
+import { useChatStore } from "@/store/pinia";
+import ReportItem from "./reportItem.vue";
+import { showDeleteFriendConfirm } from "@/common/utils/confirmDialog";
+import { deleteSessionHistory, deleteSessionGroud } from "@/common/utils/ipcRendererEvents";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { getFriendReq } from '@/api/addressBook'
+import {
+  getBlacklistList,
+  getFriendListAndGroupList
+} from "@/common/utils/init";
+import { FORWARD_MSG_TYPE } from "@/constants";
+const chatStore = useChatStore();
+const props = defineProps({
+  visible: {
+    type: Boolean,
+    default: false,
+  },
+  userInfo: Object,
+  reportShow: {
+    type: Boolean,
+    default: false,
+  }
+});
+const emit = defineEmits(["delete", "close", "hideCard", "update:reportShow", "deleteContact"]);
+const dropdownRef = ref(null);
+//定位计算
+const dropdownStyle = computed(() => {
+  if (!props.visible) return {};
+  const buttonElement = dropdownRef.value?.parentElement;
+  if (!buttonElement) return { left: "0px", top: "100%" };
+
+  const isUserInfoCard = buttonElement.closest(".userinfo-card-main");
+
+  let left = "0px";
+  let top = "100%";
+
+  if (isUserInfoCard) {
+    // userInfoCard 中：从左侧对齐
+    left = "0px";
+  } else {
+    // friendList 中：向左偏移
+    left = "-130px";
+  }
+
+  return {
+    left,
+    top,
+  };
+});
+
+// 点击外部区域关闭菜单
+const handleClickOutside = (event) => {
+  if (props.visible && !reportShow.value) {
+    emit("close");
+  }
+};
+const showBlacklist = ref(false)
+const getBlack = async () => {
+  window.api.getFriendByUserId(props.userInfo.userId).then(res => {
+    // console.log('res',res)
+    showBlacklist.value = res.isBlacklisted || false
+ })
+}
+getBlack()
+onMounted(() => {
+  document.addEventListener("click", handleClickOutside); 
+  // initBlackList()
+});
+
+onUnmounted(() => {
+  document.removeEventListener("click", handleClickOutside);
+});
+// 推荐好友
+const handleRecommend = () => {
+  emit("close");
+  emit("hideCard");
+  const sendData = {
+    msgType: 6,
+    msgContent: JSON.stringify({
+      "userNick": props.userInfo.userNick || props.userInfo.markName,
+      "userName": props.userInfo.userName,
+      "userSex": props.userInfo.userSex,
+      "userHeadUrl": props.userInfo.userHeadUrl,
+      "userId": props.userInfo.userId,
+      "userCode":""
+    })
+  };
+  chatStore.setForwardMsgList([sendData],'single');
+  chatStore.setForwardMsgType(FORWARD_MSG_TYPE.SINGLE)
+  // sendMessage(sendData);
+  
+};
+// 举报
+const handleReport = async (event) => {
+  console.log("handleReport");
+  event.preventDefault(); // 阻止默认行为
+  event.stopPropagation(); // 阻止事件冒泡
+  
+  // 立即关闭下拉菜单
+  emit("close");
+  
+  // 等待一个微任务，确保关闭事件被处理
+  await new Promise(resolve => setTimeout(resolve, 0));
+  
+  emit("update:reportShow", true);
+};
+
+// 处理举报框关闭
+const handleReportClose = () => {
+  emit("update:reportShow", false);
+  emit("close");
+  emit("hideCard");
+};
+// 加入黑名单
+const handleBlacklist = async () => {
+  emit("close");
+  emit("hideCard");
+  const userInfo = await getUserInfo();
+  try {
+    await ElMessageBox.confirm(
+      getI18nPath('addBlackTips'),
+      getI18nPath('addBlack'),
+      {
+        confirmButtonText: getI18nPath('confirm'),
+        cancelButtonText: getI18nPath('cancel'),
+        showClose: false,
+        center: true,
+        customClass: "group-name-confirm-dialog",
+      }
+    );
+    // 用户确认后，关闭下拉菜单并隐藏用户信息卡片
+    const data = await useAsyncData("addBlackList", {
+      userId: userInfo.id,
+      friendUserId: props.userInfo.userId,
+    });
+    if (data.resultCode == 200) {
+      createMessage(getI18nPath('operationSuccess'));
+      getFriendListAndGroupList()
+      getBlacklistList()
+      showBlacklist.value = true
+      emit("close");
+    }
+  } catch {
+    // 用户取消，只关闭下拉菜单
+    emit("close");
+  }
+};
+const  handleRemoveBlacklist = async () => {
+  emit("close");
+  emit("hideCard");
+  try {
+    await ElMessageBox.confirm(
+      getI18nPath('removeBlacklistTips'),
+      {
+        confirmButtonText: getI18nPath('confirm'),
+        cancelButtonText: getI18nPath('cancel'),
+        showClose: false,
+        center: true,
+        customClass: "group-name-confirm-dialog",
+      }
+    );
+    const userInfo = await getUserInfo();
+    const res = await useAsyncData("removeBlackList", {
+      userId: userInfo.id,
+      friendUserId: props.userInfo.userId,
+    });
+    if (res.resultCode == 200) {
+      createMessage(getI18nPath('removeBlacklistSuccess'));
+      showBlacklist.value = false
+      getFriendListAndGroupList()
+      getBlackUserList()
+      emit("close");
+
+    }
+  } catch (error) { 
+    emit("close");
+  }
+ 
+};
+// 删除联系人
+const handleDelete = async () => {
+  emit("close");
+  emit("hideCard");
+  try {
+    const confirm = await showDeleteFriendConfirm()
+    if(confirm.confirmed){
+      const userInfo = await getUserInfo();
+      const res = await useAsyncData("deleteFriend", {
+        userId: userInfo.id,
+        friendUserId: props.userInfo.userId,
+      });
+      if(res.resultCode == 200){
+        createMessage(getI18nPath('operationSuccess'));
+        
+        // 触发删除联系人事件
+        emit("deleteContact", props.userInfo.userId);
+        
+        // removeGroupLocally(targetId);
+        // await getGroupList();
+        if (confirm.checkboxValue) {
+          try {
+            deleteSessionHistory({
+              thirdID: props.userInfo.userId,
+              thirdType: 0,
+            });
+            deleteSessionGroud({
+              thirdID: props.userInfo.userId,
+              thirdType: 0,
+            });
+            if(chatStore.nowSession.thirdID == props.userInfo.userId){
+              chatStore.setNowSession({});
+            }
+            console.log("清理会话数据成功");
+          } catch (error) {
+            console.error("清理会话数据失败:", error);
+          }
+          getFriendListAndGroupList()
+          getBlacklistList()
+        }
+      }
+    }
+  } catch {
+    // 用户取消，只关闭下拉菜单
+    emit("close");
+  }
+};
+</script>
+
+<style scoped lang="less">
+.user-menu-dropdown {
+  position: absolute;
+  background: #f5f5f5;
+  width: 130px;
+  padding: 5px;
+  border-radius: 5px;
+  line-height: 25px;
+  z-index: 999;
+  box-shadow: 2px 0 2px #ccc;
+
+  .menu-item {
+    padding: 4px 10px;
+    cursor: pointer;
+    border-radius: 3px;
+    min-height: 25px;
+    display: flex;
+    align-items: center;
+    &:hover {
+      background: #5f98f6;
+      color: #fff;
+    }
+
+    &.danger {
+      color: #ff4d4f;
+      &:hover {
+        background: #ff4d4f;
+        color: #fff;
+      }
+    }
+
+    span {
+      font-size: 14px;
+    }
+  }
+}
+</style>
+<style>
+/* 群名称修改确认对话框样式 */
+.group-name-confirm-dialog {
+  text-align: center;
+  width: 320px;
+  /* height: 200px; */
+  border-radius: 10px;
+}
+
+.group-name-confirm-dialog .el-message-box__title {
+  text-align: center;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+.group-name-confirm-dialog .el-message-box__content {
+  text-align: center;
+  /* font-weight: bold; */
+  /* color: ; */
+  color: #000;
+  font-weight: normal;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.group-name-confirm-dialog .el-message-box__btns {
+  text-align: center;
+  /* padding-bottom:15px; */
+  margin-top: 10px;
+}
+
+.group-name-confirm-dialog .el-button {
+  margin: 0 10px;
+  width: 40%;
+}
+
+.group-name-confirm-dialog .el-button:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.group-name-confirm-dialog .el-button:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.group-name-confirm-dialog .el-button--primary:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.group-name-confirm-dialog .el-button--primary:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+</style>
