@@ -50,8 +50,6 @@
               />
             </div>
             <div class="nickname-column">
-              
-
               {{ getI18nPath("nickname") }}</div>
             <div class="remark-column">{{ getI18nPath("remark") }}</div>
             <div class="cid-column">{{ getI18nPath("cid") }}</div>
@@ -89,15 +87,12 @@
                     @click.stop
                   />
                 </div>
-                <div class="avatar-column">
+                <div class="nick-box">
+                  <div class="avatar-column">
                   <el-avatar :size="32" :src="contact.avatar" shape="square">
                     {{ contact.nickname?.charAt(0) || "U" }}
                   </el-avatar>
                 </div>
-                <!-- <div
-                  class="nickname-column"
-                  v-html="getHighlightedText(contact.nickname)"
-                ></div> -->
                 <div class="nickname-column">
                   <AuthBadge 
                     :nickname="contact.nickname"
@@ -105,10 +100,11 @@
                     type="user"
                     :border-radius="20"
                     custom-padding="4px 8px"
+                    :search-keyword="searchKeyword"
                     :icon-size="16"
                 />
                 </div>
-                
+                </div>
                 <div class="remark-column" @click.stop="focusRemark(contact)">
                   <el-input
                     :ref="(el) => setItemRef(el, contact)"
@@ -690,16 +686,38 @@ onMounted(async () => {
           }
 
           .nickname-column {
-            width: 200px;
-            margin-left: 10px;
+            flex: 1;
             color: #000;
+            padding: 0 10px;
+            min-width: 0; // 允许flex项目缩小
+            overflow: hidden; // 确保超出部分被隐藏
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            
+            :deep(.auth-container) {
+              /* 方法1: 使用 clamp() 函数 - 响应式宽度 */
+              width: clamp(60px, 80%, 200px); /* 最小60px，首选80%，最大200px */
+              
+              /* 方法2: 使用 min() 函数 - 选择较小值 */
+              /* width: min(80px, 50%); */
+              
+              /* 方法3: 使用 max() 函数 - 选择较大值 */
+              /* width: max(60px, 30%); */
+              
+              /* 方法4: 使用 calc() 函数 - 计算值 */
+              /* width: calc(80px + 0%); */ /* 固定宽度 */
+              /* width: calc(0px + 80%); */ /* 百分比宽度 */
+              
+              min-width: 0;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
           }
 
           .remark-column {
             flex: 1;
-            margin-left: 70px;
             color: #000;
-           
+            padding: 0 10px;
             .add-remark {
               color: #5e6b8f;
               cursor: pointer;
@@ -707,8 +725,9 @@ onMounted(async () => {
           }
 
           .cid-column {
-            width: 150px;
+            flex: 1;
             color: #000;
+            padding: 0 10px;
           }
         }
 
@@ -737,7 +756,13 @@ onMounted(async () => {
           &.selected {
             background-color: #f2f2f2 !important;
           }
-
+          .nick-box{
+            flex: 1;
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            padding: 0 10px;
+          }
           .checkbox-column {
             width: 50px;
             display: flex;
@@ -746,8 +771,7 @@ onMounted(async () => {
 
           .avatar-column {
             width: 40px;
-            margin-left: 10px;
-
+            white-space: nowrap;
             .el-avatar {
               background-color: #ddd;
               color: #666;
@@ -756,25 +780,34 @@ onMounted(async () => {
           }
 
           .nickname-column {
-            width: 200px;
-            margin-left: 10px;
             font-weight: 500;
             color: #000;
+            overflow: hidden; // 确保超出部分被隐藏
+            
+            :deep(.nickname) {
+              display: inline-block;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              max-width: calc(30vw - 180px);
+            }
           }
 
           .remark-column {
             flex: 1;
-            margin-left: 20px;
+            padding: 0 10px;
             color: #000;
             min-width: 100px;
             min-height: 16px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
           }
 
           .cid-column {
-            width: 150px;
+            flex: 1;
             color: #000;
-            font-family: monospace;
-            font-size: 13px;
+            padding: 0 10px;
           }
         }
       }

@@ -10,7 +10,7 @@
     />
     
     <!-- 昵称 -->
-    <span class="nickname" :style="nicknameStyle">{{ nickname }}</span>
+    <span class="nickname" :style="nicknameStyle" v-html="highlightedNickname"></span>
     
     <!-- 群组认证标志 - 在昵称后方 -->
     <img 
@@ -70,6 +70,11 @@ export default {
     iconSize: {
       type: [String, Number],
       default: null
+    },
+    // 搜索关键词，用于高亮显示
+    searchKeyword: {
+      type: String,
+      default: ''
     }
   },
   computed: {
@@ -144,6 +149,36 @@ export default {
         }
       }
       return {}
+    },
+    highlightedNickname() {
+      if (!this.searchKeyword?.trim()) {
+        return this.nickname
+      }
+      
+      const searchTerms = this.searchKeyword
+        .trim()
+        .split(/\s+/)
+        .filter((term) => term.length > 0)
+      
+      if (searchTerms.length === 0) {
+        return this.nickname
+      }
+      
+      let highlightedText = this.nickname.toString()
+      
+      // 对每个搜索词进行高亮
+      searchTerms.forEach((term) => {
+        const regex = new RegExp(
+          `(${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`,
+          "gi"
+        )
+        highlightedText = highlightedText.replace(
+          regex,
+          '<span class="highlight">$1</span>'
+        )
+      })
+      
+      return highlightedText
     }
   }
 }
@@ -151,4 +186,10 @@ export default {
 
 <style lang="less" scoped>
 @import '../common/styles/auth-badge.less';
+// 高亮样式
+:deep(.highlight) {
+  color: #397ff9 !important;
+  font-weight: bold !important;
+  transition: all 0.2s ease !important;
+}
 </style>
