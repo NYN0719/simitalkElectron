@@ -40,7 +40,7 @@ export function showConfirmWithCheckbox(options = {}) {
       distinguishCancelAndClose: true,
       dangerouslyUseHTMLString: false,
       message: () => h('div', { 
-        style: 'display:flex;flex-direction:column;align-items:flex-start;width:100%;max-width:400px;' 
+        style: 'display:flex;flex-direction:column;align-items:center;width:100%;max-width:400px;' 
       }, [
         // 如果有标题和消息都存在，显示消息文本
         title && message && title !== message ? h('div', { 
