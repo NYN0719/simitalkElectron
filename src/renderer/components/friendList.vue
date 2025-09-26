@@ -523,6 +523,7 @@ function startVoiceCall(){
             :nickname="selectedfriend.groupName"
             :groupId="selectedfriend.id"
             type="group"
+            :showAuthText="true"
           />
         </p>
         <p class="group-send-btn" @click="sendMsg(1)">{{ getI18nPath('joinGroup') }}</p>
@@ -621,18 +622,14 @@ function startVoiceCall(){
             font-size: var(--global-font-size);
             color: #1a1a1a;
             margin-left: 5px;
-            text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
-            white-space: nowrap; /*让文字不换行*/
-            overflow: hidden; /*超出要隐藏*/
             padding-bottom: 2px;
+            display: inline-block;
             
-            // AuthBadge 组件样式适配
+            // AuthBadge 组件样式适配 - 确保边框不被裁切
             :deep(.auth-container) {
-              
               max-width: 100%;
-              text-overflow: ellipsis;
-              white-space: nowrap;
-              overflow: hidden;
+              display: inline-flex;
+              align-items: center;
               
               .nickname {
                 font-size: var(--global-font-size);
@@ -646,7 +643,8 @@ function startVoiceCall(){
               
               // 用户认证容器样式
               &.user-auth {
-                max-width: 100%;
+                max-width: calc(100% - 4px);
+                margin: 0 2px;
                 min-width: 0;
                 
                 .user-auth-icon {

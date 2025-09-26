@@ -12,6 +12,9 @@
     <!-- 昵称 -->
     <span class="nickname" :style="nicknameStyle">{{ nickname }}</span>
     
+    <!-- 额外文本内容（如群人数） -->
+    <span v-if="afterText" class="after-text">{{ afterText }}</span>
+    
     <!-- 群组认证标志 - 在昵称后方 -->
     <img 
       v-if="isGroup && authInfo" 
@@ -20,6 +23,15 @@
       :style="groupBadgeStyle"
       alt="群组认证标志"
     />
+    
+    <!-- 群组认证文本 -->
+    <span 
+      v-if="isGroup && authInfo && showAuthText" 
+      class="group-auth-text"
+      :style="{ color: authInfo.color || '#F5993D' }"
+    >
+      官方认证
+    </span>
   </div>
 </template>
 
@@ -70,6 +82,16 @@ export default {
     iconSize: {
       type: [String, Number],
       default: null
+    },
+    // 在昵称后、图标前显示的额外文本（如群人数）
+    afterText: {
+      type: String,
+      default: null
+    },
+    // 是否显示认证文本（如"官方认证"）
+    showAuthText: {
+      type: Boolean,
+      default: false
     }
   },
   computed: {
