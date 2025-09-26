@@ -574,6 +574,7 @@ export default {
           groupDissolveError: "解散群聊失败",
           deleteFriendSuccess: "删除好友成功",
           deleteFriendError: "删除好友失败",
+          totalLengthTips: "总计不能超过20个字符",
 
         },
         groupFileList: {

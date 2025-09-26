@@ -577,6 +577,7 @@ export default {
           groupDissolveError: "Group dissolve failed",
           deleteFriendSuccess: "Delete friend successfully",
           deleteFriendError: "Delete friend failed",
+          totalLengthTips: "Total cannot exceed 20 characters",
         },
         groupFileList: {
           //Group files

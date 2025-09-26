@@ -584,6 +584,7 @@ export default {
             groupDissolveError: "Распустить группу не удалось",
             deleteFriendSuccess: "Удалить друга успешно",
             deleteFriendError: "Удалить друга не удалось",
+            totalLengthTips: "Общее количество не должно превышать 20 символов",
         },
           groupFileList: {
             //群文件
