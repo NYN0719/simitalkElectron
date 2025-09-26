@@ -267,7 +267,7 @@ const scrollToSelectedContact = () => {
 watch(selectedCount, (newCount, oldCount) => {
   if (newCount > 0 && oldCount === 0) {
     // 从0个选中变为有选中时，滚动到选中项
-    scrollToSelectedContact();
+    // scrollToSelectedContact();
   }
 });
 
