@@ -9,6 +9,7 @@ const { proxy } = getCurrentInstance();
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import AuthBadge from "@/components/AuthBadge.vue";
 const $message = proxy?.$message;
+import eventBus from "@/common/utils/eventBus";
 
 import { useChatStore } from "@/store/pinia";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
@@ -79,6 +80,7 @@ const sendMsg = async (item) => {
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   chatStore.getChaList({ thirdID: thirdID, isFirst: true });
+  eventBus.emit("scrollToBottom");
 
   // 发送欢迎消息
   try {
