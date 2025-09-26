@@ -31,6 +31,7 @@ export default {
       communityIntroduction:'社區簡介',
       close:'收起',
       more:'更多',
+      noSet:'暫未設置',
     },
   },
     detailsView:{

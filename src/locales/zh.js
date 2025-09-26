@@ -30,6 +30,7 @@ export default {
         communityIntroduction:'社区简介',
         close:'收起',
         more:'更多',
+        noSet:'暂未设置',
       },
     },
     detailsView:{

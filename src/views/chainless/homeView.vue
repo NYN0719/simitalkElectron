@@ -8,6 +8,7 @@ import { BASE_OSS_URL } from '@/config'
 import { getUrlParam } from '@/utils/getUrlParam'
 import { isMobile } from '@/utils/isMobile'
 import AppDialog from '@/components/simiPublic/AppDialog.vue'
+import { fetchDownloadInfo, getDownloadLinks } from '@/utils/downloadManager'
 const { t } = useI18n()
 const topicNames = ref([]) // 添加topicNames响应式变量
 const communityList = ref([]) // 添加communityList响应式变量
@@ -97,7 +98,10 @@ function handleForward(item) {
     }
 }
 
-onMounted(() => {
+onMounted(async () => {
+    // 获取下载链接信息
+    await fetchDownloadInfo()
+    
     fetchData()
     fetchData1(false)
     fetchCommunityInfo()
@@ -304,7 +308,8 @@ const goDownload = () => {
     if (isMobile()) {
         router.push('/appdownload')
     } else {
-        window.open('http://simitalk.top/appdownload/ios', '_blank');
+        const links = getDownloadLinks()
+        window.open(links.ios, '_blank');
     }
 }
 
@@ -328,11 +333,11 @@ const showDownloadMenu = ref(false)
 
 const handleDownloadMenuClick = async (type) => {
     showDownloadMenu.value = false
+    const links = getDownloadLinks()
     if (type === 'ios') {
-        window.location.href = 'https://simitalk.top/appdownload/ios'
+        window.location.href = links.ios
     } else {
-        // const response = await getDownloadUrl()
-        window.location.href = 'https://ossga.simitalk.chat/n/idpdeuxb29fz/b/bucket-im/o/package/SimiTalk_1.1.6.apk'
+        window.location.href = links.android
     }
 }
 
@@ -502,7 +507,7 @@ const appSource = localStorage.getItem('appSource')
                     </div>
                     <div class="bottom">
                         <div class="bottom-text">
-                            <span>{{t('homeView.message.communityIntroduction')}}：{{ processedIntroduction }}</span>
+                            <span>{{t('homeView.message.communityIntroduction')}}：{{ processedIntroduction ||  t('homeView.message.noSet')  }}</span>
                             <span v-if="needShowMore && !isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">...{{t('homeView.message.more')}}</span>
                             <span v-if="needShowMore && isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">{{t('homeView.message.close')}}</span>
                         </div>

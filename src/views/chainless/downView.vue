@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter, } from 'vue-router'
 import { isMobile } from '@/utils/isMobile'
 import { BASE_OSS_URL } from '@/config'
+import { fetchDownloadInfo, getDownloadLinks } from '@/utils/downloadManager'
 
 const { t } = useI18n();
 const route = useRoute()
@@ -24,9 +25,6 @@ const shareText = computed(() => {
 const APP_SCHEME_ANDROID = "simi://open"
 const APP_SCHEME_IOS = "k9j36d://"
 
-// 定义下载链接
-const DOWNLOAD_IOS = 'https://simitalk.top/appdownload/ios'
-const DOWNLOAD_ANDROID =  'https://oss.simitalk.chat/n/idpdeuxb29fz/b/bucket-im/o/package/SimiTalk_1.1.7_release_354.apk'
 
 // 设备类型检测
 const detectDevice = () => {
@@ -117,7 +115,8 @@ const handleDownload = () => {
   const isMobile = device === 'ios' || device === 'android';
 
   if (!isMobile) {
-    window.location.href = DOWNLOAD_IOS;
+    const links = getDownloadLinks()
+    window.location.href = links.ios;
     isLoading.value = false;
     return;
   }
@@ -143,10 +142,11 @@ const handleDownload = () => {
     document.body.removeChild(iframe);
     isLoading.value = false;
     // 如果App没有安装，跳转到下载页面
+    const links = getDownloadLinks()
     if (device === 'ios') {
-      window.location.href = DOWNLOAD_IOS;
+      window.location.href = links.ios;
     } else if (device === 'android') {
-      window.location.href = DOWNLOAD_ANDROID;
+      window.location.href = links.android;
     }
   }, 1500);
 };
@@ -163,7 +163,10 @@ const handleVisibilityChange = () => {
 }
 
 // 页面加载时检测 App
-onMounted(() => {
+onMounted(async () => {
+  // 获取下载链接信息
+  await fetchDownloadInfo()
+  
   // 延迟一点时间再检测，确保页面完全加载
   setTimeout(() => {
     checkAppInstalled();

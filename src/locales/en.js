@@ -31,6 +31,7 @@ export default {
         communityIntroduction:'Intro',
         close:'Close',
         more:'More',
+        noSet:'Not set',
       },
     },
     detailsView:{

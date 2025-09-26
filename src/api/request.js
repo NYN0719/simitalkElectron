@@ -72,10 +72,16 @@ service.interceptors.request.use(
         paramsString = sortedKeys.map(key => `${key}=${dataObj[key]}`).join('&')
       }
     }
-    config.headers["signature"] = CryptoJS.MD5(
-      `${paramsString}&${Authorization}&${tsString}&rFLvZ42CjpvjZ2sV`
-    ).toString()
+    // 根据paramsString是否有值来决定拼接方式
+    let signatureBaseString
+    if (paramsString) {
+      signatureBaseString = `${paramsString}&${Authorization}&${tsString}&rFLvZ42CjpvjZ2sV`
+    } else {
+      signatureBaseString = `${Authorization}&${tsString}&rFLvZ42CjpvjZ2sV`
+    }
+    const signature = CryptoJS.MD5(signatureBaseString).toString()
     
+    config.headers["signature"] = signature
     
     return config
   },
