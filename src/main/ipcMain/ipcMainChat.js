@@ -286,49 +286,61 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
         msgData.userName = "";
       }
     } else if (thirdType === 1) {
-      const data = await GroupUserManager.getUserByGroupIdAndUserIds(thirdID,[msgData.senderID]);
-      if (data && data.length > 0) {
-        const { userHeadUrl, userNick, userGroupNick, userMarkName, userName, isDeputyGroupMaster, isGroupMaster } =
-          data[0];
-        msgData.avatar = userHeadUrl;
-        msgData.userName = userName;
-        msgData.markName = userMarkName;
-        msgData.nickName = userMarkName || userGroupNick || userNick;
-        msgData.userNick = userNick;
-        msgData.isDeputyGroupMaster = isDeputyGroupMaster;
-        msgData.isGroupMaster = isGroupMaster;
-        if (!userMarkName) {
-          const friend = await FriendManager.getFriendByUserId(msgData.senderID)
-          if (friend && friend?.markName) {
-            msgData.markName = friend.markName;
-          }
-        }
+      // 优先使用消息中保存的用户信息快照
+      if (msgData.senderUserHeadUrl) {
+        msgData.avatar = msgData.senderUserHeadUrl;
+        msgData.userName = msgData.senderUserName;
+        msgData.markName = msgData.senderUserMarkName;
+        msgData.nickName = msgData.senderUserMarkName || msgData.senderUserGroupNick || msgData.senderUserNick;
+        msgData.userNick = msgData.senderUserNick;
+        msgData.isDeputyGroupMaster = msgData.senderIsDeputyGroupMaster;
+        msgData.isGroupMaster = msgData.senderIsGroupMaster;
       } else {
-        const friend = await FriendManager.getFriendByUserId(msgData.senderID)
-        if (friend) {
-          msgData.avatar = friend.userHeadUrl;
-          msgData.markName = friend.markName;
-          msgData.userNick = friend.userNick;
-          msgData.nickName = friend.markName;
-          msgData.userName = friend.userName;
-          msgData.isDeputyGroupMaster = false;
-          msgData.isGroupMaster = false;
+        // 如果没有快照信息，尝试从群成员表获取
+        const data = await GroupUserManager.getUserByGroupIdAndUserIds(thirdID,[msgData.senderID]);
+        if (data && data.length > 0) {
+          const { userHeadUrl, userNick, userGroupNick, userMarkName, userName, isDeputyGroupMaster, isGroupMaster } =
+            data[0];
+          msgData.avatar = userHeadUrl;
+          msgData.userName = userName;
+          msgData.markName = userMarkName;
+          msgData.nickName = userMarkName || userGroupNick || userNick;
+          msgData.userNick = userNick;
+          msgData.isDeputyGroupMaster = isDeputyGroupMaster;
+          msgData.isGroupMaster = isGroupMaster;
+          if (!userMarkName) {
+            const friend = await FriendManager.getFriendByUserId(msgData.senderID)
+            if (friend && friend?.markName) {
+              msgData.markName = friend.markName;
+            }
+          }
         } else {
-          //如果没有找到用户信息
-          const result = await useAsyncData("userUserInfo", {
-            userId: msgData.senderID,
-          });
-          if (result?.resultCode == 200) {
-            const info = result.content.data;
-            //首先插入到数据库
-            msgData.avatar = info.userHeadUrl;
-            msgData.userName = info.userName;
-            msgData.userNick = info.userNick;
-            msgData.nickName = info.userNick;
+          const friend = await FriendManager.getFriendByUserId(msgData.senderID)
+          if (friend) {
+            msgData.avatar = friend.userHeadUrl;
+            msgData.markName = friend.markName;
+            msgData.userNick = friend.userNick;
+            msgData.nickName = friend.markName;
+            msgData.userName = friend.userName;
+            msgData.isDeputyGroupMaster = false;
+            msgData.isGroupMaster = false;
           } else {
-            msgData.avatar = "";
-            msgData.userName = "";
-            msgData.userNick = "";
+            //如果没有找到用户信息
+            const result = await useAsyncData("userUserInfo", {
+              userId: msgData.senderID,
+            });
+            if (result?.resultCode == 200) {
+              const info = result.content.data;
+              //首先插入到数据库
+              msgData.avatar = info.userHeadUrl;
+              msgData.userName = info.userName;
+              msgData.userNick = info.userNick;
+              msgData.nickName = info.userNick;
+            } else {
+              msgData.avatar = "";
+              msgData.userName = "";
+              msgData.userNick = "";
+            }
           }
         }
       }
