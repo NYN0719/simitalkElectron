@@ -1121,7 +1121,10 @@ export default {
           muteManagement: '禁言管理',
           disbandGroup: '解散該群聊'
         }
-      },
+      },      
+      AuthBadge:{
+        officialAuth:'官方認證',
+      }
     },
     index: {
       tittle: "SimiTalk",

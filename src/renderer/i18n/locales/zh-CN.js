@@ -1122,6 +1122,9 @@ export default {
           title:'群组管理',
         },  
       },
+      AuthBadge:{
+        officialAuth:'官方认证',
+      }
     },
     index: {
       tittle: "私米",

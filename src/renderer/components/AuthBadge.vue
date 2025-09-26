@@ -30,7 +30,8 @@
       class="group-auth-text"
       :style="{ color: authInfo.color || '#F5993D' }"
     >
-      官方认证
+          {{ $t('message.renderer.AuthBadge.officialAuth') }}
+
     </span>
   </div>
 </template>

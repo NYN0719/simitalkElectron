@@ -1172,7 +1172,10 @@ export default {
           disbandGroup: 'Disband Group',
           title:'Group Management',
         },
-      },
+      },      
+      AuthBadge:{
+        officialAuth:'official certification',
+      }
     },
     index: {
       tittle: "SimiTalk",
