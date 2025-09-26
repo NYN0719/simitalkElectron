@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { useRouter} from 'vue-router'
+import { useRouter,useRoute} from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import BaseToast from '@/components/simiPublic/BaseToast.vue'
 import { getTopicList, getCommunityById , getCommunityListNew } from '@/api/home'
@@ -20,6 +20,7 @@ const page = ref(1)
 const pagesize = ref(10)
 const hasMore = ref(true)
 const router = useRouter()
+const route = useRoute()
 const currentSortLabel = computed(() => {
     const found = sortOptions.find(opt => opt.value === sortField.value)
     return found ? found.label : ''
@@ -436,11 +437,15 @@ const scrollDown = () => {
     behavior: 'smooth'
   })
 }
+if(route.query.source){
+    localStorage.setItem('app_source', route.query.source)
+}
+const appSource = localStorage.getItem('app_source')
 </script>
 
 <template>
     <div class="box">
-        <div class="header-top" v-if="!getUrlParam('source')">
+        <div class="header-top" v-if="!appSource">
             <div class="header-top-content">
                 <div class="header-top-left">
                     <img src="@/assets/images/header-top-logo.png" class="logo-img">
@@ -695,7 +700,7 @@ const scrollDown = () => {
                 </template>
             </div>
             <!-- 如果source为空，则显示下载提示 -->
-            <div class="down-tips" @click="goDownload" v-if="!getUrlParam('source')">
+            <div class="down-tips" @click="goDownload" v-if="!appSource">
                 <span class="downTips-text">{{ t('homeView.message.downTips') }}</span>
             </div>
         </div>
