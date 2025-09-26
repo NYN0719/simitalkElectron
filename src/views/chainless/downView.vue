@@ -37,9 +37,41 @@ const detectDevice = () => {
 // 检测是否安装了 App
 const checkAppInstalled = () => {
   const device = detectDevice()
-  if (device === 'ios' || device === 'android') {
-    // 移动端设备，使用更安全的方式检测 App
-    const scheme = device === 'ios' ? APP_SCHEME_IOS : APP_SCHEME_ANDROID
+  console.log('开始检测App，设备类型:', device)
+  
+  if (device === 'ios') {
+    // iOS设备：直接尝试打开App，通过页面可见性变化判断是否成功
+    const scheme = APP_SCHEME_IOS
+    console.log('iOS检测App，URL Scheme:', scheme)
+    
+    // 监听页面可见性变化
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        // 页面变为不可见，说明App成功打开
+        isAppInstalled.value = true
+        console.log('iOS App已打开')
+        document.removeEventListener('visibilitychange', handleVisibilityChange)
+      }
+    }
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    
+    // 直接尝试打开App
+    window.location.href = scheme
+    
+    // 设置超时，如果App没有打开，认为未安装
+    setTimeout(() => {
+      if (!isAppInstalled.value) {
+        isAppInstalled.value = false
+        console.log('iOS App未安装')
+        document.removeEventListener('visibilitychange', handleVisibilityChange)
+      }
+    }, 1500)
+    
+  } else if (device === 'android') {
+    // Android设备：使用iframe方式检测
+    const scheme = APP_SCHEME_ANDROID
+    console.log('Android检测App，URL Scheme:', scheme)
 
     // 使用隐藏的iframe方式，避免显示错误提示
     const iframe = document.createElement('iframe')
@@ -66,7 +98,8 @@ const checkAppInstalled = () => {
       }
       // 超时后认为未安装，静默处理
       isAppInstalled.value = false
-    }, 800) // 缩短到800ms
+      console.log('Android App检测超时')
+    }, 800)
 
     iframe.onload = () => {
       if (hasResponded) return
@@ -77,10 +110,10 @@ const checkAppInstalled = () => {
       // 如果加载时间很短，说明 App 已安装
       if (endTime - startTime < 50) {
         isAppInstalled.value = true
-        // 不再显示确认框，直接标记为已安装
-        console.log('检测到应用已安装')
+        console.log('Android App已安装')
       } else {
         isAppInstalled.value = false
+        console.log('Android App可能未安装')
       }
       
       if (iframe.parentNode) {
@@ -94,6 +127,7 @@ const checkAppInstalled = () => {
       clearTimeout(timeout)
       
       isAppInstalled.value = false
+      console.log('Android App未安装')
       if (iframe.parentNode) {
         iframe.parentNode.removeChild(iframe)
       }
@@ -103,6 +137,7 @@ const checkAppInstalled = () => {
   } else {
     // 非移动端设备，直接显示下载页面
     isAppInstalled.value = false
+    console.log('非移动端设备，不检测App')
   }
 }
 
