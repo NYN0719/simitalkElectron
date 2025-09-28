@@ -1071,7 +1071,7 @@ onMounted(async () => {
 });
 const noChatBg = computed(() =>
   import.meta.env.VITE_APP_TYPE === "global"
-    ? new URL("../assets/images/simiTalkEmpty.png", import.meta.url).href
+    ? new URL("../assets/images/simiEmpty.png", import.meta.url).href
     : new URL("../assets/images/logo2.png", import.meta.url).href
 );
 const getGroupLogFromLocal = async () => {

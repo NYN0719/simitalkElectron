@@ -101,7 +101,9 @@ const showBlacklist = ref(false)
 const getBlack = async () => {
   window.api.getFriendByUserId(props.userInfo.userId).then(res => {
     // console.log('res',res)
-    showBlacklist.value = res.isBlacklisted || false
+    if(res){
+      showBlacklist.value = res.isBlacklisted || false
+    }
  })
 }
 getBlack()
