@@ -21,8 +21,6 @@ import { platform } from "os";
 import ChatManager from "../SQLite/chatManager";
 import { updateDataChat } from "../ipcMain/ipcMainChat";
 import { getI18nMainPath } from "../utils/i18n";
-import { insertLocalMessage } from "../localMessage/index";
-import { LOCALMESSAGE } from '../constant';
 import { userStore } from '../ipcMain/ipcMainUserStore'
 
 export default class MessageQueue {
@@ -136,7 +134,7 @@ export default class MessageQueue {
                 await handleChatRevokeMessage(message)
                 break
             case OBJECTTYPE.SENDMSGCALLBACK:
-                console.log('代表发送消息回执 :', message)
+                // console.log('代表发送消息回执 :', message)
                 
                 // 3代表发送消息回执
                 if (!message.clientMessageId) {
@@ -179,14 +177,6 @@ export default class MessageQueue {
                                 listMap[sessionID].isFriend = 0
                                 userStore.updateState('sessionListMap',listMap)
                             }
-                            setTimeout(async () => {
-                              insertLocalMessage(
-                                    {
-                                        messageType: LOCALMESSAGE.NOT_FRIEND,
-                                        sessionID: sessionID,
-                                    }
-                                )
-                            }, 10)
                         }
                     }else{
                         //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
