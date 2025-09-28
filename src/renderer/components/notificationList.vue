@@ -99,9 +99,10 @@ const sendMsg = async (item) => {
         clientMessageId,
       },
     };
-
-    // 发送消息
-    await sendMessage(messageData);
+    setTimeout(async () => {
+      await sendMessage(messageData);
+      chatStore.getIsFriendFn(item.requestUserId);
+    }, 1000);
     console.log("欢迎消息发送成功");
   } catch (error) {
     console.error("发送欢迎消息失败:", error);
