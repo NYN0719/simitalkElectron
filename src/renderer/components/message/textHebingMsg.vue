@@ -23,7 +23,7 @@
       <div>
         {{ formatQuoteText }}：{{ parseQuoteData?.BusinessCard?.userNick }}
       </div>
-      <img :src="parseQuoteData?.BusinessCard?.userHeadUrl" alt="" />
+      <img :src="parseQuoteData?.BusinessCard?.userHeadUrl || parseQuoteData?.user.avatar" alt="" />
     </div>
     <!-- 引用的视频 -->
     <div
