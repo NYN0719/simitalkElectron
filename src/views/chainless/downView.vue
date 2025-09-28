@@ -189,6 +189,12 @@ const handleVisibilityChange = () => {
 
 // 页面加载时检测 App
 onMounted(async () => {
+  // 确保页面滚动到顶部
+  window.scrollTo({
+    top: 0,
+    behavior: 'instant'
+  });
+  
   // 获取下载链接信息
   await fetchDownloadInfo()
   
