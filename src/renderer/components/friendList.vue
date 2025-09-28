@@ -868,6 +868,7 @@ onUnmounted(() => {
                   class="friend-menu-btn"
                   @click="toggleFriendMenu($event)"
                   @click.stop
+                  v-if="selectedfriend.artificialType !=2"
                 >
                   <el-icon><MoreFilled /></el-icon>
                   <UserMenuDropdown
@@ -877,6 +878,7 @@ onUnmounted(() => {
                     @close="closeFriendMenu"
                     @deleteContact="handleContactDelete"
                     @update:reportShow="reportShow = $event"
+                    @updateAddressBook="initFriendList"
                   />
                 </div>
               </div>

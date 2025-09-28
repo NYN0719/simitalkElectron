@@ -64,7 +64,7 @@ const props = defineProps({
     default: false,
   }
 });
-const emit = defineEmits(["delete", "close", "hideCard", "update:reportShow", "deleteContact"]);
+const emit = defineEmits(["delete", "close", "hideCard", "update:reportShow", "deleteContact", "updateAddressBook"]);
 const dropdownRef = ref(null);
 //定位计算
 const dropdownStyle = computed(() => {
@@ -180,9 +180,14 @@ const handleBlacklist = async () => {
     });
     if (data.resultCode == 200) {
       createMessage(getI18nPath('operationSuccess'));
-      getFriendListAndGroupList()
-      getBlacklistList()
+      // 等待数据同步完成后再更新通讯录
+      await getFriendListAndGroupList()
+      await getBlacklistList()
       showBlacklist.value = true
+      // 添加小延迟确保数据完全同步
+      setTimeout(() => {
+        emit("updateAddressBook");
+      }, 100);
       emit("close");
     }
   } catch {
@@ -212,8 +217,13 @@ const  handleRemoveBlacklist = async () => {
     if (res.resultCode == 200) {
       createMessage(getI18nPath('removeBlacklistSuccess'));
       showBlacklist.value = false
-      getFriendListAndGroupList()
-      getBlackUserList()
+      // 等待数据同步完成后再更新通讯录
+      await getFriendListAndGroupList()
+      await getBlacklistList()
+      // 添加小延迟确保数据完全同步
+      setTimeout(() => {
+        emit("updateAddressBook");
+      }, 100);
       emit("close");
 
     }
