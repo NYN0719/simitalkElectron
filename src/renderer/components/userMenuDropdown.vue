@@ -287,6 +287,7 @@ const handleDelete = async () => {
     min-height: 25px;
     display: flex;
     align-items: center;
+    white-space:pre-wrap;
     &:hover {
       background: #5f98f6;
       color: #fff;
