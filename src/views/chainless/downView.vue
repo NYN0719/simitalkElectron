@@ -277,7 +277,7 @@ const goBack = () => {
                   repeatCount="indefinite" />
               </circle>
             </svg>
-            正在加载...
+            {{ t('downView.loading') }}
           </template>
           <template v-else>
             {{ t('downView.downTips') }}
@@ -294,7 +294,7 @@ const goBack = () => {
                   repeatCount="indefinite" />
               </circle>
             </svg>
-            正在加载...
+            {{ t('downView.loading') }}
           </template>
           <template v-else>
             {{ t('downView.openApp') }}

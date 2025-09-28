@@ -27,6 +27,7 @@ export default {
         communityList:'成员列表',
         all:'全部',
         people:'成员',
+        tenThousand:'万',
         communityIntroduction:'社区简介',
         close:'收起',
         more:'更多',
@@ -42,7 +43,8 @@ export default {
     downView:{
         downTips:'下载SimiTalkApp',
         openApp:'打开SimiTalkApp',
-        downAppTips:"私聊不存储数据"
+        downAppTips:"私聊不存储数据",
+        loading:'正在加载...',
       },
     headerTop:{
       download:'下载',

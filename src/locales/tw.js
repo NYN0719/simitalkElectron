@@ -29,6 +29,7 @@ export default {
       all:'全部',
       people:'成員',
       communityIntroduction:'社區簡介',
+      tenThousand:'萬',
       close:'收起',
       more:'更多',
       noSet:'暫未設置',
@@ -43,7 +44,8 @@ export default {
     downView:{
       downTips:'下載SimiTalkApp',
       openApp:'打開SimiTalkApp',
-      downAppTips:"私聊不儲存數據"
+      downAppTips:"私聊不儲存數據",
+      loading:'正在加載...',
     },
     headerTop:{
       download:'下載',

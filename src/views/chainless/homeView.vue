@@ -36,9 +36,9 @@ const formattedMemberCount = computed(() => {
         const wan = Math.floor(count / 10000)
         const remainder = Math.floor((count % 10000) / 1000)
         if (remainder > 0) {
-            return `${wan}.${remainder}万`
+            return `${wan}.${remainder}${t('homeView.message.tenThousand')}`
         }
-        return `${wan}万`
+        return `${wan}${t('homeView.message.tenThousand')}`
     }
     return count.toString()
 })
