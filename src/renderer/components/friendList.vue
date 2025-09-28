@@ -20,7 +20,7 @@ const { getNowSessionItem } = useNowSession();
 import { createMessage } from "@/common/plugins/globalMessage";
 import { ElMessageBox, ElCheckbox } from "element-plus";
 const apiController = new UseAsyncDataController();
-import { getGroupList } from "@/common/utils/init";
+import {  getGroupList, getFriendList } from "@/common/utils/init";
 import { deleteSessionHistory, deleteSessionGroud } from "@/common/utils/ipcRendererEvents";
 import { showExitGroupConfirm, showDissolveGroupConfirm, showDeleteFriendConfirm } from "@/common/utils/confirmDialog";
 import {
@@ -106,6 +106,31 @@ function removeGroupLocally(groupId) {
       }
     }
   } catch {}
+}
+
+// 本地移除联系人
+function removeContactLocally(contactId) {
+  try {
+    
+    let changed = false;
+    friendList.value = friendList.value.map(section => {
+      const newData = section.data.filter(item => item.userId !== contactId);
+      if (newData.length !== section.data.length) changed = true;
+      return { ...section, data: newData };
+    });
+    
+    // 过滤掉空的分组
+    friendList.value = friendList.value.filter(section => section.data.length > 0);
+    
+    if (changed) {
+      // 如果当前选中的是被移除的联系人，清空选中
+      if (selectedfriend.value && selectedfriend.value.userId === contactId) {
+        selectedfriend.value = {};
+      }
+    }
+  } catch (error) {
+    console.error('removeContactLocally 错误:', error);
+  }
 }
 const stopDrag = () => {
   isDragging.value = false;
@@ -476,10 +501,11 @@ const handleContactDelete = async (targetId) => {
       
       if (res?.resultCode == 200) {
         createMessage(getI18nPath("deleteFriendSuccess"));
-        // 本地移除，并关闭菜单
-        removeGroupLocally(targetId); // 本地移除
+        // 本地移除联系人，并关闭菜单
+        removeContactLocally(targetId); // 使用正确的联系人移除函数
         closeContextMenu(); // 关闭菜单
-        await getGroupList();
+        await getFriendList();
+        await initFriendList();
         if (result.checkboxValue) {
           try {
             deleteSessionHistory({

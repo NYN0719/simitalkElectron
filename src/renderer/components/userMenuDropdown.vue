@@ -240,8 +240,6 @@ const handleDelete = async () => {
         // 触发删除联系人事件
         emit("deleteContact", props.userInfo.userId);
         
-        // removeGroupLocally(targetId);
-        // await getGroupList();
         if (confirm.checkboxValue) {
           try {
             deleteSessionHistory({
