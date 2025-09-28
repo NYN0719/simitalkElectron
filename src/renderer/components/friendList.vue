@@ -418,7 +418,7 @@ const handleGroupExit = async (targetId) => {
               thirdType: 1,
             });
             if(chatStore.nowSession.thirdID == targetId){
-            chatStore.setNowSession({});
+              chatStore.setNowSession({});
             }
             console.log("清理会话数据成功");
           } catch (error) {
@@ -516,6 +516,9 @@ const handleContactDelete = async (targetId) => {
               thirdID: targetId,
               thirdType: 0,
             });
+            if(chatStore.nowSession.thirdID == targetId){
+              chatStore.setNowSession({});
+            }
             console.log("清理会话数据成功");
           } catch (error) {
             console.error("清理会话数据失败:", error);
