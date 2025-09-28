@@ -999,6 +999,7 @@ watch(
 watch(
   () => chatStore.navInd,
   async (newVal) => {
+    if(!nowSession?.value.thirdID)return;
     if(nowSession?.value.thirdType == 1){
       sessionGG(nowSession.value);
     }else{
