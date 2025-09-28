@@ -1,7 +1,7 @@
 appId: com.simitalk-global.app
 afterSign: ./scripts/notarize.js
 productName: SimiTalk
-buildVersion: 1.0.2
+buildVersion: 1.0.3
 directories:
   buildResources: build
 files:
@@ -28,18 +28,19 @@ nsis:
   allowToChangeInstallationDirectory: true
   include: build/installer-global.nsh
 mac:
+  category: public.app-category.utilities
   target:
     - target: dmg
   icon: resources/simitalk.icns
   entitlementsInherit: build/entitlements.mac.plist
   entitlements: build/entitlements.mac.plist
-  notarize: false
-  identity: "NEXTAURA TECHNOLOGY COMPANY LIMITED (6X97AH5URL)"
   hardenedRuntime: true
+  identity: "NEXTAURA TECHNOLOGY COMPANY LIMITED (6X97AH5URL)"
   gatekeeperAssess: false
   type: distribution
 dmg:
   artifactName: ${name}-GLOBAL-${buildVersion}.${ext}
+  title: ${productName}
 linux:
   target:
     - AppImage
