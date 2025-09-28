@@ -28,13 +28,8 @@ export const fetchDownloadInfo = async () => {
       // 更新下载链接
       if (content.androidPath) {
         downloadLinks.android = content.androidPath
-        console.log('更新Android下载链接:', content.androidPath)
-      }
-      if (content.windowsPath) {
-        console.log('Windows下载链接:', content.windowsPath)
       }
       
-      console.log('获取到下载链接信息:', content)
     }
     
     hasFetchedDownloadInfo = true
