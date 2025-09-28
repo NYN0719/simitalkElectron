@@ -349,13 +349,19 @@ const handleGroupRightClick = (event, group, groupTitle) => {
     );
   }
 
-  contextMenu.value = {
-    visible: true,
-    type: "group",
-    isGroupOwner: isGroupOwner,
-    targetId: group.id,
-    position: { x: event.clientX, y: event.clientY },
-  };
+  // 先关闭当前菜单
+  contextMenu.value.visible = false;
+  
+  // 使用 nextTick 确保关闭后再打开新菜单
+  nextTick(() => {
+    contextMenu.value = {
+      visible: true,
+      type: "group",
+      isGroupOwner: isGroupOwner,
+      targetId: group.id,
+      position: { x: event.clientX, y: event.clientY },
+    };
+  });
 };
 
 const closeContextMenu = () => {
@@ -542,13 +548,19 @@ const handleContactRightClick = (event, contact) => {
     return;
   }
 
-  contextMenu.value = {
-    visible: true,
-    type: "contact",
-    isGroupOwner: false,
-    targetId: contact.userId || contact.id,
-    position: { x: event.clientX, y: event.clientY },
-  };
+  // 先关闭当前菜单
+  contextMenu.value.visible = false;
+  
+  // 使用 nextTick 确保关闭后再打开新菜单
+  nextTick(() => {
+    contextMenu.value = {
+      visible: true,
+      type: "contact",
+      isGroupOwner: false,
+      targetId: contact.userId || contact.id,
+      position: { x: event.clientX, y: event.clientY },
+    };
+  });
 };
 // 发送消息给联系人
 const handleContactSendMessage = async (targetId) => {
