@@ -33,7 +33,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue';
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
@@ -64,12 +64,42 @@ const props = defineProps({
 const emit = defineEmits(['close', 'sendMessage', 'exitGroup', 'dissolveGroup', 'deleteContact']);
 
 const menuRef = ref(null);
+const adjustedPosition = ref({ x: 0, y: 0 });
+
 const menuStyle = computed(() => ({
   position: 'fixed',
-  left: `${props.position.x}px`,
-  top: `${props.position.y}px`,
+  left: `${adjustedPosition.value.x}px`,
+  top: `${adjustedPosition.value.y}px`,
   zIndex: 9999
 }));
+
+// 计算菜单位置，确保不超出屏幕边界
+const calculatePosition = () => {
+  if (!menuRef.value) return;
+  
+  const menuRect = menuRef.value.getBoundingClientRect();
+  const windowWidth = window.innerWidth;
+  const windowHeight = window.innerHeight;
+  
+  let x = props.position.x;
+  let y = props.position.y;
+  
+  // 调整 x 坐标，确保不超出右边界
+  if (x + menuRect.width > windowWidth) {
+    x = windowWidth - menuRect.width - 10;
+  }
+  
+  // 调整 y 坐标，确保不超出底部边界
+  if (y + menuRect.height > windowHeight) {
+    y = windowHeight - menuRect.height - 10;
+  }
+  
+  // 确保不超出左边界和顶部边界
+  x = Math.max(10, x);
+  y = Math.max(10, y);
+  
+  adjustedPosition.value = { x, y };
+};
 
 // 点击外部关闭菜单
 const handleClickOutside = (event) => {
@@ -109,7 +139,23 @@ onMounted(() => {
   nextTick(() => {
     document.addEventListener('click', handleClickOutside);
     document.addEventListener('contextmenu', handleClickOutside);
+    
+    // 监听菜单显示状态，计算位置
+    if (props.visible) {
+      nextTick(() => {
+        calculatePosition();
+      });
+    }
   });
+});
+
+// 监听 visible 变化，重新计算位置
+watch(() => props.visible, (newVal) => {
+  if (newVal) {
+    nextTick(() => {
+      calculatePosition();
+    });
+  }
 });
 
 onUnmounted(() => {
