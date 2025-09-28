@@ -909,6 +909,9 @@ export default {
             exitGroup: "Выйти из группы",
             deleteContact: "Удалить контакт",
           },
+          AuthBadge:{
+            officialAuth:'официальная сертификация',
+          }
         },
         hook: {
           useBlack: {
