@@ -1253,17 +1253,10 @@ const handleBannerClick = (event) => {
                 :userId="nowSession.thirdType === 0 ? nowSession.thirdID : null"
                 :groupId="nowSession.thirdType === 1 ? nowSession.thirdID : null"
                 :type="nowSession.thirdType === 0 ? 'user' : 'group'"
+                :afterText="nowSession.thirdType === 1 && nowGroup?.groupCurrenPersonNum > 0 && groupDetail?.groupType ? `(${nowGroup.groupCurrenPersonNum})` : null"
+                :showAuthText="true"
               />
             </p>
-            <span
-              @click="showMore"
-              v-if="
-                nowSession.thirdType === 1 &&
-                nowGroup?.groupCurrenPersonNum > 0 &&
-                groupDetail?.groupType
-              "
-              >({{ nowGroup.groupCurrenPersonNum }})</span
-            >
             <img
               src="../assets/images/icon_more.png"
               alt=""
@@ -1402,7 +1395,7 @@ const handleBannerClick = (event) => {
                           ? '3px solid #07C160'
                           : item.isGroupMaster
                             ? '3px solid #EF872B'
-                            : 'none',
+                            : '3px solid transparent',
                       }"
                       :url="item.userHeadUrl"
                       :name="`user-${item.userId}`"
@@ -1843,12 +1836,32 @@ const handleBannerClick = (event) => {
           font-size: calc(var(--global-font-size) * 1.125);
           color: #1a1a1a;
           max-width: 300px;
-          text-overflow: ellipsis;
-          /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
-          white-space: nowrap;
-          /*让文字不换行*/
-          overflow: hidden;
-          /*超出要隐藏*/
+          display: inline-block;
+          
+          // AuthBadge 组件样式定制 - 确保边框不被切断
+          :deep(.auth-container) {
+            max-width: 100%;
+            display: inline-flex;
+            align-items: center;
+            
+            &.user-auth {
+              // 给边框留出足够空间，避免被切断
+              max-width: calc(100% - 4px);
+              margin: 0 2px;
+            }
+            
+            .nickname {
+              text-overflow: ellipsis;
+              white-space: nowrap;
+              overflow: hidden;
+              flex: 1;
+              min-width: 0;
+            }
+            
+            .user-auth-icon {
+              flex-shrink: 0;
+            }
+          }
         }
 
         .main-box-top-count {
@@ -1959,13 +1972,14 @@ const handleBannerClick = (event) => {
             padding-bottom: 2px;
           }
           
-          // AuthBadge 组件样式定制 - 与 session-list-info-name 保持一致
+          // AuthBadge 组件样式定制 - 确保所有容器高度一致
           :deep(.auth-container) {
-          
             justify-content: center;
             margin-top: 2px;
             max-width: 90%;
-            
+            min-height: 20px;           // 统一最小高度
+            display: flex;
+            align-items: center;
             
             .nickname {
               font-size: 12px;
@@ -1973,14 +1987,21 @@ const handleBannerClick = (event) => {
               overflow: hidden;
               text-overflow: ellipsis;
               white-space: nowrap;
+              line-height: 16px;         // 统一行高
             }
+            
+            // 用户认证样式 - 保持边框但确保高度一致
             &.user-auth {
-              padding: 2px ;            // 更大内边距
+              padding: 1px 4px;          // 调整内边距
+              box-sizing: border-box;    // 包含边框在内计算高度
+              min-height: 20px;          // 与普通容器相同的最小高度
             }
+            
             .user-auth-icon {
-              width: 12px;                 // 更小图标
+              width: 12px;
               height: 12px;
-              margin-right: 2px;           // 更大间距
+              margin-right: 2px;
+              flex-shrink: 0;
             }
           }
         }

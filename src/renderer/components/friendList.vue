@@ -728,12 +728,13 @@ onUnmounted(() => {
                   :name="`group-${data.id}`"
                 />
               </div>
+              <p class="nick-name">
                 <AuthBadge 
                   :nickname="data.groupName"
                   :groupId="data.id"
                   type="group"
-                  class="nick-name"
                 />
+              </p>
             </div>
           </div>
         </li>
@@ -779,12 +780,13 @@ onUnmounted(() => {
                     :name="`user-${data.userId}`"
                   />
                 </div>
+                <p class="nick-name">
                   <AuthBadge 
                     :nickname="data.markName || data.userNick"
                     :userId="data.userId"
                     type="user"
-                    class="nick-name"
                   />
+                </p>
                 <div class="notActive" v-if="data.notActive ==1">
                   {{ getI18nPath('notActive') }}
                 </div>
@@ -811,13 +813,14 @@ onUnmounted(() => {
             />
             <div class="friend-info-box">
               <div class="friend-info-box-top">
+                <p class="friend-info-markName">
                   <AuthBadge 
-                  :nickname="selectedfriend.markName || selectedfriend.userNick"
-                  :userId="selectedfriend.userId"
-                  type="user"
-                  class="friend-info-markName"
-                />
-                <div
+                    :nickname="selectedfriend.markName || selectedfriend.userNick"
+                    :userId="selectedfriend.userId"
+                    type="user"
+                  />
+               </p>
+               <div
                   class="friend-menu-btn"
                   @click="toggleFriendMenu($event)"
                   @click.stop
@@ -928,13 +931,17 @@ onUnmounted(() => {
           :name="`group-${selectedfriend.id}`"
         />
         <p class="group-name">
-          {{ selectedfriend.groupName }}
+          <AuthBadge 
+            :nickname="selectedfriend.groupName"
+            :groupId="selectedfriend.id"
+            type="group"
+            :showAuthText="true"
+          />
         </p>
-        <p class="group-send-btn" @click="sendMsg(1)">
-          {{ getI18nPath("joinGroup") }}
-        </p>
+        <p class="group-send-btn" @click="sendMsg(1)">{{ getI18nPath('joinGroup') }}</p>
         <!-- <p class="group-del">删除并退出群聊</p> -->
       </div>
+
     </div>
 
     <!-- 通用右键菜单 -->
@@ -1070,18 +1077,14 @@ onUnmounted(() => {
             font-size: var(--global-font-size);
             color: #1a1a1a;
             margin-left: 5px;
-            text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
-            white-space: nowrap; /*让文字不换行*/
-            overflow: hidden; /*超出要隐藏*/
             padding-bottom: 2px;
+            display: inline-block;
             
-            // AuthBadge 组件样式适配
+            // AuthBadge 组件样式适配 - 确保边框不被裁切
             :deep(.auth-container) {
-              
               max-width: 100%;
-              text-overflow: ellipsis;
-              white-space: nowrap;
-              overflow: hidden;
+              display: inline-flex;
+              align-items: center;
               
               .nickname {
                 font-size: var(--global-font-size);
@@ -1095,7 +1098,8 @@ onUnmounted(() => {
               
               // 用户认证容器样式
               &.user-auth {
-                max-width: 100%;
+                max-width: calc(100% - 4px);
+                margin: 0 2px;
                 min-width: 0;
                 
                 .user-auth-icon {
@@ -1258,15 +1262,16 @@ onUnmounted(() => {
               font-size: calc(var(--global-font-size) * 1.0625);
               color: #1a1a1a;
               margin: 8px 0;
-              
               :deep(.auth-container) {
                 max-width: 100%;
                 overflow: hidden;
                 
                 .nickname {
+                  display: inline-block;
                   overflow: hidden;
                   text-overflow: ellipsis;
                   white-space: nowrap;
+
                 }
               }
             }
@@ -1342,6 +1347,10 @@ onUnmounted(() => {
         white-space: normal;
         line-height: 1.5;
         padding: 0 50px;
+        width: 90%;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
         
         :deep(.auth-container) {
           max-width: 100%;
