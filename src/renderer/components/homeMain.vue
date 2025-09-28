@@ -1409,7 +1409,7 @@ const handleBannerClick = (event) => {
                     :nickname="item.userMarkName || item.userNick"
                     :userId="item.userId"
                     type="user"
-                    :border-radius="4"
+                    :border-radius="12"
                   />
                 </li>
               </template>
@@ -1993,8 +1993,8 @@ const handleBannerClick = (event) => {
             
             // 用户认证样式 - 保持边框但确保高度一致
             &.user-auth {
-              padding: 1px 4px;          // 调整内边距
-              box-sizing: border-box;    // 包含边框在内计算高度
+              padding: .5px 4px;          // 调整内边距
+              // box-sizing: border-box;    // 包含边框在内计算高度
               min-height: 20px;          // 与普通容器相同的最小高度
             }
             
@@ -2002,6 +2002,7 @@ const handleBannerClick = (event) => {
               width: 12px;
               height: 12px;
               margin-right: 2px;
+              padding-bottom: 1px;
               flex-shrink: 0;
             }
           }
