@@ -102,6 +102,11 @@ export default {
         unmuteOther:"[You unmuted members]",
         youReceivedMessage: "You received a message",
       },
+      socket: {
+        messageQueue:{
+          banBlack: "You have been blacklisted by this user",
+        }
+      },
     },
     renderer: {
       components: {
@@ -1243,8 +1248,8 @@ export default {
           showConfirmWithCheckboxCheckboxText: "Clean chat records and delete local images/videos/files",
           cancel: "Cancel",
           confirm: "Confirm",
-          showDeleteContactsConfirmMessage: "Are you sure you want to delete this contact? This operation cannot be restored!",
-          showDeleteContactsConfirmMessageBatch: "Are you sure you want to delete the selected {count} contacts? This operation cannot be restored!",
+          showDeleteContactsConfirmMessage: "Are you sure you want to delete this contact? ",
+          showDeleteContactsConfirmMessageBatch: "Are you sure you want to delete the selected {count} contacts? ",
           showDeleteContactsConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
           showDeleteFriendConfirmMessage: "Are you sure you want to delete the friend {friendName}?",
           showDeleteFriendConfirmCheckboxText: "Clean chat records and delete local images/videos/files",

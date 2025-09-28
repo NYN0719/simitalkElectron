@@ -103,6 +103,11 @@ export default {
           unmuteOther:"[Вы разблокировали участника]",
           youReceivedMessage: "Вы получили сообщение",
         },
+        socket: {
+          messageQueue:{
+            banBlack: "Вы были заблокированы этим пользователем",
+          }
+        },
       },
       renderer: {
         components: {
@@ -1193,8 +1198,8 @@ export default {
           showConfirmWithCheckboxCheckboxText: "Очистить историю чата и удалить локальные изображения/видео/файлы",
           cancel: "Отмена",
           confirm: "Подтвердить",
-          showDeleteContactsConfirmMessage: "Вы уверены, что хотите удалить этот контакт? Это действие необратимо!",
-          showDeleteContactsConfirmMessageBatch: "Вы уверены, что хотите удалить выбранные {count} контактов? Это действие необратимо!",
+          showDeleteContactsConfirmMessage: "Вы уверены, что хотите удалить этот контакт?",
+          showDeleteContactsConfirmMessageBatch: "Вы уверены, что хотите удалить выбранные {count} контактов?",
           showDeleteContactsConfirmCheckboxText: "Очистить историю чата и удалить локальные изображения/видео/файлы",
           showDeleteFriendConfirmMessage: "Вы уверены, что хотите удалить друга {friendName}?",
           showDeleteFriendConfirmCheckboxText: "Очистить историю чата и удалить локальные изображения/видео/файлы",

@@ -101,6 +101,11 @@ export default {
         unmuteOther:"[您取消禁言了成員]",
         youReceivedMessage: "你收到了一條消息",
       },
+      socket: {
+        messageQueue:{
+          banBlack: "您已被该用户拉黑",
+        }
+      },
     },
     renderer: {
       components: {
@@ -1190,17 +1195,17 @@ export default {
           showConfirmWithCheckboxCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
           cancel: "取消",
           confirm: "確定",
-          showDeleteContactsConfirmMessage: "您確定要刪除此聯繫人嗎？此操作不可恢復！",
-          showDeleteContactsConfirmMessageBatch: "您確定要刪除選中的 {count} 個聯繫人嗎？此操作不可恢復！",
+          showDeleteContactsConfirmMessage: "您確定要刪除好友嗎？",
+          showDeleteContactsConfirmMessageBatch: "您確定要刪除選中的{count}個好友嗎？",
           showDeleteContactsConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
-          showDeleteFriendConfirmMessage: "您確定要刪除好友 {friendName} 嗎？",
+          showDeleteFriendConfirmMessage: "您確定要刪除好友{friendName}嗎？",
           showDeleteFriendConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
           showDeleteSessionConfirmMessage: "您確定要刪除這條對話嗎？",
-          showDeleteSessionConfirmMessageWithName: "您確定要刪除與 {sessionName} 的會話嗎？",
+          showDeleteSessionConfirmMessageWithName: "您確定要刪除與{sessionName}的會話嗎？",
           showDeleteSessionConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
-          showExitGroupConfirmMessage: "您確定要退出群組 {groupName} 嗎？",
+          showExitGroupConfirmMessage: "您確定要退出群組{groupName}嗎？",
           showExitGroupConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
-          showDissolveGroupConfirmMessage: "您確定要解散群組 {groupName} 嗎？",
+          showDissolveGroupConfirmMessage: "您確定要解散群組{groupName}嗎？",
           showDissolveGroupConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
         }
       }
