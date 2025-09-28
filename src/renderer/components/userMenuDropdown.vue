@@ -49,7 +49,7 @@ const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { getFriendReq } from '@/api/addressBook'
 import {
   getBlacklistList,
-  getFriendListAndGroupList
+  getFriendListAndGroupList,
 } from "@/common/utils/init";
 import { FORWARD_MSG_TYPE } from "@/constants";
 const chatStore = useChatStore();
@@ -257,9 +257,9 @@ const handleDelete = async () => {
           } catch (error) {
             console.error("清理会话数据失败:", error);
           }
-          getFriendListAndGroupList()
-          getBlacklistList()
         }
+        getBlacklistList()
+        getFriendListAndGroupList()
       }
     }
   } catch {
