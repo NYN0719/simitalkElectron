@@ -1114,7 +1114,6 @@ onUnmounted(() => {
             margin-left: 5px;
             padding-bottom: 2px;
             display: inline-block;
-            
             // AuthBadge 组件样式适配 - 确保边框不被裁切
             :deep(.auth-container) {
               max-width: 100%;
@@ -1287,18 +1286,19 @@ onUnmounted(() => {
             margin-left: 20px;
             width: 100%;
             .friend-info-box-top {
+              width: 100%;
               display: flex;
               align-items: center;
               justify-content: space-between;
-              width: 100%;
+              
             }
             .friend-info-markName {
+              width: calc(100% - 65px);
               font-weight: 600;
               font-size: calc(var(--global-font-size) * 1.0625);
               color: #1a1a1a;
               margin: 8px 0;
               :deep(.auth-container) {
-                max-width: 100%;
                 overflow: hidden;
                 
                 .nickname {
