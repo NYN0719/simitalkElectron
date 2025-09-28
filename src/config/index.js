@@ -1,9 +1,9 @@
 // 全局配置文件
 const CHINA_OSS_URL = 'https://oss.simitalk.chat'
-const GLOBAL_OSS_URL = 'https://oss.simitalk.chat'
+const GLOBAL_OSS_URL = 'https://oss-ga.simitalk.top'
 
 // 默认使用国际版URL
-let BASE_OSS_URL = GLOBAL_OSS_URL
+let BASE_OSS_URL = CHINA_OSS_URL
 
 // 检测IP地址是否来自中国大陆并设置正确的OSS URL（无缓存，渲染前调用）
 async function initOssBaseUrl() {
@@ -25,7 +25,7 @@ async function initOssBaseUrl() {
   //   console.error('IP检测失败，使用默认国际OSS地址:', error)
   // }
 
-  return BASE_OSS_URL 
+  return BASE_OSS_URL
 }
 
 // 导出常量与初始化函数
