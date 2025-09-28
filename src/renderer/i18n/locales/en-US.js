@@ -1228,7 +1228,7 @@ export default {
           title:'Group Management',
         },
         AddressBook: {
-          addressBook: "Address Book Management",
+          addressBook: "Contacts Management",
           all: "All",
           blacklist: "Blacklist",
           nickname: "Nickname",
