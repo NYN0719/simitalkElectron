@@ -38,6 +38,6 @@ const insertLocalMessage = async (data:any) => {
 ipcMain.on('insertLocalMessage', (event, data) => {
   insertLocalMessage(data);
 });
-export default {
+export {
   insertLocalMessage
 };

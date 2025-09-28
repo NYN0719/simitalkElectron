@@ -714,17 +714,6 @@ const insertTextAtCaret = (text) => {
   }
 };
 const sendContent = async (nowSession) => {
-  let isFirend = true
-  if(!chatStore.isFriend&&nowSession.thirdType==0){
-    isFirend = false
-    // 滞后 插入本地消息
-    nextTick(()=>{
-      ipcRenderer.send("insertLocalMessage", {
-        messageType: LOCALMESSAGE.NOT_FRIEND,
-        sessionID: nowSession.thirdID,
-      });
-    })
-  }
   // 获取所有图片元素和文本内容
   eventBus.emit("scrollToBottom");
   const images = editor.value.getElementsByTagName("img");
@@ -792,7 +781,7 @@ const sendContent = async (nowSession) => {
         targetID: nowSession.thirdID,
         disturbSetting: nowSession.disturbSetting,
         isTop: nowSession.isTop,
-        msgState: isFirend?2:3,
+        msgState: 2,
         messageBody: {
           clientMessageId,
           callIdList: chatStore.callListArr.map((item) => item.userId),

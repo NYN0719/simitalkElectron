@@ -21,6 +21,8 @@ import { platform } from "os";
 import ChatManager from "../SQLite/chatManager";
 import { updateDataChat } from "../ipcMain/ipcMainChat";
 import { getI18nMainPath } from "../utils/i18n";
+import { insertLocalMessage } from "../localMessage/index";
+import { LOCALMESSAGE } from '../constant';
 
 export default class MessageQueue {
     queue = new Set()
@@ -150,14 +152,22 @@ export default class MessageQueue {
                         groupId: message.groupId ?? original?.groupId,
                         clientTableId: message.clientTableId ?? original?.clientTableId,
                     };
-                    let msgState = 2;
                     // 351 删除 358 拉黑
                     if(message.sendState === '351'||message.sendState === '358'){
+                        let sessionID = Number(merged.chartType) === 0 ? merged.friendUserId : merged.groupId;
+                        if(message.sendState === '351'){
+                           await insertLocalMessage(
+                                {
+                                    messageType: LOCALMESSAGE.NOT_FRIEND,
+                                    sessionID: sessionID,
+                                }
+                            )
+                        }
                         if(message.sendState === '358'){
                             const messageText = getI18nMainPath('socket.messageQueue.banBlack')
                             notifyRenderer('global-message', messageText)
                         }
-                        let sessionID = Number(merged.chartType) === 0 ? merged.friendUserId : merged.groupId;
+                       
                         await ChatManager.updateChatData(merged.clientMessageId, sessionID, {
                             clientMsgID: merged.clientMessageId,
                             serverMsgID: merged.messageId,
