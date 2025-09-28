@@ -1356,6 +1356,7 @@ onUnmounted(() => {
         width: 90%;
         text-overflow: ellipsis;
         white-space: nowrap;
+        text-align: center;
         overflow: hidden;
         
         :deep(.auth-container) {
@@ -1363,6 +1364,7 @@ onUnmounted(() => {
           overflow: hidden;
           
           .nickname {
+            text-align: center;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
