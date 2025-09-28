@@ -1836,7 +1836,7 @@ const handleBannerClick = (event) => {
           font-weight: 500;
           font-size: calc(var(--global-font-size) * 1.125);
           color: #1a1a1a;
-          max-width: 300px;
+          width: calc(100% - 65px);
           display: inline-block;
           
           // AuthBadge 组件样式定制 - 确保边框不被切断
