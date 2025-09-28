@@ -47,6 +47,7 @@ mac:
   type: distribution
 dmg:
   artifactName: ${name}-GLOBAL-${buildVersion}-dev.${ext}
+  title: ${productName}
 linux:
   target:
     - AppImage
