@@ -1178,7 +1178,7 @@ export default {
           title:'Управление группой',
         },  
         AddressBook: {
-          addressBook: "Управление адресной книгой",
+          addressBook: "Управление контактами",
           all: "Все",
           blacklist: "Черный список",
           nickname: "Никнейм",
