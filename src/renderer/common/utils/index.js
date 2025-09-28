@@ -452,7 +452,6 @@ export function encodeFileUrl(filePath) {
 }
 
 export function getChatItemContent(chatItem){
-  console.log('1111chatItem',chatItem)
   let type = chatItem.msgType
   if (type === undefined) {
     type = chatItem.messageType
