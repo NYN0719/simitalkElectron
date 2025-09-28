@@ -363,7 +363,7 @@ const handleGroupSendMessage = async (targetId) => {
     }
   }
 };
-
+// 退出群组
 const handleGroupExit = async (targetId) => {
   try {
     const result = await showExitGroupConfirm();
@@ -392,6 +392,9 @@ const handleGroupExit = async (targetId) => {
               thirdID: targetId,
               thirdType: 1,
             });
+            if(chatStore.nowSession.thirdID == targetId){
+            chatStore.setNowSession({});
+            }
             console.log("清理会话数据成功");
           } catch (error) {
             console.error("清理会话数据失败:", error);
@@ -407,7 +410,7 @@ const handleGroupExit = async (targetId) => {
   }
 };
 
-
+// 解散群组
 const handleGroupDissolve = async (targetId) => {
   try {
     const result = await showDissolveGroupConfirm();
