@@ -19,6 +19,7 @@ import { app } from 'electron';
 import { updateFileToChatOrGroup } from "../sendMessage/sendFileMsg"
 import { fileSliceDownloaderMap } from '../ipcMain/ipcMainFile'
 import { getDataFromTable } from '../utils/index'
+import PathUtils from '../utils/pathUtils';
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 1MB
 let retries = 3; // 最大重试次数
 //文件切片下载
@@ -132,24 +133,27 @@ export default class FileSliceDownloader extends EventEmitter {
             //获取当前时间戳
             const userDataPath = app.getPath('userData');
             const mouth = new Date().getFullYear() + '-' + (new Date().getMonth() + 1);
-            let finalFilePath = path.join(userDataPath, 'downloads', `${mouth}`, `${this.fileName}`); // 最终文件路径
-            console.log('prefix',this.prefix,finalFilePath)
-            finalFilePath = finalFilePath.replace(this.prefix, '')
-            // 检查是否存在
-            if (fs.existsSync(finalFilePath)) {
-                // 存在重复的文件，后缀拼接（2）递增
-                let suffix = 2;
-                let fileName = this.fileName;
-                fileName = fileName.replace(this.prefix, '')
-                const originalFileName = fileName;
-                const { name: baseName, ext: extension } = path.parse(originalFileName);
-                
-                while (fs.existsSync(finalFilePath)) {
-                    const newFileName = `${baseName}（${suffix}）${extension}`;
-                    finalFilePath = path.join(path.dirname(finalFilePath), newFileName);
-                    suffix++;
-                }
+            
+            // 创建带月份的子目录
+            const monthDir = path.join(userDataPath, 'downloads', mouth);
+            if (!fs.existsSync(monthDir)) {
+                fs.mkdirSync(monthDir, { recursive: true });
             }
+            
+            // 处理文件名，移除前缀
+            let fileName = this.fileName;
+            if (this.prefix) {
+                fileName = fileName.replace(this.prefix, '');
+            }
+            
+            // 使用PathUtils生成安全的文件路径
+            let finalFilePath = PathUtils.generateSafeFilePath(fileName, '', monthDir);
+            
+            // 处理重复文件名
+            finalFilePath = PathUtils.handleDuplicateFileName(finalFilePath);
+            
+            console.log('prefix', this.prefix, finalFilePath);
+            
             await this.mergeChunks(finalFilePath);
         }
 
