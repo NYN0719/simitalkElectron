@@ -910,6 +910,9 @@ export default {
           send: "发送",
           sended: "已发送",
         },
+        AuthBadge:{
+          officialAuth:'官方认证',
+        }
       },
       hook: {
         useBlack: {

@@ -907,6 +907,19 @@ export default {
           exitGroup: "退出群聊",
           deleteContact: "刪除聯絡人",
         },
+        AuthBadge:{
+          officialAuth:'官方認證',
+        },
+        addFriendReqDialog: {
+          addFriendTittle: "發送好友申請信息",
+          sendGreet: "跟新朋友打個招呼吧！",
+          greet: "問候",
+          setFriendRemark: "設置好友備註",
+          remark: "備註",
+          cancel: "取消",
+          send: "發送",
+          sended: "已發送",
+        },
       },
       hook: {
         useBlack: {

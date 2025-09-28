@@ -922,6 +922,9 @@ export default {
           exitGroup: "Exit group",
           deleteContact: "Delete contact",
         },
+        AuthBadge:{
+          officialAuth:'official certification',
+        }
       },
       hook: {
         useBlack: {
