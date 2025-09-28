@@ -924,7 +924,7 @@ onUnmounted(() => {
           </li> -->
         </ul>
       </div>
-      <div class="group-box" v-if="selectedfriend.id">
+      <div class="group-box" v-else-if="selectedfriend.id">
         <CommonAvatarImage
           class="img-header"
           :url="selectedfriend.groupHeadUrl"
@@ -941,7 +941,10 @@ onUnmounted(() => {
         <p class="group-send-btn" @click="sendMsg(1)">{{ getI18nPath('joinGroup') }}</p>
         <!-- <p class="group-del">删除并退出群聊</p> -->
       </div>
-
+      <!-- 空状态 -->
+      <div v-else>
+        <img src="../assets/images/simiEmpty.png" alt="">
+      </div>
     </div>
 
     <!-- 通用右键菜单 -->

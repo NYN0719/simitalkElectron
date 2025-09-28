@@ -378,7 +378,7 @@ function locate(item){
         .noSearchTextImg{
             width: 80px;
             height: 80px;
-            background: url(../assets/images/logo2.png) no-repeat;
+            background: url(../assets/images/simiEmpty.png) no-repeat;
             background-size: 100%;
         }
     }

@@ -242,7 +242,7 @@ const showCard = async (event, id,val) => {
     x: event?.pageX || 0,
     y: event?.pageY || 0,
     userInfo: {
-      isFriend: true,
+      isFriend: false,
       isMe: userInfo.id == id ? true : false,
       ...userInfo,
     },
@@ -254,7 +254,7 @@ const showCard = async (event, id,val) => {
     x: event?.pageX || 0,
     y: event?.pageY || 0,
     userInfo: {
-      isFriend: true,
+      isFriend: false,//自己不算好友
       isMe: userInfo.id == id ? true : false,
       ...userUserInfo.content.data,
     },
