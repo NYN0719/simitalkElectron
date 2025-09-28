@@ -20,6 +20,7 @@ const currentImageIndex = ref({})   // 当前图片索引
 const page = ref(1)
 const pagesize = ref(10)
 const hasMore = ref(true)
+const lastLoadTime = ref(0) // 记录上次加载时间，防止重复请求
 const router = useRouter()
 const route = useRoute()
 const currentSortLabel = computed(() => {
@@ -102,6 +103,9 @@ onMounted(async () => {
     // 获取下载链接信息
     await fetchDownloadInfo()
     
+    // 初始化loading状态
+    loading1.value = false
+    
     fetchData()
     fetchData1(false)
     fetchCommunityInfo()
@@ -159,6 +163,12 @@ const fetchData = async () => {
 
 //获取帖子列表
 const fetchData1 = async (isOfficial = false, isAppend = false) => {
+    // 防止重复请求
+    if (loading1.value) {
+        return
+    }
+    
+    loading1.value = true
     try {
         const params = {
             page: page.value,
@@ -252,6 +262,11 @@ const changeImage = (postIndex, direction) => {
 
 
 const handleScroll = () => {
+    // 只在首页时处理滚动逻辑
+    if (route.name !== 'homeView') {
+        return
+    }
+    
     const scrollTop = window.scrollY || document.documentElement.scrollTop
     const windowHeight = window.innerHeight
     const docHeight = document.documentElement.scrollHeight
@@ -259,11 +274,15 @@ const handleScroll = () => {
     // 处理滚动按钮显示/隐藏
     handleScrollButtonsVisibility()
     
-    // 处理加载更多
+    // 处理加载更多 - 添加更严格的防重复请求机制
     if (!loading1.value && hasMore.value && scrollTop + windowHeight >= docHeight - 100) { // 距底100px时加载
+        // 防止快速连续触发
+        if (Date.now() - lastLoadTime.value < 1000) { // 1秒内只允许触发一次
+            return
+        }
+        lastLoadTime.value = Date.now()
         page.value++
-        // fetchData1(activeContentTab.value === 'announcement', true) // 注释掉原来的
-        fetchData1(false, true) // 添加这行，用于加载更多数据
+        fetchData1(false, true) // 用于加载更多数据
     }
 }
 
