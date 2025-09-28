@@ -23,6 +23,7 @@ import { updateDataChat } from "../ipcMain/ipcMainChat";
 import { getI18nMainPath } from "../utils/i18n";
 import { insertLocalMessage } from "../localMessage/index";
 import { LOCALMESSAGE } from '../constant';
+import { userStore } from '../ipcMain/ipcMainUserStore'
 
 export default class MessageQueue {
     queue = new Set()
@@ -155,14 +156,7 @@ export default class MessageQueue {
                     // 351 删除 358 拉黑
                     if(message.sendState === '351'||message.sendState === '358'){
                         let sessionID = Number(merged.chartType) === 0 ? merged.friendUserId : merged.groupId;
-                        if(message.sendState === '351'){
-                           await insertLocalMessage(
-                                {
-                                    messageType: LOCALMESSAGE.NOT_FRIEND,
-                                    sessionID: sessionID,
-                                }
-                            )
-                        }
+                        
                         if(message.sendState === '358'){
                             const messageText = getI18nMainPath('socket.messageQueue.banBlack')
                             notifyRenderer('global-message', messageText)
@@ -178,6 +172,22 @@ export default class MessageQueue {
                             clientMsgID: merged.clientMessageId,
                             msgState: 3,
                         });
+                        //滞后插入本地消息
+                        if(message.sendState === '351'){
+                            const listMap = await userStore.getState('sessionListMap') ?? {}
+                            if(listMap[sessionID]){
+                                listMap[sessionID].isFriend = 0
+                                userStore.updateState('sessionListMap',listMap)
+                            }
+                            setTimeout(async () => {
+                              insertLocalMessage(
+                                    {
+                                        messageType: LOCALMESSAGE.NOT_FRIEND,
+                                        sessionID: sessionID,
+                                    }
+                                )
+                            }, 10)
+                        }
                     }else{
                         //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
                         await changeMsgState(merged)

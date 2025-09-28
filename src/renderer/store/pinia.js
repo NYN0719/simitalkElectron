@@ -18,6 +18,7 @@ const { getI18nPath } = useI18nPath("message.renderer.store.pinia");
 import { updateChatMsgToTable } from "@/common/utils/ipcRender/ipcRenderChat";
 import { FORWARD_MSG_TYPE } from "@/constants";
 const { ipcRenderer } = window.electron;
+import { getFriendList } from "@/common/utils/init";
 export const useChatStore = defineStore("SimiTalk", () => {
   const translateMsgMap = ref({});
   const userInfo = ref({});
@@ -871,10 +872,34 @@ export const useChatStore = defineStore("SimiTalk", () => {
   // 检测是否是好友方法
   const getIsFriendFn = async (friendUserId) => {
     const global = await getState();
-      setIsFriend(true)
+    setIsFriend(true)
+    const sessionListMap = await getUserState('sessionListMap') ?? {}
+    const currentSession = sessionListMap[friendUserId]
+    // 0 不是好友 1 是好友  默认是好友
+    let isFriendOld = currentSession?.isFriend??1
+    console.log("isFriendOld",isFriendOld)
+    let isFriendNew = null
     const data = await useAsyncData('isFriend', {friendUserId, userId: global.userInfo.id})
     if(data?.resultCode == 2){
       setIsFriend(false)
+      // 不是好友
+      isFriendNew = 0
+    }else{
+      isFriendNew = 1
+    }
+   
+    if(currentSession){
+      sessionListMap[friendUserId] = {
+        ...currentSession,
+        isFriend: isFriendNew
+      }
+      setUserState("sessionListMap",sessionListMap)
+    }
+    // 状态改变
+    if(isFriendOld != isFriendNew){
+      console.log("好友状态改变，更新通讯录好友",isFriendOld,isFriendNew)
+      // 更新通讯录好友
+      getFriendList()
     }
   };
   return {
