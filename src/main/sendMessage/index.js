@@ -11,6 +11,7 @@ import { sendBanAdminMsg } from "./sendGroupDuptyManage";
 import sendAddFriendMsg from "./sendAddFriendMsg";
 import sendGroupAnnouncement from "./sendGroupAnnouncement";
 import sendChangeGroupNameMsg from "./sendChangeGroupNameMsg ";
+import sendCardMsg from "./sendCardMsg";
 ipcMain.handle("sendMessage",async (event, arg) => {
   switch (arg.messageType) {
     case MESSAGETYPE.TEXT:
@@ -45,6 +46,9 @@ ipcMain.handle("sendMessage",async (event, arg) => {
       return sendChangeGroupNameMsg(arg);
     case MESSAGETYPE.BANADMIN:
       return sendBanAdminMsg(arg);
+    case MESSAGETYPE.CARD:
+      return sendCardMsg(arg);
+      break;
   }
 });
 
