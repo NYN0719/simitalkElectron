@@ -38,15 +38,17 @@
       order: 1;
       flex-shrink: 0; // 确保图标不会被压缩
     }
+    .nickname {
+      order: 2;
+      flex: 1;
+      min-width: 0; // 允许flex项目缩小到内容以下
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
   }
-  .nickname {
-    flex: 1;
-    min-width: 0; // 允许flex项目缩小到内容以下
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    padding-bottom: 2px;
-  }
+  
   // 群组认证容器 - 标志在后，无边框
   &.group-auth {
     .nickname {
