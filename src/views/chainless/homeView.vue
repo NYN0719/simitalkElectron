@@ -853,7 +853,9 @@ const appSource = localStorage.getItem('appSource')
     line-height: 60px;
     /* 150% */
 }
-
+.card-over {
+    width: 100%;
+}
 .header-down-content-box {
     color: #4B5563;
     text-align: center;
