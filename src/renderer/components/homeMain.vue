@@ -446,10 +446,7 @@ function clearMsg() {
     deleteSessionHistory(nowSession.value);
     nowSession.value.sessionContent = "";
     updateSessionobj(nowSession.value);
-    ElMessage({
-      type: "success",
-      message: getI18nPath("cleanSuccess"),
-    });
+    createMessage(getI18nPath("cleanSuccess"));
   });
 }
 // 退出群聊
@@ -541,11 +538,9 @@ const currentLength = ref(null); //输入的群名称长度
 // 输入焦点更新群名称
 const handleInput = () => {
   currentLength.value = calculateEffectiveLength(newGroupName.value);
-  // 检查输入的有效性
-  if (newGroupName.value.trim() === "") {
-    ElMessage.error(getI18nPath("groupNameNull"));
-  } else if (currentLength.value > 36) {
-    ElMessage.error(getI18nPath("groupNameLengthLimit"));
+  // 检查输入的有效性 - 只在长度超限时提示
+  if (currentLength.value > 36) {
+    createMessage(getI18nPath("groupNameLengthLimit"));
     newGroupName.value = truncateToValidLength(newGroupName.value, 36);
   }
 };
@@ -610,9 +605,9 @@ const updateFriendMarkName = async () => {
 
   try {
     if (newGroupName.value.trim() === "") {
-      ElMessage.error(getI18nPath("groupNameNull"));
+      createMessage(getI18nPath("groupNameNull"));
     } else if (currentLength.value > 36) {
-      ElMessage.error(getI18nPath("groupNameLengthLimit"));
+      createMessage(getI18nPath("groupNameLengthLimit"));
     } else if(newGroupName.value.trim() === nowSession.value.sessionName.trim()){
       inputMarkName.value = false;
       return;
@@ -837,10 +832,7 @@ const deleteGrounp = () => {
     chatStore.setNowSession({});
     chatStore.setLastSelectedThirdID(null);
     nowSession.value.ID = "";
-    ElMessage({
-      type: "success",
-      message: getI18nPath("deleteSuccess"),
-    });
+    createMessage(getI18nPath("deleteSuccess"));
     setState({}, "selectedfriend");
   });
 };
@@ -855,10 +847,8 @@ const moredrawerClocse = () => {
 };
 const handleClose = () => {
   if (inputMarkName.value && !newGroupName.value) {
-    ElMessage({
-      type: "error",
-      message: getI18nPath("groupNameNull"),
-    });
+    createMessage(getI18nPath("groupNameNull"));
+
   } else {
     moredrawer.value = false;
     typeShow.value = false;
@@ -872,7 +862,7 @@ const handleDrop = async (e) => {
     // 处理文件拖拽
     const files = Array.from(e.dataTransfer.files);
     if (files.length > 9) {
-      ElMessage.error(getI18nPath("sendFileNumberTips"));
+      createMessage(getI18nPath("sendFileNumberTips"));
       return;
     }
     // 全量文件大小校验
@@ -880,7 +870,7 @@ const handleDrop = async (e) => {
       (file) => file.size > 2000 * 1024 * 1024
     );
     if (hasOversizeFile) {
-      ElMessage.error(getI18nPath("sendFileSizeTips"));
+      createMessage(getI18nPath("sendFileSizeTips"));
       return;
     }
     // 处理文件上传
