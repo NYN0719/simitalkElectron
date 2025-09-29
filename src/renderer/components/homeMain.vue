@@ -1816,8 +1816,9 @@ const handleBannerClick = (event) => {
           font-weight: 500;
           font-size: calc(var(--global-font-size) * 1.125);
           color: #1a1a1a;
-          width: calc(100% - 65px);
+          max-width: calc(100% - 65px);
           display: inline-block;
+          cursor: pointer;
           
           // AuthBadge 组件样式定制 - 确保边框不被切断
           :deep(.auth-container) {
@@ -1933,7 +1934,7 @@ const handleBannerClick = (event) => {
           width: 25%;
           margin-bottom: 12px;
           position: relative;
-
+          cursor: pointer;
           img {
             width: 33px;
             height: 33px;
@@ -2033,6 +2034,7 @@ const handleBannerClick = (event) => {
           justify-content: space-between;
           padding: 10px 0;
           overflow: hidden;
+          cursor: pointer;
           div {
             display: flex;
             flex-direction: column;
@@ -2148,6 +2150,7 @@ const handleBannerClick = (event) => {
       text-align: center;
       line-height: 56px;
       border-top: 1px solid #ebebeb;
+      cursor: pointer;
     }
   }
 
@@ -2184,6 +2187,7 @@ const handleBannerClick = (event) => {
   max-height: 300px;
   overflow-y: scroll;
   app-region: no-drag;
+  cursor: pointer;
 
   div {
     display: flex;

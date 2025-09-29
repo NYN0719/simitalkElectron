@@ -741,6 +741,7 @@ onMounted(async () => {
           padding: 12px 20px;
           transition: background-color 0.2s;
           position: relative;
+          cursor: pointer;
 
           // 使用伪元素创建从昵称开始的连续边框
           &::after {

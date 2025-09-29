@@ -145,6 +145,7 @@ li{
   height: 74px;
   box-sizing: border-box;
   padding: 10px 15px;
+  cursor: pointer;
   .img-head {
     width: 36px;
     height: 36px;
