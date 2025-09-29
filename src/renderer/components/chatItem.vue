@@ -715,6 +715,7 @@ const addFriend = () => {
           border-radius: 20px;
           // 取消原本动画
           transition: all 0s;
+          border: 1px solid #b0b0b0;
           &::after {
             // 取消原本动画
             transition: all 0s;

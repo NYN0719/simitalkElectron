@@ -652,6 +652,7 @@ onMounted(async () => {
           border-radius: 20px !important;
           // 取消原本动画
           transition: all 0s !important;
+          border: 1px solid #b0b0b0;
           &::after {
             // 取消原本动画
             transition: all 0s !important;
