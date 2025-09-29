@@ -877,7 +877,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     const currentSession = sessionListMap[friendUserId]
     // 0 不是好友 1 是好友  默认是好友
     let isFriendOld = currentSession?.isFriend??1
-    console.log("isFriendOld",isFriendOld)
     let isFriendNew = null
     const data = await useAsyncData('isFriend', {friendUserId, userId: global.userInfo.id})
     if(data?.resultCode == 2){
