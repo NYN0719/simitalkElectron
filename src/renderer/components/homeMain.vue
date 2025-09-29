@@ -1127,17 +1127,6 @@ const getGroupInfoWithUserList = async () => {
       isGroupMasterRef.value = resUser?.isGroupMaster == 1;
       isDeputyGroupMasterRef.value = resUser?.isDeputyGroupMaster == 1;
       chatStore.setHasRevokePermission(!!resUser.revokePermissions);
-
-      // 登录后或切换到该群时，主动拉取待确认邀请列表，决定是否展示横幅
-      try {
-        const pending = await apiController.request('groupRequestList', {
-          groupId: nowSession.value.thirdID,
-          userId: userInfo.id,
-        });
-        const pendingList = pending?.content?.data || pending?.content || pending?.data || [];
-        // 保持横幅可见性由用户点击控制：不在切换会话时主动隐藏，只有点击横幅时隐藏；收到新的待确认邀请事件时再显示
-      } catch (_) {}
-
     }
   } catch (e) {
     groupInfoWithUserList.value = null;
