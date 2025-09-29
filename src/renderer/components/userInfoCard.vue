@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, nextTick, watch } from "vue";
+import { ref, computed, nextTick, watch,getCurrentInstance } from "vue";
 import { useAsyncData } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
@@ -23,6 +23,7 @@ const { ipcRenderer } = window.electron;
 import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline;
+const { proxy } = getCurrentInstance();
 const userInfoCardObj = computed(() => {
   return ref(chatStore.userInfoCard).value;
 });
@@ -284,6 +285,28 @@ watch(reportShow, (newValue, oldValue) => {
     nextTick(() => {
       // 状态更新完成
     });
+  }
+});
+// 监听显示状态变化，查询是否是好友
+watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
+  if (newValue) {
+    nextTick(async() => {
+      try {
+        await chatStore.getIsFriendFn(userInfoCardObj.value.userInfo.userId);
+        // 更新用户信息卡片中的 isFriend 状态
+        const updatedUserInfo = {
+          ...userInfoCardObj.value.userInfo,
+          isFriend: chatStore.isFriend
+        };
+        
+        chatStore.setUserInfoCard({
+          ...userInfoCardObj.value,
+          userInfo: updatedUserInfo
+        });
+      } catch (error) {
+        console.error('检查好友状态失败:', error);
+      }
+    })
   }
 });
 

@@ -872,6 +872,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   // 检测是否是好友方法
   const getIsFriendFn = async (friendUserId) => {
     const global = await getState();
+    if(friendUserId==global.userInfo.id)return;
     setIsFriend(true)
     const sessionListMap = await getUserState('sessionListMap') ?? {}
     const currentSession = sessionListMap[friendUserId]
