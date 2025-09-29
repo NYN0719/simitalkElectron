@@ -589,13 +589,13 @@ onMounted(async () => {
         font-size: 16px;
         padding-left: 20px;
         font-weight: 600;
-        color: #333;
+        color: #000;
         app-region: drag;
       }
       .nav-item {
         padding: 16px 20px;
         cursor: pointer;
-        color: #666;
+        color: #000;
         font-size: 14px;
         transition: all 0.2s;
         // border-bottom: 1px solid #e0e0e0;
@@ -606,7 +606,7 @@ onMounted(async () => {
 
         &.active {
           background-color: #e1e1e1;
-          color: #333;
+          color: #000;
           font-weight: 500;
         }
       }
@@ -631,7 +631,7 @@ onMounted(async () => {
         .title {
           font-size: 18px;
           font-weight: 600;
-          color: #333;
+          color: #000;
         }
 
         .search-box {
