@@ -116,6 +116,7 @@ function copyOrderNumber(val) {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      padding-bottom: 1px;
     }
 
     .user-id {
