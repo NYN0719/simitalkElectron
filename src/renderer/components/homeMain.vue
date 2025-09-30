@@ -1916,7 +1916,7 @@ const handleBannerClick = (event) => {
       z-index: 9999;
     }
     .moredrawer-top {
-      padding: 0px 10px 0px;
+      padding: 0px 5px 0px;
       box-sizing: border-box;
       .moredrawer-userlist {
         width: 100%;
