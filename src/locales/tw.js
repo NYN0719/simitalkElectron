@@ -79,6 +79,8 @@ export default {
       Follow:'關注',
       create:'Ta創建的社區',
       chainlessCommunity:'無鏈社區',
+      loadingMore:'正在加載更多...',
+      nodata:'沒有更多數據了',
     },
     communityGroup:{
       title:'社區群',

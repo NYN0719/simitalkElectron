@@ -256,7 +256,8 @@ const handleSort = (option) => {
     sortField.value = option.value
     showFilter.value = false
     page.value = 1
-    console.log('排序切换，重置分页到第一页')
+    // pagesize.value=10
+    // 滚动到顶部
     // fetchData1(activeContentTab.value === 'announcement', false) // 注释掉原来的
     fetchData1(false, false) // 添加这行，调用 communityListNew 接口
 }

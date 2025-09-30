@@ -79,6 +79,8 @@ export default {
       Follow:'Fans',
       create:'created',
       chainlessCommunity:'Chainless Community',
+      loadingMore:'Loading more...',
+      nodata:'No more data',
     },
     communityGroup:{
       title:'Groups',
