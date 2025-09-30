@@ -668,7 +668,7 @@ onMounted(async () => {
       .contact-list {
         flex: 1;
         overflow-y: auto;
-
+      
         .list-header {
           display: flex;
           align-items: center;
@@ -682,7 +682,7 @@ onMounted(async () => {
           top: 0;
           background-color: #fff;
           z-index: 10;
-
+          line-height: 20px;
           .checkbox-column {
             width: 50px;
             display: flex;

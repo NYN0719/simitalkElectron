@@ -242,9 +242,9 @@ const showCard = async (event, id,val) => {
     x: event?.pageX || 0,
     y: event?.pageY || 0,
     userInfo: {
-      isFriend: false,
       isMe: userInfo.id == id ? true : false,
       ...userInfo,
+      isFriend: false,
     },
   });
   api.downloadAvatar(`user-${id}`,userInfo.userHeadUrl)
@@ -254,9 +254,9 @@ const showCard = async (event, id,val) => {
     x: event?.pageX || 0,
     y: event?.pageY || 0,
     userInfo: {
-      isFriend: false,//自己不算好友
       isMe: userInfo.id == id ? true : false,
       ...userUserInfo.content.data,
+      isFriend: false,//自己不算好友
     },
   };
   const global = await getState();
