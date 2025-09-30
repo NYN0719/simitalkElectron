@@ -728,11 +728,7 @@ onUnmounted(() => {
           v-if="addFriendShow"
           v-model:addFriendShow="addFriendShow"
         ></addFriend>
-        <!-- 通讯录管理 -->
-        <div class="address-book-btn" @click="openAddressBook">
-          <img src="../assets/images/addressBook/address.png" alt="">
-          <span>{{ getI18nPath("addressBook") }}</span>
-        </div>
+       
         <!-- 群组分组折叠（独立控制） -->
         <li v-for="item in groupListData" :key="item.title">
           <p
@@ -801,6 +797,11 @@ onUnmounted(() => {
             }}</span>
           </p>
           <div v-show="groupCollapse.friend">
+             <!-- 通讯录管理 -->
+            <div class="address-book-btn" @click="openAddressBook">
+              <img src="../assets/images/addressBook/address.png" alt="">
+              <span>{{ getI18nPath("addressBook") }}</span>
+            </div>
             <div v-for="item in filteredData" :key="item.friendNickLetter">
               <p class="list-title" style="padding-left: 18px">
                 {{ item.friendNickLetter }}

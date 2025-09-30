@@ -575,7 +575,7 @@ export default {
           startVoiceCall: "Voice Call",
           netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
           save: "Save",
-          addressBook: "Address Book Management",
+          addressBook: "Contacts Management",
           groupExitSuccess: "Group exit successfully",
           groupExitError: "Group exit failed",
           groupDissolveSuccess: "Group dissolve successfully",

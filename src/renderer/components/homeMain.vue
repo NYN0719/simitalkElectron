@@ -2267,6 +2267,7 @@ const handleBannerClick = (event) => {
 }
 .userHead {
   position: relative;
+  cursor: pointer;
   .header {
     object-fit: cover;
   }

@@ -572,7 +572,7 @@ export default {
           startVoiceCall: "语音通话",
           netWorkTip:'当前网络不可用，无法语音聊天，检查网络设置后再试',
           save: "保存",
-          addressBook: "通讯录管理",
+          addressBook: "联系人管理",
           groupExitSuccess: "退出群聊成功",
           groupExitError: "退出群聊失败",
           groupDissolveSuccess: "解散群聊成功",
@@ -1179,7 +1179,7 @@ export default {
           title:'群组管理',
         },  
         AddressBook: {
-          addressBook: "通讯录管理",
+          addressBook: "联系人管理",
           all: "全部",
           blacklist: "黑名单",
           nickname: "昵称",

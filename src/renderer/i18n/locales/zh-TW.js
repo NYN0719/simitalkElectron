@@ -580,7 +580,7 @@ export default {
           startVoiceCall: "語音通話",
           netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
           save: "保存",
-          addressBook: "通訊錄管理",
+          addressBook: "联系人管理",
           groupExitSuccess: "退出群聊成功",
           groupExitError: "退出群聊失败",
           groupDissolveSuccess: "解散群聊成功",
@@ -1185,7 +1185,7 @@ export default {
           disbandGroup: '解散該群聊'
         },
         AddressBook: {
-          addressBook: "通訊錄管理",
+          addressBook: "联系人管理",
           all: "全部",
           blacklist: "黑名單",
           nickname: "暱稱",
