@@ -909,7 +909,7 @@ export default {
             exitGroup: "Выйти из группы",
             deleteContact: "Удалить контакт",
           },
-          AuthBadge:{
+          authBadge:{
             officialAuth:'официальная сертификация',
           }
         },

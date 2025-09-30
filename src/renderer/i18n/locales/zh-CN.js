@@ -910,7 +910,7 @@ export default {
           send: "发送",
           sended: "已发送",
         },
-        AuthBadge:{
+        authBadge:{
           officialAuth:'官方认证',
         }
       },

@@ -907,7 +907,7 @@ export default {
           exitGroup: "退出群聊",
           deleteContact: "刪除聯絡人",
         },
-        AuthBadge:{
+        authBadge:{
           officialAuth:'官方認證',
         },
         addFriendReqDialog: {

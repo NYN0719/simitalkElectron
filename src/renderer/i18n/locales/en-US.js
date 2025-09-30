@@ -922,7 +922,7 @@ export default {
           exitGroup: "Exit group",
           deleteContact: "Delete contact",
         },
-        AuthBadge:{
+        authBadge:{
           officialAuth:'official certification',
         }
       },
