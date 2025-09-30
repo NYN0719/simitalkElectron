@@ -498,7 +498,7 @@ const appSource = localStorage.getItem('appSource')
 
 <template>
     <div class="box">
-        <div class="header-top" v-if="!appSource">
+        <div class="header-top" v-if="appSource == 5 || !appSource">
             <div class="header-top-content">
                 <div class="header-top-left">
                     <img src="@/assets/images/header-top-logo.png" class="logo-img">
@@ -759,7 +759,7 @@ const appSource = localStorage.getItem('appSource')
                 </template>
             </div>
             <!-- 如果source为空，则显示下载提示 -->
-            <div class="down-tips" @click="goDownload" v-if="!appSource">
+            <div class="down-tips" @click="goDownload" v-if="!appSource || appSource ==5">
                 <span class="downTips-text">{{ t('homeView.message.downTips') }}</span>
             </div>
         </div>
