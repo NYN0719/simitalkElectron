@@ -239,6 +239,7 @@ const showMoreLoading = ref(false);
 const showMore = async () => {
   inputMarkName.value = false;
   showEditIcon.value = false;
+  typeShow.value = false;
   if (moredrawer.value) {
     moredrawer.value = false;
     return;
@@ -278,7 +279,8 @@ const showMore = async () => {
           "getGroupAllUsersByGroupId",
           chatStore.nowSession.thirdID
         );
-        groupInfoWithUserList.value = res.content?.groupInfo ?? {};
+        
+        groupInfoWithUserList.value = Object.assign(groupInfoWithUserList.value || {}, res.content?.groupInfo ?? {});
         if (currentGroupUserList && currentGroupUserList.length) {
           groupInfoWithUserList.value.userList = currentGroupUserList;
         }
@@ -2034,7 +2036,6 @@ const handleBannerClick = (event) => {
           justify-content: space-between;
           padding: 10px 0;
           overflow: hidden;
-          cursor: pointer;
           div {
             display: flex;
             flex-direction: column;
@@ -2271,7 +2272,6 @@ const handleBannerClick = (event) => {
 }
 .userHead {
   position: relative;
-  cursor: pointer;
   .header {
     object-fit: cover;
   }
