@@ -316,14 +316,6 @@ const fetchCommunityList = async (userId, isLoadMore = false) => {
   // 生成请求ID
   const currentRequestId = ++requestId.value
   
-  console.log('fetchCommunityList 调用:', {
-    requestId: currentRequestId,
-    userId,
-    isLoadMore,
-    pageNum: pageNum.value,
-    pageSize: pageSize.value,
-    sortField: sortField.value
-  })
   
   try {
     const params = {

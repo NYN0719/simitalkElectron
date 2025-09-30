@@ -93,7 +93,6 @@ const fetchGroupList = async (isLoadMore = false) => {
       const pageInfo = response.data.content.data
       groupHasNextPage.value = pageInfo.hasNextPage
       
-      console.log('社区群组列表获取成功:', groupList.value.length, '/', pageInfo.total)
     }
   } catch (error) {
     console.error('获取社区群组列表失败:', error)
@@ -187,7 +186,6 @@ const fetchMemberList = async (isLoadMore = false) => {
       const pageInfo = response.data.content.data
       hasNextPage.value = pageInfo.hasNextPage
       
-      console.log('社区成员列表获取成功:', memberList.value.length, '/', pageInfo.total)
     }
   } catch (error) {
     console.error('获取社区成员列表失败:', error)
