@@ -118,7 +118,7 @@ import {computed, onMounted, onUnmounted,ref,watch} from "vue";
 import {debounce} from "@/common/utils";
 import {useChatStore} from "@/store/pinia";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
-import AuthBadge from "@/components/authBadge.vue";
+import AuthBadge from "@/components/AuthBadge.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const inputRef = ref(null);

@@ -38,7 +38,7 @@ import useI18nPath from "@/hook/useI18n";
 import { onMounted, ref, computed } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import CommonAvatarImage from "@/components/commonAvatarImage.vue"
-import AuthBadge from "@/components/authBadge.vue"
+import AuthBadge from "@/components/AuthBadge.vue"
 import { useAsyncData } from "@/api";
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { debounce } from "@/common/utils";

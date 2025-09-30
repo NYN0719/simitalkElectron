@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
 import AvatarImage from "@/components/AvatarImage.vue";
-import AuthBadge from "@/components/authBadge.vue";
+import AuthBadge from "@/components/AuthBadge.vue";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, isMsgCanSelect } from "@/common/utils";
 import { useAsyncData } from "@/api";

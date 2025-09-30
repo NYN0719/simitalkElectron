@@ -30,7 +30,7 @@ import {
   getSingleChatById,
 } from "@/common/utils/ipcRender/ipcRenderChat";
 import CommonAvatarImage from "./commonAvatarImage.vue";
-import AuthBadge from "@/components/authBadge.vue";
+import AuthBadge from "@/components/AuthBadge.vue";
 import { MESSAGE_MAX_LENGTH,LOCALMESSAGE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 import { createMessage } from "@/common/plugins/globalMessage";

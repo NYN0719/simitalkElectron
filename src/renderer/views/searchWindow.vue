@@ -110,7 +110,7 @@ import {useChatStore} from "@/store/pinia";
 import { MESSAGE_TYPE } from "@/constants";
 import { searchAndHighlight } from "@/common/utils";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
-import AuthBadge from "@/components/authBadge.vue";
+import AuthBadge from "@/components/AuthBadge.vue";
 import TextNode from "@/components/chatItemDisplay/textNode.vue";
 import ImageNode from "@/components/chatItemDisplay/imageNode.vue";
 import VideoNode from "@/components/chatItemDisplay/videoNode.vue";

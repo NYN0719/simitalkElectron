@@ -192,7 +192,7 @@ import {
   getBlacklistList as syncBlacklistListToDB,
 } from "@/common/utils/init";
 import { createMessage } from "@/common/plugins/globalMessage";
-import AuthBadge from "@/components/authBadge.vue";
+import AuthBadge from "@/components/AuthBadge.vue";
 
 // 响应式数据
 const activeTab = ref("all");

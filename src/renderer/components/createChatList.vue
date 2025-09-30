@@ -5,7 +5,7 @@ import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 import CommonAvatarImage from "./commonAvatarImage.vue"
-import AuthBadge from "./authBadge.vue"
+import AuthBadge from "./AuthBadge.vue"
 import {MESSAGE_TYPE} from "../constants/index";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import useI18nPath from "@/hook/useI18n";

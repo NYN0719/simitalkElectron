@@ -72,7 +72,7 @@ import useI18nPath from "@/hook/useI18n";
 import { useAsyncData } from '@/api';
 import { getUserInfo } from '@/store';
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
-import AuthBadge from "@/components/authBadge.vue";
+import AuthBadge from "@/components/AuthBadge.vue";
 import { MESSAGE_TYPE } from "@/constants/index";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { ElMessage } from 'element-plus';
