@@ -2251,6 +2251,7 @@ function startVoiceCall(){
     box-sizing: border-box;
     padding: 20px;
     border-radius: 10px;
+    cursor: pointer;
     box-shadow: 0 0 3px 0px rgba(0, 0, 0, 0.3);
     .emoji-box-title {
       width: 100%;
@@ -2281,6 +2282,7 @@ function startVoiceCall(){
       }
       .emoji-list-main:hover {
         background-color: rgba(0, 0, 0, 0.1);
+        cursor: pointer;
       }
     }
   }

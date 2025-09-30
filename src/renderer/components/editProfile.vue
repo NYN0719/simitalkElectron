@@ -509,6 +509,7 @@ onMounted(async() => {
 .aClass {
   color: #3d8af5;
   text-decoration: underline;
+  cursor: pointer;
 }
 .add-friend-dialog-header {
   span {
@@ -520,6 +521,7 @@ onMounted(async() => {
     font-weight: 400;
     font-size: calc(var(--global-font-size) * 0.875);
     color: #181818;
+    cursor: pointer;
   }
 }
 </style>
