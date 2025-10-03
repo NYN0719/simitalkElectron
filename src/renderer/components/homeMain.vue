@@ -13,7 +13,7 @@ import groupFileList from "@/components/groupFileList.vue"; // 群文件
 import forwardSession from "@/components/forwardSession.vue"; // 转发
 import hebingMsg from "@/components/message/hebingMsg.vue";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
-import AuthBadge from "@/components/AuthBadge.vue";
+import authBadge from "@/components/authBadge.vue";
 import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
@@ -1231,7 +1231,7 @@ const handleBannerClick = (event) => {
             }"
           >
             <p class="main-box-top-title" @click="showMore">
-              <AuthBadge 
+              <authBadge 
                 :nickname="nowSession.sessionName"
                 :userId="nowSession.thirdType === 0 ? nowSession.thirdID : null"
                 :groupId="nowSession.thirdType === 1 ? nowSession.thirdID : null"
@@ -1387,7 +1387,7 @@ const handleBannerClick = (event) => {
                       {{ getI18nPath("notReg") }}
                     </div>
                   </div>
-                  <AuthBadge 
+                  <authBadge 
                     :nickname="item.userMarkName || item.userNick"
                     :userId="item.userId"
                     type="user"
@@ -1420,7 +1420,7 @@ const handleBannerClick = (event) => {
                   :name="`user-${nowSession.thirdID}`"
                   alt=""
                 />
-                <AuthBadge 
+                <authBadge 
                   :nickname="nowSession.sessionName"
                   :userId="nowSession.thirdType === 0 ? nowSession.thirdID : null"
                   :groupId="nowSession.thirdType === 1 ? nowSession.thirdID : null"
@@ -1822,7 +1822,7 @@ const handleBannerClick = (event) => {
           display: inline-block;
           cursor: pointer;
           
-          // AuthBadge 组件样式定制 - 确保边框不被切断
+          // authBadge 组件样式定制 - 确保边框不被切断
           :deep(.auth-container) {
             max-width: 100%;
             display: inline-flex;
@@ -1957,7 +1957,7 @@ const handleBannerClick = (event) => {
             padding-bottom: 2px;
           }
           
-          // AuthBadge 组件样式定制 - 确保所有容器高度一致
+          // authBadge 组件样式定制 - 确保所有容器高度一致
           :deep(.auth-container) {
             justify-content: center;
             margin-top: 2px;

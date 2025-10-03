@@ -55,7 +55,7 @@
                         style="width: 100%; height: 100%"
                       />
                     </div>
-                    <AuthBadge 
+                    <authBadge 
                       class="markNameClass"
                       :nickname="item.markName || item.groupName || item.userNick"
                       :userId="item.userHeadUrl ? item.userId : null"
@@ -93,7 +93,7 @@
                   style="width: 100%; height: 100%"
                 />
               </div>
-              <AuthBadge 
+              <authBadge 
                 class="markNameClass"
                 :nickname="data.markName || data.groupName || data.userNick"
                 :userId="data.userHeadUrl ? data.userId : null"
@@ -290,7 +290,7 @@ import useNowSession from "@/hook/useNowSeesion";
 const { nowSession } = useNowSession();
 import ChatItemForward from "@/components/chatItems/chatItemForward.vue";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
-import AuthBadge from "@/components/AuthBadge.vue";
+import authBadge from "@/components/authBadge.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { PREVIEW_SOURCE } from "@/constants/index";
@@ -875,7 +875,7 @@ onMounted(async () => {
   padding-bottom: 2px;
 }
 
-// AuthBadge 组件样式 - 边框宽度跟随昵称长度
+// authBadge 组件样式 - 边框宽度跟随昵称长度
 :deep(.auth-container) {
   display: inline-flex !important;
   width: auto !important;

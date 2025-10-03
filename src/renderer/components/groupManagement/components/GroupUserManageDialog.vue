@@ -2,7 +2,7 @@
 import { ref, computed, watch } from "vue";
 import { getUserInfo } from "@/store";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
-import AuthBadge from "@/components/AuthBadge.vue";
+import authBadge from "@/components/authBadge.vue";
 import { useAsyncData } from "@/api";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
@@ -187,7 +187,7 @@ watch(
                            style="width: 100%; height: 100%"
                          />
                        </div>
-                       <AuthBadge 
+                       <authBadge 
                          :nickname="data.markName || data.userMarkName || data.userNick"
                          :userId="data.userId"
                          type="user"
@@ -216,7 +216,7 @@ watch(
                    style="width: 100%; height: 100%"
                  />
                </div>
-               <AuthBadge 
+               <authBadge 
                  :nickname="data.markName || data.userMarkName || data.userNick"
                  :userId="data.userId"
                  type="user"

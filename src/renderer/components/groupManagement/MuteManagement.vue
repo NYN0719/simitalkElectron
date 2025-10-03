@@ -15,7 +15,7 @@
             :prerender="10" v-slot="{ item: user,index }">
             <li :key="user.userId" class="user-list-item" :style="{borderBottom: index === item.list.length - 1 ? 'none' : '1px solid #c8c8c8'}">
               <CommonAvatarImage class="user-avatar" :url="user.userHeadUrl" :name="`user-${user.userId}`" />
-              <AuthBadge 
+              <authBadge 
                 class="user-name"
                 :nickname="user.markName || user.userMarkName || user.userNick"
                 :user-id="user.userId"
@@ -38,7 +38,7 @@ import useI18nPath from "@/hook/useI18n";
 import { onMounted, ref, computed } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import CommonAvatarImage from "@/components/commonAvatarImage.vue"
-import AuthBadge from "@/components/AuthBadge.vue"
+import authBadge from "@/components/authBadge.vue"
 import { useAsyncData } from "@/api";
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { debounce } from "@/common/utils";
@@ -322,7 +322,7 @@ onMounted(() => {
             margin-left: 10px;
             word-break: break-word;
             
-            // AuthBadge 组件样式
+            // authBadge 组件样式
             :deep(.auth-container) {
               display: inline-flex !important;
               width: auto !important;

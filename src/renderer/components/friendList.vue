@@ -4,7 +4,7 @@ import { useAsyncData, shengWangGetToken, UseAsyncDataController } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
 import CommonAvatarImage from "./commonAvatarImage.vue"
-import AuthBadge from "./AuthBadge.vue";
+import authBadge from "./authBadge.vue";
 const chatStore = useChatStore();
 
 import addFriend from "./addFriend.vue";
@@ -769,7 +769,7 @@ onUnmounted(() => {
                 />
               </div>
               <p class="nick-name">
-                <AuthBadge 
+                <authBadge 
                   :nickname="data.groupName"
                   :groupId="data.id"
                   type="group"
@@ -826,7 +826,7 @@ onUnmounted(() => {
                   />
                 </div>
                 <p class="nick-name">
-                  <AuthBadge 
+                  <authBadge 
                     :nickname="data.markName || data.userNick"
                     :userId="data.userId"
                     type="user"
@@ -859,7 +859,7 @@ onUnmounted(() => {
             <div class="friend-info-box">
               <div class="friend-info-box-top">
                 <p class="friend-info-markName">
-                  <AuthBadge 
+                  <authBadge 
                     :nickname="selectedfriend.markName || selectedfriend.userNick"
                     :userId="selectedfriend.userId"
                     type="user"
@@ -978,7 +978,7 @@ onUnmounted(() => {
           :name="`group-${selectedfriend.id}`"
         />
         <p class="group-name">
-          <AuthBadge 
+          <authBadge 
             :nickname="selectedfriend.groupName"
             :groupId="selectedfriend.id"
             type="group"
@@ -1129,7 +1129,7 @@ onUnmounted(() => {
             margin-left: 5px;
             padding-bottom: 2px;
             display: inline-block;
-            // AuthBadge 组件样式适配 - 确保边框不被裁切
+            // authBadge 组件样式适配 - 确保边框不被裁切
             :deep(.auth-container) {
               max-width: 100%;
               display: inline-flex;

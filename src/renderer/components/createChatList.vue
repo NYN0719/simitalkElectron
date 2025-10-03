@@ -5,7 +5,7 @@ import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 import CommonAvatarImage from "./commonAvatarImage.vue"
-import AuthBadge from "./AuthBadge.vue"
+import authBadge from "./authBadge.vue"
 import {MESSAGE_TYPE} from "../constants/index";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import useI18nPath from "@/hook/useI18n";
@@ -660,7 +660,7 @@ onBeforeUnmount(() => {
                         style="width: 100%; height: 100%;border-radius: 12px;"
                       />
                     </div>
-                    <AuthBadge 
+                    <authBadge 
                       :nickname="data.markName || data.userMarkName || data.userNick"
                       :user-id="data.userId"
                       type="user"
@@ -687,7 +687,7 @@ onBeforeUnmount(() => {
                   style="width: 100%; height: 100%"
                 />
               </div>
-              <AuthBadge 
+              <authBadge 
                 :nickname="data.markName || data.userMarkName || data.userNick"
                 :user-id="data.userId"
                 type="user"
@@ -814,7 +814,7 @@ onBeforeUnmount(() => {
     color: #000;
   }
 
-  // AuthBadge 组件样式
+  // authBadge 组件样式
   :deep(.auth-container) {
     max-width: 165px;
     margin-left: 5px;

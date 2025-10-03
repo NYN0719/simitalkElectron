@@ -22,7 +22,7 @@
     <div class="session-list-box">
       <div class="session-list-info">
         <div class="session-list-info-name">
-          <AuthBadge 
+          <authBadge 
             :nickname="item.sessionName"
             :userId="item.thirdType === 0 ? item.thirdID : null"
             :groupId="item.thirdType === 1 ? item.thirdID : null"
@@ -59,7 +59,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import SessionAvatar from '@/components/SessionAvatar.vue';
-import AuthBadge from '@/components/AuthBadge.vue';
+import authBadge from '@/components/authBadge.vue';
 import { formatTimestamp } from '@/common/utils';
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
@@ -193,7 +193,7 @@ li{
         color: #1a1a1a;
         font-weight: 500;
         
-        // AuthBadge 组件样式适配
+        // authBadge 组件样式适配
         :deep(.auth-container) {
           max-width: 100%;
           // 移除 overflow: hidden，避免截断边框
@@ -204,7 +204,7 @@ li{
              white-space: nowrap;
               overflow: hidden;
               text-overflow: ellipsis;
-            // 移除固定颜色，让 AuthBadge 组件的动态颜色生效
+            // 移除固定颜色，让 authBadge 组件的动态颜色生效
           }
           
           // 用户认证容器样式

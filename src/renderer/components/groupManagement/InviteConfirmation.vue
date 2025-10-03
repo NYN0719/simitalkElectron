@@ -35,7 +35,7 @@
               class="avatar"
             />
             <div class="name-reason">
-              <AuthBadge 
+              <authBadge 
                 class="name"
                 :nickname="item.userNick"
                 :user-id="item.userId"
@@ -72,7 +72,7 @@ import useI18nPath from "@/hook/useI18n";
 import { useAsyncData } from '@/api';
 import { getUserInfo } from '@/store';
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
-import AuthBadge from "@/components/AuthBadge.vue";
+import authBadge from "@/components/authBadge.vue";
 import { MESSAGE_TYPE } from "@/constants/index";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { ElMessage } from 'element-plus';
@@ -573,7 +573,7 @@ onMounted(() => {
   font-size: 14px;
   color: #000000;
   
-  // AuthBadge 组件样式
+  // authBadge 组件样式
   :deep(.auth-container) {
     display: inline-flex !important;
     width: auto !important;

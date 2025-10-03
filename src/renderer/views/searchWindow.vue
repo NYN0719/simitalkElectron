@@ -27,7 +27,7 @@
                 <li v-for="item in countList" :key="item.id" @click="searchDetailList(item)" :class="{ current: selected && item.id === selected.id }">
                     <CommonAvatar :url="item.avatar" :name="`${item.type}-${item.id}`" />
                     <div>
-                        <AuthBadge 
+                        <authBadge 
                           v-if="item.type === 'friend'"
                           :nickname="item.markName || item.nickName"
                           :userId="item.id"
@@ -37,7 +37,7 @@
                           :icon-size="14"
                           class="search-user-badge"
                         />
-                        <AuthBadge 
+                        <authBadge 
                           v-else-if="item.type === 'group'"
                           :nickname="item.markName || item.nickName"
                           :groupId="item.id"
@@ -59,7 +59,7 @@
                             <div>
                                 <div class="titArea">
                                     <div>
-                                        <AuthBadge 
+                                        <authBadge 
                                           :nickname="item.userInfo.markName || item.userInfo.userNick"
                                           :user-id="item.userInfo.userId"
                                           type="user"
@@ -110,7 +110,7 @@ import {useChatStore} from "@/store/pinia";
 import { MESSAGE_TYPE } from "@/constants";
 import { searchAndHighlight } from "@/common/utils";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
-import AuthBadge from "@/components/AuthBadge.vue";
+import authBadge from "@/components/authBadge.vue";
 import TextNode from "@/components/chatItemDisplay/textNode.vue";
 import ImageNode from "@/components/chatItemDisplay/imageNode.vue";
 import VideoNode from "@/components/chatItemDisplay/videoNode.vue";
@@ -277,7 +277,7 @@ function locate(item){
 
         & > span {white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 
-        // AuthBadge 组件样式控制
+        // authBadge 组件样式控制
         :deep(.auth-container) {
             max-width: calc(100% - 10px); // 为边框留出空间，防止截断
             display: inline-flex;
@@ -295,7 +295,7 @@ function locate(item){
             }
         }
         
-        // 搜索窗口中用户AuthBadge的特殊样式
+        // 搜索窗口中用户authBadge的特殊样式
         .search-user-badge :deep(.auth-container.user-auth) {
             border-width: 1.5px;
             font-size: calc(var(--global-font-size) * 0.85);

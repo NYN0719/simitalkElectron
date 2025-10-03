@@ -27,13 +27,13 @@
                     <dd v-for="friend in (showMore.friend?friendList:friendList.slice(0,3))" :key="friend.userId" @click="changeCurrentSession(friend)">
                         <CommonAvatar :url="friend.userHeadUrl" :name="`friend-${friend.userId}`" />
                         <div>
-                            <AuthBadge 
+                            <authBadge 
                               v-if="friend.matchType === 'markName'"
                               :nickname="friend.markName"
                               :user-id="friend.userId"
                               type="user"
                             />
-                            <AuthBadge 
+                            <authBadge 
                               v-else
                               :nickname="friend.markName"
                               :user-id="friend.userId"
@@ -51,7 +51,7 @@
                     <dd v-for="group in (showMore.group?groupList:groupList.slice(0,3))" :key="group.id" @click="changeCurrentSession(group)">
                         <template v-if="!group.groupUserMatch">
                             <CommonAvatar :url="group.groupHeadUrl" :name="`group-${group.id}`" />
-                            <AuthBadge 
+                            <authBadge 
                               :nickname="group.groupName"
                               :group-id="group.id"
                               type="group"
@@ -60,7 +60,7 @@
                         <template v-else>
                             <CommonAvatar :url="group.groupHeadUrl" :name="`group-${group.id}`" />
                             <div>
-                                <AuthBadge 
+                                <authBadge 
                                   :nickname="group.groupName"
                                   :group-id="group.id"
                                   type="group"
@@ -83,13 +83,13 @@
                 
                         <CommonAvatar :url="history.avatar" :name="`${history.type}-${history.id}`" />
                         <div>
-                            <AuthBadge 
+                            <authBadge 
                               v-if="history.type === 'friend' || history.type === 'user'"
                               :nickname="history.markName || history.nickName"
                               :user-id="history.id"
                               type="user"
                             />
-                            <AuthBadge 
+                            <authBadge 
                               v-else-if="history.type === 'group'"
                               :nickname="history.markName || history.nickName || history.groupName"
                               :group-id="history.id"
@@ -118,7 +118,7 @@ import {computed, onMounted, onUnmounted,ref,watch} from "vue";
 import {debounce} from "@/common/utils";
 import {useChatStore} from "@/store/pinia";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
-import AuthBadge from "@/components/AuthBadge.vue";
+import authBadge from "@/components/authBadge.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const inputRef = ref(null);
@@ -361,7 +361,7 @@ function handleSearchResultsMouseLeave(){
         .noResult{color: #737373; font-size: calc(var(--global-font-size) * 0.9375); text-align: center; }
     }
     
-    // AuthBadge 组件样式控制
+    // authBadge 组件样式控制
     :deep(.auth-container) {
         max-width: calc(100% - 10px); // 为边框留出空间
         display: inline-flex;

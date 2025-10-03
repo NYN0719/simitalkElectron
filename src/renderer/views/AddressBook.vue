@@ -94,7 +94,7 @@
                   </el-avatar>
                 </div>
                 <div class="nickname-column">
-                  <AuthBadge 
+                  <authBadge 
                     :nickname="contact.nickname"
                     :user-id="contact.id"
                     type="user"
@@ -192,7 +192,7 @@ import {
   getBlacklistList as syncBlacklistListToDB,
 } from "@/common/utils/init";
 import { createMessage } from "@/common/plugins/globalMessage";
-import AuthBadge from "@/components/AuthBadge.vue";
+import authBadge from "@/components/authBadge.vue";
 
 // 响应式数据
 const activeTab = ref("all");

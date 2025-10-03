@@ -7,7 +7,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { proxy } = getCurrentInstance();
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
-import AuthBadge from "@/components/AuthBadge.vue";
+import authBadge from "@/components/authBadge.vue";
 const $message = proxy?.$message;
 import eventBus from "@/common/utils/eventBus";
 
@@ -123,7 +123,7 @@ const sendMsg = async (item) => {
         <!-- <el-image class="img-head" :src="item.userHeadUrl" fit="cover" /> -->
         <CommonAvatarImage class="img-head" :url="item.userHeadUrl" :name="`user-${item.requestUserId}`" />
         <div class="notification-content">
-          <AuthBadge 
+          <authBadge 
             :nickname="item.userNick"
             :userId="item.requestUserId"
             type="user"

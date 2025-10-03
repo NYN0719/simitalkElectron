@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
 import AvatarImage from "@/components/AvatarImage.vue";
-import AuthBadge from "@/components/AuthBadge.vue";
+import authBadge from "@/components/authBadge.vue";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, isMsgCanSelect } from "@/common/utils";
 import { useAsyncData } from "@/api";
@@ -572,7 +572,7 @@ const addFriend = () => {
                   >{{ chatItem.userName }}</span
                 >
                 <div style="display: inline-block; margin-left: 2px;">
-                  <AuthBadge 
+                  <authBadge 
                     :nickname="chatItem.markName || chatItem.nickName || chatItem.userNick"
                     :user-id="chatItem.senderID"
                     type="user"
