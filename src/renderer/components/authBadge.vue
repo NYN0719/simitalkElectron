@@ -8,7 +8,7 @@
       :style="userBadgeStyle"
       alt="认证标志"
     />
-
+    
     <!-- 昵称 -->
     <span class="nickname" :style="nicknameStyle" v-html="highlightedNickname"></span>
     
