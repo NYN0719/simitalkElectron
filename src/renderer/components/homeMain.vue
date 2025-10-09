@@ -509,26 +509,44 @@ async function announcementClick(val, item) {
   moredrawer.value = false;
   announcementShow.value = true;
 }
-// 群成员搜索过滤
+// 群成员搜索过滤（避免不必要的 toLowerCase 调用和空值报错）
 const filteredList = computed(() => {
   if (nowSession.value.thirdType === 1) {
+    const keyword = (searchGroupName.value || "").toLowerCase();
     const list = moredrawerObj.value.userList?.filter((item) => {
-      return (
-        item.userMarkName
-          ?.toLowerCase()
-          .includes(searchGroupName.value.toLowerCase()) ||
-        item.userNick
-          .toLowerCase()
-          .includes(searchGroupName.value.toLowerCase()) ||
-          item.userName
-          .toLowerCase()
-          .includes(searchGroupName.value.toLowerCase())
-      );
+      const markName = item.userMarkName?.toLowerCase() || "";
+      const nick = item.userNick?.toLowerCase() || "";
+      const userName = item.userName?.toLowerCase() || "";
+      return markName.includes(keyword) || nick.includes(keyword) || userName.includes(keyword);
     });
-    if (searchGroupName.value.trim() === "" && !typeShow.value) {
+    if (keyword.trim() === "" && !typeShow.value) {
       return list?.slice(0, 20) || [];
     }
     return list || [];
+  }
+});
+
+// 渐进渲染：展开后按批次增加可见成员，避免一次性渲染过多导致卡顿
+const visibleCount = ref(60);
+const visibleMembers = computed(() => {
+  const base = filteredList.value || [];
+  // 收起状态按旧规则（isShow）控制，展开状态按 visibleCount 控制
+  if (!typeShow.value) {
+    return base.slice(0, isShow.value);
+  }
+  return base.slice(0, visibleCount.value);
+});
+const increaseVisible = () => {
+  // 每次增加一批，平衡交互与性能
+  visibleCount.value += 60;
+};
+watch(typeShow, (expanded) => {
+  if (expanded) {
+    // 展开时初始化一批可见数量
+    visibleCount.value = 120;
+  } else {
+    // 收起时重置，避免下次展开直接渲染过多
+    visibleCount.value = 60;
   }
 });
 //输入框校验状态
@@ -1365,9 +1383,8 @@ const handleBannerClick = (event) => {
               <!-- 加上添加按钮显示20个 初始展示20个 查看更多全部展示 -->
               <template v-if="!showMoreLoading">
                 <li
-                  v-for="(item, index) in filteredList"
-                  v-show="typeShow ? true : index < isShow"
-                  :key="index"
+                  v-for="(item, index) in visibleMembers"
+                  :key="item.userId || index"
                   @click.stop="handleUserHeadClick($event, item)"
                 >
                   <div class="userHead">
@@ -1467,6 +1484,19 @@ const handleBannerClick = (event) => {
                   !searchGroupName
                 "
                 @click="typeShow = true"
+              >
+                {{ getI18nPath("seeMore") }}
+                <img
+                  src="../assets/images/icon_arrow.png"
+                  alt=""
+                  style="width: 12px; height: 12px; transform: rotate(90deg)"
+                />
+              </div>
+              <!-- 展开后分批加载更多，放在操作按钮之后，位置与原交互一致 -->
+              <div
+                v-if="typeShow && (filteredList?.length || 0) > visibleCount"
+                class="viewMore"
+                @click="increaseVisible"
               >
                 {{ getI18nPath("seeMore") }}
                 <img
@@ -2321,14 +2351,14 @@ const handleBannerClick = (event) => {
   animation: shimmer 1.5s infinite;
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
+// @keyframes shimmer {
+//   0% {
+//     background-position: 200% 0;
+//   }
+//   100% {
+//     background-position: -200% 0;
+//   }
+// }
 
 /* 群组信息骨架屏 */
 .skeleton-box {
