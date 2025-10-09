@@ -22,9 +22,8 @@
         <span>{{ getI18nPath('exitGroup') }}</span>
       </div>
     </template>
-    
     <!-- 联系人相关菜单 -->
-    <template v-if="type === 'contact'">
+    <template v-if="type === 'contact' && isShowDelete !=2">
       <div class="menu-item danger" @click="handleDeleteContact">
         <span>{{ getI18nPath('deleteContact') }}</span>
       </div>
@@ -58,9 +57,13 @@ const props = defineProps({
   position: {
     type: Object,
     default: () => ({ x: 0, y: 0 })
+  },
+  // 当是特殊联系人时（官方客服），不显示删除联系人
+  isShowDelete: {
+    type: Number,
+    default: 0
   }
 });
-
 const emit = defineEmits(['close', 'sendMessage', 'exitGroup', 'dissolveGroup', 'deleteContact']);
 
 const menuRef = ref(null);

@@ -550,7 +550,6 @@ const handleContactRightClick = (event, contact) => {
 
   // 先关闭当前菜单
   contextMenu.value.visible = false;
-  
   // 使用 nextTick 确保关闭后再打开新菜单
   nextTick(() => {
     contextMenu.value = {
@@ -558,6 +557,7 @@ const handleContactRightClick = (event, contact) => {
       type: "contact",
       isGroupOwner: false,
       targetId: contact.userId || contact.id,
+      isShowDelete: contact.artificialType,
       position: { x: event.clientX, y: event.clientY },
     };
   });
@@ -1001,6 +1001,7 @@ onUnmounted(() => {
       :isGroupOwner="contextMenu.isGroupOwner"
       :targetId="contextMenu.targetId"
       :position="contextMenu.position"
+      :isShowDelete="contextMenu.isShowDelete"
       @close="closeContextMenu"
       @sendMessage="handleMenuSendMessage"
       @exitGroup="handleGroupExit"
