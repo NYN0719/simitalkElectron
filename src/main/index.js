@@ -552,7 +552,7 @@ if (!gotTheLock) {
       applicationName: "SimiTalk",
       applicationVersion: getState("", "appVersion"), // 从getState获取版本号，如果不存在则使用默认值
       copyright:
-        "版权所有© 2025 私米.com，保留所有权利。北京隋唐史信息科技有限公司 All rights reserved.", // 这里设置你的版权信息
+        "版权所有©️2025 NEXTAURA TECHNOLOGY 保留所有权利", // 这里设置你的版权信息
       // version: `3.2.3`, // 这里也可以设置版本号
     });
     // Set app user model id for windows
