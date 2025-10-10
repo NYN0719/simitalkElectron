@@ -441,6 +441,9 @@ export default {
             confirmRevoke:'Подтвердить отзыв сообщения?',
             messageContent:'Содержимое сообщения',
             inputRevokeReason:'Пожалуйста, введите причину отзыва',
+            collect: "Избранное",
+            collectSuccess: "Добавлено в избранное",
+            collectFailed: "Не удалось добавить в избранное",
           },
           createChatList: {
             //创建会话&群聊添加删除
@@ -664,6 +667,8 @@ export default {
             forwardMsgAll: "Объединенная пересылка",
             save: "Сохранить",
             delete: "Удалить",
+            collect: "Избранное",
+            collectSuccess: "Добавлено в избранное",
           },
           notificationList: {
             //添加好友提示
@@ -908,6 +913,37 @@ export default {
             dissolveGroup: "Распустить группу",
             exitGroup: "Выйти из группы",
             deleteContact: "Удалить контакт",
+          },
+          collect: {
+            index: {
+              search: "Поиск файлов, ссылок, истории чата",
+              all: "Все избранное",
+              recent: "Недавно использованные",
+              link: "Ссылки",
+              img: "Изображения и видео",
+              message: "История чата",
+              file: "Файлы",
+              deleteSuccess: "Удалено успешно",
+              deleteFail: "Не удалось удалить",
+              noData: "Пока нет избранного",
+            },
+            CollectionContextMenu: {
+              forward: "Переслать",
+              delete: " Удалить",
+              deleteTips: "Подтвердить удаление этого избранного?",
+              cancel: "Отмена",
+              confirm: "Подтвердить",
+            },
+            SearchResult: {
+              searchResult: "Результаты поиска \"{searchKeyword}\"",
+              searchRange: "Область поиска:",
+              image: "Изображения",
+              video: "Видео",
+              file: "Файлы",
+              link: "Ссылки",
+              message: "История чата",
+              all: "Все избранное",
+            },
           },
           authBadge:{
             officialAuth:'официальная сертификация',
@@ -1176,7 +1212,34 @@ export default {
           muteManagement: "Управление блокировкой",
           disbandGroup: "Распустить группу",
           title:'Управление группой',
-        },  
+        },
+        ChatMessagesPreview: {
+          noSupportMsgType: "Этот тип сообщения пока не поддерживается",
+        },
+        AddressBook: {
+          addressBook: "Управление контактами",
+          all: "Все",
+          blacklist: "Черный список",
+          nickname: "Никнейм",
+          remark: "Заметка",
+          cid: "ID",
+          search: "Поддержка поиска по никнейму, заметке, ID",
+          choosed: "Выбрано",
+          cancelChoose: "Отменить выбор",
+          delete: "Удалить",
+          removeBlacklist: "Удалить из черного списка",
+          saveRemarkFailed: "Не удалось сохранить заметку",
+          saveRemarkSuccess: "Заметка успешно изменена",
+          person: "человек",
+          deleteSuccess: "Удалено успешно",
+          addRemark: "Добавить заметку",
+        },
+      },
+      composables: {
+        useCollection: {
+          chatMessages: "История чата {friendName} с {userName}",
+          groupChatMessages: "История чата группы",
+        },
         AddressBook: {
           addressBook: "Управление контактами",
           all: "Все",

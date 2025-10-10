@@ -21,7 +21,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref,defineProps, defineEmits,computed,watch } from 'vue'
+import { onMounted, ref, computed, watch } from 'vue'
 import { encodeFileUrl } from "@/common/utils";
 import { DOWNLOAD_STATUS } from "../MessageTypes/index"
 const { ipcRenderer } = window.electron;

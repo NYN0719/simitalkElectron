@@ -17,7 +17,7 @@ import { getOutLinkMsg,insertOutLinkChart,updateOutLinkSession } from "./sendOut
 import { store } from "../ele-store";
 import sendHeBingMessage from "./sendHeBingMessage.js";
 import { msgRiskInfoToEarlywarningKeyword } from "../sensitiveWordsManager";
-import { getCardMsg,insertCardMsg } from "./sendCardMsg";
+import { getCardMsg } from "./sendCardMsg";
 // 逐条转发 单条转发
 async function sendForward(data) {
   const { forwardMsgType } = data;
