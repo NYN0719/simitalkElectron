@@ -2058,6 +2058,7 @@ const appSource = localStorage.getItem('appSource')
     border-radius: 50px;
     border: 2px solid #FFF;
     margin-right: -6px;
+    height: 20px;
 }
 .people-num-text{
     color: #000;

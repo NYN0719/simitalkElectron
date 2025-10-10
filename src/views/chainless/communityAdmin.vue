@@ -523,7 +523,7 @@ const goDownload = () => {
             </div>
             <div class="tab-content">
                 <div class="tab-left">
-                    Moment
+                    {{t('communityAdmin.Dynamic')}}
                 </div>
                 <div class="time">
                     <div class="time-text" @click="showFilter = !showFilter">{{ currentSortLabel }}</div>
