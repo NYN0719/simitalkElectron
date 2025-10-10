@@ -11,8 +11,9 @@
         <div class="dragArea"></div>
         <div class="content">
             <div class="userInfo">
-                <img
-                    :src="userAvatar"
+                <CommonAvatarImage
+                    :url="userAvatar"
+                    :name="`user-${route.query.thirdID}`"
                     class="avatar-image"
                     alt=""
                     draggable="false"
@@ -26,11 +27,12 @@
             <div class="controls">
                 <div v-if="isSelf || isAccept" class="device-control">
                     <el-popover
-                        placement="top"
+                        placement="top-start"
                         :width="220"
                         trigger="hover"
                         popper-class="device-popover"
-                        effect="dark"
+                        effect="light"
+                        :disabled="microphoneDevices.length <= 1"
                     >
                         <template #reference>
                             <div class="control-item" @click="toggleMicrophoneMute">
@@ -57,7 +59,7 @@
                     <div class="icon">
                         <img :src="rejectIcon" >
                     </div>
-                    <div class="text">{{getI18nPath('cancel')}}</div>
+                    <div class="text">{{isAccept || !isSelf ? getI18nPath('hangUp') : getI18nPath('cancel')}}</div>
                 </div>
                 <div @click="acceptCall" v-if="!isSelf && !isAccept">
                     <div class="icon">
@@ -67,11 +69,12 @@
                 </div>
                 <div v-if="isSelf || isAccept" class="device-control">
                     <el-popover
-                        placement="top"
+                        placement="top-end"
                         :width="220"
                         trigger="hover"
                         popper-class="device-popover"
-                        effect="dark"
+                        effect="light"
+                        :disabled="speakerDevices.length <= 1"
                     >
                         <template #reference>
                             <div class="control-item" @click="toggleSpeakerMute">
@@ -96,6 +99,21 @@
                 </div>
             </div>
         </div>
+        <el-dialog
+            v-model="dialogVisible"
+            :show-close="false"
+            :align-center="true"
+            width="280"
+        >
+            <div class="dialog-close">
+                <div class="d1">{{getI18nPath('endCall')}}</div>
+                <div class="d2">{{getI18nPath('closeWindowToEndCall')}}</div>
+                <div class="buttons" slot="footer">
+                    <el-button type="primary" @click="cancelCall">{{getI18nPath('endCall')}}</el-button>
+                    <el-button  type="text" @click="dialogVisible = false">{{getI18nPath('cancel')}}</el-button>
+                </div>
+            </div>
+        </el-dialog>
     </div>
 </template>
 
@@ -114,6 +132,8 @@ import ysqIcon from '@/assets/images/voice/ysq.png'
 import ysqMuteIcon from '@/assets/images/voice/ysq_mute.png'
 import rejectIcon from '@/assets/images/voice/reject.png'
 import acceptIcon from '@/assets/images/voice/accept.png'
+import ring from '@/assets/voice.mp3';
+import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 
 const {ipcRenderer} = window.electron
 const route = useRoute();
@@ -125,6 +145,7 @@ const isSelf = ref(route.query.isSelf === "true");
 const userAvatar = ref("");
 const isAccept = ref(false);
 const time = ref(0);
+const dialogVisible = ref(false);
 let timeInterval = null;
 
 // 设备相关状态
@@ -166,18 +187,19 @@ const formatedTime = computed(() => {
 });
 
 const path = api.getAvatarPath(`user-${thirdID}`, '');
-userAvatar.value = `file://${path}`;
+userAvatar.value = path;
 
 let rtc = {
     localAudioTrack: null,
-    client: null
+    client: null,
 };
 
 const audio = new Audio();
-audio.src = "../assets/voice.mp3";
+audio.src = ring;
 audio.loop = true;
 window.audio = audio;
 audio.play();
+
 
 async function getToken() {
     const res = await useAsyncData("voiceToken", {
@@ -187,7 +209,17 @@ async function getToken() {
     })
     if(res && res.resultCode == 200){
         options.token = res.content.token
-        startCall();
+        if(rtc.client){
+            rtc.client.renewToken(options.token);
+        }else{
+            startCall();
+        }
+        
+    }else{
+        setTimeout(() => {
+            cancelCall();    
+        }, 1000);
+        
     }
     // console.log(res);
 }
@@ -195,6 +227,40 @@ async function getToken() {
 onMounted(async () => {
     await getDeviceList();
     if(isSelf.value) getToken();
+
+    window.addEventListener('beforeunload', (event) => {
+        console.log('渲染进程即将关闭',event);
+        // 如果你想阻止关闭，可以取消默认行为
+        event.preventDefault();
+        dialogVisible.value = true;
+    });
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        console.log('麦克风权限已获取', stream)
+    } catch (err) {
+        console.error('获取麦克风失败', err)
+    }
+
+    ipcRenderer.on("execute-logout", () => {
+        console.log("voice:execute-logout");
+        cancelCall();
+    });
+
+    AgoraRTC.on("microphone-changed",async (e)=>{
+        console.log("voice:microphone-changed");
+        getDeviceList();
+        // try {
+        //     await rtc.remoteAudioTrack.setPlaybackDevice(currentSpeakerId.value);
+        //
+        //     const microphoneConfig = currentMicrophoneId.value ?
+        //         { microphoneId: currentMicrophoneId.value } :
+        //         undefined;
+        //     rtc.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack(microphoneConfig);
+        // } catch (error) {
+        //     console.warn('设置扬声器或麦克风设备失败:', error);
+        // }
+    })
 });
 
 onUnmounted(() => {
@@ -209,19 +275,23 @@ onUnmounted(() => {
 async function getDeviceList() {
     try {
         const devices = await AgoraRTC.getDevices();
-        
+    
         // 过滤麦克风设备
-        microphoneDevices.value = devices.filter(device => device.kind === 'audioinput');
+        microphoneDevices.value = devices.filter(device => device.kind === 'audioinput' && device.deviceId !== 'default');
         // 过滤扬声器设备
-        speakerDevices.value = devices.filter(device => device.kind === 'audiooutput');
+        speakerDevices.value = devices.filter(device => device.kind === 'audiooutput' && device.deviceId !== 'default');
         
         // 设置默认设备
         if (microphoneDevices.value.length > 0) {
-            currentMicrophoneId.value = microphoneDevices.value[0].deviceId;
+            const defaultMicrophone = devices.find(device => device.deviceId === 'default' && device.kind === 'audioinput');
+            currentMicrophoneId.value = microphoneDevices.value.find(device => defaultMicrophone.label.includes(device.label)).deviceId;
         }
         if (speakerDevices.value.length > 0) {
-            currentSpeakerId.value = speakerDevices.value[0].deviceId;
+            const defaultSpeaker = devices.find(device => device.deviceId === 'default' && device.kind === 'audiooutput');
+            currentSpeakerId.value = speakerDevices.value.find(device => defaultSpeaker.label.includes(device.label)).deviceId;
         }
+
+        
         
         console.log('麦克风设备:', microphoneDevices.value);
         console.log('扬声器设备:', speakerDevices.value);
@@ -308,8 +378,8 @@ async function toggleSpeakerMute() {
 
 async function startCall(){
     console.log("voice: options", options);
-    AgoraRTC.enableLogUpload();
-    AgoraRTC.setLogLevel(1);
+    // AgoraRTC.enableLogUpload();
+    AgoraRTC.setLogLevel(3);
     rtc.client = AgoraRTC.createClient({mode: "rtc", codec: "vp8"});
 
     rtc.client.on("user-published", async (user, mediaType) => {
@@ -328,6 +398,7 @@ async function startCall(){
             if (currentSpeakerId.value) {
                 try {
                     await remoteAudioTrack.setPlaybackDevice(currentSpeakerId.value);
+                    rtc.remoteAudioTrack = remoteAudioTrack;
                 } catch (error) {
                     console.warn('设置扬声器设备失败:', error);
                 }
@@ -337,6 +408,23 @@ async function startCall(){
         }
         // startCountTime();
 
+    })
+
+    rtc.client.on("user-left",(user,reason)=>{
+        console.log("voice: user-left",reason);
+        ipcRenderer.send("voice-call-stop",{
+            time: time.value,
+            isAccept: isAccept.value
+        })
+    })
+
+    rtc.client.on("connection-state-change",(newState, oldState,reason)=>{
+        console.log("voice: connection-state-change",newState, oldState,reason);
+    })
+
+    rtc.client.on("token-privilege-will-expire",(data)=>{
+        console.log("voice: token-privilege-will-expire",data);
+        getToken();
     })
 
     rtc.client.on("user-unpublished", async (user) => {
@@ -368,6 +456,7 @@ function acceptCall(){
 }
 
 async function cancelCall(){
+    console.trace("voice: cancelCall");
     if (timeInterval) {
         clearInterval(timeInterval);
         timeInterval = null;
@@ -405,6 +494,9 @@ function startCountTime() {
     timeInterval = setInterval(() => {
         time.value++;
     }, 1000);
+    ipcRenderer.send("voice-call-status",{
+        isOnCall: true,
+    })
 }
 
 // 处理图片加载错误
@@ -478,22 +570,31 @@ function handleImageError(event) {
     text-align: center;
     -webkit-app-region: no-drag;
     &>div{
-        width: 100px;
+        width: 110px;
+        height: 100px;
         display: flex;
         flex-flow: column;
         align-items: center;
+        justify-content: center;
         gap: 15px;
         cursor: pointer;
+        padding: 10px;
+        box-sizing: border-box;
         
         &.device-control {
             position: relative;
             
             .control-item {
+                width: 100%;
+                height: 100%;
                 display: flex;
                 flex-flow: column;
                 align-items: center;
+                justify-content: center;
                 gap: 15px;
                 cursor: pointer;
+                padding: 10px;
+                box-sizing: border-box;
             }
         }
     }
@@ -502,9 +603,105 @@ function handleImageError(event) {
         height: 55px;
         background: transparent;
         border-radius: 50%;
+        transition: all 0.2s ease;
+        
         img{
             width: 100%;
             height: 100%;
+            transition: all 0.2s ease;
+        }
+    }
+    
+    // 为所有按钮添加悬停效果
+    &>div:hover {
+        .icon {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+        }
+    }
+}
+
+.dialog-close{
+    text-align: center; 
+    app-region: no-drag;
+    .d1{
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    
+    .d2{
+        font-size: 14px;
+        color: #999; 
+        margin: 20px 0;
+    }
+    
+    .buttons{
+        display: flex;
+        justify-content: center;
+        // align-items: center;
+        // gap: 15px;
+        margin-top: 20px;
+        
+        .el-button {
+            min-width: 120px;
+            height: 44px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            box-sizing: border-box;
+            position: relative;
+            
+            &:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            }
+            
+            &:active {
+                transform: translateY(0);
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            
+            &.el-button--primary {
+                background-color: #409EFF;
+                border-color: #409EFF;
+                color: #fff;
+                
+                &:hover {
+                    background-color: #66b1ff;
+                    border-color: #66b1ff;
+                }
+                
+                &:active {
+                    background-color: #3a8ee6;
+                    border-color: #3a8ee6;
+                }
+            }
+            
+            &:not(.el-button--primary) {
+                background-color: #fff;
+                border-color: #dcdfe6;
+                color: #606266;
+                
+                &:hover {
+                    background-color: #f5f7fa;
+                    border-color: #c0c4cc;
+                    color: #409EFF;
+                }
+                
+                &:active {
+                    background-color: #ecf5ff;
+                    border-color: #b3d8ff;
+                }
+            }
         }
     }
 }
@@ -521,27 +718,25 @@ function handleImageError(event) {
     padding: 0 !important;
     
     .el-popper__arrow::before {
-        background: rgba(0, 0, 0, 0.95) !important;
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
     }
     
     .device-list {
+        color: #1a1a1a;
         .device-list-header {
             padding: 16px 20px 12px;
             font-size: 14px;
-            color: rgba(255, 255, 255, 0.9);
+            
             border-bottom: 1px solid rgba(255, 255, 255, 0.06);
             margin-bottom: 0;
             font-weight: 600;
-            background: rgba(0, 0, 0, 0.3);
             border-radius: 12px 12px 0 0;
         }
         
         .device-item {
-            padding: 14px 20px;
+            padding: 8px 14px;
             cursor: pointer;
             font-size: 14px;
-            color: rgba(255, 255, 255, 0.85);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             text-align: left;
             margin: 0;
@@ -549,31 +744,19 @@ function handleImageError(event) {
             border-left: 3px solid transparent;
             
             &:hover {
-                background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+                background: #054ea8d0;
                 color: rgba(255, 255, 255, 0.95);
-                border-left-color: rgba(64, 158, 255, 0.3);
-                transform: translateX(2px);
+                
             }
             
             &.active {
-                background: linear-gradient(90deg, rgba(64, 158, 255, 0.15), rgba(64, 158, 255, 0.08));
-                color: #64B5F6;
+                background: #054ea8d0;
+                color: #FFF;
                 border-left-color: #409EFF;
                 font-weight: 500;
                 
-                &::before {
-                    content: '';
-                    position: absolute;
-                    left: 0;
-                    top: 0;
-                    bottom: 0;
-                    width: 3px;
-                    background: linear-gradient(180deg, #409EFF, #64B5F6);
-                    box-shadow: 0 0 8px rgba(64, 158, 255, 0.4);
-                }
-                
                 &::after {
-                    content: '✓';
+                    content: '';
                     position: absolute;
                     right: 20px;
                     top: 50%;
@@ -583,11 +766,7 @@ function handleImageError(event) {
                     font-size: 16px;
                     text-shadow: 0 0 4px rgba(100, 181, 246, 0.3);
                 }
-                
-                &:hover {
-                    background: linear-gradient(90deg, rgba(64, 158, 255, 0.2), rgba(64, 158, 255, 0.12));
-                    transform: translateX(0);
-                }
+            
             }
             
             &:last-child {

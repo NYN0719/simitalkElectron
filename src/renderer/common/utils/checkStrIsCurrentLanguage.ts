@@ -37,6 +37,14 @@ export function checkStrIsCurrentLanguage(str: string): boolean {
             // 如果英文字符占比大于等于50%，则认为是英文
             return englishChars / totalChars >= 0.5
         }
+        case 'ru': {
+            // 计算俄文字符数量
+            const russianChars = filteredStr.match(/[а-яА-Я]/g)?.length || 0
+            // 计算总字符数
+            const totalChars = filteredStr.length
+            // 如果俄文字符占比大于等于50%，则认为是俄文
+            return russianChars / totalChars >= 0.5
+        }
         default:
             return false
     }

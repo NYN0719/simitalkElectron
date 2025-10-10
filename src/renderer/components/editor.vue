@@ -30,7 +30,8 @@ import {
   getSingleChatById,
 } from "@/common/utils/ipcRender/ipcRenderChat";
 import CommonAvatarImage from "./commonAvatarImage.vue";
-import { MESSAGE_MAX_LENGTH } from "@/constants";
+import authBadge from "@/components/authBadge.vue";
+import { MESSAGE_MAX_LENGTH,LOCALMESSAGE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 import { createMessage } from "@/common/plugins/globalMessage";
 import { getState, setState } from "@/store";
@@ -43,6 +44,9 @@ const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 const chatStore = useChatStore();
 const { sendQuoteMessage, quoteObj } = useQuote();
+import { useOnline } from "@/store/store";
+const useOnlineStore = useOnline();
+const online = useOnlineStore.getterIsOnline
 
 // 快捷键管理器
 const { resetShortcutState, updateScreenshotShortcut } = useAppShortcuts();
@@ -710,6 +714,17 @@ const insertTextAtCaret = (text) => {
   }
 };
 const sendContent = async (nowSession) => {
+  let isFirend = true
+  if(!chatStore.isFriend&&nowSession.thirdType==0){
+    isFirend = false
+    // 滞后 插入本地消息
+    nextTick(()=>{
+      ipcRenderer.send("insertLocalMessage", {
+        messageType: LOCALMESSAGE.NOT_FRIEND,
+        sessionID: nowSession.thirdID,
+      });
+    })
+  }
   // 获取所有图片元素和文本内容
   eventBus.emit("scrollToBottom");
   const images = editor.value.getElementsByTagName("img");
@@ -777,6 +792,7 @@ const sendContent = async (nowSession) => {
         targetID: nowSession.thirdID,
         disturbSetting: nowSession.disturbSetting,
         isTop: nowSession.isTop,
+        msgState: isFirend?2:3,
         messageBody: {
           clientMessageId,
           callIdList: chatStore.callListArr.map((item) => item.userId),
@@ -788,6 +804,7 @@ const sendContent = async (nowSession) => {
         "sendMessage",
         `${nowSession.thirdType == 1 ? "group" : "friend"}_${nowSession.thirdID}`
       );
+      
       // eventBus.emit("scrollToBottom");
     }
   }
@@ -1346,12 +1363,14 @@ const filteredUserList = computed(() => {
     // 确保userMarkName和userNick存在且是字符串
     const userMarkName = item.userMarkName || '';
     const userNick = item.userNick || '';
+    const userName = item.userName || '';
     const searchKey = userSearchKey.value.toLowerCase();
     
     return (
       currentUserId !== item.userId &&
       (userMarkName.toLowerCase().includes(searchKey) ||
-       userNick.toLowerCase().includes(searchKey))
+       userNick.toLowerCase().includes(searchKey)) || 
+       userName.toLowerCase().includes(searchKey)
     );
   });
 // 检查当前用户是否是群主或群管理员
@@ -1604,6 +1623,9 @@ const getDraft = function () {
 }
 
 function startVoiceCall(){
+  if(!online.value){
+    return createMessage(getI18nPath("netWorkTip"));
+  }
   ipcRenderer.send('voice-call-start', { thirdID: nowSession.value.thirdID  });
 }
 
@@ -1828,6 +1850,11 @@ function startVoiceCall(){
                 getI18nPath("outLink")
               }}</span
             >
+            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 131"
+              >{{ quoteObj.userNick || quoteObj.nickName }}:
+                {{ getI18nPath("quoteVoiceCall") }}
+              </span
+            >
           </div>
           <span class="quoteClassMsg-icon" @click="delQute">
             <el-icon size="18"><CircleClose /></el-icon>
@@ -1986,7 +2013,11 @@ function startVoiceCall(){
                 class="user-avatar"
               />
             </div>
-            <div class="userName">{{ item.userMarkName || item.userNick }}</div>
+            <authBadge 
+              :nickname="item.userMarkName || item.userNick"
+              :user-id="item.userId"
+              type="user"
+            />
             <!-- 未注册 -->
             <div class="unregistered" v-if="item.notActive == 1">
               {{ getI18nPath("notActive") }}
@@ -2075,7 +2106,7 @@ function startVoiceCall(){
   }
 
   .editormain {
-    width: 100%;
+    // width: 100%;
     // height: calc(174px - 100px);
     border: none;
     outline: none;
@@ -2085,6 +2116,7 @@ function startVoiceCall(){
     font-size: var(--global-font-size);
     color: #1a1a1a;
     margin-bottom: 20px;
+    margin-right: 5px;
     line-height: 24px;
     // overflow-y: scroll;
     white-space: pre-wrap; /* 保留换行符并自动换行 */
@@ -2219,6 +2251,7 @@ function startVoiceCall(){
     box-sizing: border-box;
     padding: 20px;
     border-radius: 10px;
+    cursor: pointer;
     box-shadow: 0 0 3px 0px rgba(0, 0, 0, 0.3);
     .emoji-box-title {
       width: 100%;
@@ -2249,6 +2282,7 @@ function startVoiceCall(){
       }
       .emoji-list-main:hover {
         background-color: rgba(0, 0, 0, 0.1);
+        cursor: pointer;
       }
     }
   }
@@ -2419,6 +2453,7 @@ function startVoiceCall(){
     overflow: hidden;
     text-overflow: ellipsis;
     flex: 1;
+    padding-bottom: 2px;
   }
   .unregistered {
     margin-left: auto;
@@ -2454,5 +2489,10 @@ function startVoiceCall(){
   width: 14px;
   margin-right: 5px;
   display: flex;
+}
+
+
+::-webkit-scrollbar {
+	width: 8px;
 }
 </style>

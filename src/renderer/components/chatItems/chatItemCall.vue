@@ -2,7 +2,7 @@
   <div>
     <!-- 语音通话/视频通话消息 -->
     <div :class="`${chatItem.msgBelong === 0 ? 'self' : ''} content-call`" @click="startVoiceCall">
-      <img class="icon" src="../../assets/images/svg/call.svg" alt=""  /> {{ getRenderText(chatItem.msgContent) }}
+      <img :class="{'reject': getRejectStatus(),icon:true}" src="../../assets/images/svg/call.svg" alt=""  /> {{ getRenderText(chatItem.msgContent) }}
     </div>
   </div>
 </template>
@@ -12,6 +12,10 @@ import useI18nPath from "@/hook/useI18n";
 import { useChatStore } from "@/store/pinia";
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { useOnline } from "@/store/store";
+import { createMessage } from "@/common/plugins/globalMessage";
+const useOnlineStore = useOnline();
+const online = useOnlineStore.getterIsOnline;
 
 const chatStore = useChatStore();
 const props = defineProps({
@@ -26,20 +30,58 @@ const props = defineProps({
 });
 
 function startVoiceCall(){
+  // 多选状态下不允许回拨
+  if (props.multiSelect) {
+    return;
+  }
+  if(!online.value){
+    return createMessage(getI18nPath("noNetwork"));
+  }
   window.electron.ipcRenderer.send('voice-call-start', { thirdID: chatStore.nowSession.thirdID  });
+}
+
+function getRejectStatus(){
+  const chatItem = props.chatItem;
+  let obj = {};
+  try{
+    obj = JSON.parse(chatItem.msgContent);
+  }catch(e){
+    console.error('Error parsing JSON:', e);
+    return false;
+  }
+  
+  return [3,4,5,6,10].includes(obj.callState);
 }
 
 function getRenderText(data){
   if(!data) return "";
+  const chatItem = props.chatItem;
   let obj = {};
   try{
     obj = JSON.parse(data);
   }catch(e){
     console.error('Error parsing JSON:', e);
   }
-  return getI18nPath(`voiceStatus${obj.callState}`, {
-    time: formatTime(obj.callTime)
-  });
+  let msg = "";
+  switch(obj.callState){
+    case 3:
+    case 6:
+      msg = getI18nPath(`voiceStatus${obj.callState}`);
+      if(chatItem.msgBelong == 0){
+        return getI18nPath(`other`)+msg;
+      }
+      return msg;
+    case 5:
+      msg = getI18nPath(`voiceStatus${obj.callState}`);
+      if(chatItem.msgBelong == 1){
+        return getI18nPath(`other`)+msg;
+      }
+      return msg;
+    default:
+      return getI18nPath(`voiceStatus${obj.callState}`, {
+        time: formatTime(obj.callTime)
+      });      
+  }
 }
 
 function formatTime(time) {
@@ -60,6 +102,7 @@ function formatTime(time) {
 
   .icon{
     width: 20px;height: 20px;margin-right: 4px;
+    &.reject{transform: rotate(133deg);}
   }
   
   &.self{

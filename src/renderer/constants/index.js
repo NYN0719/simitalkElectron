@@ -59,7 +59,7 @@ const MESSAGE_TYPE = {
   /**
    * 语音通话
    */
-  VOICECALL: 16,
+  VOICECALL: 131,
   /**
    * 群主开启/关闭禁言
    */
@@ -117,6 +117,12 @@ const MESSAGE_TYPE = {
    */
   USERMUTE:27,
 };
+const LOCALMESSAGE = {
+  /**
+   * 对方不是你的好友
+   */
+  NOT_FRIEND: 'not_friend',
+}
 const PROGRESS_COLORS = [
   { color: "#f56c6c", percentage: 25 },
   { color: "#f56c6c", percentage: 50 },
@@ -167,4 +173,4 @@ const MESSAGE_TRANSLATE_STATUS = {
 // 消息最大长度
 const MESSAGE_MAX_LENGTH = 10922
 
-export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE ,MESSAGE_TRANSLATE_STATUS,MESSAGE_MAX_LENGTH,PREVIEW_SOURCE,PREVIEW_MODULE };
+export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE ,MESSAGE_TRANSLATE_STATUS,MESSAGE_MAX_LENGTH,PREVIEW_SOURCE,LOCALMESSAGE,PREVIEW_MODULE };

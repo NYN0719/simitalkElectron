@@ -69,6 +69,7 @@ export default {
         downDone: "下載完成",
       },
       utils: {
+        onCall: "正在通話中",
         removeChat: "撤回了一條消息",
         usRemoveMsg: "[你撤回了一條消息]",
         otherRemoveMsg: "[對方撤回了一條消息]",
@@ -98,6 +99,12 @@ export default {
         unmuteMyself:"[您已被取消禁言]",
         muteOther:"[您禁言了成員]",
         unmuteOther:"[您取消禁言了成員]",
+        youReceivedMessage: "你收到了一條消息",
+      },
+      socket: {
+        messageQueue:{
+          banBlack: "您已被该用户拉黑",
+        }
       },
     },
     renderer: {
@@ -154,15 +161,17 @@ export default {
             voiceStatus3: '已拒絕',
             voiceStatus4: '忙線中',
             voiceStatus5: '已取消',
-            voiceStatus6: '超時未接聽',
+            voiceStatus6: '未應答',
             voiceStatus7: '通話時長: {time}',
             voiceStatus8: '通話時長: {time}',
             voiceStatus9: '通話時長: {time}',
             voiceStatus10: '已在其它設備接聽',
+            other: '對方',
+            noNetwork: "當前網路不可用，無法語音聊天，檢查網路設置後再試",
           },
           chatItemCard: {
             //名片消息
-            cid: "CID",
+            cid: "ID",
             userCard: "個人名片",
           },
           chatItemFile: {
@@ -288,6 +297,7 @@ export default {
           viewSysteamInfo: "查看系統信息",
           systeamVersionInfo: "系統版本信息",
           serviceAgreement: "服務協議",
+           threeParty: "《第三方共享資訊清單》",
           privacyPolicy: "隱私政策",
           viewLog: "查看日誌",
           commpany: "版權所有",
@@ -325,6 +335,16 @@ export default {
           friendNotes: "備註",
           cancel: "取消",
           send: "發送",
+        },
+        addFriendReqDialog: {
+          addFriendTittle: "發送好友申請信息",
+          sendGreet: "跟新朋友打個招呼吧!",
+          greet: "問候",
+          setFriendRemark: "設置好友備註",
+          remark: "備註",
+          cancel: "取消",
+          send: "發送",
+          sended: "已發送",
         },
         announcement: {
           //群組公告
@@ -365,7 +385,10 @@ export default {
           muteMyself: '您已被禁言',
           cancelMuteMyself: '您已被取消禁言',
           inviteTips:'群聊邀請已發送給群主及管理員，請等待群主及群管理員的確認',
-
+          changedGroupName: "群主修改了群聊名稱",
+          notFriend: "对方開啟了朋友驗證，你還不是他（她）朋友，請先發送朋友驗證請求，對方驗證通過後，才能聊天。",
+          isFriend: "對方已經是你的好友，無法發送消息",
+          addFriend: "發送朋友驗證",
         },
         contextMenu: {
           //消息交互&添加群組好友
@@ -429,7 +452,7 @@ export default {
           choseFriend: "選擇的聯絡人",
           cancel: "取消",
           confirm: "確定",
-          search: "支持備註、暱稱、CID搜索",
+          search: "支持備註、暱稱、ID搜索",
           inputMessage: "輸入您的留言",
         },
         draggableRegion: {
@@ -462,6 +485,7 @@ export default {
           quoteImage: "[圖片]",
           quoteArticles: "[文章消息]",
           quoteChatHistory: "[聊天記錄]",
+          quoteVoiceCall: "[語音通話]",
           send: "發送",
           quitGroupTips: "無法在已解散/退出的群組聊天中發送消息",
           sendUser: "發送給",
@@ -472,7 +496,7 @@ export default {
           cancel: "取消",
           recentUse: "最近使用",
           allEmoji: "全部表情",
-          search: "搜索",
+          search: "支持備註、暱稱、ID搜索",
           allUser: "所有人",
           messageTooLong: "消息過長，請重新輸入！",
           notActive: "未注册",
@@ -483,6 +507,7 @@ export default {
           commandEnterSend: "按 Command + Enter 發送",
           buttonSend: "僅適用發送按鈕發送",
           isMute:'您已被禁言,無法發送消息',
+          netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
         },  
         editProfile: {
           //  個人資料
@@ -533,6 +558,7 @@ export default {
           outLink: "外部轉發消息",
           recentlyChat: "最近聊天",
           preview:'點擊圖片/視頻可預覽',
+          personalCard: "個人名片",
         },
         friendList: {
           //好友列表
@@ -544,7 +570,7 @@ export default {
           getVoiceAudioTokenFailTips: "獲取音視頻通話token失敗！",
           search: "搜索",
           name: "暱稱",
-          cid: "CID",
+          cid: "ID",
           sign: "個性簽名：",
           remark: "備註：",
           inputRemark: "請輸入備註",
@@ -555,6 +581,16 @@ export default {
           noRegistered: "該用戶未註冊",
           contacts: "聯絡人",
           startVoiceCall: "語音通話",
+          netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
+          save: "保存",
+          addressBook: "联系人管理",
+          groupExitSuccess: "退出群聊成功",
+          groupExitError: "退出群聊失败",
+          groupDissolveSuccess: "解散群聊成功",
+          groupDissolveError: "解散群聊失败",
+          deleteFriendSuccess: "删除好友成功",
+          deleteFriendError: "删除好友失败",
+          totalLengthTips: "總計不能超過20個字符",
         },
         groupFileList: {
           //群組文件
@@ -588,7 +624,7 @@ export default {
           all: "共",
           number: "條",
           networkTips: "當前網路不可用，需檢查你的網路設置。",
-          searchGroupUser: "支持備註、暱稱、CID搜索",
+          searchGroupUser: "支持備註、暱稱、ID搜索",
           add: "添加",
           delete: "刪除",
           seeMore: "查看更多",
@@ -615,6 +651,9 @@ export default {
           disbandGroup: '解散該群聊',
           title:'群組管理',
           newInviteGroup:'新邀請進群申請',
+          groupNameNoChange:'修改群名稱？',
+          submit:'修改',
+          cancel:'取消',
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",
@@ -675,9 +714,16 @@ export default {
         },
         sendCode: {
           //發送驗證碼
-          sendCode: "發送驗證碼",
+          sendCode: "獲取驗證碼",
           phoneErrorTips: "手機號格式不正確，請重新輸入！",
           reSend: "重新發送",
+          sendSuccess: "驗證碼已發送",
+          VerifyError: "驗證失敗，請重試",
+          verifyTittle: "請完成拼圖驗證",
+          verifyTips: "向右滑動完成拼圖",
+          enterCode: "請輸入驗證碼",
+          getCode:'取得驗證碼',
+          reGetCodeTips: '操作太頻繁，請1分鐘後重試',
         },
         sensitiveWordsCheck: {
           //敏感詞檢測
@@ -772,6 +818,7 @@ export default {
           send: "發送",
           save: "保存",
           startVoiceCall: "語音通話",
+          netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -798,13 +845,12 @@ export default {
                 choseFriend: "選擇群成員",
                 cancel: "取消",
                 confirm: "確定",
-                search: "支持備註、暱稱、CID搜索",
+                search: "支持備註、暱稱、ID搜索",
                 maxNum:'最多選擇{limit}個群成員',
             }
           },
           InviteConfirmation: {
              inviteConfirm:'群聊邀請確認',
-             inviteConfrm:'群聊邀請確認',
              inviteConfirmDesc:'啟用後，群成員需群主或群管理員確認才能邀請朋友進群。掃描二維碼進群將同時停用。',
              toBeConfirmed:'待確認',
              Invited:'邀請了',
@@ -824,7 +870,7 @@ export default {
             cancel:'取消',
           },
           MuteManagement: {
-            search:'支持備註、暱稱、CID搜索',
+            search:'支持備註、暱稱、ID搜索',
             master: '群主',
             deputyMaster: '管理員',
             member: '群成員',
@@ -875,6 +921,41 @@ export default {
             all:'全部收藏',
           }
         }
+        userMenuDropdown: {
+          recommendCard: "推薦名片給朋友",
+          report: "舉報",
+          blacklist: "加入黑名單",
+          deleteContact: "刪除聯絡人",
+          addBlackTips: "加入到黑名單，你將不再收到對方消息",
+          addBlack: "加入黑名單",
+          confirm: "確定",
+          cancel: "取消",
+          removeBlackTips: "移除黑名單後，可以接收用戶消息",
+          removeBlack: "移出黑名單",
+          operationSuccess: "操作成功",
+          removeBlacklist: "移出黑名单",
+          removeBlacklistTips: "移除黑名单后，可以接收用户消息",
+          removeBlacklistSuccess: "移出黑名单成功",
+        },
+        universalContextMenu: {
+          sendMessage: "發送消息",
+          dissolveGroup: "解散群聊",
+          exitGroup: "退出群聊",
+          deleteContact: "刪除聯絡人",
+        },
+        authBadge:{
+          officialAuth:'官方認證',
+        },
+        addFriendReqDialog: {
+          addFriendTittle: "發送好友申請信息",
+          sendGreet: "跟新朋友打個招呼吧！",
+          greet: "問候",
+          setFriendRemark: "設置好友備註",
+          remark: "備註",
+          cancel: "取消",
+          send: "發送",
+          sended: "已發送",
+        },
       },
       hook: {
         useBlack: {
@@ -882,6 +963,9 @@ export default {
           addBlack: "加入黑名單",
           confirm: "確定",
           cancel: "取消",
+          removeBlackTips: "移除黑名單後，可以接收用戶消息",
+          removeBlack: "移出黑名單",
+          operationSuccess: "操作成功",
         },
         useFile: {
           greaterThan: "一次最多只能發送9個文件",
@@ -897,6 +981,9 @@ export default {
         },
       },
       views: {
+        TrayHover: {
+          ignore: "暫不處理",
+        },
         voiceCall:{
           speakerOn: "揚聲器已開",
           speakerOff: "揚聲器已關",
@@ -910,6 +997,9 @@ export default {
           cancel: "取消",
           waitingForAnswer: "等待接受邀請",
           onCall: "正在通話中",
+          endCall: "結束通話",
+          closeWindowToEndCall: "關閉窗口將結束通話",
+          hangUp: "掛斷",
         },
         start: {
           start: {
@@ -934,6 +1024,7 @@ export default {
             registNewAccount: "註冊新帳號",
             iRead: "我已閱讀並同意SimiTalk",
             userService: "《用戶服務協議》",
+            threeParty: "《第三方共享資訊清單》",
             privacy: "《隱私政策》",
             iKnow: "並清楚的了解SimiTalk的使用條例",
             registAccount: "註冊帳號",
@@ -946,7 +1037,24 @@ export default {
             simi: "SimiTalk",
             seeLog: "查看日誌",
             dataUpdating:"數據模塊升級，請稍候",
-            doNotClose:"請勿關閉應用！"
+            doNotClose:"請勿關閉應用！",
+            resetSuccess: "重置成功",
+            resetFail: "重置失敗",
+            banedUser: "用戶已被封禁",
+            codeLogin: "驗證碼登錄",
+            forgetPwdTips1:'如果末能收到驗證碼，請排查以下原因：',
+            forgetPwdTips2:'1.核對手機號，請確保輸入的手機號準確；',
+            forgetPwdTips3:'2查看垃圾短信箱，防止验证码被误判；',
+            forgetPwdTips4:'3.檢查網路情況，確保您的手機處於正常網路下',
+            resetPwd: "重置密碼",
+            newPwdTips:'請輸入6-16位新密碼',
+            confirmPwdTips:'請確認新密碼',
+            resetDone:'完成',
+            nextBtn:'下一步',
+            pwdNotMatch:'密碼不一致',
+            loginPwd:'密碼登入',
+             back:'回上一頁',
+            noFixPhone:'目前手機號無法修改'
           },
         },
         searchWindow: {
@@ -990,6 +1098,14 @@ export default {
           accountSettingsDesc: '查看和管理您的賬戶信息',
           accountInfo: '賬戶信息',
           newMsgVoiceDesc: '接收新消息時播放提示音',
+          msgBanner: '消息橫幅',
+          msgBannerDesc: '在系統設置中管理應用通知權限和顯示方式',
+          goToSystemSettings: '前往系統設置',
+          notificationDetail: '通知顯示消息詳情',
+          notificationDetailDesc: '選擇通知中顯示的信息級別',
+          notificationDetailOption1: '僅顯示「你收到了一條消息」',
+          notificationDetailOption2: '顯示朋友名稱、群聊名',
+          notificationDetailOption3: '顯示朋友名稱、群聊名及消息內容',
           appLanguageDesc: '更改應用界面顯示語言',
           translateLanguageDesc: '設置消息翻譯的目標語言',
           shortcutSettings: '快捷鍵設置',
@@ -1112,6 +1228,43 @@ export default {
         useCollection: {
           chatMessages: '{friendName}與{userName}的聊天記錄',
           groupChatMessages: '群聊的聊天記錄',
+        AddressBook: {
+          addressBook: "联系人管理",
+          all: "全部",
+          blacklist: "黑名單",
+          nickname: "暱稱",
+          remark: "備註",
+          cid: "ID",
+          search: "支持搜索暱稱、備註、ID",
+          choosed: "已選擇",
+          cancelChoose: "取消選擇",
+          delete: "刪除",
+          removeBlacklist: "移出黑名單",
+          saveRemarkFailed: "保存备注失败",
+          saveRemarkSuccess: "备注修改成功",
+          person: "人",
+          deleteSuccess: "刪除成功",
+          addRemark: "添加備註",
+        },
+      },
+      utils:{
+        confirmDialog:{
+          showConfirmWithCheckboxTitle: "您確定要執行此操作嗎？",
+          showConfirmWithCheckboxCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          cancel: "取消",
+          confirm: "確定",
+          showDeleteContactsConfirmMessage: "您確定要刪除好友嗎？",
+          showDeleteContactsConfirmMessageBatch: "您確定要刪除選中的{count}個好友嗎？",
+          showDeleteContactsConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showDeleteFriendConfirmMessage: "您確定要刪除好友{friendName}嗎？",
+          showDeleteFriendConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showDeleteSessionConfirmMessage: "您確定要刪除這條對話嗎？",
+          showDeleteSessionConfirmMessageWithName: "您確定要刪除與{sessionName}的會話嗎？",
+          showDeleteSessionConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showExitGroupConfirmMessage: "您確定要退出群組{groupName}嗎？",
+          showExitGroupConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showDissolveGroupConfirmMessage: "您確定要解散群組{groupName}嗎？",
+          showDissolveGroupConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
         }
       }
     },

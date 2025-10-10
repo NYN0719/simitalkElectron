@@ -27,6 +27,7 @@ import { useAsyncData } from "../http/index";
 import { getState } from "../ele-store";
 import { createGroupTables } from "../ipcMain/ipcMainEvents.js"
 import { notifyRendererSession } from "./session";
+import SystemNotification from "../utils/notification.js";
 
 /**
  * 并行处理好友消息的函数。
@@ -157,7 +158,7 @@ async function handleGroupMessage(unreadList, isHistory) {
  * @throws {Error} 如果chatObj不是对象或其属性不符合要求，则抛出错误。
  */
 async function handleChatMessage(chatObj) {
-  if (chatObj.messageType !== 130 && chatObj.messageType !== 131) {
+  if (chatObj.messageType != 130 && chatObj.messageType != 131) {
     if (!chatObj || typeof chatObj !== "object") {
       throw new Error("Invalid chat object");
     }
@@ -410,6 +411,21 @@ async function identifyMessageType(item, isHistory) {
     default:
       callback(item, isHistory);
       console.log(`identifyMessageType switch default:${item.messageType}`);
+  }
+  
+  // 处理系统通知 - 只处理非历史消息
+  if (!isHistory) {
+    try {
+      // 确保消息对象包含正确的 thirdID
+      const processedMessage = {
+        ...item,
+        thirdID:item.thirdID ||item.sendUserId || item.clientTableId || item.friendUserId || item.groupId
+      };
+      
+      await SystemNotification.processMessage(processedMessage);
+    } catch (error) {
+      console.error('处理消息通知失败:', error);
+    }
   }
 }
 

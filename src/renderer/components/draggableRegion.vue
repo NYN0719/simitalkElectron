@@ -242,9 +242,9 @@ const showCard = async (event, id,val) => {
     x: event?.pageX || 0,
     y: event?.pageY || 0,
     userInfo: {
-      isFriend: true,
       isMe: userInfo.id == id ? true : false,
       ...userInfo,
+      isFriend: false,
     },
   });
   api.downloadAvatar(`user-${id}`,userInfo.userHeadUrl)
@@ -254,9 +254,9 @@ const showCard = async (event, id,val) => {
     x: event?.pageX || 0,
     y: event?.pageY || 0,
     userInfo: {
-      isFriend: true,
       isMe: userInfo.id == id ? true : false,
       ...userUserInfo.content.data,
+      isFriend: false,//自己不算好友
     },
   };
   const global = await getState();
@@ -339,7 +339,7 @@ onBeforeUnmount(() => {
         </div>
         <div @click="handleSelect('3')" class="notifiBase">
          {{ getI18nPath('newFriend') }}
-          <span class="notifiBaseNum" v-if="friendReqNum > 0"></span>
+          <span class="notifiBaseNum" v-if="friendReqNum >0"></span>
         </div>
         <div @click="handleSelect('6')">
           {{ getI18nPath('set') }}
@@ -578,8 +578,8 @@ onBeforeUnmount(() => {
     background-color: #ff0000;
     border-radius: 50%;
     position: absolute;
-    top: 14px;
-    right: 28px;
+    top: 10px;
+    right: 20px;
   }
 }
 </style>

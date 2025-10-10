@@ -20,6 +20,7 @@ import '@/common/utils/ipcRendererEvents'
 import '@/common/utils/log'
 import i18n from './i18n/index'
 import { getState } from '@/store';
+import userAuthUtil from '@/common/utils/userAuth'
 const app = createApp(App)
 
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
@@ -36,6 +37,14 @@ app.use(VirtualScroller)
 app.use(router)
 app.use(createPinia())
 app.mount('#app')
+
+// 应用启动后初始化用户认证数据
+console.log('🔧 应用已挂载，开始初始化用户认证数据...')
+userAuthUtil.init().then(() => {
+  console.log('✅ 用户认证数据初始化完成')
+}).catch(error => {
+  console.error('❌ 用户认证数据初始化失败:', error)
+})
 
 // 设置标题
 if (import.meta.env.VITE_APP_TYPE === 'global') {

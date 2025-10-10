@@ -16,6 +16,12 @@ import changeMsgState from "../handleMessage/changeMsgState";
 import { messageStatusManager } from "../index";
 import { sendMsg } from './index'
 const revokeMap = new Map()
+import notification from "../utils/notification";
+import { platform } from "os";
+import ChatManager from "../SQLite/chatManager";
+import { updateDataChat } from "../ipcMain/ipcMainChat";
+import { getI18nMainPath } from "../utils/i18n";
+import { userStore } from '../ipcMain/ipcMainUserStore'
 
 export default class MessageQueue {
     queue = new Set()
@@ -74,6 +80,10 @@ export default class MessageQueue {
     }
 
     async handleMessage(message) {
+        
+        if (Number(message.objectType) !== 100) {
+            console.log("ws message objectType:", message.objectType)
+        }
         switch (Number(message.objectType)) {
             case OBJECTTYPE.HEART:
                 // 100代表心跳
@@ -91,6 +101,10 @@ export default class MessageQueue {
                     clientMessageId:${message.messageBody.clientMessageId},
                     messageType:${message.messageType},
                     `)
+                // if(platform() === "darwin") {
+                //     notification.processMessage(message)
+                // }
+                
                 // 检测邀请横幅提示消息
                 if (Number(message.chartType) === 1 && Number(message.messageType) === 28) {
                     
@@ -120,6 +134,8 @@ export default class MessageQueue {
                 await handleChatRevokeMessage(message)
                 break
             case OBJECTTYPE.SENDMSGCALLBACK:
+                // console.log('代表发送消息回执 :', message)
+                
                 // 3代表发送消息回执
                 if (!message.clientMessageId) {
                     return;
@@ -135,8 +151,38 @@ export default class MessageQueue {
                         groupId: message.groupId ?? original?.groupId,
                         clientTableId: message.clientTableId ?? original?.clientTableId,
                     };
-                    //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
-                    await changeMsgState(merged)
+                    // 351 删除 358 拉黑
+                    if(message.sendState === '351'||message.sendState === '358'){
+                        let sessionID = Number(merged.chartType) === 0 ? merged.friendUserId : merged.groupId;
+                        
+                        if(message.sendState === '358'){
+                            const messageText = getI18nMainPath('socket.messageQueue.banBlack')
+                            notifyRenderer('global-message', messageText)
+                        }
+                       
+                        await ChatManager.updateChatData(merged.clientMessageId, sessionID, {
+                            clientMsgID: merged.clientMessageId,
+                            serverMsgID: merged.messageId,
+                            msgState: 3,
+                          });
+                        updateDataChat({
+                            thirdID: sessionID,
+                            clientMsgID: merged.clientMessageId,
+                            msgState: 3,
+                        });
+                        //滞后插入本地消息
+                        if(message.sendState === '351'){
+                            const listMap = await userStore.getState('sessionListMap') ?? {}
+                            if(listMap[sessionID]){
+                                listMap[sessionID].isFriend = 0
+                                userStore.updateState('sessionListMap',listMap)
+                            }
+                        }
+                    }else{
+                        //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
+                        await changeMsgState(merged)
+                    }
+                   
                 } else {
                     console.log("消息回执未登记，直接应用成功状态:", message);
                     // 防御性处理：即使未登记，也根据回执直接更新为成功

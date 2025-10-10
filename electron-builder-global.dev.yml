@@ -1,15 +1,21 @@
 appId: com.simitalk-global.dev.app
+afterSign: ./scripts/notarize.js
 productName: SimiTalkDev
-buildVersion: 1.0.2
-directories:
-  buildResources: build
+buildVersion: 1.0.4
+# directories:
+#   buildResources: build
 files:
   - '!**/.vscode/*'
-  - '!src/*'
+  # - '!src/*'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
   - '!devtools/**'
+  - 'resources/**'
+  - 'out/**'
+  - 'build/**'
+  - 'package.json'
+# asar: true
 asarUnpack:
   - resources/**
   - node_modules/ffmpeg-static/**
@@ -27,20 +33,21 @@ nsis:
   allowToChangeInstallationDirectory: true
   include: build/installer-global-dev.nsh
 mac:
+  category: public.app-category.utilities
   target:
     - target: dmg
   icon: resources/simitalk.icns
   entitlementsInherit: build/entitlements.mac.plist
-  extendInfo:
-    - NSCameraUsageDescription: Application requests access to the device's camera.
-    - NSMicrophoneUsageDescription: Application requests access to the device's microphone.
-    - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
-    - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
-  notarize: false
-  identity: null
-  hardenedRuntime: false
+  entitlements: build/entitlements.mac.plist
+  # notarize: 
+  #   - teamId: 6X97AH5URL
+  hardenedRuntime: true
+  identity: "NEXTAURA TECHNOLOGY COMPANY LIMITED (6X97AH5URL)"
+  gatekeeperAssess: false
+  type: distribution
 dmg:
   artifactName: ${name}-GLOBAL-${buildVersion}-dev.${ext}
+  title: ${productName}
 linux:
   target:
     - AppImage

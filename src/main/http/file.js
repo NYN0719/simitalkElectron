@@ -8,7 +8,7 @@
  */
 import { useAsyncData } from "./index.js"
 import axios from 'axios'
-import { getOssBaseUrl, initOssBaseUrl, forceRecheckOssBaseUrl } from '../constant.js'
+import { getOssBaseUrl, initOssBaseUrl, switchToGlobalOssUrl, isSwitchedToGlobal } from '../constant.js'
 //创建上传文件认证信息
 export function createUploadChatFileAuthenticationInfo(data) {
     return useAsyncData('createUploadChatFileAuthenticationInfo', data)
@@ -53,7 +53,7 @@ export async function getPrivateFileSignature(data) {
 // 上传文件 oracle (带进度和智能IP检测)
 export async function uploadOracleAddProgress(data, retries = 3) {
     let { arrayBuffer, url, headers, signal } = data
-    let ossBaseUrl = await initOssBaseUrl() // 首次使用缓存的IP
+    let ossBaseUrl = getOssBaseUrl() // 直接获取当前OSS地址，不重置
     let originalWebSite = url.split('/n')[0]
     let newUrl = url.replace(originalWebSite, ossBaseUrl)
     
@@ -81,17 +81,30 @@ export async function uploadOracleAddProgress(data, retries = 3) {
             } else if (i < retries - 1) {
                 console.log(`上传失败，正在重试... (${i + 1}/${retries})`, error.message);
                 
-                // 如果是网络错误且还有重试机会，尝试重新检测IP
-                if (i === 0 && (error.code === 'ECONNREFUSED' || error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT')) {
-                    console.log('检测到网络错误，尝试重新检测IP地址...');
-                    try {
-                        ossBaseUrl = await forceRecheckOssBaseUrl(); // 强制重新检测IP
+                // 如果是网络错误且还有重试机会，尝试切换到海外OSS
+                const isNetworkError = error.code === 'ECONNREFUSED' || 
+                                    error.code === 'ENOTFOUND' || 
+                                    error.code === 'ETIMEDOUT' ||
+                                    error.message?.includes('Client network socket disconnected') ||
+                                    error.message?.includes('TLS connection') ||
+                                    error.message?.includes('socket hang up') ||
+                                    error.message?.includes('ECONNRESET');
+                
+                // 如果是网络错误且未切换过，尝试切换到海外OSS
+                if (isNetworkError && !isSwitchedToGlobal()) {
+                    console.log('检测到网络错误，尝试切换到海外OSS地址...', error.message);
+                    const switched = switchToGlobalOssUrl();
+                    if (switched) {
+                        ossBaseUrl = getOssBaseUrl();
                         originalWebSite = url.split('/n')[0];
                         newUrl = url.replace(originalWebSite, ossBaseUrl);
-                        console.log(`切换到新的OSS地址: ${ossBaseUrl}`);
-                    } catch (ipCheckError) {
-                        console.warn('重新检测IP失败，继续使用当前地址:', ipCheckError.message);
+                        console.log(`已切换到海外OSS地址: ${ossBaseUrl}`);
                     }
+                } else if (isSwitchedToGlobal()) {
+                    // 如果已经切换过，直接使用海外OSS地址
+                    ossBaseUrl = getOssBaseUrl();
+                    originalWebSite = url.split('/n')[0];
+                    newUrl = url.replace(originalWebSite, ossBaseUrl);
                 }
             } else {
                 console.error(`上传失败: ${newUrl}`, error.name);
@@ -125,12 +138,11 @@ export async function getFileDownHeaders(headers, url) {
 //下载loadChunk (带智能IP检测)
 export async function downLoadChunkOracle(data) {
     let { url, headers, signal, responseType } = data
-    let ossBaseUrl = await initOssBaseUrl() // 首次使用缓存的IP
+    let ossBaseUrl = getOssBaseUrl() // 直接获取当前OSS地址，不重置
     let originalWebSite = url.split('/n')[0]
     let newUrl = url.replace(originalWebSite, ossBaseUrl)
     
     try {
-        console.log(`尝试从OSS地址下载: ${ossBaseUrl}`)
         const params = {
             method: 'get',
             url: newUrl,
@@ -163,15 +175,34 @@ export async function downLoadChunkOracle(data) {
         // 记录其他类型的错误
         console.log(`downLoadChunkOracle error for ${newUrl}:`, error?.message);
         
-        // 如果是网络错误，尝试重新检测IP并重试一次
-        if (error.code === 'ECONNREFUSED' || error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT') {
-            console.log('检测到网络错误，尝试重新检测IP地址...');
-            try {
-                ossBaseUrl = await forceRecheckOssBaseUrl(); // 强制重新检测IP
+        // 如果是网络错误，尝试切换到海外OSS并重试一次
+        const isNetworkError = error.code === 'ECONNREFUSED' || 
+                            error.code === 'ENOTFOUND' || 
+                            error.code === 'ETIMEDOUT' ||
+                            error.message?.includes('Client network socket disconnected') ||
+                            error.message?.includes('TLS connection') ||
+                            error.message?.includes('socket hang up') ||
+                            error.message?.includes('ECONNRESET');
+        
+        if (isNetworkError) {
+            // 只在未切换过时尝试切换
+            if (!isSwitchedToGlobal()) {
+                console.log('检测到网络错误，尝试切换到海外OSS地址...', error.message);
+                const switched = switchToGlobalOssUrl();
+                if (switched) {
+                    ossBaseUrl = getOssBaseUrl();
+                    originalWebSite = url.split('/n')[0];
+                    newUrl = url.replace(originalWebSite, ossBaseUrl);
+                    console.log(`已切换到海外OSS地址: ${ossBaseUrl}`);
+                }
+            } else {
+                // 如果已经切换过，直接使用海外OSS地址
+                ossBaseUrl = getOssBaseUrl();
                 originalWebSite = url.split('/n')[0];
                 newUrl = url.replace(originalWebSite, ossBaseUrl);
-                console.log(`切换到新的OSS地址: ${ossBaseUrl}`);
-                
+            }
+            
+            try {
                 // 重试下载
                 const retryParams = { ...params, url: newUrl };
                 const retryResponse = await axios(retryParams);
@@ -179,8 +210,8 @@ export async function downLoadChunkOracle(data) {
                     console.log('重试下载成功')
                     return retryResponse.data;
                 }
-            } catch (ipCheckError) {
-                console.warn('重新检测IP或重试下载失败:', ipCheckError.message);
+            } catch (retryError) {
+                console.warn('重试下载失败:', retryError.message);
             }
         }
         

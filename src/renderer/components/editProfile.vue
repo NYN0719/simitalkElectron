@@ -54,7 +54,7 @@
           </div>
         </div>
         <div class="editContent_item">
-          <div class="editContent_item_left">CID</div>
+          <div class="editContent_item_left">ID</div>
           <div
             class="editContent_item_right"
             @click="copyTost(userInfo.userName)"
@@ -509,6 +509,7 @@ onMounted(async() => {
 .aClass {
   color: #3d8af5;
   text-decoration: underline;
+  cursor: pointer;
 }
 .add-friend-dialog-header {
   span {
@@ -520,6 +521,7 @@ onMounted(async() => {
     font-weight: 400;
     font-size: calc(var(--global-font-size) * 0.875);
     color: #181818;
+    cursor: pointer;
   }
 }
 </style>

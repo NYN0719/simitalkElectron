@@ -20,12 +20,19 @@
       >
     </div>
     <div class="session-list-box">
-      <p class="session-list-info">
-        <span class="session-list-info-name">{{ item.sessionName }}</span>
+      <div class="session-list-info">
+        <div class="session-list-info-name">
+          <authBadge 
+            :nickname="item.sessionName"
+            :userId="item.thirdType === 0 ? item.thirdID : null"
+            :groupId="item.thirdType === 1 ? item.thirdID : null"
+            :type="item.thirdType === 0 ? 'user' : 'group'"
+          />
+        </div>
         <span class="session-list-info-time">{{
           formatTimestamp(item.sessionTime)
         }}</span>
-      </p>
+      </div>
       <div class="sessionMsg">
         <p class="session-list-msg">
           <span v-if="showInviteFlag" style="color: red; margin-right: 6px;">[{{getI18nPath('inviteGroup')}}]</span>
@@ -52,6 +59,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import SessionAvatar from '@/components/SessionAvatar.vue';
+import authBadge from '@/components/authBadge.vue';
 import { formatTimestamp } from '@/common/utils';
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
@@ -137,6 +145,7 @@ li{
   height: 74px;
   box-sizing: border-box;
   padding: 10px 15px;
+  cursor: pointer;
   .img-head {
     width: 36px;
     height: 36px;
@@ -176,17 +185,67 @@ li{
       justify-content: space-between;
       width: 100%;
       .session-list-info-name {
-        width: calc(100% - 70px);
+        flex: 1;
+        min-width: 0;
+        margin-right: 10px;
         line-height: 20px;
         font-size: var(--global-font-size);
         color: #1a1a1a;
         font-weight: 500;
-        text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
-        white-space: nowrap; /*让文字不换行*/
-        overflow: hidden; /*超出要隐藏*/
+        
+        // authBadge 组件样式适配
+        :deep(.auth-container) {
+          max-width: 100%;
+          // 移除 overflow: hidden，避免截断边框
+          
+          .nickname {
+            font-size: var(--global-font-size);
+            font-weight: 500;
+             white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            // 移除固定颜色，让 authBadge 组件的动态颜色生效
+          }
+          
+          // 用户认证容器样式
+          &.user-auth {
+            // 确保边框完整显示
+            min-width: 0;
+            .user-auth-icon {
+              width: 16px;
+              height: 16px;
+              margin-right: 3px;
+              flex-shrink: 0;
+            }
+            
+            .nickname {
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
+          }
+          
+          // 群组认证样式
+          &.group-auth {
+            .nickname {
+              color: #1a1a1a; // 群组昵称保持默认颜色
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
+          }
+          
+          .group-auth-badge {
+            width: 16px;
+            height: 16px;
+            margin-left: 3px;
+            flex-shrink: 0;
+          }
+        }
       }
       .session-list-info-time {
         width: 70px;
+        flex-shrink: 0;
         font-size: calc(var(--global-font-size) * 0.6875);
         color: #737373;
         text-align: right;

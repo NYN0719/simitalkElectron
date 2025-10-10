@@ -161,6 +161,9 @@ const selectSession = async (items) => {
       chatStore.setNowGroup(nowGroup);
       await nextTick();
     }
+  }else{
+    // 获取是否是好友
+    chatStore.getIsFriendFn(items.thirdID)
   }
   // 加载消息列表
   try {

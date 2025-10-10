@@ -70,6 +70,7 @@ export default {
         openFileFailed:'fail to open file'
       },
       utils: {
+        onCall: "On call",
         removeChat:'Withdrew a message',
         usRemoveMsg: "[You recalled a message]",
         otherRemoveMsg: "[The other party recalled a message]",
@@ -99,6 +100,12 @@ export default {
         unmuteMyself: "[You have unmuted]",
         muteOther:"[You muted members]",
         unmuteOther:"[You unmuted members]",
+        youReceivedMessage: "You received a message",
+      },
+      socket: {
+        messageQueue:{
+          banBlack: "You have been blacklisted by this user",
+        }
       },
     },
     renderer: {
@@ -156,15 +163,17 @@ export default {
             voiceStatus3: 'Rejected',
             voiceStatus4: 'Busy',
             voiceStatus5: 'Cancelled',
-            voiceStatus6: 'Missed',
+            voiceStatus6: 'Not answered',
             voiceStatus7: 'Call duration: {time}',
             voiceStatus8: 'Call duration: {time}',
             voiceStatus9: 'Call duration: {time}',
             voiceStatus10: 'Answered on another device',
+            other: 'The other',
+            noNetwork: "Current network is unavailable, cannot voice chat, please check network settings and try again",
           },
           chatItemCard: {
             //Business card message
-            cid: "CID",
+            cid: "ID",
             userCard: "Personal card",
           },
           chatItemFile: {
@@ -291,6 +300,7 @@ export default {
           viewSysteamInfo: "View system information",
           systeamVersionInfo: "System version information",
           serviceAgreement: "Service agreement",
+          threeParty: "List of Third Party Shared Information",
           privacyPolicy: "Privacy policy",
           viewLog: "View log",
           commpany:
@@ -370,7 +380,10 @@ export default {
           muteMyself: 'You were muted',
           cancelMuteMyself: 'You were unmuted',
           inviteTips:'The group invite has been sent to the group owner and admins. Please wait for their confirmation.',
-
+          changedGroupName: "The group owner modified the group name",
+          notFriend: "The other party has enabled friend verification. You are not yet friends, please send a friend request first. After the other party accepts your request, you can chat.",
+          isFriend: "The other party is your friend, cannot send messages",
+          addFriend: "Send friend request",
         },
         contextMenu: {
           //Message interaction & add group friends
@@ -434,7 +447,7 @@ export default {
           choseFriend: "Selected contacts",
           cancel: "Cancel",
           confirm: "Confirm",
-          search: "Support search by remark、nickname、CID",
+          search: "Support search by remark、nickname、ID",
           inputMessage: "Please enter your message",
         },
         draggableRegion: {
@@ -467,6 +480,7 @@ export default {
           quoteImage: "【Image】",
           quoteArticles: "【Article message】",
           quoteChatHistory: "【Chat history】",
+          quoteVoiceCall: "[Voice call]",
           send: "Send",
           quitGroupTips: "Cannot send messages in disbanded/left group chat",
           sendUser: "Send to",
@@ -477,7 +491,7 @@ export default {
           cancel: "Cancel",
           recentUse: "Recently used",
           allEmoji: "All emojis",
-          search: "Search",
+          search: "Support search by remark、nickname、ID",
           allUser: "Everyone",
           messageTooLong:'Message too long, please re-enter!',
           notActive:'Unregistered',
@@ -488,6 +502,7 @@ export default {
           commandEnterSend: 'Press Command + Enter to send',
           buttonSend: 'Only use the send button to send',
           isMute: 'You are muted, you cannot send messages',
+          netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
         },
         editProfile: {
           //  Personal profile
@@ -538,6 +553,7 @@ export default {
           outLink: "Out forward message",
           recentlyChat:"Recently chatting",
           preview:'Click image/video to preview',
+          personalCard: "Personal card",
         },
         friendList: {
           //Friend list
@@ -549,7 +565,7 @@ export default {
           getVoiceAudioTokenFailTips: "Failed to get audio/video call token!",
           search: "Search",
           name: "Nickname",
-          cid: "CID",
+          cid: "ID",
           sign: "Personal signature:",
           remark: "Note:",
           inputRemark: "Please enter note",
@@ -560,6 +576,16 @@ export default {
           noRegistered: "The user is not registered",
           contacts: "contacts",
           startVoiceCall: "Voice Call",
+          netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
+          save: "Save",
+          addressBook: "Contacts Management",
+          groupExitSuccess: "Group exit successfully",
+          groupExitError: "Group exit failed",
+          groupDissolveSuccess: "Group dissolve successfully",
+          groupDissolveError: "Group dissolve failed",
+          deleteFriendSuccess: "Delete friend successfully",
+          deleteFriendError: "Delete friend failed",
+          totalLengthTips: "Total cannot exceed 20 characters",
         },
         groupFileList: {
           //Group files
@@ -598,7 +624,7 @@ export default {
           number: "items",
           networkTips:
             "Current network is unavailable, please check your network settings.",
-          searchGroupUser: "Support search by remark、nickname、CID",
+          searchGroupUser: "Support search by remark、nickname、ID",
           add: "Add",
           delete: "Delete",
           seeMore: "See more",
@@ -625,6 +651,9 @@ export default {
           muteManagement: 'Mute Management',
           disbandGroup: 'Disband Group',
           newInviteGroup:'New Request to Join Group',
+          groupNameNoChange:'Modify group name?',
+          submit:'Modify',
+          cancel:'Cancel',
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -687,9 +716,16 @@ export default {
         },
         sendCode: {
           //Send verification code
-          sendCode: "Send verification code",
+          sendCode: "Get code",
           phoneErrorTips: "Phone number format is incorrect, please re-enter!",
           reSend: "Resend",
+          sendSuccess: "Verification code sent",
+          VerifyError: "Verification failed, please try again",
+          verifyTittle: "Please complete the puzzle verification",
+          verifyTips: "Swipe right to complete the puzzle",
+          enterCode: "Enter code",
+           getCode:'Get code',
+           reGetCodeTips: 'Operation too frequent, please try again in 1 minute',
         },
         sensitiveWordsCheck: {
           //Sensitive words check
@@ -786,6 +822,7 @@ export default {
           send: "Send",
           save: "Save",
           startVoiceCall: "Voice Call",
+          netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -812,7 +849,7 @@ export default {
                 choseFriend: "Selected group members",
                 cancel: "Cancel",
                 confirm: "Confirm",
-                search: "Support remark, nickname,CID search",
+                search: "Support remark, nickname,ID search",
                 maxNum:'You can select up to {limit} group members',
             }
           },
@@ -837,7 +874,7 @@ export default {
             cancel:'Cancel',
           },
             MuteManagement: {
-            search:'Support search by remark, nickname,CID',
+            search:'Support search by remark, nickname,ID',
             master:'Group owner',
             deputyMaster:'Administrators',
             member:'Group members',
@@ -887,6 +924,41 @@ export default {
             message:'Chat Records',
             all:'All Collections',
           }
+        addFriendReqDialog: {
+          addFriendTittle: "Send friend request message",
+          sendGreet: "Say hello to your new friend!",
+          greet: "Greeting",
+          setFriendRemark: "Set friend remark",
+          remark: "Remark",
+          cancel: "Cancel",
+          send: "Send",
+          sended: "Sent",
+        },
+        userMenuDropdown: {
+          recommendCard: "Recommend card to friend",
+          report: "Report",
+          blacklist: "Add to blacklist",
+          deleteContact: "Delete contact",
+          addBlackTips: "Add to blacklist, you will no longer receive messages from this person",
+          addBlackTips: "Add to blacklist, you will no longer receive messages from this person",
+          addBlack: "Add to blacklist",
+          confirm: "Confirm",
+          cancel: "Cancel",
+          removeBlackTips: "Remove from blacklist, you can receive messages from this person",
+          removeBlack: "Remove from blacklist",
+          operationSuccess: "Operation successful",
+          removeBlacklist: "Remove from blacklist",
+          removeBlacklistTips: "Remove from blacklist, you can receive messages from this person",
+          removeBlacklistSuccess: "Remove from blacklist successfully",
+        },
+        universalContextMenu: {
+          sendMessage: "Send message",
+          dissolveGroup: "Dissolve group",
+          exitGroup: "Exit group",
+          deleteContact: "Delete contact",
+        },
+        authBadge:{
+          officialAuth:'official certification',
         }
       },
       hook: {
@@ -896,6 +968,9 @@ export default {
           addBlack: "Add to blacklist",
           confirm: "Confirm",
           cancel: "Cancel",
+          removeBlackTips: "Remove from blacklist, you can receive messages from this person",
+          removeBlack: "Remove from blacklist",
+          operationSuccess: "Operation successful",
         },
         useFile: {
           greaterThan:'You can only send up to 9 files at a time',
@@ -912,6 +987,9 @@ export default {
         },
       },
       views: {
+        TrayHover: {
+          ignore: "Ignore",
+        },
         voiceCall:{
           speakerOn: "Speaker on",
           speakerOff: "Speaker off",
@@ -925,6 +1003,9 @@ export default {
           cancel: "Cancel",
           waitingForAnswer: "Waiting for answer",
           onCall: "On call",
+          endCall: "End call",
+          closeWindowToEndCall: "Close window to end call",
+          hangUp: "Hang up",
         },
         start:{
           start: {
@@ -951,9 +1032,10 @@ export default {
             iRead: "I have read and agree to SimiTalk",
             userService: '"User Service Agreement"',
             privacy: '"Privacy Policy"',
+            userService: "List of Third Party Shared Information",
             iKnow: "and clearly understand SimiTalk usage terms",
             registAccount: "Register account",
-            inputCode: "Please enter verification code",
+            inputCode: "Please enter code",
             regist: "Register",
             registed: "Already registered, go to login",
             forgetPwd: "Forgot password",
@@ -962,7 +1044,24 @@ export default {
             simi: "SimiTalk",
             seeLog: "View log",
             dataUpdating:"Data module upgrade, please wait",
-            doNotClose:"Do not close"
+            doNotClose:"Do not close",
+            resetSuccess: "Reset successfully",
+            resetFail: "Reset failed",
+            banedUser: "User has been banned",
+            codeLogin: "SMS code ",
+            forgetPwdTips1:"If you didn't receive the verification code, check the following reasons:",
+            forgetPwdTips2:'1.Check the phone number for accuracy',
+            forgetPwdTips3:'2.Check the spam folder to prevent false filtering of the code',
+            forgetPwdTips4:'3.Check your network to ensure your phone is connected',
+            resetPwd: "Reset password",
+            newPwdTips:'Enter 6-16 digit password',
+            confirmPwdTips:'Confirm new password',
+            resetDone:'Done',
+            nextBtn:'Next',
+            pwdNotMatch:'Password does not match',
+            loginPwd:'Login',
+             back:'Back',
+              noFixPhone:'Current phone number cannot be changed.'
           },
         },
         
@@ -1007,6 +1106,14 @@ export default {
           accountSettingsDesc: 'View and manage your account information',
           accountInfo: 'Account Information',
           newMsgVoiceDesc: 'Play notification sound when receiving new messages',
+          msgBanner: 'Message Banner',
+          msgBannerDesc: 'Manage app notification permissions and display settings in system preferences',
+          goToSystemSettings: 'Go to System Settings',
+          notificationDetail: 'Show Message Details in Notifications',
+          notificationDetailDesc: 'Choose the level of information to display in notifications',
+          notificationDetailOption1: 'Only show "You received a message"',
+          notificationDetailOption2: 'Show friend name, group name',
+          notificationDetailOption3: 'Show friend name, group name and message content',
           appLanguageDesc: 'Change the display language of the app interface',
           translateLanguageDesc: 'Set the target language for message translation',
           shortcutSettings: 'Shortcut Settings',
@@ -1163,6 +1270,43 @@ export default {
         useCollection: {
           chatMessages: 'Chat history between {friendName} and {userName}',
           groupChatMessages: 'Group chat history',
+        AddressBook: {
+          addressBook: "Contacts Management",
+          all: "All",
+          blacklist: "Blacklist",
+          nickname: "Nickname",
+          remark: "Remark",
+          cid: "ID",
+          search: "Support search by nickname, remark, ID",
+          choosed: "Choosed",
+          cancelChoose: "Cancel Choose",
+          delete: "Delete",
+          removeBlacklist: "Remove Blacklist",
+          saveRemarkFailed: "Save remark failed",
+          saveRemarkSuccess: "Remark modified successfully",
+          person: "Person",
+          deleteSuccess: "Delete successfully",
+          addRemark: "Add remark",
+        },
+      },
+      utils:{
+        confirmDialog:{
+          showConfirmWithCheckboxTitle: "Are you sure you want to execute this operation?",
+          showConfirmWithCheckboxCheckboxText: "Clean chat records and delete local images/videos/files",
+          cancel: "Cancel",
+          confirm: "Confirm",
+          showDeleteContactsConfirmMessage: "Are you sure you want to delete this contact? ",
+          showDeleteContactsConfirmMessageBatch: "Are you sure you want to delete the selected {count} contacts? ",
+          showDeleteContactsConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDeleteFriendConfirmMessage: "Are you sure you want to delete the friend {friendName}?",
+          showDeleteFriendConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDeleteSessionConfirmMessage: "Are you sure you want to delete this conversation?",
+          showDeleteSessionConfirmMessageWithName: "Are you sure you want to delete the session {sessionName}?",
+          showDeleteSessionConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showExitGroupConfirmMessage: "Are you sure you want to exit the group {groupName}?",
+          showExitGroupConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDissolveGroupConfirmMessage: "Are you sure you want to dissolve the group {groupName}?",
+          showDissolveGroupConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
         }
       }
     },

@@ -410,6 +410,9 @@ const isMenuShow = computed(() => {
   // 纯文本或自定义文本类型
   if (msg.msgType === 0 || msg.msgType === 25) return true;
 
+  // 支持 msgType = 131
+  if (msg.msgType === 131) return true;
+
   // 过滤掉不支持的类型
   const unsupportedTypes = [6, 2, 11];
   if (unsupportedTypes.includes(msg.msgType)) return false;
@@ -433,6 +436,9 @@ const showForward = computed(() => {
   const msg = chatItemObj.value;
   // 纯文本或自定义文本类型
   if (msg.msgType === 0 || msg.msgType === 25||msg.msgType === 70) return true;
+
+  // 支持 msgType = 131
+  if (msg.msgType === 131) return true;
 
   // 过滤掉不支持的类型
   const unsupportedTypes = [6, 2, 11];
@@ -696,7 +702,8 @@ const canQuoteMessage = computed(() => {
          chatItemObj.value.msgType === 69 || 
          chatItemObj.value.msgType === 2 || 
          chatItemObj.value.msgType === 6||
-         chatItemObj.value.msgType === 70;
+         chatItemObj.value.msgType === 70 ||
+         chatItemObj.value.msgType === 131;
 });
 
 const showTranslate = computed(()=>{
@@ -779,7 +786,8 @@ const canCollect = computed(() => {
           v-if="
             isMenuShow &&
             chatItemObj.msgType !== 5 &&
-            chatItemObj.msgType !== 13
+            chatItemObj.msgType !== 13 && 
+            chatItemObj.msgType !== 131
           "
         >
           {{ getI18nPath('copy') }}
@@ -815,7 +823,7 @@ const canCollect = computed(() => {
         <li
           @click="revoke"
           v-if="
-            (chatItemObj.msgBelong === 0 &&
+            (chatItemObj.msgType !== 131 && chatItemObj.msgBelong === 0 &&
             showRevoke &&
             chatItemObj.msgState == 2) ||
             (!chatItemObj.isQuoteMessage && chatStore.hasRevokePermission)

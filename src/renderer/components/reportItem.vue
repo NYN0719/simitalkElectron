@@ -16,9 +16,10 @@ const props = defineProps({
     type: Object,
   },
 });
-const emit = defineEmits(["update:modelValue"]);
+const emit = defineEmits(["update:modelValue", "update:reportShow", "close"]);
 const cancle = async () => {
   emit("update:reportShow", false);
+  emit("close");
 };
 const reportList = ref([]);
 const reportIndex = ref(null);
@@ -32,7 +33,7 @@ const isDisabled = computed(() => {
   return reportName.value && textarea.value;
 });
 const getReportList = async () => {
-  const reportReasonRes = await useAsyncData("reportReasonList",{systemLanguage:locale.value == 'zh_CN' ? 'zh-CN': locale.value == 'zh_TW' ? 'zh-Hant-tw':'en-us'});
+  const reportReasonRes = await useAsyncData("reportReasonList",{systemLanguage:locale.value == 'zh_CN' ? 'zh-CN': locale.value == 'zh_TW' ? 'zh-Hant-tw':locale.value == 'ru' ? 'ru' : 'en-us'});
   reportList.value = reportReasonRes.content.data;
 };
 getReportList();

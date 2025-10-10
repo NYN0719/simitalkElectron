@@ -15,7 +15,13 @@
             :prerender="10" v-slot="{ item: user,index }">
             <li :key="user.userId" class="user-list-item" :style="{borderBottom: index === item.list.length - 1 ? 'none' : '1px solid #c8c8c8'}">
               <CommonAvatarImage class="user-avatar" :url="user.userHeadUrl" :name="`user-${user.userId}`" />
-              <span class="user-name">{{ user.markName || user.userMarkName || user.userNick }}</span>
+              <authBadge 
+                class="user-name"
+                :nickname="user.markName || user.userMarkName || user.userNick"
+                :user-id="user.userId"
+                type="user"
+              />
+              <div class="spacer"></div>
               <el-switch v-if="item.tag !== 'master'" v-model="user.userWordsState" :active-value="1"
                 :inactive-value="0" @change="handleMuteChange(user)" :before-change="() => beforeChange(user)" />
             </li>
@@ -32,6 +38,7 @@ import useI18nPath from "@/hook/useI18n";
 import { onMounted, ref, computed } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import CommonAvatarImage from "@/components/commonAvatarImage.vue"
+import authBadge from "@/components/authBadge.vue"
 import { useAsyncData } from "@/api";
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { debounce } from "@/common/utils";
@@ -313,8 +320,25 @@ onMounted(() => {
           .user-name {
             line-height: 20px;
             margin-left: 10px;
-            flex: 1;
             word-break: break-word;
+            
+            // authBadge 组件样式
+            :deep(.auth-container) {
+              display: inline-flex !important;
+              width: auto !important;
+              margin-left: 0 !important;
+              max-width: calc(100% - 120px);
+              
+              .nickname {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              }
+            }
+          }
+
+          .spacer {
+            flex: 1;
           }
         }
 

@@ -392,8 +392,9 @@ function isMsgCanSelect(chatItem) {
     (msgType === MESSAGE_TYPE.IMAGE && msgState !== 3 && chatItem.localUrl) ||
     msgType === MESSAGE_TYPE.QUOTE ||
     (msgType === MESSAGE_TYPE.FILE && fileState === 1) ||
-    (msgType === MESSAGE_TYPE.VIDEO && fileState === 1) ||
-    msgType === MESSAGE_TYPE.OUTLINK
+    (msgType === MESSAGE_TYPE.VIDEO && fileState === 1)|| 
+    msgType === MESSAGE_TYPE.OUTLINK || 
+    msgType === MESSAGE_TYPE.VOICECALL
   ) {
     return true;
   }
@@ -432,24 +433,25 @@ export function encodeFileUrl(filePath) {
       filePath = filePath.replace('file://', '');
     }
   }
-
-  // 检测是否为 Windows 路径
-  const isWindows = filePath.includes('\\');
-
-  let encodedPath;
-  if (isWindows) {
-    // Windows 路径：按反斜杠分割，编码每个部分，然后用反斜杠重新连接
-    encodedPath = filePath.split('\\').map(segment => encodeURIComponent(segment)).join('\\');
-  } else {
-    // Unix/Linux/macOS 路径：按正斜杠分割，编码每个部分，然后用正斜杠重新连接
-    encodedPath = filePath.split('/').map(segment => encodeURIComponent(segment)).join('/');
+  
+  // 统一处理路径分隔符：将Windows的反斜杠转换为正斜杠
+  let normalizedPath = filePath.replace(/\\/g, '/');
+  
+  // Windows绝对路径处理：如果是盘符开头（如 C:/），在前面添加斜杠
+  if (/^[A-Za-z]:/.test(normalizedPath)) {
+    normalizedPath = '/' + normalizedPath;
   }
-
+  
+  // 对路径进行 URI 编码，但保留路径分隔符
+  const encodedPath = normalizedPath.split('/').map(segment => {
+    // 空字符串不需要编码（路径开头的斜杠会产生空字符串）
+    return segment === '' ? '' : encodeURIComponent(segment);
+  }).join('/');
+  
   return `file://${encodedPath}`;
 }
 
-export function getChatItemContent(chatItem) {
-  console.log('1111chatItem', chatItem)
+export function getChatItemContent(chatItem){
   let type = chatItem.msgType
   if (type === undefined) {
     type = chatItem.messageType
@@ -510,6 +512,8 @@ export function getChatItemContent(chatItem) {
       } else {
         return $t('message.main.utils.removeDupty')
       }
+    case MESSAGE_TYPE.VOICECALL:
+      return $t('message.main.utils.voiceCall')
     default:
       return $t('message.main.utils.newMsg')
   }

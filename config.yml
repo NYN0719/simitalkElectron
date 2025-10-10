@@ -1,0 +1,27 @@
+appId: com.simitalk.world
+# afterSign: ./scripts/notarize.js
+productName: SimiTalkDev
+files:
+  - 'resources/**'
+  - 'out/**'
+  - 'build/**'
+  - 'node_modules/**'
+  - 'package.json'
+asar: true
+asarUnpack:
+  - '**/*.{node,dll}'
+mac:
+  category: public.app-category.utilities
+  target:
+    - target: dmg
+  icon: resources/simitalk.icns
+  entitlementsInherit: build/entitlements.mac.plist
+  entitlements: build/entitlements.mac.plist
+  # notarize: 
+  #   - teamId: 6X97AH5URL
+  hardenedRuntime: true
+  identity: "NEXTAURA TECHNOLOGY COMPANY LIMITED (6X97AH5URL)"
+  gatekeeperAssess: false
+  type: distribution
+dmg:
+  artifactName: ${name}-GLOBAL-${buildVersion}-dev.${ext}

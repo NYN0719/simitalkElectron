@@ -22,10 +22,11 @@ function getState(event, attribute) {
 	let reData = null
 	if (attribute) {
 		reData = store.get(`${attribute}`)
+		return reData
 	} else {
 		reData = store.get(`state`)
+		return reData ?? { userInfo: null }
 	}
-	return reData
 }
 function updateState(event, data, attribute) {
 	if (attribute) {

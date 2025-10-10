@@ -13,6 +13,7 @@ import {
 import fs from 'fs'
 import path from 'path'; // 确保引入 path 模块
 import { app } from 'electron';
+import PathUtils from '../utils/pathUtils';
 
 
 // 文件下载器,单个文件
@@ -36,14 +37,13 @@ export default class FileDownloader {
                 const data = await downLoadChunkOracle({ url: this.fileUrl, headers, signal: this.abortController.signal, responseType: 'stream' })
                 if (data) {
                     //数据
-                    const userDataPath = app.getPath('userData');
                     //获取当前时间戳
                     const timestamp = new Date().getTime();
-                    const finalFilePath = path.join(userDataPath, 'downloads', `${timestamp}-${this.fileName}`); //
-                    const finalDirPath = path.dirname(finalFilePath);
-                    if (!fs.existsSync(finalDirPath)) {
-                        fs.mkdirSync(finalDirPath, { recursive: true });
-                    }
+                    // 使用PathUtils生成安全的文件路径，避免Windows路径长度限制
+                    let finalFilePath = PathUtils.generateSafeFilePath(this.fileName, timestamp.toString());
+                    
+                    // 处理重复文件名
+                    finalFilePath = PathUtils.handleDuplicateFileName(finalFilePath);
                     // fs.writeFileSync(finalFilePath, data);
                     // console.log('---finish---')
 

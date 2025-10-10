@@ -19,16 +19,28 @@ class NetworkService extends EventEmitter {
   }
 
   private async checkConnection(): Promise<boolean> {
-    try {
-      const response = await fetch(this.checkUrl, {
-        method: 'HEAD',
-        mode: 'no-cors',
-        cache: 'no-cache',
-      });
-      return true;
-    } catch (error) {
-      return false;
+    const maxRetries = 3;
+    let retryCount = 0;
+    
+    while (retryCount < maxRetries) {
+      try {
+        const response = await fetch(this.checkUrl, {
+          method: 'HEAD',
+          mode: 'no-cors',
+          cache: 'no-cache',
+        });
+        return true;
+      } catch (error) {
+        retryCount++;
+        if (retryCount < maxRetries) {
+          // 等待2秒后重试
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+      }
     }
+    
+    // 3次重试都失败
+    return false;
   }
 
   private async startChecking() {

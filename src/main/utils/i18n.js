@@ -1,6 +1,7 @@
 import zhCN from "../../renderer/i18n/locales/zh-CN";
 import enUS from "../../renderer/i18n/locales/en-US";
 import zhTW from "../../renderer/i18n/locales/zh-TW";
+import ru from "../../renderer/i18n/locales/ru";
 import { getState } from "../ele-store";
 import { createI18n } from "vue-i18n";
 const getLocalLanguage = ()=>{
@@ -16,6 +17,7 @@ const i18n = createI18n({
     "zh_CN": zhCN,
     "en_US": enUS,
     "zh_TW": zhTW,
+    "ru":ru
   },
 });
 const $t = i18n.global.t;

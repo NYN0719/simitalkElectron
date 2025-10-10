@@ -27,8 +27,18 @@
                     <dd v-for="friend in (showMore.friend?friendList:friendList.slice(0,3))" :key="friend.userId" @click="changeCurrentSession(friend)">
                         <CommonAvatar :url="friend.userHeadUrl" :name="`friend-${friend.userId}`" />
                         <div>
-                            <div v-if="friend.matchType === 'markName'" v-html="getColorText(friend.markName,friend.highLight)"/>
-                            <div v-else>{{ friend.markName }}</div>
+                            <authBadge 
+                              v-if="friend.matchType === 'markName'"
+                              :nickname="friend.markName"
+                              :user-id="friend.userId"
+                              type="user"
+                            />
+                            <authBadge 
+                              v-else
+                              :nickname="friend.markName"
+                              :user-id="friend.userId"
+                              type="user"
+                            />
 
                             <div v-if="friend.matchType === 'userNick'" class="includeInfo">{{ getI18nPath('nickName') }}: <span v-html="getColorText(friend.userNick,friend.highLight)" /></div>
                         </div>
@@ -41,12 +51,20 @@
                     <dd v-for="group in (showMore.group?groupList:groupList.slice(0,3))" :key="group.id" @click="changeCurrentSession(group)">
                         <template v-if="!group.groupUserMatch">
                             <CommonAvatar :url="group.groupHeadUrl" :name="`group-${group.id}`" />
-                            <span v-html="getColorText(group.groupName,group.highLight)"/>
+                            <authBadge 
+                              :nickname="group.groupName"
+                              :group-id="group.id"
+                              type="group"
+                            />
                         </template>
                         <template v-else>
                             <CommonAvatar :url="group.groupHeadUrl" :name="`group-${group.id}`" />
                             <div>
-                                <div>{{group.groupName}}</div>
+                                <authBadge 
+                                  :nickname="group.groupName"
+                                  :group-id="group.id"
+                                  type="group"
+                                />
                                 <div class="includeInfo">
                                     {{ getI18nPath('include') }}: 
                                     <span v-if="group.userInfo.userMarkName && group.userInfo.matchType === 'userMarkName'" v-html="getColorText(group.userInfo.userMarkName,group.userInfo.highLight)" />
@@ -65,7 +83,19 @@
                 
                         <CommonAvatar :url="history.avatar" :name="`${history.type}-${history.id}`" />
                         <div>
-                            <div>{{history.markName || history.nickName}}</div>
+                            <authBadge 
+                              v-if="history.type === 'friend' || history.type === 'user'"
+                              :nickname="history.markName || history.nickName"
+                              :user-id="history.id"
+                              type="user"
+                            />
+                            <authBadge 
+                              v-else-if="history.type === 'group'"
+                              :nickname="history.markName || history.nickName || history.groupName"
+                              :group-id="history.id"
+                              type="group"
+                            />
+                            <span v-else>{{ history.markName || history.nickName }}</span>
                             <div class="includeInfo">{{history.count}}{{ getI18nPath('chatHistoryTips') }}</div>
                         </div>
                     </dd>
@@ -88,6 +118,7 @@ import {computed, onMounted, onUnmounted,ref,watch} from "vue";
 import {debounce} from "@/common/utils";
 import {useChatStore} from "@/store/pinia";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
+import authBadge from "@/components/authBadge.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const inputRef = ref(null);
@@ -299,7 +330,11 @@ function handleSearchResultsMouseLeave(){
                 height: 36px;
                 border-radius: 12px;
             }
-            &>div{overflow: hidden;}
+            &>div{
+                overflow: visible; // 改为visible，让边框能够完整显示
+                flex: 1;
+                min-width: 0;
+            }
 
             & > span,&>div>div{
                 white-space: nowrap;
@@ -324,6 +359,26 @@ function handleSearchResultsMouseLeave(){
         }
 
         .noResult{color: #737373; font-size: calc(var(--global-font-size) * 0.9375); text-align: center; }
+    }
+    
+    // authBadge 组件样式控制
+    :deep(.auth-container) {
+        max-width: calc(100% - 10px); // 为边框留出空间
+        display: inline-flex;
+        
+        .nickname {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+            min-width: 0;
+        }
+        
+        &.user-auth {
+            .nickname {
+                max-width: none; // 移除固定宽度限制，让flex处理
+            }
+        }
     }
 }
 

@@ -50,14 +50,18 @@ import './ipcMain/ipcMainVoiceCall';
 import "./ipcMain/ipcMainSetup";
 import './ipcMain/ipcMainGroupManagement';
 import './ipcMain/ipcMainChatPreview';
+import './ipcMain/ipcMainAddressBook';
 import { registerMediaHandlers } from "./mediaManager";
 import { registerHotkeyIpcHandlers } from "./ipcMain/ipcMainHotKey.js";
 import "./appShortcuts.js"; // 导入应用内快捷键管理器
+import windowManager from "./utils/windowManager.js"; // 导入窗口管理器
+import { initTrayHoverWindow } from "./trayUtils";
+
 let myWindow = null;
 let searchWindow = null;
 let tray = null;
-let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
+
 import "./update";
 import { getI18nMainPath } from "./utils/i18n";
 
@@ -83,6 +87,11 @@ let messageCount = 0;
 let messageStartTime = 0;
 let isAppInitialized = false; // 添加启动标志
 let isWindowReady = false; // 添加窗口就绪标志
+
+// Windows任务栏闪烁相关变量
+let taskbarFlashInterval = null;
+let taskbarFlashCount = 0;
+const MAX_TASKBAR_FLASH_COUNT = 10; // 最大闪烁次数
 
 // 修改播放声音的函数
 async function playNotificationSound(msgBelong) {
@@ -173,12 +182,45 @@ async function playNotificationSound(msgBelong) {
   lastPlayTime = now;
 }
 
+// Windows任务栏闪烁功能
+function startTaskbarFlash() {
+  if (process.platform !== "win32" || !myWindow || taskbarFlashInterval) {
+    return;
+  }
+  
+  taskbarFlashCount = 0;
+  taskbarFlashInterval = setInterval(() => {
+    if (taskbarFlashCount >= MAX_TASKBAR_FLASH_COUNT) {
+      stopTaskbarFlash();
+      return;
+    }
+    
+    // 使用Windows API让任务栏图标闪烁
+    myWindow.flashFrame(true);
+    taskbarFlashCount++;
+  }, 1000); // 每秒闪烁一次
+}
+
+function stopTaskbarFlash() {
+  if (taskbarFlashInterval) {
+    clearInterval(taskbarFlashInterval);
+    taskbarFlashInterval = null;
+    taskbarFlashCount = 0;
+    
+    // 停止闪烁
+    if (myWindow && process.platform === "win32") {
+      myWindow.flashFrame(false);
+    }
+  }
+}
+
 // 修改 updateUnreadCount 函数
 function updateUnreadCount(count, msgBelong = 1) {
   if (count > unreadCount) {
     playNotificationSound(msgBelong);
   }
   unreadCount = count;
+  
   if (process.platform === "darwin") {
     // macOS: 设置Dock图标和托盘图标的未读计数
     if (count > 99) {
@@ -199,39 +241,13 @@ function updateUnreadCount(count, msgBelong = 1) {
       }
     }
   } else if (process.platform === "win32") {
-    // Windows: 当有未读消息时闪烁托盘图标和主窗口图标
-    if (unreadCount > 0) {
-      // 播放Windows系统提示音
-      // const { shell } = require('electron');
-      // shell.beep();
-      // 闪烁托盘图标
-      if (tray && !flashInterval) {
-        let isVisible = true;
-        flashInterval = setInterval(() => {
-          if (isVisible) {
-            tray.setImage(nativeImage.createEmpty());
-          } else {
-            tray.setImage(nativeImage.createFromPath(IconPath));
-          }
-          isVisible = !isVisible;
-        }, 500);
-      }
-      // 闪烁主窗口图标
-      if (myWindow && !myWindow.isFocused()) {
-        myWindow.flashFrame(true);
-      }
-    } else {
-      // 停止闪烁
-      if (flashInterval) {
-        clearInterval(flashInterval);
-        flashInterval = null;
-        if (tray) {
-          tray.setImage(nativeImage.createFromPath(IconPath));
-        }
-      }
-      if (myWindow) {
-        myWindow.flashFrame(false);
-      }
+    // Windows: 任务栏闪烁
+    if (count > 0 && myWindow && myWindow.isMinimized()) {
+      // 开始任务栏闪烁
+      startTaskbarFlash();
+    } else if (count === 0) {
+      // 停止任务栏闪烁
+      stopTaskbarFlash();
     }
   }
 }
@@ -278,10 +294,22 @@ function createWindow() {
     mainWindow.show();
   });
 
+  // 监听窗口显示事件
+  mainWindow.on("show", () => {
+    // 停止任务栏闪烁
+    if (process.platform === "win32") {
+      stopTaskbarFlash();
+    }
+  });
+
   // 监听窗口获得焦点事件
   mainWindow.on("focus", () => {
     // 清除未读消息计数
     // updateUnreadCount(0);
+    // 停止任务栏闪烁
+    if (process.platform === "win32") {
+      stopTaskbarFlash();
+    }
   });
   mainWindow.on("blur", () => {
     notifyRenderer("windowBlur", {});
@@ -398,8 +426,13 @@ function createWindow() {
       .then(() => console.log("Extension loaded successfully"))
       .catch((err) => console.error("Failed to load extension:", err));
   }
+  
+  // 设置主窗口引用到 windowManager，让子窗口跟随主窗口在同一个显示器上
+  windowManager.setMainWindow(mainWindow);
+  
   return mainWindow;
 }
+
 
 async function createTray() {
   let trayIconPath;
@@ -441,7 +474,7 @@ async function createTray() {
     },
   ]);
 
-  tray.setToolTip("SimiTalk");
+  // tray.setToolTip("SimiTalk");
   tray.setContextMenu(contextMenu);
   tray.on("click", () => {
     myWindow.isVisible()
@@ -450,6 +483,10 @@ async function createTray() {
         : myWindow.focus()
       : myWindow.show();
   });
+
+  if(getOSName() == "Windows" || getOSName() == "Linux") {
+    initTrayHoverWindow();
+  }
   return tray;
 }
 
@@ -516,7 +553,7 @@ if (!gotTheLock) {
       applicationName: "SimiTalk",
       applicationVersion: getState("", "appVersion"), // 从getState获取版本号，如果不存在则使用默认值
       copyright:
-        "版权所有© 2025 私米.com，保留所有权利。北京隋唐史信息科技有限公司 All rights reserved.", // 这里设置你的版权信息
+        "版权所有©️2025 NEXTAURA TECHNOLOGY 保留所有权利", // 这里设置你的版权信息
       // version: `3.2.3`, // 这里也可以设置版本号
     });
     // Set app user model id for windows
@@ -550,6 +587,7 @@ if (!gotTheLock) {
     powerMonitor.on("resume", () => {
       console.log("The system has resumed");
       notifyRendererSession();
+      myWindow.webContents.send("system-resume", {});
     });
 
     app.on("activate", function () {
@@ -561,6 +599,10 @@ if (!gotTheLock) {
       }
     });
     app.on("before-quit", () => {
+      // 清理任务栏闪烁定时器
+      if (process.platform === "win32") {
+        stopTaskbarFlash();
+      }
       // 在这里执行清理或保存状态
       app.quit();
       // 例如，保存用户数据或状态
@@ -836,4 +878,4 @@ ipcMain.on("language-change-restart-system", () => {
   app.exit(0);
 });
 
-export { myWindow, searchWindow, updateUnreadCount };
+export { myWindow, searchWindow, updateUnreadCount, tray,IconPath };

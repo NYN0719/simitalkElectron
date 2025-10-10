@@ -5,21 +5,25 @@ const code2TranslateConfig  = {
     "zh_CN": "操作成功",
     "en_US": "Operation successful",
     "zh_TW": "操作成功",
+    "ru": "Операция выполнена успешно",
   },
   345: {
     "zh_CN": "未注册",
     "en_US": "Not registered",
     "zh_TW": "未註冊",
+    "ru": "Не зарегистрирован",
   },
   346: {
     "zh_CN": "你已经注册过，请去登录",
     "en_US": "You have already registered, please log in",
     "zh_TW": "你已經註冊過，請去登錄",
+    "ru": "Вы уже зарегистрированы, пожалуйста, войдите",
   },
   347: {
     "zh_CN": (data) => `密码输入错误，您还有${data}次尝试机会`,
     "en_US": (data) => `Password input error, you have ${data} times to try`,
     "zh_TW": (data) => `密碼輸入錯誤，您還有${data}次嘗試機會`,
+    "ru": (data) => `Ошибка ввода пароля, у вас есть ${data} попыток`,
     render: function(str) {
       // 提取数字
       const num = str.match(/\d+/)[0];
@@ -31,17 +35,20 @@ const code2TranslateConfig  = {
     "zh_CN": "该用户已经注销",
     "en_US": "The user has been deleted",
     "zh_TW": "該用戶已經註銷",
+    "ru": "Пользователь был удален",
   },
 
   407: {
     "zh_CN": "用户短信验证码输入错误",
     "en_US": "User SMS verification code input error",
     "zh_TW": "用戶短信驗證碼輸入錯誤",
+    "ru": "Ошибка ввода кода подтверждения SMS",
   },
   E001: {
     "zh_CN": "系统异常",
     "en_US": "System Error",
     "zh_TW": "系統異常",
+    "ru": "Системная аномалия",
   },
 }
 const useI18nPath = (currentPath) => {

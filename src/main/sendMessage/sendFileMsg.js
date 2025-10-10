@@ -45,7 +45,7 @@ async function insertFileChat(data) {
     msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
     msgType: data.messageType,
     // 消息状态  0原生  1  发送中  2 成功  3 失败 
-    msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败 
+    msgState: data.msgState||1, //消息状态  0原生  1  发送中  2 成功  3 失败 
     msgTime: timestamp,
     msgContent: msgContentString,
   }

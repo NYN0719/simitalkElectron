@@ -2,10 +2,10 @@ const { ipcMain } = require("electron");
 import windowManager from "../utils/windowManager";
 
 const setupWindowOptions = {
-  width: 580,
-  height: 680,
-  minWidth: 580,
-  minHeight: 680,
+  width: 600,
+  height: 600,
+  minWidth: 600,
+  minHeight: 600,
   minimizable: false,
   backgroundColor: "#f5f5f5",
   frame: true,

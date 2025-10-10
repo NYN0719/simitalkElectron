@@ -6,7 +6,10 @@ import { getFriendListAndGroupList } from "@/common/utils/init";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { proxy } = getCurrentInstance();
+import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import authBadge from "@/components/authBadge.vue";
 const $message = proxy?.$message;
+import eventBus from "@/common/utils/eventBus";
 
 import { useChatStore } from "@/store/pinia";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
@@ -77,6 +80,7 @@ const sendMsg = async (item) => {
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   chatStore.getChaList({ thirdID: thirdID, isFirst: true });
+  eventBus.emit("scrollToBottom");
 
   // 发送欢迎消息
   try {
@@ -95,9 +99,10 @@ const sendMsg = async (item) => {
         clientMessageId,
       },
     };
-
-    // 发送消息
-    await sendMessage(messageData);
+    setTimeout(async () => {
+      await sendMessage(messageData);
+      chatStore.getIsFriendFn(item.requestUserId);
+    }, 1000);
     console.log("欢迎消息发送成功");
   } catch (error) {
     console.error("发送欢迎消息失败:", error);
@@ -115,9 +120,14 @@ const sendMsg = async (item) => {
   >
     <ul class="notification-list">
       <li v-for="(item, index) in notificationListObj" :key="item.id">
-        <el-image class="img-head" :src="item.userHeadUrl" fit="cover" />
+        <!-- <el-image class="img-head" :src="item.userHeadUrl" fit="cover" /> -->
+        <CommonAvatarImage class="img-head" :url="item.userHeadUrl" :name="`user-${item.requestUserId}`" />
         <div class="notification-content">
-          <p>{{ item.userNick }}</p>
+          <authBadge 
+            :nickname="item.userNick"
+            :userId="item.requestUserId"
+            type="user"
+          />
           <p>{{ item.reqContent }}</p>
         </div>
         <el-button
@@ -154,10 +164,11 @@ const sendMsg = async (item) => {
     border-bottom: 1px solid rgba(0, 0, 0, 0.2);
     padding: 12px 0;
     .img-head {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
       margin-right: 10px;
+      object-fit: cover;
     }
     .notification-content {
       width: 390px;

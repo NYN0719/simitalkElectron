@@ -4,6 +4,7 @@
 import * as fs from 'node:fs';
 import { app } from 'electron';
 import path from 'path';
+import PathUtils from '../utils/pathUtils';
 
 class FileHandler {
   /**
@@ -13,19 +14,14 @@ class FileHandler {
    */
   static async copyFileToDownloads(sourcePath) {
     try {
-      const userDataPath = app.getPath('userData');
-      const filesDir = path.join(userDataPath, 'downloads');
-
-      // 确保目标目录存在
-      if (!fs.existsSync(filesDir)) {
-        await fs.promises.mkdir(filesDir, { recursive: true });
-      }
-
-      // 生成目标文件路径，使用时间戳避免文件名冲突
+      // 生成目标文件路径，使用PathUtils确保路径长度安全
       const originalFileName = path.basename(sourcePath);
-      // 如果是视频文件，不添加时间戳
-      // const isVideo = originalFileName.toLowerCase().endsWith('.mp4');
-      const targetPath = path.join(filesDir, `${new Date().getTime()}-${originalFileName}`);
+      
+      // 使用PathUtils生成安全的文件路径
+      let targetPath = PathUtils.generateSafeFilePath(originalFileName);
+      
+      // 处理重复文件名
+      targetPath = PathUtils.handleDuplicateFileName(targetPath);
 
       // 使用 promises API 进行文件复制
       await fs.promises.copyFile(sourcePath, targetPath);

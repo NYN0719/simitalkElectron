@@ -331,4 +331,9 @@ export default {
     glbUrl: '/v2/friend/incrementCollectList'
   },
   
+  voiceToken:{
+    method:"post",
+    url: '/v1/voice/init',
+    glbUrl: '/v1/voice/init'
+  },
 };

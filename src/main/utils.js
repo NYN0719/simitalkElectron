@@ -360,6 +360,8 @@ async function getSessionContent(item, session) {
       return getI18nMainPath('utils.forward')
     case MESSAGETYPE.OUTLINK:
       return getI18nMainPath('utils.outLink')
+    case MESSAGETYPE.CALL:
+      return getI18nMainPath('utils.voiceCall')
     case MESSAGETYPE.BANADMIN:
       if(!item.msgContent) return getI18nMainPath("utils.newMsg");
       const msgContent = JSON.parse(item.msgContent)

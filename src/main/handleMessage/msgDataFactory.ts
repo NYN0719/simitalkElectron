@@ -1,5 +1,8 @@
 import { getState } from "../ele-store";
 import { MESSAGETYPE } from "../constant.js"
+import GroupUserManager from "../SQLite/groupUserManager";
+import FriendManager from "../SQLite/friendManager";
+
 const genMsgData = async (msgItem: any) => {
   const global = await getState();
   let senderID = Number(
@@ -12,6 +15,71 @@ const genMsgData = async (msgItem: any) => {
   let clientMsgID = msgItem.messageBody?.clientMessageId || msgItem.messageBody?.withdrawMessageId || ''
   const sessionID = isGroup? msgItem.groupId: msgItem.clientTableId||senderID
 
+  // 获取用户信息快照
+  let userSnapshot = {};
+  if (msgBelong === 0) {
+    // 自己的消息
+    userSnapshot = {
+      senderUserName: global.userInfo.userName,
+      senderUserNick: global.userInfo.userNick,
+      senderUserGroupNick: global.userInfo.userNick,
+      senderUserMarkName: global.userInfo.userNick,
+      senderUserHeadUrl: global.userInfo.userHeadUrl,
+      senderIsDeputyGroupMaster: 0,
+      senderIsGroupMaster: 0,
+    };
+  } else if (isGroup) {
+    // 群聊消息，获取群成员信息
+    try {
+      const groupUsers = await GroupUserManager.getUserByGroupIdAndUserIds(sessionID, [senderID]);
+      if (groupUsers && groupUsers.length > 0) {
+        const user = groupUsers[0];
+        userSnapshot = {
+          senderUserName: user.userName,
+          senderUserNick: user.userNick,
+          senderUserGroupNick: user.userGroupNick,
+          senderUserMarkName: user.userMarkName,
+          senderUserHeadUrl: user.userHeadUrl,
+          senderIsDeputyGroupMaster: user.isDeputyGroupMaster,
+          senderIsGroupMaster: user.isGroupMaster,
+        };
+      } else {
+        // 如果群成员信息不存在，尝试从好友表获取
+        const friend = await FriendManager.getFriendByUserId(senderID);
+        if (friend) {
+          userSnapshot = {
+            senderUserName: friend.userName,
+            senderUserNick: friend.userNick,
+            senderUserGroupNick: friend.userNick,
+            senderUserMarkName: friend.markName,
+            senderUserHeadUrl: friend.userHeadUrl,
+            senderIsDeputyGroupMaster: 0,
+            senderIsGroupMaster: 0,
+          };
+        }
+      }
+    } catch (error) {
+      console.error('获取群用户信息失败:', error);
+    }
+  } else {
+    // 私聊消息，获取好友信息
+    try {
+      const friend = await FriendManager.getFriendByUserId(senderID);
+      if (friend) {
+        userSnapshot = {
+          senderUserName: friend.userName,
+          senderUserNick: friend.userNick,
+          senderUserGroupNick: friend.userNick,
+          senderUserMarkName: friend.markName,
+          senderUserHeadUrl: friend.userHeadUrl,
+          senderIsDeputyGroupMaster: 0,
+          senderIsGroupMaster: 0,
+        };
+      }
+    } catch (error) {
+      console.error('获取好友信息失败:', error);
+    }
+  }
   
   const msgData = {
     sessionID: sessionID,
@@ -28,6 +96,7 @@ const genMsgData = async (msgItem: any) => {
       ? JSON.stringify(msgItem.messageBody.callIdList)
       : null,
     isUnread: 1,
+    ...userSnapshot, // 添加用户信息快照
   };
   return msgData;
 };

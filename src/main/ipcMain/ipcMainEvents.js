@@ -2,6 +2,7 @@ import { app, dialog, ipcMain, shell } from 'electron'
 import path from 'path'
 import https from 'https'
 import {getSearchWindow, myWindow, searchWindow,updateUnreadCount} from '../index'
+import windowManager from '../utils/windowManager.js'
 import { notifyRendererSession } from '../handleMessage/session'
 import { downloadFile, saveImageByBase64, openFile } from '../utils'
 import { createWebSocket, Offline } from '../socket'
@@ -23,7 +24,9 @@ import statistics from "../statistics";
 import FriendManager from '../SQLite/friendManager'
 import GroupManager from '../SQLite/groupManager'
 import SessionManager from '../SQLite/sessionManager.ts'
-
+import { resetSessionList } from '../trayUtils'
+import BlacklistManager from '../SQLite/blacklistManager'
+import '../localMessage/index'
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }
@@ -59,6 +62,24 @@ function updateFriendList() {
   })
 }
 
+async function createBlacklistTables(event, blacklistList) {
+  if(!blacklistList){
+    return
+  }
+  const blackFlatList = blacklistList.flatMap(item => {
+    if (!item || !Array.isArray(item.data) || item.data.length === 0) {
+      return []; 
+    }
+    return item.data
+  });
+  if (blackFlatList.length) {
+    BlacklistManager.replaceBlacklist(blackFlatList)
+  }else{
+    BlacklistManager.clearBlacklistData()
+  }
+  await BlacklistManager.replaceBlacklist(blackFlatList)
+}
+
 async function createFriendTables(event, friendList) {
   if(!friendList){
     return
@@ -73,6 +94,7 @@ async function createFriendTables(event, friendList) {
     FriendManager.replaceFriends(friendFlatList)
   }
 }
+
 
 async function createGroupTables(event, groupList) {
   if(!groupList){
@@ -192,6 +214,23 @@ ipcMain.handle('download-video-image', async (event, msgItem,msgData) => {
 // 监听来自渲染进程的 'open-external' 事件
 ipcMain.handle('open-external', (event, url) => {
   shell.openExternal(url);
+});
+
+// 打开系统通知设置
+ipcMain.on('open-system-notification-settings', (event) => {
+  const { shell } = require('electron');
+  
+  // 根据不同操作系统打开相应的设置页面
+  if (process.platform === 'darwin') {
+    // macOS - 打开系统偏好设置 > 通知与专注模式
+    shell.openExternal('x-apple.systempreferences:com.apple.preference.notifications');
+  } else if (process.platform === 'win32') {
+    // Windows - 打开设置 > 系统 > 通知
+    shell.openExternal('ms-settings:notifications');
+  } else {
+    // Linux - 尝试打开设置面板
+    shell.openExternal('gnome-control-center');
+  }
 });
 ipcMain.handle('request-image-base64', (event, imagePath) => {
 
@@ -375,6 +414,13 @@ ipcMain.on("messageToMain", (e, data) => {
     notifyRenderer(data.type,data?.data);
   }
 });
+ipcMain.on("sendMessageToWindowByName", (e, data) => {
+  if(!data.name || !data.data || !data.data.type) return;
+  console.log("sendMessageToWindowByName",data);
+  if(!windowManager.getWindow(data.name)) return;
+
+  windowManager.getWindow(data.name).webContents.send(data.data.type,data.data.data || {});
+});
 // 关闭其他窗口
 ipcMain.on('closeOtherWindow', () => {
   const { BrowserWindow } = require("electron");
@@ -387,6 +433,7 @@ ipcMain.on('closeOtherWindow', () => {
       win.close();
     }
   });
+  resetSessionList();
 })
 // 更新群信息
 ipcMain.on('update-group-info', async (event, data) => {
@@ -396,10 +443,66 @@ ipcMain.on('update-group-info', async (event, data) => {
     console.error('更新群信息失败:', error);
   }
 });
+
+// 托盘悬停窗口相关事件
+ipcMain.on('show-main-window', () => {
+  if (myWindow) {
+    if (myWindow.isMinimized()) {
+      myWindow.restore();
+    }
+    if (!myWindow.isVisible()) {
+      myWindow.show();
+    }
+    myWindow.focus();
+  }
+});
+
+ipcMain.on('get-app-status', (event) => {
+  const trayHoverWindow = windowManager.getWindow('tray-hover');
+  if (trayHoverWindow && !trayHoverWindow.isDestroyed()) {
+    // 发送当前应用状态
+    trayHoverWindow.webContents.send('unread-count-updated', getState('messages', 'unreadCount') || 0);
+    trayHoverWindow.webContents.send('online-status-changed', true); // 这里可以根据实际在线状态调整
+  }
+});
+
+// 从托盘选择会话
+ipcMain.on('select-session-from-tray', (event, sessionData) => {
+  if (myWindow && !myWindow.isDestroyed()) {
+    // 通知主窗口切换到指定会话
+    myWindow.webContents.send('change-session-from-tray', sessionData);
+  }
+});
+
+// 添加新消息sessionID到托盘状态
+ipcMain.on('add-new-message-session', (event, sessionId) => {
+  const trayHoverWindow = windowManager.getWindow('tray-hover');
+  if (trayHoverWindow && !trayHoverWindow.isDestroyed()) {
+    trayHoverWindow.webContents.send('add-new-message-session', sessionId);
+  }
+});
+
+// 移除新消息sessionID从托盘状态
+ipcMain.on('remove-new-message-session', (event, sessionId) => {
+  const trayHoverWindow = windowManager.getWindow('tray-hover');
+  if (trayHoverWindow && !trayHoverWindow.isDestroyed()) {
+    trayHoverWindow.webContents.send('remove-new-message-session', sessionId);
+  }
+});
+
+// 清空所有新消息sessionID
+ipcMain.on('clear-new-message-sessions', (event) => {
+  const trayHoverWindow = windowManager.getWindow('tray-hover');
+  if (trayHoverWindow && !trayHoverWindow.isDestroyed()) {
+    trayHoverWindow.webContents.send('clear-new-message-sessions');
+  }
+});
+ipcMain.handle('syncCreateBlacklistTables', createBlacklistTables)
 export {
   notifyRenderer,
   createFriendTables,
   createGroupTables,
+  createBlacklistTables,
   sendRefreshToken,
   getGroupInfo,
   updateFriendList,

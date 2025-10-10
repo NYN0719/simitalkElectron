@@ -134,7 +134,7 @@ import { userStore } from '../ipcMain/ipcMainUserStore'
   *   messageTranslateContent 翻译内容
   *   messageTranslateStatus 翻译状态
  */
-interface ChatDataStruct {
+export interface ChatDataStruct {
   ID?: number;
   // 消息所属会话id
   sessionID: number;
@@ -157,6 +157,14 @@ interface ChatDataStruct {
   messageTranslateStatus?: number;
   callIdList?: string;
   isUnread: number; // 是否未读
+  // 用户信息快照字段
+  senderUserName?: string;
+  senderUserNick?: string;
+  senderUserGroupNick?: string;
+  senderUserMarkName?: string;
+  senderUserHeadUrl?: string;
+  senderIsDeputyGroupMaster?: number;
+  senderIsGroupMaster?: number;
 }
 
 class ChatManager {
@@ -179,6 +187,14 @@ class ChatManager {
     messageTranslateStatus: "INTEGER",
     callIdList: "VARCHAR",
     isUnread: "INTEGER",
+    // 用户信息快照字段
+    senderUserName: "VARCHAR",
+    senderUserNick: "VARCHAR",
+    senderUserGroupNick: "VARCHAR",
+    senderUserMarkName: "VARCHAR",
+    senderUserHeadUrl: "VARCHAR",
+    senderIsDeputyGroupMaster: "INTEGER",
+    senderIsGroupMaster: "INTEGER",
   };
   constructor() {}
   static getInstance() {
@@ -206,6 +222,13 @@ class ChatManager {
             messageTranslateStatus INTEGER,
             callIdList TEXT,
             isUnread INTEGER,
+            senderUserName VARCHAR,
+            senderUserNick VARCHAR,
+            senderUserGroupNick VARCHAR,
+            senderUserMarkName VARCHAR,
+            senderUserHeadUrl VARCHAR,
+            senderIsDeputyGroupMaster INTEGER,
+            senderIsGroupMaster INTEGER,
             UNIQUE(sessionID, clientMsgID)
         )`;
     // 需要创建的索引
@@ -250,8 +273,8 @@ class ChatManager {
   async insertChatData(item: ChatDataStruct): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       const sql = `INSERT OR REPLACE INTO ${this.tableName} 
-                (sessionID,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList,isUnread) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+                (sessionID,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList,isUnread,senderUserName,senderUserNick,senderUserGroupNick,senderUserMarkName,senderUserHeadUrl,senderIsDeputyGroupMaster,senderIsGroupMaster) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
       const params = [
         item.sessionID,
         item.chatType,
@@ -267,6 +290,13 @@ class ChatManager {
         item.messageTranslateStatus,
         item.callIdList || "",
         item.msgBelong == 0 ? 0 : item?.isUnread || 0,
+        item.senderUserName || "",
+        item.senderUserNick || "",
+        item.senderUserGroupNick || "",
+        item.senderUserMarkName || "",
+        item.senderUserHeadUrl || "",
+        item.senderIsDeputyGroupMaster || 0,
+        item.senderIsGroupMaster || 0,
       ];
       const db = getDatabaseConnection();
       db?.run(sql, params, function (err) {
@@ -300,8 +330,8 @@ class ChatManager {
           }
 
           const sql = `INSERT OR REPLACE INTO ${this.tableName} 
-                        (sessionID,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList,isUnread) 
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+                        (sessionID,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList,isUnread,senderUserName,senderUserNick,senderUserGroupNick,senderUserMarkName,senderUserHeadUrl,senderIsDeputyGroupMaster,senderIsGroupMaster) 
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
           const stmt = db.prepare(sql);
           let errorOccurred = false;
@@ -323,6 +353,13 @@ class ChatManager {
               item.messageTranslateStatus,
               item.callIdList || "",
               item?.isUnread || 0,
+              item.senderUserName || "",
+              item.senderUserNick || "",
+              item.senderUserGroupNick || "",
+              item.senderUserMarkName || "",
+              item.senderUserHeadUrl || "",
+              item.senderIsDeputyGroupMaster || 0,
+              item.senderIsGroupMaster || 0,
             ];
 
             stmt.run(params, function (err) {
@@ -456,13 +493,13 @@ class ChatManager {
         sql = `SELECT * FROM (
             SELECT 
             msg.*,
-            gu.userHeadUrl,
-            gu.userNick,
-            gu.userMarkName,
-            gu.isDeputyGroupMaster,
-            gu.isGroupMaster,
-            gu.userName,
-            gu.userGroupNick
+            COALESCE(gu.userHeadUrl, msg.senderUserHeadUrl) as userHeadUrl,
+            COALESCE(gu.userNick, msg.senderUserNick) as userNick,
+            COALESCE(gu.userMarkName, msg.senderUserMarkName) as userMarkName,
+            COALESCE(gu.isDeputyGroupMaster, msg.senderIsDeputyGroupMaster) as isDeputyGroupMaster,
+            COALESCE(gu.isGroupMaster, msg.senderIsGroupMaster) as isGroupMaster,
+            COALESCE(gu.userName, msg.senderUserName) as userName,
+            COALESCE(gu.userGroupNick, msg.senderUserGroupNick) as userGroupNick
             FROM 
             ${this.tableName} msg 
             LEFT JOIN 
@@ -511,13 +548,13 @@ class ChatManager {
       } else if (chatType === 1) {
         sql = `SELECT 
             msg.*,
-            gu.userHeadUrl,
-            gu.userNick,
-            gu.userMarkName,
-            gu.isDeputyGroupMaster,
-            gu.isGroupMaster,
-            gu.userName,
-            gu.userGroupNick
+            COALESCE(gu.userHeadUrl, msg.senderUserHeadUrl) as userHeadUrl,
+            COALESCE(gu.userNick, msg.senderUserNick) as userNick,
+            COALESCE(gu.userMarkName, msg.senderUserMarkName) as userMarkName,
+            COALESCE(gu.isDeputyGroupMaster, msg.senderIsDeputyGroupMaster) as isDeputyGroupMaster,
+            COALESCE(gu.isGroupMaster, msg.senderIsGroupMaster) as isGroupMaster,
+            COALESCE(gu.userName, msg.senderUserName) as userName,
+            COALESCE(gu.userGroupNick, msg.senderUserGroupNick) as userGroupNick
             FROM 
             ${this.tableName} msg 
             LEFT JOIN 
@@ -564,18 +601,18 @@ class ChatManager {
       } else if (chatType === 1) {
         sql = `SELECT 
             msg.*,
-            gu.userHeadUrl,
-            gu.userNick,
-            gu.userMarkName,
-            gu.isDeputyGroupMaster,
-            gu.isGroupMaster,
-            gu.userName,
-            gu.userGroupNick
+            COALESCE(gu.userHeadUrl, msg.senderUserHeadUrl) as userHeadUrl,
+            COALESCE(gu.userNick, msg.senderUserNick) as userNick,
+            COALESCE(gu.userMarkName, msg.senderUserMarkName) as userMarkName,
+            COALESCE(gu.isDeputyGroupMaster, msg.senderIsDeputyGroupMaster) as isDeputyGroupMaster,
+            COALESCE(gu.isGroupMaster, msg.senderIsGroupMaster) as isGroupMaster,
+            COALESCE(gu.userName, msg.senderUserName) as userName,
+            COALESCE(gu.userGroupNick, msg.senderUserGroupNick) as userGroupNick
             FROM 
             ${this.tableName} msg 
             LEFT JOIN 
             groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ?
-            WHERE msg.sessionID = ? AND msg.chatType = ? AND msg.msgTime < ? 
+            WHERE msg.sessionID = ? AND msg.chatType = ? AND msg.msgTime < ?
             ORDER BY msgTime DESC 
             LIMIT ?`;
         params = [sessionID, sessionID, chatType, msgTime, pageSize];
@@ -657,13 +694,13 @@ class ChatManager {
                 SELECT * FROM (
                     SELECT 
                     msg.*,
-                    gu.userHeadUrl,
-                    gu.userNick,
-                    gu.userMarkName,
-                    gu.isDeputyGroupMaster,
-                    gu.isGroupMaster,
-                    gu.userName,
-                    gu.userGroupNick
+                    COALESCE(gu.userHeadUrl, msg.senderUserHeadUrl) as userHeadUrl,
+                    COALESCE(gu.userNick, msg.senderUserNick) as userNick,
+                    COALESCE(gu.userMarkName, msg.senderUserMarkName) as userMarkName,
+                    COALESCE(gu.isDeputyGroupMaster, msg.senderIsDeputyGroupMaster) as isDeputyGroupMaster,
+                    COALESCE(gu.isGroupMaster, msg.senderIsGroupMaster) as isGroupMaster,
+                    COALESCE(gu.userName, msg.senderUserName) as userName,
+                    COALESCE(gu.userGroupNick, msg.senderUserGroupNick) as userGroupNick
                     FROM 
                     ${this.tableName} msg 
                     LEFT JOIN 
@@ -676,13 +713,13 @@ class ChatManager {
                 SELECT * FROM (
                     SELECT 
                     msg.*,
-                    gu.userHeadUrl,
-                    gu.userNick,
-                    gu.userMarkName,
-                    gu.isDeputyGroupMaster,
-                    gu.isGroupMaster,
-                    gu.userName,
-                    gu.userGroupNick
+                    COALESCE(gu.userHeadUrl, msg.senderUserHeadUrl) as userHeadUrl,
+                    COALESCE(gu.userNick, msg.senderUserNick) as userNick,
+                    COALESCE(gu.userMarkName, msg.senderUserMarkName) as userMarkName,
+                    COALESCE(gu.isDeputyGroupMaster, msg.senderIsDeputyGroupMaster) as isDeputyGroupMaster,
+                    COALESCE(gu.isGroupMaster, msg.senderIsGroupMaster) as isGroupMaster,
+                    COALESCE(gu.userName, msg.senderUserName) as userName,
+                    COALESCE(gu.userGroupNick, msg.senderUserGroupNick) as userGroupNick
                     FROM 
                     ${this.tableName} msg 
                     LEFT JOIN 

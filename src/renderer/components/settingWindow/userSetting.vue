@@ -9,7 +9,7 @@
       <div class="user-info">
         <div class="user-name">{{ userInfoObj.userNick }}</div>
         <div class="user-id">
-          CID: {{ userInfoObj.userName }}
+          ID: {{ userInfoObj.userName }}
           <el-icon
             @click="copyOrderNumber(userInfoObj.userName)"
             class="copy-icon"
@@ -52,6 +52,13 @@ const logout = () => {
   })
     .then(() => {
       // 通过 IPC 通知主进程执行退出登录
+      
+      ipcRenderer.send("sendMessageToWindowByName", {
+        name: "voice-call",
+        data: {
+          type: "execute-logout",
+        },
+      });
       ipcRenderer.send("messageToMain", {
         type: "execute-logout",
       });
@@ -109,6 +116,7 @@ function copyOrderNumber(val) {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      padding-bottom: 1px;
     }
 
     .user-id {

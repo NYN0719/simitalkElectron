@@ -1,12 +1,16 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, nextTick, watch,getCurrentInstance } from "vue";
 import { useAsyncData } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
+import { MoreFilled } from "@element-plus/icons-vue";
+import UserMenuDropdown from "./userMenuDropdown.vue";
+import ReportItem from "./reportItem.vue";
 import { displacementDecrypt } from "@/common/utils/encrypt";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import authBadge from "@/components/authBadge.vue";
 import useNowSession from "@/hook/useNowSeesion";
 const { getNowSessionItem } = useNowSession();
 import { createMessage } from "@/common/plugins/globalMessage";
@@ -16,11 +20,20 @@ const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
+import { useOnline } from "@/store/store";
+const useOnlineStore = useOnline();
+const online = useOnlineStore.getterIsOnline;
+const { proxy } = getCurrentInstance();
 const userInfoCardObj = computed(() => {
   return ref(chatStore.userInfoCard).value;
 });
 const inputMarkName = ref(false);
 const showEditIcon = ref(false);
+const markNameInputRef = ref(null);
+const tempMarkName = ref(''); // 临时存储编辑中的备注名
+const showMenu = ref(false);
+const reportShow = ref(false);
+const menuCooldown = ref(false); // 菜单冷却期标志
 
 // 计算字符长度，中文算2个字符，其他算1个
 const calculateCharLength = (str) => {
@@ -44,54 +57,65 @@ const toggleMarkNameInput = async (event) => {
   inputMarkName.value = true;
 };
 const updateFriendMarkName = async () => {
-  const markName = userInfoCardObj.value.userInfo.markName;
+  const markName = tempMarkName.value;
   const charLength = calculateCharLength(markName);
   if (charLength > 20) {
-    createMessage(getI18nPath('remarkLongTips'));
+    createMessage(getI18nPath("remarkLongTips"));
     return;
   }
   chatStore.chatList.forEach((item) => {
     if (item.senderID === userInfoCardObj.value.userInfo.userId) {
-      item.markName = markName ? markName:userInfoCardObj.value.userInfo.userNick;
-      item.nickName = markName ? markName:userInfoCardObj.value.userInfo.userNick;
+      item.markName = markName
+        ? markName
+        : userInfoCardObj.value.userInfo.userNick;
+      item.nickName = markName
+        ? markName
+        : userInfoCardObj.value.userInfo.userNick;
     }
   });
   const sessionItem = chatStore.sessionList.find(
     (item) => item.thirdID === userInfoCardObj.value.userInfo.userId
   );
   if (sessionItem) {
-    sessionItem.sessionName = markName ? markName:userInfoCardObj.value.userInfo.userNick;
+    sessionItem.sessionName = markName
+      ? markName
+      : userInfoCardObj.value.userInfo.userNick;
     updateSessionobj(sessionItem);
   }
   const userInfo = await getUserInfo();
   const reData = {
     userId: userInfo.id,
     friendUserId: userInfoCardObj.value.userInfo.userId,
-    friendMarkName: userInfoCardObj.value.userInfo.markName ||  userInfoCardObj.value.userInfo.userNick,
+    friendMarkName: markName || userInfoCardObj.value.userInfo.userNick,
   };
   const userUpdateFriendMarkNameObj = await useAsyncData(
     "userUpdateFriendMarkName",
     reData
   );
+  
+  // 保存成功后更新原始数据
+  userInfoCardObj.value.userInfo.markName = markName;
   inputMarkName.value = false;
- 
+
   getFriendListAndGroupList();
 
   // 如果是群聊中修改备注，需要更新群组用户信息
   if (chatStore.nowSession.thirdType === 1) {
     // 更新当前聊天列表中的用户信息
-    const groupUserList = [{
-      userId: userInfoCardObj.value.userInfo.userId,
-      userHeadUrl: userInfoCardObj.value.userInfo.userHeadUrl,
-      userNick: userInfoCardObj.value.userInfo.userNick,
-      userMarkName: markName,
-      userName: userInfoCardObj.value.userInfo.userName,
-      isDeputyGroupMaster: userInfoCardObj.value.userInfo.isDeputyGroupMaster,
-      isGroupMaster: userInfoCardObj.value.userInfo.isGroupMaster
-    }];
+    const groupUserList = [
+      {
+        userId: userInfoCardObj.value.userInfo.userId,
+        userHeadUrl: userInfoCardObj.value.userInfo.userHeadUrl,
+        userNick: userInfoCardObj.value.userInfo.userNick,
+        userMarkName: markName,
+        userName: userInfoCardObj.value.userInfo.userName,
+        isDeputyGroupMaster: userInfoCardObj.value.userInfo.isDeputyGroupMaster,
+        isGroupMaster: userInfoCardObj.value.userInfo.isGroupMaster,
+      },
+    ];
     ipcRenderer.send("updateGroupUserInfo", {
       thirdID: chatStore.nowSession.thirdID,
-      groupUserList
+      groupUserList,
     });
   }
 };
@@ -113,7 +137,7 @@ const sendMsg = async (chartType, item) => {
     };
   } else {
     //从本地好友列表获取用户昵称
-    const friend = await window.api.getFriendByUserId(thirdID)
+    const friend = await window.api.getFriendByUserId(thirdID);
     let userNickname = item.markName || item.userNick;
     if (friend) {
       userNickname = friend.markName || friend.userNick;
@@ -147,6 +171,9 @@ const hideCard = () => {
     userInfo: {},
   });
   inputMarkName.value = false;
+  showMenu.value = false;
+  reportShow.value = false; // 确保举报框状态也重置
+  menuCooldown.value = false; // 重置冷却期
 };
 const sendMoudleType = ref(false); // 添加好友弹框
 const greetWord = ref(""); // 添加好友问候
@@ -171,11 +198,11 @@ const addFriendSend = async () => {
     friendUserId: addfriendObj.value.userId,
     reqContent: greetWord.value,
     friendMarkName: notesWord.value,
-    requestSource:1,
+    requestSource: 1,
   };
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
-    createMessage(getI18nPath('sended'));
+    createMessage(getI18nPath("sended"));
     // ElMessage({
     //   type: "success",
     //   message: "已发送",
@@ -196,44 +223,138 @@ const addFriendSend = async () => {
 };
 function copyOrderNumber(val) {
   navigator.clipboard.writeText(val).then(() => {
-    createMessage(getI18nPath('copySuccess'));
+    createMessage(getI18nPath("copySuccess"));
   });
 }
 
 const handleInputBlur = (event) => {
   // 检查点击的目标是否是保存按钮
-  if (event.relatedTarget && event.relatedTarget.tagName === 'BUTTON') {
+  if (event.relatedTarget && event.relatedTarget.tagName === "BUTTON") {
     return;
   }
+  // 失去焦点时恢复原始值
+  tempMarkName.value = userInfoCardObj.value.userInfo.markName || '';
   inputMarkName.value = false;
 };
 
-function startVoiceCall(){
-  ipcRenderer.send('voice-call-start', { thirdID: chatStore.nowSession.thirdID  });
+function startVoiceCall() {
+  if (!online.value) {
+    return createMessage(getI18nPath("netWorkTip"));
+  }
+  ipcRenderer.send("voice-call-start", {
+    thirdID: userInfoCardObj.value.userInfo.userId,
+  });
 }
+
+async function editMarkName() {
+  // 初始化临时变量为当前备注名
+  tempMarkName.value = userInfoCardObj.value.userInfo.markName || '';
+  inputMarkName.value = true;
+  await nextTick();
+  markNameInputRef.value?.focus();
+}
+
+function toggleMenu() {
+  // 如果举报框正在显示或菜单处于冷却期，不切换菜单状态
+  if (reportShow.value || menuCooldown.value) {
+    return;
+  }
+  
+  // 确保菜单状态正确切换
+  const currentState = showMenu.value;
+  showMenu.value = !currentState;
+}
+
+function closeMenu() {
+  showMenu.value = false;
+}
+
+// 监听举报框状态变化
+watch(reportShow, (newValue, oldValue) => {
+  if (oldValue === true && newValue === false) {
+    // 举报框从显示变为隐藏时，确保菜单状态重置
+    showMenu.value = false;
+    
+    // 激活冷却期，防止点击事件冒泡导致菜单重新打开
+    menuCooldown.value = true;
+    setTimeout(() => {
+      menuCooldown.value = false;
+    }, 200); // 200ms 冷却期
+    
+    // 使用 nextTick 确保状态更新完成
+    nextTick(() => {
+      // 状态更新完成
+    });
+  }
+});
+// 监听显示状态变化，查询是否是好友
+watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
+  if (newValue) {
+    nextTick(async() => {
+      try {
+        await chatStore.getIsFriendFn(userInfoCardObj.value.userInfo.userId);
+        // 更新用户信息卡片中的 isFriend 状态
+        const updatedUserInfo = {
+          ...userInfoCardObj.value.userInfo,
+          isFriend: chatStore.isFriend
+        };
+        
+        chatStore.setUserInfoCard({
+          ...userInfoCardObj.value,
+          userInfo: updatedUserInfo
+        });
+      } catch (error) {
+        console.error('检查好友状态失败:', error);
+      }
+    })
+  }
+});
+
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
     <div class="userinfo-card-shadow" @click="hideCard"></div>
+
     <div
       :style="{ top: `${userInfoCardObj.y}px`, left: `${userInfoCardObj.x}px` }"
       class="userinfo-card-main"
     >
+      <!-- 右上角菜单按钮 -->
+      <div
+        class="userinfo-menu-btn"
+        @click="toggleMenu"
+        @click.stop
+        v-if="!userInfoCardObj.userInfo.isMe && userInfoCardObj.userInfo.isFriend && userInfoCardObj.userInfo.artificialType !=2"
+      >
+        <el-icon><MoreFilled /></el-icon>
+        <UserMenuDropdown
+          :visible="showMenu"
+          :user-info="userInfoCardObj?.userInfo"
+          :reportShow="reportShow"
+          @close="closeMenu"
+          @hideCard="hideCard"
+          @update:reportShow="reportShow = $event"
+        />
+      </div>
       <ul class="userinfo-list">
         <div class="userinfo-list-top">
           <li>
             <CommonAvatarImage
-              v-if="userInfoCardObj.userInfo.userHeadUrl&&userInfoCardObj.userInfo.userId"
+              v-if="
+                userInfoCardObj.userInfo.userHeadUrl &&
+                userInfoCardObj.userInfo.userId
+              "
               class="img-info-header"
               :url="userInfoCardObj.userInfo.userHeadUrl"
               :name="`user-${userInfoCardObj.userInfo.userId}`"
             />
             <div class="userinfo-box">
               <p class="userinfo-markName">
-                <span class="text">{{
-                  userInfoCardObj.userInfo.markName ||
-                  userInfoCardObj.userInfo.userNick
-                }}</span>
+                <authBadge 
+                  :nickname="userInfoCardObj.userInfo.markName || userInfoCardObj.userInfo.userNick"
+                  :userId="userInfoCardObj.userInfo.userId"
+                  type="user"
+                />
                 <!-- <el-icon
                   v-if="userInfoCardObj.userInfo.isFriend"
                   style="cursor: pointer"
@@ -241,19 +362,6 @@ function startVoiceCall(){
                   ><EditPen
                 /></el-icon> -->
               </p>
-              <!-- <div v-else style="display: flex; align-items: center; gap: 8px">
-                <input
-                  type="text"
-                  v-model="userInfoCardObj.userInfo.markName"
-                  style="width: 80%"
-                />
-                <el-button
-                  type="text"
-                  size="small"
-                  @click="updateFriendMarkName"
-                  >保存</el-button
-                >
-              </div> -->
               <p
                 class="userinfo-text"
                 v-if="
@@ -261,22 +369,26 @@ function startVoiceCall(){
                   userInfoCardObj.userInfo.addCardType !== 0
                 "
               >
-                {{ getI18nPath('name') }}:<span
+                {{ getI18nPath("name") }}:<span
                   style="cursor: pointer"
                   @dblclick="copyOrderNumber(userInfoCardObj.userInfo.userNick)"
                   >{{ userInfoCardObj.userInfo.userNick }}</span
                 >
               </p>
-              <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userName" >
-                {{ `CID:${userInfoCardObj.userInfo.userName}` }}
+              <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userName">
+                {{ `ID:${userInfoCardObj.userInfo.userName}` }}
                 <el-icon
                   @click="copyOrderNumber(userInfoCardObj.userInfo.userName)"
-                  style="cursor: pointer;margin-left: 2px;transform: translateY(2px);"
+                  style="
+                    cursor: pointer;
+                    margin-left: 2px;
+                    transform: translateY(2px);
+                  "
                   ><CopyDocument
                 /></el-icon>
               </p>
               <p class="userinfo-text" v-if="userInfoCardObj.userInfo.tpUserId">
-                {{ getI18nPath('chainlessId') }}:{{
+                {{ getI18nPath("chainlessId") }}:{{
                   displacementDecrypt(userInfoCardObj.userInfo.tpUserId)
                 }}
                 <el-icon
@@ -294,16 +406,19 @@ function startVoiceCall(){
         </div>
         <li
           class="userinfo-list-bot"
-          style="margin-top: 10px;border-bottom: none;"
-          v-if="userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe"
+          style="margin-top: 10px; border-bottom: none"
+          v-if="
+            userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe
+          "
         >
-          <p class="userinfo-title">{{ getI18nPath('remark') }}</p>
+          <p class="userinfo-title">{{ getI18nPath("remark") }}</p>
           <el-input
-            v-model="userInfoCardObj.userInfo.markName"
+            v-model="tempMarkName"
             :placeholder="getI18nPath('iuputRemark')"
             class="remark-input"
             v-if="inputMarkName"
             @blur="handleInputBlur"
+            ref="markNameInputRef"
           />
           <p
             class="userinfo-value"
@@ -313,13 +428,15 @@ function startVoiceCall(){
             <span v-if="userInfoCardObj.userInfo.markName">{{
               userInfoCardObj.userInfo.markName
             }}</span>
-            <span class="mark" v-else>{{ userInfoCardObj.userInfo.userNick }}</span>
+            <span class="mark" v-else>{{
+              userInfoCardObj.userInfo.userNick
+            }}</span>
           </p>
           <el-icon
             size="16"
             v-show="!inputMarkName"
             style="margin-left: auto; cursor: pointer"
-             @click="inputMarkName = true"
+            @click="editMarkName"
             ><Edit
           /></el-icon>
           <!-- <el-button
@@ -329,15 +446,22 @@ function startVoiceCall(){
             @mousedown.prevent="updateFriendMarkName"
             >保存</el-button
           > -->
-          <div class="updateBtn" @mousedown.prevent="updateFriendMarkName" v-show="inputMarkName">{{getI18nPath('save')}}</div>
+          <div
+            class="updateBtn"
+            @mousedown.prevent="updateFriendMarkName"
+            v-show="inputMarkName"
+          >
+            {{ getI18nPath("save") }}
+          </div>
         </li>
         <li
           class="userinfo-list-bot"
           v-if="userInfoCardObj.userInfo.addCardType !== 0"
-          style="border-bottom:solid 1px #ebebeb; height: auto;padding: 5px 0;"
+          style="border-bottom: solid 1px #ebebeb; height: auto; padding: 5px 0"
         >
           <p class="userinfo-text">
-            {{getI18nPath('sign')}}: {{ userInfoCardObj.userInfo.userSign || getI18nPath('notSetSign') }}
+            {{ getI18nPath("sign") }}:
+            {{ userInfoCardObj.userInfo.userSign || getI18nPath("notSetSign") }}
           </p>
         </li>
         <!-- <li v-if="userInfoCardObj.userInfo.isFriend">
@@ -356,7 +480,7 @@ function startVoiceCall(){
               alt=""
               class="icon-operating"
             />
-            <p>{{getI18nPath('sendMsg')}}</p>
+            <p>{{ getI18nPath("sendMsg") }}</p>
           </li>
           <!-- <li @click="startVoiceCall()">
             <img
@@ -375,12 +499,15 @@ function startVoiceCall(){
           <p>博客</p>
         </li> -->
         </ul>
-        <p class="add-friend-btn" v-if="!userInfoCardObj.userInfo.isFriend" @click="sendFriendFun">{{getI18nPath('addFriend')}}</p>
+        <p
+          class="add-friend-btn"
+          v-if="!userInfoCardObj.userInfo.isFriend"
+          @click="sendFriendFun"
+        >
+          {{ getI18nPath("addFriend") }}
+        </p>
       </div>
-
-
     </div>
-
   </div>
   <el-dialog
     v-model="sendMoudleType"
@@ -395,16 +522,24 @@ function startVoiceCall(){
         :placeholder="getI18nPath('sendGreet')"
         maxlength="32"
       >
-        <template #prepend>{{ getI18nPath('greet') }}</template>
+        <template #prepend>{{ getI18nPath("greet") }}</template>
       </el-input>
-      <el-input v-model="notesWord" :placeholder="getI18nPath('setFriendRemark')" maxlength="15">
-        <template #prepend>{{ getI18nPath('remark') }}</template>
+      <el-input
+        v-model="notesWord"
+        :placeholder="getI18nPath('setFriendRemark')"
+        maxlength="15"
+      >
+        <template #prepend>{{ getI18nPath("remark") }}</template>
       </el-input>
     </el-space>
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="sendMoudleType = false">{{ getI18nPath('cancel') }}</el-button>
-        <el-button type="primary" @click="addFriendSend"> {{ getI18nPath('send') }} </el-button>
+        <el-button @click="sendMoudleType = false">{{
+          getI18nPath("cancel")
+        }}</el-button>
+        <el-button type="primary" @click="addFriendSend">
+          {{ getI18nPath("send") }}
+        </el-button>
       </div>
     </template>
   </el-dialog>
@@ -436,6 +571,29 @@ function startVoiceCall(){
 
     position: absolute;
     z-index: 1002;
+
+    .userinfo-menu-btn {
+      position: absolute;
+      top: 20px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background-color 0.2s ease;
+
+      &:hover {
+        background-color: #f5f5f5;
+      }
+
+      .el-icon {
+        font-size: 16px;
+        color: #666;
+      }
+    }
     .userinfo-list {
       width: 100%;
       padding: 20px 26px 20px;
@@ -463,7 +621,7 @@ function startVoiceCall(){
           .userinfo-markName {
             cursor: pointer;
             padding: 1px 0;
-            max-width: 160px;
+            max-width: 150px;
             font-weight: 600;
             font-size: calc(var(--global-font-size) * 0.875);
             color: #1a1a1a;
@@ -488,13 +646,13 @@ function startVoiceCall(){
           min-width: 30px;
           font-size: calc(var(--global-font-size) * 0.75);
           color: #7f7f7f;
-          width: 20%;
+          width: 25%;
         }
         .remark-input {
           height: 18px;
           font-size: calc(var(--global-font-size) * 0.75);
           color: #1a1a1a;
-          width: 60%;
+          width: 55%;
           height: 60%;
         }
         .userinfo-value {
@@ -559,6 +717,9 @@ function startVoiceCall(){
   .userinfo-list-top {
     /* padding-bottom: 16px; */
     margin-bottom: 10px;
+    li {
+      width: 100%;
+    }
   }
   .userinfo-list-bot {
     font-size: calc(var(--global-font-size) * 0.625);
@@ -576,14 +737,13 @@ function startVoiceCall(){
     }
   }
 }
-:deep(.el-input__inner){
+:deep(.el-input__inner) {
   height: 100% !important;
 }
-.updateBtn{
+.updateBtn {
   color: #3d8af5;
   cursor: pointer;
   margin-left: 15px;
   /* margin: 0 10px; */
-
 }
 </style>
