@@ -125,6 +125,8 @@ import { useAsyncData } from '@/api'
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
+AgoraRTC.setLogLevel(3);
+
 // 导入图标 - 使用绝对路径从 src/renderer 开始
 import mkfIcon from '@/assets/images/voice/mkf.png'
 import mkfMuteIcon from '@/assets/images/voice/mkf_mute.png'
@@ -379,7 +381,7 @@ async function toggleSpeakerMute() {
 async function startCall(){
     console.log("voice: options", options);
     // AgoraRTC.enableLogUpload();
-    AgoraRTC.setLogLevel(3);
+    // AgoraRTC.setLogLevel(3);
     rtc.client = AgoraRTC.createClient({mode: "rtc", codec: "vp8"});
 
     rtc.client.on("user-published", async (user, mediaType) => {
