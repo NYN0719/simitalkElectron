@@ -202,7 +202,7 @@ const initUrl = async (query) => {
 };
 
 const initCollectMedia = async (query)=>{
-  const { url, type, id, module, source } = query;
+  const { url, type, id, module, source, collectId } = query;
   mediaUrl.value = encodeFileUrl(url);
   mediaType.value = type || "image";
 
@@ -215,6 +215,7 @@ const initCollectMedia = async (query)=>{
   // 从主进程获取媒体列表
   const result = await ipcRenderer.invoke("get-media-list", {
     id,
+    collectId,
     module,
     source
   });
@@ -225,9 +226,15 @@ const initCollectMedia = async (query)=>{
       type: item.type,
     }));
     // 找到当前媒体在列表中的索引
-    currentIndex.value = currentMediaList.value.findIndex(
-        (item) => item.id == id
+    if(source===PREVIEW_SOURCE.CHAT){ 
+      currentIndex.value = currentMediaList.value.findIndex(
+          (item) => item.id == id && item.collectId == collectId
+        );
+      }else{
+        currentIndex.value = currentMediaList.value.findIndex(
+        (item) => item._id == id
       );
+    }
   }
 }
 const currentMedia = computed(() => {

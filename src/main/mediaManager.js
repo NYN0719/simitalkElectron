@@ -69,11 +69,11 @@ export async function getMediaList({ source, clientMsgID, thirdID:sessionID, thi
   }
 }
 
-export async function getCollectMediaList({id,source}) {
+export async function getCollectMediaList({id,collectId,source}) {
   let results = [];
   try {
     if(source=='hebingMsg'){
-      let data = await CollectionManager.getCollectionById(id);
+      let data = await CollectionManager.getCollectionById(collectId);
       if (data) {
         results = data.chatContent
           ? JSON.parse(data.chatContent)
@@ -96,12 +96,15 @@ export async function getCollectMediaList({id,source}) {
             ...item,
             localUrl: item.localUrl,
             type: item.messageType == 1 ? "image" : "video",
+            collectId: collectId,
+            id: item._id
           });
         } else{
           mediaItems.push({
             ...item,
             localUrl: item.localUrl,
             type: item.fileType == 6 ? "image" : "video",
+            collectId: collectId
           });
         }
       } catch (error) {
@@ -159,9 +162,9 @@ export function registerMediaHandlers() {
   ipcMain.handle(
     "get-media-list",
     async (event, {module='chat',...rest}) => {
-      const { id,source } = rest
+      const { id,collectId,source } = rest
       if(module=='collect'){
-        return await getCollectMediaList({id,source})
+        return await getCollectMediaList({id,collectId,source})
       }else{
         const { sessionID, source, clientMsgID, thirdID, thirdType } = rest
         return await getMediaList({ sessionID, source, clientMsgID, thirdID, thirdType });

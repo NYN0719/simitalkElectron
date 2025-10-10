@@ -36,12 +36,12 @@ const qrCodeWindowOptions = {
 ipcMain.on('open-media-preview', (event, {module='chat',...query}) => {
   if(module==='collect'){
     // source 确定来源是合并转发还是消息数据
-    const { url, type, source='chat', id } = query;
+    const { url, type, source='chat', id, collectId } = query;
     windowManager.createWindow(
       'media-preview', // 窗口唯一标识名
       previewWindowOptions,
       'preview', // 路由路径
-      { url, type, id, module, source } // URL查询参数
+      { url, type, id, module, source, collectId } // URL查询参数
     );
   } else{
     const { url, type, clientMsgID ,nowSession, source, id} = query;

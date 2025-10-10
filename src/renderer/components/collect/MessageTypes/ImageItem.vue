@@ -71,6 +71,7 @@ const handleClick = () => {
       module: 'collect',
       url: props.item.localUrl,
       type: "image",
+      collectId: props.item.id,
       id: props.item.id
     });
   }

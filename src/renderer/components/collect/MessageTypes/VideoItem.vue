@@ -82,6 +82,7 @@ const handleClick = () => {
         module: 'collect',
         url: props.item.localUrl,
         type: "video",
+        collectId: props.item.id,
         id: props.item.id
       });
     }

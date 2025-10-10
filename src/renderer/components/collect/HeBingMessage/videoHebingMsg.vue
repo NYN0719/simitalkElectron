@@ -91,7 +91,8 @@ const handleClick = () => {
         source:'hebingMsg',
         url: props.msg.localUrl,
         type: "video",
-        id: props.collectId
+        collectId: props.collectId,
+        id: props.msg._id
       });
     }
   }
