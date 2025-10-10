@@ -435,7 +435,7 @@ export default {
     method: 'post',
     url: '/v2/friend/updateOperateTime',
     glbUrl: '/v2/friend/updateOperateTime'
-
+  },
   //校验验证码
   checkVerificationCode: {
     method: 'post',

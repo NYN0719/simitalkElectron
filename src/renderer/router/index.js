@@ -55,6 +55,7 @@ const routes = [
 		path: '/chatPreview',
 		name: 'ChatPreview',
 		component: ChatMessagesPreview,
+	},
 	// 添加托盘悬停窗口路由
 	// 添加通讯录管理窗口路由
 	{

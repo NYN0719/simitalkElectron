@@ -920,7 +920,7 @@ export default {
             message:'聊天記錄',
             all:'全部收藏',
           }
-        }
+        },
         userMenuDropdown: {
           recommendCard: "推薦名片給朋友",
           report: "舉報",
@@ -1287,4 +1287,5 @@ export default {
       logoutWarnConfirm: "確定",
     },
   },
+}
 };

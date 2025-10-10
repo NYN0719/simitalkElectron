@@ -910,7 +910,7 @@ export default {
             link:'链接',
             message:'聊天记录',
             all:'全部收藏',
-          }
+          },
         userMenuDropdown: {
           recommendCard: "推荐名片给朋友",
           report: "举报",
@@ -1277,5 +1277,7 @@ export default {
       logoutWarnTitle: "警告",
       logoutWarnConfirm: "确定",
     }
-  },
-};
+      }
+    }
+}
+}

@@ -923,7 +923,7 @@ export default {
             link:'Links',
             message:'Chat Records',
             all:'All Collections',
-          }
+          },
         addFriendReqDialog: {
           addFriendTittle: "Send friend request message",
           sendGreet: "Say hello to your new friend!",
@@ -1328,4 +1328,6 @@ export default {
       logoutWarnConfirm: "Confirm",
     },
   },
-};
+    }
+  }
+  };
