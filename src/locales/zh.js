@@ -27,9 +27,11 @@ export default {
         communityList:'成员列表',
         all:'全部',
         people:'成员',
+        tenThousand:'万',
         communityIntroduction:'社区简介',
         close:'收起',
         more:'更多',
+        noSet:'暂未设置',
       },
     },
     detailsView:{
@@ -41,7 +43,8 @@ export default {
     downView:{
         downTips:'下载SimiTalkApp',
         openApp:'打开SimiTalkApp',
-        downAppTips:"私聊不存储数据"
+        downAppTips:"私聊不存储数据",
+        loading:'正在加载...',
       },
     headerTop:{
       download:'下载',
@@ -76,6 +79,8 @@ export default {
       Follow:'关注',
       create:'Ta创建的社区',
       chainlessCommunity:'无链社区',
+      loadingMore:'正在加载更多...',
+      nodata:'没有更多数据了',
     },
     communityGroup:{
       title:'社区群',

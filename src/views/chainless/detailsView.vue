@@ -87,16 +87,71 @@ const handleLinkClick = (event, url) => {
 // 图片预览相关
 const showImagePreview = ref(false)
 const previewImageUrl = ref('')
+const previewImageList = ref([])
+const currentPreviewIndex = ref(0)
 
 const openImagePreview = (imageUrl, event) => {
     event.stopPropagation()
     previewImageUrl.value = imageUrl
+    previewImageList.value = detail.value?.images || []
+    currentPreviewIndex.value = previewImageList.value.findIndex(img => img === imageUrl)
     showImagePreview.value = true
 }
 
 const closeImagePreview = () => {
     showImagePreview.value = false
     previewImageUrl.value = ''
+    previewImageList.value = []
+    currentPreviewIndex.value = 0
+}
+
+// 切换图片
+const switchImage = (direction) => {
+    if (previewImageList.value.length <= 1) return
+    
+    if (direction === 'next') {
+        currentPreviewIndex.value = (currentPreviewIndex.value + 1) % previewImageList.value.length
+    } else {
+        currentPreviewIndex.value = (currentPreviewIndex.value - 1 + previewImageList.value.length) % previewImageList.value.length
+    }
+    previewImageUrl.value = previewImageList.value[currentPreviewIndex.value]
+}
+
+// 触摸手势处理
+const touchStartX = ref(0)
+const touchStartY = ref(0)
+const isDragging = ref(false)
+
+const handleTouchStart = (event) => {
+    touchStartX.value = event.touches[0].clientX
+    touchStartY.value = event.touches[0].clientY
+    isDragging.value = false
+}
+
+const handleTouchMove = (event) => {
+    if (!isDragging.value) {
+        const deltaX = Math.abs(event.touches[0].clientX - touchStartX.value)
+        const deltaY = Math.abs(event.touches[0].clientY - touchStartY.value)
+        if (deltaX > deltaY && deltaX > 10) {
+            isDragging.value = true
+        }
+    }
+}
+
+const handleTouchEnd = (event) => {
+    if (isDragging.value) {
+        const deltaX = event.changedTouches[0].clientX - touchStartX.value
+        const threshold = 50 // 滑动阈值
+        
+        if (Math.abs(deltaX) > threshold) {
+            if (deltaX > 0) {
+                switchImage('prev')
+            } else {
+                switchImage('next')
+            }
+        }
+    }
+    isDragging.value = false
 }
 
 // 添加分享相关的变量和函数
@@ -104,7 +159,7 @@ const isLoading = ref(false)
 
 // 定义应用 URL Scheme
 const APP_SCHEME_ANDROID = "simi://open"
-const APP_SCHEME_IOS = "simi://open"
+const APP_SCHEME_IOS = "simi://"
 
 // 设备类型检测
 const detectDevice = () => {
@@ -134,42 +189,36 @@ const handleShare = () => {
     let scheme
     
     if (device === "ios") {
-        // iOS设备：使用包含communityId的URL Scheme
-        scheme = `simi://community?communityId=${communityId}`
+        // iOS设备：直接尝试打开App
+        const appScheme = `simi://community?communityId=${communityId}`
+        console.log('尝试打开iOS App:', appScheme)
         
-        // 使用系统级弹窗方式
-        window.location.href = scheme
+        // 直接使用window.location.href，这是iOS上最可靠的方法
+        window.location.href = appScheme
         
-        // 设置超时重置
+        // 设置一个较短的超时，如果App没有安装，用户会看到错误提示
+        // 然后我们跳转到下载页面
         setTimeout(() => {
             isLoading.value = false
+            console.log('App可能未安装，跳转到下载页面')
+            router.push('/appdownload')
         }, 2000)
         
         return
     }
     
-    // Android设备：使用visibilitychange检测逻辑
-    scheme = `simi://community?communityId=${communityId}`
+    // Android设备：直接尝试打开App
+    const appScheme = `simi://community?communityId=${communityId}`
+    console.log('尝试打开Android App:', appScheme)
     
-    let timer
+    // 直接使用window.location.href
+    window.location.href = appScheme
     
-    function onVisibilityChange() {
-        if (document.visibilityState === "hidden") {
-            clearTimeout(timer)
-            document.removeEventListener("visibilitychange", onVisibilityChange)
-            isLoading.value = false
-        }
-    }
-    
-    document.addEventListener("visibilitychange", onVisibilityChange)
-    window.location.href = scheme
-    
-    // 添加超时重置，确保isLoading状态能正确重置
-    timer = setTimeout(() => {
-        document.removeEventListener("visibilitychange", onVisibilityChange)
+    // 设置超时检测
+    setTimeout(() => {
         isLoading.value = false
-        // 如果App没有安装，这里可以添加下载引导逻辑
-        // 但目前和首页保持一致，不自动跳转下载
+        console.log('App可能未安装，跳转到下载页面')
+        router.push('/appdownload')
     }, 2000)
 }
 
@@ -530,8 +579,38 @@ const goDownload = () => {
   <!-- 图片预览弹窗 -->
   <transition name="fade">
       <div v-if="showImagePreview" class="preview-mask" @click.self="closeImagePreview">
-          <img :src="previewImageUrl" class="preview-img" @click.stop />
-          <button class="preview-close" @click="closeImagePreview">×</button>
+          <div class="preview-container" 
+               @touchstart="handleTouchStart"
+               @touchmove="handleTouchMove"
+               @touchend="handleTouchEnd">
+              <img :src="previewImageUrl" class="preview-img" @click.stop />
+              
+              <!-- 左右切换按钮 -->
+              <button v-if="previewImageList.length > 1" 
+                      class="preview-nav preview-prev" 
+                      @click="switchImage('prev')"
+                      @touchstart.stop>
+                  ‹
+              </button>
+              <button v-if="previewImageList.length > 1" 
+                      class="preview-nav preview-next" 
+                      @click="switchImage('next')"
+                      @touchstart.stop>
+                  ›
+              </button>
+              
+              <!-- 图片指示器 -->
+              <div v-if="previewImageList.length > 1" class="preview-indicators">
+                  <span v-for="(img, index) in previewImageList" 
+                        :key="index"
+                        :class="['indicator', { active: index === currentPreviewIndex }]"
+                        @click="currentPreviewIndex = index; previewImageUrl = img">
+                  </span>
+              </div>
+              
+              <!-- 关闭按钮 -->
+              <button class="preview-close" @click="closeImagePreview">×</button>
+          </div>
       </div>
   </transition>
   
@@ -1260,11 +1339,21 @@ const goDownload = () => {
 
 }
 
+.preview-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .preview-img {
     max-width: 92vw;
     max-height: 86vh;
     object-fit: contain;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+    transition: transform 0.3s ease;
 }
 
 .preview-close {
@@ -1281,6 +1370,68 @@ const goDownload = () => {
     line-height: 36px;
     text-align: center;
     cursor: pointer;
+    z-index: 10001;
+}
+
+/* 左右切换按钮 */
+.preview-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: white;
+    font-size: 28px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+    transition: background 0.3s ease;
+    line-height: 1;
+}
+
+.preview-nav:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.preview-prev {
+    left: 20px;
+}
+
+.preview-next {
+    right: 20px;
+}
+
+/* 图片指示器 */
+.preview-indicators {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 10001;
+}
+
+.indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.indicator.active {
+    background: white;
+}
+
+.indicator:hover {
+    background: rgba(255, 255, 255, 0.7);
 }
 
 /* 过渡动画 */

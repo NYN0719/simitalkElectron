@@ -29,8 +29,10 @@ export default {
       all:'全部',
       people:'成員',
       communityIntroduction:'社區簡介',
+      tenThousand:'萬',
       close:'收起',
       more:'更多',
+      noSet:'暫未設置',
     },
   },
     detailsView:{
@@ -42,7 +44,8 @@ export default {
     downView:{
       downTips:'下載SimiTalkApp',
       openApp:'打開SimiTalkApp',
-      downAppTips:"私聊不儲存數據"
+      downAppTips:"私聊不儲存數據",
+      loading:'正在加載...',
     },
     headerTop:{
       download:'下載',
@@ -76,6 +79,8 @@ export default {
       Follow:'關注',
       create:'Ta創建的社區',
       chainlessCommunity:'無鏈社區',
+      loadingMore:'正在加載更多...',
+      nodata:'沒有更多數據了',
     },
     communityGroup:{
       title:'社區群',

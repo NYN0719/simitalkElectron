@@ -29,8 +29,10 @@ export default {
         all:'Latest',
         people:'Members',
         communityIntroduction:'Intro',
+        tenThousand:'w',
         close:'Close',
         more:'More',
+        noSet:'Not set',
       },
     },
     detailsView:{
@@ -42,7 +44,8 @@ export default {
     downView:{
         downTips:'Download SimiTalkApp',
         openApp:'Open SimiTalkApp',
-        downAppTips:'Private chat does not store data'
+        downAppTips:'Private chat does not store data',
+        loading:'Loading...',
       },
     headerTop:{
       download:'Download',
@@ -76,6 +79,8 @@ export default {
       Follow:'Fans',
       create:'created',
       chainlessCommunity:'Chainless Community',
+      loadingMore:'Loading more...',
+      nodata:'No more data',
     },
     communityGroup:{
       title:'Groups',

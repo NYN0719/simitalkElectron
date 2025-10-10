@@ -1,6 +1,6 @@
 <script setup>
-import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { useRouter} from 'vue-router'
+import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { useRouter,useRoute} from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import BaseToast from '@/components/simiPublic/BaseToast.vue'
 import { getTopicList, getCommunityById , getCommunityListNew } from '@/api/home'
@@ -8,6 +8,7 @@ import { BASE_OSS_URL } from '@/config'
 import { getUrlParam } from '@/utils/getUrlParam'
 import { isMobile } from '@/utils/isMobile'
 import AppDialog from '@/components/simiPublic/AppDialog.vue'
+import { fetchDownloadInfo, getDownloadLinks } from '@/utils/downloadManager'
 const { t } = useI18n()
 const topicNames = ref([]) // 添加topicNames响应式变量
 const communityList = ref([]) // 添加communityList响应式变量
@@ -19,7 +20,11 @@ const currentImageIndex = ref({})   // 当前图片索引
 const page = ref(1)
 const pagesize = ref(10)
 const hasMore = ref(true)
+const lastLoadTime = ref(0) // 记录上次加载时间，防止重复请求
+const isLoadingMore = ref(false) // 防止重复加载更多数据
+const isInitialLoading = ref(true) // 区分初始加载和触底加载
 const router = useRouter()
+const route = useRoute()
 const currentSortLabel = computed(() => {
     const found = sortOptions.find(opt => opt.value === sortField.value)
     return found ? found.label : ''
@@ -33,9 +38,9 @@ const formattedMemberCount = computed(() => {
         const wan = Math.floor(count / 10000)
         const remainder = Math.floor((count % 10000) / 1000)
         if (remainder > 0) {
-            return `${wan}.${remainder}万`
+            return `${wan}.${remainder}${t('homeView.message.tenThousand')}`
         }
-        return `${wan}万`
+        return `${wan}${t('homeView.message.tenThousand')}`
     }
     return count.toString()
 })
@@ -58,7 +63,7 @@ const topicsParam = ref([]) // 选中的话题参数，初始为空数组
 
 
 function handleShowToast(msg) {
-    if (getUrlParam('source') == 1) {
+    if (localStorage.getItem('appSource') == 1 || localStorage.getItem('appSource') == '1') {
         showToast.value = true;
         toastMsg.value = msg;
         return;
@@ -96,7 +101,13 @@ function handleForward(item) {
     }
 }
 
-onMounted(() => {
+onMounted(async () => {
+    // 获取下载链接信息
+    await fetchDownloadInfo()
+    
+    // 初始化loading状态
+    loading1.value = false
+    
     fetchData()
     fetchData1(false)
     fetchCommunityInfo()
@@ -154,6 +165,17 @@ const fetchData = async () => {
 
 //获取帖子列表
 const fetchData1 = async (isOfficial = false, isAppend = false) => {
+    // 防止重复请求
+    if (loading1.value) {
+        return
+    }
+    
+    // 设置加载状态
+    loading1.value = true
+    if (isAppend) {
+        isLoadingMore.value = true
+    }
+    
     try {
         const params = {
             page: page.value,
@@ -167,6 +189,8 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
         if (isOfficial) {
             params.official = "1"
         }
+        
+        
         // 使用新接口 getCommunityListNew 替换原来的 getCommunityList
         const response = await getCommunityListNew(params)
 
@@ -199,24 +223,32 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
                     iconUrl: item.authTypeInfo.iconUrl ? item.authTypeInfo.iconUrl.replace(item.authTypeInfo.iconUrl.split('/n')[0], BASE_OSS_URL) : item.authTypeInfo.iconUrl
                 } : null
             }))
+            
+            // 优化数据拼接逻辑
             if (isAppend) {
-                userInfo.value = userInfo.value.concat(newList)
+                // 触底加载：追加数据，避免闪烁
+                userInfo.value = [...userInfo.value, ...newList]
             } else {
+                // 初始加载或刷新：替换数据
                 userInfo.value = newList
             }
+            
             hasMore.value = newList.length === pagesize.value
             loading.value = false
+            isInitialLoading.value = false
         } else {
             communityList.value = []
             if (!isAppend) userInfo.value = []
             hasMore.value = false
         }
     } catch (error) {
+        console.error('数据加载失败:', error)
         communityList.value = []
         if (!isAppend) userInfo.value = []
         hasMore.value = false
     } finally {
         loading1.value = false
+        isLoadingMore.value = false // 重置加载更多状态
     }
 }
 
@@ -224,6 +256,8 @@ const handleSort = (option) => {
     sortField.value = option.value
     showFilter.value = false
     page.value = 1
+    // pagesize.value=10
+    // 滚动到顶部
     // fetchData1(activeContentTab.value === 'announcement', false) // 注释掉原来的
     fetchData1(false, false) // 添加这行，调用 communityListNew 接口
 }
@@ -247,6 +281,11 @@ const changeImage = (postIndex, direction) => {
 
 
 const handleScroll = () => {
+    // 只在首页时处理滚动逻辑
+    if (route.name !== 'homeView') {
+        return
+    }
+    
     const scrollTop = window.scrollY || document.documentElement.scrollTop
     const windowHeight = window.innerHeight
     const docHeight = document.documentElement.scrollHeight
@@ -254,11 +293,22 @@ const handleScroll = () => {
     // 处理滚动按钮显示/隐藏
     handleScrollButtonsVisibility()
     
-    // 处理加载更多
-    if (!loading1.value && hasMore.value && scrollTop + windowHeight >= docHeight - 100) { // 距底100px时加载
-        page.value++
-        // fetchData1(activeContentTab.value === 'announcement', true) // 注释掉原来的
-        fetchData1(false, true) // 添加这行，用于加载更多数据
+    // 处理加载更多 - 添加更严格的防重复请求机制
+    if (!loading1.value && !isLoadingMore.value && hasMore.value && scrollTop + windowHeight >= docHeight - 100) { // 距底100px时加载
+        // 防止快速连续触发
+        if (Date.now() - lastLoadTime.value < 1500) { // 1.5秒内只允许触发一次
+            return
+        }
+        lastLoadTime.value = Date.now()
+        
+        // 确保分页逻辑正确，避免重置到第一页
+        const nextPage = page.value + 1
+        page.value = nextPage
+        
+        // 延迟一点时间再开始加载，让用户看到加载指示器
+        setTimeout(() => {
+            fetchData1(false, true) // 用于加载更多数据
+        }, 100)
     }
 }
 
@@ -266,6 +316,7 @@ const selectContentTab = (tab) => {
     // activeContentTab.value = tab
     page.value = 1
     hasMore.value = true
+    console.log('内容标签切换，重置分页到第一页')
     if (tab === 'announcement') {
         fetchData1(true, false)
     } else {
@@ -274,13 +325,16 @@ const selectContentTab = (tab) => {
 }
 
 const goToDetails = (item) => {
-    // 先滚动到顶部
+    // 立即滚动到顶部，确保用户看到滚动效果
     window.scrollTo({
         top: 0,
-        behavior: 'instant' // 使用 'instant' 而不是 'smooth' 以避免动画延迟
+        behavior: 'instant'
     })
-    // 然后再跳转
-    router.push({ name: 'articledetail', params: { id: item.articleId } })
+    
+    // 使用 nextTick 确保滚动完成后再跳转
+    nextTick(() => {
+        router.push({ name: 'articledetail', params: { id: item.articleId } })
+    })
 }
 
 const goToCommunityAdmin = () => {
@@ -303,7 +357,8 @@ const goDownload = () => {
     if (isMobile()) {
         router.push('/appdownload')
     } else {
-        window.open('http://simitalk.top/appdownload/ios', '_blank');
+        const links = getDownloadLinks()
+        window.open(links.ios, '_blank');
     }
 }
 
@@ -312,6 +367,7 @@ const goDownload = () => {
 const selectTopic = (topic) => {
     topicsParam.value = [topic]
     page.value = 1
+    console.log('话题选择，重置分页到第一页')
     fetchData1(false, false)
 }
 
@@ -319,6 +375,7 @@ const selectTopic = (topic) => {
 const selectAllTopic = () => {
     topicsParam.value = []
     page.value = 1
+    console.log('选择全部话题，重置分页到第一页')
     fetchData1(false, false)
 }
 
@@ -327,11 +384,11 @@ const showDownloadMenu = ref(false)
 
 const handleDownloadMenuClick = async (type) => {
     showDownloadMenu.value = false
+    const links = getDownloadLinks()
     if (type === 'ios') {
-        window.location.href = 'https://simitalk.top/appdownload/ios'
+        window.location.href = links.ios
     } else {
-        // const response = await getDownloadUrl()
-        window.location.href = 'https://ossga.simitalk.chat/n/idpdeuxb29fz/b/bucket-im/o/package/SimiTalk_1.1.6.apk'
+        window.location.href = links.android
     }
 }
 
@@ -436,11 +493,12 @@ const scrollDown = () => {
     behavior: 'smooth'
   })
 }
+const appSource = localStorage.getItem('appSource')
 </script>
 
 <template>
     <div class="box">
-        <div class="header-top" v-if="!getUrlParam('source')">
+        <div class="header-top" v-if="!appSource">
             <div class="header-top-content">
                 <div class="header-top-left">
                     <img src="@/assets/images/header-top-logo.png" class="logo-img">
@@ -500,7 +558,7 @@ const scrollDown = () => {
                     </div>
                     <div class="bottom">
                         <div class="bottom-text">
-                            <span>{{t('homeView.message.communityIntroduction')}}：{{ processedIntroduction }}</span>
+                            <span>{{t('homeView.message.communityIntroduction')}}：{{ processedIntroduction ||  t('homeView.message.noSet')  }}</span>
                             <span v-if="needShowMore && !isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">...{{t('homeView.message.more')}}</span>
                             <span v-if="needShowMore && isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">{{t('homeView.message.close')}}</span>
                         </div>
@@ -559,8 +617,8 @@ const scrollDown = () => {
                         </div>
                     </transition>
                 </div>
-                <!-- 骨架屏：帖子列表 -->
-                <template v-if="loading1">
+                <!-- 骨架屏：只在初始加载时显示 -->
+                <template v-if="loading1 && isInitialLoading">
                     <div class="skeleton-card" v-for="n in 3" :key="n">
                         <div class="skeleton-header"></div>
                         <div class="skeleton-text"></div>
@@ -692,10 +750,16 @@ const scrollDown = () => {
                             </div>
                         </div>
                     </div>
+                    
+                    <!-- 触底加载指示器 -->
+                    <div v-if="isLoadingMore" class="load-more-indicator">
+                        <div class="loading-spinner"></div>
+                        <span class="loading-text">{{ t('homeView.message.loadingMore') || '加载更多...' }}</span>
+                    </div>
                 </template>
             </div>
             <!-- 如果source为空，则显示下载提示 -->
-            <div class="down-tips" @click="goDownload" v-if="!getUrlParam('source')">
+            <div class="down-tips" @click="goDownload" v-if="!appSource">
                 <span class="downTips-text">{{ t('homeView.message.downTips') }}</span>
             </div>
         </div>
@@ -790,7 +854,9 @@ const scrollDown = () => {
     line-height: 60px;
     /* 150% */
 }
-
+.card-over {
+    width: 100%;
+}
 .header-down-content-box {
     color: #4B5563;
     text-align: center;
@@ -2230,5 +2296,37 @@ const scrollDown = () => {
 .fade-enter-from,
 .fade-leave-to {
     opacity: 0;
+}
+
+/* 触底加载指示器样式 */
+.load-more-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    gap: 10px;
+    background: #fff;
+    margin: 10px 0;
+    border-radius: 8px;
+}
+
+.loading-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #3D8AF5;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.loading-text {
+    color: #666;
+    font-size: 14px;
+    font-family: "PingFang SC";
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }
 </style>

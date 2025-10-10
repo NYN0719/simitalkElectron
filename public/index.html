@@ -3,12 +3,46 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-itunes-app" content='app-id=6739809806, app-argument=simi://community?communityId=${communityId}'>
 
     <link rel="icon" href="<%= BASE_URL %>icon.ico">
     <title>SimiTalk</title>
     <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0"> -->
+    <style>
+      /* 禁止双击放大和触摸缩放 */
+      * {
+        touch-action: manipulation;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        -khtml-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
+      
+      /* 防止双击放大 */
+      html {
+        -ms-touch-action: manipulation;
+        touch-action: manipulation;
+      }
+      
+      /* 防止iOS Safari双击放大 */
+      body {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        -khtml-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+    <script type="speculationrules">
+    {
+      "prerender": [{ "source": "document", "eagerness": "moderate" }]
+    }
+    </script>
   </head>
   <body>
     <noscript>

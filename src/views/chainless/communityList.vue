@@ -115,8 +115,8 @@ const fetchVipList = async (isLoadMore = false) => {
     }
     
     const params = {
-      pageNum: vipCurrentPage.value,
-      pageSize: 20
+      page: vipCurrentPage.value,
+      size: 20
     }
     const response = await communityRecommend(params)
     
@@ -164,8 +164,8 @@ const fetchMemberList = async (isLoadMore = false) => {
     }
     
     const params = {
-      pageNum: currentPage.value,
-      pageSize: 20
+      page: currentPage.value,
+      size: 20
     }
     const response = await getCommunityUserList(params)
     

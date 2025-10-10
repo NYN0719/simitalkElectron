@@ -19,6 +19,14 @@ const dynamicList = ref([])
 // 我的社区数据
 const myCommunityList = ref([])
 
+// 分页相关状态
+const pageNum = ref(1)
+const pageSize = ref(10)
+const hasMore = ref(true)
+const isLoadingMore = ref(false)
+const lastLoadTime = ref(0) // 记录上次加载时间，防止重复请求
+const requestId = ref(0) // 请求ID，用于跟踪请求
+
 // 筛选相关状态
 const showFilter = ref(false)
 const sortField = ref(1) // 1:最新,2:点赞,3:评论,4:收藏,5:观看时长,6:浏览量
@@ -44,7 +52,7 @@ const communityCount = computed(() => {
 
 // 处理弹窗显示
 const handleShowDialog = () => {
-    console.log('显示弹窗')
+    // 显示弹窗逻辑
 }
 
 // Toast 相关状态
@@ -75,9 +83,20 @@ const showMoreContent = (item) => {
 const handleSort = (option) => {
     sortField.value = option.value
     showFilter.value = false
+    
+    // 重置分页状态
+    pageNum.value = 1
+    hasMore.value = true
+    dynamicList.value = []
+    
+    console.log('排序切换，重置分页到第一页')
+    
+    // 滚动到顶部
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    
     // 重新获取数据
     if (userInfo.value?.userId) {
-        fetchCommunityList(userInfo.value.userId)
+        fetchCommunityList(userInfo.value.userId, false)
     }
 }
 
@@ -155,6 +174,34 @@ const showScrollButtons = ref(false)
 const showTopButton = ref(false)
 const showDownButton = ref(false)
 
+// 触底加载函数
+const handleScroll = () => {
+  const scrollTop = window.pageYOffset || document.documentElement.scrollTop
+  const windowHeight = window.innerHeight
+  const documentHeight = document.documentElement.scrollHeight
+  
+  // 处理滚动按钮显示/隐藏
+  handleScrollButtonsVisibility()
+  
+  // 距离底部100px时触发加载
+  if (scrollTop + windowHeight >= documentHeight - 100) {
+    // 防止快速连续触发
+    if (Date.now() - lastLoadTime.value < 500) { // 0.5秒内只允许触发一次
+      return
+    }
+    
+    if (hasMore.value && !isLoadingMore.value && userInfo.value?.userId) {
+      lastLoadTime.value = Date.now()
+      
+      // pageNum 自动加1
+      pageNum.value++
+      
+      // 立即开始加载，不需要延迟
+      fetchCommunityList(userInfo.value.userId, true) // 用于加载更多数据
+    }
+  }
+}
+
 // 监听滚动显示/隐藏按钮
 const handleScrollButtonsVisibility = () => {
   const scrollTop = window.scrollY || document.documentElement.scrollTop
@@ -223,7 +270,7 @@ const fetchUserInfo = async () => {
       
       // 获取用户信息成功后，调用社区列表接口
       if (userInfo.value.userId) {
-        await fetchCommunityList(userInfo.value.userId)
+        await fetchCommunityList(userInfo.value.userId, false)
       }
     }
   } catch (error) {
@@ -256,18 +303,45 @@ const fetchMyCommunity = async () => {
 }
 
 // 调用获取社区列表接口，使用userId作为authorId
-const fetchCommunityList = async (userId) => {
+const fetchCommunityList = async (userId, isLoadMore = false) => {
+  // 防止重复请求
+  if (isLoadingMore.value) {
+    console.log('正在加载中，跳过重复请求')
+    return
+  }
+  
+  // 设置加载状态
+  isLoadingMore.value = true
+  
+  // 生成请求ID
+  const currentRequestId = ++requestId.value
+  
+  console.log('fetchCommunityList 调用:', {
+    requestId: currentRequestId,
+    userId,
+    isLoadMore,
+    pageNum: pageNum.value,
+    pageSize: pageSize.value,
+    sortField: sortField.value
+  })
+  
   try {
     const params = {
-      pageNum: 1,
-      pageSize: 20,
+      size: pageSize.value,   
+      page: pageNum.value,
       authorId: userId,  // 使用userId作为authorId
       sortField: sortField.value  // 添加排序字段
     }
     const response = await getCommunityListNew(params)
+    
+    // 检查请求是否仍然有效（防止过期请求覆盖新数据）
+    if (currentRequestId !== requestId.value) {
+      console.log('请求已过期，跳过处理', { currentRequestId, latestRequestId: requestId.value })
+      return
+    }
+    
     if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
-      // 存储动态列表数据
-      dynamicList.value = response.data.content.data.list.map(item => ({
+      const newList = response.data.content.data.list.map(item => ({
         articleId: item.articleId,
         userHeadUrl: item.userHeadUrl ? item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL) : item.userHeadUrl,
         userNick: item.userNick,
@@ -292,26 +366,55 @@ const fetchCommunityList = async (userId) => {
           iconUrl: item.authTypeInfo.iconUrl ? item.authTypeInfo.iconUrl.replace(item.authTypeInfo.iconUrl.split('/n')[0], BASE_OSS_URL) : item.authTypeInfo.iconUrl
         } : null
       }))
-     
+      
+      // 根据是否为加载更多来决定数据合并方式
+      if (isLoadMore) {
+        dynamicList.value = [...dynamicList.value, ...newList]
+      } else {
+        dynamicList.value = newList
+      }
+      
+      // 判断是否还有更多数据
+      // 如果返回的数据量小于请求的数量，说明没有更多数据了
+      hasMore.value = newList.length >= pageSize.value
+      
     }
   } catch (error) {
     console.error('获取用户动态列表失败:', error)
+  } finally {
+    isLoadingMore.value = false
   }
 }
+
+// 节流函数
+let scrollTimer = null
+const throttle = (func, delay) => {
+  return (...args) => {
+    if (scrollTimer) return
+    scrollTimer = setTimeout(() => {
+      func.apply(this, args)
+      scrollTimer = null
+    }, delay)
+  }
+}
+
+// 创建节流后的滚动处理函数
+const throttledHandleScroll = throttle(handleScroll, 16)
 
 // 页面挂载时调用接口
 onMounted(() => {
   fetchUserInfo()
   fetchMyCommunity()
   // 添加滚动监听
-  window.addEventListener('scroll', handleScrollButtonsVisibility)
+  window.addEventListener('scroll', throttledHandleScroll)
   // 初始化滚动按钮状态
   handleScrollButtonsVisibility()
+  
 })
 
 // 页面卸载时移除监听器
 onUnmounted(() => {
-  window.removeEventListener('scroll', handleScrollButtonsVisibility)
+  window.removeEventListener('scroll', throttledHandleScroll)
 })
 
 
@@ -571,6 +674,15 @@ const goDownload = () => {
                     </div>
                 </div>
                 <div class="line"></div>
+            </div>
+            
+            <!-- 触底加载指示器 -->
+            <div v-if="isLoadingMore" class="load-more-indicator">
+                <div class="loading-spinner"></div>
+                <span class="loading-text">{{ t('communityAdmin.loadingMore') }}</span>
+            </div>
+            <div v-else-if="!hasMore && dynamicList.length > 0" class="no-more-data">
+                {{ t('communityAdmin.nodata') }}
             </div>
         </div>
         
@@ -965,6 +1077,38 @@ line-height: normal;
     font-family: "PingFang SC";
     font-weight: 500;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* 触底加载指示器样式 */
+.load-more-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px;
+    color: #666;
+    font-size: 14px;
+}
+
+.loading-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.no-more-data {
+    text-align: center;
+    padding: 20px;
+    color: #999;
+    font-size: 14px;
 }
 
 .fade-enter-active,

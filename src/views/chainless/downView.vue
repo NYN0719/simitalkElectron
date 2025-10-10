@@ -1,9 +1,10 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter, } from 'vue-router'
 import { isMobile } from '@/utils/isMobile'
-
+import { BASE_OSS_URL } from '@/config'
+import { fetchDownloadInfo, getDownloadLinks } from '@/utils/downloadManager'
 
 const { t } = useI18n();
 const route = useRoute()
@@ -22,11 +23,8 @@ const shareText = computed(() => {
 
 // 定义应用 URL Scheme（需替换为实际值）
 const APP_SCHEME_ANDROID = "simi://open"
-const APP_SCHEME_IOS = "k9j36d://"
+const APP_SCHEME_IOS = "simi://community"
 
-// 定义下载链接
-const DOWNLOAD_IOS = 'https://simitalk.top/appdownload/ios'
-const DOWNLOAD_ANDROID = 'https://idpdeuxb29fz.objectstorage.ap-tokyo-1.oci.customer-oci.com/n/idpdeuxb29fz/b/bucket-im/o/package/simitalk_release.apk'
 
 // 设备类型检测
 const detectDevice = () => {
@@ -39,52 +37,109 @@ const detectDevice = () => {
 // 检测是否安装了 App
 const checkAppInstalled = () => {
   const device = detectDevice()
-  if (device === 'ios' || device === 'android') {
-    // 移动端设备，尝试检测 App
-    const scheme = device === 'ios' ? APP_SCHEME_IOS : APP_SCHEME_ANDROID
+  console.log('开始检测App，设备类型:', device)
+  
+  if (device === 'ios') {
+    // iOS设备：直接尝试打开App，通过页面可见性变化判断是否成功
+    const scheme = APP_SCHEME_IOS
+    console.log('iOS检测App，URL Scheme:', scheme)
+    
+    // 监听页面可见性变化
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        // 页面变为不可见，说明App成功打开
+        isAppInstalled.value = true
+        console.log('iOS App已打开')
+        document.removeEventListener('visibilitychange', handleVisibilityChange)
+      }
+    }
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    
+    // 直接尝试打开App
+    window.location.href = scheme
+    
+    // 设置超时，如果App没有打开，认为未安装
+    setTimeout(() => {
+      if (!isAppInstalled.value) {
+        isAppInstalled.value = false
+        console.log('iOS App未安装')
+        document.removeEventListener('visibilitychange', handleVisibilityChange)
+      }
+    }, 1500)
+    
+  } else if (device === 'android') {
+    // Android设备：使用iframe方式检测
+    const scheme = APP_SCHEME_ANDROID
+    console.log('Android检测App，URL Scheme:', scheme)
 
-    // 使用 iframe 方式检测（iOS 兼容性更好）
+    // 使用隐藏的iframe方式，避免显示错误提示
     const iframe = document.createElement('iframe')
     iframe.style.display = 'none'
+    iframe.style.position = 'absolute'
+    iframe.style.left = '-9999px'
+    iframe.style.top = '-9999px'
+    iframe.style.width = '1px'
+    iframe.style.height = '1px'
+    iframe.style.opacity = '0'
+    iframe.style.pointerEvents = 'none'
     iframe.src = scheme
 
     const startTime = Date.now()
+    let hasResponded = false
+
+    // 使用更短的超时时间，避免长时间等待
+    const timeout = setTimeout(() => {
+      if (hasResponded) return
+      hasResponded = true
+      
+      if (iframe.parentNode) {
+        iframe.parentNode.removeChild(iframe)
+      }
+      // 超时后认为未安装，静默处理
+      isAppInstalled.value = false
+      console.log('Android App检测超时')
+    }, 800)
 
     iframe.onload = () => {
+      if (hasResponded) return
+      hasResponded = true
+      clearTimeout(timeout)
+      
       const endTime = Date.now()
       // 如果加载时间很短，说明 App 已安装
-      if (endTime - startTime < 100) {
+      if (endTime - startTime < 50) {
         isAppInstalled.value = true
-        // 使用浏览器原生 confirm 弹窗
-        if (confirm('检测到您已安装 SimiTalk，是否直接打开应用？')) {
-          handleDownload()
-        }
+        console.log('Android App已安装')
+      } else {
+        isAppInstalled.value = false
+        console.log('Android App可能未安装')
+      }
+      
+      if (iframe.parentNode) {
+        iframe.parentNode.removeChild(iframe)
       }
     }
 
     iframe.onerror = () => {
-      // 加载失败，说明 App 未安装
+      if (hasResponded) return
+      hasResponded = true
+      clearTimeout(timeout)
+      
       isAppInstalled.value = false
-    }
-
-    // 设置超时检测
-    setTimeout(() => {
+      console.log('Android App未安装')
       if (iframe.parentNode) {
         iframe.parentNode.removeChild(iframe)
       }
-    }, 300)
+    }
 
     document.body.appendChild(iframe)
+  } else {
+    // 非移动端设备，直接显示下载页面
+    isAppInstalled.value = false
+    console.log('非移动端设备，不检测App')
   }
 }
-
-// 页面加载时检测 App
-onMounted(() => {
-  // 减少延迟时间，让弹窗更快显示
-  setTimeout(() => {
-    checkAppInstalled()
-  }, 100)
-})
 
 // 应用打开判断逻辑
 const handleDownload = () => {
@@ -95,36 +150,67 @@ const handleDownload = () => {
   const isMobile = device === 'ios' || device === 'android';
 
   if (!isMobile) {
-    window.location.href = DOWNLOAD_IOS;
+    const links = getDownloadLinks()
+    window.location.href = links.ios;
     isLoading.value = false;
     return;
   }
 
+  // 直接尝试打开App
   const scheme = device === 'ios' ? APP_SCHEME_IOS : APP_SCHEME_ANDROID;
-  let timer;
-
-  function onVisibilityChange() {
-    if (document.visibilityState === 'hidden') {
-      clearTimeout(timer);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      isLoading.value = false;
-    }
-  }
-
-  document.addEventListener('visibilitychange', onVisibilityChange);
+  console.log('尝试打开App:', scheme);
+  
+  // 直接使用window.location.href打开App
   window.location.href = scheme;
-
-  timer = setTimeout(() => {
-    document.removeEventListener('visibilitychange', onVisibilityChange);
+  
+  // 设置超时检测
+  setTimeout(() => {
     isLoading.value = false;
+    // 如果App没有安装，跳转到下载页面
+    const links = getDownloadLinks()
     if (device === 'ios') {
-      // window.location.href = DOWNLOAD_IOS;
+      window.location.href = links.ios;
     } else if (device === 'android') {
-      // window.location.href = DOWNLOAD_ANDROID;
+      window.location.href = links.android;
     }
   }, 2000);
 };
 
+// 页面可见性变化处理
+const handleVisibilityChange = () => {
+  if (document.visibilityState === 'visible') {
+    console.log('页面重新可见，重新检测应用状态')
+    // 页面重新可见时，重新检测应用状态
+    setTimeout(() => {
+      checkAppInstalled()
+    }, 200)
+  }
+}
+
+// 页面加载时检测 App
+onMounted(async () => {
+  // 确保页面滚动到顶部
+  window.scrollTo({
+    top: 0,
+    behavior: 'instant'
+  });
+  
+  // 获取下载链接信息
+  await fetchDownloadInfo()
+  
+  // 延迟一点时间再检测，确保页面完全加载
+  setTimeout(() => {
+    checkAppInstalled();
+  }, 500);
+  
+  // 添加页面可见性检测
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+})
+
+// 页面卸载时清理
+onUnmounted(() => {
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+})
 // 返回上一页
 const goBack = () => {
   try {
@@ -197,7 +283,7 @@ const goBack = () => {
                   repeatCount="indefinite" />
               </circle>
             </svg>
-            正在加载...
+            {{ t('downView.loading') }}
           </template>
           <template v-else>
             {{ t('downView.downTips') }}
@@ -214,7 +300,7 @@ const goBack = () => {
                   repeatCount="indefinite" />
               </circle>
             </svg>
-            正在加载...
+            {{ t('downView.loading') }}
           </template>
           <template v-else>
             {{ t('downView.openApp') }}
