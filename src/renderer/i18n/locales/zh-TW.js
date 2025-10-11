@@ -148,6 +148,23 @@ export default {
             voiceMsg: "[語音消息]",
           },
         },
+        friendSelectDialog: {
+          addMember: "添加成員",
+          selectedCount: "已選擇",
+          contacts: "個聯系人",
+          clearSelection: "清空",
+          searchUserIdPlaceholder: "搜索用戶名和ID",
+          noMatchingContacts: "暫無匹配的聯系人",
+          complete: "完成",
+          cancel: "取消",
+          allContacts: "所有聯系人",
+          selectedContacts: "已選擇聯系人",
+          clearAll: "清空全部",
+          noSelectedContacts: "暫無選擇聯系人",
+          add: "添加",
+          added: "已添加",
+          remove: "移除"
+        },
         chatItems: {
           chatItemArticle: {
             //文章
@@ -1192,6 +1209,9 @@ export default {
           remark: "備註",
           cid: "ID",
           search: "支持搜索暱稱、備註、ID",
+          searchTags: "搜索標籤",
+          noMatchingTags: "沒有匹配的標籤",
+          noTags: "暫無標籤",
           choosed: "已選擇",
           cancelChoose: "取消選擇",
           delete: "刪除",
@@ -1207,7 +1227,14 @@ export default {
           inputTagName: "請輸入標籤名稱",
           tagNameExists: "標籤名稱已存在",
           createTagSuccess: "標籤創建成功",
-          createTagFailed: "標籤創建失敗"
+          createTagFailed: "標籤創建失敗",
+          deleteTagFailed: "標籤刪除失敗",
+          changeFriendTagFailed: "修改好友標籤失敗",
+          changeFriendTagSuccess: "修改好友標籤成功",
+          addMember: "添加成員",
+          noMembersInTag: "當前標籤暫無成員",
+          addMemberSuccess: "成功添加好友到標籤",
+          addMemberFailed: "添加標籤成員失敗"
         },
       },
       utils:{

@@ -483,4 +483,9 @@ export default {
     url: '/v1/user/removeLabel',
     glbUrl: '/v1/user/removeLabel'
   },
+  changeFriendLabel: {
+    method: 'post',
+    url: '/v1/user/changeFriendLabel',
+    glbUrl: '/v1/user/changeFriendLabel'
+  },
 };

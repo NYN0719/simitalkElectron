@@ -150,6 +150,23 @@ export default {
               voiceMsg: "[Голосовое сообщение]",
             },
           },
+          friendSelectDialog: {
+            addMember: "Добавить участника",
+            selectedCount: "Выбрано",
+            contacts: "контактов",
+            clearSelection: "Очистить",
+            searchUserIdPlaceholder: "Поиск по имени пользователя и ID",
+            noMatchingContacts: "Нет подходящих контактов",
+            complete: "Завершить",
+            cancel: "Отмена",
+            allContacts: "Все контакты",
+            selectedContacts: "Выбранные контакты",
+            clearAll: "Очистить все",
+            noSelectedContacts: "Нет выбранных контактов",
+            add: "Добавить",
+            added: "Добавлено",
+            remove: "Удалить"
+          },
           chatItems: {
             chatItemArticle: {
               //文章
@@ -1185,6 +1202,9 @@ export default {
           remark: "Заметка",
           cid: "ID",
           search: "Поддержка поиска по никнейму, заметке, ID",
+          searchTags: "Поиск тегов",
+          noMatchingTags: "Нет подходящих тегов",
+          noTags: "Нет тегов",
           choosed: "Выбрано",
           cancelChoose: "Отменить выбор",
           delete: "Удалить",
@@ -1200,7 +1220,14 @@ export default {
           inputTagName: "Введите название тега",
           tagNameExists: "Название тега уже существует",
           createTagSuccess: "Тег создан успешно",
-          createTagFailed: "Не удалось создать тег"
+          createTagFailed: "Не удалось создать тег",
+          deleteTagFailed: "Не удалось удалить тег",
+          changeFriendTagFailed: "Не удалось изменить тег друга",
+          changeFriendTagSuccess: "Тег друга успешно изменен",
+          addMember: "Добавить участника",
+          noMembersInTag: "В текущем теге нет участников",
+          addMemberSuccess: "Друзья успешно добавлены в тег",
+          addMemberFailed: "Не удалось добавить участников тега"
         },
       },
       utils:{

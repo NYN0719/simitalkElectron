@@ -150,6 +150,23 @@ export default {
             voiceMsg: "[Voice message]",
           },
         },
+        friendSelectDialog: {
+          addMember: "Add Member",
+          selectedCount: "Selected",
+          contacts: "contacts",
+          clearSelection: "Clear",
+          searchUserIdPlaceholder: "Search username and ID",
+          noMatchingContacts: "No matching contacts",
+          complete: "Complete",
+          cancel: "Cancel",
+          allContacts: "All Contacts",
+          selectedContacts: "Selected Contacts",
+          clearAll: "Clear All",
+          noSelectedContacts: "No selected contacts",
+          add: "Add",
+          added: "Added",
+          remove: "Remove"
+        },
         chatItems: {
           chatItemArticle: {
             //Article
@@ -1235,6 +1252,9 @@ export default {
           remark: "Remark",
           cid: "ID",
           search: "Support search by nickname, remark, ID",
+          searchTags: "Search tags",
+          noMatchingTags: "No matching tags",
+          noTags: "No tags",
           choosed: "Choosed",
           cancelChoose: "Cancel Choose",
           delete: "Delete",
@@ -1250,7 +1270,14 @@ export default {
           inputTagName: "Enter tag name",
           tagNameExists: "Tag name already exists",
           createTagSuccess: "Tag created successfully",
-          createTagFailed: "Failed to create tag"
+          createTagFailed: "Failed to create tag",
+          deleteTagFailed: "Failed to delete tag",
+          changeFriendTagFailed: "Failed to change friend tag",
+          changeFriendTagSuccess: "Friend tag changed successfully",
+          addMember: "Add Member",
+          noMembersInTag: "No members in current tag",
+          addMemberSuccess: "Successfully added friends to tag",
+          addMemberFailed: "Failed to add tag members"
         },
       },
       utils:{

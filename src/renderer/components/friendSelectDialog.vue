@@ -1,0 +1,576 @@
+<template>
+  <el-dialog
+    v-model="visible"
+    :title="getI18nPath('addMember')"
+    width="800px"
+    :before-close="handleClose"
+    class="friend-select-dialog"
+  >
+    <div class="dialog-content">
+      
+
+      <!-- 左右两列布局 -->
+      <div class="two-column-layout">
+        
+        <!-- 左侧：所有好友列表 -->
+        <div class="left-column">
+            <!-- 搜索框 -->
+      <div class="search-section">
+        <el-input
+          v-model="searchKeyword"
+          :placeholder="getI18nPath('searchUserIdPlaceholder')"
+          clearable
+          class="search-input"
+        >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+        </el-input>
+      </div>
+          <div class="column-header">
+            <span class="column-title">{{ getI18nPath('allContacts') }}</span>
+            <span class="friend-count">({{ availableFriends.length }})</span>
+          </div>
+          <div class="friends-list">
+            <div class="list-container">
+              <!-- 联系人分组显示 -->
+              <div v-for="group in groupedFriends" :key="group.friendNickLetter" class="friend-group">
+                <div class="group-header">{{ group.friendNickLetter }}</div>
+                <div class="group-content">
+                  <div
+                    v-for="friend in group.data"
+                    :key="friend.userId"
+                    class="friend-item"
+                    :class="{ selected: isSelected(friend.userId) }"
+                    @click="addFriend(friend)"
+                  >
+                    <div class="friend-avatar">
+                      <CommonAvatarImage
+                        class="header"
+                        style="border-radius: 12px; width: 36px; height: 36px"
+                        fit="cover"
+                        :url="friend.userHeadUrl"
+                        :name="`user-${friend.userId}`"
+                      />
+                    </div>
+                    <div class="friend-info">
+                      <div class="friend-name">{{ friend.markName || friend.userNick }}</div>
+                      <div class="friend-id">{{ friend.userName }}</div>
+                    </div>
+                    <div class="friend-action">
+                      <el-button 
+                        v-if="!isSelected(friend.userId)"
+                        type="primary" 
+                        size="small" 
+                        plain
+                        @click.stop="addFriend(friend)"
+                      >
+                        {{ getI18nPath('add') }}
+                      </el-button>
+                      <span v-else class="added-text">{{ getI18nPath('added') }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 无搜索结果 -->
+              <div v-if="groupedFriends.length === 0" class="no-results">
+                <div class="no-results-text">{{ getI18nPath('noMatchingContacts') }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：已选择好友列表 -->
+        <div class="right-column">
+          <div class="column-header">
+            <span class="column-title">{{ getI18nPath('selectedContacts') }}</span>
+            <span class="friend-count">({{ selectedFriends.length }})</span>
+            <el-button 
+              v-if="selectedFriends.length > 0"
+              type="text" 
+              size="small"
+              @click="clearSelection"
+              class="clear-btn"
+            >
+              {{ getI18nPath('clearAll') }}
+            </el-button>
+          </div>
+          <div class="selected-friends-list">
+            <div class="selected-list-container">
+              <div v-if="selectedFriends.length === 0" class="empty-selected">
+                <div class="empty-text">{{ getI18nPath('noSelectedContacts') }}</div>
+              </div>
+              <div
+                v-for="friend in selectedFriends"
+                :key="friend.id"
+                class="selected-friend-item"
+              >
+                <div class="friend-avatar">
+                  <CommonAvatarImage
+                    class="header"
+                    style="border-radius: 12px; width: 36px; height: 36px"
+                    fit="cover"
+                    :url="friend.userHeadUrl"
+                    :name="`user-${friend.userId}`"
+                  />
+                </div>
+                <div class="friend-info">
+                  <div class="friend-name">{{ friend.markName || friend.userNick }}</div>
+                  <div class="friend-id">{{ friend.userName }}</div>
+                </div>
+                <div class="friend-action">
+                  <el-button 
+                    type="danger" 
+                    size="small" 
+                    plain
+                    @click="removeFriend(friend)"
+                  >
+                    {{ getI18nPath('remove') }}
+                  </el-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部按钮 -->
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="handleClose">{{ getI18nPath('cancel') }}</el-button>
+        <el-button 
+          type="primary" 
+          @click="handleConfirm"
+          :disabled="selectedFriends.length === 0"
+        >
+          {{ getI18nPath('complete') }}({{ selectedFriends.length }})
+        </el-button>
+      </div>
+    </template>
+  </el-dialog>
+</template>
+
+<script setup>
+import { ref, computed, watch, onMounted } from 'vue'
+import CommonAvatarImage from './commonAvatarImage.vue'
+import { Search } from '@element-plus/icons-vue'
+import useI18nPath from '@/hook/useI18n'
+import { useAsyncData } from "@/api";
+import { getUserInfo } from "@/store";
+
+const { getI18nPath } = useI18nPath(__I18N_PATH__)
+
+// Props
+const props = defineProps({
+  modelValue: {
+    type: Boolean,
+    default: false
+  },
+  friends: {
+    type: Array,
+    default: () => []
+  },
+  excludeIds: {
+    type: Array,
+    default: () => []
+  }
+})
+
+// Emits
+const emit = defineEmits(['update:modelValue', 'confirm'])
+
+// 响应式数据
+const visible = ref(true)
+const searchKeyword = ref('')
+const selectedFriends = ref([])
+const groupedFriends = ref([]);
+
+onMounted(() => {
+  getAllFriendList();
+})
+
+// 监听modelValue变化
+watch(() => props.modelValue, (newVal) => {
+  visible.value = newVal
+  if (newVal) {
+    // 弹窗打开时重置状态
+    searchKeyword.value = ''
+    selectedFriends.value = []
+  }
+})
+
+watch(visible, (newVal) => {
+  emit('update:modelValue', newVal)
+})
+
+const getAllFriendList = async () => {
+  const userInfo = await getUserInfo();
+  const data = await useAsyncData("userFiendList", {
+    userId: userInfo.id
+  });
+  groupedFriends.value = data?.content?.data || [];
+}
+
+// 过滤可选择的好友（排除已在标签中的好友）
+const availableFriends = computed(() => {
+  return []
+})
+
+
+// 根据搜索关键词过滤好友
+const filteredFriends = computed(() => {
+  if (!searchKeyword.value?.trim()) {
+    return availableFriends.value
+  }
+
+  const searchTerm = searchKeyword.value.toLowerCase().trim()
+  return availableFriends.value.filter(friend => {
+    const userNick = friend.userNick?.toLowerCase() || ''
+    const remark = friend.remark?.toLowerCase() || ''
+    const cid = friend.cid?.toLowerCase() || ''
+    
+    return userNick.includes(searchTerm) || 
+           remark.includes(searchTerm) || 
+           cid.includes(searchTerm)
+  })
+})
+
+
+// 检查好友是否被选中
+const isSelected = (friendId) => {
+  return selectedFriends.value.some(friend => friend.userId === friendId)
+}
+
+// 添加好友到选择列表
+const addFriend = (friend) => {
+  if (!isSelected(friend.userId)) {
+    selectedFriends.value.push(friend)
+  }
+}
+
+// 从选择列表中移除好友
+const removeFriend = (friend) => {
+  const index = selectedFriends.value.findIndex(f => f.userId === friend.userId)
+  if (index > -1) {
+    selectedFriends.value.splice(index, 1)
+  }
+}
+
+// 切换好友选择状态（保留兼容性）
+const toggleFriend = (friend) => {
+  const index = selectedFriends.value.findIndex(f => f.userId === friend.userId)
+  if (index > -1) {
+    selectedFriends.value.splice(index, 1)
+  } else {
+    selectedFriends.value.push(friend)
+  }
+}
+
+// 清空选择
+const clearSelection = () => {
+  selectedFriends.value = []
+}
+
+// 关闭弹窗
+const handleClose = () => {
+  visible.value = false
+}
+
+// 确认选择
+const handleConfirm = () => {
+  emit('confirm', selectedFriends.value)
+  visible.value = false
+}
+</script>
+
+<style scoped lang="less">
+.friend-select-dialog {
+  :deep(.el-dialog) {
+    border-radius: 8px;
+  }
+  
+  :deep(.el-dialog__header) {
+    padding: 20px 20px 0;
+    border-bottom: 1px solid #f0f0f0;
+    
+    .el-dialog__title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+  }
+  
+  :deep(.el-dialog__body) {
+    padding: 0;
+    max-height: 600px;
+    overflow: hidden;
+  }
+  
+  :deep(.el-dialog__footer) {
+    padding: 15px 20px 20px;
+    border-top: 1px solid #f0f0f0;
+  }
+}
+
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  height: 600px;
+}
+
+.search-section {
+  padding: 15px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  
+  .search-input {
+    width: 100%;
+  }
+}
+
+// 左右两列布局
+.two-column-layout {
+  display: flex;
+  flex: 1;
+  height: calc(100% - 70px); // 减去搜索框高度
+  overflow: hidden;
+}
+
+.left-column,
+.right-column {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.left-column {
+  flex: 1;
+  border-right: 1px solid #f0f0f0;
+}
+
+.right-column {
+    flex: 1;
+  background-color: #fafafa;
+}
+
+.column-header {
+  padding: 15px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #fff;
+  
+  .column-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+  }
+  
+  .friend-count {
+    font-size: 12px;
+    color: #666;
+  }
+  
+  .clear-btn {
+    margin-left: auto;
+    font-size: 12px;
+    color: #409eff;
+    
+    &:hover {
+      color: #66b1ff;
+    }
+  }
+}
+
+.friends-list {
+  flex: 1;
+  overflow: hidden;
+  
+  .list-container {
+    height: 100%;
+    overflow-y: auto;
+    padding: 0 20px;
+  }
+}
+
+.selected-friends-list {
+  flex: 1;
+  overflow: hidden;
+  
+  .selected-list-container {
+    height: 100%;
+    overflow-y: auto;
+    padding: 0 20px;
+  }
+}
+
+.friend-group {
+  margin-bottom: 20px;
+  
+  .group-header {
+    padding: 10px 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #666;
+  }
+}
+
+.friend-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s;
+  
+  &:hover {
+    background-color: #f8f9fa;
+  }
+  
+  &.selected {
+    background-color: #e3f2fd;
+  }
+  
+  .friend-avatar {
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  
+  .friend-info {
+    flex: 1;
+    min-width: 0;
+    
+    .friend-name {
+      font-size: 14px;
+      color: #333;
+      font-weight: 500;
+      margin-bottom: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .friend-id {
+      font-size: 12px;
+      color: #999;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+  
+  .friend-action {
+    margin-left: 12px;
+    flex-shrink: 0;
+    
+    .added-text {
+      font-size: 12px;
+      color: #67c23a;
+      font-weight: 500;
+    }
+  }
+}
+
+.selected-friend-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-radius: 6px;
+  transition: all 0.2s;
+  
+  &:hover {
+    background-color: #f0f0f0;
+  }
+  
+  .friend-avatar {
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  
+  .friend-info {
+    flex: 1;
+    min-width: 0;
+    
+    .friend-name {
+      font-size: 14px;
+      color: #333;
+      font-weight: 500;
+      margin-bottom: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .friend-id {
+      font-size: 12px;
+      color: #999;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+  
+  .friend-action {
+    margin-left: 12px;
+    flex-shrink: 0;
+  }
+}
+
+.empty-selected {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  
+  .empty-text {
+    color: #999;
+    font-size: 14px;
+  }
+}
+
+.no-results {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  
+  .no-results-text {
+    color: #999;
+    font-size: 14px;
+  }
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  
+  .el-button {
+    min-width: 80px;
+  }
+}
+
+// 滚动条样式
+.list-container::-webkit-scrollbar,
+.selected-list-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.list-container::-webkit-scrollbar-track,
+.selected-list-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.list-container::-webkit-scrollbar-thumb,
+.selected-list-container::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+  
+  &:hover {
+    background: #a8a8a8;
+  }
+}
+</style>

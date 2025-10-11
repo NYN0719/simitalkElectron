@@ -53,7 +53,7 @@
               :class="{ active: activeTab === 'tags' && selectedTag === tag.id }"
               @click="selectTag(tag.id)"
             >
-              <div>{{ tag.labelName }} ({{ getTagContactCount(tag.id) }}) </div>
+              <div>{{ tag.labelName }} ({{ tag.userFriendIdList.length }}) </div>
               <el-icon class="delete-tag-icon" @click="deleteTag(tag.id)"><Close /></el-icon>
             </div>
             
@@ -76,6 +76,8 @@
                   @keyup.enter="createTag"
                   @blur="cancelNewTag"
                   ref="newTagInputRef"
+                  maxlength="20"
+                  show-word-limit
                 />
               </div>
             </div>
@@ -100,7 +102,7 @@
           </div>
         </div>
         <!-- 联系人列表 -->
-        <div class="contact-list">
+        <div class="contact-list" v-if="activeTab !== 'tags' || filteredContacts.length > 0">
           <div class="list-header">
             <div class="checkbox-column">
               <el-checkbox
@@ -192,12 +194,28 @@
                     placement="bottom"
                     width="100"
                     trigger="click"
+                    @hide="clearTagFilter"
                   >
-                    <template #reference><span @click.stop="addTag(contact)">添加标签</span></template>
-                    
-                    <div>
-                      <div v-for="tag in tags" :key="tag.id" @click="addTag(contact, tag.id)">
+                    <template #reference><span @click.stop="null">添加标签</span></template>
+                    <el-input 
+                      v-model="tagFilterKeyword"
+                      :placeholder="getI18nPath('searchTags')"
+                      clearable
+                      size="small"
+                      maxlength="20"
+                      show-word-limit
+                    />
+                    <div class="tag-list-container">
+                      <div 
+                        v-for="tag in filteredTags" 
+                        :key="tag.id" 
+                        class="tag-option"
+                        @click="changeFriendTag(contact, tag)"
+                      >
                         {{ tag.labelName }}
+                      </div>
+                      <div v-if="filteredTags.length === 0" class="no-tags">
+                        {{ tagFilterKeyword ? getI18nPath('noMatchingTags') : getI18nPath('noTags') }}
                       </div>
                     </div>
                   </el-popover>
@@ -205,6 +223,11 @@
               </div>
             </RecycleScroller>
           </div>
+        </div>
+        <!-- 标签无成员时的提示和添加按钮 -->
+        <div v-if="activeTab === 'tags' && selectedTag && filteredContacts.length === 0" class="empty-tag-hint">
+          <div class="empty-text">{{ getI18nPath("noMembersInTag") }}</div>
+          <el-button type="primary" @click="addTagMember">{{ getI18nPath("addMember") }}</el-button>
         </div>
 
         <!-- 底部操作栏 -->
@@ -250,6 +273,14 @@
         </div>
       </div>
     </div>
+
+    <!-- 好友选择弹窗 -->
+    <FriendSelectDialog
+      v-if="showFriendSelectDialog"
+      :friends="allContacts"
+      :exclude-ids="getCurrentTagFriendIds"
+      @confirm="handleFriendSelectConfirm"
+    />
   </div>
 </template>
 
@@ -271,6 +302,7 @@ import {
 } from "@/common/utils/init";
 import { createMessage } from "@/common/plugins/globalMessage";
 import authBadge from "@/components/authBadge.vue";
+import FriendSelectDialog from "@/components/friendSelectDialog.vue";
 
 // 响应式数据
 const activeTab = ref("all");
@@ -290,6 +322,10 @@ const isTagsExpanded = ref(false);
 const showNewTagInput = ref(false);
 const newTagName = ref("");
 const selectedTag = ref(null);
+const tagFilterKeyword = ref(""); // 标签筛选关键词
+
+// 好友选择弹窗相关数据
+const showFriendSelectDialog = ref(false);
 
 // 计算属性
 const filteredContacts = computed(() => {
@@ -306,9 +342,8 @@ const filteredContacts = computed(() => {
       contacts = allContacts.value.filter(contact => !contact.tags || contact.tags.length === 0);
     } else {
       // 显示有指定标签的联系人
-      contacts = allContacts.value.filter(contact => 
-        contact.tags && contact.tags.includes(selectedTag.value)
-      );
+      const idList = tags.value.find(item=> item.id === selectedTag.value).userFriendIdList;
+      contacts = allContacts.value.filter(contact => idList.includes(contact.id));
     }
   }
 
@@ -335,6 +370,18 @@ const filteredContacts = computed(() => {
 
 const selectedCount = computed(() => {
   return filteredContacts.value.filter((contact) => contact.selected).length;
+});
+
+// 过滤后的标签列表
+const filteredTags = computed(() => {
+  if (!tagFilterKeyword.value?.trim()) {
+    return tags.value;
+  }
+  
+  const searchTerm = tagFilterKeyword.value.toLowerCase().trim();
+  return tags.value.filter(tag => 
+    tag.labelName?.toLowerCase().includes(searchTerm)
+  );
 });
 
 // 滚动到选中的联系人
@@ -633,13 +680,6 @@ const getUntaggedCount = () => {
   return allContacts.value.filter(contact => !contact.tags || contact.tags.length === 0).length;
 };
 
-// 获取指定标签的联系人数量
-const getTagContactCount = (tagId) => {
-  return allContacts.value.filter(contact => 
-    contact.tags && contact.tags.includes(tagId)
-  ).length;
-};
-
 // 创建新标签
 const createTag = async () => {
   if (!newTagName.value.trim()) {
@@ -724,8 +764,68 @@ const initTags = async () => {
   }
 };
 
-const addTag = (contact) => {
-  console.log(contact);
+const changeFriendTag = async (contact, tag) => {
+  const res = await useAsyncData("changeFriendLabel", { 
+    userId: userInfo.value.id, 
+    friendUserId: contact.id, 
+    labelIdList: [tag.id],
+    // friendLabelName: [tag.labelName]
+  });
+  if(res.resultCode != 200){
+    createMessage(getI18nPath("changeFriendTagFailed"));
+    return;
+  }
+  createMessage(getI18nPath("changeFriendTagSuccess"));
+  initTags();
+};
+
+// 添加标签成员
+const addTagMember = () => {
+  showFriendSelectDialog.value = true;
+};
+
+// 获取当前标签已有的好友ID列表
+const getCurrentTagFriendIds = computed(() => {
+  if (!selectedTag.value) return [];
+  const currentTag = tags.value.find(tag => tag.id === selectedTag.value);
+  return currentTag ? currentTag.userFriendIdList || [] : [];
+});
+
+// 处理好友选择确认
+const handleFriendSelectConfirm = async (selectedFriends) => {
+  if (!selectedTag.value || selectedFriends.length === 0) {
+    return;
+  }
+
+  try {
+    // 批量添加好友到标签
+    const friendIds = selectedFriends.map(friend => friend.id);
+    
+    for (const friendId of friendIds) {
+      const res = await useAsyncData("changeFriendLabel", { 
+        userId: userInfo.value.id, 
+        friendUserId: friendId, 
+        labelIdList: [selectedTag.value]
+      });
+      
+      if (res.resultCode !== 200) {
+        console.error(`添加好友 ${friendId} 到标签失败:`, res);
+      }
+    }
+    
+    // 刷新标签数据
+    await initTags();
+    createMessage(getI18nPath("addMemberSuccess"));
+    
+  } catch (error) {
+    console.error("添加标签成员失败:", error);
+    createMessage(getI18nPath("addMemberFailed"));
+  }
+};
+
+// 清空标签筛选
+const clearTagFilter = () => {
+  tagFilterKeyword.value = "";
 };
 
 const getAllFriendList = async (inputData) => {
@@ -1192,6 +1292,22 @@ onMounted(async () => {
       }
     }
   }
+
+  // 空标签提示样式
+  .empty-tag-hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+    
+    .empty-text {
+      color: #999;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+  }
 }
 
 // 搜索高亮样式
@@ -1199,5 +1315,39 @@ onMounted(async () => {
   color: #397ff9 !important;
   font-weight: bold !important;
   transition: all 0.2s ease !important;
+}
+
+// 标签弹窗样式
+:deep(.el-popover) {
+  .tag-list-container {
+    margin-top: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+    
+    .tag-option {
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+      color: #333;
+      font-size: 14px;
+      
+      &:hover {
+        background-color: #f5f5f5;
+        color: #5e6b8f;
+      }
+      
+      &:active {
+        background-color: #e8e8e8;
+      }
+    }
+    
+    .no-tags {
+      padding: 12px;
+      text-align: center;
+      color: #999;
+      font-size: 13px;
+    }
+  }
 }
 </style>

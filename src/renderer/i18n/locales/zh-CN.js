@@ -150,6 +150,23 @@ export default {
             voiceMsg: "[语音消息]",
           },
         },
+        friendSelectDialog: {
+          addMember: "添加成员",
+          selectedCount: "已选择",
+          contacts: "个联系人",
+          clearSelection: "清空",
+          searchUserIdPlaceholder: "搜索用户名和ID",
+          noMatchingContacts: "暂无匹配的联系人",
+          complete: "完成",
+          cancel: "取消",
+          allContacts: "所有联系人",
+          selectedContacts: "已选择联系人",
+          clearAll: "清空全部",
+          noSelectedContacts: "暂无选择联系人",
+          add: "添加",
+          added: "已添加",
+          remove: "移除"
+        },
         chatItems: {
           chatItemArticle: {
             //文章
@@ -1186,6 +1203,9 @@ export default {
           remark: "备注",
           cid: "ID",
           search: "支持搜索昵称、备注、ID",
+          searchTags: "搜索标签",
+          noMatchingTags: "没有匹配的标签",
+          noTags: "暂无标签",
           choosed: "已选择",
           cancelChoose: "取消选择",
           delete: "删除",
@@ -1201,7 +1221,14 @@ export default {
           inputTagName: "请输入标签名称",
           tagNameExists: "标签名称已存在",
           createTagSuccess: "标签创建成功",
-          createTagFailed: "标签创建失败"
+          createTagFailed: "标签创建失败",
+          deleteTagFailed: "标签删除失败",
+          changeFriendTagFailed: "修改好友标签失败",
+          changeFriendTagSuccess: "修改好友标签成功",
+          addMember: "添加成员",
+          noMembersInTag: "当前标签暂无成员",
+          addMemberSuccess: "成功添加好友到标签",
+          addMemberFailed: "添加标签成员失败"
         },
       },
       utils:{
