@@ -1194,6 +1194,13 @@ export default {
           person: "человек",
           deleteSuccess: "Удалено успешно",
           addRemark: "Добавить заметку",
+          tags: "Теги",
+          noTag: "Без тегов",
+          newTag: "Новый тег",
+          inputTagName: "Введите название тега",
+          tagNameExists: "Название тега уже существует",
+          createTagSuccess: "Тег создан успешно",
+          createTagFailed: "Не удалось создать тег"
         },
       },
       utils:{

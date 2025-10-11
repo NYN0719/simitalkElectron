@@ -1244,6 +1244,13 @@ export default {
           person: "Person",
           deleteSuccess: "Delete successfully",
           addRemark: "Add remark",
+          tags: "Tags",
+          noTag: "No Tags",
+          newTag: "New Tag",
+          inputTagName: "Enter tag name",
+          tagNameExists: "Tag name already exists",
+          createTagSuccess: "Tag created successfully",
+          createTagFailed: "Failed to create tag"
         },
       },
       utils:{

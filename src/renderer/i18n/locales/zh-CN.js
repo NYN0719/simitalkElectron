@@ -1195,6 +1195,13 @@ export default {
           person: "人",
           deleteSuccess: "删除成功",
           addRemark: "添加备注",
+          tags: "标签",
+          noTag: "无标签",
+          newTag: "新建标签",
+          inputTagName: "请输入标签名称",
+          tagNameExists: "标签名称已存在",
+          createTagSuccess: "标签创建成功",
+          createTagFailed: "标签创建失败"
         },
       },
       utils:{

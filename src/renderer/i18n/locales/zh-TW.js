@@ -1185,7 +1185,7 @@ export default {
           disbandGroup: '解散該群聊'
         },
         AddressBook: {
-          addressBook: "联系人管理",
+          addressBook: "聯絡人管理",
           all: "全部",
           blacklist: "黑名單",
           nickname: "暱稱",
@@ -1196,11 +1196,18 @@ export default {
           cancelChoose: "取消選擇",
           delete: "刪除",
           removeBlacklist: "移出黑名單",
-          saveRemarkFailed: "保存备注失败",
-          saveRemarkSuccess: "备注修改成功",
+          saveRemarkFailed: "保存備註失敗",
+          saveRemarkSuccess: "備註修改成功",
           person: "人",
           deleteSuccess: "刪除成功",
           addRemark: "添加備註",
+          tags: "標籤",
+          noTag: "無標籤",
+          newTag: "新建標籤",
+          inputTagName: "請輸入標籤名稱",
+          tagNameExists: "標籤名稱已存在",
+          createTagSuccess: "標籤創建成功",
+          createTagFailed: "標籤創建失敗"
         },
       },
       utils:{

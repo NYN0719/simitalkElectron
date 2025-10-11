@@ -20,6 +20,67 @@
         >
           {{ getI18nPath("blacklist") }} ({{ blacklistContacts.length }})
         </div>
+        <div class="tags-section">
+          <div
+            class="nav-item tags-header"
+            :class="{ active: activeTab === 'tags' }"
+            @click="toggleTagsSection"
+          >
+            <span>{{ getI18nPath("tags") }}</span>
+            <el-icon 
+              class="expand-icon" 
+              :class="{ expanded: isTagsExpanded }"
+            >
+              <ArrowDown />
+            </el-icon>
+          </div>
+          
+          <div class="tags-list" v-show="isTagsExpanded">
+            <!-- 无标签 -->
+            <div
+              class="tag-item"
+              :class="{ active: activeTab === 'tags' && selectedTag === null }"
+              @click="selectTag(null)"
+            >
+              {{ getI18nPath("noTag") }} ({{ getUntaggedCount() }})
+            </div>
+            
+            <!-- 标签列表 -->
+            <div
+              v-for="tag in tags"
+              :key="tag.id"
+              class="tag-item"
+              :class="{ active: activeTab === 'tags' && selectedTag === tag.id }"
+              @click="selectTag(tag.id)"
+            >
+              <div>{{ tag.labelName }} ({{ getTagContactCount(tag.id) }}) </div>
+              <el-icon class="delete-tag-icon" @click="deleteTag(tag.id)"><Close /></el-icon>
+            </div>
+            
+            <!-- 新建标签 -->
+            <div class="new-tag-section">
+              <div
+                v-if="!showNewTagInput"
+                class="new-tag-button"
+                @click="showNewTagInput = true"
+              >
+                <el-icon><Plus /></el-icon>
+                {{ getI18nPath("newTag") }}
+              </div>
+              
+              <div v-else class="new-tag-input">
+                <el-input
+                  v-model="newTagName"
+                  :placeholder="getI18nPath('inputTagName')"
+                  size="small"
+                  @keyup.enter="createTag"
+                  @blur="cancelNewTag"
+                  ref="newTagInputRef"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- 右侧内容区域 -->
@@ -53,6 +114,7 @@
               {{ getI18nPath("nickname") }}</div>
             <div class="remark-column">{{ getI18nPath("remark") }}</div>
             <div class="cid-column">{{ getI18nPath("cid") }}</div>
+            <div class="tag-column">{{ getI18nPath("tags") }}</div>
           </div>
           <div
             class="contact-list-container"
@@ -125,6 +187,21 @@
                   class="cid-column"
                   v-html="getHighlightedText(contact.cid)"
                 ></div>
+                <div class="tag-column" >
+                  <el-popover
+                    placement="bottom"
+                    width="100"
+                    trigger="click"
+                  >
+                    <template #reference><span @click.stop="addTag(contact)">添加标签</span></template>
+                    
+                    <div>
+                      <div v-for="tag in tags" :key="tag.id" @click="addTag(contact, tag.id)">
+                        {{ tag.labelName }}
+                      </div>
+                    </div>
+                  </el-popover>
+                </div>
               </div>
             </RecycleScroller>
           </div>
@@ -178,7 +255,8 @@
 
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from "vue";
-import { ElCheckbox } from "element-plus";
+import { ElCheckbox, ElIcon, ElInput } from "element-plus";
+import { ArrowDown, Plus } from "@element-plus/icons-vue";
 import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
@@ -204,13 +282,35 @@ const scrollerRef = ref(null);
 const loading = ref(false);
 // 联系人数据
 const allContacts = ref([]);
-
 const blacklistContacts = ref([]);
+
+// 标签管理相关数据
+const tags = ref([]);
+const isTagsExpanded = ref(false);
+const showNewTagInput = ref(false);
+const newTagName = ref("");
+const selectedTag = ref(null);
 
 // 计算属性
 const filteredContacts = computed(() => {
-  const contacts =
-    activeTab.value === "all" ? allContacts.value : blacklistContacts.value;
+  let contacts = [];
+  
+  if (activeTab.value === "all") {
+    contacts = allContacts.value;
+  } else if (activeTab.value === "blacklist") {
+    contacts = blacklistContacts.value;
+  } else if (activeTab.value === "tags") {
+    // 根据选中的标签过滤联系人
+    if (selectedTag.value === null) {
+      // 显示无标签的联系人
+      contacts = allContacts.value.filter(contact => !contact.tags || contact.tags.length === 0);
+    } else {
+      // 显示有指定标签的联系人
+      contacts = allContacts.value.filter(contact => 
+        contact.tags && contact.tags.includes(selectedTag.value)
+      );
+    }
+  }
 
   if (!searchKeyword.value?.trim()) {
     return contacts;
@@ -503,8 +603,131 @@ const genFriendData = (friend) => {
     artificialType: friend.artificialType,
     selected: false,
     editRemark: false,
+    tags: friend.tags || [], // 添加标签字段
   };
 };
+
+// 标签管理相关方法
+const newTagInputRef = ref(null);
+
+// 切换标签区域展开/折叠
+const toggleTagsSection = () => {
+  if (activeTab.value === 'tags') {
+    isTagsExpanded.value = !isTagsExpanded.value;
+  } else {
+    activeTab.value = 'tags';
+    isTagsExpanded.value = true;
+    selectedTag.value = null; // 默认选择无标签
+  }
+};
+
+// 选择标签
+const selectTag = (tagId) => {
+  activeTab.value = 'tags';
+  selectedTag.value = tagId;
+  clearSelection();
+};
+
+// 获取无标签联系人数量
+const getUntaggedCount = () => {
+  return allContacts.value.filter(contact => !contact.tags || contact.tags.length === 0).length;
+};
+
+// 获取指定标签的联系人数量
+const getTagContactCount = (tagId) => {
+  return allContacts.value.filter(contact => 
+    contact.tags && contact.tags.includes(tagId)
+  ).length;
+};
+
+// 创建新标签
+const createTag = async () => {
+  if (!newTagName.value.trim()) {
+    cancelNewTag();
+    return;
+  }
+
+  const tagName = newTagName.value.trim();
+  
+  // 检查标签名是否已存在
+  if (tags.value.some(tag => tag.labelName === tagName)) {
+    createMessage(getI18nPath("tagNameExists"));
+    return;
+  }
+
+  try {
+    // 这里应该调用API创建标签
+    const newTag = {
+      id: Date.now().toString(), // 临时ID，实际应该从服务器返回
+      labelName: tagName,
+      createdAt: new Date().toISOString()
+    };
+
+    const res = await useAsyncData("createLabel", { userId: userInfo.value.id, labelName: tagName });
+    if(res.resultCode != 200){
+      createMessage(getI18nPath("createTagFailed"));
+      return;
+    }
+    
+    //tags.value.push();
+    initTags();
+    createMessage(getI18nPath("createTagSuccess"));
+    
+    // 重置输入状态
+    newTagName.value = "";
+    showNewTagInput.value = false;
+  } catch (error) {
+    console.error("创建标签失败:", error);
+    createMessage(getI18nPath("createTagFailed"));
+  }
+};
+
+const deleteTag = async(tagId) => {
+  const res = await useAsyncData("removeLabel", { userId: userInfo.value.id, labelId: tagId });
+  if(res.resultCode != 200){
+    createMessage(getI18nPath("deleteTagFailed"));
+    return;
+  }
+  initTags();
+};
+
+// 监听新建标签输入框显示状态，自动聚焦
+watch(showNewTagInput, (newVal) => {
+  if (newVal) {
+    nextTick(() => {
+      newTagInputRef.value?.focus();
+    });
+  }
+});
+
+// 取消新建标签
+const cancelNewTag = () => {
+  newTagName.value = "";
+  showNewTagInput.value = false;
+};
+
+// 初始化标签数据
+const initTags = async () => {
+  try {
+    // 这里应该从API获取标签列表
+    const response = await useAsyncData("getLabelList", { userId: userInfo.value.id });
+    tags.value = response?.content?.labelInfo || [];
+    
+    // 临时模拟数据
+    // tags.value = [
+    //   { id: "1", name: "标签1", createdAt: new Date().toISOString() },
+    //   { id: "2", name: "标签2", createdAt: new Date().toISOString() }
+    // ];
+  } catch (error) {
+    console.error("获取标签列表失败:", error);
+    tags.value = [];
+  }
+};
+
+const addTag = (contact) => {
+  console.log(contact);
+};
+
 const getAllFriendList = async (inputData) => {
   loading.value = true;
   try {
@@ -558,6 +781,7 @@ const userInfo = ref(null);
 onMounted(async () => {
   userInfo.value = await getUserInfo();
   initAndSyncDataDB();
+  initTags(); // 初始化标签数据
   const systemInfo = await ipcRenderer.invoke("get-system-info");
   if (systemInfo.osName !== "macOS") {
     isMac.value = false;
@@ -608,6 +832,102 @@ onMounted(async () => {
           background-color: #e1e1e1;
           color: #000;
           font-weight: 500;
+        }
+      }
+
+      // 标签相关样式
+      .tags-section {
+        .tags-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          
+          .expand-icon {
+            transition: transform 0.2s;
+            font-size: 12px;
+            color: #666;
+            
+            &.expanded {
+              transform: rotate(180deg);
+            }
+          }
+        }
+
+        .tags-list {
+          padding-left: 0;
+          
+          .tag-item {
+            padding: 12px 20px 12px 40px;
+            cursor: pointer;
+            color: #666;
+            font-size: 13px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            
+            &:hover {
+              background-color: #e8e8e8;
+              color: #000;
+
+              .delete-tag-icon {
+                display: inline-block;
+              }
+            }
+            
+            &.active {
+              background-color: #e1e1e1;
+              color: #000;
+              font-weight: 500;
+            }
+
+            .delete-tag-icon {
+              cursor: pointer;
+              font-size: 12px;
+              color: #666;
+              display: none;
+            }
+          }
+          
+          .new-tag-section {
+            padding: 8px 20px 8px 40px;
+            
+            .new-tag-button {
+              display: flex;
+              align-items: center;
+              gap: 6px;
+              padding: 8px 0;
+              cursor: pointer;
+              color: #5e6b8f;
+              font-size: 13px;
+              transition: all 0.2s;
+              
+              &:hover {
+                color: #4a5a7a;
+              }
+              
+              .el-icon {
+                font-size: 12px;
+              }
+            }
+            
+            .new-tag-input {
+              padding: 4px 0;
+              
+              :deep(.el-input) {
+                .el-input__wrapper {
+                  background-color: #f5f5f5;
+                  border: 1px solid #ddd;
+                  border-radius: 4px;
+                  box-shadow: none;
+                  
+                  &.is-focus {
+                    border-color: #5e6b8f;
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -693,7 +1013,7 @@ onMounted(async () => {
             flex: 1;
             color: #000;
             padding: 0 10px;
-            min-width: 0; // 允许flex项目缩小
+            min-width: 175px; // 允许flex项目缩小
             overflow: hidden; // 确保超出部分被隐藏
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -729,6 +1049,11 @@ onMounted(async () => {
           }
 
           .cid-column {
+            flex: 1;
+            color: #000;
+            padding: 0 10px;
+          }
+          .tag-column {
             flex: 1;
             color: #000;
             padding: 0 10px;
@@ -788,6 +1113,7 @@ onMounted(async () => {
             font-weight: 500;
             color: #000;
             overflow: hidden; // 确保超出部分被隐藏
+            min-width: 135px;
             
             :deep(.nickname) {
               display: inline-block;
@@ -810,6 +1136,11 @@ onMounted(async () => {
           }
 
           .cid-column {
+            flex: 1;
+            color: #000;
+            padding: 0 10px;
+          }
+          .tag-column {
             flex: 1;
             color: #000;
             padding: 0 10px;
