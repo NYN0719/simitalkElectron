@@ -498,6 +498,17 @@ ipcMain.on('clear-new-message-sessions', (event) => {
 });
 ipcMain.handle('syncCreateBlacklistTables', createBlacklistTables)
 
+// 添加好友时 搜索已是好友时 去获取好友备注
+ipcMain.handle('getFriendMarkName', async (event, userId) => {
+  try {
+    const friend = await FriendManager.getFriendByUserId(userId);
+    return friend ? friend.markName : '';
+  } catch (error) {
+    console.error('获取好友备注失败:', error);
+    return '';
+  }
+});
+
 // 添加好友时点击 去聊天 处理打开聊天会话
 ipcMain.on('open-chat-session', (event, data) => {
   try {

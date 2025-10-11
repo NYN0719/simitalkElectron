@@ -48,20 +48,26 @@
                     <p class="userdesc" v-else>简介：{{ item.userSign }}</p>
                 </div>
               </div>
-              <div class="user-info-btm">
-                <div class="remarks">
-                  备注 {{item.}}
+                <div class="line" v-if="item.isFriend == 1"></div>
+                <div class="remarks" v-if="item.isFriend == 1">
+                  备注
+                  <div class="remarks-text">
+                    {{ friendMarkNames[item.userId] || '暂无备注' }}
+                  </div>
                 </div>
-                <div class="label">
+                <div class="line" v-if="item.isFriend == 1"></div>
+                <div class="remarks" v-if="item.isFriend == 1">
+                  标签
                 </div>
-              </div>
+                <div class="line" v-if="item.isFriend == 1"></div>
+        
               <el-button
                 v-if="item.isFriend == 0"
                 round
                 class="notification-btn"
                 @click="openAddFriendDialog(item)"
               >
-                + {{ getI18nPath('addFriend') }}
+                {{ getI18nPath('addFriend') }}
               </el-button>
               <el-button
                 v-else
@@ -84,7 +90,7 @@
             :title="getI18nPath('sendAddFriedn')"
             append-to-body
             align-center
-            style="width: 40%; border-radius: 10px"
+            style="width: 60%; border-radius: 10px"
           >
             <el-space direction="vertical" alignment="start">
               <el-input
@@ -146,6 +152,23 @@ getUserInfo();
 // 搜索与列表
 const keyWord = ref("");
 const addFriendSearchResultList = ref([]);
+const friendMarkNames = ref({}); // 存储好友备注
+
+// 获取好友备注
+const getFriendMarkName = async (userId) => {
+  try {
+    if (ipcRenderer) {
+      const markName = await ipcRenderer.invoke('getFriendMarkName', userId);
+      friendMarkNames.value[userId] = markName;
+      return markName;
+    }
+    return '';
+  } catch (error) {
+    console.error('获取好友备注失败:', error);
+    return '';
+  }
+};
+
 const fnkeyWordChange = async () => {
   addFriendSearchResultList.value = [];
   const reData = {
@@ -158,6 +181,13 @@ const fnkeyWordChange = async () => {
   );
   addFriendSearchResultList.value =
     userInfoByUserNameOrUserAccountObj.content.list;
+  
+  // 为已添加的好友获取备注
+  for (const item of addFriendSearchResultList.value) {
+    if (item.isFriend == 1) {
+      await getFriendMarkName(item.userId);
+    }
+  }
 };
 
 // 发送验证信息相关状态
@@ -331,6 +361,29 @@ const addFriendSend = async () => {
                 font-size: 12px;
                 color: #7F7F7F;
             }
+            .line{
+              width: 100%;
+              height: 1px;
+              background-color: #EBEBEB;;
+            }
+            .remarks{
+              margin-top: 20px;
+              margin-bottom: 20px;
+              display: flex;
+              align-items: center;
+              width: 100%;
+              font-family: PingFang SC;
+              font-weight: 400;
+              font-size: 16px;
+              color: #7F7F7F;
+            }
+            .remarks-text{
+              margin-left: 30px;
+              font-family: PingFang SC;
+              font-weight: 400;
+              font-size: 16px;
+              color: #1A1A1A;
+            }
             .img-head {
               width: 50px;
               height: 50px;
@@ -344,6 +397,7 @@ const addFriendSend = async () => {
                 border-radius: 6px;
                 border: none;
                 padding: 20px;
+                margin-top: 15px;
             }
         }
         .searInput {

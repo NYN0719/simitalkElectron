@@ -2,9 +2,9 @@ const { ipcMain } = require("electron");
 import windowManager from "../utils/windowManager";
 
 const addFriendWindowOptions = {
-  width: 400,
-  height: 400,
-  minWidth: 400,
+  width: 420,
+  height: 500,
+  minWidth: 420,
   minHeight: 400,
   minimizable: false,
   backgroundColor: "#f5f5f5",
