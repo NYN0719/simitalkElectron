@@ -643,6 +643,8 @@ export default {
           groupNameNoChange:'修改群名称？',
           submit:'修改',
           cancel:'取消',
+          createGroup: "发起群聊",
+          addFriend: "添加好友",
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
@@ -912,6 +914,15 @@ export default {
         },
         authBadge:{
           officialAuth:'官方认证',
+        },
+        startGroupChat: {
+          search:'支持备注、昵称、ID搜索',
+          choseFriend:'选择好友',
+          cancel:'取消',
+          confirm:'确定',
+          creatChatSuces:'创建群聊成功',
+          creatChatFail:'创建群聊失败',
+          pleaseSelectFriends:'请选择好友',
         }
       },
       hook: {

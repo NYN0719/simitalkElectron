@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, nextTick, h } from "vue";
+import { ref, computed, watch, onMounted, nextTick, h, onBeforeUnmount } from "vue";
 import { useAsyncData, UseAsyncDataController } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import { setUserState, getUserState } from "@/store/userStore";
@@ -25,6 +25,7 @@ import { updateSessionStatus } from "@/api/session";
 import MultiSelectBar from "@/components/MultiSelectBar.vue";
 import SaveFileDialog from "@/components/SaveFileDialog.vue";
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
+import startGroupChat from "@/components/startGroupChat.vue";
 
 const { ipcRenderer } = window.electron;
 import {
@@ -1194,6 +1195,44 @@ const handleBannerClick = (event) => {
   // 打开群管理功能
   showGroupManagement();
 };
+// 处理创建群聊及添加好友事件
+const showAddMenu = ref(false);
+// 直接发起群聊框
+const startGroupChatShow = ref(false);
+const toggleClick = () => {
+  showAddMenu.value = !showAddMenu.value;
+}
+// 点击外部区域关闭菜单
+const handleClickOutside = (event) => {
+  const addButtonContainer = event.target.closest('.add-button-container');
+  if (!addButtonContainer && showAddMenu.value) {
+    console.log('🔍 点击外部区域，关闭菜单');
+    showAddMenu.value = false;
+  }
+}
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleClickOutside);
+});
+
+const handleCreateGroup = () => {
+  console.log('🔍 handleCreateGroup 被调用');
+  // 发起群聊逻辑
+  showAddMenu.value = false;
+  startGroupChatShow.value = true;
+}
+
+const handleAddFriend = () => {
+  console.log('🔍 handleAddFriend 被调用');
+  // 添加朋友逻辑
+  showAddMenu.value = false;
+  // 这里可以添加添加朋友的具体逻辑
+  console.log('添加朋友');
+}
+
 </script>
 <template>
   <div class="homemain">
@@ -1211,6 +1250,20 @@ const handleBannerClick = (event) => {
         }"
       >
         <searchComponent @closeSearch="handleSidebarMouseEnter" />
+        <div class="add-button-container">
+            <img class="addImg" src="@/assets/images/add.png" alt="" @click="toggleClick">
+            <!-- 添加菜单弹出层 -->
+            <div v-if="showAddMenu" class="add-menu">
+                <div class="add-menu-item" @click="handleCreateGroup">
+                    <img src="../assets/images/gchat.png" alt="">
+                    <span>{{ getI18nPath('createGroup') }}</span>
+                </div>
+                <div class="add-menu-item" @click="handleAddFriend">
+                    <img src="../assets/images/addf.png" alt="">
+                    <span>{{ getI18nPath('addFriend') }}</span>
+                </div>
+            </div>
+        </div>
       </div>
       <sessionList
         @getUserOrGroupInfo="getUserOrGroupInfo"
@@ -1693,6 +1746,7 @@ const handleBannerClick = (event) => {
       @getList="submitCreateChartSuccess(nowSession)"
       @changeNewSession="changeNewSession"
     ></createChatList>
+    
     <!-- 举报投诉 -->
     <reportItem
       v-if="reportShow"
@@ -1729,6 +1783,13 @@ const handleBannerClick = (event) => {
       v-model:visible="saveDialogVisible"
       :files="selectedMessages"
     />
+    <!-- 直接发起群聊 -->
+    <startGroupChat 
+      v-if="startGroupChatShow" 
+      :startGroupChatShow="startGroupChatShow"
+      @update:startGroupChatShow="startGroupChatShow = $event"
+      @changeNewSession="changeNewSession"
+    />
   </div>
 </template>
 <style scoped lang="less">
@@ -1748,7 +1809,11 @@ const handleBannerClick = (event) => {
     height: 100%;
     background-color: #f7f7f7;
     overflow-y: scroll;
-
+    div{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
     /* .sidebar-top {
       display: flex;
       align-items: center;
@@ -2411,6 +2476,104 @@ const handleBannerClick = (event) => {
   border-radius: 6px !important;
   outline: none !important;
 }
+.add-button-container {
+    position: relative;
+    margin-left: 10px;
+    cursor: pointer;
+    app-region: no-drag !important;
+}
+.addImg {
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+    
+    &:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+    }
+}
+.add-menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 99998;
+    background: transparent;
+}
+
+.add-menu {
+    position: absolute;
+    top: 50px;
+    right:-5px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 8px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    
+    &::before {
+        content: '';
+        position: absolute;
+        top: -10px;
+        right: 10px;
+        width: 0;
+        height: 0;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-bottom: 10px solid #fff;
+        filter: drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.2));
+    }
+    
+    &::after {
+        content: '';
+        position: absolute;
+        top: -7px;
+        right: 15px;
+        width: 0;
+        height: 0;
+        border-left: 7px solid transparent;
+        border-right: 7px solid transparent;
+    }
+}
+
+.add-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    
+    img {
+        width: 20px;
+        height: 20px;
+        margin-right: 5px;
+        transition: filter 0.2s ease;
+    }
+    
+    &:hover {
+        background-color: #3988FF !important;
+        border-radius: 4px;
+        span {
+            color: #fff !important;
+        }
+        
+        img {
+            filter: brightness(0) invert(1);
+        }
+    }
+    
+    span {
+        font-size: 14px;
+        color: #333;
+        white-space: nowrap;
+    }
+}
 </style>
 <style>
 .el-popper.is-tooltip_customized {
@@ -2455,4 +2618,5 @@ const handleBannerClick = (event) => {
   margin: 0 10px;
   width: 40%;
 }
+
 </style>

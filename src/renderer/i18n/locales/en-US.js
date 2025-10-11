@@ -651,6 +651,8 @@ export default {
           groupNameNoChange:'Modify group name?',
           submit:'Modify',
           cancel:'Cancel',
+          createGroup: "Start group chat",
+          addFriend: "Add friend",
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -924,7 +926,16 @@ export default {
         },
         authBadge:{
           officialAuth:'official certification',
-        }
+        },
+        startGroupChat: {
+          search:'Support search by remark, nickname,ID',
+          choseFriend:'Selected group members',
+          cancel:'Cancel',
+          confirm:'Confirm',
+          creatChatSuces:'Create group successfully',
+          creatChatFail:'Create group failed',
+          pleaseSelectFriends:'Please select friends',
+        },
       },
       hook: {
         useBlack: {

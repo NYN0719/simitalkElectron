@@ -652,6 +652,8 @@ export default {
             groupNameNoChange:'Изменить название группы?',
             submit:'Изменить',
             cancel:'Отмена',
+            createGroup: "Начать групповой чат",
+            addFriend: "Добавить друга",
           },
           MultiSelectBar: {
             choseMsgTips: "Пожалуйста, выберите хотя бы одно сообщение",
@@ -911,7 +913,16 @@ export default {
           },
           authBadge:{
             officialAuth:'официальная сертификация',
-          }
+          },
+          startGroupChat: {
+            search:'Поддержка поиска по заметкам, никнейму, CID',
+            choseFriend:'Выбранные участники группы',
+            cancel:'Отмена',
+            confirm:'Подтвердить',
+            creatChatSuces:'Создание группы успешно',
+            creatChatFail:'Создание группы失败',
+            pleaseSelectFriends:'Пожалуйста, выберите друзей',
+          },
         },
         hook: {
           useBlack: {

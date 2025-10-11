@@ -651,6 +651,8 @@ export default {
           groupNameNoChange:'修改群名稱？',
           submit:'修改',
           cancel:'取消',
+          createGroup: "發起群聊",
+          addFriend: "添加好友",
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",
@@ -909,6 +911,16 @@ export default {
         },
         authBadge:{
           officialAuth:'官方認證',
+        },
+        startGroupChat: {
+          search:'支持備註、暱稱、ID搜索',
+          choseFriend:'選擇好友',
+          cancel:'取消',
+          confirm:'確定',
+          creatChatSuces:'創建群聊成功',
+          creatChatFail:'創建群聊失敗',
+          pleaseSelectFriends:'請選擇好友',
+
         },
         addFriendReqDialog: {
           addFriendTittle: "發送好友申請信息",
