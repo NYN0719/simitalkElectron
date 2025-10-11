@@ -201,10 +201,6 @@ watch(() => props.modelValue, (newVal) => {
   }
 })
 
-watch(visible, (newVal) => {
-  emit('update:modelValue', newVal)
-})
-
 const getAllFriendList = async () => {
   const userInfo = await getUserInfo();
   const data = await useAsyncData("userFiendList", {
@@ -276,6 +272,7 @@ const clearSelection = () => {
 // 关闭弹窗
 const handleClose = () => {
   visible.value = false
+  emit('cancel', false)
 }
 
 // 确认选择
@@ -426,11 +423,11 @@ const handleConfirm = () => {
   transition: all 0.2s;
   
   &:hover {
-    background-color: #f8f9fa;
+    background-color: #f2f2f2;
   }
   
   &.selected {
-    background-color: #e3f2fd;
+    background-color: #f2f2f2!important;
   }
   
   .friend-avatar {

@@ -280,6 +280,7 @@
       :friends="allContacts"
       :exclude-ids="getCurrentTagFriendIds"
       @confirm="handleFriendSelectConfirm"
+      @cancel="showFriendSelectDialog = false"
     />
   </div>
 </template>
