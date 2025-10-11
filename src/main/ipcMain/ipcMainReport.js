@@ -7,6 +7,8 @@ const reportWindowOptions = {
     height: 700,
     maxWidth: 500,
     maxHeight: 700,
+    minWidth: 500,
+    minHeight: 700,
     minimizable: false,
     backgroundColor: "#f5f5f5",
     frame: true,
