@@ -1267,6 +1267,9 @@ export default {
           addFriendFail: "Add friend failed, please try again",
           refuseFriendFail: "Refuse friend failed, please try again",
         },
+        reportNoticeWindow: {
+          title: "Report",
+        },
       },
       utils:{
         confirmDialog:{

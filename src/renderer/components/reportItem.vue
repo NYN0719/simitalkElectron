@@ -204,7 +204,7 @@ onMounted(async () => {
 .content {
   display: flex;
   flex-direction: column;
-  height:calc(100% - 80px);
+  // height:calc(100% - 80px);
 }
 
 .reportMsgtitle {
@@ -212,7 +212,8 @@ onMounted(async () => {
 }
 .reportItem {
   padding: 20px;
-  height: calc(100% - 40px);
+  // height: calc(100% - 70px);
+  overflow: hidden;
 }
 .reportItemClass {
   display: flex;
@@ -252,6 +253,7 @@ onMounted(async () => {
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
+  margin-top: 40px;
 }
 
 .contentList {

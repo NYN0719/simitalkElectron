@@ -1225,6 +1225,10 @@ export default {
           addFriendFail: "添加好友失败，请重试",
           refuseFriendFail: "拒绝好友失败，请重试",
         },
+        reportNoticeWindow: {
+          title: "舉報",
+        },
+
       },
       utils:{
         confirmDialog:{

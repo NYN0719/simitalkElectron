@@ -1217,6 +1217,9 @@ export default {
           addFriendFail: "Добавление друга失败，请重试",
           refuseFriendFail: "Отклонение друга失败，请重试",
         },
+        reportNoticeWindow: {
+          title: "Пожаловки",
+        },
       },
       utils:{
         confirmDialog:{
