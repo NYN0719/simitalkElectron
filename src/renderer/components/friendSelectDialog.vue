@@ -29,12 +29,12 @@
       </div>
           <div class="column-header">
             <span class="column-title">{{ getI18nPath('allContacts') }}</span>
-            <span class="friend-count">({{ availableFriends.length }})</span>
+            <span class="friend-count">({{ filteredAvailableFriends.length }})</span>
           </div>
           <div class="friends-list">
             <div class="list-container">
               <!-- 联系人分组显示 -->
-              <div v-for="group in groupedFriends" :key="group.friendNickLetter" class="friend-group">
+              <div v-for="group in filteredGroupedFriends" :key="group.friendNickLetter" class="friend-group">
                 <div class="group-header">{{ group.friendNickLetter }}</div>
                 <div class="group-content">
                   <div
@@ -74,7 +74,7 @@
               </div>
 
               <!-- 无搜索结果 -->
-              <div v-if="groupedFriends.length === 0" class="no-results">
+              <div v-if="filteredGroupedFriends.length === 0" class="no-results">
                 <div class="no-results-text">{{ getI18nPath('noMatchingContacts') }}</div>
               </div>
             </div>
@@ -211,26 +211,42 @@ const getAllFriendList = async () => {
 
 // 过滤可选择的好友（排除已在标签中的好友）
 const availableFriends = computed(() => {
-  return []
+  return groupedFriends.value.reduce((acc, group) => {
+    return acc.concat(group.data)
+  }, [])
 })
 
-
-// 根据搜索关键词过滤好友
-const filteredFriends = computed(() => {
-  if (!searchKeyword.value?.trim()) {
-    return availableFriends.value
+// 根据搜索关键词过滤好友列表
+const filteredGroupedFriends = computed(() => {
+  if (!searchKeyword.value.trim()) {
+    return groupedFriends.value
   }
-
-  const searchTerm = searchKeyword.value.toLowerCase().trim()
-  return availableFriends.value.filter(friend => {
-    const userNick = friend.userNick?.toLowerCase() || ''
-    const remark = friend.remark?.toLowerCase() || ''
-    const cid = friend.cid?.toLowerCase() || ''
+  
+  const keyword = searchKeyword.value.toLowerCase().trim()
+  
+  return groupedFriends.value.map(group => {
+    const filteredData = group.data.filter(friend => {
+      const markName = (friend.markName || '').toLowerCase()
+      const userNick = (friend.userNick || '').toLowerCase()
+      const userName = (friend.userName || '').toLowerCase()
+      
+      return markName.includes(keyword) || 
+             userNick.includes(keyword) || 
+             userName.includes(keyword)
+    })
     
-    return userNick.includes(searchTerm) || 
-           remark.includes(searchTerm) || 
-           cid.includes(searchTerm)
-  })
+    return {
+      ...group,
+      data: filteredData
+    }
+  }).filter(group => group.data.length > 0)
+})
+
+// 过滤后的可用好友列表
+const filteredAvailableFriends = computed(() => {
+  return filteredGroupedFriends.value.reduce((acc, group) => {
+    return acc.concat(group.data)
+  }, [])
 })
 
 
