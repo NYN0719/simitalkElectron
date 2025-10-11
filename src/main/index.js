@@ -49,6 +49,7 @@ import './ipcMain/ipcMainPreview';
 import './ipcMain/ipcMainVoiceCall';
 import "./ipcMain/ipcMainSetup";
 import './ipcMain/ipcMainGroupManagement';
+import './ipcMain/ipcMainAddFriend';
 import './ipcMain/ipcMainAddressBook';
 import { registerMediaHandlers } from "./mediaManager";
 import { registerHotkeyIpcHandlers } from "./ipcMain/ipcMainHotKey.js";

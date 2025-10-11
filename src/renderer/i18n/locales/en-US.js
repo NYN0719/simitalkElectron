@@ -325,8 +325,8 @@ export default {
           //Contacts search and add friends
           addMyselfFriend: "Cannot add yourself as friend",
           sendSuccess: "Sent",
-          friendBoxtittle: "Search and add friends",
-          searchTips: "Please enter keywords",
+          friendBoxtittle: "add friends",
+          searchTips: "Supports searching by phone number or ID",
           search: "Search",
           addFriend: "Add friend",
           goChat: "Go to chat",

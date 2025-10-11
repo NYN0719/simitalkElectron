@@ -322,8 +322,8 @@ export default {
           //通訊錄 搜索添加好友
           addMyselfFriend: "不能添加自己為好友",
           sendSuccess: "已發送",
-          friendBoxtittle: "搜索並添加好友",
-          searchTips: "請輸入關鍵字",
+          friendBoxtittle: "添加好友",
+           searchTips: "支持輸入手機號或ID搜索",
           search: "搜索",
           addFriend: "添加好友",
           goChat: "去聊天",

@@ -113,6 +113,37 @@ const handleNavigateToSession = (event, data) => {
   processNavigation()
 }
 
+// 添加好友时点击 去聊天 处理打开聊天会话
+const handleOpenChatSession = (event, data) => {
+  try {
+    const { thirdID, sessionItem } = data;
+    console.log('收到open-chat-session消息:', data);
+    
+    // 确保先跳转到聊天页面
+    if (router.currentRoute.value.name !== 'home') {
+      router.push({ name: 'home' });
+    }
+    
+    chatStore.setNavInd(1);
+    
+    // 使用 changeNowSession 方法切换到指定会话
+    if (chatStore.changeNowSession) {
+      chatStore.changeNowSession({
+        thirdID: thirdID,
+        chartType: sessionItem.thirdType || 0,
+        sessionPic: sessionItem.sessionPic,
+        sessionName: sessionItem.sessionName
+      });
+    } else {
+      // 备用方案
+      chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
+      chatStore.getChaList({ thirdID: thirdID, isFirst: true });
+    }
+  } catch (error) {
+    console.error('处理open-chat-session失败:', error);
+  }
+};
+
 // 处理激活主窗口
 const handleFocusMainWindow = () => {
   
@@ -125,6 +156,7 @@ const handleFocusMainWindow = () => {
 onMounted(() => {
   // 监听通知点击跳转事件
   if (ipcRenderer) {
+    ipcRenderer.on('open-chat-session', handleOpenChatSession)
     ipcRenderer.on('navigate-to-session', handleNavigateToSession)
     ipcRenderer.on('focus-main-window', handleFocusMainWindow)
     
@@ -134,6 +166,7 @@ onMounted(() => {
 onUnmounted(() => {
   // 清理事件监听
   if (ipcRenderer) {
+    ipcRenderer.removeListener('open-chat-session', handleOpenChatSession)
     ipcRenderer.removeListener('navigate-to-session', handleNavigateToSession)
     ipcRenderer.removeListener('focus-main-window', handleFocusMainWindow)
   }

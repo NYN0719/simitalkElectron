@@ -42,6 +42,13 @@ const routes = [
 		component: SetupWindow,
 		exact: true
 	},
+	// 添加添加好友窗口路由
+	{
+		path: '/addFriend',
+		name: 'AddFriend',
+		component: () => import('@/views/addFriendWindow.vue'),
+		exact: true
+	},
 	// 添加群管理窗口路由
 	{
 		path: '/groupManagement',

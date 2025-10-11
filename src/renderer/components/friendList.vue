@@ -7,7 +7,7 @@ import CommonAvatarImage from "./commonAvatarImage.vue"
 import authBadge from "./authBadge.vue";
 const chatStore = useChatStore();
 
-import addFriend from "./addFriend.vue";
+
 import useNowSession from "@/hook/useNowSeesion";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import SearchComponent from "@/components/searchComponent.vue";
@@ -316,9 +316,15 @@ const groupListData = computed(() => {
     })
     .filter((group) => group.data.length > 0); // 过滤掉空的数据组
 });
-const addFriendShow = ref(false);
+
 function addFriendClick() {
-  addFriendShow.value = true;
+  // 打开“添加好友”独立窗口
+  try {
+    window.electron.ipcRenderer.send('open-addfriend-window');
+  } catch (e) {
+    // 兼容无 ipcRenderer 的情况
+    console.error('ipcRenderer 不可用，无法打开添加好友窗口', e);
+  }
 }
 
 // 群聊右键菜单处理函数
@@ -724,10 +730,7 @@ onUnmounted(() => {
             <img src="../assets/images/addfriend.png" alt="" />
           </div>
         </div>
-        <addFriend
-          v-if="addFriendShow"
-          v-model:addFriendShow="addFriendShow"
-        ></addFriend>
+
        
         <!-- 群组分组折叠（独立控制） -->
         <li v-for="item in groupListData" :key="item.title">

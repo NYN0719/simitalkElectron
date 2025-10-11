@@ -1,0 +1,363 @@
+<template>
+  <div class="setup-window">
+    <div class="toolbar">
+      <div class="window-title">{{ getI18nPath('friendBoxtittle') }}</div>
+    </div>
+    <div class="main-content">
+      <div class="content-area">
+        <!-- 窗口模式：页内展示添加好友内容（逻辑保持不变） -->
+        <div class="friendBox">
+          <div class="searInput">
+            <el-input
+              v-model="keyWord"
+              class="addFriend-search"
+              :placeholder="getI18nPath('searchTips')"
+              prefix-icon="Search"
+              clearable
+              @clear="fnkeyWordChange"
+              @keyup.enter="fnkeyWordChange"
+            />
+            <el-button type="primary" @click="fnkeyWordChange">
+              {{ getI18nPath('search') }}
+            </el-button>
+          </div>
+
+          <div class="add-friend-list" v-if="addFriendSearchResultList?.length > 0">
+            <div v-for="item in addFriendSearchResultList" :key="item.userId" class="user-info">
+             
+              <div class="user-info-top">
+                <el-image class="img-head" :src="item.userHeadUrl" fit="cover" />
+                <div class="id-sign-desc">
+                    <p class="username">
+                      <authBadge
+                        :nickname="item.userNick"
+                        type="user"
+                        :user-id="item.userId"
+                        :search-keyword="keyWord"
+                      />
+                    </p>
+                    <p class="userdesc" >ID：{{ item.userName }}</p>
+                    <el-tooltip
+                    :content="item.userSign"
+                    placement="bottom"
+                    effect="light"
+                    v-if="item.userSign && item.userSign.length > 30"
+                    >
+                    <p class="userdesc">{{ item.userSign }}</p>
+                    </el-tooltip>
+                    <p class="userdesc" v-else>简介：{{ item.userSign }}</p>
+                </div>
+              </div>
+              <div class="user-info-btm">
+                <div class="remarks">
+                  备注 {{item.}}
+                </div>
+                <div class="label">
+                </div>
+              </div>
+              <el-button
+                v-if="item.isFriend == 0"
+                round
+                class="notification-btn"
+                @click="openAddFriendDialog(item)"
+              >
+                + {{ getI18nPath('addFriend') }}
+              </el-button>
+              <el-button
+                v-else
+                round
+                class="notification-btn"
+                @click="goSendMsg(item)"
+              >
+                {{ getI18nPath('goChat') }}
+              </el-button>
+            </div>
+        </div>
+          <div v-else>
+            <el-empty :description="getI18nPath('noUser')" />
+          </div>
+
+          <!-- 发送验证信息弹窗（保持原逻辑） -->
+          <el-dialog
+            v-if="sendAddFriendDialogTableVisible"
+            v-model="sendAddFriendDialogTableVisible"
+            :title="getI18nPath('sendAddFriedn')"
+            append-to-body
+            align-center
+            style="width: 40%; border-radius: 10px"
+          >
+            <el-space direction="vertical" alignment="start">
+              <el-input
+                v-model="greetWord"
+                :placeholder="getI18nPath('sendGreet')"
+                maxlength="32"
+              >
+                <template #prepend>{{ getI18nPath('greeting') }}</template>
+              </el-input>
+              <el-input
+                v-model="notesWord"
+                :placeholder="getI18nPath('setFriendNotes')"
+                maxlength="15"
+              >
+                <template #prepend>{{ getI18nPath('friendNotes') }}</template>
+              </el-input>
+            </el-space>
+            <template #footer>
+              <div class="dialog-footer">
+                <el-button @click="sendAddFriendDialogTableVisible = false">
+                  {{ getI18nPath('cancel') }}
+                </el-button>
+                <el-button type="primary" @click="addFriendSend">
+                  {{ getI18nPath('send') }}
+                </el-button>
+              </div>
+            </template>
+          </el-dialog>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref } from "vue";
+import { useAsyncData } from "@/api";
+import { getState } from "@/store";
+import { useChatStore } from "@/store/pinia";
+import { ElMessage } from "element-plus";
+import { sendMessage } from "@/common/utils/ipcRendererEvents";
+import useNowSession from "@/hook/useNowSeesion";
+import useI18nPath from "@/hook/useI18n";
+import authBadge from "@/components/authBadge.vue";
+
+const chatStore = useChatStore();
+const { getNowSessionItem } = useNowSession();
+const { getI18nPath } = useI18nPath('message.renderer.components.addFriend');
+const ipcRenderer = window.electron?.ipcRenderer;
+
+// 获取用户个人信息
+const userInfo = ref({});
+async function getUserInfo() {
+  const global = await getState();
+  userInfo.value = Object.assign({}, global.userInfo);
+}
+getUserInfo();
+
+// 搜索与列表
+const keyWord = ref("");
+const addFriendSearchResultList = ref([]);
+const fnkeyWordChange = async () => {
+  addFriendSearchResultList.value = [];
+  const reData = {
+    myUserId: userInfo.value.id,
+    searchContent: keyWord.value,
+  };
+  const userInfoByUserNameOrUserAccountObj = await useAsyncData(
+    "userInfoByUserNameOrUserAccount",
+    reData
+  );
+  addFriendSearchResultList.value =
+    userInfoByUserNameOrUserAccountObj.content.list;
+};
+
+// 发送验证信息相关状态
+const sendAddFriendDialogTableVisible = ref(false);
+const greetWord = ref("");
+const notesWord = ref("");
+const friendUserId = ref(-99);
+const source = ref("");
+
+// 打开发送验证弹窗
+const openAddFriendDialog = async (item) => {
+  if (userInfo.value.id == item.userId) {
+    return ElMessage.error(getI18nPath("addMyselfFriend"));
+  }
+  sendAddFriendDialogTableVisible.value = true;
+  friendUserId.value = item.userId;
+  source.value = item.source;
+  greetWord.value = "";
+  notesWord.value = "";
+};
+
+// 去聊天
+const goSendMsg = async (item) => {
+  const thirdID = item.userId;
+  const data = await getNowSessionItem(thirdID);
+  const sessionItem = {
+    thirdID: thirdID,
+    thirdType: 0,
+    sessionPic: item.userHeadUrl,
+    sessionName: item.userNick,
+    sessionContent: "",
+    sessionTime: data.length > 0 ? data[0].sessionTime : new Date().getTime(),
+    unreadNum: 0,
+    show: 0,
+  };
+  // 写入/更新会话
+  ipcRenderer?.send("insertOrReplaceSessionToTable", sessionItem);
+  // 双通道通知主窗口跳转，并聚焦主窗口
+  ipcRenderer?.send("open-chat-session", { thirdID, sessionItem });
+  ipcRenderer?.send("navigate-to-session", { id: thirdID, type: "private", name: item.userNick });
+  ipcRenderer?.send("focus-main-window");
+  // 关闭当前“添加好友”子窗口
+  window.close();
+};
+
+// 发送好友请求
+const addFriendSend = async () => {
+  if (friendUserId.value == -99) {
+    sendAddFriendDialogTableVisible.value = false;
+    return false;
+  }
+  const reData = {
+    userId: userInfo.value.id,
+    friendUserId: friendUserId.value,
+    reqContent: greetWord.value,
+    friendMarkName: notesWord.value,
+    requestSource: source.value,
+  };
+  const userAddFriendObj = await useAsyncData("userAddFriend", reData);
+  if (userAddFriendObj.resultCode === "200") {
+    sendMessage({
+      messageType: 21,
+      targetID: friendUserId.value,
+      chartType: 0,
+    });
+    ElMessage.success(getI18nPath("sendSuccess"));
+    // 保持窗口模式：发送完成不强制关闭窗口
+    sendAddFriendDialogTableVisible.value = false;
+  } else {
+    ElMessage.error(userAddFriendObj.resultDesc);
+  }
+};
+</script>
+
+<style scoped lang="less">
+.setup-window {
+  width: 100vw;
+  height: 100vh;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+
+  .toolbar {
+    width: 100%;
+    height: 40px;
+    padding-left: 80px;
+    display: flex;
+    align-items: center;
+    -webkit-app-region: drag;
+    background:  #f5f5f5;
+    justify-content: flex-start;
+    z-index: 10;
+    position: relative;
+    border-bottom: 1px solid #dcdfe6 ;
+
+    .window-title {
+      -webkit-app-region: no-drag;
+      position: absolute;
+      left: 42%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      font-weight: 600;
+      color: #000;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 100%;
+      width: calc(100vw - 170px);
+      height: 100%;
+      background: transparent;
+      -webkit-app-region: drag;
+      pointer-events: auto;
+    }
+  }
+
+  .main-content {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+
+    .content-area {
+      flex: 1;
+      background: #f5f5f5;
+      overflow-y: auto;
+      -webkit-app-region: no-drag;
+      padding: 16px;
+
+      .friendBox {
+        .addFriend-search {
+          margin-bottom: 16px;
+          margin-right: 10px;
+        }
+        .add-friend-list {
+          width: 100%;
+            //   max-height: 360px;
+          overflow-y: auto;
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          background-color: #fff;
+          border-radius: 6px;
+          padding: 10px 0;
+            .user-info{
+                width: 90%;
+                padding: 10px 0px;
+                display: flex;
+                flex-direction:column;
+                align-items: center;
+            }
+            .user-info-top{
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                justify-content: flex-start;
+                margin-bottom: 25px;
+                width: 100%;
+            }
+            .id-sign-desc{ 
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+            .userdesc{
+                font-size: 12px;
+                color: #7F7F7F;
+            }
+            .img-head {
+              width: 50px;
+              height: 50px;
+              border-radius: 6px;
+              margin-right: 10px;
+              flex: 0 0 auto;
+            }
+            :deep(.notification-btn){
+                width: 20%;
+                background: #F2F2F2;
+                border-radius: 6px;
+                border: none;
+                padding: 20px;
+            }
+        }
+        .searInput {
+          display: flex;
+
+            :deep(.el-input__inner){
+            padding: 18px 0px;
+            }
+            :deep(.el-button){ 
+                padding: 18px 15px;
+            }
+        }
+      }
+    }
+  }
+}
+</style>

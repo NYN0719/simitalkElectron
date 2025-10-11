@@ -497,6 +497,54 @@ ipcMain.on('clear-new-message-sessions', (event) => {
   }
 });
 ipcMain.handle('syncCreateBlacklistTables', createBlacklistTables)
+
+// 添加好友时点击 去聊天 处理打开聊天会话
+ipcMain.on('open-chat-session', (event, data) => {
+  try {
+    const { thirdID, sessionItem } = data;
+    // 通知主窗口打开指定会话
+    notifyRenderer('open-chat-session', { thirdID, sessionItem });
+  } catch (error) {
+    console.error('处理open-chat-session失败:', error);
+  }
+});
+
+// 处理导航到会话
+ipcMain.on('navigate-to-session', (event, data) => {
+  try {
+    const { id, type, name } = data;
+    // 通知主窗口导航到指定会话
+    notifyRenderer('navigate-to-session', { id, type, name });
+  } catch (error) {
+    console.error('处理navigate-to-session失败:', error);
+  }
+});
+
+// 添加好友时点击 去聊天 处理打开聊天会话 处理聚焦主窗口
+ipcMain.on('focus-main-window', (event) => {
+  try {
+    if (myWindow && !myWindow.isDestroyed()) {
+      // 如果窗口最小化，先恢复
+      if (myWindow.isMinimized()) {
+        myWindow.restore();
+      }
+      // 显示窗口
+      if (!myWindow.isVisible()) {
+        myWindow.show();
+      }
+      // 聚焦窗口
+      myWindow.focus();
+      
+      // 在 macOS 上，确保应用程序在 Dock 中激活
+      if (process.platform === 'darwin') {
+        app.focus();
+      }
+    }
+  } catch (error) {
+    console.error('处理focus-main-window失败:', error);
+  }
+});
+
 export {
   notifyRenderer,
   createFriendTables,
