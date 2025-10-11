@@ -430,7 +430,23 @@ const showGroupManagement = async () => {
 const reportShow = ref(false);
 const reportclcik = async () => {
   moredrawer.value = false;
-  reportShow.value = true;
+  
+  // 检查当前会话是否存在
+  if (!nowSession.value || !nowSession.value.thirdID) {
+    console.error('❌ 当前没有选中的会话');
+    createMessage('请先选择一个会话');
+    return;
+  }
+    console.log('🔍 当前会话信息:', nowSession.value);
+  // 传递当前会话信息给举报窗口
+  const reportData = {
+    thirdType: nowSession.value.thirdType, // 0: 用户, 1: 群组
+    thirdID: nowSession.value.thirdID,
+    sessionName: nowSession.value.sessionName,
+    sessionPic: nowSession.value.sessionPic
+  };
+  
+  window.electron.ipcRenderer.send('open-report-window', reportData);
 };
 // 清空聊天记录
 function clearMsg() {
@@ -473,7 +489,6 @@ const exitChat = async () => {
           try {
             deleteSessionHistory(nowSession.value);
             deleteSessionGroud(nowSession.value);
-            console.log("清理会话数据成功");
           } catch (error) {
             console.error("清理会话数据失败:", error);
           }
@@ -684,7 +699,6 @@ const updateFriendMarkName = async () => {
         sendMessage(data);
       } catch (error) {
         // 用户点击取消或关闭对话框的回调处理
-        console.log('用户取消了群名称修改');
 
         // 重置输入框状态
         inputMarkName.value = false;
@@ -1074,10 +1088,6 @@ onMounted(async () => {
     console.error("获取系统信息失败:", error);
     // 如果获取失败，使用 navigator 作为备选
     isMac.value = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
-    console.log("使用备选方法检测系统:", {
-      platform: navigator.platform,
-      isMac: isMac.value,
-    });
   }
 
 });
@@ -1142,7 +1152,6 @@ const getGroupInfoWithUserList = async () => {
   } catch (e) {
     groupInfoWithUserList.value = null;
     if (e.code !== "ERR_CANCELED") {
-      console.log("getGroupInfoWithUserList error", e);
     }
   }
 };
@@ -1206,7 +1215,6 @@ const toggleClick = () => {
 const handleClickOutside = (event) => {
   const addButtonContainer = event.target.closest('.add-button-container');
   if (!addButtonContainer && showAddMenu.value) {
-    console.log('🔍 点击外部区域，关闭菜单');
     showAddMenu.value = false;
   }
 }
@@ -1219,20 +1227,16 @@ onBeforeUnmount(() => {
 });
 
 const handleCreateGroup = () => {
-  console.log('🔍 handleCreateGroup 被调用');
   // 发起群聊逻辑
   showAddMenu.value = false;
   startGroupChatShow.value = true;
 }
 
 const handleAddFriend = () => {
-  console.log('🔍 handleAddFriend 被调用');
   // 添加朋友逻辑
   showAddMenu.value = false;
   // 打开好友通知窗口
-  console.log('🔍 发送 IPC 消息: open-friend-notice-window');
   ipcRenderer.send("open-friend-notice-window");
-  console.log('🔍 IPC 消息已发送');
 }
 
 </script>

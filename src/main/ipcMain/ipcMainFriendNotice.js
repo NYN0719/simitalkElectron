@@ -1,3 +1,5 @@
+
+// 添加好友通知窗口
 const { ipcMain } = require("electron");
 import windowManager from "../utils/windowManager";
 
@@ -30,7 +32,6 @@ const friendNoticeWindowOptions = {
 
 // 监听打开好友通知窗口请求
 ipcMain.on("open-friend-notice-window", (event) => {
-  console.log('🔍 收到 IPC 消息: open-friend-notice-window');
   // 使用窗口管理器创建好友通知窗口
   const friendNoticeWindow = windowManager.createWindow(
     "friend-notice-window", // 窗口唯一标识名
@@ -39,13 +40,9 @@ ipcMain.on("open-friend-notice-window", (event) => {
     {} // 查询参数
   );
   
-  console.log('🔍 创建窗口结果:', friendNoticeWindow);
   if (friendNoticeWindow) {
     friendNoticeWindow.show();
     friendNoticeWindow.focus();
-    console.log('🔍 窗口已显示并聚焦');
-  } else {
-    console.error('❌ 窗口创建失败');
   }
 });
 

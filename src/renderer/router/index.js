@@ -64,6 +64,13 @@ const routes = [
 		component: () => import('@/views/friendNoticeWindow.vue'),
 		exact: true
 	},
+	// 添加举报窗口路由
+	{
+		path: '/reportWindow',
+		name: 'ReportWindow',
+		component: () => import('@/views/reportNoticeWindow.vue'),
+		exact: true
+	},
 	{
 		path: '/tray-hover',
 		name: 'TrayHover',

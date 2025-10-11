@@ -51,6 +51,7 @@ import "./ipcMain/ipcMainSetup";
 import './ipcMain/ipcMainGroupManagement';
 import './ipcMain/ipcMainAddressBook';
 import './ipcMain/ipcMainFriendNotice';
+import './ipcMain/ipcMainReport';
 import { registerMediaHandlers } from "./mediaManager";
 import { registerHotkeyIpcHandlers } from "./ipcMain/ipcMainHotKey.js";
 import "./appShortcuts.js"; // 导入应用内快捷键管理器
