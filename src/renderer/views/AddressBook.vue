@@ -800,7 +800,7 @@ const handleFriendSelectConfirm = async (selectedFriends) => {
 
   try {
     // 批量添加好友到标签
-    const friendIds = selectedFriends.map(friend => friend.id);
+    const friendIds = selectedFriends.map(friend => friend.userId);
     
     for (const friendId of friendIds) {
       const res = await useAsyncData("changeFriendLabel", { 
