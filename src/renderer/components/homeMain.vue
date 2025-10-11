@@ -1229,8 +1229,10 @@ const handleAddFriend = () => {
   console.log('🔍 handleAddFriend 被调用');
   // 添加朋友逻辑
   showAddMenu.value = false;
-  // 这里可以添加添加朋友的具体逻辑
-  console.log('添加朋友');
+  // 打开好友通知窗口
+  console.log('🔍 发送 IPC 消息: open-friend-notice-window');
+  ipcRenderer.send("open-friend-notice-window");
+  console.log('🔍 IPC 消息已发送');
 }
 
 </script>

@@ -57,6 +57,13 @@ const routes = [
 		component: () => import('@/views/AddressBook.vue'),
 		exact: true
 	},
+	// 添加好友通知窗口路由
+	{
+		path: '/friendNoticeWindow',
+		name: 'FriendNoticeWindow',
+		component: () => import('@/views/friendNoticeWindow.vue'),
+		exact: true
+	},
 	{
 		path: '/tray-hover',
 		name: 'TrayHover',

@@ -128,9 +128,10 @@ const handleSelect = async (key, keyPath) => {
       break;
     case "3":
       //消息通知
-      getFriendReqList();
-      innerDrawer.value = true;
-      chatStore.setFriendRequestNum(0);
+      // getFriendReqList();
+      // innerDrawer.value = true;
+      // chatStore.setFriendRequestNum(0);
+      window.electron.ipcRenderer.send('open-friend-notice-window');
       break;
     case "4":
       //关于我们
@@ -203,15 +204,7 @@ const cancelAddFriend = () => {
 
 //获取好友请求列表
 const notificationListObj = ref([]);
-const getFriendReqList = async () => {
-  const reData = {
-    userId: userInfo.value.id,
-  };
-  const userFriendReqListObj = await useAsyncData("userFriendReqList", reData);
-  if (userFriendReqListObj.resultCode === "200") {
-    notificationListObj.value = userFriendReqListObj.content.data;
-  }
-};
+
 //退出登录
 const logout = () => {
   ElMessageBox.confirm(getI18nPath('confirmLogout'), getI18nPath('tip'), {

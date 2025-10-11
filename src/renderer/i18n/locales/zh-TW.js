@@ -1214,6 +1214,17 @@ export default {
           deleteSuccess: "刪除成功",
           addRemark: "添加備註",
         },
+        friendNoticeWindow: {
+          added: "已添加",
+          addFriendTips: "好友添加通知提醒",
+          accept: "接受",
+          noMsg: "暫無消息",
+          title: "好友添加通知提醒",
+          addFriendSuccess: "添加好友成功",
+          refuseFriendSuccess: "拒绝好友成功",
+          addFriendFail: "添加好友失败，请重试",
+          refuseFriendFail: "拒绝好友失败，请重试",
+        },
       },
       utils:{
         confirmDialog:{

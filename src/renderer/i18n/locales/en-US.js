@@ -1256,6 +1256,17 @@ export default {
           deleteSuccess: "Delete successfully",
           addRemark: "Add remark",
         },
+        friendNoticeWindow: {
+          added: "Added",
+          addFriendTips: "Friend Add Notification",
+          accept: "Accept",
+          noMsg: "No messages",
+          title: "Friend Add Notification",
+          addFriendSuccess: "Add friend successfully",
+          refuseFriendSuccess: "Refuse friend successfully",
+          addFriendFail: "Add friend failed, please try again",
+          refuseFriendFail: "Refuse friend failed, please try again",
+        },
       },
       utils:{
         confirmDialog:{

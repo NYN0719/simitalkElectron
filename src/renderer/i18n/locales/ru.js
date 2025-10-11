@@ -1206,6 +1206,17 @@ export default {
           deleteSuccess: "Удалено успешно",
           addRemark: "Добавить заметку",
         },
+        friendNoticeWindow: {
+          added: "Добавлено",
+          addFriendTips: "Уведомление о добавлении друга",
+          accept: "Принять",
+          noMsg: "Пока нет сообщений",
+          title: "Уведомление о добавлении друга",
+          addFriendSuccess: "Добавление друга успешно",
+          refuseFriendSuccess: "Отклонение друга успешно",
+          addFriendFail: "Добавление друга失败，请重试",
+          refuseFriendFail: "Отклонение друга失败，请重试",
+        },
       },
       utils:{
         confirmDialog:{
