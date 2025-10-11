@@ -917,6 +917,7 @@ export default {
             img: "Images & Videos",
             message: "Chat Records",
             file: "Files",
+            audio: "Audio",
             deleteSuccess: "Delete successfully",
             deleteFail: "Delete failed",
             noData: "No collections",

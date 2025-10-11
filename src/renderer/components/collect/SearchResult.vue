@@ -38,19 +38,16 @@
           <ImageItem
             v-if="item.fileType === '6'"
             :item="item"
-            @click="handleCardClick(item)"
           />
           <VideoItem
             v-else-if="item.fileType === '12'"
             :item="item"
-            @click="handleCardClick(item)"
           />
 
           <!-- 文件 -->
           <FileItem
             v-else-if="item.fileType === '7'"
             :item="item"
-            @click="handleCardClick(item)"
           />
 
           <!-- 链接 -->
@@ -64,14 +61,12 @@
           <ChatItem
             v-else-if="item.fileType === '9' || item.fileType === '10'"
             :item="item"
-            @click="handleCardClick(item)"
           />
 
           <!-- 其他类型，使用文件组件 -->
           <FileItem
             v-else
             :item="item"
-            @click="handleCardClick(item)"
           />
           
           <div class="item-info">

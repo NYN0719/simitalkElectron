@@ -50,6 +50,12 @@ const code2TranslateConfig  = {
     "zh_TW": "系統異常",
     "ru": "Системная аномалия",
   },
+  ER589:{
+    "zh_CN": "文件已经收藏了",
+    "en_US": "File already collected",
+    "zh_TW": "文件已經收藏了",
+    "ru": "Файл уже в избранном",
+  }
 }
 const useI18nPath = (currentPath) => {
   const path = currentPath;

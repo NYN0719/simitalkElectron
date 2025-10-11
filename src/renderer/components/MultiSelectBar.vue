@@ -121,9 +121,14 @@ const collect = async () => {
     return;
   }
   const list = chatStore.multiSelectMessages
-  await collectMultipleMessages(list,chatStore.nowSession)
-  createMessage(getI18nPath('collectSuccess'))
-  chatStore.setMultiSelect(false)
+  try {
+    await collectMultipleMessages(list,chatStore.nowSession)
+    createMessage(getI18nPath('collectSuccess'))
+    chatStore.setMultiSelect(false)
+  } catch (error) {
+    createMessage(error.message)
+  }
+  
 };
 </script>
 <template>

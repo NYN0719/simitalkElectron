@@ -893,6 +893,7 @@ export default {
             img: "图片与视频",
             message: "聊天记录",
             file: "文件",
+            audio: "语音",
             deleteSuccess: "删除成功",
             deleteFail: "删除失败",
             noData: "暂无收藏内容",

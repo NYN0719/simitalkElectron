@@ -72,7 +72,6 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['click', 'update-time'])
 const displayVideoImageUrl = computed(() => {
   return encodeFileUrl(props.msg.videoImageLocalUrl)
 })

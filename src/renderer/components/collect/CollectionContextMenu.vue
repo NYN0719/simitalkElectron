@@ -8,9 +8,14 @@
     <div class="menu-item" @click="handleForward">
       <span>{{ getI18nPath('forward') }}</span>
     </div>
+    <!-- 二期不支持 -->
+    <!-- <div class="menu-item" @click="handleMultiSelect">
+      <span>多选</span>
+    </div> -->
     <div class="menu-item delete" @click="handleDelete">
       <span>{{ getI18nPath('delete') }}</span>
     </div>
+   
   </div>
   
   <!-- 遮罩层，点击关闭菜单 -->
@@ -34,7 +39,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['delete', 'forward', 'close'])
+const emit = defineEmits(['delete', 'forward', 'close','multiSelect'])
 
 // 菜单显示状态和位置
 const visible = ref(false)
@@ -71,6 +76,12 @@ const hide = () => {
 // 处理转发
 const handleForward = () => {
   emit('forward', props.item)
+  hide()
+}
+
+// 处理多选
+const handleMultiSelect = () => {
+  emit('multiSelect', props.item)
   hide()
 }
 

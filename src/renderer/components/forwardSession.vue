@@ -369,7 +369,7 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(["update:forwardSessionShow"]);
+const emit = defineEmits(["update:forwardSessionShow", "submitForwardComplete"]);
 
 // 计算属性：判断是否应该显示预览按钮
 const shouldShowPreviewBtn = computed(() => {
@@ -427,7 +427,7 @@ watch(
 
 const parsedData = (item) => {
   try {
-    if (item?.msgType == 25 || item?.msgType == 6) {
+    if (item?.msgType == 25 || item?.msgType == 6 || item?.msgType == 2) {
       return JSON.parse(item?.msgContent);
     }
   } catch (e) {
@@ -661,6 +661,7 @@ const submit = async () => {
   } else {
     submitForwardOneByOne();
   }
+  emit('submitForwardComplete')
 };
 const submitForwardOneByOne = async () => {
   const messageManager = new MessageManager();
@@ -690,9 +691,9 @@ const submitForwardOneByOne = async () => {
         data.targetID = ele.id;
       }
       // const message = getMessage(data);
-      if (msgType === 25) {
+      if (msgType === 25||msgType === 2) {
         data.msgType = 0;
-        data.msgContent = JSON.parse(data.msgContent).text;
+        data.msgContent = getI18nPath('voiceMsg');
       }
       
       if (msgType === 131) {
@@ -754,6 +755,10 @@ const submitForwardMerged = async () => {
     };
 
     if (msgType === MESSAGE_TYPE.QUOTE) {
+      data.msgType = 0;
+      data.msgContent = JSON.parse(data.msgContent).text;
+    }
+    if (msgType === MESSAGE_TYPE.VOICE) {
       data.msgType = 0;
       data.msgContent = JSON.parse(data.msgContent).text;
     }

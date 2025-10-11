@@ -1,162 +1,205 @@
 <template>
-  <div class="image-video-item" @click="handleClick">
-    <div class="item-preview">
-      <div v-if="isHasAndExistVideoImage" class="video-img-box">
-        <img :src="displayVideoImageUrl" class="video-img" alt="" />
-        <div v-if="isHasAndExistLocalFile" class="playClass-container">
+  <CollectCard :item="item" @click="handleClick">
+    <div class="image-video-item">
+      <div class="item-preview">
+        <div v-if="isHasAndExistVideoImage" class="video-img-box">
+          <img :src="displayVideoImageUrl" class="video-img" alt="" />
+          <div v-if="isHasAndExistLocalFile" class="playClass-container">
             <div class="playClass"></div>
+          </div>
+          <div v-else class="download-video-placeholder">
+            <img
+              v-if="
+                !item.downloadStatus ||
+                item.downloadStatus == DOWNLOAD_STATUS.SILENCE
+              "
+              class="download-icon"
+              src="@/assets/images/upload.png"
+              alt=""
+            />
+            <div
+              v-if="
+                item.downloadStatus == DOWNLOAD_STATUS.PENDING ||
+                item.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING ||
+                item.downloadStatus == DOWNLOAD_STATUS.PAUSED
+              "
+              class="progress-box"
+            >
+              <img
+                class="download"
+                src="@/assets/images/upload.png"
+                alt=""
+                v-if="item.downloadStatus == DOWNLOAD_STATUS.PAUSED"
+              />
+              <img
+                class="pause"
+                src="@/assets/images/pause.png"
+                alt=""
+                v-else
+              />
+              <el-progress
+                type="circle"
+                :percentage="item.progress"
+                :show-text="false"
+                :stroke-width="3"
+                :width="40"
+                class="progress"
+              />
+            </div>
+          </div>
         </div>
-        <div v-else class="download-video-placeholder">
+        <div v-else class="preview-placeholder">
+          <el-icon size="32">
+            <VideoCamera color="#000" />
+          </el-icon>
           <img
-           v-if="!item.downloadStatus||item.downloadStatus == DOWNLOAD_STATUS.SILENCE" class="download-icon"
+            v-if="item.videoImageDownloadStatus == DOWNLOAD_STATUS.SILENCE"
+            class="download-icon"
             src="@/assets/images/upload.png"
             alt=""
           />
-          <div v-if="item.downloadStatus == DOWNLOAD_STATUS.PENDING||
-            item.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING||
-            item.downloadStatus == DOWNLOAD_STATUS.PAUSED"
-            class="progress-box"
+          <div
+            v-if="
+              !item.videoImageDownloadStatus ||
+              item.videoImageDownloadStatus == DOWNLOAD_STATUS.PENDING ||
+              item.videoImageDownloadStatus == DOWNLOAD_STATUS.DOWNLOADING
+            "
+            class="img-progress-box"
           >
-              <img
-              class="download"
-              src="@/assets/images/upload.png"
-              alt=""
-              v-if="item.downloadStatus == DOWNLOAD_STATUS.PAUSED"
+            <el-progress
+              type="circle"
+              :percentage="item.progress"
+              :show-text="false"
+              :stroke-width="3"
+              :width="50"
+              class="progress"
             />
-              <img
-              class="pause"
-              src="@/assets/images/pause.png"
-              alt=""
-              v-else
-            />
-            <el-progress type="circle" :percentage="item.progress" :show-text="false" :stroke-width="3" :width="40" class="progress" />
           </div>
         </div>
       </div>
-      <div v-else class="preview-placeholder">
-        <el-icon size="32">
-          <VideoCamera color="#000"/>
-        </el-icon>
-        <img
-         v-if="item.videoImageDownloadStatus == DOWNLOAD_STATUS.SILENCE" class="download-icon"
-          src="@/assets/images/upload.png"
-          alt=""
-        />
-        <div v-if="!item.videoImageDownloadStatus||item.videoImageDownloadStatus == DOWNLOAD_STATUS.PENDING||
-        item.videoImageDownloadStatus == DOWNLOAD_STATUS.DOWNLOADING"
-        class="img-progress-box"
-        >
-          <el-progress type="circle" :percentage="item.progress" :show-text="false" :stroke-width="3" :width="50" class="progress" />
-        </div>
-      </div>
     </div>
-  </div>
+  </CollectCard>
 </template>
 
 <script setup>
-import { computed, onMounted, watch, ref } from 'vue'
+import { computed, onMounted, watch, ref, inject } from "vue";
 import { encodeFileUrl } from "@/common/utils";
-import { DOWNLOAD_STATUS } from "./index"
+import { DOWNLOAD_STATUS } from "./index";
+import CollectCard from "../collectCard.vue";
 const { ipcRenderer } = window.electron;
 const props = defineProps({
   item: {
     type: Object,
-    required: true
-  }
-})
+    required: true,
+  },
+});
 
-const emit = defineEmits(['click', 'update-time'])
+// 接收来自父组件的 multiSelectShow
+const multiSelectShow = inject("multiSelectShow", ref(false));
+
 const displayVideoImageUrl = computed(() => {
-  return encodeFileUrl(props.item.videoImageLocalUrl)
-})
+  return encodeFileUrl(props.item.videoImageLocalUrl);
+});
 const handleClick = () => {
-  if(!isHasAndExistVideoImage.value){
-    downloadVideoImage()
-  }else{
-    if(!isHasAndExistLocalFile.value){
-      downloadVideo()
-    }else{
-      emit('click', props.item)
-      emit('update-time', props.item.id)
+  // 如果处于多选状态，直接返回
+  if (multiSelectShow.value) {
+    return;
+  }
+
+  if (!isHasAndExistVideoImage.value) {
+    downloadVideoImage();
+  } else {
+    if (!isHasAndExistLocalFile.value) {
+      downloadVideo();
+    } else {
       window.electron.ipcRenderer.send("open-media-preview", {
-        module: 'collect',
+        module: "collect",
         url: props.item.localUrl,
         type: "video",
         collectId: props.item.id,
-        id: props.item.id
+        id: props.item.id,
       });
     }
   }
-}
-const downloadVideoImage = ()=>{
-  if(props.item.videoImageDownloadStatus != DOWNLOAD_STATUS.SILENCE
-    ){
-      return
-    }
-    let fileName = props.item.linkIconUrl.split('/').pop()
-    ipcRenderer.send('startDownloadCollect',{
-      collectId:props.item.id,
-      fileUrl:props.item.linkIconUrl,
-      fileName:fileName,
-      updateStatusDbKey:'videoImageDownloadStatus',
-      updateUrlDbKey:'videoImageLocalUrl'
-    })
-}
-const downloadVideo = ()=>{
-  if(props.item.downloadStatus == DOWNLOAD_STATUS.PENDING||
-      props.item.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING
-    ){
-      ipcRenderer.send('pauseDownloadCollect',{
-        collectId:props.item.id,
-        updateStatusDbKey:'downloadStatus'
-      })
-      return
-    }
-    let fileName = props.item.fileName?props.item.fileName:props.item.oriFileUrl.split('/').pop()
-    ipcRenderer.send('startDownloadCollect',{
-      collectId:props.item.id,
-      fileUrl:props.item.oriFileUrl,
-      fileName:fileName,
-      updateStatusDbKey:'downloadStatus',
-      updateUrlDbKey:'localUrl'
-    })
-}
-watch(()=>props.item.downloadStatus,(val)=>{
-  if(val == DOWNLOAD_STATUS.COMPLETED){
-    checkLocalFileExist()
+};
+const downloadVideoImage = () => {
+  if (props.item.videoImageDownloadStatus != DOWNLOAD_STATUS.SILENCE) {
+    return;
   }
-})
-watch(()=>props.item.videoImageDownloadStatus,(val)=>{
-  if(val == DOWNLOAD_STATUS.COMPLETED){
-    checkVideoImageExist()
+  let fileName = props.item.linkIconUrl.split("/").pop();
+  ipcRenderer.send("startDownloadCollect", {
+    collectId: props.item.id,
+    fileUrl: props.item.linkIconUrl,
+    fileName: fileName,
+    updateStatusDbKey: "videoImageDownloadStatus",
+    updateUrlDbKey: "videoImageLocalUrl",
+  });
+};
+const downloadVideo = () => {
+  if (
+    props.item.downloadStatus == DOWNLOAD_STATUS.PENDING ||
+    props.item.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING
+  ) {
+    ipcRenderer.send("pauseDownloadCollect", {
+      collectId: props.item.id,
+      updateStatusDbKey: "downloadStatus",
+    });
+    return;
   }
-})
-const isHasAndExistVideoImage = ref(true)
+  let fileName = props.item.fileName
+    ? props.item.fileName
+    : props.item.oriFileUrl.split("/").pop();
+  ipcRenderer.send("startDownloadCollect", {
+    collectId: props.item.id,
+    fileUrl: props.item.oriFileUrl,
+    fileName: fileName,
+    updateStatusDbKey: "downloadStatus",
+    updateUrlDbKey: "localUrl",
+  });
+};
+watch(
+  () => props.item.downloadStatus,
+  (val) => {
+    if (val == DOWNLOAD_STATUS.COMPLETED) {
+      checkLocalFileExist();
+    }
+  }
+);
+watch(
+  () => props.item.videoImageDownloadStatus,
+  (val) => {
+    if (val == DOWNLOAD_STATUS.COMPLETED) {
+      checkVideoImageExist();
+    }
+  }
+);
+const isHasAndExistVideoImage = ref(true);
 const checkVideoImageExist = async () => {
   if (props.item.videoImageLocalUrl) {
-    const result = await window.api.checkFileExists(props.item.videoImageLocalUrl);
-    isHasAndExistVideoImage.value = result.exists
-  }else{
-    isHasAndExistVideoImage.value = false
+    const result = await window.api.checkFileExists(
+      props.item.videoImageLocalUrl
+    );
+    isHasAndExistVideoImage.value = result.exists;
+  } else {
+    isHasAndExistVideoImage.value = false;
   }
-}
-const isHasAndExistLocalFile = ref(true)
+};
+const isHasAndExistLocalFile = ref(true);
 const checkLocalFileExist = async () => {
   if (props.item.localUrl) {
     const result = await window.api.checkFileExists(props.item.localUrl);
-    isHasAndExistLocalFile.value = result.exists
-  }else{
-    isHasAndExistLocalFile.value = false
+    isHasAndExistLocalFile.value = result.exists;
+  } else {
+    isHasAndExistLocalFile.value = false;
   }
-}
+};
 onMounted(async () => {
-  await checkVideoImageExist()
-  checkLocalFileExist()
-  if(!props.item.videoImageLocalUrl){
+  await checkVideoImageExist();
+  checkLocalFileExist();
+  if (!props.item.videoImageLocalUrl) {
     downloadVideoImage();
   }
-})
-
+});
 </script>
 
 <style lang="less" scoped>
@@ -164,7 +207,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   position: relative;
-  
+
   .item-preview {
     width: 100px;
     height: 100px;
@@ -173,11 +216,11 @@ onMounted(async () => {
     margin-bottom: 12px;
     position: relative;
     background-color: #f5f5f5;
-    .video-img-box{
+    .video-img-box {
       width: 100%;
       height: 100%;
       position: relative;
-      .download-video-placeholder{
+      .download-video-placeholder {
         position: absolute;
         top: 0;
         left: 0;
@@ -188,7 +231,7 @@ onMounted(async () => {
         justify-content: center;
         background-color: rgba(0, 0, 0, 0.2);
         z-index: 9;
-        .download-icon{
+        .download-icon {
           position: absolute;
           width: 20px;
           height: 20px;
@@ -229,7 +272,7 @@ onMounted(async () => {
       height: 100%;
       object-fit: cover;
     }
-    
+
     .preview-placeholder {
       width: 100%;
       height: 100%;
@@ -239,7 +282,7 @@ onMounted(async () => {
       background-color: rgba(0, 0, 0, 0.2);
       z-index: 9;
       position: relative;
-      .download-icon{
+      .download-icon {
         position: absolute;
         width: 20px;
         height: 20px;
@@ -249,11 +292,11 @@ onMounted(async () => {
         background-color: rgba(0, 0, 0, 0.4);
         border: 2px solid #fff;
       }
-      .img-progress-box{
+      .img-progress-box {
         position: absolute;
       }
     }
-    .progress-box{
+    .progress-box {
       position: relative;
       .progress {
         position: absolute;
@@ -265,7 +308,7 @@ onMounted(async () => {
         width: 18px;
         height: 18px;
       }
-      .download{
+      .download {
         border: 0;
         width: 18px;
         height: 18px;

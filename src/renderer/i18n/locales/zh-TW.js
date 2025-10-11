@@ -899,6 +899,7 @@ export default {
             img:'圖片與視頻',
             message:'聊天記錄',
             file:'文件',
+            audio:'語音',
             deleteSuccess:'刪除成功',
             deleteFail:'刪除失敗',
             noData:'暫無收藏內容',

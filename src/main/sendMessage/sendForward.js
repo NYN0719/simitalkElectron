@@ -36,6 +36,7 @@ async function sendForwardOneByOne(data) {
       const value = messageList[y];
       for (let i = 0; i < value.length; i++) {
         if (value[i].messageType === MESSAGETYPE.TEXT) {
+          console.log(1111,value[i])
           await insertChart(value[i]);
           await updateChartSession(value[i]);
           value[i] = getTextMsg(value[i]);

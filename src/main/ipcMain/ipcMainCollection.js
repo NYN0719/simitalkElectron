@@ -6,7 +6,6 @@ import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 import { getChatPreviewWindow } from './ipcMainChatPreview'
 import { userStore } from "../ipcMain/ipcMainUserStore";
 import { fileSliceDownloaderMap } from "../ipcMain/ipcMainFile";
-
 function notifyChatPreviewRenderer(methodName, data) {
   const chatWindow = getChatPreviewWindow();
   chatWindow?.webContents.send(methodName, data);
@@ -67,8 +66,12 @@ ipcMain.handle("syncCollectToTable", async (event) => {
       console.log(`正在同步第 ${currentPage} 页数据...`);
       const response = await useAsyncData("getMyCollectionList", requestParams);
       if (response?.resultCode === "200") {
+        console.log('response.content',response.content)
+
         const lastUpdateTime = response.content?.lastUpdateTime;
         userStore.updateState("collectLastUpdateTime", lastUpdateTime);
+        userStore.updateState("collectMaxFileSize", response.content?.maxFileSize);
+        userStore.updateState("collectFileSum", response.content?.fileSum);
         const pageData = response.content?.page;
         const { list } = pageData;
 

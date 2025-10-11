@@ -257,15 +257,15 @@ function logoutFunction() {
   }, 100);
 }
 
-function formatBytes(bytes) {
+function formatBytes(bytes,fix = 2) {
   if (bytes < 1024) {
     return bytes + 'Bytes';
   } else if (bytes < 1024 * 1024) {
-    return (bytes / 1024).toFixed(2) + ' KB';
+    return (bytes / 1024).toFixed(fix) + ' KB';
   } else if (bytes < 1024 * 1024 * 1024) {
-    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    return (bytes / (1024 * 1024)).toFixed(fix) + ' MB';
   } else {
-    return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+    return (bytes / (1024 * 1024 * 1024)).toFixed(fix) + ' GB';
   }
 }
 
@@ -394,7 +394,8 @@ function isMsgCanSelect(chatItem) {
     (msgType === MESSAGE_TYPE.FILE && fileState === 1) ||
     (msgType === MESSAGE_TYPE.VIDEO && fileState === 1)|| 
     msgType === MESSAGE_TYPE.OUTLINK || 
-    msgType === MESSAGE_TYPE.VOICECALL
+    msgType === MESSAGE_TYPE.VOICECALL ||
+    msgType === MESSAGE_TYPE.VOICE
   ) {
     return true;
   }

@@ -83,7 +83,6 @@ const props = defineProps({
 const msgData = computed(() => {
   return Object.assign(props.msg, {...props.msg?.File})
 })
-const emit = defineEmits(['click', 'update-time'])
 
 const isHasAndExistLocalFile = ref(true)
 const handleClick = async() => {
@@ -111,9 +110,6 @@ const handleClick = async() => {
       updateStatusDbKey:'downloadStatus'
     })
   }else{
-    emit('click', props.msg)
-    // 调用更新最新时间的接口
-    emit('update-time', props.msg.id)
     const result = await window.electron.ipcRenderer.invoke('open-file', encodeFileUrl(props.msg.localUrl));
     if (result.success) {
       console.log("文件打开成功");

@@ -435,7 +435,7 @@ const isMenuShow = computed(() => {
 const showForward = computed(() => {
   const msg = chatItemObj.value;
   // 纯文本或自定义文本类型
-  if (msg.msgType === 0 || msg.msgType === 25||msg.msgType === 70) return true;
+  if (msg.msgType === 0 || msg.msgType === 25||msg.msgType === 70||msg.msgType === 2) return true;
 
   // 支持 msgType = 131
   if (msg.msgType === 131) return true;

@@ -1,68 +1,92 @@
 <template>
-  <div class="chat-item" @click="handleClick">
-    <div class="item-content">
-      <div class="item-title">{{ item.fileName }}</div>
-      <div class="item-preview" v-if="item.firstChatMessage">
-        <div
-          v-for="msg in parseFirstChatMessage(item.firstChatMessage).slice(
-            0,
-            2
-          )"
-          :key="msg.name"
-          class="chat-preview"
-        >
-          <span class="sender">{{ msg.name }}</span>
-          <span class="text">{{ msg.text }}</span>
-        </div>
+  <CollectCard :item="item" @click="handleClick">
+    <div class="chat-item">
+      <div class="item-content">
+        <template v-if="isFirstText">
+          <p class="text-title">{{ firstItemData.text }}</p>
+        </template>
+        <template v-else>
+          <div class="item-title">{{ item.fileName }}</div>
+          <div class="item-preview" v-if="item.firstChatMessage">
+            <div
+              v-for="msg in parseFirstChatMessage(item.firstChatMessage).slice(
+                0,
+                2
+              )"
+              :key="msg.name"
+              class="chat-preview"
+            >
+              <span class="sender">{{ msg.name }}</span>
+              <span class="text">{{ msg.text }}</span>
+            </div>
+          </div>
+        </template>
+      </div>
+      <!-- 第一条消息是图片或者视频 -->
+      <div
+        v-if="isFirstImg || isFirstVideo"
+        class="first-preview"
+        @click.capture
+      >
+        <ImgHebingMsg
+          :msg="firstChatContent"
+          :collectId="item.id"
+          :canPreview="false"
+          v-if="isFirstImg"
+        />
+        <VideoHebingMsg
+          :msg="firstChatContent"
+          :collectId="item.id"
+          :canPreview="false"
+          v-else-if="isFirstVideo"
+        />
       </div>
     </div>
-    <!-- 第一条消息是图片或者视频 -->
-    <div v-if="isFirstImg || isFirstVideo" class="first-preview" @click.capture>
-      <ImgHebingMsg
-        :msg="firstChatContent"
-        :collectId="item.id"
-        :canPreview="false"
-        v-if="isFirstImg"
-      />
-      <VideoHebingMsg
-        :msg="firstChatContent"
-        :collectId="item.id"
-        :canPreview="false"
-        v-else-if="isFirstVideo"
-      />
-    </div>
-  </div>
+  </CollectCard>
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, inject, ref } from "vue";
 import {
   ImgHebingMsg,
   VideoHebingMsg,
 } from "@/components/collect/HeBingMessage/index";
-import { DOWNLOAD_STATUS } from "./index"
-
+import { DOWNLOAD_STATUS } from "./index";
+import CollectCard from "../collectCard.vue";
 const { ipcRenderer } = window.electron;
 
 const props = defineProps({
   item: {
     type: Object,
     required: true,
-  }
+  },
 });
 
-const emit = defineEmits(["click", "update-time"]);
+// 接收来自父组件的 multiSelectShow
+const multiSelectShow = inject("multiSelectShow", ref(false));
+
 const parseChatContent = computed(() => {
   return JSON.parse(props.item.chatContent);
 });
 const firstChatContent = computed(() => {
   const res = parseChatContent.value.length ? parseChatContent.value[0] : {};
-  res.downloadStatus = res.downloadStatus ?? DOWNLOAD_STATUS.SILENCE
-   if(isFirstVideo){
-    res.videoImageDownloadStatus = res.videoImageDownloadStatus ?? DOWNLOAD_STATUS.SILENCE
+  res.downloadStatus = res.downloadStatus ?? DOWNLOAD_STATUS.SILENCE;
+  if (isFirstVideo) {
+    res.videoImageDownloadStatus =
+      res.videoImageDownloadStatus ?? DOWNLOAD_STATUS.SILENCE;
   }
-  return res
+  return res;
 });
+const isFirstText = computed(() => {
+  if (parseChatContent.value.length === 1&&parseChatContent.value[0]?.messageType == 0) {
+    return true;
+  }
+  return false;
+});
+const firstItemData = computed(() => {
+  return parseChatContent.value[0];
+});
+
 const isFirstImg = computed(() => {
   if (parseChatContent.value.length === 0) return false;
   return parseChatContent.value[0]?.messageType == 1;
@@ -73,15 +97,16 @@ const isFirstVideo = computed(() => {
 });
 
 const handleClick = () => {
+  // 如果处于多选状态，直接返回
+  if (multiSelectShow.value) {
+    return;
+  }
+
   // 打开新的聊天预览窗口
   ipcRenderer.send("open-chat-preview-window", {
     chatId: props.item.id,
     title: props.item.fileName,
   });
-
-  emit("click", props.item);
-  // 调用更新最新时间的接口
-  emit("update-time", props.item.id);
 };
 
 const parseFirstChatMessage = (firstChatMessage) => {
@@ -102,7 +127,8 @@ const parseFirstChatMessage = (firstChatMessage) => {
     flex: 1;
     margin-bottom: 12px;
     min-width: 0; /* 关键：允许flex项目收缩到内容宽度以下 */
-
+    display: flex;
+    flex-direction: column;
     .item-title {
       font-weight: 500;
       font-size: 16px;
@@ -115,6 +141,16 @@ const parseFirstChatMessage = (firstChatMessage) => {
       width: 100%;
       max-width: 100%; /* 确保不超出父容器 */
     }
+    .text-title {
+      display: inline-block;
+      font-size: 16px;
+      color: #000;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+    }
 
     .item-preview {
       .chat-preview {
@@ -125,27 +161,37 @@ const parseFirstChatMessage = (firstChatMessage) => {
         text-overflow: ellipsis;
         white-space: nowrap;
         line-height: 1.3;
-
+        display: flex;
+        align-items: center;
         .sender {
           font-weight: 400;
           margin-right: 4px;
-          color: #999999;
+          color: #000;
         }
 
         .text {
-          color: #666666;
+          display: inline-block;
+          color: #000;
+          word-break: break-all;
+          white-space: pre-wrap;
+          // 最多一行显示
+          display: -webkit-box;
+          -webkit-line-clamp: 1;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
       }
     }
   }
   .first-preview {
     pointer-events: none;
-    :deep(.item-preview){
+    :deep(.item-preview) {
       width: 76px;
       height: 76px;
-      .video-img{
+      .video-img {
         width: 100%;
-        height: 100%
+        height: 100%;
       }
     }
   }

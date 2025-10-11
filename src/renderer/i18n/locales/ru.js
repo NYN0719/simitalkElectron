@@ -923,6 +923,7 @@ export default {
               img: "Изображения и видео",
               message: "История чата",
               file: "Файлы",
+              audio: "Голос",
               deleteSuccess: "Удалено успешно",
               deleteFail: "Не удалось удалить",
               noData: "Пока нет избранного",
