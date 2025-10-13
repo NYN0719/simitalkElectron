@@ -1,0 +1,395 @@
+<template>
+  <div class="group-user-list">
+    <!-- 顶部导航栏 -->
+         <!-- 搜索栏 -->
+    <div class="search-bar">
+      <el-input
+        v-model="searchKeyword"
+        :placeholder="getI18nPath('searchGroupUser')"
+        prefix-icon="Search"
+        clearable
+        class="search-input"
+      />
+    </div>
+    <div class="group-user-header">
+      <div class="header-nav">
+        <el-button 
+          type="text" 
+          @click="$emit('close')"
+          class="back-btn"
+        >
+          <el-icon><ArrowLeft /></el-icon>
+        </el-button>
+        <div class="group-list-title">
+            {{ getI18nPath("groupMember") }} 
+        </div>
+      </div>
+    </div>
+    <!-- 可滚动的内容区域 -->
+    <div class="scrollable-content" @scroll="handleScroll">
+      <!-- 群主 -->
+      <div v-if="filteredGroupOwner" class="member-section">
+        <div class="section-header">{{ getI18nPath("groupMaster") }}</div>
+        <div class="member-item" @click="handleMemberClick(filteredGroupOwner)">
+          <div class="member-avatar">
+            <CommonAvatarImage
+              :src="filteredGroupOwner.userHeadUrl"
+              :nickname="filteredGroupOwner.userNick"
+              :size="32"
+            />
+          </div>
+          <div class="member-info">
+            <authBadge 
+              :nickname="filteredGroupOwner.userMarkName || filteredGroupOwner.userNick || filteredGroupOwner.userName"
+              :userId="filteredGroupOwner.userId"
+              type="user"
+              :border-radius="12"
+            />
+          </div>
+        </div>
+      </div>
+      
+      <!-- 管理员 -->
+      <div v-if="filteredAdministrators.length > 0" class="member-section">
+        <div class="section-header">{{ getI18nPath("deputyGroupMaster") }}</div>
+        <div 
+          v-for="admin in filteredAdministrators" 
+          :key="admin.userId"
+          class="member-item"
+          @click="handleMemberClick(admin)"
+        >
+          <div class="member-avatar">
+            <CommonAvatarImage
+              :src="admin.userHeadUrl"
+              :nickname="admin.userNick"
+              :size="32"
+            />
+          </div>
+          <div class="member-info">
+            <authBadge 
+              :nickname="admin.userMarkName || admin.userNick || admin.userName"
+              :userId="admin.userId"
+              type="user"
+              :border-radius="12"
+            />
+          </div>
+        </div>
+      </div>
+      
+      <!-- 群成员 -->
+      <div v-if="regularMembers.length > 0" class="member-section">
+        <div class="section-header">{{ getI18nPath("member") }}</div>
+        <div 
+          v-for="member in visibleRegularMembers" 
+          :key="member.userId"
+          class="member-item"
+          @click="handleMemberClick(member)"
+        >
+          <div class="member-avatar">
+            <CommonAvatarImage
+              :src="member.userHeadUrl"
+              :nickname="member.userNick"
+              :size="32"
+            />
+          </div>
+          <div class="member-info">
+            <authBadge 
+              :nickname="member.userMarkName || member.userNick || member.userName"
+              :userId="member.userId"
+              type="user"
+              :border-radius="12"
+            />
+          </div>
+        </div>
+        
+        <!-- 加载更多提示 -->
+        <div v-if="hasMoreMembers" class="load-more-tip">
+          {{ getI18nPath("seeMore") }}
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, watch } from 'vue'
+import { useChatStore } from '@/store/pinia'
+import useI18nPath from '@/hook/useI18n'
+import CommonAvatarImage from '@/components/commonAvatarImage.vue'
+import authBadge from '@/components/authBadge.vue'
+import { ArrowLeft, Search } from '@element-plus/icons-vue'
+
+const { ipcRenderer } = window.electron
+
+const props = defineProps({
+  groupId: {
+    type: Number,
+    required: true
+  },
+  visible: {
+    type: Boolean,
+    default: false
+  }
+})
+
+const emit = defineEmits(['close'])
+
+const chatStore = useChatStore()
+const { getI18nPath } = useI18nPath('message.renderer.components.homeMain')
+
+const searchKeyword = ref('')
+const groupMembers = ref([])
+const visibleCount = ref(20) // 每次最多展示20个成员
+
+// 计算属性 - 按角色分组
+const groupOwner = computed(() => {
+  return groupMembers.value.find(member => member.isGroupMaster === 1)
+})
+
+const administrators = computed(() => {
+  return groupMembers.value.filter(member => 
+    member.isDeputyGroupMaster === 1 && member.isGroupMaster !== 1
+  )
+})
+
+const regularMembers = computed(() => {
+  return groupMembers.value.filter(member => 
+    member.isGroupMaster !== 1 && member.isDeputyGroupMaster !== 1
+  )
+})
+
+// 群成员搜索过滤（与 homeMain.vue 保持一致）
+const filteredRegularMembers = computed(() => {
+  const keyword = (searchKeyword.value || "").toLowerCase();
+  if (!keyword) {
+    return regularMembers.value;
+  }
+  
+  return regularMembers.value.filter((item) => {
+    const markName = item.userMarkName?.toLowerCase() || "";
+    const nick = item.userNick?.toLowerCase() || "";
+    const userName = item.userName?.toLowerCase() || "";
+    return markName.includes(keyword) || nick.includes(keyword) || userName.includes(keyword);
+  });
+});
+
+// 搜索过滤群主
+const filteredGroupOwner = computed(() => {
+  const keyword = (searchKeyword.value || "").toLowerCase();
+  if (!keyword || !groupOwner.value) {
+    return groupOwner.value;
+  }
+  
+  const markName = groupOwner.value.userMarkName?.toLowerCase() || "";
+  const nick = groupOwner.value.userNick?.toLowerCase() || "";
+  const userName = groupOwner.value.userName?.toLowerCase() || "";
+  const matches = markName.includes(keyword) || nick.includes(keyword) || userName.includes(keyword);
+  
+  return matches ? groupOwner.value : null;
+});
+
+// 搜索过滤管理员
+const filteredAdministrators = computed(() => {
+  const keyword = (searchKeyword.value || "").toLowerCase();
+  if (!keyword) {
+    return administrators.value;
+  }
+  
+  return administrators.value.filter((item) => {
+    const markName = item.userMarkName?.toLowerCase() || "";
+    const nick = item.userNick?.toLowerCase() || "";
+    const userName = item.userName?.toLowerCase() || "";
+    return markName.includes(keyword) || nick.includes(keyword) || userName.includes(keyword);
+  });
+});
+
+// 计算可见的成员列表
+const visibleRegularMembers = computed(() => {
+  const base = filteredRegularMembers.value || [];
+  // 如果成员数量小于等于20个，全部展示
+  if (base.length <= 20) {
+    return base;
+  }
+  // 超过20个时，根据visibleCount展示
+  return base.slice(0, visibleCount.value);
+});
+
+// 是否还有更多成员
+const hasMoreMembers = computed(() => {
+  return filteredRegularMembers.value.length > visibleCount.value;
+})
+
+const groupMemberCount = computed(() => groupMembers.value.length)
+
+// 获取群成员列表
+const getGroupMembers = async () => {
+  try {
+    // 使用与 homeMain.vue 一致的方式获取群成员列表
+    const currentGroupUserList = await ipcRenderer.invoke(
+      "getGroupAllUsersByGroupId",
+      props.groupId
+    );
+    
+    if (currentGroupUserList && currentGroupUserList.length) {
+      groupMembers.value = currentGroupUserList;
+    } else {
+      groupMembers.value = [];
+    }
+  } catch (error) {
+    console.error('获取群成员失败:', error)
+    groupMembers.value = []
+  }
+}
+
+// 处理成员点击
+const handleMemberClick = (member) => {
+  console.log('点击成员:', member)
+  // 这里可以添加点击成员后的逻辑，比如查看成员详情
+}
+
+// 加载更多成员
+const loadMoreMembers = () => {
+  visibleCount.value += 20
+}
+
+// 处理滚动事件
+const handleScroll = (event) => {
+  const { scrollTop, scrollHeight, clientHeight } = event.target
+  // 当滚动到底部时加载更多
+  if (scrollTop + clientHeight >= scrollHeight - 10 && hasMoreMembers.value) {
+    loadMoreMembers()
+  }
+}
+
+// 监听搜索关键词变化，重置可见数量
+watch(searchKeyword, () => {
+  visibleCount.value = 20
+})
+
+// 监听当前会话变化，切换时关闭群成员列表
+watch(
+  () => chatStore.nowSession,
+  (newSession, oldSession) => {
+    // 如果会话发生变化且群成员列表正在显示，则关闭
+    if (newSession && oldSession && newSession.thirdID !== oldSession.thirdID && props.visible) {
+      emit('close')
+    }
+  },
+  { deep: true }
+)
+
+onMounted(() => {
+  if (props.visible) {
+    getGroupMembers()
+  }
+})
+</script>
+
+<style scoped lang="less">
+.group-user-list {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+
+  .group-user-header {
+    background: #fff;
+    border-bottom: 1px solid #e5e5e5;
+    flex-shrink: 0;
+    
+    .header-nav {
+      display: flex;
+      align-items: center;
+      padding: 0px 0px 8px 0px;
+      font-family: PingFang SC;
+      font-weight: 500;
+      font-size: 14px;
+      color: #000000;
+      
+      .back-btn {
+        padding: 6px 0px 6px 6px;
+        color: #333;
+        
+        &:hover {
+          background-color: rgba(0, 0, 0, 0.05);
+        }
+      }
+    }
+  }
+
+  .search-bar {
+    padding: 20px 18px 10px;
+    flex-shrink: 0;
+    // background: #f8f9fa;
+    
+
+  }
+
+  .scrollable-content {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .member-section {
+    .section-header {
+      background: #f0f0f0;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: #666;
+      font-weight: 500;
+    }
+
+    .member-item {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: #f8f9fa;
+      }
+
+      .member-avatar {
+        margin-right: 8px;
+        flex-shrink: 0;
+        
+        :deep(.avatar-image) {
+          width: 36px;
+          height: 36px;
+          border-radius: 6px;
+        }
+      }
+
+      .member-info {
+        flex: 1;
+        min-width: 0;
+        
+        :deep(.auth-container) {
+          max-width: 100%;
+          overflow: hidden;
+          
+          .nickname {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 100%;
+          }
+        }
+      }
+    }
+
+    .load-more-tip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      color: #7f7f7f;
+      font-size: 13px;
+      border-top: 1px solid #f0f0f0;
+    }
+  }
+}
+</style>

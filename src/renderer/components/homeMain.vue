@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, nextTick, h } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted, nextTick, h } from "vue";
 import { useAsyncData, UseAsyncDataController } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import { setUserState, getUserState } from "@/store/userStore";
@@ -24,6 +24,7 @@ import ChatWarning from "./chatWarning.vue";
 import { updateSessionStatus } from "@/api/session";
 import MultiSelectBar from "@/components/MultiSelectBar.vue";
 import SaveFileDialog from "@/components/SaveFileDialog.vue";
+import GroupUserList from "@/components/groupUserList.vue";
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 
 const { ipcRenderer } = window.electron;
@@ -236,6 +237,8 @@ const userInfoMsg = ref({});
 const groupDetails = ref(false); // 如果不在群主内展示只展示群主名称及删除群聊按钮
 const newGroupName = ref("");
 const showMoreLoading = ref(false);
+const showGroupUserListDialog = ref(false); // 控制群成员列表弹窗显示
+let resizeObserver = null; // ResizeObserver 实例
 const showMore = async () => {
   inputMarkName.value = false;
   showEditIcon.value = false;
@@ -321,6 +324,42 @@ const showMore = async () => {
     groupDetails.value = false;
   }
   eventBus.callB = true;
+};
+
+// 显示群成员列表
+const showGroupUserList = () => {
+  if (nowSession.value.thirdType === 1) {
+    showGroupUserListDialog.value = true;
+    nextTick(() => {
+      const mainBoxTop = document.querySelector('.main-box-top');
+      const overlay = document.querySelector('.group-user-list-overlay');
+      
+      if (mainBoxTop && overlay) {
+        // 创建 ResizeObserver
+        resizeObserver = new ResizeObserver(() => {
+          const height = mainBoxTop.offsetHeight;
+          overlay.style.top = `${height}px`;
+        });
+        
+        // 开始观察
+        resizeObserver.observe(mainBoxTop);
+        
+        // 初始设置位置
+        const height = mainBoxTop.offsetHeight;
+        overlay.style.top = `${height}px`;
+      }
+    });
+  }
+};
+
+// 关闭群成员列表
+const closeGroupUserList = () => {
+  showGroupUserListDialog.value = false;
+  // 清理观察器
+  if (resizeObserver) {
+    resizeObserver.disconnect();
+    resizeObserver = null;
+  }
 };
 
 const changeGroupUserSetting = (num) => {
@@ -1080,6 +1119,14 @@ onMounted(async () => {
   }
 
 });
+
+// 组件卸载时清理 ResizeObserver
+onUnmounted(() => {
+  if (resizeObserver) {
+    resizeObserver.disconnect();
+    resizeObserver = null;
+  }
+});
 const noChatBg = computed(() =>
   import.meta.env.VITE_APP_TYPE === "global"
     ? new URL("../assets/images/simiEmpty.png", import.meta.url).href
@@ -1378,6 +1425,14 @@ const handleBannerClick = (event) => {
               v-if="nowSession.thirdType === 1"
             />
           </div>
+          <div class="group-info" v-if="nowSession.thirdType === 1">
+              <div class="group-number">
+                {{ getI18nPath("groupMember") }}
+              </div>
+              <div class="group-item" @click="showGroupUserList">
+                {{ nowGroup?.groupCurrenPersonNum || 0 }} {{ getI18nPath("groupMemberNum") }} <img src="@/assets/images/icon_arrow.png" class="group-arrow" >
+              </div>
+          </div>
           <div class="moredrawer-top">
             <ul class="moredrawer-userlist">
               <!-- 加上添加按钮显示20个 初始展示20个 查看更多全部展示 -->
@@ -1475,7 +1530,7 @@ const handleBannerClick = (event) => {
                 <span>{{ getI18nPath("deletePeople") }}</span>
               </li>
               <!-- 如果是展开并且是群聊并且长度小于19并且没有在搜索的时候 -->
-              <div
+              <!-- <div
                 class="viewMore"
                 v-if="
                   !typeShow &&
@@ -1491,7 +1546,7 @@ const handleBannerClick = (event) => {
                   alt=""
                   style="width: 12px; height: 12px; transform: rotate(90deg)"
                 />
-              </div>
+              </div> -->
               <!-- 展开后分批加载更多，放在操作按钮之后，位置与原交互一致 -->
               <div
                 v-if="typeShow && (filteredList?.length || 0) > visibleCount"
@@ -1729,6 +1784,15 @@ const handleBannerClick = (event) => {
       v-model:visible="saveDialogVisible"
       :files="selectedMessages"
     />
+
+    <!-- 群成员列表全屏展示 -->
+    <div v-if="showGroupUserListDialog" class="group-user-list-overlay">
+      <GroupUserList
+        :groupId="nowSession.thirdID"
+        :visible="showGroupUserListDialog"
+        @close="closeGroupUserList"
+      />
+    </div>
   </div>
 </template>
 <style scoped lang="less">
@@ -2184,6 +2248,41 @@ const handleBannerClick = (event) => {
       border-top: 1px solid #ebebeb;
       cursor: pointer;
     }
+    .group-info{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0px 18px 0px;
+      margin-top: 15px;
+
+      .group-number{
+      font-family: PingFang SC;
+      font-weight: 500;
+      font-size: 14px;
+      color: #000000;
+    }
+     .group-item{
+      font-family: PingFang SC;
+      font-weight: 400;
+      font-size: 14px;
+      color: #7F7F7F;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 4px 8px;
+      border-radius: 4px;
+      
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+        color: #333;
+      }
+     }
+     .group-arrow{
+      width: 12px;
+      height: 12px;
+     }
+    }
   }
 
   .viewMore {
@@ -2449,6 +2548,19 @@ const handleBannerClick = (event) => {
   text-align: center;
   padding-bottom: 15px;
   padding-top: 30px;
+}
+
+.group-user-list-overlay {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 300px;
+  background: #fff;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #e5e5e5;
+  /* top 值由 ResizeObserver 动态设置 */
 }
 
 .group-name-confirm-dialog .el-button {
