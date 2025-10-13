@@ -178,7 +178,9 @@ const selectFriend = async (item) => {
   selectedfriend.value = item;
   setState(obj, "selectedfriend");
 
-  const res = await useAsyncData("userUserInfo", { })
+  const res = await useAsyncData("userUserInfo", { 
+    userId: selectedfriend.value.userId,
+  })
   if(res.resultCode == 200){
     selectedfriend.value.labels = [];
   }
@@ -186,7 +188,9 @@ const selectFriend = async (item) => {
 };
 
 const updateFriendInfo = async () => {
-  const res = await useAsyncData("userUserInfo", { })
+  const res = await useAsyncData("userUserInfo", { 
+    userId: selectedfriend.value.userId,
+  })
   if(res.resultCode == 200){
     selectedfriend.value.labels = [];
   }
