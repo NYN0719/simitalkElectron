@@ -793,6 +793,7 @@ const addFriend = () => {
       border-radius: 10px;
       margin: 6px;
       overflow: hidden;
+      cursor: pointer;
       flex-shrink: 0;
       img {
         width: 100%;
