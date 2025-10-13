@@ -578,7 +578,7 @@ onBeforeUnmount(() => {
     border-radius: 50%;
     position: absolute;
     top: 10px;
-    right: 20px;
+    right: 15px;
   }
 }
 </style>

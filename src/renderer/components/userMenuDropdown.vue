@@ -293,7 +293,7 @@ const handleDelete = async () => {
   width: 130px;
   padding: 5px;
   border-radius: 5px;
-  line-height: 25px;
+  // line-height: 25px;
   z-index: 999;
   box-shadow: 2px 0 2px #ccc;
 
