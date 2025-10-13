@@ -2,7 +2,7 @@
   <div class="search-result">
     <!-- 搜索结果标题 -->
     <div class="search-header">
-      <h3> {{ getI18nPath('searchResult',{searchKeyword}) }}</h3>
+      <h3> {{ getI18nPath('searchResult',{searchKeyword}) }} ({{ filteredResults.length }}) </h3>
     </div>
 
     <!-- 搜索范围筛选 -->
@@ -30,7 +30,6 @@
         <div 
           v-for="item in filteredResults" 
           :key="item.id" 
-          class="result-item"
           @click="handleItemClick(item)"
           @contextmenu="handleContextMenu($event, item)"
         >
@@ -69,10 +68,6 @@
             :item="item"
           />
           
-          <div class="item-info">
-            <div class="sender-name">{{ item.sendUserName }}</div>
-            <div class="create-time">{{ formatDay(item.createTime) }}</div>
-          </div>
         </div>
       </div>
     </div>

@@ -28,7 +28,7 @@
                             <!-- 视频 -->
                             <VideoHebingMsg :msg="msg" :collectId="collectId" v-else-if="msg.messageType == 13" />
                             <!-- 语音 -->
-                            <VoiceHebingMsg :msg="msg" v-else-if="msg.messageType == 2" />
+                            <VoiceHebingMsg :msg="msg" :collectId="collectId" v-else-if="msg.messageType == 2" />
                             <!-- 文件 -->
                             <FileHebingMsg :msg="msg" :collectId="collectId" v-else-if="msg.messageType == 5" />
                             <!-- 文章 -->
@@ -47,7 +47,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, onBeforeUnmount } from "vue";
 import { useRoute } from "vue-router";
 import {
     TextHebingMsg, ImgHebingMsg, VideoHebingMsg, VoiceHebingMsg, FileHebingMsg,
@@ -107,6 +107,46 @@ const isSameUserAsPrevious = (currentIndex) => {
     const currentMsg = messages.value[currentIndex];
     const previousMsg = messages.value[currentIndex - 1];
     return (currentMsg.user?.name || currentMsg.user?.userNick) === (previousMsg.user?.name || previousMsg.user?.userNick);
+};
+
+onMounted(() => {
+  document.removeEventListener("click", handleLinkClick);
+  document.addEventListener("click", handleLinkClick);
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", handleLinkClick);
+});
+// 处理链接点击的函数
+const handleLinkClick = async (event) => {
+  // 检查点击的元素是否是我们的链接
+  if (event.target.classList.contains("message-link")) {
+    // 阻止默认行为
+    event.preventDefault();
+    event.stopPropagation();
+
+    // 获取存储在data-url属性中的URL
+    const url = event.target.getAttribute("data-url");
+
+    try {
+      // 验证URL
+      new URL(url);
+      // 使用一个标志变量防止重复打开
+      if (!window._isOpeningLink) {
+        window._isOpeningLink = true;
+        // 使用electron的shell模块打开链接
+        window.api.openExternal(url).finally(() => {
+          // 操作完成后重置标志
+          setTimeout(() => {
+            window._isOpeningLink = false;
+          }, 1000); // 设置一个延迟，防止快速点击
+        });
+      }
+    } catch (e) {
+      console.error("无效的URL:", url);
+      ElMessage.error(getI18nPath('invalidLink'));
+    }
+  }
 };
 </script>
 

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import draggableRegion from "@/components/draggableRegion.vue";
 import homeMain from "@/components/homeMain.vue";
 import friendList from "@/components/friendList.vue";
@@ -131,7 +131,45 @@ onMounted(() => {
       sessionName: sessionData.sessionName
     });
   });
+  document.removeEventListener("click", handleLinkClick);
+  document.addEventListener("click", handleLinkClick);
 })
+
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", handleLinkClick);
+});
+// 处理链接点击的函数
+const handleLinkClick = async (event) => {
+  // 检查点击的元素是否是我们的链接
+  if (event.target.classList.contains("message-link")) {
+    // 阻止默认行为
+    event.preventDefault();
+    event.stopPropagation();
+
+    // 获取存储在data-url属性中的URL
+    const url = event.target.getAttribute("data-url");
+
+    try {
+      // 验证URL
+      new URL(url);
+      // 使用一个标志变量防止重复打开
+      if (!window._isOpeningLink) {
+        window._isOpeningLink = true;
+        // 使用electron的shell模块打开链接
+        window.api.openExternal(url).finally(() => {
+          // 操作完成后重置标志
+          setTimeout(() => {
+            window._isOpeningLink = false;
+          }, 1000); // 设置一个延迟，防止快速点击
+        });
+      }
+    } catch (e) {
+      console.error("无效的URL:", url);
+      ElMessage.error(getI18nPath('invalidLink'));
+    }
+  }
+};
 </script>
 <!-- 修改 -->
 

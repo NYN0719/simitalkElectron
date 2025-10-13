@@ -33,9 +33,10 @@ export function useCollection() {
   const getCollectionsByType = async (type) => {
     loading.value = true
     try {
-      if (type === 'recent') {
-        await syncCollectToTable()
-      }
+      // 最近使用同步数据 ？？暂时不同步
+      // if (type === 'recent') {
+      //   await syncCollectToTable()
+      // }
       const list = await ipcRenderer.invoke('getCollectionListByType', type)
       collections.value = list
     } catch (error) {
@@ -273,6 +274,9 @@ export function useCollection() {
           break
         case '12': // 视频类型
           forwardMsg = createVideoMessage(item, userInfo)
+          break
+        case '13': // 语音类型
+          forwardMsg = createVoiceMessage(item, userInfo)
           break
         default:
           // 默认作为文本消息处理
@@ -518,6 +522,7 @@ function createChatMessage(item) {
     } else if (Array.isArray(item.chatContent)) {
       msgList = item.chatContent
     }
+    console.log('msgList', msgList)
     // 确保每条消息都有正确的结构
     return msgList.map(e => {
       if (e.messageType === MESSAGE_TYPE.TEXT) {
@@ -561,6 +566,35 @@ function createTextMessage(item, userInfo) {
       userNick: userInfo.userNick,
     },
     quoteData: ''
+  }]
+}
+
+/**
+ * 创建语音消息结构
+ */
+function createVoiceMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = messageIdGenerator()
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.VOICE,
+    msgType: MESSAGE_TYPE.VOICE,
+    createdAt: msgTime,
+    msgTime: msgTime,
+     user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    msgContent: JSON.stringify({
+      voiceURL: item.voiceURL,
+      voiceTime: item.voiceTime,
+      voiceSize: item.voiceSize,
+      voiceSuffix: item.voiceSuffix,
+      localUrl: item.localUrl,
+    })
   }]
 }
 
@@ -667,7 +701,6 @@ export async function collectMultipleMessages(chatItems, nowSession) {
 
     let quoteData = item.quoteData ?? ''
     if (quoteData) {
-      // 别人引用的可能是加密的，使用解密后的重新赋值
       if (quoteData.text && Array.isArray(quoteData.text) && item.quotedMsgInfo) {
         quoteData.text = item.quotedMsgInfo.msgContent
       }
@@ -746,6 +779,14 @@ export async function collectMultipleMessages(chatItems, nowSession) {
           text: JSON.parse(item.msgContent).text,
         }
         Object.assign(target, quoteMsg);
+      }else if (item.msgType === MESSAGE_TYPE.VOICE) {
+        const voiceMsg = {
+          ...item,
+          Voice: item.voiceURL,
+          VoiceTime: item.voiceTime,
+          VoiceSize: item.voiceSize,
+        };
+        Object.assign(target, voiceMsg);
       }
     }
     return target;
@@ -906,14 +947,30 @@ function getChatContent(chatItem, nowSession) {
     msgTime: chatItem.msgTime,
     messageType: chatItem.msgType
   }
-
+  let parseMsgContent = {}
+  try {
+    parseMsgContent = chatItem.msgContent?JSON.parse(chatItem.msgContent):{}
+  } catch (error) {
+    parseMsgContent = {}
+  }
   switch (chatItem.msgType) {
     case MESSAGE_TYPE.TEXT: // 文本消息
-    case MESSAGE_TYPE.QUOTE: // 引用
       chatData.text = chatItem.msgContent || ''
       break
+    case MESSAGE_TYPE.QUOTE: // 引用
+    // 引用消息类型为文本消息
+      chatData.messageType = MESSAGE_TYPE.TEXT
+      chatData.text = parseMsgContent.text || ''
+      let quoteData = chatItem.quoteData ?? ''
+      if (quoteData) {
+        if (quoteData.text && Array.isArray(quoteData.text) && chatItem.quotedMsgInfo) {
+          quoteData.text = chatItem.quotedMsgInfo.msgContent
+        }
+        quoteData.revoked = chatItem.revoked
+      }
+      chatData.quoteData = JSON.stringify(chatItem.quoteData)
+      break
     case MESSAGE_TYPE.VOICE:
-      const parseMsgContent = JSON.parse(chatItem.msgContent)||{}
       chatData.Voice = parseMsgContent.voiceURL
       chatData.VoiceTime = parseMsgContent.voiceTime
       chatData.VoiceSize = parseMsgContent.voiceSize

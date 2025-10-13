@@ -168,7 +168,13 @@ import { createMessage } from "@/common/plugins/globalMessage";
 import forwardSession from "@/components/forwardSession.vue"; // 转发
 import { debounce } from "@/common/utils";
 import { getUserState } from "@/store/userStore";
-import { formatBytes } from "@/common/utils/index";
+function formatBytes(bytes,fix = 2) {
+   if (bytes >= 1024 * 1024 * 1024) {
+    return (bytes / (1024 * 1024 * 1024)).toFixed(fix) + 'GB';
+  } else {
+    return (bytes / (1024 * 1024 )).toFixed(fix) + 'MB';
+  }
+}
 
 // 使用收藏管理 composable
 const {
@@ -344,9 +350,9 @@ const usedPercentage = ref(0)
 const getCollectFiSize = async () => {
   const totalSize = await getUserState("collectMaxFileSize")||0
   const usedSize = await getUserState("collectFileSum")||0
-  collectMaxFileSize.value = formatBytes(totalSize,0)
-  collectFileSum.value = formatBytes(usedSize,0)
-  usedPercentage.value = Number((usedSize/totalSize*100).toFixed(0))||0
+  collectMaxFileSize.value = formatBytes(totalSize,1)
+  collectFileSum.value = formatBytes(usedSize,1)
+  usedPercentage.value = Number((usedSize/totalSize*100).toFixed(1))||0
 }
 // 组件挂载时获取数据
 onMounted(async() => {

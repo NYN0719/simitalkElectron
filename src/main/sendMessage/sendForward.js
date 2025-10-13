@@ -36,7 +36,6 @@ async function sendForwardOneByOne(data) {
       const value = messageList[y];
       for (let i = 0; i < value.length; i++) {
         if (value[i].messageType === MESSAGETYPE.TEXT) {
-          console.log(1111,value[i])
           await insertChart(value[i]);
           await updateChartSession(value[i]);
           value[i] = getTextMsg(value[i]);
@@ -124,7 +123,7 @@ async function sendMergedForward(data) {
       _id: item.clientMsgID,
       messageType: item.msgType,
       text: item.msgType === 0 ? item.msgContent : "",
-      createdAt: item.msgTime,
+      createdAt: item.msgTime||item.createdAt,
       msgTime:item.msgTime,
       user,
       earlywarningKeyword: msgRiskInfoToEarlywarningKeyword(item.msgRiskInfo),

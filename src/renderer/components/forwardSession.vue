@@ -691,9 +691,14 @@ const submitForwardOneByOne = async () => {
         data.targetID = ele.id;
       }
       // const message = getMessage(data);
-      if (msgType === 25||msgType === 2) {
+      if (msgType === 25) {
         data.msgType = 0;
-        data.msgContent = getI18nPath('voiceMsg');
+        data.msgContent = JSON.parse(data.msgContent).text;
+      }
+
+      if (msgType === 2) {
+        data.msgType = 0;
+        data.msgContent =`[${getI18nPath('voiceMsg')}]`;
       }
       
       if (msgType === 131) {
@@ -755,10 +760,6 @@ const submitForwardMerged = async () => {
     };
 
     if (msgType === MESSAGE_TYPE.QUOTE) {
-      data.msgType = 0;
-      data.msgContent = JSON.parse(data.msgContent).text;
-    }
-    if (msgType === MESSAGE_TYPE.VOICE) {
       data.msgType = 0;
       data.msgContent = JSON.parse(data.msgContent).text;
     }

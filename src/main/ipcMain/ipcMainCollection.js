@@ -66,8 +66,6 @@ ipcMain.handle("syncCollectToTable", async (event) => {
       console.log(`正在同步第 ${currentPage} 页数据...`);
       const response = await useAsyncData("getMyCollectionList", requestParams);
       if (response?.resultCode === "200") {
-        console.log('response.content',response.content)
-
         const lastUpdateTime = response.content?.lastUpdateTime;
         userStore.updateState("collectLastUpdateTime", lastUpdateTime);
         userStore.updateState("collectMaxFileSize", response.content?.maxFileSize);

@@ -2,7 +2,7 @@
   <CollectCard :item="item" @click="handleClick">
     <div class="chat-item">
       <div class="item-content">
-        <template v-if="isFirstText">
+        <template v-if="onlyOneText">
           <p class="text-title">{{ firstItemData.text }}</p>
         </template>
         <template v-else>
@@ -77,7 +77,7 @@ const firstChatContent = computed(() => {
   }
   return res;
 });
-const isFirstText = computed(() => {
+const onlyOneText = computed(() => {
   if (parseChatContent.value.length === 1&&parseChatContent.value[0]?.messageType == 0) {
     return true;
   }
@@ -131,8 +131,8 @@ const parseFirstChatMessage = (firstChatMessage) => {
     flex-direction: column;
     .item-title {
       font-weight: 500;
-      font-size: 16px;
-      color: #333333;
+      font-size: 17px;
+      color: #000;
       margin-bottom: 8px;
       overflow: hidden;
       text-overflow: ellipsis;

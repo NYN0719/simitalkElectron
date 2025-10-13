@@ -40,8 +40,8 @@ const props = defineProps({
     align-items: center;
     margin-top: 12px;
     .sender-name {
-      font-size: 16px;
-      color: #000;
+      font-size: 15px;
+      color: #333;
       flex: 1;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -49,8 +49,8 @@ const props = defineProps({
     }
 
     .create-time {
-      font-size: 16px;
-      color: #000;
+      font-size: 15px;
+      color: #333;
       margin-left: 8px;
       flex-shrink: 0;
     }
