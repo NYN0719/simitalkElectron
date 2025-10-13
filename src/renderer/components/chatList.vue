@@ -3,7 +3,7 @@
     <LoadingComponent v-if="loading" style="position:absolute;width:100%" />
     <VirtList
       itemKey="clientMsgID"
-      :list="chatListObj"
+      :list="chatListObj.concat({msgType:'system',clientMsgID:'system',msgTime:Date.now()})"
       :minSize="50"
       ref="scroller"
       @scroll="handleScroll"
@@ -12,7 +12,13 @@
       @itemResize="scrollerItemResize"
     >
       <template #default="{ itemData, index }">
+        <chatItemSystemNotice
+          v-if="itemData.msgType === 'system'"
+          :chatItem="itemData"
+          :multiSelect="chatStore.multiSelect"
+        />
         <chatItem
+          v-else
           :key="itemData.clientMsgID"
           :chatItem="itemData"
           :lastItemTime="getLastItemTime(index)"
@@ -51,6 +57,8 @@ import eventBus from "../common/utils/eventBus.js";
 import { VirtList } from "vue-virt-list";
 import useI18nPath from "@/hook/useI18n";
 import AddFriendReqDialog from "./addFriendReqDialog.vue";
+import chatItemSystemNotice from "./chatItems/chatItemSystemNotice.vue";
+
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const scroller = ref(null);
 const chatStore = useChatStore();

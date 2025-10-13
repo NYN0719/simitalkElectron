@@ -27,6 +27,7 @@ import ChatItemQuote from "./chatItems/chatItemQuote.vue";
 import TranslateContent from "./translateContent.vue";
 import ChatTranslateBtn from "@/components/chatTranslateBtn.vue";
 import ChatItemOutLink from "./chatItems/chatItemOutLink.vue";  
+import ChatItemSystemNotice from "./chatItems/chatItemSystemNotice.vue";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import useI18nPath from "@/hook/useI18n";
 import { createMessage } from "@/common/plugins/globalMessage";
