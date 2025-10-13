@@ -1818,7 +1818,7 @@ const handleAddFriend = () => {
     div{
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      // justify-content: space-between;
     }
     /* .sidebar-top {
       display: flex;
@@ -2520,7 +2520,9 @@ const handleAddFriend = () => {
     z-index: 99999;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    width: 150px;
+    align-items: flex-start;
+    white-space: wrap;
     
     &::before {
         content: '';
@@ -2550,10 +2552,12 @@ const handleAddFriend = () => {
 .add-menu-item {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     padding: 8px;
     cursor: pointer;
+    width: 90%;
     transition: background-color 0.2s ease;
+    white-space: normal;
     
     img {
         width: 20px;
@@ -2577,7 +2581,9 @@ const handleAddFriend = () => {
     span {
         font-size: 14px;
         color: #333;
-        white-space: nowrap;
+        white-space: normal;
+        word-wrap: break-word;
+        line-height: 1.2;
     }
 }
 </style>

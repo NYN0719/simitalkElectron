@@ -9,7 +9,7 @@ const friendNoticeWindowOptions = {
   minWidth: 500,
   minHeight: 600,
   minimizable: false,
-  backgroundColor: "#f5f5f5",
+  backgroundColor: "#fff",
   frame: true,
   autoHideMenuBar: true,
   titleBarStyle: "hidden",

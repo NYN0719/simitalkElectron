@@ -133,25 +133,23 @@ const sendMsg = async (item) => {
           :nickname="item.userNick"
           :userId="item.requestUserId"
           type="user"
+          class="notification-auth-badge"
         />
         <p>{{ item.reqContent }}</p>
       </div>
-     
       <el-button
-        type="primary"
-        round
-        class="notification-btn"
-        v-if="item.reqState === 0"
-        @click="handleFriendReq(item.requestUserId, index, item,1)"
-        >{{ getI18nPath("accept") }}</el-button
-      >
-      <el-button
-        type="danger"
-        round
+        type="info"
         class="notification-btn"
         v-if="item.reqState === 0"
         @click="handleFriendReq(item.requestUserId, index, item,2)"
-        >拒绝</el-button
+        >{{ getI18nPath("refuse") }}</el-button
+      >
+      <el-button
+        type="primary"
+        class="notification-btn1"
+        v-if="item.reqState === 0"
+        @click="handleFriendReq(item.requestUserId, index, item,1)"
+        >{{ getI18nPath("accept") }}</el-button
       >
       <el-button type="info" link disabled class="notification-btn" v-else>{{
         getI18nPath("added")
@@ -172,12 +170,14 @@ const sendMsg = async (item) => {
   max-height: 500px;
   min-height: 500px;
   overflow-y: scroll;
+  background: #fff;
   li {
     display: flex;
     align-items: center;
     // justify-content: center;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
-    padding: 12px 0;
+    // border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+    // padding: 12px 0;
+    margin-top: 10px;
     .img-head {
       width: 36px;
       height: 36px;
@@ -188,33 +188,43 @@ const sendMsg = async (item) => {
     .notification-content {
       width: 390px;
       height: 50px;
-      margin-right: 10px;
+      // margin-right: 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-around;
       align-items: flex-start;
       box-sizing: border-box;
       padding-right: 30px;
+      padding-top: 5px;
       p {
         width: 100%;
-        font-size: var(--global-font-size);
+        font-size: 12px;
         font-weight: 500;
         line-height: 22px;
         text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
         white-space: nowrap; /*让文字不换行*/
         overflow: hidden; /*超出要隐藏*/
+        color: #737373;
       }
     }
     .notification-btn {
-      width: 60px;
+      // width: 60px;
       margin-left: auto;
-      margin-right: 10px;
+      // margin-right: 10px;
+      background: #F3F3F3;
+      color: #000;
+      border: none;
     }
   }
   li:last-child {
     border-bottom: none;
   }
 }
+.notification-auth-badge {
+  color: #000;
+  font-size: 16px;
+}
+
 .disCenter {
   display: flex;
   align-items: center;

@@ -1267,6 +1267,7 @@ export default {
           refuseFriendSuccess: "Refuse friend successfully",
           addFriendFail: "Add friend failed, please try again",
           refuseFriendFail: "Refuse friend failed, please try again",
+          refuse: "Refuse",
         },
         reportNoticeWindow: {
           title: "Report",

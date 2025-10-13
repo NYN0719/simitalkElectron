@@ -1218,6 +1218,7 @@ export default {
           refuseFriendSuccess: "拒绝好友成功",
           addFriendFail: "添加好友失败，请重试",
           refuseFriendFail: "拒绝好友失败，请重试",
+          refuse: "拒绝",
         },
         reportNoticeWindow: {
           title: "举报",

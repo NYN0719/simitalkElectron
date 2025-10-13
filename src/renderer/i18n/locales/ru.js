@@ -1215,8 +1215,9 @@ export default {
           title: "Уведомление о добавлении друга",
           addFriendSuccess: "Добавление друга успешно",
           refuseFriendSuccess: "Отклонение друга успешно",
-          addFriendFail: "Добавление друга失败，请重试",
-          refuseFriendFail: "Отклонение друга失败，请重试",
+          addFriendFail: "Не удалось добавить друга, попробуйте снова.",
+          refuseFriendFail: "Отказ от дружбы не удался, попробуйте снова.",
+          refuse: "Отклонить",
         },
         reportNoticeWindow: {
           title: "Пожаловки",
