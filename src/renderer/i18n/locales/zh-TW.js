@@ -684,6 +684,7 @@ export default {
           cancel: "取消",
           confirm: "確定",
           reportReasonTips: "請填寫詳細投訴原因：必填（2-1000字）",
+          submitting: "提交中...",
         },
         SaveFileDialog: {
           //保存視窗

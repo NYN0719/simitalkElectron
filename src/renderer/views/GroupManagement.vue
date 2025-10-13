@@ -113,21 +113,21 @@ onMounted(() => {
 }
 
 .tab-sidebar {
-  width: 230px;
   background-color: #fff;
   border-right: 1px solid #c8c8c8;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   padding: 10px;
+  width: 240px;
 }
 
 .tab-item {
   height: 40px;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  line-height: 40px;
+  white-space: wrap;
+  // line-height: 40px;
   text-align: left;
   cursor: pointer;
   position: relative;

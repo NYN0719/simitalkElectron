@@ -676,6 +676,7 @@ export default {
           cancel: "取消",
           confirm: "确定",
           reportReasonTips: "请填写详细投诉原因：必填（2-1000字）",
+          submitting: "提交中...",
         },
         SaveFileDialog: {
           title: "提示",

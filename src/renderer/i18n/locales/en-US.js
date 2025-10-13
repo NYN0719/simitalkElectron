@@ -686,6 +686,7 @@ export default {
           cancel: "Cancel",
           confirm: "Confirm",
           reportReasonTips: "Please fill in the detailed complaint reason: (required)",
+          submitting: "Submitting...",
         },
         SaveFileDialog: {
           title: "Tips",

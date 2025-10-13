@@ -685,6 +685,7 @@ export default {
             cancel: "Отмена",
             confirm: "Подтвердить",
             reportReasonTips: "Пожалуйста, заполните подробную причину жалобы: обязательно (2-1000 символов)",
+            submitting: "Отправка...",
           },
           SaveFileDialog: {
             title: "Подсказка",

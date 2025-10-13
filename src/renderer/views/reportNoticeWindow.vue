@@ -2,7 +2,7 @@
   <div class="report-window">
     <div class="toolbar">
       <div class="toolbar-center">
-        <span class="title">举报</span>
+        <span class="title">{{ getI18nPath("title") }}</span>
       </div>
     </div>
     <reportItem
@@ -17,6 +17,8 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import reportItem from "@/components/reportItem.vue";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
 // 从 URL 查询参数获取会话数据
 const nowSession = ref({

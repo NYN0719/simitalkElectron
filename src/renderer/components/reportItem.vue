@@ -81,10 +81,11 @@ const submit = async () => {
       // 成功时延迟3秒关闭窗口，让用户看到成功提示
       setTimeout(() => {
         cancle();
-      }, 3000);
-      reportName.value = "";
-      textarea.value = "";
-      imgList.value = [];
+        reportName.value = "";
+        textarea.value = "";
+        imgList.value = [];
+        reportIndex.value = null;
+      }, 2000);
     } else {
       createMessage(reportRes.resultDesc);
       // 失败时不自动关闭窗口，让用户重试
@@ -180,7 +181,7 @@ onMounted(async () => {
         :disabled="!isDisabled || loading"
         :loading="loading"
       >
-        {{ loading ? '提交中...' : getI18nPath("confirm") }}
+        {{ loading ? getI18nPath("submitting") : getI18nPath("confirm") }}
       </el-button>
     </div>
     <el-dialog v-model="dialogVisible">
@@ -223,6 +224,7 @@ onMounted(async () => {
   .reportItemClassItem {
     padding: 10px;
     display: flex;
+    cursor: pointer;
 
     span {
       background: #e0e1e2;
@@ -254,6 +256,7 @@ onMounted(async () => {
   display: flex;
   justify-content: flex-end;
   margin-top: 40px;
+  cursor: pointer;
 }
 
 .contentList {
