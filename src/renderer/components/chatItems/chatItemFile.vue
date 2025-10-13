@@ -135,7 +135,7 @@
                   src="@/assets/images/upload.png"
                   v-if="
                     (chatItem.fileState == 0 && percentage == 0) ||
-                    chatItem.fileState == 2
+                    (chatItem.fileState == 2&& !fileLoading)
                   "
                   alt=""
                   style="width: 15px; height: 15px"
@@ -144,7 +144,7 @@
                 />
                 <img
                   src="@/assets/images/pause.png"
-                  v-if="chatItem.fileState == 0 && percentage > 0"
+                  v-if="chatItem.fileState == 0 && percentage > 0 && !fileLoading"
                   alt=""
                   style="width: 15px; height: 15px"
                   @click.stop="multiSelect ? null : pauseFileSync(chatItem)"
