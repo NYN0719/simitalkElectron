@@ -111,6 +111,13 @@ export default {
       },
       renderer: {
         components: {
+        editLabel: {
+          searchTags: "Поиск тегов",
+          noMatchingTags: "Нет подходящих тегов",
+          noTags: "Нет тегов",
+          changeFriendTagFailed: "Не удалось изменить тег друга",
+          changeFriendTagSuccess: "Тег друга успешно изменен",
+        },
           chatList:{
             unreadMsg: `непрочитанных сообщений`,
             newMsg: `новых сообщений`,
@@ -607,6 +614,7 @@ export default {
             deleteFriendSuccess: "Удалить друга успешно",
             deleteFriendError: "Удалить друга не удалось",
             totalLengthTips: "Общее количество не должно превышать 20 символов",
+            labels: "Теги",
         },
           groupFileList: {
             //群文件
@@ -1227,7 +1235,9 @@ export default {
           addMember: "Добавить участника",
           noMembersInTag: "В текущем теге нет участников",
           addMemberSuccess: "Друзья успешно добавлены в тег",
-          addMemberFailed: "Не удалось добавить участников тега"
+          addMemberFailed: "Не удалось добавить участников тега",
+          rename: "Переименовать",
+          copy: "Копировать",
         },
       },
       utils:{

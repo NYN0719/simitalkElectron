@@ -302,6 +302,7 @@ const handleConfirm = () => {
 .friend-select-dialog {
   :deep(.el-dialog) {
     border-radius: 8px;
+    
   }
   
   :deep(.el-dialog__header) {
@@ -317,7 +318,7 @@ const handleConfirm = () => {
   
   :deep(.el-dialog__body) {
     padding: 0;
-    max-height: 600px;
+    max-height: 80vh;
     overflow: hidden;
   }
   
@@ -390,6 +391,7 @@ const handleConfirm = () => {
     margin-left: auto;
     font-size: 12px;
     color: #409eff;
+    padding-right: 0;
     
     &:hover {
       color: #66b1ff;
@@ -415,7 +417,7 @@ const handleConfirm = () => {
   .selected-list-container {
     height: 100%;
     overflow-y: auto;
-    padding: 0 20px;
+    padding: 0 10px;
   }
 }
 
@@ -489,7 +491,7 @@ const handleConfirm = () => {
 .selected-friend-item {
   display: flex;
   align-items: center;
-  padding: 10px 0;
+  padding: 10px;
   border-radius: 6px;
   transition: all 0.2s;
   

@@ -7,6 +7,7 @@ import CommonAvatarImage from "./commonAvatarImage.vue"
 import authBadge from "./authBadge.vue";
 const chatStore = useChatStore();
 
+import editLabel from "./editLabel.vue";
 import addFriend from "./addFriend.vue";
 import useNowSession from "@/hook/useNowSeesion";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
@@ -176,7 +177,20 @@ const selectFriend = async (item) => {
   const obj = JSON.parse(JSON.stringify(item));
   selectedfriend.value = item;
   setState(obj, "selectedfriend");
+
+  const res = await useAsyncData("userUserInfo", { })
+  if(res.resultCode == 200){
+    selectedfriend.value.labels = [];
+  }
+  
 };
+
+const updateFriendInfo = async () => {
+  const res = await useAsyncData("userUserInfo", { })
+  if(res.resultCode == 200){
+    selectedfriend.value.labels = [];
+  }
+}
 
 const sendMsg = async (chartType) => {
   const thirdID =
@@ -933,7 +947,16 @@ onUnmounted(() => {
               {{ getI18nPath("save") }}
             </div>
           </li>
-
+          <li>
+            <p class="friend-info-title">{{ getI18nPath("labels") }}：</p>
+            <p class="friend-info-value">{{ selectedfriend.labelName }}</p>
+            <!-- <editLabel selectedLabels="selectedfriend.selectedLabels" /> -->
+            <editLabel 
+              :friendUserId="selectedfriend.userId" 
+              :selectedLabels="[{id: 25},{id:28}]" 
+              @labelChanged="updateFriendInfo"
+            />
+          </li>
           <!-- 产品说先不展示 -->
           <!-- <li>
             <p class="friend-info-title">共同群聊</p>

@@ -52,9 +52,26 @@
               class="tag-item"
               :class="{ active: activeTab === 'tags' && selectedTag === tag.id }"
               @click="selectTag(tag.id)"
+              @contextmenu="showTagContextMenu($event, tag)"
             >
-              <div>{{ tag.labelName }} ({{ tag.userFriendIdList.length }}) </div>
-              <el-icon class="delete-tag-icon" @click="deleteTag(tag.id)"><Close /></el-icon>
+              <div class="tag-content">
+                <!-- 编辑状态 -->
+                <el-input
+                  v-if="tag.editMode"
+                  :ref="(el) => setTagInputRef(el, tag)"
+                  v-model.trim="tag.editName"
+                  size="small"
+                  @blur="cancelTagRename(tag)"
+                  @keyup.enter="confirmTagRename(tag)"
+                  @keyup.esc="cancelTagRename(tag)"
+                  @click.stop
+                  maxlength="20"
+                  show-word-limit
+                />
+                <!-- 显示状态 -->
+                <span v-else>{{ tag.labelName }} ({{ tag.userFriendIdList.length }})</span>
+              </div>
+              <!-- <el-icon class="delete-tag-icon" @click="deleteTag(tag.id)"><Close /></el-icon> -->
             </div>
             
             <!-- 新建标签 -->
@@ -190,35 +207,7 @@
                   v-html="getHighlightedText(contact.cid)"
                 ></div>
                 <div class="tag-column" >
-                  <el-popover
-                    placement="bottom"
-                    width="100"
-                    trigger="click"
-                    @hide="clearTagFilter"
-                  >
-                    <template #reference><span @click.stop="null">添加标签</span></template>
-                    <el-input 
-                      v-model="tagFilterKeyword"
-                      :placeholder="getI18nPath('searchTags')"
-                      clearable
-                      size="small"
-                      maxlength="20"
-                      show-word-limit
-                    />
-                    <div class="tag-list-container">
-                      <div 
-                        v-for="tag in filteredTags" 
-                        :key="tag.id" 
-                        class="tag-option"
-                        @click="changeFriendTag(contact, tag)"
-                      >
-                        {{ tag.labelName }}
-                      </div>
-                      <div v-if="filteredTags.length === 0" class="no-tags">
-                        {{ tagFilterKeyword ? getI18nPath('noMatchingTags') : getI18nPath('noTags') }}
-                      </div>
-                    </div>
-                  </el-popover>
+                  <editLabel :friendUserId="contact.id" :selectedLabels="contact.selectedLabels" @labelChanged="initTags" />
                 </div>
               </div>
             </RecycleScroller>
@@ -282,6 +271,25 @@
       @confirm="handleFriendSelectConfirm"
       @cancel="showFriendSelectDialog = false"
     />
+
+    <!-- 标签右键菜单 -->
+    <div
+      v-if="showContextMenu"
+      class="tag-context-menu"
+      :style="{ left: contextMenuPosition.x + 'px', top: contextMenuPosition.y + 'px' }"
+      @click.stop
+    >
+      <div class="menu-item" @click="handleRenameTag">
+        <span>{{ getI18nPath("rename") }}</span>
+      </div>
+      <div class="menu-item" @click="handleCopyTagName">
+        <span>{{ getI18nPath("copy") }}</span>
+      </div>
+      <div class="menu-item delete-item" @click="handleDeleteTagFromMenu">
+        <span>{{ getI18nPath("delete") }}</span>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -304,6 +312,7 @@ import {
 import { createMessage } from "@/common/plugins/globalMessage";
 import authBadge from "@/components/authBadge.vue";
 import FriendSelectDialog from "@/components/friendSelectDialog.vue";
+import editLabel from "@/components/editLabel.vue";
 
 // 响应式数据
 const activeTab = ref("all");
@@ -327,6 +336,14 @@ const tagFilterKeyword = ref(""); // 标签筛选关键词
 
 // 好友选择弹窗相关数据
 const showFriendSelectDialog = ref(false);
+
+// 右键菜单相关数据
+const showContextMenu = ref(false);
+const contextMenuPosition = ref({ x: 0, y: 0 });
+const currentContextTag = ref(null);
+
+// 标签输入框引用
+const tagInputRefs = ref({});
 
 // 计算属性
 const filteredContacts = computed(() => {
@@ -752,7 +769,14 @@ const initTags = async () => {
   try {
     // 这里应该从API获取标签列表
     const response = await useAsyncData("getLabelList", { userId: userInfo.value.id });
-    tags.value = response?.content?.labelInfo || [];
+    const labelInfo = response?.content?.labelInfo || [];
+    
+    // 为每个标签添加编辑相关的属性
+    tags.value = labelInfo.map(tag => ({
+      ...tag,
+      editMode: false,
+      editName: tag.labelName
+    }));
     
     // 临时模拟数据
     // tags.value = [
@@ -827,6 +851,115 @@ const handleFriendSelectConfirm = async (selectedFriends) => {
 // 清空标签筛选
 const clearTagFilter = () => {
   tagFilterKeyword.value = "";
+};
+
+// 右键菜单相关方法
+const showTagContextMenu = (event, tag) => {
+  event.preventDefault();
+  event.stopPropagation();
+  
+  currentContextTag.value = tag;
+  contextMenuPosition.value = {
+    x: event.clientX,
+    y: event.clientY
+  };
+  showContextMenu.value = true;
+  
+  // 点击其他地方关闭菜单
+  const closeMenu = () => {
+    showContextMenu.value = false;
+    document.removeEventListener('click', closeMenu);
+  };
+  
+  nextTick(() => {
+    document.addEventListener('click', closeMenu);
+  });
+};
+
+// 处理重命名标签
+const handleRenameTag = () => {
+  if (!currentContextTag.value) return;
+  
+  // 设置编辑模式
+  currentContextTag.value.editMode = true;
+  currentContextTag.value.editName = currentContextTag.value.labelName;
+  showContextMenu.value = false;
+  
+  nextTick(() => {
+    tagInputRefs.value[currentContextTag.value.id]?.focus();
+  });
+};
+
+// 处理复制标签名称
+const handleCopyTagName = async () => {
+  if (!currentContextTag.value) return;
+  
+  try {
+    await navigator.clipboard.writeText(currentContextTag.value.labelName);
+    createMessage(getI18nPath("copySuccess"));
+  } catch (error) {
+    console.error("复制失败:", error);
+    createMessage(getI18nPath("copyFailed"));
+  }
+  
+  showContextMenu.value = false;
+};
+
+// 处理从菜单删除标签
+const handleDeleteTagFromMenu = () => {
+  if (!currentContextTag.value) return;
+  
+  deleteTag(currentContextTag.value.id);
+  showContextMenu.value = false;
+};
+
+// 设置标签输入框引用
+const setTagInputRef = (el, tag) => {
+  tagInputRefs.value[tag.id] = el;
+};
+
+// 确认标签重命名
+const confirmTagRename = async (tag) => {
+  if (!tag.editName || !tag.editName.trim()) {
+    cancelTagRename(tag);
+    return;
+  }
+
+  const newName = tag.editName.trim();
+  
+  // 检查标签名是否已存在
+  if (tags.value.some(t => t.labelName === newName && t.id !== tag.id)) {
+    createMessage(getI18nPath("tagNameExists"));
+    return;
+  }
+
+  try {
+    const res = await useAsyncData("updateLabel", { 
+      userId: userInfo.value.id, 
+      labelId: tag.id,
+      labelName: newName
+    });
+    
+    if (res.resultCode !== 200) {
+      createMessage(getI18nPath("renameTagFailed"));
+      cancelTagRename(tag);
+      return;
+    }
+    
+    createMessage(getI18nPath("renameTagSuccess"));
+    tag.editMode = false;
+    initTags(); // 刷新标签列表
+  } catch (error) {
+    console.error("重命名标签失败:", error);
+    createMessage(getI18nPath("renameTagFailed"));
+    cancelTagRename(tag);
+  }
+};
+
+// 取消标签重命名
+const cancelTagRename = (tag) => {
+  tag.editMode = false;
+  tag.editName = tag.labelName; // 恢复原始名称
 };
 
 const getAllFriendList = async (inputData) => {
@@ -982,11 +1115,37 @@ onMounted(async () => {
               font-weight: 500;
             }
 
+            .tag-content {
+              flex: 1;
+              min-width: 0; // 允许flex项目缩小
+              
+              :deep(.el-input) {
+                .el-input__wrapper {
+                  background-color: #fff;
+                  border: 1px solid #5e6b8f;
+                  border-radius: 4px;
+                  box-shadow: none;
+                  
+                  &.is-focus {
+                    border-color: #5e6b8f;
+                    box-shadow: 0 0 0 2px rgba(94, 107, 143, 0.2);
+                  }
+                }
+                
+                .el-input__inner {
+                  font-size: 13px;
+                  color: #000;
+                }
+              }
+            }
+
             .delete-tag-icon {
               cursor: pointer;
               font-size: 12px;
               color: #666;
               display: none;
+              margin-left: 8px;
+              flex-shrink: 0;
             }
           }
           
@@ -1351,4 +1510,39 @@ onMounted(async () => {
     }
   }
 }
+
+// 右键菜单样式
+.tag-context-menu {
+  position: fixed;
+  background: #fff;
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  z-index: 9999;
+  padding: 4px 0;
+  min-width: 120px;
+
+  .menu-item {
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #606266;
+    transition: all 0.2s;
+    
+    &:hover {
+      background-color: #f5f7fa;
+      color: #409eff;
+    }
+    
+    &.delete-item {
+      color: #f56c6c;
+      
+      &:hover {
+        background-color: #fef0f0;
+        color: #f56c6c;
+      }
+    }
+  }
+}
+
 </style>

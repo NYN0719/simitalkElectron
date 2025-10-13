@@ -110,6 +110,13 @@ export default {
     },
     renderer: {
       components: {
+        editLabel: {
+          searchTags: "Search tags",
+          noMatchingTags: "No matching tags",
+          noTags: "No tags",
+          changeFriendTagFailed: "Failed to change friend tag",
+          changeFriendTagSuccess: "Friend tag changed successfully",
+        },
         chatList:{
           unreadMsg: `unread messages`,
           newMsg: `new messages`,
@@ -600,6 +607,7 @@ export default {
           deleteFriendSuccess: "Delete friend successfully",
           deleteFriendError: "Delete friend failed",
           totalLengthTips: "Total cannot exceed 20 characters",
+          labels: "Labels",
         },
         groupFileList: {
           //Group files
@@ -1277,7 +1285,9 @@ export default {
           addMember: "Add Member",
           noMembersInTag: "No members in current tag",
           addMemberSuccess: "Successfully added friends to tag",
-          addMemberFailed: "Failed to add tag members"
+          addMemberFailed: "Failed to add tag members",
+          rename: "Rename",
+          copy: "Copy",
         },
       },
       utils:{

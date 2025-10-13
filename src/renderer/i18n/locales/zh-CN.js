@@ -111,6 +111,13 @@ export default {
     },
     renderer: {
       components: {
+        editLabel: {
+          searchTags: "搜索标签",
+          noMatchingTags: "没有匹配的标签",
+          noTags: "暂无标签",
+          changeFriendTagFailed: "修改好友标签失败",
+          changeFriendTagSuccess: "修改好友标签成功",
+        },
         chatList:{
           unreadMsg: `条未读消息`,
           newMsg: `条新消息`,
@@ -597,6 +604,7 @@ export default {
           deleteFriendSuccess: "删除好友成功",
           deleteFriendError: "删除好友失败",
           totalLengthTips: "总计不能超过20个字符",
+          labels: "标签",
 
         },
         groupFileList: {
@@ -1228,7 +1236,9 @@ export default {
           addMember: "添加成员",
           noMembersInTag: "当前标签暂无成员",
           addMemberSuccess: "成功添加好友到标签",
-          addMemberFailed: "添加标签成员失败"
+          addMemberFailed: "添加标签成员失败",
+          rename: "重命名",
+          copy: "复制",
         },
       },
       utils:{
