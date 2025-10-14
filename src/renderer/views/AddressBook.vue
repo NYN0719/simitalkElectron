@@ -207,7 +207,9 @@
                   v-html="getHighlightedText(contact.cid)"
                 ></div>
                 <div class="tag-column" >
-                  <editLabel :friendUserId="contact.id" :selectedLabels="contact.selectedLabels" @labelChanged="initTags" />
+                  <div v-if="contact.labels.length > 0" class="tag-names" :title="getLabelNames(contact.labels)">{{ getLabelNames(contact.labels) }}</div>
+                  <div v-else class="tag-names">{{ getI18nPath("noTag") }}</div>
+                  <editLabel :friendUserId="contact.id" :selectedLabels="contact.labels || []" @labelChanged="handleLabelChanged" />
                 </div>
               </div>
             </RecycleScroller>
@@ -390,43 +392,6 @@ const selectedCount = computed(() => {
   return filteredContacts.value.filter((contact) => contact.selected).length;
 });
 
-// 过滤后的标签列表
-const filteredTags = computed(() => {
-  if (!tagFilterKeyword.value?.trim()) {
-    return tags.value;
-  }
-  
-  const searchTerm = tagFilterKeyword.value.toLowerCase().trim();
-  return tags.value.filter(tag => 
-    tag.labelName?.toLowerCase().includes(searchTerm)
-  );
-});
-
-// 滚动到选中的联系人
-const scrollToSelectedContact = () => {
-  if (!scrollerRef.value) return;
-  
-  const selectedContacts = filteredContacts.value.filter(contact => contact.selected);
-  if (selectedContacts.length === 0) return;
-  
-  // 找到第一个选中的联系人在列表中的索引
-  const firstSelectedIndex = filteredContacts.value.findIndex(contact => contact.selected);
-  if (firstSelectedIndex === -1) return;
-  
-  // 滚动到该位置
-  nextTick(() => {
-    if (scrollerRef.value) {
-      // 尝试不同的滚动方法
-      if (scrollerRef.value.scrollToItem) {
-        scrollerRef.value.scrollToItem(firstSelectedIndex);
-      } else if (scrollerRef.value.scrollToIndex) {
-        scrollerRef.value.scrollToIndex(firstSelectedIndex);
-      } else if (scrollerRef.value.scrollTo) {
-        scrollerRef.value.scrollTo(firstSelectedIndex * 62); // 60是item-size
-      }
-    }
-  });
-};
 
 // 监听选中状态变化，自动滚动到选中项
 watch(selectedCount, (newCount, oldCount) => {
@@ -668,7 +633,7 @@ const genFriendData = (friend) => {
     artificialType: friend.artificialType,
     selected: false,
     editRemark: false,
-    tags: friend.tags || [], // 添加标签字段
+    labels: friend.labels || [], // 添加标签字段
   };
 };
 
@@ -764,6 +729,10 @@ const cancelNewTag = () => {
   showNewTagInput.value = false;
 };
 
+const handleLabelChanged = () => {
+  initTags();
+  getAllFriendList();
+};
 // 初始化标签数据
 const initTags = async () => {
   try {
@@ -1010,6 +979,15 @@ const initAndSyncDataDB = async () => {
   getAllFriendList(friendList);
   getBlackList(blacklistList);
 };
+
+const getLabelNames = (labels) => {
+  const labelNames = labels.map(label => label.labelName).join(", ");
+  if(labelNames.endsWith(",")){
+    return labelNames.slice(0, -1);
+  }
+  return labelNames;
+};
+
 const userInfo = ref(null);
 // 生命周期
 onMounted(async () => {
@@ -1404,6 +1382,15 @@ onMounted(async () => {
             flex: 1;
             color: #000;
             padding: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+          }
+          .tag-names {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: calc(30vw - 180px);
           }
         }
       }

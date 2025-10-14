@@ -1,5 +1,5 @@
 <template>
-    <el-popover placement="bottom" width="100" trigger="click" value="isVisiblePopover">
+    <el-popover placement="bottom-end" width="100" trigger="click" value="isVisiblePopover">
         <template #reference>
             <el-icon size="16" v-show="!inputMarkName" style="margin-left: auto; cursor: pointer" @click.stop="initLabels">
                 <Edit />
@@ -7,7 +7,7 @@
         </template>
         <el-input v-model="tagFilterKeyword" :placeholder="getI18nPath('searchTags')" clearable size="small" maxlength="20" show-word-limit @keypress.enter="handleSearchEnter" />
         <div class="tag-list-container">
-            <div v-for="tag in filteredLabels" :key="tag.id" class="tag-option" @click="changeFriendTag(contact, tag)">
+            <div v-for="tag in filteredLabels" :key="tag.id" class="tag-option" @click="changeFriendTag(tag)">
                 <el-icon v-if="selectedLabels && selectedLabels.find(label => label.id === tag.id)"><Check /></el-icon> {{ tag.labelName }}
             </div>
             <div v-if="filteredLabels.length === 0" class="no-tags">
@@ -56,11 +56,11 @@ const filteredLabels = computed(() => {
   );
 });
 
-const changeFriendTag = async (contact, label) => {
-  const isSelected = props.selectedLabels.find(l => l.id === label.id);
+const changeFriendTag = async (label) => {
+  const isSelected = !!props.selectedLabels.find(l => l.id === label.id);
   let labelIdList = props.selectedLabels.map(l => l.id);
   if(isSelected){
-    labelIdList = labelIdList.filter(l => l.id !== label.id);
+    labelIdList = labelIdList.filter(l => l !== label.id);
   }else{
     labelIdList.push(label.id);
   }
@@ -86,6 +86,7 @@ const handleSearchEnter = async () =>{
     const res = await useAsyncData("changeFriendLabel", { 
         userId: userInfo.id, 
         friendUserId: props.friendUserId, 
+        labelIdList: props.selectedLabels.map(l => l.id) || [],
         friendLabelName: tagFilterKeyword.value,
     });
     if(res.resultCode != 200){
@@ -127,5 +128,6 @@ const initLabels = async () => {
     align-items: center;
     gap: 5px;
     margin: 5px 0;
+    cursor: pointer;
 }
 </style>
