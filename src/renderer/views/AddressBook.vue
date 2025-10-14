@@ -303,7 +303,7 @@ import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 import useBlack from "@/hook/useBlack";
-import { showDeleteContactsConfirm } from "@/common/utils/confirmDialog";
+import { showDeleteContactsConfirm, showDeleteTagConfirm } from "@/common/utils/confirmDialog";
 const { batchAddBlack, batchRemoveBlack } = useBlack();
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
@@ -712,6 +712,7 @@ const deleteTag = async(tagId) => {
     return;
   }
   initTags();
+  getAllFriendList();
 };
 
 // 监听新建标签输入框显示状态，自动聚焦
@@ -875,10 +876,18 @@ const handleCopyTagName = async () => {
 };
 
 // 处理从菜单删除标签
-const handleDeleteTagFromMenu = () => {
+const handleDeleteTagFromMenu = async () => {
   if (!currentContextTag.value) return;
   
-  deleteTag(currentContextTag.value.id);
+  try {
+    const result = await showDeleteTagConfirm(currentContextTag.value.labelName);
+    if (result.confirmed) {
+      await deleteTag(currentContextTag.value.id);
+    }
+  } catch (error) {
+    console.error("删除标签失败:", error);
+  }
+  
   showContextMenu.value = false;
 };
 

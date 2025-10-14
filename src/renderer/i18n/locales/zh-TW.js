@@ -1265,6 +1265,8 @@ export default {
           showExitGroupConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
           showDissolveGroupConfirmMessage: "您確定要解散群組{groupName}嗎？",
           showDissolveGroupConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showDeleteTagConfirmMessage: "確定要刪除該標籤嗎？",
+          showDeleteTagConfirmMessageWithName: "確定要刪除標籤 {tagName} 嗎？",
         }
       }
     },

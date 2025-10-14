@@ -1259,6 +1259,8 @@ export default {
           showExitGroupConfirmCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
           showDissolveGroupConfirmMessage: "您确定要解散群组{groupName}吗？",
           showDissolveGroupConfirmCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+          showDeleteTagConfirmMessage: "确定要删除该标签吗？",
+          showDeleteTagConfirmMessageWithName: "确定要删除标签 {tagName} 吗？",
         }
       }
     },

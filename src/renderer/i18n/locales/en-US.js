@@ -1308,6 +1308,8 @@ export default {
           showExitGroupConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
           showDissolveGroupConfirmMessage: "Are you sure you want to dissolve the group {groupName}?",
           showDissolveGroupConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDeleteTagConfirmMessage: "Are you sure you want to delete this tag?",
+          showDeleteTagConfirmMessageWithName: "Are you sure you want to delete the tag \"{tagName}\"?",
         }
       }
     },

@@ -1258,6 +1258,8 @@ export default {
           showExitGroupConfirmCheckboxText: "Очистить историю чата и удалить локальные изображения/видео/файлы",
           showDissolveGroupConfirmMessage: "Вы уверены, что хотите распустить группу {groupName}?",
           showDissolveGroupConfirmCheckboxText: "Очистить историю чата и удалить локальные изображения/видео/файлы",
+          showDeleteTagConfirmMessage: "Вы уверены, что хотите удалить этот тег?",
+          showDeleteTagConfirmMessageWithName: "Вы уверены, что хотите удалить тег \"{tagName}\"?",
         }
       }
     },
