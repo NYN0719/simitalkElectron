@@ -323,5 +323,30 @@ ipcMain.on("pauseDownloadCollect", async (event, params) => {
         });
       }
     });
+  }else{
+    // 状态设置为silence
+    if(type=='hebing'){
+      const chatContent = await getHebingCollectData(collectId)
+      chatContent.forEach((item) => {
+        if (item._id === hebingId) {
+          item[updateStatusDbKey] = STATUS.SILENCE
+        }
+      })
+      CollectionManager.updateCollectionById(collectId, {
+        chatContent: JSON.stringify(chatContent),
+      });
+      notifyChatPreviewRenderer("updateCollectData", {
+        collectId: collectId,
+        chatContent: chatContent,
+      });
+    }else{
+      CollectionManager.updateCollectionById(collectId, {
+        [updateStatusDbKey]: STATUS.SILENCE,
+      });
+      notifyRenderer("updateCollectData", {
+        collectId: collectId,
+        [updateStatusDbKey]: STATUS.SILENCE,
+      });
+    }
   }
 });

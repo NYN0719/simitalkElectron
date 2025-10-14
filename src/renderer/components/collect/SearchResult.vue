@@ -440,7 +440,6 @@ onMounted(() => {
 :deep(mark) {
   background-color: transparent !important;
   color: #3988FF !important;
-  padding: 0 2px;
   border-radius: 2px;
   font-weight: 500;
 }
