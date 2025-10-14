@@ -61,7 +61,11 @@
             v-else-if="item.fileType === '9' || item.fileType === '10'"
             :item="item"
           />
-
+          <!-- 语音 -->
+          <VoiceItem
+            v-else-if="item.fileType === '13'"
+            :item="item"
+          />
           <!-- 其他类型，使用文件组件 -->
           <FileItem
             v-else
@@ -77,7 +81,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import { ElEmpty } from 'element-plus'
-import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem } from './MessageTypes'
+import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem } from './MessageTypes'
 import { formatDay } from '@/common/utils/time'
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);

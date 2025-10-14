@@ -92,7 +92,7 @@ const loadChatMessages = async (chatId) => {
         const result = await ipcRenderer.invoke('get-collected-chat-messages', chatId);
         if (result && result.messages) {
             messages.value = result.messages;
-            console.log('加载的聊天记录:', result.messages);
+            // console.log('加载的聊天记录:', result.messages);
         }
     } catch (error) {
         console.error('加载聊天记录失败:', error);

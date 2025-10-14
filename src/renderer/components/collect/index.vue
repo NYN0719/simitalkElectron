@@ -109,11 +109,13 @@
                 v-else-if="item.fileType === '13'"
                 :item="item"
               />
-              <!-- 其他类型，使用文件组件 -->
-              <FileItem
-                v-else
-                :item="item"
-              />
+              <div v-else>
+                <CollectCard :item="item">
+                  <div>
+                    暂不支持该类型
+                  </div>
+                </CollectCard>
+              </div>
             </div>
           </div>
         </div>
@@ -168,6 +170,8 @@ import { createMessage } from "@/common/plugins/globalMessage";
 import forwardSession from "@/components/forwardSession.vue"; // 转发
 import { debounce } from "@/common/utils";
 import { getUserState } from "@/store/userStore";
+import CollectCard from "./CollectCard.vue";
+
 function formatBytes(bytes,fix = 2) {
    if (bytes >= 1024 * 1024 * 1024) {
     return (bytes / (1024 * 1024 * 1024)).toFixed(fix) + 'GB';

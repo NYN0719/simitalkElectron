@@ -38,7 +38,14 @@ export function useCollection() {
       //   await syncCollectToTable()
       // }
       const list = await ipcRenderer.invoke('getCollectionListByType', type)
-      collections.value = list
+      collections.value = list.map((item)=>{
+        return {
+          ...item,
+          isSelected: false,
+          downloadStatus: item.downloadStatus??'silence',
+          videoImageDownloadStatus: item.videoImageDownloadStatus??'silence',
+        }
+      })
     } catch (error) {
       console.error('获取收藏列表错误:', error)
       return null
@@ -66,25 +73,6 @@ export function useCollection() {
     }
   }
 
-  /**
-   * 删除收藏（带确认对话框）
-   */
-  const deleteCollection = async (id) => {
-    try {
-      await ElMessageBox.confirm('确定要删除这个收藏吗？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      })
-
-      return await removeCollection(id)
-    } catch (error) {
-      if (error !== 'cancel') {
-        console.error('删除收藏错误:', error)
-      }
-      return false
-    }
-  }
 
   /**
    * 删除收藏（不带确认对话框）
@@ -245,7 +233,6 @@ export function useCollection() {
   const getMsgList = async (item) => {
     forwardType.value = FORWARD_MSG_TYPE.SINGLE
     try {
-      const userInfo = await getUserInfo()
       forwardMsgList.value = await genForwardMsg(item)
     } catch (error) {
       console.error('构建转发消息列表失败:', error)
@@ -267,6 +254,17 @@ export function useCollection() {
           break
         case '9': // 单聊聊天记录
         case '10': // 群聊聊天记录
+          let msgList = []
+          if (typeof item.chatContent === 'string') {
+            msgList = JSON.parse(item.chatContent)
+          } else if (Array.isArray(item.chatContent)) {
+            msgList = item.chatContent
+          }
+          // 只有一条单条转发的文本消息，作为文本消息处理
+          if(msgList.length === 1&&msgList[0].messageType === MESSAGE_TYPE.TEXT){
+            forwardMsg = createTextMessage(msgList[0], userInfo)
+            break 
+          }
           if(isSingle){
             forwardType.value = FORWARD_MSG_TYPE.MERGED
           }
@@ -317,7 +315,6 @@ export function useCollection() {
         let msg = await genForwardMsg(multiCollectList[i],false)
         forwardMsgList.value.push(...msg)
       }
-      console.log('多选转发收藏:', forwardMsgList.value)
     } catch (error) {
       console.error('处理多选转发收藏失败:', error)
     }
@@ -365,7 +362,6 @@ export function useCollection() {
     // 方法
     getCollectionsByType,
     addCollection,
-    deleteCollection,
     removeCollection,
     updateOperateTime,
     searchCollections,
@@ -555,7 +551,8 @@ function createTextMessage(item, userInfo) {
   return [{
     _id: clientMsgID,
     messageType: MESSAGE_TYPE.TEXT,
-    text: item.fileName || '收藏内容',
+    msgType: MESSAGE_TYPE.TEXT,
+    text: item.text || '',
     createdAt: msgTime,
     msgTime: msgTime,
     user: {
@@ -565,7 +562,8 @@ function createTextMessage(item, userInfo) {
       userGroupNick: '',
       userNick: userInfo.userNick,
     },
-    quoteData: ''
+    quoteData: '',
+    msgContent: item.text || ''
   }]
 }
 
@@ -614,12 +612,18 @@ function getFileType(fileName) {
   const suffix = getFileSuffix(fileName).toLowerCase()
   const imageTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp']
   const videoTypes = ['mp4', 'avi', 'mov', 'wmv', 'flv', 'mkv']
-  const audioTypes = ['mp3', 'wav', 'flac', 'aac', 'ogg']
+  const docTypes = ['doc', 'docx']
+  const xlsTypes = ['xls', 'xlsx']
+  const pdfTypes = ['pdf']
+  const zipTypes = ['zip', 'rar', '7z', 'tar', 'gz']
 
-  if (imageTypes.includes(suffix)) return 'image'
-  if (videoTypes.includes(suffix)) return 'video'
-  if (audioTypes.includes(suffix)) return 'audio'
-  return 'file'
+  if (imageTypes.includes(suffix)) return '0'
+  if (videoTypes.includes(suffix)) return '1'
+  if (docTypes.includes(suffix)) return '2'
+  if (xlsTypes.includes(suffix)) return '3'
+  if (pdfTypes.includes(suffix)) return '4'
+  if (zipTypes.includes(suffix)) return '6'
+  return '5'
 }
 
 
@@ -632,7 +636,6 @@ function getFileType(fileName) {
 export async function collectMessage(chatItem, nowSession) {
   try {
     const userInfo = await getUserInfo()
-
     // 构建收藏数据
     const collectData = {
       sendUserId: chatItem.senderID,
@@ -642,10 +645,14 @@ export async function collectMessage(chatItem, nowSession) {
       fileSizeStr: getFileSizeStr(chatItem),
       oriFileUrl: getOriFileUrl(chatItem),
       linkIconUrl: getLinkIconUrl(chatItem),
-      content: getChatContent(chatItem, nowSession),
-      width: '',
-      height: '',
-      customParams: nowSession.thirdType == 0 ? '1' : '2'
+      content: getChatContent(chatItem, nowSession, userInfo),
+      width: chatItem.thumbWidth || chatItem.videoImageWidth|| '',
+      height: chatItem.thumbHeight || chatItem.videoImageHeight ||'',
+    }
+    // 语音消息
+    if(chatItem.msgType == MESSAGE_TYPE.VOICE){
+      collectData.sendUserId = nowSession.thirdType == 0 ? chatItem.senderID : nowSession.thirdID
+      collectData.customParams = nowSession.thirdType == 0 ? '1' : '2'
     }
     console.log('collectData', collectData, chatItem)
     const response = await useAsyncData('collectFile', collectData)
@@ -933,14 +940,18 @@ function getLinkIconUrl(chatItem) {
 /**
  * 获取完整聊天内容
  */
-function getChatContent(chatItem, nowSession) {
+function getChatContent(chatItem, nowSession, userInfo) {
+  const isSelf = chatItem.senderID === userInfo.id
+  const userNick = isSelf ? userInfo.userNick : chatItem.senderUserNick || chatItem.userNick || '未知用户'
+  const userName = isSelf ? userInfo.userName : chatItem.senderUserName || chatItem.nickName || '未知用户'
+  const userAvatar = isSelf ? userInfo.userHeadUrl : chatItem.senderUserHeadUrl || chatItem.userHeadUrl || ''
   const chatData = {
     _id: chatItem.clientMsgID,
     user: {
       _id: chatItem.senderID,
-      name: chatItem.senderUserName || chatItem.nickName || '未知用户',
-      userNick: chatItem.senderUserNick || chatItem.userNick || '未知用户',
-      avatar: chatItem.senderUserHeadUrl || chatItem.userHeadUrl || ''
+      name: userName,
+      userNick: userNick,
+      avatar: userAvatar
     },
     text: '',
     createdAt: new Date(chatItem.msgTime).toISOString(),
@@ -1000,7 +1011,7 @@ export function canCollectMessage(chatItem) {
   }
 
   // 对于文件和视频，检查是否已下载
-  if ((chatItem.msgType === 5 || chatItem.msgType === 13) && chatItem.fileState !== 1) {
+  if ((chatItem.msgType === 5 ) && chatItem.fileState !== 1) {
     return false
   }
 

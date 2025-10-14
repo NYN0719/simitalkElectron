@@ -22,23 +22,23 @@
           </div>
         </template>
       </div>
-      <!-- 第一条消息是图片或者视频 -->
+      <!-- 存在消息是图片或者视频 -->
       <div
-        v-if="isFirstImg || isFirstVideo"
+        v-if="hasImg || hasVideo"
         class="first-preview"
         @click.capture
       >
         <ImgHebingMsg
-          :msg="firstChatContent"
+          :msg="firstImgOrVideChatContent"
           :collectId="item.id"
           :canPreview="false"
-          v-if="isFirstImg"
+          v-if="hasImg"
         />
         <VideoHebingMsg
-          :msg="firstChatContent"
+          :msg="firstImgOrVideChatContent"
           :collectId="item.id"
           :canPreview="false"
-          v-else-if="isFirstVideo"
+          v-else-if="hasVideo"
         />
       </div>
     </div>
@@ -68,10 +68,12 @@ const multiSelectShow = inject("multiSelectShow", ref(false));
 const parseChatContent = computed(() => {
   return JSON.parse(props.item.chatContent);
 });
-const firstChatContent = computed(() => {
-  const res = parseChatContent.value.length ? parseChatContent.value[0] : {};
+const firstImgOrVideChatContent = computed(() => {
+  // 获取第一条图片或视频消息
+  const res = parseChatContent.value?.find(item => item.messageType == 1 || item.messageType == 13);
+  if(!res) return {};
   res.downloadStatus = res.downloadStatus ?? DOWNLOAD_STATUS.SILENCE;
-  if (isFirstVideo) {
+  if (hasVideo) {
     res.videoImageDownloadStatus =
       res.videoImageDownloadStatus ?? DOWNLOAD_STATUS.SILENCE;
   }
@@ -87,13 +89,13 @@ const firstItemData = computed(() => {
   return parseChatContent.value[0];
 });
 
-const isFirstImg = computed(() => {
+const hasImg = computed(() => {
   if (parseChatContent.value.length === 0) return false;
-  return parseChatContent.value[0]?.messageType == 1;
+  return parseChatContent.value?.some(item => item.messageType == 1);
 });
-const isFirstVideo = computed(() => {
+const hasVideo = computed(() => {
   if (parseChatContent.value.length === 0) return false;
-  return parseChatContent.value[0]?.messageType == 13;
+  return parseChatContent.value?.some(item => item.messageType == 13);
 });
 
 const handleClick = () => {
