@@ -754,7 +754,7 @@ const appSource = localStorage.getItem('appSource')
                     <!-- 触底加载指示器 -->
                     <div v-if="isLoadingMore" class="load-more-indicator">
                         <div class="loading-spinner"></div>
-                        <span class="loading-text">{{ t('homeView.message.loadingMore') || '加载更多...' }}</span>
+                        <span class="loading-text">{{ t('communityAdmin.loadingMore') || '加载更多...' }}</span>
                     </div>
                 </template>
             </div>
