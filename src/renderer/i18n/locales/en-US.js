@@ -607,6 +607,7 @@ export default {
           deleteFriendSuccess: "Delete friend successfully",
           deleteFriendError: "Delete friend failed",
           totalLengthTips: "Total cannot exceed 20 characters",
+          noTag: "No Tags",
           labels: "Labels",
         },
         groupFileList: {
@@ -843,6 +844,8 @@ export default {
           save: "Save",
           startVoiceCall: "Voice Call",
           netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
+          tags: "Tags",
+          noTag: "No Tags",
         },
         virtuaScroller: {},
         WarnComponent: {

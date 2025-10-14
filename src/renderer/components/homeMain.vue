@@ -760,6 +760,7 @@ const showCard = async (event, id, objInfo) => {
       y: event.pageY,
       userInfo: {
         isFriend: true,
+        labels: userUserInfoObj.content.data.labels || [],
         ...friend,
       },
     };
@@ -780,6 +781,7 @@ const showCard = async (event, id, objInfo) => {
         y: event.pageY,
         userInfo: {
           isFriend: false,
+          labels: userUserInfoObj.content.data.labels || [],
           ...userUserInfoObj.content.data,
         },
       };

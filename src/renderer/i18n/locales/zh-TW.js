@@ -612,6 +612,7 @@ export default {
           deleteFriendSuccess: "删除好友成功",
           deleteFriendError: "删除好友失败",
           totalLengthTips: "總計不能超過20個字符",
+          noTag: "無標籤",
           labels: "標籤",
         },
         groupFileList: {
@@ -839,6 +840,8 @@ export default {
           save: "保存",
           startVoiceCall: "語音通話",
           netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
+          tags: "標籤",
+          noTag: "無標籤",
         },
         virtuaScroller: {},
         WarnComponent: {

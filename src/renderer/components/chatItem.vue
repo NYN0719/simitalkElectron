@@ -87,6 +87,7 @@ const showCard = async (event, id, objInfo) => {
         isMe: false,
         isDeputyGroupMaster: objInfo.isDeputyGroupMaster,
         isGroupMaster: objInfo.isGroupMaster,
+        labels: userUserInfoObj.content.data.labels || [],
         ...friend,
       },
     };
@@ -112,6 +113,7 @@ const showCard = async (event, id, objInfo) => {
           isMe: userInfo.id == id ? true : false,
           ...userUserInfoObj.content.data,
           userNick: objInfo.nickName || userUserInfoObj.content.data.userNick,
+          labels: userUserInfoObj.content.data.labels || [],
         },
       };
       chatStore.setUserInfoCard(userInfoCardObj);

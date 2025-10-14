@@ -1,5 +1,5 @@
 <template>
-    <el-popover placement="bottom-end" width="100" trigger="click" value="isVisiblePopover">
+    <el-popover placement="bottom-end" width="100" trigger="click" value="isVisiblePopover" popper-class="edit-label-popover">
         <template #reference>
             <el-icon size="16" v-show="!inputMarkName" style="margin-left: auto; cursor: pointer" @click.stop="initLabels">
                 <Edit />
@@ -96,6 +96,7 @@ const handleSearchEnter = async () =>{
     createMessage(getI18nPath("changeFriendTagSuccess"));
     emit("labelChanged");
     isVisiblePopover.value = false;
+    initLabels();
 }
 
 // 初始化标签数据
@@ -122,12 +123,19 @@ const initLabels = async () => {
 
 </script>
 
-<style scoped>
+<style scoped lang="less">
 .tag-option{
     display: flex;
     align-items: center;
     gap: 5px;
     margin: 5px 0;
     cursor: pointer;
+}
+
+</style>
+
+<style>
+.edit-label-popover{
+    z-index: 3100!important; 
 }
 </style>

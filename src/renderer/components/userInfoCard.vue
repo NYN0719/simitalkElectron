@@ -18,6 +18,8 @@ import { getFriendListAndGroupList } from "@/common/utils/init";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
+import editLabel from "@/components/editLabel.vue";
+
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 import { useOnline } from "@/store/store";
@@ -269,6 +271,31 @@ function closeMenu() {
   showMenu.value = false;
 }
 
+const handleLabelChanged = async () => {
+  const res = await useAsyncData("userUserInfo", { 
+    userId: userInfoCardObj.value.userInfo.userId,
+  })
+  if(res.resultCode == 200){
+    chatStore.setUserInfoCard({
+      ...userInfoCardObj.value,
+      userInfo: {
+        ...userInfoCardObj.value.userInfo,
+        labels: res.content.data.labels  || [],
+      },
+    });
+  }
+
+  
+};
+
+const getLabelNames = (labels) => {
+  const labelNames = labels.map(label => label.labelName).join(", ");
+  if(labelNames.endsWith(",")){
+    return labelNames.slice(0, -1);
+  }
+  return labelNames;
+};
+
 // 监听举报框状态变化
 watch(reportShow, (newValue, oldValue) => {
   if (oldValue === true && newValue === false) {
@@ -439,13 +466,6 @@ watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
             @click="editMarkName"
             ><Edit
           /></el-icon>
-          <!-- <el-button
-            type="text"
-            size="small"
-            v-show="inputMarkName"
-            @mousedown.prevent="updateFriendMarkName"
-            >保存</el-button
-          > -->
           <div
             class="updateBtn"
             @mousedown.prevent="updateFriendMarkName"
@@ -453,6 +473,20 @@ watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
           >
             {{ getI18nPath("save") }}
           </div>
+        </li>
+        <li
+          class="userinfo-list-bot"
+          style="margin-top: 10px; border-bottom: none"
+          v-if="
+            userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe
+          "
+        >
+          <p class="userinfo-title">{{ getI18nPath("tags") }}</p>
+          <p class="userinfo-value">
+            <div v-if="userInfoCardObj.userInfo.labels && userInfoCardObj.userInfo.labels.length > 0" class="tag-names" :title="getLabelNames(userInfoCardObj.userInfo.labels)">{{ getLabelNames(userInfoCardObj.userInfo.labels) }}</div>
+            <div v-else>{{ getI18nPath("noTag") }}</div>
+          </p>
+          <editLabel :friendUserId="userInfoCardObj.userInfo.userId" :selectedLabels="userInfoCardObj.userInfo.labels || []" @labelChanged="handleLabelChanged" />
         </li>
         <li
           class="userinfo-list-bot"
@@ -551,7 +585,7 @@ watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 9999;
+  z-index: 3000;
   .userinfo-card-shadow {
     width: 100%;
     height: 100%;
@@ -669,6 +703,11 @@ watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
           .mark {
             font-size: calc(var(--global-font-size) * 0.75);
             color: #bababa;
+          }
+          .tag-names{
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
           }
         }
       }

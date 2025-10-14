@@ -614,7 +614,8 @@ export default {
             deleteFriendSuccess: "Удалить друга успешно",
             deleteFriendError: "Удалить друга не удалось",
             totalLengthTips: "Общее количество не должно превышать 20 символов",
-            labels: "Теги",
+          noTag: "Без тегов",
+          labels: "Теги",
         },
           groupFileList: {
             //群文件
@@ -840,6 +841,8 @@ export default {
             save:'Сохранить',
             startVoiceCall: "Голосовой звонок",
             netWorkTip:'Текущая сеть недоступна, голосовой чат невозможен, проверьте настройки сети и попробуйте снова',
+            tags: "Теги",
+            noTag: "Без тегов",
           },
           virtuaScroller: {},
           WarnComponent: {

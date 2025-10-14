@@ -182,7 +182,7 @@ const selectFriend = async (item) => {
     userId: selectedfriend.value.userId,
   })
   if(res.resultCode == 200){
-    selectedfriend.value.labels = [];
+    selectedfriend.value.labels = res.content.data.labels;
   }
   
 };
@@ -192,7 +192,7 @@ const updateFriendInfo = async () => {
     userId: selectedfriend.value.userId,
   })
   if(res.resultCode == 200){
-    selectedfriend.value.labels = [];
+    selectedfriend.value.labels = res.content.data.labels || [];
   }
 }
 
@@ -720,6 +720,15 @@ const refreshAddressBook = (event,data) => {
   }
   initFriendList();
 }
+
+const getLabelNames = (labels) => {
+  const labelNames = labels.map(label => label.labelName).join(", ");
+  if(labelNames.endsWith(",")){
+    return labelNames.slice(0, -1);
+  }
+  return labelNames;
+};
+
 onMounted(() => {
   ipcRenderer.on("refreshAddressBook", refreshAddressBook);
   // 添加全局点击事件监听器
@@ -953,11 +962,14 @@ onUnmounted(() => {
           </li>
           <li>
             <p class="friend-info-title">{{ getI18nPath("labels") }}：</p>
-            <p class="friend-info-value">{{ selectedfriend.labelName }}</p>
+            <p class="friend-info-value">
+              <div v-if="selectedfriend.labels.length > 0" class="tag-names" :title="getLabelNames(selectedfriend.labels)">{{ getLabelNames(selectedfriend.labels) }}</div>
+              <div v-else>{{ getI18nPath("noTag") }}</div>
+            </p>
             <!-- <editLabel selectedLabels="selectedfriend.selectedLabels" /> -->
             <editLabel 
               :friendUserId="selectedfriend.userId" 
-              :selectedLabels="[{id: 25},{id:28}]" 
+              :selectedLabels="selectedfriend.labels || []" 
               @labelChanged="updateFriendInfo"
             />
           </li>
@@ -1369,9 +1381,15 @@ onUnmounted(() => {
           .friend-info-value {
             font-size: calc(var(--global-font-size) * 0.9375);
             color: #7f7f7f;
+            max-width: calc(100% - 100px);
             .mark {
               font-size: calc(var(--global-font-size) * 0.9375);
               color: #bababa;
+            }
+            .tag-names{
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
             }
           }
           .updateBtn {

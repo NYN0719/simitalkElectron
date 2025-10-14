@@ -604,6 +604,7 @@ export default {
           deleteFriendSuccess: "删除好友成功",
           deleteFriendError: "删除好友失败",
           totalLengthTips: "总计不能超过20个字符",
+          noTag: "无标签",
           labels: "标签",
 
         },
@@ -831,6 +832,8 @@ export default {
           save:'保存',
           startVoiceCall: "语音通话",
           netWorkTip:'当前网络不可用，无法语音聊天，检查网络设置后再试',
+          tags: "标签",
+          noTag: "无标签",
         },
         virtuaScroller: {},
         WarnComponent: {
