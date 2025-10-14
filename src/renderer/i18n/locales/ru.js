@@ -927,6 +927,9 @@ export default {
               deleteSuccess: "Удалено успешно",
               deleteFail: "Не удалось удалить",
               noData: "Пока нет избранного",
+              collectMaxFileSize: "Общее пространство хранения",
+              collectFileSum: "Использовано",
+              notSupport: "Не поддерживается",
             },
             CollectionContextMenu: {
               forward: "Переслать",

@@ -258,6 +258,10 @@ function logoutFunction() {
 }
 
 function formatBytes(bytes,fix = 2) {
+  if(isNaN(bytes)){
+    return bytes
+  }
+  bytes = Number(bytes)
   if (bytes < 1024) {
     return bytes + 'Bytes';
   } else if (bytes < 1024 * 1024) {

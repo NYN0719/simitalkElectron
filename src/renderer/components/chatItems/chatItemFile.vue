@@ -182,6 +182,7 @@ import useNowSession from "@/hook/useNowSeesion";
 import { PROGRESS_COLORS } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
 const emit = defineEmits(["updateChatItemSelected"]);
 const props = defineProps({
   chatItem: {
@@ -282,32 +283,10 @@ const { nowSession } = useNowSession();
 const online = useOnlineStore.getterIsOnline;
 const fileLoading = ref(false);
 const colors = ref(PROGRESS_COLORS);
-const isDownloading = ref(false);
-
-// 文件类型图标列表
-const fileTypeImages = {
-  0: new URL("@/assets/images/filetype/filetype_0.png", import.meta.url).href,
-  1: new URL("@/assets/images/filetype/filetype_1.png", import.meta.url).href,
-  2: new URL("@/assets/images/filetype/filetype_2.png", import.meta.url).href,
-  3: new URL("@/assets/images/filetype/filetype_3.png", import.meta.url).href,
-  4: new URL("@/assets/images/filetype/filetype_4.png", import.meta.url).href,
-  5: new URL("@/assets/images/filetype/filetype_5.png", import.meta.url).href,
-  6: new URL("@/assets/images/filetype/filetype_6.png", import.meta.url).href,
-};
 
 // 添加文件类型图标计算属性
 const fileTypeIcon = computed(() => {
-  try {
-    const fileType = Number(props.chatItem.fileType);
-    if (fileType >= 0 && fileType <= 6) {
-      return fileTypeImages[fileType];
-    }
-    // 默认返回5
-    return fileTypeImages[5];
-  } catch (error) {
-    console.error("获取文件类型图标时出错:", error);
-    return fileTypeImages[5];
-  }
+  return getFileTypeImagesByUrlOrType(props.chatItem?.fileURL,props.chatItem?.fileType);
 });
 
 const downloadFileFun = async () => {

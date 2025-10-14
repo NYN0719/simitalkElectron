@@ -3,7 +3,7 @@
     <div class="file-item">
       <div class="item-content">
         <div class="item-title">{{ item.fileName }}</div>
-        <p class="file-size">{{ item.fileSizeStr }}</p>
+        <p class="file-size">{{ formatBytes(Number(item.fileSize)) }}</p>
       </div>
 
       <div class="item-right">
@@ -61,40 +61,12 @@ import { computed, onMounted, watch, ref, inject } from "vue";
 import { encodeFileUrl } from "@/common/utils";
 import { DOWNLOAD_STATUS } from "./index";
 import CollectCard from "../collectCard.vue";
+import { formatBytes } from "@/common/utils/index";
+import { getFileTypeImagesByUrl } from "@/common/utils/file";
 const { ipcRenderer } = window.electron;
-const defaultImage = new URL(
-  "@/assets/images/filetype/filetype_5.png",
-  import.meta.url
-).href;
-const fileTypeImages = {
-  "docx,doc": new URL(
-    "@/assets/images/filetype/filetype_2.png",
-    import.meta.url
-  ).href,
-  "xlsx,xls": new URL(
-    "@/assets/images/filetype/filetype_3.png",
-    import.meta.url
-  ).href,
-  pdf: new URL("@/assets/images/filetype/filetype_4.png", import.meta.url).href,
-  "zip,7z": new URL("@/assets/images/filetype/filetype_6.png", import.meta.url)
-    .href,
-};
-
 // 添加文件类型图标计算属性
 const fileTypeIcon = computed(() => {
-  let result = defaultImage;
-  try {
-    const fileSuffix = props.item?.oriFileUrl.split(".").pop().toLowerCase();
-    Object.keys(fileTypeImages).forEach((key) => {
-      const suffixes = key.split(",");
-      if (suffixes.includes(fileSuffix)) {
-        result = fileTypeImages[key];
-      }
-    });
-    return result;
-  } catch (error) {
-    return fresult;
-  }
+  return getFileTypeImagesByUrl(props.item?.oriFileUrl);
 });
 const props = defineProps({
   item: {

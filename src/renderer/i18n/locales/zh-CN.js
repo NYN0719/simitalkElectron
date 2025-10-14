@@ -897,6 +897,9 @@ export default {
             deleteSuccess: "删除成功",
             deleteFail: "删除失败",
             noData: "暂无收藏内容",
+            collectMaxFileSize: "收藏总空间",
+            collectFileSum: "已用",
+            notSupport: "暂不支持该类型",
           },
           CollectionContextMenu: {
             forward: "转发",

@@ -521,14 +521,28 @@ function createChatMessage(item) {
     console.log('msgList', msgList)
     // 确保每条消息都有正确的结构
     return msgList.map(e => {
+      let baseData = {
+        ...e,
+        ...e.user,
+        msgType: e.messageType,
+      }
       if (e.messageType === MESSAGE_TYPE.TEXT) {
         return {
-          ...e,
-          ...e.user,
-          msgType: e.messageType,
+          ...baseData,
           msgContent: e.text
         }
-      } else {
+      } else if(e.messageType === MESSAGE_TYPE.OUTLINK) {
+        return {
+          ...baseData,
+          msgContent: e.linkContent
+        }
+      }else if(e.messageType === MESSAGE_TYPE.FILE) {
+        return {
+          ...baseData,
+          msgContent: e.msgContent??JSON.stringify(e?.File??{})
+        }
+      }
+      else {
         return {
           ...e,
           ...e.user,

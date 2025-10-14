@@ -27,7 +27,7 @@ onMounted(() => {
 });
 const handleOutLinkClick = (event) => {
   if(parseMsgContent.value.content){
-    window.open(parseMsgContent.value.content, '_blank');
+    window.api.openExternal(parseMsgContent.value.content)
   }
 };
 const handleLogoError = () => {

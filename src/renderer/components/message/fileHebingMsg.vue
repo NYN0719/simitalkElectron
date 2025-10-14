@@ -7,7 +7,7 @@
         {{ formatString(msg.msgContentJson.fileName, 20) }}
       </div>
       <div class="fileMsg_left_bot">
-        {{ msg.msgContentJson.fileSize }}
+        {{ formatBytes(msg.msgContentJson.fileSize) }}
       </div>
     </div>
     <div class="fileMsg_right">
@@ -63,23 +63,10 @@
 
 <script setup>
 import { computed } from "vue";
-import { formatString } from "@/common/utils";
+import { formatString ,formatBytes} from "@/common/utils";
 import { ElMessage } from "element-plus";
 const { ipcRenderer } = window.electron;
-
-// Add dynamic imports for file type images
-const fileTypeImages = {
-  0: new URL('../../assets/images/filetype/filetype_0.png', import.meta.url).href,
-  1: new URL('../../assets/images/filetype/filetype_1.png', import.meta.url).href,
-  2: new URL('../../assets/images/filetype/filetype_2.png', import.meta.url).href,
-  3: new URL('../../assets/images/filetype/filetype_3.png', import.meta.url).href,
-  4: new URL('../../assets/images/filetype/filetype_4.png', import.meta.url).href,
-  5: new URL('../../assets/images/filetype/filetype_5.png', import.meta.url).href,
-  6: new URL('../../assets/images/filetype/filetype_6.png', import.meta.url).href,
-};
-
-// Default file type image for fallback
-const defaultFileTypeImage = new URL('../../assets/images/filetype/filetype_5.png', import.meta.url).href;
+import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
 
 // Import other static images
 const uploadIcon = new URL('../../assets/images/upload.png', import.meta.url).href;
@@ -100,8 +87,7 @@ const colors = [
   { color: "#f56c6c", percentage: 100 },
 ];
 const getFileTypeImage = computed(() => {
-  const type = Number(props.msg.msgContentJson.fileType);
-  return fileTypeImages[type] || defaultFileTypeImage;
+  return getFileTypeImagesByUrlOrType(props.msg.fileURL,props.msg.msgContentJson.fileType);
 });
 const handleFileClick = async () => {
   const percentage = props.msg.msgContentJson.percentage??0
@@ -190,7 +176,7 @@ const pauseFileSync = (item) => {
     flex-direction: column;
     justify-content: space-between;
     font-size: calc(var(--global-font-size) * 0.9375);
-    color: #b2b2b2;
+    color: #333;
     .fileMsg_left_top {
       overflow: hidden;
       text-overflow: ellipsis;

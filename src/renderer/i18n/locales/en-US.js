@@ -921,6 +921,9 @@ export default {
             deleteSuccess: "Delete successfully",
             deleteFail: "Delete failed",
             noData: "No collections",
+            collectMaxFileSize: "Total",
+            collectFileSum: "Used",
+            notSupport: "Not supported",
           },
           CollectionContextMenu: {
             forward: "Forward",

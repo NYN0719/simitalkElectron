@@ -111,12 +111,12 @@ async function sendMergedForward(data) {
     }
     // 
     let quoteData = item.quoteData??''
-    if(quoteData){
-      // 别人引用的可能是加密的，使用解密后的重新赋值
+    if(quoteData&&typeof quoteData === 'string'){
+      quoteData = JSON.parse(quoteData)
       if(quoteData.text&&Array.isArray(quoteData .text)&&item.quotedMsgInfo){
         quoteData.text = item.quotedMsgInfo.msgContent
       }
-      quoteData.revoked = item.revoked
+      quoteData.revoked = item?.revoked??false
     }
 
     const target = {
@@ -127,7 +127,7 @@ async function sendMergedForward(data) {
       msgTime:item.msgTime,
       user,
       earlywarningKeyword: msgRiskInfoToEarlywarningKeyword(item.msgRiskInfo),
-      quoteData:JSON.stringify(item.quoteData)
+      quoteData:JSON.stringify(quoteData)
     };
     // 图片
     if (item.msgContent) {

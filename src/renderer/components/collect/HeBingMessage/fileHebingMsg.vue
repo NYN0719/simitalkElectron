@@ -2,7 +2,7 @@
   <div class="file-item" @click="handleClick">
     <div class="item-content">
       <div class="item-title">{{ msgData.fileName }}</div>
-      <p class="file-size">{{ msgData.fileSize }}</p>
+      <p class="file-size">{{ formatBytes(msgData.fileSize) }}</p>
     </div>
     
     <div class="item-right">
@@ -42,7 +42,7 @@
 
 <script setup>
 import { computed, onMounted, watch, ref } from 'vue'
-import { encodeFileUrl } from "@/common/utils";
+import { encodeFileUrl ,formatBytes} from "@/common/utils";
 import { DOWNLOAD_STATUS } from "../MessageTypes/index"
 const { ipcRenderer } = window.electron;
 const defaultImage = new URL("@/assets/images/filetype/filetype_5.png", import.meta.url).href

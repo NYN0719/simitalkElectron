@@ -903,6 +903,9 @@ export default {
             deleteSuccess:'刪除成功',
             deleteFail:'刪除失敗',
             noData:'暫無收藏內容',
+            collectMaxFileSize:'收藏總空間',
+            collectFileSum:'已用',
+            notSupport:'暫不支持該類型',
           },
           CollectionContextMenu:{
             forward:"轉發",

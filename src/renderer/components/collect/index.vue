@@ -36,7 +36,7 @@
         <p class="collect-size-progress">
           <el-progress :percentage="usedPercentage" :show-text="false"></el-progress>
         </p>
-        <p>收藏总空间{{ collectMaxFileSize }}，已用{{ collectFileSum }}</p>
+        <p>{{ getI18nPath('collectMaxFileSize') }}{{ collectMaxFileSize }}，{{ getI18nPath('collectFileSum') }}{{ collectFileSum }}</p>
       </div>
     </div>
 
@@ -112,7 +112,7 @@
               <div v-else>
                 <CollectCard :item="item">
                   <div>
-                    暂不支持该类型
+                    {{ getI18nPath('notSupport') }}
                   </div>
                 </CollectCard>
               </div>
