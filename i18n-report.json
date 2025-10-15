@@ -1,0 +1,52 @@
+{
+  "timestamp": "2025-10-15T08:10:37.934Z",
+  "summary": {
+    "totalLanguages": 4,
+    "totalFields": 3972,
+    "uniqueFields": 993
+  },
+  "languages": [
+    "en-US",
+    "ru",
+    "zh-CN",
+    "zh-TW"
+  ],
+  "missingKeys": {
+    "en-US": [],
+    "ru": [],
+    "zh-CN": [],
+    "zh-TW": []
+  },
+  "extraKeys": {
+    "en-US": [],
+    "ru": [],
+    "zh-CN": [],
+    "zh-TW": []
+  },
+  "statistics": {
+    "en-US": {
+      "totalKeys": 993,
+      "missingKeys": 0,
+      "extraKeys": 0,
+      "completeness": "100.00"
+    },
+    "ru": {
+      "totalKeys": 993,
+      "missingKeys": 0,
+      "extraKeys": 0,
+      "completeness": "100.00"
+    },
+    "zh-CN": {
+      "totalKeys": 993,
+      "missingKeys": 0,
+      "extraKeys": 0,
+      "completeness": "100.00"
+    },
+    "zh-TW": {
+      "totalKeys": 993,
+      "missingKeys": 0,
+      "extraKeys": 0,
+      "completeness": "100.00"
+    }
+  }
+}

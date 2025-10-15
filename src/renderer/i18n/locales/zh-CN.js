@@ -63,11 +63,6 @@ export default {
         wifi: "Wi-Fi",
         other: "其他",
       },
-      updata: {
-        startDown: "开始下载文件:",
-        downFailed: "下载失败",
-        downDone: "下载完成",
-      },
       utils: {
         onCall: "正在通话中",
         noNetwork: "当前网络不可用，无法语音聊天，检查网络设置后再试",
@@ -1219,16 +1214,9 @@ export default {
           groupSettings: "群组管理设置",
           muteManagement: "禁言管理",
           disbandGroup: "解散该群聊",
-          title: "群组管理",
         },
         ChatMessagesPreview: {
           noSupportMsgType: "暂不支持该消息类型",
-        },
-      },
-      composables: {
-        useCollection: {
-          chatMessages: "{friendName}与{userName}的聊天记录",
-          groupChatMessages: "群聊的聊天记录",
         },
         AddressBook: {
           addressBook: "联系人管理",
@@ -1247,6 +1235,13 @@ export default {
           person: "人",
           deleteSuccess: "删除成功",
           addRemark: "添加备注",
+        },
+      },
+      composables: {
+        useCollection: {
+          chatMessages: "{friendName}与{userName}的聊天记录",
+          groupChatMessages: "群聊的聊天记录",
+          collectFailed: "收藏失败",
         },
       },
       utils: {

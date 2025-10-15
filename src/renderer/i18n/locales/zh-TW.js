@@ -63,11 +63,6 @@ export default {
         wifi: "Wi-Fi",
         other: "其他",
       },
-      updata: {
-        startDown: "開始下載文件:",
-        downFailed: "下載失敗,狀態碼",
-        downDone: "下載完成",
-      },
       utils: {
         onCall: "正在通話中",
         removeChat: "撤回了一條消息",
@@ -100,6 +95,7 @@ export default {
         muteOther:"[您禁言了成員]",
         unmuteOther:"[您取消禁言了成員]",
         youReceivedMessage: "你收到了一條消息",
+        noNetwork: "當前網路不可用，無法語音聊天，檢查網路設置後再試",
       },
       socket: {
         messageQueue:{
@@ -649,7 +645,6 @@ export default {
           groupSettings: '群組管理設置',
           muteManagement: '禁言管理',
           disbandGroup: '解散該群聊',
-          title:'群組管理',
           newInviteGroup:'新邀請進群申請',
           groupNameNoChange:'修改群名稱？',
           submit:'修改',
@@ -1222,17 +1217,10 @@ export default {
           accept: '接受',
           groupSettings: '群組管理設置',
           muteManagement: '禁言管理',
-          disbandGroup: '解散該群聊'
+          disbandGroup: '解散該群聊',
         },
         ChatMessagesPreview:{
           noSupportMsgType:'暫不支持該消息類型'
-        }
-      },
-      composables: {
-        useCollection: {
-          chatMessages: '{friendName}與{userName}的聊天記錄',
-          groupChatMessages: '群聊的聊天記錄',
-          collectFailed: "收藏失敗",
         },
         AddressBook: {
           addressBook: "联系人管理",
@@ -1251,6 +1239,13 @@ export default {
           person: "人",
           deleteSuccess: "刪除成功",
           addRemark: "添加備註",
+        },
+      },
+      composables: {
+        useCollection: {
+          chatMessages: '{friendName}與{userName}的聊天記錄',
+          groupChatMessages: '群聊的聊天記錄',
+          collectFailed: "收藏失敗",
         },
       },
       utils:{

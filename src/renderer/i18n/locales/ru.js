@@ -64,11 +64,6 @@ export default {
           wifi: "Wi-Fi",
           other: "Другое",
         },
-        updata: {
-          startDown: "Начало загрузки файла:",
-          downFailed: "Загрузка не удалась",
-          downDone: "Загрузка завершена",
-        },
         utils: {
           onCall: "Идет звонок",
           noNetwork: "Текущая сеть недоступна, голосовой чат невозможен, проверьте настройки сети и попробуйте снова",
@@ -1215,7 +1210,6 @@ export default {
           groupSettings: "Настройки управления группой",
           muteManagement: "Управление блокировкой",
           disbandGroup: "Распустить группу",
-          title:'Управление группой',
         },
         ChatMessagesPreview: {
           noSupportMsgType: "Этот тип сообщения пока не поддерживается",
@@ -1244,25 +1238,7 @@ export default {
           chatMessages: "История чата {friendName} с {userName}",
           groupChatMessages: "История чата группы",
           collectFailed: "Не удалось добавить в избранное",
-        },
-        AddressBook: {
-          addressBook: "Управление контактами",
-          all: "Все",
-          blacklist: "Черный список",
-          nickname: "Никнейм",
-          remark: "Заметка",
-          cid: "ID",
-          search: "Поддержка поиска по никнейму, заметке, ID",
-          choosed: "Выбрано",
-          cancelChoose: "Отменить выбор",
-          delete: "Удалить",
-          removeBlacklist: "Удалить из черного списка",
-          saveRemarkFailed: "Не удалось сохранить заметку",
-          saveRemarkSuccess: "Заметка успешно изменена",
-          person: "человек",
-          deleteSuccess: "Удалено успешно",
-          addRemark: "Добавить заметку",
-        },
+        },  
       },
       utils:{
         confirmDialog:{

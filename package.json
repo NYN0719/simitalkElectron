@@ -36,7 +36,10 @@
     "build:mac:global": "npm run build:global && electron-builder --mac -c electron-builder-global.yml",
     "build:win:global": "npm run build:global && electron-builder --win -c electron-builder-global.yml",
     "build:linux:global": "npm run build:global && electron-builder --linux -c electron-builder-global.yml",
-    "build:mac:dev:global:noSign": "npm run build:dev:global && electron-builder --mac -c electron-builder-global.dev.noSign.yml"
+    "build:mac:dev:global:noSign": "npm run build:dev:global && electron-builder --mac -c electron-builder-global.dev.noSign.yml",
+    "i18n:check": "node scripts/i18n-checker.js",
+    "i18n:check:verbose": "node scripts/i18n-checker.js --verbose",
+    "i18n:check:report": "node scripts/i18n-checker.js --output i18n-report.json"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.0",

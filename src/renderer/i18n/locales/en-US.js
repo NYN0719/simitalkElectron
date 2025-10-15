@@ -64,12 +64,6 @@ export default {
         wifi: "Wi-Fi",
         other: "Other",
       },
-      updata: {
-        startDown: "Start downloading file:",
-        downFailed: "Download failed, status code",
-        downDone: "Download completed",
-        openFileFailed: "fail to open file",
-      },
       utils: {
         onCall: "On call",
         removeChat: "Withdrew a message",
@@ -102,6 +96,7 @@ export default {
         muteOther: "[You muted members]",
         unmuteOther: "[You unmuted members]",
         youReceivedMessage: "You received a message",
+        noNetwork: "Current network is unavailable, cannot voice chat, please check network settings and try again",
       },
       socket: {
         messageQueue: {
@@ -1092,7 +1087,6 @@ export default {
             noFixPhone: "Current phone number cannot be changed.",
           },
         },
-
         searchWindow: {
           aboutMsgHistroy: "related chat records",
           number: "records related to",
@@ -1298,17 +1292,9 @@ export default {
           groupSettings: "Management Settings",
           muteManagement: "Mute Management",
           disbandGroup: "Disband Group",
-          title: "Group Management",
         },
         ChatMessagesPreview: {
           noSupportMsgType: "This message type is not supported",
-        },
-      },
-      composables: {
-        useCollection: {
-          chatMessages: "Chat history between {friendName} and {userName}",
-          groupChatMessages: "Group chat history",
-          collectFailed: "Collection failed",
         },
         AddressBook: {
           addressBook: "Contacts Management",
@@ -1327,6 +1313,13 @@ export default {
           person: "Person",
           deleteSuccess: "Delete successfully",
           addRemark: "Add remark",
+        },
+      },
+      composables: {
+        useCollection: {
+          chatMessages: "Chat history between {friendName} and {userName}",
+          groupChatMessages: "Group chat history",
+          collectFailed: "Collection failed",
         },
       },
       utils: {
