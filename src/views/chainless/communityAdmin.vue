@@ -322,7 +322,8 @@ const fetchCommunityList = async (userId, isLoadMore = false) => {
       size: pageSize.value,   
       page: pageNum.value,
       authorId: userId,  // 使用userId作为authorId
-      sortField: sortField.value  // 添加排序字段
+      sortField: sortField.value,  // 添加排序字段
+      communityId: 1  // 固定传递 communityId: 1
     }
     const response = await getCommunityListNew(params)
     
@@ -512,13 +513,6 @@ const goDownload = () => {
                             {{ community.name }}
                         </div>
                     </div>
-                    <!-- 如果没有社区数据，显示默认内容 -->
-                    <!-- <div class="community-item" v-if="myCommunityList.length === 0">
-                        <img src="@/assets/images/Twitter.png" class="community-icon">
-                        <div class="community-name">
-                            社区名字
-                        </div>
-                    </div> -->
                 </div>
             </div>
             <div class="tab-content">
