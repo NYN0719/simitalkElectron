@@ -1351,6 +1351,7 @@ line-height: normal;
     display: flex;
     gap: 2px;
     width: 100%;
+    height: 400px;
 }
 
 .three-left {

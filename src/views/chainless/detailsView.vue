@@ -798,7 +798,7 @@ const goDownload = () => {
 .card-img-icon {
   width: 100%;
   height: auto;
-  max-height: 551px;
+  /* max-height: 551px; */
   object-fit: cover;
   /* border-radius: 8px; */
 }
