@@ -30,12 +30,13 @@
                 <div class="id-sign-desc">
                     <p class="username">
                       <authBadge
-                        :nickname="item.userNick"
+                        :nickname="friendMarkNames[item.userId] || item.userNick"
                         type="user"
                         :user-id="item.userId"
                         :search-keyword="keyWord"
                       />
                     </p>
+                    <p class="userdesc" >{{ getI18nPath('nickName') }}：{{ item.userNick }}</p>
                     <p class="userdesc" >ID：{{ item.userName }}</p>
                     <el-tooltip
                     :content="item.userSign"
@@ -45,19 +46,22 @@
                     >
                     <p class="userdesc">{{ item.userSign }}</p>
                     </el-tooltip>
-                    <p class="userdesc" v-else>简介：{{ item.userSign }}</p>
+                    <p class="userdesc" v-else>{{ getI18nPath('sign') }}：{{ item.userSign  || getI18nPath('noSign')}}</p>
                 </div>
               </div>
                 <div class="line" v-if="item.isFriend == 1"></div>
                 <div class="remarks" v-if="item.isFriend == 1">
-                  备注
+                  {{ getI18nPath('remark') }}
                   <div class="remarks-text">
-                    {{ friendMarkNames[item.userId] || '暂无备注' }}
+                    {{ friendMarkNames[item.userId] || getI18nPath('noRemark') }}
                   </div>
                 </div>
                 <div class="line" v-if="item.isFriend == 1"></div>
                 <div class="remarks" v-if="item.isFriend == 1">
-                  标签
+                  {{ getI18nPath('label') }}
+                  <div class="remarks-text" :title="item.labels && item.labels.length > 0 ? item.labels.map(label => label.labelName).join(', ') : getI18nPath('noLabel')">
+                    {{ item.labels && item.labels.length > 0 ? item.labels.map(label => label.labelName).join(', ') : getI18nPath('noLabel') }}
+                  </div>
                 </div>
                 <div class="line" v-if="item.isFriend == 1"></div>
         
@@ -383,6 +387,11 @@ const addFriendSend = async () => {
               font-weight: 400;
               font-size: 16px;
               color: #1A1A1A;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+              max-width: 200px;
+      
             }
             .img-head {
               width: 50px;
@@ -408,6 +417,10 @@ const addFriendSend = async () => {
             }
             :deep(.el-button){ 
                 padding: 18px 15px;
+            }
+            :deep(.el-button--primary){
+                background-color: #5388F4;
+                border-color: #5388F4;
             }
         }
       }

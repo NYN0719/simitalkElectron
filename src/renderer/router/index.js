@@ -69,6 +69,12 @@ const routes = [
 		name: 'TrayHover',
 		component: TrayHover,
 		exact: true
+	},
+	{
+		path: '/announcement',
+		name: 'Announcement',
+		component: () => import('@/views/announcementWindow.vue'),
+		exact: true
 	}
 ]
 

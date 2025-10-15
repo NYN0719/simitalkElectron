@@ -532,8 +532,6 @@ const exitChat = async () => {
     console.error("退出群组操作失败:", error);
   }
 };
-// 群公告
-const announcementShow = ref(false);
 const noticeMsg = ref({
   type: 1,
   obj: {},
@@ -546,7 +544,43 @@ async function announcementClick(val, item) {
   noticeMsg.value.type = val;
   noticeMsg.value.obj = item;
   moredrawer.value = false;
-  announcementShow.value = true;
+  
+  // 打开群公告窗口
+  const ipcRenderer = window.electron?.ipcRenderer;
+  if (ipcRenderer) {
+    // 直接使用已经计算好的权限标志（在 getGroupInfoWithUserList 中设置，不依赖侧边栏展开）
+    // 这些值在切换会话时会自动更新
+    const isGroupMasterCalc = isGroupMasterRef.value || false;
+    const isDeputyGroupMasterCalc = isDeputyGroupMasterRef.value || false;
+
+    // 只传递可序列化的基础数据
+    const announcementData = {
+      nowSession: {
+        thirdID: Number(nowSession.value.thirdID) || 0,
+        thirdType: Number(nowSession.value.thirdType) || 0,
+        sessionName: String(nowSession.value.sessionName || ''),
+        sessionPic: String(nowSession.value.sessionPic || '')
+      },
+      userInfoMsg: {
+        id: Number(userInfoMsg.value.id) || 0,
+        userName: String(userInfoMsg.value.userName || ''),
+        userNick: String(userInfoMsg.value.userNick || '')
+      },
+      isGroupMaster: Boolean(isGroupMasterCalc),
+      noticeMsg: {
+        type: Number(noticeMsg.value.type) || 1,
+        obj: {
+          groupNotice: String(noticeMsg.value.obj?.groupNotice || ''),
+          groupNoticeId: String(noticeMsg.value.obj?.groupNoticeId || ''),
+          noticeCreateTime: String(noticeMsg.value.obj?.noticeCreateTime || '')
+        }
+      },
+      isDeputyGroupMaster: Boolean(isDeputyGroupMasterCalc),
+      currentUserId: Number(chatStore.userInfo?.id) || 0
+    };
+    
+    ipcRenderer.send('open-announcement-window', announcementData);
+  }
 }
 // 群成员搜索过滤（避免不必要的 toLowerCase 调用和空值报错）
 const filteredList = computed(() => {
@@ -1529,25 +1563,6 @@ const handleBannerClick = (event) => {
                 />
                 <span>{{ getI18nPath("deletePeople") }}</span>
               </li>
-              <!-- 如果是展开并且是群聊并且长度小于19并且没有在搜索的时候 -->
-              <!-- <div
-                class="viewMore"
-                v-if="
-                  !typeShow &&
-                  nowSession.thirdType === 1 &&
-                  moredrawerObj?.userList?.length > 14 &&
-                  !searchGroupName
-                "
-                @click="typeShow = true"
-              >
-                {{ getI18nPath("seeMore") }}
-                <img
-                  src="../assets/images/icon_arrow.png"
-                  alt=""
-                  style="width: 12px; height: 12px; transform: rotate(90deg)"
-                />
-              </div> -->
-              <!-- 展开后分批加载更多，放在操作按钮之后，位置与原交互一致 -->
               <div
                 v-if="typeShow && (filteredList?.length || 0) > visibleCount"
                 class="viewMore"
@@ -1646,12 +1661,6 @@ const handleBannerClick = (event) => {
                 </div>
                 <div class="skeleton-arrow"></div>
               </div>
-              <!-- <div v-if="nowSession.thirdType === 1" @click="groupFileClick">
-              <div>
-                <p class="top-box-title">群文件</p>
-              </div>
-              <img src="../assets/images/icon_arrow.png" alt="" />
-            </div> -->
               <div v-if="groupQrCodeVisible" @click="showGroupQrCode">
                 <div>
                   <p class="top-box-title">{{ getI18nPath("groupQrCode") }}</p>
@@ -1694,17 +1703,6 @@ const handleBannerClick = (event) => {
                   @change="changeGroupUserSetting(2)"
                 />
               </div>
-              <!-- <div
-              v-if="moredrawerObj.isGroupMaster && nowSession.thirdType === 1"
-            >
-              <div>
-                <p class="top-box-title">成员入群审核</p>
-              </div>
-              <el-switch
-                v-model="moredrawerObj.groupUserReport"
-                @change="changeGroupSetting"
-              />
-            </div> -->
             </div>
           </div>
           <p class="moredrawer-btn" @click="delSession">
@@ -1754,23 +1752,6 @@ const handleBannerClick = (event) => {
       v-model:reportShow="reportShow"
       :nowSession="nowSession"
     ></reportItem>
-    <!-- 群公告 -->
-    <announcement
-      v-if="announcementShow"
-      v-model:announcementShow="announcementShow"
-      :nowSession="nowSession"
-      :userInfoMsg="userInfoMsg"
-      :isGroupMaster="moredrawerObj.isGroupMaster"
-      :noticeMsg="noticeMsg"
-      :isDeputyGroupMaster="
-        (filteredList || []).some(
-          (item) =>
-            item.isDeputyGroupMaster == 1 &&
-            item.userId == chatStore.userInfo?.id
-        )
-      "
-      @getannuncementList="sessionGG(nowSession)"
-    ></announcement>
     <!-- 群文件 -->
     <groupFileList
       v-if="groupFileShow"
