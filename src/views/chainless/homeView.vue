@@ -102,12 +102,12 @@ const displayIntroduction = computed(() => {
     if (!introduction) return t('homeView.message.noSet')
     
     // 检查是否需要显示"更多"按钮
-    if (introduction.length > 500) {
+    if (introduction.length > 40) {
         needShowMore.value = true
         if (isIntroductionExpanded.value) {
             return introduction
         } else {
-            return introduction.substring(0, 500)
+            return introduction.substring(0, 40)
         }
     } else {
         needShowMore.value = false
@@ -543,7 +543,6 @@ const appSource = localStorage.getItem('appSource')
                             <span v-if="needShowMore && !isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">...{{t('homeView.message.more')}}</span>
                             <span v-if="needShowMore && isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">{{t('homeView.message.close')}}</span>
                         </div>
-                        <!-- <img src="@/assets/images/newBack.png" class="group-icon2"> -->
                     </div>
                 </div>
                 <div class="line">
