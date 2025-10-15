@@ -1,20 +1,16 @@
 <script setup>
 import { ref, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import BaseToast from "@/components/simiPublic/BaseToast.vue";
 import { useI18n } from "vue-i18n";
-import { getCommunityInfo, getCommunityInfoNew, getCommentList, getLikeUserList } from "@/api/home";
+import { getCommunityInfoNew, getCommentList, getLikeUserList } from "@/api/home";
 import { BASE_OSS_URL } from "@/config";
 import { isMobile } from '@/utils/isMobile'
-
-
 import AppDialog from "@/components/simiPublic/AppDialog.vue";
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const detail = ref(null);
 const loading = ref(false);
-const error = ref(null);
 const comments = ref([]); // 评论列表
 const activeTab = ref("comment"); // 新增，默认展示评论
 const showToast = ref(false);
@@ -76,12 +72,6 @@ const processTextWithLinks = (text) => {
     console.error('链接处理出错:', error)
     return text.replace(/[<>&"'{}]/g, '')
   }
-}
-
-// 处理链接点击
-const handleLinkClick = (event, url) => {
-  event.stopPropagation()
-  window.open(url, '_blank', 'noopener,noreferrer')
 }
 
 // 图片预览相关
@@ -157,10 +147,6 @@ const handleTouchEnd = (event) => {
 // 添加分享相关的变量和函数
 const isLoading = ref(false)
 
-// 定义应用 URL Scheme
-const APP_SCHEME_ANDROID = "simi://open"
-const APP_SCHEME_IOS = "simi://"
-
 // 设备类型检测
 const detectDevice = () => {
     const ua = navigator.userAgent.toLowerCase()
@@ -191,7 +177,6 @@ const handleShare = () => {
     if (device === "ios") {
         // iOS设备：直接尝试打开App
         const appScheme = `simi://community?communityId=${communityId}`
-        console.log('尝试打开iOS App:', appScheme)
         
         // 直接使用window.location.href，这是iOS上最可靠的方法
         window.location.href = appScheme
@@ -200,7 +185,6 @@ const handleShare = () => {
         // 然后我们跳转到下载页面
         setTimeout(() => {
             isLoading.value = false
-            console.log('App可能未安装，跳转到下载页面')
             router.push('/appdownload')
         }, 2000)
         
@@ -217,7 +201,6 @@ const handleShare = () => {
     // 设置超时检测
     setTimeout(() => {
         isLoading.value = false
-        console.log('App可能未安装，跳转到下载页面')
         router.push('/appdownload')
     }, 2000)
 }
@@ -226,58 +209,45 @@ onMounted(async () => {
   await fetchData();
   await getComments();
 });
-
+// 获取详情数据
 const fetchData = async () => {
   loading.value = true;
-  error.value = null;
   try {
     const articleId = route.params.id;
     const response = await getCommunityInfoNew(articleId);
-    // 使用新接口的数据结构 response.data.content.data
-    const item = response.data?.content?.data;
-    if (item) {
-      detail.value = {
-        userHeadUrl: item.userHeadUrl ? item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL) : item.userHeadUrl,
-        userNick: item.userNick || '',
-        userName: item.userName || '',
-        content: item.content || '',
-        topics: item.topics || [],
-        images: Array.isArray(item.thumbnailImages)
-          ? item.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img)
-          : [item.thumbnailImages].filter(Boolean).map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img),
-        likeCount: item.likeCount || 0,
-        commentCount: item.commentCount || 0,
-        forwardCount: item.forwardCount || 0,
-        browseCount: item.browseCount || 0,
-        articleId: item.articleId || articleId,
-        groupName: item.groupName || '',
-        groupHeadUrl: item.groupHeadUrl ? item.groupHeadUrl.replace(item.groupHeadUrl.split('/n')[0], BASE_OSS_URL) : item.groupHeadUrl,
-        groupCurrenPersonNum: item.groupCurrenPersonNum || 0,
-        createTime: item.createTime,
-        relativeTime: item.relativeTime || '',
-      };
-    } else {
-      error.value = "未获取到详情数据";
+   const articledetail = response.data?.content?.data;
+    if (articledetail) {
+      articledetail.userHeadUrl = articledetail.userHeadUrl ? articledetail.userHeadUrl.replace(articledetail.userHeadUrl.split('/n')[0], BASE_OSS_URL) : articledetail.userHeadUrl;
+      articledetail.groupHeadUrl = articledetail.groupHeadUrl ? articledetail.groupHeadUrl.replace(articledetail.groupHeadUrl.split('/n')[0], BASE_OSS_URL) : articledetail.groupHeadUrl;
+      articledetail.thumbnailImages = Array.isArray(articledetail.thumbnailImages)
+        ? articledetail.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img)
+        : [articledetail.thumbnailImages].filter(Boolean).map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img);
+      detail.value = articledetail;
+    }else{
+      detail.value = {};
     }
   } catch (e) {
-    error.value = "获取详情失败";
     console.error(e);
+    loading.value = false;
   } finally {
     loading.value = false;
   }
 };
 
+/**
+* 获取评论列表
+*/
 const getComments = async () => {
   if (!detail.value?.articleId) return;
   try {
     const response = await getCommentList(detail.value.articleId);
     const list = response.data?.content?.data?.list || [];
     comments.value = list.map((item) => ({
-      userNick: item.userNick,
       userHeadUrl: item.userHeadUrl ? item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL) : item.userHeadUrl,
+      createTime: formatTime(item.createTime),
+      userNick: item.userNick,
       content: item.content,
       likeCount: item.likeCount,
-      createTime: formatTime(item.createTime),
     }));
   } catch (e) {
     console.error("获取评论失败", e);
@@ -285,6 +255,9 @@ const getComments = async () => {
   }
 };
 
+/**
+* 获取点赞用户列表
+*/
 const getLikeUsers = async () => {
   if (!detail.value?.articleId) return;
   try {
@@ -1208,6 +1181,7 @@ const goDownload = () => {
   display: flex;
   gap: 2px;
   width: 100%;
+  height: 400px;
 }
 
 .three-left {

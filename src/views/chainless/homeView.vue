@@ -3,22 +3,17 @@ import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import { useRouter,useRoute} from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import BaseToast from '@/components/simiPublic/BaseToast.vue'
-import { getTopicList, getCommunityById , getCommunityListNew } from '@/api/home'
+import { getCommunityById , getCommunityListNew } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
-import { getUrlParam } from '@/utils/getUrlParam'
 import { isMobile } from '@/utils/isMobile'
 import AppDialog from '@/components/simiPublic/AppDialog.vue'
 import { fetchDownloadInfo, getDownloadLinks } from '@/utils/downloadManager'
 const { t } = useI18n()
-const topicNames = ref([]) // 添加topicNames响应式变量
 const communityList = ref([]) // 添加communityList响应式变量
-const topicData = ref(null)
 const loading = ref(true)
 const loading1 = ref(true)
-const userInfo = ref([])
-const currentImageIndex = ref({})   // 当前图片索引
-const page = ref(1)
-const pagesize = ref(10)
+const userInfo = ref([]) // 社区信息列表
+
 const hasMore = ref(true)
 const lastLoadTime = ref(0) // 记录上次加载时间，防止重复请求
 const isLoadingMore = ref(false) // 防止重复加载更多数据
@@ -30,6 +25,58 @@ const currentSortLabel = computed(() => {
     return found ? found.label : ''
 })
 const communityInfo = ref({}) // 存储社区信息
+
+// 社区导航数据数组
+const communityNavItems = ref([
+    {
+        type: 'admin',
+        icon: require('@/assets/images/community-admin.png'),
+        label: t('homeView.message.communityAdmin')
+    },
+    {
+        type: 'group', 
+        icon: require('@/assets/images/community-group.png'),
+        label: t('homeView.message.communityGroup')
+    },
+    {
+        type: 'vip',
+        icon: require('@/assets/images/people-vip.png'), 
+        label: t('homeView.message.communityVip')
+    },
+    {
+        type: 'member',
+        icon: require('@/assets/images/people-list.png'),
+        label: t('homeView.message.communityList')
+    }
+])
+
+// 卡片菜单数据数组
+const cardMenuItems = ref([
+    {
+        type: 'like',
+        icon: require('@/assets/images/nolike-icon.png'),
+        countKey: 'likeCount',
+        class: 'like'
+    },
+    {
+        type: 'comment',
+        icon: require('@/assets/images/comment-icon.png'),
+        countKey: 'commentCount',
+        class: 'comment'
+    },
+    {
+        type: 'forward',
+        icon: require('@/assets/images/forward-icon.png'),
+        countKey: 'forwardCount',
+        class: 'forward'
+    },
+    {
+        type: 'hot',
+        icon: require('@/assets/images/hot-icon.png'),
+        countKey: 'browseCount',
+        class: 'hot'
+    }
+])
 
 // 添加格式化成员数量的计算属性
 const formattedMemberCount = computed(() => {
@@ -58,59 +105,21 @@ const sortOptions = [
     { label: t('homeView.message.watch'), value: 5 },
     { label: t('homeView.message.views'), value: 6 },
 ]
-const recommendList = ref([]) // 推荐用户列表
 const topicsParam = ref([]) // 选中的话题参数，初始为空数组
-
-
-function handleShowToast(msg) {
-    if (localStorage.getItem('appSource') == 1 || localStorage.getItem('appSource') == '1') {
-        showToast.value = true;
-        toastMsg.value = msg;
-        return;
-    }
-    if (msg === t('homeView.message.downAppTips')) {
-        if (isMobile()) {
-            router.push('/appdownload');
-        } else {
-            window.open('http://simitalk.top/appdownload/ios', '_blank');
-        }
-        return;
-    }
-}
-//   toastMsg.value = msg;
 function showMoreContent(item) {
     return item.content && item.content.length > 300
-}
-
-function handleForward(item) {
-    // 构造帖子详情页链接
-    const url = window.location.origin + '/articledetail/' + item.articleId
-    if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => {
-            handleShowToast(t('homeView.message.shareTips'))
-        })
-    } else {
-        // 兼容旧浏览器
-        const input = document.createElement('input')
-        input.value = url
-        document.body.appendChild(input)
-        input.select()
-        document.execCommand('copy')
-        document.body.removeChild(input)
-        handleShowToast(t('homeView.message.shareTips'))
-    }
 }
 
 onMounted(async () => {
     // 获取下载链接信息
     await fetchDownloadInfo()
-    
     // 初始化loading状态
     loading1.value = false
     
-    fetchData()
-    fetchData1(false)
-    fetchCommunityInfo()
+    await Promise.all([
+        articleList(false),
+        fetchCommunityInfo()
+    ])
     window.addEventListener('scroll', throttle(handleScroll, 16))
     document.addEventListener('click', () => {
         showDownloadMenu.value = false
@@ -142,142 +151,127 @@ onUnmounted(() => {
     })
 })
 
-// 获取话题
-const fetchData = async () => {
-    try {
-        const response = await getTopicList({ page: 1, size: 10 })
-        if (response.data && response.data.content) {
-            topicData.value = response.data.content
-            loading.value = false
-            // 提取topicName并只取前5个
-            topicNames.value = response.data.content.data.map(item => item.topicName)
-        }
-    } catch (error) {
-        loading.value = true
-        if (error.response) {
-            console.error('错误状态码：', error.response.status)
-            console.error('错误信息：', error.response.data)
-        }
-    } finally {
-        loading.value = false
-    }
+// URL处理工具函数
+const replaceOssUrl = (url) => url ? url.replace(url.split('/n')[0], BASE_OSS_URL) : url
+
+// 处理图片数组
+const processImages = (images) => {
+  if (!images) return []
+  return Array.isArray(images) 
+    ? images.map(replaceOssUrl)
+    : [images].filter(Boolean).map(replaceOssUrl)
 }
 
-//获取帖子列表
-const fetchData1 = async (isOfficial = false, isAppend = false) => {
-    // 防止重复请求
-    if (loading1.value) {
-        return
-    }
-    
-    // 设置加载状态
-    loading1.value = true
-    if (isAppend) {
-        isLoadingMore.value = true
-    }
-    
-    try {
-        const params = {
-            page: page.value,
-            size: pagesize.value,
-            sortField: sortField.value,
-        }
-        // 只有选中具体话题时才带topics参数
-        if (topicsParam.value && Array.isArray(topicsParam.value) && topicsParam.value[0]) {
-            params.topics = topicsParam.value
-        }
-        if (isOfficial) {
-            params.official = "1"
-        }
-        
-        
-        // 使用新接口 getCommunityListNew 替换原来的 getCommunityList
-        const response = await getCommunityListNew(params)
+// 处理认证信息
+const processAuthInfo = (authInfo) => {
+  if (!authInfo) return null
+  return {
+    authType: authInfo.authType,
+    color: authInfo.color,
+    iconUrl: replaceOssUrl(authInfo.iconUrl)
+  }
+}
 
-        if (response.data && response.data.content) {
-            const data = response.data.content.data
-            communityList.value = Object.values(data)
-            const newList = communityList.value[3].map(item => ({
-                userHeadUrl: item.userHeadUrl ? item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL) : item.userHeadUrl,
-                userNick: item.userNick,
-                relativeTime: item.relativeTime,
-                contentPreview: item.contentPreview,
-                topics: item.topics,
-                thumbnailImages: Array.isArray(item.thumbnailImages)
-                    ? item.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img)
-                    : [item.thumbnailImages].filter(Boolean).map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img),
-                likeCount: item.likeCount,
-                commentCount: item.commentCount,
-                forwardCount: item.forwardCount,
-                browseCount: item.browseCount,
-                articleId: item.articleId,
-                content: item.content,
-                groupName: item.groupName,
-                groupHeadUrl: item.groupHeadUrl ? item.groupHeadUrl.replace(item.groupHeadUrl.split('/n')[0], BASE_OSS_URL) : item.groupHeadUrl,
-                groupCurrenPersonNum: item.groupCurrenPersonNum,
-                userName: item.userName,
-                // 存储 authTypeInfo 信息
-                authTypeInfo: item.authTypeInfo ? {
-                    authType: item.authTypeInfo.authType,
-                    color: item.authTypeInfo.color,
-                    iconUrl: item.authTypeInfo.iconUrl ? item.authTypeInfo.iconUrl.replace(item.authTypeInfo.iconUrl.split('/n')[0], BASE_OSS_URL) : item.authTypeInfo.iconUrl
-                } : null
-            }))
-            
-            // 优化数据拼接逻辑
-            if (isAppend) {
-                // 触底加载：追加数据，避免闪烁
-                userInfo.value = [...userInfo.value, ...newList]
-            } else {
-                // 初始加载或刷新：替换数据
-                userInfo.value = newList
-            }
-            
-            hasMore.value = newList.length === pagesize.value
-            loading.value = false
-            isInitialLoading.value = false
-        } else {
-            communityList.value = []
-            if (!isAppend) userInfo.value = []
-            hasMore.value = false
-        }
-    } catch (error) {
-        console.error('数据加载失败:', error)
-        communityList.value = []
-        if (!isAppend) userInfo.value = []
-        hasMore.value = false
-    } finally {
-        loading1.value = false
-        isLoadingMore.value = false // 重置加载更多状态
+// 数据映射函数
+const mapArticleData = (item) => ({
+  userHeadUrl: replaceOssUrl(item.userHeadUrl),
+  userNick: item.userNick,
+  relativeTime: item.relativeTime,
+  contentPreview: item.contentPreview,
+  topics: item.topics,
+  thumbnailImages: processImages(item.thumbnailImages),
+  likeCount: item.likeCount,
+  commentCount: item.commentCount,
+  forwardCount: item.forwardCount,
+  browseCount: item.browseCount,
+  articleId: item.articleId,
+  content: item.content,
+  groupName: item.groupName,
+  groupHeadUrl: replaceOssUrl(item.groupHeadUrl),
+  groupCurrenPersonNum: item.groupCurrenPersonNum,
+  userName: item.userName,
+  authTypeInfo: processAuthInfo(item.authTypeInfo)
+})
+
+// 构建请求参数
+const buildParams = (isOfficial) => {
+  const params = {
+    page: page.value,
+    size: pagesize.value,
+    sortField: sortField.value,
+  }
+  
+  if (topicsParam.value?.length > 0) {
+    params.topics = topicsParam.value
+  }
+  
+  if (isOfficial) {
+    params.official = "1"
+  }
+  
+  return params
+}
+
+// 重置数据状态
+const resetData = (isAppend) => {
+  communityList.value = []
+  if (!isAppend) userInfo.value = []
+  hasMore.value = false
+}
+
+// 更新数据状态
+const updateDataState = (newList, isAppend) => {
+  if (isAppend) {
+    userInfo.value = [...userInfo.value, ...newList]
+  } else {
+    userInfo.value = newList
+  }
+  
+  hasMore.value = newList.length === pagesize.value
+  loading.value = false
+  isInitialLoading.value = false
+}
+
+// 获取文章列表
+const page = ref(1) // 社区列表当前页码
+const pagesize = ref(10) // 社区列表每页大小
+const articleList = async (isOfficial = false, isAppend = false) => {
+  if (loading1.value) return
+  
+  loading1.value = true
+  if (isAppend) isLoadingMore.value = true
+  
+  try {
+    const params = buildParams(isOfficial)
+    const response = await getCommunityListNew(params)
+
+    if (response?.data?.content?.data) {
+      const data = response.data.content.data
+      communityList.value = Object.values(data)
+      
+      // 确保数据存在且为数组
+      const articles = communityList.value[3] || []
+      const newList = articles.map(mapArticleData)
+      
+      updateDataState(newList, isAppend)
+    } else {
+      resetData(isAppend)
     }
+  } catch (error) {
+    console.error('数据加载失败:', error)
+    resetData(isAppend)
+  } finally {
+    loading1.value = false
+    isLoadingMore.value = false
+  }
 }
 
 const handleSort = (option) => {
     sortField.value = option.value
     showFilter.value = false
     page.value = 1
-    // pagesize.value=10
-    // 滚动到顶部
-    // fetchData1(activeContentTab.value === 'announcement', false) // 注释掉原来的
-    fetchData1(false, false) // 添加这行，调用 communityListNew 接口
+    articleList(false, false)
 }
-
-
-// 切换图片的方法
-const changeImage = (postIndex, direction) => {
-    if (!currentImageIndex.value[postIndex]) {
-        currentImageIndex.value[postIndex] = 0
-    }
-    const post = userInfo.value[postIndex]
-    const totalImages = post.thumbnailImages.length
-
-    if (direction === 'next') {
-        currentImageIndex.value[postIndex] = (currentImageIndex.value[postIndex] + 1) % totalImages
-    } else {
-        currentImageIndex.value[postIndex] = (currentImageIndex.value[postIndex] - 1 + totalImages) % totalImages
-    }
-}
-
 
 
 const handleScroll = () => {
@@ -285,7 +279,6 @@ const handleScroll = () => {
     if (route.name !== 'homeView') {
         return
     }
-    
     const scrollTop = window.scrollY || document.documentElement.scrollTop
     const windowHeight = window.innerHeight
     const docHeight = document.documentElement.scrollHeight
@@ -307,52 +300,33 @@ const handleScroll = () => {
         
         // 延迟一点时间再开始加载，让用户看到加载指示器
         setTimeout(() => {
-            fetchData1(false, true) // 用于加载更多数据
+            articleList(false, true) // 用于加载更多数据
         }, 100)
     }
 }
 
-const selectContentTab = (tab) => {
-    // activeContentTab.value = tab
-    page.value = 1
-    hasMore.value = true
-    console.log('内容标签切换，重置分页到第一页')
-    if (tab === 'announcement') {
-        fetchData1(true, false)
-    } else {
-        fetchData1(false, false)
-    }
-}
-
+// 跳转到帖子详情页面
 const goToDetails = (item) => {
     // 立即滚动到顶部，确保用户看到滚动效果
     window.scrollTo({
         top: 0,
         behavior: 'instant'
     })
-    
     // 使用 nextTick 确保滚动完成后再跳转
     nextTick(() => {
         router.push({ name: 'articledetail', params: { id: item.articleId } })
     })
 }
 
-const goToCommunityAdmin = () => {
-    router.push({ name: 'communityAdmin' })
+// 统一的社区导航方法
+const handleCommunityClick = (type) => {
+    if (type === 'admin') {
+        router.push({ name: 'communityAdmin' })
+    } else {
+        router.push({ name: 'communityList', params: { type } })
+    }
 }
-
-const goToCommunityList = () => {
-    router.push({ name: 'communityList', params: { type: 'member' } })
-}
-
-const goToCommunityGroup = () => {
-    router.push({ name: 'communityList', params: { type: 'group' } })
-}
-
-const goToCommunityVip = () => {
-    router.push({ name: 'communityList', params: { type: 'vip' } })
-}
-
+// 下载
 const goDownload = () => {
     if (isMobile()) {
         router.push('/appdownload')
@@ -362,22 +336,6 @@ const goDownload = () => {
     }
 }
 
-
-
-const selectTopic = (topic) => {
-    topicsParam.value = [topic]
-    page.value = 1
-    console.log('话题选择，重置分页到第一页')
-    fetchData1(false, false)
-}
-
-// 点击全部时重置topicsParam并刷新
-const selectAllTopic = () => {
-    topicsParam.value = []
-    page.value = 1
-    console.log('选择全部话题，重置分页到第一页')
-    fetchData1(false, false)
-}
 
 
 const showDownloadMenu = ref(false)
@@ -416,11 +374,6 @@ const processTextWithLinks = (text) => {
   })
 }
 
-// 处理链接点击
-const handleLinkClick = (event, url) => {
-  event.stopPropagation()
-  window.open(url, '_blank', 'noopener,noreferrer')
-}
 
 // 滚动按钮功能
 const showScrollButtons = ref(false)
@@ -537,7 +490,6 @@ const appSource = localStorage.getItem('appSource')
             <div class="content">
                 <div class="community-header">
                     <div class="top">
-                        <!-- <img v-lazy="communityInfo.headUrl" class="newTop"> -->
                         <img src="@/assets/images/NewCommunity.png" class="newTop">
                     </div>
                     <div class="center">
@@ -572,21 +524,14 @@ const appSource = localStorage.getItem('appSource')
                         {{t('homeView.message.gps')}}
                     </div>
                     <div class="gps-bottom">
-                        <div class="community-admin" @click="goToCommunityAdmin">
-                            <img src="@/assets/images/community-admin.png" class="gps-icon">
-                            {{t('homeView.message.communityAdmin')}}
-                        </div>
-                        <div class="community-admin" @click="goToCommunityGroup">
-                            <img src="@/assets/images/community-group.png" class="gps-icon">
-                            {{t('homeView.message.communityGroup')}}
-                        </div>
-                        <div class="community-admin" @click="goToCommunityVip">
-                            <img src="@/assets/images/people-vip.png" class="gps-icon">
-                            {{t('homeView.message.communityVip')}}
-                        </div>
-                        <div class="community-admin" @click="goToCommunityList">
-                            <img src="@/assets/images/people-list.png" class="gps-icon">
-                            {{t('homeView.message.communityList')}}
+                        <div 
+                            v-for="item in communityNavItems" 
+                            :key="item.type"
+                            class="community-admin" 
+                            @click="handleCommunityClick(item.type)"
+                        >
+                            <img :src="item.icon" class="gps-icon">
+                            {{t(item.label)}}
                         </div>
                     </div>
                 </div>
@@ -728,23 +673,15 @@ const appSource = localStorage.getItem('appSource')
                                 </div>
                             </div>
                             <div class="card-menu">
-                                <div class="like menu-div" @click="goToDetails(item)">
-                                    <img src="@/assets/images/nolike-icon.png" class="menu-icon" />
-                                    <span class="menu-text">{{ item.likeCount }}</span>
+                                <div 
+                                    v-for="menuItem in cardMenuItems" 
+                                    :key="menuItem.type"
+                                    :class="[menuItem.class, 'menu-div']" 
+                                    @click="goToDetails(item)"
+                                >
+                                    <img :src="menuItem.icon" class="menu-icon" />
+                                    <span class="menu-text">{{ item[menuItem.countKey] }}</span>
                                 </div>
-                                <div class="comment menu-div" @click="goToDetails(item)">
-                                    <img src="@/assets/images/comment-icon.png" class="menu-icon" />
-                                    <span class="menu-text">{{ item.commentCount }}</span>
-                                </div>
-                                <div class="forward menu-div" @click="goToDetails(item)" >
-                                    <img src="@/assets/images/forward-icon.png" class="menu-icon" />
-                                    <span class="menu-text">{{ item.forwardCount }}</span>
-                                </div>
-                                <div class="hot menu-div" @click="goToDetails(item)">
-                                    <img src="@/assets/images/hot-icon.png" class="menu-icon" />
-                                    <span class="menu-text">{{ item.browseCount }}</span>
-                                </div>
-
                             </div>
                             <div class="line">
                             </div>
