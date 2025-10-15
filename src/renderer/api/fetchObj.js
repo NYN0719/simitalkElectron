@@ -418,7 +418,24 @@ export default {
     url: 'v1/group/dealUserGroupInvitation',
     glbUrl: '/v1/group/requestHandle'
   },
-
+  // 添加收藏文件
+  collectFile: {
+    method: 'post',
+    url: '/v2/friend/collect',
+    glbUrl: '/v2/friend/collect'
+  },
+   // 删除收藏
+  removePerFile: {
+    method: 'post',
+    url: '/v2/friend/removePerFile',
+    glbUrl: '/v2/friend/removePerFile'
+  },
+   // 修改收藏文件的操作时间
+  updateCollectOperateTime: {
+    method: 'post',
+    url: '/v2/friend/updateOperateTime',
+    glbUrl: '/v2/friend/updateOperateTime'
+  },
   //校验验证码
   checkVerificationCode: {
     method: 'post',

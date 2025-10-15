@@ -861,7 +861,7 @@ const sendContent = async (nowSession) => {
               };
               await sendMessage(serverSendData);
             } else {
-              $message.error(getI18nPath("imageUploadFailed"));
+              $message.error(getI18nPath("uploadImageFailTips"));
             }
           }
         } catch (error) {
@@ -883,7 +883,7 @@ const sendContent = async (nowSession) => {
       await Promise.all(imagePromises);
     } catch (error) {
       console.error("批量处理图片时发生错误:", error);
-      $message.error(getI18nPath("batchImageProcessingFailed"));
+      $message.error(getI18nPath("batchImageFailTips"));
     }
   }
   chatStore.clearCallListArr();
@@ -1906,7 +1906,7 @@ function startVoiceCall(){
               <span class="file-name">{{
                 fileItem && fileItem.name
                   ? formatString(fileItem.name, 28)
-                  : getI18nPath("file1")
+                  : getI18nPath("fileOne")
               }}</span>
               <span class="file-size">{{
                 fileItem && fileItem.size ? formatBytes(fileItem.size) : "1mb"

@@ -17,7 +17,7 @@ import { getOutLinkMsg,insertOutLinkChart,updateOutLinkSession } from "./sendOut
 import { store } from "../ele-store";
 import sendHeBingMessage from "./sendHeBingMessage.js";
 import { msgRiskInfoToEarlywarningKeyword } from "../sensitiveWordsManager";
-import { getCardMsg,insertCardMsg } from "./sendCardMsg";
+import { getCardMsg } from "./sendCardMsg";
 // 逐条转发 单条转发
 async function sendForward(data) {
   const { forwardMsgType } = data;
@@ -111,23 +111,23 @@ async function sendMergedForward(data) {
     }
     // 
     let quoteData = item.quoteData??''
-    if(quoteData){
-      // 别人引用的可能是加密的，使用解密后的重新赋值
+    if(quoteData&&typeof quoteData === 'string'){
+      quoteData = JSON.parse(quoteData)
       if(quoteData.text&&Array.isArray(quoteData .text)&&item.quotedMsgInfo){
         quoteData.text = item.quotedMsgInfo.msgContent
       }
-      quoteData.revoked = item.revoked
+      quoteData.revoked = item?.revoked??false
     }
 
     const target = {
       _id: item.clientMsgID,
       messageType: item.msgType,
       text: item.msgType === 0 ? item.msgContent : "",
-      createdAt: item.msgTime,
+      createdAt: item.msgTime||item.createdAt,
       msgTime:item.msgTime,
       user,
       earlywarningKeyword: msgRiskInfoToEarlywarningKeyword(item.msgRiskInfo),
-      quoteData:JSON.stringify(item.quoteData)
+      quoteData:JSON.stringify(quoteData)
     };
     // 图片
     if (item.msgContent) {

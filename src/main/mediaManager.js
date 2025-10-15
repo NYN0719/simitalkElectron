@@ -1,6 +1,7 @@
 import { ipcMain, dialog } from "electron";
 import fs from "fs/promises";
 import ChatManager from "./SQLite/chatManager";
+import CollectionManager from "./SQLite/collectionManager";
 // 异步检查文件是否存在
 const checkFileExists = async (filePath) => {
   if (!filePath) return false;
@@ -39,9 +40,9 @@ export async function getMediaList({ source, clientMsgID, thirdID:sessionID, thi
 
     for (const item of results) {
       // 合并转发messageType
-      let magType = item.msgType||item.messageType
+      let msgType = item.msgType||item.messageType
       try {
-        if (magType !== 1 && magType !== 13) continue;
+        if (msgType !== 1 && msgType !== 13) continue;
 
         const content = item.msgContent ? JSON.parse(item.msgContent) : {};
 
@@ -53,8 +54,59 @@ export async function getMediaList({ source, clientMsgID, thirdID:sessionID, thi
         mediaItems.push({
           ...item,
           localUrl: content.localUrl,
-          type: magType === 1 ? "image" : "video",
+          type: msgType === 1 ? "image" : "video",
         });
+      } catch (error) {
+        console.error("Parse message content error:", error);
+        continue;
+      }
+    }
+
+    return mediaItems;
+  } catch (error) {
+    console.error("Get media list error:", error);
+    return [];
+  }
+}
+
+export async function getCollectMediaList({id,collectId,source}) {
+  let results = [];
+  try {
+    if(source=='hebingMsg'){
+      let data = await CollectionManager.getCollectionById(collectId);
+      if (data) {
+        results = data.chatContent
+          ? JSON.parse(data.chatContent)
+          : [];
+      }
+    }else {
+      results = await CollectionManager.getMediaList();
+    }
+    const mediaItems = [];
+    for (const item of results) {
+      // 合并转发messageType
+      try {
+        const fileExists = await checkFileExists(item.localUrl);
+        if (!fileExists) continue;
+        if (source=='hebingMsg'){
+          if(item.messageType !== 1 && item.messageType !== 13){
+            continue
+          }
+          mediaItems.push({
+            ...item,
+            localUrl: item.localUrl,
+            type: item.messageType == 1 ? "image" : "video",
+            collectId: collectId,
+            id: item._id
+          });
+        } else{
+          mediaItems.push({
+            ...item,
+            localUrl: item.localUrl,
+            type: item.fileType == 6 ? "image" : "video",
+            collectId: collectId
+          });
+        }
       } catch (error) {
         console.error("Parse message content error:", error);
         continue;
@@ -109,8 +161,14 @@ export async function saveMedia(sourceUrl, type) {
 export function registerMediaHandlers() {
   ipcMain.handle(
     "get-media-list",
-    async (event, { sessionID, source, clientMsgID, thirdID, thirdType }) => {
-      return await getMediaList({ sessionID, source, clientMsgID, thirdID, thirdType });
+    async (event, {module='chat',...rest}) => {
+      const { id,collectId,source } = rest
+      if(module=='collect'){
+        return await getCollectMediaList({id,collectId,source})
+      }else{
+        const { sessionID, source, clientMsgID, thirdID, thirdType } = rest
+        return await getMediaList({ sessionID, source, clientMsgID, thirdID, thirdType });
+      }
     }
   );
 

@@ -128,7 +128,7 @@ import videojs from "video.js";
 import "video.js/dist/video-js.css";
 import useI18nPath from "@/hook/useI18n";
 import VirtualGrid from "@/components/VirtualGrid.vue";
-import { PREVIEW_SOURCE } from "@/constants/index";
+import { PREVIEW_SOURCE , PREVIEW_MODULE } from "@/constants/index";
 import { encodeFileUrl } from "@/common/utils";
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
@@ -153,7 +153,7 @@ const rotation = ref(0);
 const position = ref({ x: 0, y: 0 });
 const isDragging = ref(false);
 const dragStart = ref({ x: 0, y: 0 });
-
+const moduleName= ref('')
 // 控制导航按钮显示
 const showNavigation = ref(false);
 
@@ -200,6 +200,43 @@ const initUrl = async (query) => {
   }
   getCurrentImageIsBigImage()
 };
+
+const initCollectMedia = async (query)=>{
+  const { url, type, id, module, source, collectId } = query;
+  mediaUrl.value = encodeFileUrl(url);
+  mediaType.value = type || "image";
+
+  // 重置图片样式
+  scale.value = 1;
+  rotation.value = 0;
+  position.value = { x: 0, y: 0 };
+  updateImageStyle();
+
+  // 从主进程获取媒体列表
+  const result = await ipcRenderer.invoke("get-media-list", {
+    id,
+    collectId,
+    module,
+    source
+  });
+  if (result && result.length > 0) {
+    currentMediaList.value = result.map((item) => ({
+      ...item,
+      src: `file://${decodeURIComponent(item.localUrl)}`,
+      type: item.type,
+    }));
+    // 找到当前媒体在列表中的索引
+    if(source===PREVIEW_SOURCE.CHAT){ 
+      currentIndex.value = currentMediaList.value.findIndex(
+          (item) => item.id == id && item.collectId == collectId
+        );
+      }else{
+        currentIndex.value = currentMediaList.value.findIndex(
+        (item) => item._id == id
+      );
+    }
+  }
+}
 const currentMedia = computed(() => {
   return currentMediaList.value[currentIndex.value];
 });
@@ -451,28 +488,35 @@ const saveMedia = async () => {
     ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
   };
   ipcRenderer.on("save-file-response", handleSaveFileResponse);
-
-  let fileName = await window.api.getFileBaseName(mediaUrl.value);
+  let fileName = ''
   const localUrl = currentMedia.value.localUrl;
-  if (mediaType.value === "video" && currentMedia.value) {
-    const msgContent = currentMedia.value.msgContent
-      ? JSON.parse(currentMedia.value.msgContent)
-      : {};
-    const fileSuffix = msgContent.fileSuffix;
 
-    if (fileSuffix && !fileName.includes(".")) {
-      fileName = `${fileName}.${fileSuffix}`;
-    } else if (fileSuffix && !fileName.endsWith(`.${fileSuffix}`)) {
-      // 如果文件名有后缀但不是正确的后缀，替换为正确的后缀
-      const lastDotIndex = fileName.lastIndexOf(".");
-      if (lastDotIndex > 0) {
-        fileName = fileName.substring(0, lastDotIndex) + `.${fileSuffix}`;
-      } else {
+  if(moduleName.value===PREVIEW_MODULE.COLLECT){
+    fileName = currentMedia.value.fileName
+    if(!fileName.includes(".")){
+      fileName=fileName+'.'+currentMedia.value.oriFileUrl.split('.').pop()
+    }
+  }else{
+    fileName = await window.api.getFileBaseName(mediaUrl.value);
+    if (mediaType.value === "video" && currentMedia.value) {
+      const msgContent = currentMedia.value.msgContent
+        ? JSON.parse(currentMedia.value.msgContent)
+        : {};
+      const fileSuffix = msgContent.fileSuffix;
+
+      if (fileSuffix && !fileName.includes(".")) {
         fileName = `${fileName}.${fileSuffix}`;
+      } else if (fileSuffix && !fileName.endsWith(`.${fileSuffix}`)) {
+        // 如果文件名有后缀但不是正确的后缀，替换为正确的后缀
+        const lastDotIndex = fileName.lastIndexOf(".");
+        if (lastDotIndex > 0) {
+          fileName = fileName.substring(0, lastDotIndex) + `.${fileSuffix}`;
+        } else {
+          fileName = `${fileName}.${fileSuffix}`;
+        }
       }
     }
   }
-
   ipcRenderer.send("save-file", localUrl, fileName);
 };
 
@@ -563,7 +607,15 @@ onBeforeUnmount(() => {
 });
 
 const initMedia = async (query) => {
-  await initUrl(query);
+  // 区分模块，聊天module默认为空，收藏collect
+  const { module=PREVIEW_MODULE.CHAT } = query
+  if(module === PREVIEW_MODULE.COLLECT){
+    await initCollectMedia(query)
+  }else{
+    await initUrl(query);
+  }
+  moduleName.value = module
+ 
   if (mediaType.value === "video") {
     readyShow.value = false;
     await nextTick();
@@ -573,6 +625,7 @@ const initMedia = async (query) => {
     });
   }
 };
+
 const isShowExpand = ref(false);
 const showAllMedia = () => {
   isShowExpand.value = !isShowExpand.value;
@@ -595,7 +648,7 @@ const getCurrentImageIsBigImage = () => {
   }
 }
 watch(()=>currentIndex.value,(val)=>{
-  if(val !== -1&&currentMediaList.value.length){
+  if(val !== -1&&currentMediaList.value.length&&moduleName.value==PREVIEW_MODULE.CHAT){
     getCurrentImageIsBigImage()
   }
 })
@@ -921,12 +974,6 @@ onMounted(async () => {
       justify-content: space-between;
       padding: 0 20px;
       pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-
-      &:deep {
-        opacity: 1;
-      }
 
       .nav-btn {
         width: 40px;

@@ -36,7 +36,9 @@
     "build:mac:global": "npm run build:global && electron-builder --mac -c electron-builder-global.yml",
     "build:win:global": "npm run build:global && electron-builder --win -c electron-builder-global.yml",
     "build:linux:global": "npm run build:global && electron-builder --linux -c electron-builder-global.yml",
-    "build:mac:dev:global:noSign": "npm run build:dev:global && electron-builder --mac -c electron-builder-global.dev.noSign.yml"
+    "build:mac:dev:global:noSign": "npm run build:dev:global && electron-builder --mac -c electron-builder-global.dev.noSign.yml",
+    "i18n:check:equal:report": "node scripts/i18n-checker.js --output i18n-equal-report.json",
+    "i18n:check:missing": "node scripts/i18n-missing-checker.js --output i18n-missing-report.json"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.0",
@@ -96,10 +98,12 @@
     "electron-vite": "^2.0.0",
     "eslint": "^8.56.0",
     "eslint-plugin-vue": "^9.20.1",
+    "glob": "^11.0.3",
     "less": "^4.2.0",
     "prettier": "^3.2.4",
     "vite": "^5.0.12",
     "vue": "^3.4.15",
+    "vue-i18n-extract": "^2.0.7",
     "vue-router": "^4.3.0"
   },
   "peerDependencies": {

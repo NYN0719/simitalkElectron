@@ -80,7 +80,7 @@ class FileMsg extends BaseMsg {
             fileType: data.msgContent.fileType,
             fileState: data.msgContent.fileState,
             fileIsPay: data.msgContent.fileIsPay,
-            
+            isUpload: data.msgContent.isUpload,
         };
     }
 }

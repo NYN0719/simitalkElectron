@@ -64,11 +64,6 @@ export default {
           wifi: "Wi-Fi",
           other: "Другое",
         },
-        updata: {
-          startDown: "Начало загрузки файла:",
-          downFailed: "Загрузка не удалась",
-          downDone: "Загрузка завершена",
-        },
         utils: {
           onCall: "Идет звонок",
           noNetwork: "Текущая сеть недоступна, голосовой чат невозможен, проверьте настройки сети и попробуйте снова",
@@ -133,7 +128,7 @@ export default {
               userCard: "Личная визитка",
               id: "ID",
             },
-            fowrwardNode: {
+            forwardNode: {
               userMsgHistory: "история чата",
               msgHistory: "История чата",
               noSupportMsgTips: "Это сообщение пока не поддерживается, пожалуйста, перейдите в мобильное приложение",
@@ -218,6 +213,8 @@ export default {
               and: "и",
               noSupportMsgType: "Этот тип сообщения пока не поддерживается",
               outLink: "[Внешняя пересылка]",
+              noFileTips: "Файл не существует, пожалуйста, загрузите заново",
+              openFileFail: "не удалось открыть файл",
             },
             chatItemText: {
               //文本消息
@@ -441,6 +438,9 @@ export default {
             confirmRevoke:'Подтвердить отзыв сообщения?',
             messageContent:'Содержимое сообщения',
             inputRevokeReason:'Пожалуйста, введите причину отзыва',
+            collect: "Избранное",
+            collectSuccess: "Добавлено в избранное",
+            collectFailed: "Не удалось добавить в избранное",
           },
           createChatList: {
             //创建会话&群聊添加删除
@@ -453,6 +453,7 @@ export default {
             confirm: "Подтвердить",
             search: "Поддержка поиска по заметкам, никнейму, CID",
             inputMessage: "Введите ваше сообщение",
+            inviteMessageTooLong: "Длина сообщения не может превышать 200 символов",
           },
           draggableRegion: {
             //侧边栏
@@ -664,6 +665,8 @@ export default {
             forwardMsgAll: "Объединенная пересылка",
             save: "Сохранить",
             delete: "Удалить",
+            collect: "Избранное",
+            collectSuccess: "Добавлено в избранное",
           },
           notificationList: {
             //添加好友提示
@@ -909,6 +912,41 @@ export default {
             exitGroup: "Выйти из группы",
             deleteContact: "Удалить контакт",
           },
+          collect: {
+            index: {
+              search: "Поиск файлов, ссылок, истории чата",
+              all: "Все избранное",
+              recent: "Недавно использованные",
+              link: "Ссылки",
+              img: "Изображения и видео",
+              message: "История чата",
+              file: "Файлы",
+              audio: "Голос",
+              deleteSuccess: "Удалено успешно",
+              deleteFail: "Не удалось удалить",
+              noData: "Пока нет избранного",
+              collectMaxFileSize: "Общий",
+              collectFileSum: "Использовано",
+              notSupport: "Не поддерживается",
+            },
+            CollectionContextMenu: {
+              forward: "Переслать",
+              delete: " Удалить",
+              deleteTips: "Подтвердить удаление этого избранного?",
+              cancel: "Отмена",
+              confirm: "Подтвердить",
+            },
+            SearchResult: {
+              searchResult: "Результаты поиска \"{searchKeyword}\"",
+              searchRange: "Область поиска:",
+              image: "Изображения",
+              video: "Видео",
+              file: "Файлы",
+              link: "Ссылки",
+              message: "История чата",
+              all: "Все избранное",
+            },
+          },
           authBadge:{
             officialAuth:'официальная сертификация',
           }
@@ -957,9 +995,15 @@ export default {
             closeWindowToEndCall: "Закрытие окна завершит звонок",
             hangUp: "Повесить трубку",
           },
+          home: {
+            home: {
+              invalidLink: "Недействительная ссылка",
+            },
+          },
           start:{
             start: {
               noPhoneTips: "Номер телефона не зарегистрирован",
+              verifyFail: "Ошибка проверки",
               registPhoneTips: "Мы не нашли ваш номер телефона, пожалуйста, зарегистрируйтесь согласно подсказкам",
               goRegister: "Зарегистрироваться",
               checkNetwork: "Пожалуйста, проверьте вашу сеть",
@@ -1175,8 +1219,11 @@ export default {
           groupSettings: "Настройки управления группой",
           muteManagement: "Управление блокировкой",
           disbandGroup: "Распустить группу",
-          title:'Управление группой',
-        },  
+        },
+        ChatMessagesPreview: {
+          noSupportMsgType: "Этот тип сообщения пока не поддерживается",
+          invalidLink: "Недействительная ссылка",
+        },
         AddressBook: {
           addressBook: "Управление контактами",
           all: "Все",
@@ -1195,6 +1242,13 @@ export default {
           deleteSuccess: "Удалено успешно",
           addRemark: "Добавить заметку",
         },
+      },
+      composables: {
+        useCollection: {
+          chatMessages: "История чата {friendName} с {userName}",
+          groupChatMessages: "История чата группы",
+          collectFailed: "Не удалось добавить в избранное",
+        },  
       },
       utils:{
         confirmDialog:{

@@ -1,11 +1,12 @@
 <script setup>
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import draggableRegion from "@/components/draggableRegion.vue";
 import homeMain from "@/components/homeMain.vue";
 import friendList from "@/components/friendList.vue";
 import contextMenu from "@/components/contextMenu.vue";
 import userInfoCard from "@/components/userInfoCard.vue";
 import prviewDialong from "@/components/prviewDialong.vue";
+import Collect from "@/components/collect/index.vue";
 import { useChatStore } from "@/store/pinia";
 import { useWhiteListStore } from "@/store/whiteList";
 import { setState, getState } from "@/store";
@@ -18,7 +19,8 @@ import { useAsyncData } from "@/api";
 import useTranslate from "@/hook/useTranslate";
 import { useGlobalAppShortcuts } from "@/composables/useAppShortcuts";
 import forwardSession from "@/components/forwardSession.vue";
-// 监听网络状态变化 
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);// 监听网络状态变化 
 ipcRenderer.on('network-status-changed', (event, isOnline) => {
   // 存储到pinia
   useOnlineStore.setIsOnline(isOnline);
@@ -130,7 +132,45 @@ onMounted(() => {
       sessionName: sessionData.sessionName
     });
   });
+  document.removeEventListener("click", handleLinkClick);
+  document.addEventListener("click", handleLinkClick);
 })
+
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", handleLinkClick);
+});
+// 处理链接点击的函数
+const handleLinkClick = async (event) => {
+  // 检查点击的元素是否是我们的链接
+  if (event.target.classList.contains("message-link")) {
+    // 阻止默认行为
+    event.preventDefault();
+    event.stopPropagation();
+
+    // 获取存储在data-url属性中的URL
+    const url = event.target.getAttribute("data-url");
+
+    try {
+      // 验证URL
+      new URL(url);
+      // 使用一个标志变量防止重复打开
+      if (!window._isOpeningLink) {
+        window._isOpeningLink = true;
+        // 使用electron的shell模块打开链接
+        window.api.openExternal(url).finally(() => {
+          // 操作完成后重置标志
+          setTimeout(() => {
+            window._isOpeningLink = false;
+          }, 1000); // 设置一个延迟，防止快速点击
+        });
+      }
+    } catch (e) {
+      console.error("无效的URL:", url);
+      ElMessage.error(getI18nPath('invalidLink'));
+    }
+  }
+};
 </script>
 <!-- 修改 -->
 
@@ -139,6 +179,7 @@ onMounted(() => {
     <draggable-region></draggable-region>
     <home-main v-show="navIndex === 1"></home-main>
     <friend-list v-if="navIndex === 2"></friend-list>
+    <Collect v-if="navIndex === 3"></Collect>
     <context-menu></context-menu>
     <user-info-card></user-info-card>
     <prviewDialong></prviewDialong>

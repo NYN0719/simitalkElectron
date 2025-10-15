@@ -142,35 +142,6 @@ const formattedText = computed(() => {
   });
 });
 
-// 添加打开链接的方法
-const openLink = (url) => {
-  // 防止事件冒泡
-  event.stopPropagation();
-
-  // 验证URL
-  try {
-    new URL(url);
-    // 使用electron的shell模块打开链接
-    window.electron.ipcRenderer.send("open-external-link", url);
-  } catch (e) {
-    console.error("无效的URL:", url);
-    ElMessage.error(getI18nPath('invalidLink'));
-  }
-};
-
-// 在组件挂载后添加事件监听器
-onMounted(() => {
-  // 添加事件委托，监听所有链接点击
-  document.addEventListener('click', (event) => {
-    if (event.target.classList.contains('message-link')) {
-      const url = event.target.getAttribute('data-url');
-      if (url) {
-        openLink(url);
-      }
-    }
-  });
-});
-
 const parseQuoteData = computed(() => {
   try {
     if (props.msg.quoteData) {

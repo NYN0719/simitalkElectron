@@ -1822,11 +1822,9 @@ const handleBannerClick = (event) => {
         overflow: hidden;
         position: relative;
         flex: 1;
-        :deep {
-          .el-overlay {
-            position: absolute;
-            background-color: transparent;
-          }
+        :deep(.el-overlay) {
+          position: absolute;
+          background-color: transparent;
         }
       }
       .main-box-top {

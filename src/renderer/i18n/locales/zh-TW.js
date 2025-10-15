@@ -63,11 +63,6 @@ export default {
         wifi: "Wi-Fi",
         other: "其他",
       },
-      updata: {
-        startDown: "開始下載文件:",
-        downFailed: "下載失敗,狀態碼",
-        downDone: "下載完成",
-      },
       utils: {
         onCall: "正在通話中",
         removeChat: "撤回了一條消息",
@@ -100,6 +95,8 @@ export default {
         muteOther:"[您禁言了成員]",
         unmuteOther:"[您取消禁言了成員]",
         youReceivedMessage: "你收到了一條消息",
+        noNetwork: "當前網路不可用，無法語音聊天，檢查網路設置後再試",
+        noNetwork2: "當前網路不可用，無法語音聊天，檢查網路設置後再試",
       },
       socket: {
         messageQueue:{
@@ -131,7 +128,7 @@ export default {
             userCard: "個人名片",
             id: "ID",
           },
-          fowrwardNode: {
+          forwardNode: {
             userMsgHistory: "的聊天記錄",
             msgHistory: "聊天記錄",
             noSupportMsgTips: "暫不支持該消息，請前往移動端查看",
@@ -216,6 +213,8 @@ export default {
             and: "與",
             noSupportMsgType: "暫不支持該消息類型",
             outLink: "【外部转发】",
+            noFileTips: "文件不存在,請重新下載",
+            openFileFail: "打開文件失敗",
           },
           chatItemText: {
             //文本消息
@@ -439,6 +438,9 @@ export default {
           confirmRevoke: "確定撤回消息嗎",
           messageContent: "消息內容",
           inputRevokeReason: "請輸入撤回原因",
+          collect: "收藏",
+          collectSuccess: "收藏成功",
+          collectFailed: "收藏失敗",
         },
         createChatList: {
           //創建會話&群組聊天添加刪除
@@ -451,6 +453,7 @@ export default {
           confirm: "確定",
           search: "支持備註、暱稱、ID搜索",
           inputMessage: "輸入您的留言",
+          inviteMessageTooLong: "留言長度不能超過200個字符",
         },
         draggableRegion: {
           //側邊欄
@@ -646,7 +649,6 @@ export default {
           groupSettings: '群組管理設置',
           muteManagement: '禁言管理',
           disbandGroup: '解散該群聊',
-          title:'群組管理',
           newInviteGroup:'新邀請進群申請',
           groupNameNoChange:'修改群名稱？',
           submit:'修改',
@@ -663,6 +665,8 @@ export default {
           forwardMsgAll: "合併轉發",
           save: "保存",
           delete: "刪除",
+          collect: "收藏",
+          collectSuccess: "收藏成功"
         },
         notificationList: {
           //添加好友提示
@@ -885,6 +889,41 @@ export default {
             cancel:'取消',
           },
         },
+        collect:{
+          index:{
+            search:'搜尋文件、連結、聊天記錄',
+            all:'全部收藏',
+            recent:'最近使用',
+            link:'連結',
+            img:'圖片與視頻',
+            message:'聊天記錄',
+            file:'文件',
+            audio:'語音',
+            deleteSuccess:'刪除成功',
+            deleteFail:'刪除失敗',
+            noData:'暫無收藏內容',
+            collectMaxFileSize:'收藏總空間',
+            collectFileSum:'已用',
+            notSupport:'暫不支持該類型',
+          },
+          CollectionContextMenu:{
+            forward:"轉發",
+            delete:" 刪除",
+            deleteTips: "確定要刪除這條收藏嗎？",
+            cancel:"取消",
+            confirm:"確定",
+          },
+          SearchResult:{
+            searchResult:'“{searchKeyword}”的搜索结果',
+            searchRange:'搜索范围：',
+            image:'圖片',
+            video:'視頻',
+            file:'文件',
+            link:'連結',
+            message:'聊天記錄',
+            all:'全部收藏',
+          }
+        },
         userMenuDropdown: {
           recommendCard: "推薦名片給朋友",
           report: "舉報",
@@ -965,9 +1004,15 @@ export default {
           closeWindowToEndCall: "關閉窗口將結束通話",
           hangUp: "掛斷",
         },
+        home: {
+          home: {
+            invalidLink: '無效的連結',
+          },
+        },
         start: {
           start: {
             noPhoneTips: "手機號未註冊",
+            verifyFail: '驗證失敗',
             registPhoneTips: "我們沒有查詢到您的手機號請您根據 提示進行註冊",
             goRegister: "去註冊",
             checkNetwork: "請檢查您的網路",
@@ -1182,7 +1227,11 @@ export default {
           accept: '接受',
           groupSettings: '群組管理設置',
           muteManagement: '禁言管理',
-          disbandGroup: '解散該群聊'
+          disbandGroup: '解散該群聊',
+        },
+        ChatMessagesPreview:{
+          noSupportMsgType:'暫不支持該消息類型',
+          invalidLink:'無效的連結'
         },
         AddressBook: {
           addressBook: "联系人管理",
@@ -1201,6 +1250,13 @@ export default {
           person: "人",
           deleteSuccess: "刪除成功",
           addRemark: "添加備註",
+        },
+      },
+      composables: {
+        useCollection: {
+          chatMessages: '{friendName}與{userName}的聊天記錄',
+          groupChatMessages: '群聊的聊天記錄',
+          collectFailed: "收藏失敗",
         },
       },
       utils:{

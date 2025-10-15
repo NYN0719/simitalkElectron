@@ -40,6 +40,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const menuRef = ref(null);
 import useTranslate from "@/hook/useTranslate";
+import { collectMessage, canCollectMessage } from "@/composables/useCollection";
 // 用于计算菜单的位置，确保不超出屏幕边界
 const calculateMenuPosition = (x, y) => {
   const windowWidth = window.innerWidth;
@@ -366,7 +367,7 @@ const revoke = () => {
   } else if(chatStore.hasRevokePermission){
     showRevokeDialog.value = true;
   } else {
-    createMessage(getI18nPath('recallTime'))
+    createMessage(getI18nPath('recallTimeout'))
     // $message.error("超过撤回时间");
   }
   hideMenu();
@@ -434,7 +435,7 @@ const isMenuShow = computed(() => {
 const showForward = computed(() => {
   const msg = chatItemObj.value;
   // 纯文本或自定义文本类型
-  if (msg.msgType === 0 || msg.msgType === 25||msg.msgType === 70) return true;
+  if (msg.msgType === 0 || msg.msgType === 25||msg.msgType === 70||msg.msgType === 2) return true;
 
   // 支持 msgType = 131
   if (msg.msgType === 131) return true;
@@ -538,7 +539,7 @@ const openFileLocation = async () => {
     chatItemObj.value;
   // 检查文件状态
   if (msgType === 5 && fileState !== 1) {
-    createMessage(getI18nPath('openFile'))
+    createMessage(getI18nPath('downloadOpen'))
     // $message.error("请下载后在打开");
     hideMenu();
     ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
@@ -754,6 +755,22 @@ const clearTranslate = async()=>{
  await chatStore.clearTableMsgTranslateStatus(true)
  hideMenu()
 }
+
+// 收藏消息
+const collectCurrentMessage = async () => {
+  try {
+    await collectMessage(chatItemObj.value, nowSession.value)
+    createMessage(getI18nPath('collectSuccess'))
+  } catch (error) {
+    createMessage(error.message || getI18nPath('collectFailed'))
+  }
+  hideMenu()
+}
+
+// 检查是否可以收藏
+const canCollect = computed(() => {
+  return canCollectMessage(chatItemObj.value)
+})
 </script>
 <template>
   <div class="context-menu-box" v-if="contextMenuObj.show">
@@ -788,6 +805,9 @@ const clearTranslate = async()=>{
         <li @click="multiSelect" v-if="showMultiSelect">{{ getI18nPath('multiSelect') }}</li>
         <li @click="quote" v-if="isMenuShow || canQuoteMessage">
           {{ getI18nPath('quote') }}
+        </li>
+        <li @click="collectCurrentMessage" v-if="canCollect">
+          {{ getI18nPath('collect') }}
         </li>
         <li
           @click="saveFile"
