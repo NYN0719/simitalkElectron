@@ -7,7 +7,7 @@
       @click="handleForwardClick('1')"
     >
       <div class="forward-header">
-        <span class="forward-title">{{ getMessageSenders }} {{ getI18nPath('userForward') }}</span>
+        <span class="forward-title">{{ getMessageSenders }}{{ getI18nPath('userForward') }}</span>
       </div>
       <div class="forward-content">
         <div

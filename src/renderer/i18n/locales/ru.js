@@ -927,7 +927,7 @@ export default {
               deleteSuccess: "Удалено успешно",
               deleteFail: "Не удалось удалить",
               noData: "Пока нет избранного",
-              collectMaxFileSize: "Общее пространство хранения",
+              collectMaxFileSize: "Общий",
               collectFileSum: "Использовано",
               notSupport: "Не поддерживается",
             },

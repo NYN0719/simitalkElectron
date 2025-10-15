@@ -8,6 +8,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath, code2Translate } = useI18nPath('message.renderer.composables.useCollection');
 import { createMessage } from "@/common/plugins/globalMessage";
 import { messageIdGenerator } from "@/common/utils/encrypt";
+import { formatBytes } from "@/common/utils";
 const FILE_TYPE = {
   IMAGE: '6',
   VIDEO: '12',
@@ -62,7 +63,6 @@ export function useCollection() {
       const response = await useAsyncData('collectFile', data)
 
       if (response?.resultCode === '200') {
-        ElMessage.success('收藏成功')
         return true
       } else {
         throw new Error(response?.resultDesc || '收藏失败')
@@ -286,7 +286,6 @@ export function useCollection() {
   // 处理转发收藏
   const handleForwardCollection = async (item) => {
     try {
-      console.log('转发收藏:', item)
       await getMsgList(item)
       forwardSessionShow.value = true
     } catch (error) {
@@ -539,6 +538,7 @@ function createChatMessage(item) {
       }else if(e.messageType === MESSAGE_TYPE.FILE) {
         return {
           ...baseData,
+          ...e.File,
           msgContent: e.msgContent??JSON.stringify(e?.File??{})
         }
       }
@@ -906,12 +906,12 @@ function getFileSizeStr(chatItem) {
   if (chatItem.msgType === MESSAGE_TYPE.FILE || chatItem.msgType === MESSAGE_TYPE.VIDEO) {
     try {
       const msgContent = JSON.parse(chatItem.msgContent || '{}')
-      return msgContent.fileSize || ''
+      return formatBytes(msgContent.fileSize) || ''
     } catch {
       return ''
     }
   }else if (chatItem.msgType === MESSAGE_TYPE.VOICE) {
-    return chatItem.voiceSize || ''
+    return formatBytes(chatItem.voiceSize) || ''
   }else {
     return ''
   }
@@ -983,7 +983,7 @@ function getChatContent(chatItem, nowSession, userInfo) {
       chatData.text = chatItem.msgContent || ''
       break
     case MESSAGE_TYPE.QUOTE: // 引用
-    // 引用消息类型为文本消息
+      // 引用消息类型为文本消息
       chatData.messageType = MESSAGE_TYPE.TEXT
       chatData.text = parseMsgContent.text || ''
       let quoteData = chatItem.quoteData ?? ''
@@ -1002,6 +1002,7 @@ function getChatContent(chatItem, nowSession, userInfo) {
       break
     default:
       chatData.text = '[不支持的消息类型]'
+      return ''
   }
 
   return JSON.stringify([chatData])
