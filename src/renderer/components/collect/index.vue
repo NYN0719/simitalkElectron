@@ -170,7 +170,7 @@ import { createMessage } from "@/common/plugins/globalMessage";
 import forwardSession from "@/components/forwardSession.vue"; // 转发
 import { debounce } from "@/common/utils";
 import { getUserState } from "@/store/userStore";
-import CollectCard from "./CollectCard.vue";
+import CollectCard from "./collectCard.vue";
 
 function formatBytes(bytes,fix = 2) {
    if (bytes >= 1024 * 1024 * 1024) {
