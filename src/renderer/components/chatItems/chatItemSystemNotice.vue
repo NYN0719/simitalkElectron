@@ -1,13 +1,41 @@
 <template>
     <div class="chat-item-system-notice">
-        <div>图片</div>
-        <div>标题</div>
-        <div>内容</div>
-        <div class="button">知道了</div>
+        <div v-if="msgContent.images.length > 0" class="images">
+            <img v-for="image in msgContent.images" :key="image" :src="image" />
+        </div>
+        <div v-if="msgContent.video">
+            <video :src="msgContent.video" controls></video>
+        </div>
+        <div>{{ msgContent.title }}</div>
+        <div>{{ msgContent.mainBody }}</div>
+        <div class="button" @click="handleClick">知道了</div>
     </div>
 </template>
 <script setup>
+import { computed } from 'vue'
 
+const props = defineProps({
+    chatItem: {
+        type: Object,
+        default: () => ({})
+    }
+})
+
+const msgContent = computed(() => {
+    const content = JSON.parse(props.chatItem.msgContent)
+    const locale = localStorage.getItem("language") || "zh_CN";
+    const locateMap = {
+        "zh_CN": "zh_cn",
+        "en_US": "english",
+        "zh_TW": "zh_hk",
+        "ru": "ru",
+    }
+    return content[locateMap[locale]]
+});
+
+const handleClick = () => {
+    console.log('handleClick')
+}
 </script>
 <style scoped lang="less">
 .chat-item-system-notice{
@@ -22,6 +50,13 @@
 
         &:nth-child(1){
             height: 150px;
+        }
+    }
+    .images{
+        img{
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
     }
 }

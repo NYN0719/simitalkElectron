@@ -2,60 +2,88 @@ import { updateDataChat, pushDataChat } from "./ipcMainChat";
 import ChatManager from "../SQLite/chatManager";
 import SessionManager from '../SQLite/sessionManager.ts'
 import { notifyRendererSession } from "../handleMessage/session";
+import { useAsyncData } from "../http/index";
+import { getLocalLanguage } from "../utils/i18n";
+
+const THIRD_ID = "system";
+let sessionName = "系统通知";
+let sessionPic = "defultImg.png";
+const thirdType = 2;
 
 export async function handleSystemNoticeMessage(message) {
-
+    if(!message.message || message.message.length < 0) {
+        return;
+    }
+    const systemConfig = await getSystemConfig()
+    
+    message.message.forEach(item => {
+        addLocalData(item);
+    })
+    updateSession(message.message[message.message.length - 1],message.message.length);
 }
 
-class SystemNotice {
-    constructor(message) {
-        this.thirdID = "system";
-        this.sessionName = "系统通知";
-        this.sessionPic = "defultImg.png";
-        this.thirdType = 2;
+async function addLocalData(message) {
+    const msgData = {
+        clientMsgID: message.messageId,
+        serverMsgID: "",
+        senderID: 123,
+        msgBelong: 1, //谁发送的   0 自己  1 朋友  2 提醒消息
+        msgType: 100,
+        msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
+        msgTime: Date.now(),
+        //文本消息内容
+        msgContent: JSON.stringify(message.messageBody),
     }
-    async addLocalData(message) {
-        const msgData = {
-            clientMsgID: message.messageId,
-            serverMsgID: "",
-            senderID: 123,
-            msgBelong: 1, //谁发送的   0 自己  1 朋友  2 提醒消息
-            msgType: 100,
-            msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
-            msgTime: Date.now(),
-            //文本消息内容
-            msgContent: JSON.stringify(content),
-        };
-        await ChatManager.insertChatData({ ...msgData, sessionID: this.thirdID, chatType: 2 })
-        pushDataChat({ msgData, thirdID: this.thirdID, isSelf: this.isSelf })
+    await ChatManager.insertChatData({ ...msgData, sessionID: THIRD_ID, chatType: 2 })
+    pushDataChat({ msgData, thirdID: THIRD_ID, isSelf: false })
+    
+}
+
+async function updateSession(message = {},length = 1) {
+    const locale = getLocalLanguage();
+    const locateMap = {
+        "zh_CN": "zh_cn",
+        "en_US": "english",
+        "zh_TW": "zh_hk",
+        "ru": "ru",
     }
-    async updateSession(content = {}) {
-        const sqlData = {
-            thirdID: this.thirdID,
-            thirdType: this.thirdType,
-            sessionPic: this.sessionPic,
-            sessionName: this.sessionName,
-            isTop:0,
-            disturbSetting:0,
-            sessionContent: '',
-            sessionTime: Date.now(),
-            unreadNum: 1,
-            show: 0
-        }
-        try {
-            SessionManager.insertSessionToTable(sqlData)
-            await notifyRendererSession()
-            return ({ type: 1 })
-        } catch (error) {
-            console.error('SessionManager.insertSessionToTable error', error)
-        }
-    }
-    async setReadStatus(messageId){
-        const message = await ChatManager.getChatDataByMessageId(messageId)
-        if(message){
-            message.isRead = 1
-            await ChatManager.updateChatData(message)
-        }
+    const title = message.messageBody[locateMap[locale]].title;
+    const locleData = await SessionManager.getSessionByThirdID(THIRD_ID);
+    if(locleData && locleData.length > 0){
+        const locleDataObj = locleData[0];
+        locleDataObj.unreadNum = locleDataObj.unreadNum + length;
+        locleDataObj.sessionContent = title;
+        
+        SessionManager.updateSessionByThirdID(THIRD_ID,locleDataObj)
         await notifyRendererSession()
+        return;
+    }
+    const sqlData = {
+        thirdID: THIRD_ID,
+        thirdType: thirdType,
+        sessionPic: sessionPic,
+        sessionName: sessionName,
+        isTop:0,
+        disturbSetting:0,
+        sessionContent: title,
+        sessionTime: Date.now(),
+        unreadNum: length,
+        show: 0
+    }
+    
+    try {
+        SessionManager.insertSessionToTable(sqlData)
+        await notifyRendererSession()
+    } catch (error) {
+        console.error('SessionManager.insertSessionToTable error', error)
+    }
+}
+
+async function getSystemConfig(thirdID,data) {
+    const res = await useAsyncData('getSystemNoticeConfig',{})
+    if(res.resultCode == 200){
+        const data = JSON.parse(res.content.publicArticlePushInfo);
+        sessionName = data.name;
+        sessionPic = data.head_url;
     }
 }

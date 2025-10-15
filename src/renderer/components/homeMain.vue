@@ -913,7 +913,9 @@ const handleDrop = async (e) => {
 };
 const clearUnderNum = () => {
   const newSession = JSON.parse(JSON.stringify(nowSession.value));
+  if(newSession.thirdType == 2) return;
   if (newSession.unreadNum == 0) return;
+  
   newSession.unreadNum = 0;
   // 清除未读数
   //  nowSession.value.unreadNum = 0;

@@ -19,6 +19,7 @@ let accident = true
 let isConnnecting = false;
 // 发送的消息队列
 let messageQueue = new MessageQueue()
+
 // 检查连接状态的函数
 const histroyListCount = 20; // 拉取历史消息条数
 function isWebSocketConnected() {

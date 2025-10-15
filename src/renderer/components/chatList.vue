@@ -13,7 +13,7 @@
     >
       <template #default="{ itemData, index }">
         <chatItemSystemNotice
-          v-if="itemData.msgType === 'system'"
+          v-if="itemData.sessionID === 'system'"
           :chatItem="itemData"
           :multiSelect="chatStore.multiSelect"
         />

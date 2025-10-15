@@ -129,7 +129,7 @@ const selectSession = async (items) => {
   }
   chatStore.setQuoteContent({});
   if (lastSelectedThirdID === items.thirdID) {
-    items.unreadNum = 0;
+    if(items.thirdType != 2) items.unreadNum = 0;
     const copyItems = {...items};
     delete copyItems.draft;
     updateSessionobj(copyItems);
@@ -179,7 +179,8 @@ const selectSession = async (items) => {
   } catch (err) {
     console.error("获取消息列表失败:", err);
   } finally {
-    items.unreadNum = 0
+    console.log('items',items)
+    if(items.thirdType != 2) items.unreadNum = 0
     const copyItems = {...items};
     delete copyItems.draft;
     updateSessionobj(copyItems);

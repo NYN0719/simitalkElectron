@@ -22,6 +22,10 @@ export function getChat(data) {
     return ipcRenderer.invoke("getChat", data)
 }
 
+export function getSystemNotice(data) {
+    return ipcRenderer.invoke("getSystemNotice", data)
+}
+
 /**
  * 
  * @returns 获取群聊聊天记录 promise 

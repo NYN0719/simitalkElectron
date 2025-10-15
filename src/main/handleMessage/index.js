@@ -627,6 +627,10 @@ async function getAllUnreadMessages(message) {
       }
     }
   }
+
+  if(message.unreadPublicArticleList){
+    handleSystemNoticeMessage(message.unreadPublicArticleList);
+  }
 }
 export {
   handleFirendMessage,

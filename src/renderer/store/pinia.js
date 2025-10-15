@@ -5,7 +5,8 @@ import {
   getChat,
   getGroupChat,
   getHistoryChat,
-  getUnReadInfo
+  getUnReadInfo,
+  getSystemNotice
 } from "@/common/utils/ipcRender/ipcRenderChat";
 import eventBus from "@/common/utils/eventBus";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
@@ -122,7 +123,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
       // 最后点击时间大于sessionTime
       if (
         sessionListMap[ele.thirdID] &&
-        sessionListMap[ele.thirdID].userLastReadTime >= ele.sessionTime
+        sessionListMap[ele.thirdID].userLastReadTime >= ele.sessionTime &&
+        ele.thirdType != 2
       ) {
         ele.unreadNum = 0;
       }
@@ -158,6 +160,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
         list = await getChat(params);
       } else if (thirdType === 1) {
         list = await getGroupChat(params);
+      }else if(thirdType === 2){
+        list = await getSystemNotice(params);
       }
       if(data.isFirst ){
         getUnReadInfo({...params,thirdType}).then((unreadInfo) => {
@@ -571,7 +575,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
       { thirdID }
     );
     let sessionItem = {};
-    if (localData && localData.length > 0) {
+    if (localData && localData.length > 0 && localData[0].thirdID !== 'system') {
       sessionItem = {
         ...localData[0],
         sessionTime: existingSession ? localData[0].sessionTime : Date.now(),
