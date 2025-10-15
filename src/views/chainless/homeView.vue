@@ -96,23 +96,46 @@ const formattedMemberCount = computed(() => {
     return count.toString()
 })
 
+// 识别和处理链接的工具函数
+const processLinks = (text) => {
+    if (!text) return text
+    
+    // URL正则表达式，匹配http、https、ftp等协议
+    const urlRegex = /(https?:\/\/[^\s]+|ftp:\/\/[^\s]+|www\.[^\s]+|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?)/g
+    
+    return text.replace(urlRegex, (url) => {
+        // 确保URL有协议
+        let fullUrl = url
+        if (!url.startsWith('http://') && !url.startsWith('https://') && !url.startsWith('ftp://')) {
+            fullUrl = 'https://' + url
+        }
+        
+        return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${url}</a>`
+    })
+}
+
 // 社区介绍显示文本的计算属性
 const displayIntroduction = computed(() => {
     const introduction = communityInfo.value.introduction || ''
     if (!introduction) return t('homeView.message.noSet')
     
+    let processedText = introduction
+    
     // 检查是否需要显示"更多"按钮
     if (introduction.length > 40) {
         needShowMore.value = true
         if (isIntroductionExpanded.value) {
-            return introduction
+            processedText = introduction
         } else {
-            return introduction.substring(0, 40)
+            processedText = introduction.substring(0, 40)
         }
     } else {
         needShowMore.value = false
-        return introduction
+        processedText = introduction
     }
+    
+    // 处理链接
+    return processLinks(processedText)
 })
 const showToast = ref(false)
 const toastMsg = ref('')
@@ -355,6 +378,15 @@ const handleCommunityClick = (type) => {
 const toggleIntroduction = () => {
     isIntroductionExpanded.value = !isIntroductionExpanded.value
 }
+
+// 处理链接点击
+const handleLinkClick = (event) => {
+    if (event.target.tagName === 'A') {
+        event.preventDefault()
+        const url = event.target.href
+        window.open(url, '_blank', 'noopener,noreferrer')
+    }
+}
 // 下载
 const goDownload = () => {
     if (isMobile()) {
@@ -538,8 +570,8 @@ const appSource = localStorage.getItem('appSource')
                         </div>
                     </div>
                     <div class="bottom">
-                        <div class="bottom-text">
-                            <span>{{t('homeView.message.communityIntroduction')}}：{{ displayIntroduction ||  t('homeView.message.noSet')  }}</span>
+                        <div class="bottom-text" @click="handleLinkClick">
+                            <span>{{t('homeView.message.communityIntroduction')}}：<span v-html="displayIntroduction"></span></span>
                             <span v-if="needShowMore && !isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">...{{t('homeView.message.more')}}</span>
                             <span v-if="needShowMore && isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">{{t('homeView.message.close')}}</span>
                         </div>
@@ -2060,6 +2092,18 @@ const appSource = localStorage.getItem('appSource')
 
 .more-btn:hover {
     color: #2563eb;
+}
+
+/* 文本链接样式 */
+.text-link {
+    color: #3D8AF5;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.text-link:hover {
+    color: #2563eb;
+    text-decoration: underline;
 }
 .group-icon2{
     width: 14px;
