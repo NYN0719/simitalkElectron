@@ -133,3 +133,5 @@ pnpm-lock.yaml
 .DS_Store
 .vscode
 /.idea/
+i18n-equal-report.json
+i18n-missing-report.json

@@ -96,6 +96,7 @@ export default {
         unmuteOther:"[您取消禁言了成員]",
         youReceivedMessage: "你收到了一條消息",
         noNetwork: "當前網路不可用，無法語音聊天，檢查網路設置後再試",
+        noNetwork2: "當前網路不可用，無法語音聊天，檢查網路設置後再試",
       },
       socket: {
         messageQueue:{
@@ -1000,9 +1001,15 @@ export default {
           closeWindowToEndCall: "關閉窗口將結束通話",
           hangUp: "掛斷",
         },
+        home: {
+          home: {
+            invalidLink: '無效的連結',
+          },
+        },
         start: {
           start: {
             noPhoneTips: "手機號未註冊",
+            verifyFail: '驗證失敗',
             registPhoneTips: "我們沒有查詢到您的手機號請您根據 提示進行註冊",
             goRegister: "去註冊",
             checkNetwork: "請檢查您的網路",
@@ -1220,7 +1227,8 @@ export default {
           disbandGroup: '解散該群聊',
         },
         ChatMessagesPreview:{
-          noSupportMsgType:'暫不支持該消息類型'
+          noSupportMsgType:'暫不支持該消息類型',
+          invalidLink:'無效的連結'
         },
         AddressBook: {
           addressBook: "联系人管理",

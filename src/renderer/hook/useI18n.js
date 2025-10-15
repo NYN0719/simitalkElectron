@@ -60,8 +60,16 @@ const code2TranslateConfig  = {
 const useI18nPath = (currentPath) => {
   const path = currentPath;
   const $t = i18n.global.t;
-  const getI18nPath = (key,data={}) => {
-    return $t(path + "." + key,data);
+  const getI18nPath = (key, data = {}) => {
+    const fullKey = path + "." + key;
+    const translation = $t(fullKey, data);
+    
+    // 如果翻译结果就是键本身（说明缺失翻译），在开发环境下报错
+    if (translation === fullKey && process.env.NODE_ENV === 'development') {
+      console.error(`Missing translation for key: ${fullKey}`);
+    }
+    
+    return translation;
   };
   const language = localStorage.getItem("language") || "zh_CN";
   // 自定义翻译格式，根据接口code，返回不同的翻译

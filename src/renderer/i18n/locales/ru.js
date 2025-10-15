@@ -992,9 +992,15 @@ export default {
             closeWindowToEndCall: "Закрытие окна завершит звонок",
             hangUp: "Повесить трубку",
           },
+          home: {
+            home: {
+              invalidLink: "Недействительная ссылка",
+            },
+          },
           start:{
             start: {
               noPhoneTips: "Номер телефона не зарегистрирован",
+              verifyFail: "Ошибка проверки",
               registPhoneTips: "Мы не нашли ваш номер телефона, пожалуйста, зарегистрируйтесь согласно подсказкам",
               goRegister: "Зарегистрироваться",
               checkNetwork: "Пожалуйста, проверьте вашу сеть",
@@ -1213,6 +1219,7 @@ export default {
         },
         ChatMessagesPreview: {
           noSupportMsgType: "Этот тип сообщения пока не поддерживается",
+          invalidLink: "Недействительная ссылка",
         },
         AddressBook: {
           addressBook: "Управление контактами",

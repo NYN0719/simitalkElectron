@@ -1027,9 +1027,15 @@ export default {
           closeWindowToEndCall: "Close window to end call",
           hangUp: "Hang up",
         },
+        home: {
+          home: {
+            invalidLink: "Invalid link",
+          },
+        },
         start: {
           start: {
             noPhoneTips: "Phone number not registered",
+            verifyFail: "Verification failed",
             registPhoneTips:
               "We did not find your phone number, please register according to the prompts",
             goRegister: "Go to register",
@@ -1295,6 +1301,7 @@ export default {
         },
         ChatMessagesPreview: {
           noSupportMsgType: "This message type is not supported",
+          invalidLink: "Invalid link",
         },
         AddressBook: {
           addressBook: "Contacts Management",

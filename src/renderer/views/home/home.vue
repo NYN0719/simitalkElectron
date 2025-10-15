@@ -19,7 +19,8 @@ import { useAsyncData } from "@/api";
 import useTranslate from "@/hook/useTranslate";
 import { useGlobalAppShortcuts } from "@/composables/useAppShortcuts";
 import forwardSession from "@/components/forwardSession.vue";
-// 监听网络状态变化 
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);// 监听网络状态变化 
 ipcRenderer.on('network-status-changed', (event, isOnline) => {
   // 存储到pinia
   useOnlineStore.setIsOnline(isOnline);

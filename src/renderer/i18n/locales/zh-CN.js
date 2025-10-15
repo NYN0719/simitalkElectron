@@ -994,9 +994,15 @@ export default {
           closeWindowToEndCall: "关闭窗口将结束通话",
           hangUp: "挂断",
         },
+        home: {
+          home: {
+            invalidLink: "无效的链接",
+          },
+        },
         start: {
           start: {
             noPhoneTips: "手机号未注册",
+            verifyFail: "验证失败",
             registPhoneTips: "我们没有查询到您的手机号请您根据 提示进行注册",
             goRegister: "去注册",
             checkNetwork: "请检查您的网络",
@@ -1217,6 +1223,7 @@ export default {
         },
         ChatMessagesPreview: {
           noSupportMsgType: "暂不支持该消息类型",
+          invalidLink: "无效的链接",
         },
         AddressBook: {
           addressBook: "联系人管理",
