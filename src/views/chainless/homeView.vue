@@ -243,6 +243,7 @@ const articleList = async (isOfficial = false, isAppend = false) => {
   
   try {
     const params = buildParams(isOfficial)
+    params.communityId = 1  // 固定传递 communityId: 1
     const response = await getCommunityListNew(params)
 
     if (response?.data?.content?.data) {
