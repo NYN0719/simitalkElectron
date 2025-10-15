@@ -128,7 +128,7 @@ export default {
             userCard: "Personal card",
             id: "ID",
           },
-          fowrwardNode: {
+          forwardNode: {
             userMsgHistory: "'s chat history",
             msgHistory: "Chat history",
             noSupportMsgTips:
@@ -216,6 +216,8 @@ export default {
             and: "and",
             noSupportMsgType: "This message type is not supported",
             outLink: "【Out forward】",
+            noFileTips: "File does not exist, please re-download",
+            openFileFail: "fail to open file",
           },
           chatItemText: {
             //Text message
@@ -449,6 +451,7 @@ export default {
           confirm: "Confirm",
           search: "Support search by remark、nickname、ID",
           inputMessage: "Please enter your message",
+          inviteMessageTooLong: "The message length cannot exceed 200 characters",
         },
         draggableRegion: {
           //Sidebar

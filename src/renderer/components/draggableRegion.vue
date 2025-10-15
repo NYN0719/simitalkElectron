@@ -132,14 +132,6 @@ const handleSelect = async (key, keyPath) => {
       innerDrawer.value = true;
       chatStore.setFriendRequestNum(0);
       break;
-    case "4":
-      //关于我们
-      aboutUsModelShow.value = true;
-      break;
-    case "5":
-      //退出登录
-      logout();
-      break;
     case "6":
       //设置
       window.electron.ipcRenderer.send('open-setup-window');
@@ -150,14 +142,6 @@ const handleSelect = async (key, keyPath) => {
   setMsgShow.value = false;
 };
 
-//搜索并添加好友
-const addFriendDialogTableVisible = ref(false); //搜索好友对话框
-const sendAddFriendDialogTableVisible = ref(false); //发送添加好友对话框
-const keyWord = ref(""); //搜索好友的关键词
-const greetWord = ref(""); //添加好友时给好友发送的问候语
-const notesWord = ref(""); //添加好友时给好友设置的备注
-const addFriendSearchResultList = ref([]); //搜索结果list
-const friendUserId = ref(-99);
 const fnkeyWordChange = async (val) => {
   const reData = {
     myUserId: userInfo.value.id,
@@ -172,34 +156,6 @@ const fnkeyWordChange = async (val) => {
 };
 const keyWordChange = debounce(fnkeyWordChange, 500);
 
-const addFriend = async () => {
-  if (friendUserId.value == -99) {
-    cancelAddFriend();
-    return false;
-  }
-  const reData = {
-    userId: userInfo.value.id,
-    friendUserId: friendUserId.value,
-    reqContent: greetWord.value,
-    friendMarkName: notesWord.value,
-  };
-  const userAddFriendObj = await useAsyncData("userAddFriend", reData);
-  if (userAddFriendObj.resultCode === "200") {
-    $message.success(getI18nPath('sendSuccess'));
-    cancelAddFriend();
-  } else {
-    $message.error(userAddFriendObj.resultDesc);
-  }
-};
-
-// 取消添加好友弹窗
-const cancelAddFriend = () => {
-  sendAddFriendDialogTableVisible.value = false;
-  greetWord.value = "";
-  notesWord.value = "";
-  addFriendDialogTableVisible.value = false;
-  addFriendSearchResultList.value = [];
-};
 
 //获取好友请求列表
 const notificationListObj = ref([]);
@@ -212,22 +168,7 @@ const getFriendReqList = async () => {
     notificationListObj.value = userFriendReqListObj.content.data;
   }
 };
-//退出登录
-const logout = () => {
-  ElMessageBox.confirm(getI18nPath('confirmLogout'), getI18nPath('tip'), {
-    confirmButtonText: getI18nPath('confirm'),
-    cancelButtonText: getI18nPath('cancel'),
-    type: "warning",
-  })
-    .then((e) => {
-      logoutFunction();
-      chatStore.setLastSelectedThirdID(0)
-      setState({}, "selectedfriend");
-    })
-    .catch((e) => {
-      console.log(e);
-    });
-};
+
 const unreadNum = computed(() => {
   return ref(chatStore.unreadNumber).value;
 });

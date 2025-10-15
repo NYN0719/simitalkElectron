@@ -128,7 +128,7 @@ export default {
               userCard: "Личная визитка",
               id: "ID",
             },
-            fowrwardNode: {
+            forwardNode: {
               userMsgHistory: "история чата",
               msgHistory: "История чата",
               noSupportMsgTips: "Это сообщение пока не поддерживается, пожалуйста, перейдите в мобильное приложение",
@@ -213,6 +213,8 @@ export default {
               and: "и",
               noSupportMsgType: "Этот тип сообщения пока не поддерживается",
               outLink: "[Внешняя пересылка]",
+              noFileTips: "Файл не существует, пожалуйста, загрузите заново",
+              openFileFail: "не удалось открыть файл",
             },
             chatItemText: {
               //文本消息
@@ -451,6 +453,7 @@ export default {
             confirm: "Подтвердить",
             search: "Поддержка поиска по заметкам, никнейму, CID",
             inputMessage: "Введите ваше сообщение",
+            inviteMessageTooLong: "Длина сообщения не может превышать 200 символов",
           },
           draggableRegion: {
             //侧边栏

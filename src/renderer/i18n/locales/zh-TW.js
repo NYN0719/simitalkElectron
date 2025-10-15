@@ -128,7 +128,7 @@ export default {
             userCard: "個人名片",
             id: "ID",
           },
-          fowrwardNode: {
+          forwardNode: {
             userMsgHistory: "的聊天記錄",
             msgHistory: "聊天記錄",
             noSupportMsgTips: "暫不支持該消息，請前往移動端查看",
@@ -213,6 +213,8 @@ export default {
             and: "與",
             noSupportMsgType: "暫不支持該消息類型",
             outLink: "【外部转发】",
+            noFileTips: "文件不存在,請重新下載",
+            openFileFail: "打開文件失敗",
           },
           chatItemText: {
             //文本消息
@@ -451,6 +453,7 @@ export default {
           confirm: "確定",
           search: "支持備註、暱稱、ID搜索",
           inputMessage: "輸入您的留言",
+          inviteMessageTooLong: "留言長度不能超過200個字符",
         },
         draggableRegion: {
           //側邊欄

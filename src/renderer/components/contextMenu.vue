@@ -367,7 +367,7 @@ const revoke = () => {
   } else if(chatStore.hasRevokePermission){
     showRevokeDialog.value = true;
   } else {
-    createMessage(getI18nPath('recallTime'))
+    createMessage(getI18nPath('recallTimeout'))
     // $message.error("超过撤回时间");
   }
   hideMenu();
@@ -539,7 +539,7 @@ const openFileLocation = async () => {
     chatItemObj.value;
   // 检查文件状态
   if (msgType === 5 && fileState !== 1) {
-    createMessage(getI18nPath('openFile'))
+    createMessage(getI18nPath('downloadOpen'))
     // $message.error("请下载后在打开");
     hideMenu();
     ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
