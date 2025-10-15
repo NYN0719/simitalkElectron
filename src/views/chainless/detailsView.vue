@@ -6,6 +6,7 @@ import { getCommunityInfoNew, getCommentList, getLikeUserList } from "@/api/home
 import { BASE_OSS_URL } from "@/config";
 import { isMobile } from '@/utils/isMobile'
 import AppDialog from "@/components/simiPublic/AppDialog.vue";
+import { getDownloadLinks } from '@/utils/downloadManager'
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -167,6 +168,7 @@ const handleShare = () => {
         // PC端复制链接到剪贴板
         handleForward()
         isLoading.value = false
+        window.location.href = getDownloadLinks().ios
         return
     }
     
@@ -223,6 +225,8 @@ const fetchData = async () => {
         ? articledetail.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img)
         : [articledetail.thumbnailImages].filter(Boolean).map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img);
       detail.value = articledetail;
+      articledetail.images = articledetail.images.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img);
+      console.log('detail.value', detail.value);
     }else{
       detail.value = {};
     }

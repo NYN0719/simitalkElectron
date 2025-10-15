@@ -26,6 +26,10 @@ const currentSortLabel = computed(() => {
 })
 const communityInfo = ref({}) // 存储社区信息
 
+// 社区介绍展开/收缩相关变量
+const isIntroductionExpanded = ref(false) // 是否展开介绍
+const needShowMore = ref(false) // 是否需要显示"更多"按钮
+
 // 社区导航数据数组
 const communityNavItems = ref([
     {
@@ -90,6 +94,25 @@ const formattedMemberCount = computed(() => {
         return `${wan}${t('homeView.message.tenThousand')}`
     }
     return count.toString()
+})
+
+// 社区介绍显示文本的计算属性
+const displayIntroduction = computed(() => {
+    const introduction = communityInfo.value.introduction || ''
+    if (!introduction) return t('homeView.message.noSet')
+    
+    // 检查是否需要显示"更多"按钮
+    if (introduction.length > 500) {
+        needShowMore.value = true
+        if (isIntroductionExpanded.value) {
+            return introduction
+        } else {
+            return introduction.substring(0, 500)
+        }
+    } else {
+        needShowMore.value = false
+        return introduction
+    }
 })
 const showToast = ref(false)
 const toastMsg = ref('')
@@ -326,6 +349,11 @@ const handleCommunityClick = (type) => {
         router.push({ name: 'communityList', params: { type } })
     }
 }
+
+// 切换社区介绍展开/收缩
+const toggleIntroduction = () => {
+    isIntroductionExpanded.value = !isIntroductionExpanded.value
+}
 // 下载
 const goDownload = () => {
     if (isMobile()) {
@@ -510,7 +538,7 @@ const appSource = localStorage.getItem('appSource')
                     </div>
                     <div class="bottom">
                         <div class="bottom-text">
-                            <span>{{t('homeView.message.communityIntroduction')}}：{{ processedIntroduction ||  t('homeView.message.noSet')  }}</span>
+                            <span>{{t('homeView.message.communityIntroduction')}}：{{ displayIntroduction ||  t('homeView.message.noSet')  }}</span>
                             <span v-if="needShowMore && !isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">...{{t('homeView.message.more')}}</span>
                             <span v-if="needShowMore && isIntroductionExpanded" class="more-btn" @click="toggleIntroduction">{{t('homeView.message.close')}}</span>
                         </div>

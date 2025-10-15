@@ -3,7 +3,7 @@ import { getDownloadUrl } from '@/api/home'
 
 // 全局下载链接状态
 const downloadLinks = {
-  ios: 'https://simitalk.top/appdownload/ios',
+  ios: 'https://simitalk.top/simi',
   android: ''
 }
 

@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { getCommunityGroupList, communityRecommend, getCommunityUserList } from '@/api/home'
 import { isMobile } from '@/utils/isMobile'
 import { useI18n } from 'vue-i18n'
+import { BASE_OSS_URL } from '@/config'
 const { t } = useI18n()
 
 const route = useRoute()
@@ -75,7 +76,7 @@ const fetchGroupList = async (isLoadMore = false) => {
       const newGroups = response.data.content.data.list.map(item => ({
         id: item.id,
         groupName: item.groupName,
-        groupHeadUrl: item.groupHeadUrl,
+        groupHeadUrl: item.groupHeadUrl.replace(item.groupHeadUrl.split('/n')[0], BASE_OSS_URL),
         groupIntroduction: item.groupIntroduction,
         groupPk: item.groupPk,
         authType: item.authType,
@@ -124,7 +125,7 @@ const fetchVipList = async (isLoadMore = false) => {
         id: item.id || item.userId,
         userNick: item.userNick,
         cid: item.cid,
-        userHeadUrl: item.userHeadUrl,
+        userHeadUrl: item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL),
         userSign: item.userSign,
         fansCount: item.fansCount,
         attentionCount: item.attentionCount,
@@ -173,7 +174,7 @@ const fetchMemberList = async (isLoadMore = false) => {
         id: item.id,
         userNick: item.userNick,
         cid: item.cid,
-        userHeadUrl: item.userHeadUrl
+        userHeadUrl: item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL),
       }))
       
       if (isLoadMore) {
