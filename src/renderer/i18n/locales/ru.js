@@ -1243,6 +1243,7 @@ export default {
         useCollection: {
           chatMessages: "История чата {friendName} с {userName}",
           groupChatMessages: "История чата группы",
+          collectFailed: "Не удалось добавить в избранное",
         },
         AddressBook: {
           addressBook: "Управление контактами",

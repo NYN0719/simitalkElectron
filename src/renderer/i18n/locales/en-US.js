@@ -1308,6 +1308,7 @@ export default {
         useCollection: {
           chatMessages: "Chat history between {friendName} and {userName}",
           groupChatMessages: "Group chat history",
+          collectFailed: "Collection failed",
         },
         AddressBook: {
           addressBook: "Contacts Management",

@@ -1232,6 +1232,8 @@ export default {
         useCollection: {
           chatMessages: '{friendName}與{userName}的聊天記錄',
           groupChatMessages: '群聊的聊天記錄',
+          collectFailed: "收藏失敗",
+        },
         AddressBook: {
           addressBook: "联系人管理",
           all: "全部",
@@ -1291,5 +1293,4 @@ export default {
       logoutWarnConfirm: "確定",
     },
   },
-}
 };

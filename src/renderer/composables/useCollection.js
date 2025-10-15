@@ -73,10 +73,6 @@ export function useCollection() {
     }
   }
 
-
-  /**
-   * 删除收藏（不带确认对话框）
-   */
   const removeCollection = async (id) => {
     try {
       const respose = await useAsyncData('removePerFile', {
@@ -93,7 +89,7 @@ export function useCollection() {
           }
           return true
         } else {
-          throw new Error(result?.error || '删除失败')
+          throw new Error(result?.error)
         }
       }
     } catch (error) {
@@ -668,13 +664,12 @@ export async function collectMessage(chatItem, nowSession) {
       collectData.sendUserId = nowSession.thirdType == 0 ? chatItem.senderID : nowSession.thirdID
       collectData.customParams = nowSession.thirdType == 0 ? '1' : '2'
     }
-    console.log('collectData', collectData, chatItem)
     const response = await useAsyncData('collectFile', collectData)
 
     if (response?.resultCode === '200') {
       return true
     } else {
-      throw new Error(code2Translate(response.resultCode, '收藏失败'))
+      throw new Error(code2Translate(response.resultCode, getI18nPath('collectFailed')))
     }
   } catch (error) {
     console.error('收藏消息错误:', error)
@@ -850,7 +845,7 @@ export async function collectMultipleMessages(chatItems, nowSession) {
   if (response?.resultCode === '200') {
     return true
   } else {
-    throw new Error(code2Translate(response.resultCode, '收藏失败'))
+    throw new Error(code2Translate(response.resultCode, getI18nPath('collectFailed')))
   }
 }
 
