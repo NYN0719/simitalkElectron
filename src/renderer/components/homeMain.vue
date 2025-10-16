@@ -356,6 +356,36 @@ const showGroupUserList = () => {
 // 关闭群成员列表
 const closeGroupUserList = () => {
   showGroupUserListDialog.value = false;
+  // 同时关闭 moredrawer
+  moredrawer.value = false;
+  typeShow.value = false;
+  // 清理观察器
+  if (resizeObserver) {
+    resizeObserver.disconnect();
+    resizeObserver = null;
+  }
+};
+
+// 返回 moredrawer
+const backToMoreDrawer = () => {
+  showGroupUserListDialog.value = false;
+  // 保持 moredrawer 打开状态
+  moredrawer.value = true;
+  // 清理观察器
+  if (resizeObserver) {
+    resizeObserver.disconnect();
+    resizeObserver = null;
+  }
+};
+
+// 处理遮罩层点击事件
+const handleOverlayClick = (event) => {
+  event.stopPropagation();
+  event.preventDefault();
+  showGroupUserListDialog.value = false;
+  // 同时关闭 moredrawer
+  moredrawer.value = false;
+  typeShow.value = false;
   // 清理观察器
   if (resizeObserver) {
     resizeObserver.disconnect();
@@ -1526,7 +1556,7 @@ const handleAddFriend = () => {
         </div>
       </div>
     </div>
-    <template v-if="moredrawer && nowSession.thirdID">
+    <template v-if="moredrawer && nowSession.thirdID && !showGroupUserListDialog">
       <el-drawer
         v-model="moredrawer"
         size="300px"
@@ -1534,6 +1564,7 @@ const handleAddFriend = () => {
         :with-header="false"
         :before-close="handleClose"
         :destroy-on-close="false"
+        :duration="0"
         append-to="#main-chat-contain"
       >
         <div class="moredrawer" v-if="!groupDetails">
@@ -1855,12 +1886,15 @@ const handleAddFriend = () => {
     />
 
     <!-- 群成员列表全屏展示 -->
-    <div v-if="showGroupUserListDialog" class="group-user-list-overlay">
-      <GroupUserList
-        :groupId="nowSession.thirdID"
-        :visible="showGroupUserListDialog"
-        @close="closeGroupUserList"
-      />
+    <div v-if="showGroupUserListDialog" class="group-user-list-overlay" @click.self="handleOverlayClick">
+      <div class="group-user-list-panel">
+        <GroupUserList
+          :groupId="nowSession.thirdID"
+          :visible="showGroupUserListDialog"
+          @close="closeGroupUserList"
+          @back="backToMoreDrawer"
+        />
+      </div>
     </div>
     <!-- 直接发起群聊 -->
     <startGroupChat 
@@ -2735,15 +2769,23 @@ const handleAddFriend = () => {
 
 .group-user-list-overlay {
   position: fixed;
+  left: 0;
   right: 0;
   bottom: 0;
-  width: 300px;
-  background: #fff;
+  background: transparent;
   z-index: 9999;
+  display: flex;
+  justify-content: flex-end;
+  /* top 值由 ResizeObserver 动态设置 */
+}
+
+.group-user-list-panel {
+  width: 300px;
+  height: 100%;
+  background: #fff;
   display: flex;
   flex-direction: column;
   border-left: 1px solid #e5e5e5;
-  /* top 值由 ResizeObserver 动态设置 */
 }
 
 .group-name-confirm-dialog .el-button {

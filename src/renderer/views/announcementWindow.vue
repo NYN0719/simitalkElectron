@@ -83,10 +83,10 @@
                 {{ item.noticeCreateTime }}
               </div>
             </div>
-            <div class="edit-icon" @click.stop="menuItem(item, '1')">
+            <div class="edit-icon" @click.stop="menuItem(item, '1')" v-if="props.isGroupMaster || props.isDeputyGroupMaster">
               <img src="@/assets/images/edit.png" class="edit-icon-img">
             </div>
-            <div class="delete-icon" @click.stop="menuItem(item, '2')">
+            <div class="delete-icon" @click.stop="menuItem(item, '2')" v-if="props.isGroupMaster || props.isDeputyGroupMaster">
               <img src="@/assets/images/deleted.png" class="delete-icon-img">
             </div>
           </div>
