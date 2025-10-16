@@ -1223,6 +1223,7 @@ onUnmounted(() => {
     overflow: hidden; /*超出要隐藏*/
     background-color: #fff;
     position: relative;
+    app-region: drag;
 
     .friend-detail-menu-btn {
       position: absolute;
