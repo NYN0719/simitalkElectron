@@ -1,5 +1,5 @@
 <script setup>
-import { getCurrentInstance, ref } from "vue";
+import { getCurrentInstance, ref,onMounted } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
@@ -32,9 +32,10 @@ const getFriendReqList = async () => {
    
   }
 };
-getFriendReqList();
 const emit = defineEmits(["update:modelValue"]);
-
+onMounted(() => {
+  getFriendReqList();
+});
 // 关闭窗口函数
 const cancelAddFriend = () => {
   emit("update:modelValue", false);
@@ -52,19 +53,28 @@ const handleFriendReq = async (id, ind, item, type) => {
 
     const userVerifyFriendObj = await useAsyncData("userVerifyFriend", reData);
     if (userVerifyFriendObj.resultCode === "200") {
-      // props.notificationListObj[ind].reqState = 1;
+      // 在刷新列表之前保存必要的信息
+      const friendInfo = {
+        requestUserId: item.requestUserId,
+        userHeadUrl: item.userHeadUrl,
+        userNick: item.userNick
+      };
+      
+      getFriendReqList();
+      // 刷新好友请求列表
+      getFriendReq()
       if (type === 1) {
         createMessage(getI18nPath("addFriendSuccess"));
         setTimeout(() => {
           cancelAddFriend();
-          // 发送欢迎消息
-          sendMsg(item);
+          // 发送欢迎消息，使用保存的信息
+          sendMsg(friendInfo);
         }, 500);
       } else {
         createMessage(getI18nPath("refuseFriendSuccess"));
       }
       // 刷新列表
-      getFriendReqList();
+    
     } else {
       createMessage(getI18nPath("addFriendFail"));
     }
@@ -74,13 +84,21 @@ const handleFriendReq = async (id, ind, item, type) => {
   }
 };
 const sendMsg = async (item) => {
+  // 检查 item 是否存在
+  if (!item) {
+    console.error("sendMsg: item is null or undefined");
+    return;
+  }
+  
   const thirdID = item.requestUserId;
+  const welcomeMessage = "我已成为你的好友，可以进行聊天了！";
+  
   const sessionItem = {
     thirdID: thirdID,
     thirdType: 0,
-    sessionPic: item.userHeadUrl,
-    sessionName: item.userNick,
-    sessionContent: "",
+    sessionPic: item.userHeadUrl || '', // 添加默认值
+    sessionName: item.userNick || '', // 添加默认值
+    sessionContent: welcomeMessage, // 立即设置欢迎消息内容
     sessionTime: new Date().getTime(),
     unreadNum: 0,
     show: 0,
@@ -95,7 +113,6 @@ const sendMsg = async (item) => {
 
   // 发送欢迎消息
   try {
-    const welcomeMessage = "我已成为你的好友，可以进行聊天了！";
     const clientMessageId = messageIdGenerator();
 
     const messageData = {
@@ -112,7 +129,9 @@ const sendMsg = async (item) => {
     };
     setTimeout(async () => {
       await sendMessage(messageData);
-      chatStore.getIsFriendFn(item.requestUserId);
+      chatStore.getIsFriendFn(thirdID);
+      // 消息发送成功后，重新获取聊天列表以显示欢迎消息
+      chatStore.getChaList({ thirdID: thirdID, isFirst: true });
     }, 1000);
     console.log("欢迎消息发送成功");
   } catch (error) {
