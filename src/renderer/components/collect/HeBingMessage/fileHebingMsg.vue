@@ -42,7 +42,7 @@
 
 <script setup>
 import { computed, onMounted, watch, ref } from 'vue'
-import { encodeFileUrl ,formatBytes} from "@/common/utils";
+import { formatBytes} from "@/common/utils";
 import { DOWNLOAD_STATUS } from "../MessageTypes/index"
 const { ipcRenderer } = window.electron;
 const defaultImage = new URL("@/assets/images/filetype/filetype_5.png", import.meta.url).href
@@ -110,7 +110,7 @@ const handleClick = async() => {
       updateStatusDbKey:'downloadStatus'
     })
   }else{
-    const result = await window.electron.ipcRenderer.invoke('open-file', encodeFileUrl(props.msg.localUrl));
+    const result = await window.electron.ipcRenderer.invoke('open-file', props.msg.localUrl);
     if (result.success) {
       console.log("文件打开成功");
     } else {
