@@ -179,7 +179,7 @@ watch(()=>online.value,(val)=>{
   display: flex;
 }
 .translate-content {
-  min-width: 260px;
+  min-width: 320px;
   display: flex;
   flex-direction: column;
   background-color: #fff;

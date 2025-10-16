@@ -404,3 +404,4 @@ ipcMain.handle("save-batch-file-to-computer", async (event, fileList) => {
     });
   }
 });
+

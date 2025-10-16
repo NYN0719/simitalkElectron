@@ -14,6 +14,7 @@ import './ipcMainFile'
 import './ipcMainChat'
 import './ipcMainDownload'
 import './ipcMainUserStore'
+import './ipcMainCollection'
 import sensitiveWordsManager from '../sensitiveWordsManager'
 import {changeSessionStatus} from '../utils/session'
 import mainSearch, {searchChatDetails, searchChatHistory} from "../mainSearch/mainSearch";

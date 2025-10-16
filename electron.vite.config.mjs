@@ -3,6 +3,8 @@ import { defineConfig, externalizeDepsPlugin } from "electron-vite";
 import vue from "@vitejs/plugin-vue";
 import { fileURLToPath } from 'node:url';
 import filePathPlugin from './src/plugins/filePathPlugin.js'
+import caseSensitiveCheckPlugin from './src/plugins/fileCaseSensitiveCheckPlugin.js'
+
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin()],
@@ -36,6 +38,6 @@ export default defineConfig({
         "@": resolve("src/renderer"),
       },
     },
-    plugins: [vue(),filePathPlugin()],
+    plugins: [vue(),filePathPlugin(),caseSensitiveCheckPlugin()],
   },
 });

@@ -1,0 +1,546 @@
+
+
+<template>
+  <div class="collect" v-loading="syncLoading">
+    <!-- 左侧分类导航 -->
+    <div class="collect-sidebar" >
+      <div class="sidebar-header">
+        <!-- 搜索框 -->
+        <div class="search-box">
+          <el-input
+            v-model="searchKeyword"
+            :placeholder="getI18nPath('search')"
+            prefix-icon="Search"
+            clearable
+            @input="debounce(handleSearch, 100)()"
+          />
+        </div>
+      </div>
+      
+      <div class="category-list">
+        <div
+          v-for="category in categoryList"
+          :key="category.type"
+          :class="['category-item', { active: activeCategory === category.type }]"
+          @click="switchCategory(category.type)"
+        >
+          <div class="category-icon">
+            <img :src="category.icon" alt="">
+          </div>
+          <div class="category-info">
+            <div class="category-name">{{ category.label }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="collect-size">
+        <p class="collect-size-progress">
+          <el-progress :percentage="usedPercentage" :show-text="false"></el-progress>
+        </p>
+        <p>{{ getI18nPath('collectMaxFileSize') }}{{ collectMaxFileSize }}，{{ getI18nPath('collectFileSum') }}{{ collectFileSum }}</p>
+      </div>
+    </div>
+
+    <!-- 右侧内容区域 -->
+    <div class="collect-main" >
+      <!-- 搜索结果页面 -->
+      <SearchResult 
+        v-if="showSearchResult"
+        :search-keyword="searchKeyword"
+        :search-results="collectionList"
+        :loading="loading"
+        @item-click="handleCardClick"
+        @contextmenu="handleSearchResultContextMenu"
+      />
+      
+      <!-- 正常收藏列表页面 -->
+      <template v-else>
+        <!-- 顶部标题栏 -->
+        <div class="main-header">
+          <div class="header-title">
+            <h2>{{ getCurrentCategoryLabel() }} ({{ collectionList.length }})</h2>
+          </div>
+        </div>
+
+        <!-- 收藏内容列表 -->
+        <div class="collect-content" v-loading="loading" ref="collectConentRef">
+        <div v-if="collectionList.length === 0" class="empty-state">
+          <el-empty :description="getI18nPath('noData')" />
+        </div>
+        
+        <div v-else class="collection-list">
+          <div v-for="item in collectionList" :key="item.id" class="collection-list-item-container" @click="handleSelectItem($event,item)">
+           <div class="item-checkbox-container">
+            <el-checkbox v-show="multiSelectShow" v-model="item.isSelected" class="item-checkbox"></el-checkbox>
+           </div>
+            <div 
+              class="collection-list-item"
+              @contextmenu="handleContextMenu($event, item)"
+              @click="handleCardClick(item)"
+            >
+              <!-- 图片与视频 -->
+              <ImageItem
+                v-if="item.fileType === '6'"
+                :item="item"
+              />
+              <VideoItem
+                v-else-if="item.fileType === '12'"
+                :item="item"
+              />
+
+              <!-- 文件 -->
+              <FileItem
+                v-else-if="item.fileType === '7'"
+                :item="item"
+              />
+
+              <!-- 链接 -->
+              <LinkItem
+                v-else-if="item.fileType === '8'"
+                :item="item"
+              />
+
+              <!-- 聊天记录 -->
+              <ChatItem
+                v-else-if="item.fileType === '9' || item.fileType === '10'"
+                :item="item"
+              />
+              <!-- 语音 -->
+              <VoiceItem
+                v-else-if="item.fileType === '13'"
+                :item="item"
+              />
+              <div v-else>
+                <CollectCard :item="item">
+                  <div>
+                    {{ getI18nPath('notSupport') }}
+                  </div>
+                </CollectCard>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </template>
+
+      <CollectMultiBar
+        v-if="multiSelectShow"
+        @forward="handleMultiForwardCollection"
+        @delete="handleMultiDeleteCollection"
+        @multiCancel="handleMultiCancel"
+      />
+    </div>
+    
+    <!-- 右键菜单 -->
+    <CollectionContextMenu
+      ref="contextMenuRef"
+      :item="currentContextItem"
+      @delete="handleDeleteCollection"
+      @forward="handleForwardCollection"
+      @close="handleCloseContextMenu"
+      @multiSelect="handleMultiSelect"
+    />
+    <forwardSession
+      v-if="forwardSessionShow"
+      v-model:forwardSessionShow="forwardSessionShow"
+      :forwardMsgList="forwardMsgList"
+      :forwardType="forwardType"
+      @submitForwardComplete="handleSubmitForwardComplete"
+    ></forwardSession>
+   
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, nextTick, provide } from 'vue'
+import { useCollection } from '@/composables/useCollection'
+import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem } from './MessageTypes'
+import CollectionContextMenu from './CollectionContextMenu.vue'
+import CollectMultiBar from './collectMultiBar.vue'
+import SearchResult from './SearchResult.vue'
+import all from '@/assets/images/collect/all.png'
+import recent from '@/assets/images/collect/recent.png'
+import link from '@/assets/images/collect/link.png'
+import img from '@/assets/images/collect/img.png'
+import message from '@/assets/images/collect/message.png'
+import file from '@/assets/images/collect/file.png'
+import audio from '@/assets/images/collect/audio.png'
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { createMessage } from "@/common/plugins/globalMessage";
+import forwardSession from "@/components/forwardSession.vue"; // 转发
+import { debounce } from "@/common/utils";
+import { getUserState } from "@/store/userStore";
+import CollectCard from "./collectCard.vue";
+
+function formatBytes(bytes,fix = 2) {
+   if (bytes >= 1024 * 1024 * 1024) {
+    return (bytes / (1024 * 1024 * 1024)).toFixed(fix) + 'GB';
+  } else {
+    return (bytes / (1024 * 1024 )).toFixed(fix) + 'MB';
+  }
+}
+
+// 使用收藏管理 composable
+const {
+  loading,
+  collections,
+  getCollectionsByType,
+  updateOperateTime,
+  searchCollections,
+  filterByType,
+  syncCollectToTable,
+  syncLoading,
+  removeCollection,
+  forwardSessionShow,
+  forwardMsgList,
+  forwardType,
+  handleForwardCollection,
+  handleMultiForwardCollection,
+  handleMultiDeleteCollection
+} = useCollection()
+
+// 响应式数据
+const searchKeyword = ref('')
+const activeCategory = ref('all')
+
+// 计算是否显示搜索结果页面
+const showSearchResult = computed(() => {
+  return searchKeyword.value && searchKeyword.value.trim() !== ''
+})
+
+// 右键菜单相关
+const contextMenuRef = ref(null)
+const currentContextItem = ref(null)
+
+// 计算属性
+const collectionList = computed(() => collections.value)
+
+// 分类配置
+const categoryList = ref([
+  { type: 'all', label: getI18nPath('all'), icon: all },
+  { type: 'recent', label: getI18nPath('recent'), icon: recent },
+  { type: '8', label: getI18nPath('link'), icon: link },
+  { type: '6', label: getI18nPath('img'), icon: img },
+  { type: 'message', label: getI18nPath('message'), icon: message },
+  { type: '7', label: getI18nPath('file'), icon: file },
+  { type: '13', label: getI18nPath('audio'), icon: audio }
+])
+
+// 获取当前分类标签
+const getCurrentCategoryLabel = () => {
+  const category = categoryList.value.find(cat => cat.type === activeCategory.value)
+  return category ? category.label : getI18nPath('all')
+}
+
+// 获取收藏列表
+const getCollectionListByType = async () => {
+  const params = activeCategory.value
+  await getCollectionsByType(params)
+ 
+}
+const collectConentRef = ref(null)
+// 切换分类
+const switchCategory = async (type) => {
+  multiSelectShow.value = false
+  activeCategory.value = type
+  // 如果在搜索状态下切换分类，清空搜索
+  if (searchKeyword.value && searchKeyword.value.trim() !== '') {
+    searchKeyword.value = ''
+  }
+  await filterByType(type === 'all' ? null : type)
+   nextTick(() => {
+    // 滚动到顶部
+    collectConentRef.value?.scrollTop && (collectConentRef.value.scrollTop = 0)
+  })
+}
+
+// 搜索处理
+const handleSearch = async () => {
+  // 如果有搜索关键词，重置分类选择
+  if (searchKeyword.value && searchKeyword.value.trim() !== '') {
+    activeCategory.value = 'search'
+    await searchCollections(searchKeyword.value)
+  }else{
+     activeCategory.value = 'all'
+     getCollectionListByType()
+  }
+}
+
+// 处理卡片点击事件
+const handleCardClick = async (item) => {
+  if(multiSelectShow.value){
+    return
+  }
+  // 点击卡片直接更新操作时间
+  await handleUpdateOperateTime(item.id)
+}
+
+// 更新操作时间
+const handleUpdateOperateTime = async (id) => {
+  const success = await updateOperateTime(id)
+  if (success) {
+    getCollectionListByType()
+  }
+}
+
+// 处理右键菜单
+const handleContextMenu = (event, item) => {
+  if(multiSelectShow.value){
+    return
+  }
+  event.preventDefault()
+  event.stopPropagation()
+  currentContextItem.value = item
+  contextMenuRef.value?.show(event, item)
+}
+const handleSearchResultContextMenu = ({event,item})=>{
+  handleContextMenu(event, item)
+}
+
+// 处理删除收藏
+const handleDeleteCollection = async (item) => {
+  try {
+    const success = await removeCollection(item.id)
+    if (success) {
+     createMessage(getI18nPath('deleteSuccess'))
+      if(searchKeyword.value){
+        await handleSearch()
+      }else{
+        await getCollectionListByType()
+      }
+    } else {
+      createMessage(getI18nPath('deleteFail'))
+    }
+  } catch (error) {
+    console.error('删除收藏失败:', error)
+  }
+}
+
+// 关闭右键菜单
+const handleCloseContextMenu = () => {
+  currentContextItem.value = null
+}
+
+const multiSelectShow = ref(false)
+// 通过 provide 将 multiSelectShow 传递给子组件
+provide('multiSelectShow', multiSelectShow)
+// 处理多选
+const handleMultiSelect = (item) => {
+  console.log(item)
+  multiSelectShow.value = true
+  item.isSelected = true
+}
+
+// 处理多选取消
+const handleMultiCancel = () => {
+  multiSelectShow.value = false
+  collectionList.value.forEach(item => {
+    item.isSelected = false
+  })
+}
+
+// 处理选中项
+const handleSelectItem = (event,item) => {
+  event.preventDefault()
+  event.stopPropagation()
+  item.isSelected = !item.isSelected
+}
+const handleSubmitForwardComplete = () => {
+  multiSelectShow.value = false
+}
+const collectMaxFileSize = ref(0)
+const collectFileSum = ref(0)
+const usedPercentage = ref(0)
+const getCollectFiSize = async () => {
+  const totalSize = await getUserState("collectMaxFileSize")||0
+  const usedSize = await getUserState("collectFileSum")||0
+  collectMaxFileSize.value = formatBytes(totalSize,1)
+  collectFileSum.value = formatBytes(usedSize,1)
+  usedPercentage.value = Number((usedSize/totalSize*100).toFixed(1))||0
+}
+// 组件挂载时获取数据
+onMounted(async() => {
+ getCollectFiSize()
+ await syncCollectToTable()
+ getCollectionListByType()
+})
+
+</script>
+
+<style lang="less" scoped>
+.collect {
+  width: 100%;
+  height: 100%;
+  background-color: #F7F7F7;
+  display: flex;
+}
+
+// 左侧分类导航
+.collect-sidebar {
+  width: 280px;
+  height: 100%;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  
+  .sidebar-header {
+    padding: 16px 16px;
+    border-bottom: 1px solid #dddddd;
+    :deep(.el-input__wrapper) {
+        background: #eaeaea !important;
+        font-size: 12px;
+    }
+  }
+  
+  .category-list {
+    flex: 1;
+    padding: 0;
+    overflow-y: auto;
+    
+    .category-item {
+      display: flex;
+      align-items: center;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-radius: 0;
+      margin: 0;
+      
+      &:hover {
+        background-color: #f8f9fa;
+      }
+      
+      &.active {
+        background-color: #DEDEDE;
+        
+        .category-name {
+          color: #1890ff;
+          font-weight: 500;
+        }
+      }
+      
+      .category-icon {
+        margin-right: 12px;
+        color: #666666;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        img {
+            width: 20px;
+            height: 20px;
+          }
+      }
+      
+      .category-info {
+        flex: 1;
+        
+        .category-name {
+          font-size: 14px;
+          color: #000;
+          font-weight: 400;
+        }
+      }
+    }
+  }
+
+  .collect-size {
+    padding: 16px;
+    p {
+      width: 100%;
+      font-size: 14px;
+      text-align: center;
+    }
+    .collect-size-progress {
+      width: 100%;
+      margin: 0;
+      margin-bottom: 10px;
+    }
+    :deep(.el-progress__text) {
+      font-size: 12px;
+      color: #333333;
+    }
+  }
+}
+
+// 右侧主内容区
+.collect-main {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #EDEDED;
+  margin-left: 1px;
+  
+  .main-header {
+    padding: 24px 32px 20px;
+    background-color: #EDEDED;
+    border-bottom: 1px solid #D5D5D5;
+    .header-title {
+      h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 500;
+        color: #333333;
+      }
+    }
+  }
+  
+  .collect-content {
+    flex: 1;
+    padding: 16px 50px 16px 0px;
+    overflow-y: auto;
+    background-color: #EDEDED;
+    
+    .empty-state {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 400px;
+    }
+    
+    .collection-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      &-item-container {
+        display: flex;
+        align-items: center;
+        .item-checkbox-container {
+          width: 50px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          :deep(.el-checkbox__inner) {
+            width: 20px;
+            height: 20px;
+            border-radius: 20px;
+            // 取消原本动画
+            transition: all 0s;
+            border: 1px solid #b0b0b0;
+            &::after {
+              // 取消原本动画
+              transition: all 0s;
+            }
+          }
+        }
+      }
+      &-item {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+  }
+}
+
+
+
+.empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 300px;
+}
+</style>

@@ -8,6 +8,9 @@ import GroupManager from "./groupManager";
 import GroupUserManager from "./groupUserManager";
 import SessionManager from "./sessionManager";
 import VersionManager from "./versionManager";
+import CollectionManager from "./collectionManager";
+
+// import {mockInsertData} from './mockData'
 import BlacklistManager from "./blacklistManager";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
 import { notifyRenderer } from "../ipcMain/ipcMainEvents";
@@ -55,6 +58,7 @@ function initDB(event, userId) {
           BlacklistManager.createTable(),
           GroupManager.createTable(),
           VersionManager.createTable(),
+          CollectionManager.createTable(),
         ]);
 
         const version = await VersionManager.getCurrentVersion();

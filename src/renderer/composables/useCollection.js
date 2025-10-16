@@ -1,0 +1,1029 @@
+import { ref, reactive, onUnmounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { useAsyncData } from '@/api'
+const { ipcRenderer } = window.electron;
+import { MESSAGE_TYPE, FORWARD_MSG_TYPE } from '@/constants'
+import { getState, getUserInfo } from "@/store";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath, code2Translate } = useI18nPath('message.renderer.composables.useCollection');
+import { createMessage } from "@/common/plugins/globalMessage";
+import { messageIdGenerator } from "@/common/utils/encrypt";
+import { formatBytes } from "@/common/utils";
+const FILE_TYPE = {
+  IMAGE: '6',
+  VIDEO: '12',
+  FILE: '7',
+  LINK: '8',
+  SINGLE_CHAT: '9',
+  GROUP_CHAT: '10',
+}
+export function useCollection() {
+  const loading = ref(false)
+  const collections = ref([])
+  const total = ref(0)
+
+  // 筛选参数
+  const filters = reactive({
+    type: null,
+    keyword: ''
+  })
+
+  /**
+   * 获取收藏列表
+   */
+  const getCollectionsByType = async (type) => {
+    loading.value = true
+    try {
+      // 最近使用同步数据 ？？暂时不同步
+      // if (type === 'recent') {
+      //   await syncCollectToTable()
+      // }
+      const list = await ipcRenderer.invoke('getCollectionListByType', type)
+      collections.value = list.map((item)=>{
+        return {
+          ...item,
+          isSelected: false,
+          downloadStatus: item.downloadStatus??'silence',
+          videoImageDownloadStatus: item.videoImageDownloadStatus??'silence',
+        }
+      })
+    } catch (error) {
+      console.error('获取收藏列表错误:', error)
+      return null
+    } finally {
+      loading.value = false
+    }
+  }
+
+  /**
+   * 添加收藏
+   */
+  const addCollection = async (data) => {
+    try {
+      const response = await useAsyncData('collectFile', data)
+
+      if (response?.resultCode === '200') {
+        return true
+      } else {
+        throw new Error(response?.resultDesc || '收藏失败')
+      }
+    } catch (error) {
+      console.error('添加收藏错误:', error)
+      return false
+    }
+  }
+
+  const removeCollection = async (id) => {
+    try {
+      const respose = await useAsyncData('removePerFile', {
+        id: id
+      })
+      if (respose?.resultCode === '200') {
+        const result = await ipcRenderer.invoke('removeFromCollection', id)
+        if (result?.success) {
+          // 从列表中移除
+          const index = collections.value.findIndex(item => item.id === id)
+          if (index > -1) {
+            collections.value.splice(index, 1)
+            total.value--
+          }
+          return true
+        } else {
+          throw new Error(result?.error)
+        }
+      }
+    } catch (error) {
+      console.error('删除收藏错误:', error)
+      return false
+    }
+  }
+
+  /**
+   * 更新操作时间
+   */
+  const updateOperateTime = async (id) => {
+    try {
+      await useAsyncData('updateCollectOperateTime', { id: id })
+      await ipcRenderer.invoke('updateCollectOperateTime', id)
+    } catch (error) {
+      console.error('更新操作时间错误:', error)
+      return false
+    }
+  }
+
+  /**
+   * 搜索收藏
+   */
+  const searchCollections = async (keyword) => {
+    filters.keyword = keyword
+    if (!keyword || keyword.trim() === '') {
+      // 如果没有搜索关键词，返回当前类型的数据
+      return await getCollectionsByType()
+    }
+
+    // 有搜索关键词时，获取全量数据进行搜索
+    loading.value = true
+    try {
+      const allData = await ipcRenderer.invoke('getAllCollectionList')
+      const searchResults = filterCollectionsByKeyword(allData, keyword.trim())
+      collections.value = searchResults
+      return searchResults
+    } catch (error) {
+      console.error('搜索收藏错误:', error)
+      return []
+    } finally {
+      loading.value = false
+    }
+  }
+
+  /**
+   * 根据关键词过滤收藏数据
+   */
+  const filterCollectionsByKeyword = (data, keyword) => {
+    if (!keyword) return data
+
+    const lowerKeyword = keyword.toLowerCase()
+
+    return data.filter(item => {
+      item.fileType = String(item.fileType)
+      // 搜索用户名
+      if (item.sendUserName && item.sendUserName.toLowerCase().includes(lowerKeyword)) {
+        return true
+      }
+
+      // 搜索文件名
+      if (![FILE_TYPE.IMAGE, FILE_TYPE.VIDEO].includes(item.fileType) && item.fileName && item.fileName.toLowerCase().includes(lowerKeyword)) {
+        return true
+      }
+
+      // 搜索聊天记录内容
+      if (item.chatContent&&[FILE_TYPE.SINGLE_CHAT, FILE_TYPE.GROUP_CHAT].includes(item.fileType)) {
+        try {
+          const chatList = JSON.parse(item.chatContent)
+          if (Array.isArray(chatList)) {
+            return chatList.some(chat => {
+              const text = chat.text??''
+              const user = chat.user.name??''
+              // 文件名搜索
+              if(chat.messageType==MESSAGE_TYPE.FILE){
+                const fileName = chat?.File?.fileName??''
+                return text.toLowerCase().includes(lowerKeyword)||user.toLowerCase().includes(lowerKeyword)||fileName.toLowerCase().includes(lowerKeyword)
+              }
+              return text.toLowerCase().includes(lowerKeyword)||user.toLowerCase().includes(lowerKeyword)
+            })
+          }
+        } catch (error) {
+          console.log('chatContent解析失败',error)
+        }
+      }
+
+      return false
+    })
+  }
+
+  /**
+   * 按类型筛选
+   */
+  const filterByType = async (type) => {
+    return await getCollectionsByType(type)
+  }
+
+  /**
+   * 重置筛选条件
+   */
+  const resetFilters = () => {
+    filters.type = null
+    filters.keyword = ''
+  }
+
+  /**
+   * 刷新列表
+   */
+  const refresh = () => {
+    return getCollectionsByType()
+  }
+
+  /**
+   * 同步收藏到表格
+   */
+  const syncLoading = ref(false)
+  const syncCollectToTable = async () => {
+    try {
+      syncLoading.value = true
+      await ipcRenderer.invoke('syncCollectToTable')
+      syncLoading.value = false
+    } finally {
+      syncLoading.value = false
+    }
+  }
+  // 更新数据
+  ipcRenderer.on('updateCollectData', (event, params) => {
+    const index = collections.value.findIndex(item => item.id === params.collectId)
+    if (index > -1) {
+      collections.value[index] = Object.assign(collections.value[index], params)
+    }
+  })
+  const forwardMsgList = ref([])
+  const forwardSessionShow = ref(false)
+  const forwardType = ref(FORWARD_MSG_TYPE.SINGLE)
+  const getMsgList = async (item) => {
+    forwardType.value = FORWARD_MSG_TYPE.SINGLE
+    try {
+      forwardMsgList.value = await genForwardMsg(item)
+    } catch (error) {
+      console.error('构建转发消息列表失败:', error)
+      forwardMsgList.value = []
+    }
+  }
+  const genForwardMsg = async (item,isSingle = true) => {
+    const userInfo = await getUserInfo()
+    let forwardMsg = []
+      switch (item.fileType) {
+        case '6': // 图片类型
+          forwardMsg = createImageMessage(item, userInfo)
+          break
+        case '7': // 文件类型
+          forwardMsg = createFileMessage(item, userInfo)
+          break
+        case '8': // 链接类型
+          forwardMsg = createLinkMessage(item, userInfo)
+          break
+        case '9': // 单聊聊天记录
+        case '10': // 群聊聊天记录
+          let msgList = []
+          if (typeof item.chatContent === 'string') {
+            msgList = JSON.parse(item.chatContent)
+          } else if (Array.isArray(item.chatContent)) {
+            msgList = item.chatContent
+          }
+          // 只有一条单条转发的文本消息，作为文本消息处理
+          if(msgList.length === 1&&msgList[0].messageType === MESSAGE_TYPE.TEXT){
+            forwardMsg = createTextMessage(msgList[0], userInfo)
+            break 
+          }
+          if(isSingle){
+            forwardType.value = FORWARD_MSG_TYPE.MERGED
+          }
+          forwardMsg = createChatMessage(item, userInfo)
+          break
+        case '12': // 视频类型
+          forwardMsg = createVideoMessage(item, userInfo)
+          break
+        case '13': // 语音类型
+          forwardMsg = createVoiceMessage(item, userInfo)
+          break
+        default:
+          // 默认作为文本消息处理
+          forwardMsg = createTextMessage(item, userInfo)
+          break
+      }
+      return forwardMsg
+  }
+  // 处理转发收藏
+  const handleForwardCollection = async (item) => {
+    try {
+      await getMsgList(item)
+      forwardSessionShow.value = true
+    } catch (error) {
+      console.error('处理转发收藏失败:', error)
+    }
+  }
+
+  // 处理多选转发收藏
+  const handleMultiForwardCollection = async () => {
+    try {
+      const multiCollectList = collections.value.reduce((acc, item) => {
+        if(item.isSelected){
+          acc.push(item)
+        }
+        return acc
+      }, [])
+      if(multiCollectList.length === 0){
+        createMessage('请至少选择一条收藏')
+        return
+      }
+      // 逐条转发
+      forwardType.value = FORWARD_MSG_TYPE.ONE_BY_ONE
+      forwardSessionShow.value = true
+      forwardMsgList.value = []
+      for(let i = 0; i < multiCollectList.length; i++){
+        let msg = await genForwardMsg(multiCollectList[i],false)
+        forwardMsgList.value.push(...msg)
+      }
+    } catch (error) {
+      console.error('处理多选转发收藏失败:', error)
+    }
+  }
+
+  // 处理多选删除收藏
+  const handleMultiDeleteCollection = async () => {
+    try {
+      const collectIds = collections.value.reduce((acc, item) => {
+        if(item.isSelected){
+          acc.push(item.id)
+        }
+        return acc
+      }, [])
+      if(collectIds.length === 0){
+        createMessage('请至少选择一条收藏')
+        return
+      }
+      await ElMessageBox.confirm('确定要删除选中的收藏吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      })
+      console.log('多选删除收藏:', collectIds)
+      // await removeCollection(collectIds)
+    } catch (error) {
+      console.error('处理多选删除收藏失败:', error)
+    }
+  }
+
+  onUnmounted(() => {
+    ipcRenderer.removeAllListeners('updateCollectData')
+  })
+
+  return {
+    // 响应式数据
+    loading,
+    collections,
+    total,
+    filters,
+    syncLoading,
+    forwardMsgList,
+    forwardSessionShow,
+    forwardType,
+    // 方法
+    getCollectionsByType,
+    addCollection,
+    removeCollection,
+    updateOperateTime,
+    searchCollections,
+    filterByType,
+    resetFilters,
+    refresh,
+    syncCollectToTable,
+    handleForwardCollection,
+    filterCollectionsByKeyword,
+    handleMultiForwardCollection,
+    handleMultiDeleteCollection
+  }
+}
+
+/**
+ * 创建图片消息结构
+ */
+function createImageMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = messageIdGenerator()
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.IMAGE,
+    msgType: MESSAGE_TYPE.IMAGE,
+    createdAt: msgTime,
+    msgTime: msgTime,
+    user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    localUrl: item.localUrl,
+    msgContent: JSON.stringify({
+      picWidth: item.height || 200,
+      picHeight: item.width || 200,
+      picSuffix: item.oriFileUrl.split('.').pop(),
+      thumbWidth: item.width || 200,
+      thumbHeight: item.height || 200,
+      thumbURL: item.oriFileUrl,
+      picOriginalURL: item.oriFileUrl,
+    })
+  }]
+}
+
+/**
+ * 创建文件消息结构
+ */
+function createFileMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = messageIdGenerator()
+
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.FILE,
+    msgType: MESSAGE_TYPE.FILE,
+    createdAt: msgTime,
+    msgTime: msgTime,
+    user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    localUrl: item.localUrl,
+    msgContent: JSON.stringify({
+      fileName: item.fileName,
+      fileSize: item.fileSize || item.fileSizeStr,
+      fileSuffix: getFileSuffix(item.fileName),
+      fileType: getFileType(item.fileName),
+      localUrl: item.localUrl,
+      fileURL: item.oriFileUrl,
+      isUpload: false
+    })
+  }]
+}
+
+/**
+ * 创建视频消息结构
+ */
+function createVideoMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = messageIdGenerator()
+
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.VIDEO,
+    msgType: MESSAGE_TYPE.VIDEO,
+    createdAt: msgTime,
+    msgTime: msgTime,
+    user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    localUrl: item.localUrl,
+    msgContent: JSON.stringify({
+      fileName: item.fileName,
+      fileSize: item.fileSizeStr,
+      fileSuffix: getFileSuffix(item.fileName),
+      fileType: getFileType(item.fileName),
+      videoImageLocalUrl: item.videoImageLocalUrl,
+      localUrl: item.localUrl,
+      fileURL: item.oriFileUrl,
+      videoImageUrl: item.linkIconUrl,
+      videoImageHeight: item.height || 1920,
+      videoImageWidth: item.width || 1080,
+      isUpload: false,
+    })
+  }]
+}
+
+/**
+ * 创建链接消息结构
+ */
+function createLinkMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = messageIdGenerator()
+
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.OUTLINK,
+    msgType: MESSAGE_TYPE.OUTLINK,
+    createdAt: msgTime,
+    msgTime: msgTime,
+    user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    msgContent: JSON.stringify({
+      content: item.oriFileUrl,
+      name: item.fileName,
+      logo: item.linkIconUrl,
+    })
+  }]
+}
+
+/**
+ * 创建聊天记录消息结构
+ */
+function createChatMessage(item) {
+  try {
+    // 如果content是字符串，尝试解析为JSON
+    let msgList = []
+    if (typeof item.chatContent === 'string') {
+      msgList = JSON.parse(item.chatContent)
+    } else if (Array.isArray(item.chatContent)) {
+      msgList = item.chatContent
+    }
+    console.log('msgList', msgList)
+    // 确保每条消息都有正确的结构
+    return msgList.map(e => {
+      let baseData = {
+        ...e,
+        ...e.user,
+        msgType: e.messageType,
+      }
+      if (e.messageType === MESSAGE_TYPE.TEXT) {
+        return {
+          ...baseData,
+          msgContent: e.text
+        }
+      } else if(e.messageType === MESSAGE_TYPE.OUTLINK) {
+        return {
+          ...baseData,
+          msgContent: e.linkContent
+        }
+      }else if(e.messageType === MESSAGE_TYPE.FILE) {
+        return {
+          ...baseData,
+          ...e.File,
+          msgContent: e.msgContent??JSON.stringify(e?.File??{})
+        }
+      }
+      else {
+        return {
+          ...e,
+          ...e.user,
+          msgType: e.messageType,
+        }
+      }
+    })
+  } catch (error) {
+    console.error('解析聊天记录失败:', error)
+  }
+}
+
+/**
+ * 创建文本消息结构
+ */
+function createTextMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = `${userInfo.id}_${msgTime}_${Math.random().toString(36).substr(2, 9)}`
+
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.TEXT,
+    msgType: MESSAGE_TYPE.TEXT,
+    text: item.text || '',
+    createdAt: msgTime,
+    msgTime: msgTime,
+    user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    quoteData: '',
+    msgContent: item.text || ''
+  }]
+}
+
+/**
+ * 创建语音消息结构
+ */
+function createVoiceMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = messageIdGenerator()
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.VOICE,
+    msgType: MESSAGE_TYPE.VOICE,
+    createdAt: msgTime,
+    msgTime: msgTime,
+     user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    msgContent: JSON.stringify({
+      voiceURL: item.voiceURL,
+      voiceTime: item.voiceTime,
+      voiceSize: item.voiceSize,
+      voiceSuffix: item.voiceSuffix,
+      localUrl: item.localUrl,
+    })
+  }]
+}
+
+/**
+ * 获取文件后缀
+ */
+function getFileSuffix(fileName) {
+  if (!fileName) return ''
+  const lastDotIndex = fileName.lastIndexOf('.')
+  return lastDotIndex > -1 ? fileName.substring(lastDotIndex + 1) : ''
+}
+
+/**
+ * 获取文件类型
+ */
+function getFileType(fileName) {
+  const suffix = getFileSuffix(fileName).toLowerCase()
+  const imageTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp']
+  const videoTypes = ['mp4', 'avi', 'mov', 'wmv', 'flv', 'mkv']
+  const docTypes = ['doc', 'docx']
+  const xlsTypes = ['xls', 'xlsx']
+  const pdfTypes = ['pdf']
+  const zipTypes = ['zip', 'rar', '7z', 'tar', 'gz']
+
+  if (imageTypes.includes(suffix)) return '0'
+  if (videoTypes.includes(suffix)) return '1'
+  if (docTypes.includes(suffix)) return '2'
+  if (xlsTypes.includes(suffix)) return '3'
+  if (pdfTypes.includes(suffix)) return '4'
+  if (zipTypes.includes(suffix)) return '6'
+  return '5'
+}
+
+
+/**
+ * 收藏消息的工具函数
+ * @param {Object} chatItem - 聊天消息对象
+ * @param {Object} nowSession - 当前会话对象
+ * @returns {Promise<boolean>} - 收藏是否成功
+ */
+export async function collectMessage(chatItem, nowSession) {
+  try {
+    const userInfo = await getUserInfo()
+    // 构建收藏数据
+    const collectData = {
+      sendUserId: chatItem.senderID,
+      userId: userInfo.id,
+      fileName: getFileName(chatItem),
+      type: getMsgType(chatItem, nowSession),
+      fileSizeStr: getFileSizeStr(chatItem),
+      oriFileUrl: getOriFileUrl(chatItem),
+      linkIconUrl: getLinkIconUrl(chatItem),
+      content: getChatContent(chatItem, nowSession, userInfo),
+      width: chatItem.thumbWidth || chatItem.videoImageWidth|| '',
+      height: chatItem.thumbHeight || chatItem.videoImageHeight ||'',
+    }
+    // 语音消息
+    if(chatItem.msgType == MESSAGE_TYPE.VOICE){
+      collectData.sendUserId = nowSession.thirdType == 0 ? chatItem.senderID : nowSession.thirdID
+      collectData.customParams = nowSession.thirdType == 0 ? '1' : '2'
+    }
+    const response = await useAsyncData('collectFile', collectData)
+
+    if (response?.resultCode === '200') {
+      return true
+    } else {
+      throw new Error(code2Translate(response.resultCode, getI18nPath('collectFailed')))
+    }
+  } catch (error) {
+    console.error('收藏消息错误:', error)
+    throw error
+  }
+}
+
+/**
+ * 批量收藏消息
+ * @param {Array} chatItems - 聊天消息数组
+ * @param {Object} nowSession - 当前会话对象
+ * @returns {Promise<{success: number, failed: number}>} - 收藏结果统计
+ */
+export async function collectMultipleMessages(chatItems, nowSession) {
+  // 如果多选只有一条，按照单条收藏处理
+  if (chatItems.length === 1) {
+    console.log('多选只有一条，按照单条收藏处理', chatItems[0])
+    return await collectMessage(chatItems[0], nowSession)
+  }
+  const messageList = chatItems.sort(
+    (a, b) => a.msgTime - b.msgTime
+  );
+  const userInfo = await getState(`state.userInfo`);
+  const msgList = messageList.map((item) => {
+    let user = {};
+    // 自己发的
+    if (item.msgBelong === 0) {
+      user = {
+        _id: userInfo.id,
+        name: userInfo.userNick,
+        avatar: userInfo.userHeadUrl,
+        userGroupNick: "",
+        userNick: userInfo.userNick,
+      };
+    } else {
+      // 别人发的
+      user = {
+        _id: item.userId ? item.userId : item.senderID,
+        name: item.userNick ?? item.userNick,
+        avatar: item.userHeadUrl ?? item.avatar,
+        userGroupNick: item.userGroupNick ?? "",
+        userNick: item.userNick ?? "",
+      };
+    }
+
+    let quoteData = item.quoteData ?? ''
+    if (quoteData) {
+      if (quoteData.text && Array.isArray(quoteData.text) && item.quotedMsgInfo) {
+        quoteData.text = item.quotedMsgInfo.msgContent
+      }
+      quoteData.revoked = item.revoked
+    }
+
+    const target = {
+      _id: item.clientMsgID,
+      messageType: item.msgType,
+      text: item.msgType === 0 ? item.msgContent : "",
+      createdAt: item.msgTime,
+      msgTime: item.msgTime,
+      user,
+      quoteData: JSON.stringify(item.quoteData)
+    };
+
+    // 图片
+    if (item.msgContent) {
+      if (item.msgType === MESSAGE_TYPE.IMAGE) {
+        const parseMsgContent = JSON.parse(item.msgContent);
+        const imageMsg = {
+          ...item,
+          image: parseMsgContent.thumbURL,
+          imageHeight: parseMsgContent.picHeight,
+          imageWidth: parseMsgContent.picWidth,
+          originalURL: parseMsgContent.picOriginalURL,
+          thumbWidth: parseMsgContent.thumbWidth,
+          thumbHeight: parseMsgContent.thumbHeight,
+          picSuffix: parseMsgContent.picSuffix,
+          // pc没有这两个字段, 不加的话，移动端点击大图不显示，暂时使用picOriginalURL
+          fileReduceUrl: parseMsgContent.picOriginalURL,
+          // picName:parseMsgContent.picName,
+          localUrl: parseMsgContent.localUrl
+        };
+        Object.assign(target, imageMsg);
+      } else if (item.msgType === MESSAGE_TYPE.VIDEO) {
+        const fileSuffix = item.fileSuffix
+        let videoName = item.fileName
+        if (!videoName.includes(fileSuffix)) {
+          videoName = videoName + '.' + fileSuffix
+        }
+        const videoMsg = {
+          ...item,
+          video: item.fileURL,
+          videoImage: item.videoImageUrl,
+          fileSize: item.fileSize,
+          videoImageHeight: 1920,
+          videoImageWidth: 1080,
+          videoName: videoName,
+          isState: item.msgState,
+        };
+        Object.assign(target, videoMsg);
+      } else if (item.msgType === MESSAGE_TYPE.FILE) {
+        const fileMsg = {
+          ...item,
+          File: {
+            ...item.File,
+            fileName: item.fileName,
+            fileSize: item.fileSize,
+            fileSuffix: item.fileSuffix,
+            type: item.fileType,
+            uri: item.fileURL,
+          },
+        };
+        Object.assign(target, fileMsg);
+      } else if (item.msgType === MESSAGE_TYPE.OUTLINK) {
+        const outLinkMsg = {
+          MESSAGE_TYPE: item.msgType,
+          linkContent: item.msgContent,
+        };
+        Object.assign(target, outLinkMsg);
+      }
+      else if (item.msgType === MESSAGE_TYPE.QUOTE) {
+        const quoteMsg = {
+          messageType: MESSAGE_TYPE.TEXT,
+          text: JSON.parse(item.msgContent).text,
+        }
+        Object.assign(target, quoteMsg);
+      }else if (item.msgType === MESSAGE_TYPE.VOICE) {
+        const voiceMsg = {
+          ...item,
+          Voice: item.voiceURL,
+          VoiceTime: item.voiceTime,
+          VoiceSize: item.voiceSize,
+        };
+        Object.assign(target, voiceMsg);
+      }
+    }
+    return target;
+  });
+  let fileName = nowSession.sessionNam
+  if (nowSession.thirdType == 0) {
+    const friend = await window.api.getFriendByUserId(nowSession.thirdID)
+    fileName = `${getI18nPath('chatMessages', { friendName: friend.userNick, userName: userInfo.userNick })}`
+  } else {
+    fileName = `${getI18nPath('groupChatMessages')}`
+  }
+  const firstMessage = msgList[0]
+  const isFirstImage = firstMessage?.messageType === MESSAGE_TYPE.IMAGE
+  const isFirstVideo = firstMessage?.messageType === MESSAGE_TYPE.Video
+  let linkIconUrl = '', oriFileUrl = '', iconType = ''
+  if (isFirstImage) {
+    oriFileUrl = firstMessage.originalURL
+    linkIconUrl = firstMessage.originalURL
+    iconType = 1
+  } else if (isFirstVideo) {
+    linkIconUrl = firstMessage.videoImage
+    oriFileUrl = firstMessage.video
+    iconType = 2
+  }
+
+  const collectData = {
+    sendUserId: nowSession.thirdID,
+    userId: userInfo.id,
+    fileName: fileName,
+    type: nowSession.thirdType == 0 ? 9 : 10,
+    fileSizeStr: '',
+    oriFileUrl: oriFileUrl,
+    linkIconUrl: linkIconUrl,
+    content: JSON.stringify(msgList),
+    iconType: iconType,
+    width: '',
+    height: ''
+  };
+  const response = await useAsyncData('collectFile', collectData)
+  if (response?.resultCode === '200') {
+    return true
+  } else {
+    throw new Error(code2Translate(response.resultCode, getI18nPath('collectFailed')))
+  }
+}
+
+/**
+ * 获取文件名
+ */
+function getFileName(chatItem) {
+  switch (chatItem.msgType) {
+    case MESSAGE_TYPE.TEXT:
+      return '云收藏'
+    case MESSAGE_TYPE.IMAGE: // 图片
+      return chatItem?.picOriginalURL.split('/').pop() || ''
+    case MESSAGE_TYPE.FILE: // 文件
+      return chatItem.fileName || ''
+    case MESSAGE_TYPE.VIDEO:
+      return chatItem.fileName || ''
+    case MESSAGE_TYPE.FORWARD:
+      return '聊天记录'
+    case MESSAGE_TYPE.OUTLINK:
+      return chatItem.name || ''
+    default:
+      return `聊天记录`
+  }
+}
+
+/**
+ * 获取文件类型
+ */
+function getMsgType(chatItem, nowSession) {
+  switch (chatItem.msgType) {
+    case MESSAGE_TYPE.TEXT: // 文本消息
+    case MESSAGE_TYPE.QUOTE: // 引用
+      return '9' // 聊天记录类型
+    case MESSAGE_TYPE.IMAGE: // 图片
+      return '6' // 图片类型
+    case MESSAGE_TYPE.FILE: // 文件
+      return '7' // 文件类型
+    case MESSAGE_TYPE.OUTLINK: // 链接
+      return '8' // 链接类型
+    case MESSAGE_TYPE.VIDEO: // 视频
+      return '12' // 视频类型
+    case MESSAGE_TYPE.VOICE: // 语音消息
+      return '13' // 语音类型
+    default:
+      return '7' // 默认文件类型
+  }
+}
+
+/**
+ * 获取文件大小字符串
+ */
+function getFileSizeStr(chatItem) {
+  if (chatItem.msgType === MESSAGE_TYPE.FILE || chatItem.msgType === MESSAGE_TYPE.VIDEO) {
+    try {
+      const msgContent = JSON.parse(chatItem.msgContent || '{}')
+      return formatBytes(msgContent.fileSize) || ''
+    } catch {
+      return ''
+    }
+  }else if (chatItem.msgType === MESSAGE_TYPE.VOICE) {
+    return formatBytes(chatItem.voiceSize) || ''
+  }else {
+    return ''
+  }
+}
+
+/**
+ * 获取原始文件URL
+ */
+function getOriFileUrl(chatItem) {
+  if (chatItem.msgType === MESSAGE_TYPE.FILE || chatItem.msgType === MESSAGE_TYPE.VIDEO) {
+    return chatItem.fileURL
+  }
+  if (chatItem.msgType === MESSAGE_TYPE.IMAGE) {
+    return chatItem.picOriginalURL
+  }
+  if (chatItem.msgType === MESSAGE_TYPE.OUTLINK) {
+    return chatItem.content || ''
+  }
+  if (chatItem.msgType === MESSAGE_TYPE.VOICE) {
+    return chatItem.voiceURL
+  }
+
+  return ''
+}
+
+/**
+ * 获取链接图标URL
+ */
+function getLinkIconUrl(chatItem) {
+  if (chatItem.msgType === MESSAGE_TYPE.OUTLINK) {
+    return chatItem.logo
+  }
+  if (chatItem.msgType === MESSAGE_TYPE.VIDEO) {
+    return chatItem.videoImageUrl
+  }
+  return ''
+}
+
+
+/**
+ * 获取完整聊天内容
+ */
+function getChatContent(chatItem, nowSession, userInfo) {
+  const isSelf = chatItem.senderID === userInfo.id
+  const userNick = isSelf ? userInfo.userNick : chatItem.senderUserNick || chatItem.userNick || '未知用户'
+  const userName = isSelf ? userInfo.userName : chatItem.senderUserName || chatItem.nickName || '未知用户'
+  const userAvatar = isSelf ? userInfo.userHeadUrl : chatItem.senderUserHeadUrl || chatItem.userHeadUrl || ''
+  const chatData = {
+    _id: chatItem.clientMsgID,
+    user: {
+      _id: chatItem.senderID,
+      name: userName,
+      userNick: userNick,
+      avatar: userAvatar
+    },
+    text: '',
+    createdAt: new Date(chatItem.msgTime).toISOString(),
+    msgTime: chatItem.msgTime,
+    messageType: chatItem.msgType
+  }
+  let parseMsgContent = {}
+  try {
+    parseMsgContent = chatItem.msgContent?JSON.parse(chatItem.msgContent):{}
+  } catch (error) {
+    parseMsgContent = {}
+  }
+  switch (chatItem.msgType) {
+    case MESSAGE_TYPE.TEXT: // 文本消息
+      chatData.text = chatItem.msgContent || ''
+      break
+    case MESSAGE_TYPE.QUOTE: // 引用
+      // 引用消息类型为文本消息
+      chatData.messageType = MESSAGE_TYPE.TEXT
+      chatData.text = parseMsgContent.text || ''
+      let quoteData = chatItem.quoteData ?? ''
+      if (quoteData) {
+        if (quoteData.text && Array.isArray(quoteData.text) && chatItem.quotedMsgInfo) {
+          quoteData.text = chatItem.quotedMsgInfo.msgContent
+        }
+        quoteData.revoked = chatItem.revoked
+      }
+      chatData.quoteData = JSON.stringify(chatItem.quoteData)
+      break
+    case MESSAGE_TYPE.VOICE:
+      chatData.Voice = parseMsgContent.voiceURL
+      chatData.VoiceTime = parseMsgContent.voiceTime
+      chatData.VoiceSize = parseMsgContent.voiceSize
+      break
+    default:
+      chatData.text = '[不支持的消息类型]'
+      return ''
+  }
+
+  return JSON.stringify([chatData])
+}
+
+/**
+ * 检查消息是否可以收藏
+ */
+export function canCollectMessage(chatItem) {
+  // 支持收藏的消息类型
+  const supportedTypes = [0, 1, 2, 5, 13, 25, 70]
+
+  // 检查消息类型
+  if (!supportedTypes.includes(chatItem.msgType)) {
+    return false
+  }
+
+  // 检查消息状态（必须是已发送成功的消息）
+  if (chatItem.msgState !== 2) {
+    return false
+  }
+
+  // 对于文件和视频，检查是否已下载
+  if ((chatItem.msgType === 5 ) && chatItem.fileState !== 1) {
+    return false
+  }
+
+  return true
+}

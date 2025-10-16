@@ -19,7 +19,8 @@ export function fileMsgBodyToMsgContent(messageBody) {
         uploadId,
         taskFileName,
         percentage,
-        localUrl
+        localUrl,
+        isUpload
     } = messageBody
     const msgContent = {
         fileURL: fileUrl,
@@ -39,7 +40,7 @@ export function fileMsgBodyToMsgContent(messageBody) {
         uploadId: uploadId ? uploadId : '',
         taskFileName: taskFileName ? taskFileName : '',
         percentage: percentage ? percentage : 0,
-        isUpload: true,
+        isUpload: isUpload ?? true,
         localUrl: localUrl ? localUrl : ''
     }
     const msgContentString = JSON.stringify(msgContent)
@@ -65,7 +66,8 @@ export function videoMsgBodyToMsgContent(messageBody) {
         videoImageUrl,
         videoImageWidth,
         videoImageHeight,
-        videoImageLocalUrl
+        videoImageLocalUrl,
+        isUpload
     } = messageBody
     const msgContent = {
         fileURL: fileUrl,
@@ -85,7 +87,7 @@ export function videoMsgBodyToMsgContent(messageBody) {
         uploadId: uploadId ? uploadId : '',
         taskFileName: taskFileName ? taskFileName : '',
         percentage: percentage ? percentage : 0,
-        isUpload: true,
+        isUpload: isUpload ?? true,
         localUrl: localUrl ? localUrl : '',
         videoImageUrl,
         videoImageWidth,

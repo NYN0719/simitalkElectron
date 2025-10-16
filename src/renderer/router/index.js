@@ -6,6 +6,7 @@ import MediaPreview from '@/views/MediaPreview.vue';
 import QrCodePreview from '@/views/QrCodePreview.vue';
 import VoiceCall from '@/views/voiceCall.vue';
 import SetupWindow from '@/views/SetupWindow.vue';
+import ChatMessagesPreview from '@/views/ChatMessagesPreview.vue';
 import TrayHover from '@/views/TrayHover.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
@@ -55,6 +56,12 @@ const routes = [
 		name: 'GroupManagement',
 		component: () => import('@/views/GroupManagement.vue'),
 		exact: true
+	},
+	// 添加聊天记录预览窗口路由
+	{
+		path: '/chatPreview',
+		name: 'ChatPreview',
+		component: ChatMessagesPreview,
 	},
 	// 添加托盘悬停窗口路由
 	// 添加通讯录管理窗口路由

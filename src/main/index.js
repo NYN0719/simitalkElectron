@@ -50,6 +50,7 @@ import './ipcMain/ipcMainVoiceCall';
 import "./ipcMain/ipcMainSetup";
 import './ipcMain/ipcMainGroupManagement';
 import './ipcMain/ipcMainAddFriend';
+import './ipcMain/ipcMainChatPreview';
 import './ipcMain/ipcMainAddressBook';
 import './ipcMain/ipcMainAnnouncement';
 import { registerMediaHandlers } from "./mediaManager";

@@ -363,9 +363,13 @@ const props = defineProps({
     type: Array,
     default: [],
   },
+  forwardType:{
+    type:String,
+    default:''
+  }
 });
 
-const emit = defineEmits(["update:forwardSessionShow"]);
+const emit = defineEmits(["update:forwardSessionShow", "submitForwardComplete"]);
 
 // 计算属性：判断是否应该显示预览按钮
 const shouldShowPreviewBtn = computed(() => {
@@ -423,7 +427,7 @@ watch(
 
 const parsedData = (item) => {
   try {
-    if (item?.msgType == 25 || item?.msgType == 6) {
+    if (item?.msgType == 25 || item?.msgType == 6 || item?.msgType == 2) {
       return JSON.parse(item?.msgContent);
     }
   } catch (e) {
@@ -657,6 +661,7 @@ const submit = async () => {
   } else {
     submitForwardOneByOne();
   }
+  emit('submitForwardComplete')
 };
 const submitForwardOneByOne = async () => {
   const messageManager = new MessageManager();
@@ -689,6 +694,11 @@ const submitForwardOneByOne = async () => {
       if (msgType === 25) {
         data.msgType = 0;
         data.msgContent = JSON.parse(data.msgContent).text;
+      }
+
+      if (msgType === 2) {
+        data.msgType = 0;
+        data.msgContent =`[${getI18nPath('voiceMsg')}]`;
       }
       
       if (msgType === 131) {
@@ -811,7 +821,7 @@ const submitForwardMerged = async () => {
 };
 // 转发消息类型
 const forwardMsgType = computed(() => {
-  return chatStore.forwardMsgType;
+  return props.forwardType || chatStore.forwardMsgType;
 });
 // 合并转发消息 给组件展示使用
 const mergedForwardMsg = ref(null);
