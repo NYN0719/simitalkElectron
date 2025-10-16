@@ -2548,7 +2548,8 @@ const handleAddFriend = () => {
     z-index: 99999;
     display: flex;
     flex-direction: column;
-    width: 150px;
+    min-width: 100px;
+    max-width: 200px;
     align-items: flex-start;
     white-space: wrap;
     
