@@ -1,7 +1,7 @@
 
 
 <template>
-  <div class="collect" v-loading="syncLoading">
+  <div class="collect">
     <!-- 左侧分类导航 -->
     <div class="collect-sidebar" >
       <div class="sidebar-header">
@@ -41,7 +41,7 @@
     </div>
 
     <!-- 右侧内容区域 -->
-    <div class="collect-main" >
+    <div class="collect-main" v-loading="syncLoading">
       <!-- 搜索结果页面 -->
       <SearchResult 
         v-if="showSearchResult"
