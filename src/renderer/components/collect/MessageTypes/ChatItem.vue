@@ -138,10 +138,15 @@ const parseFirstChatMessage = (firstChatMessage) => {
       margin-bottom: 8px;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
+      white-space: pre-wrap;
       line-height: 1.4;
       width: 100%;
       max-width: 100%; /* 确保不超出父容器 */
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .text-title {
       display: inline-block;

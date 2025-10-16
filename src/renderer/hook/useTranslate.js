@@ -52,7 +52,10 @@ const useTranslate = () => {
         callIdList = JSON.parse(callIdList);
       }
       if (callIdList && callIdList.length > 0) {
-        params.callIdList = callIdList;
+        params.callIdList = callIdList.map((item)=>{
+          let newItem = String(item).includes('isCallAll') ? 'isCallAll' : item
+          return newItem
+        })
         const currentGroupUserList = await ipcRenderer.invoke(
           "getGroupAllUsersByGroupId",
           chatStore.nowSession.thirdID

@@ -1,7 +1,7 @@
 
 
 <template>
-  <div class="collect" v-loading="syncLoading">
+  <div class="collect">
     <!-- 左侧分类导航 -->
     <div class="collect-sidebar" >
       <div class="sidebar-header">
@@ -41,7 +41,7 @@
     </div>
 
     <!-- 右侧内容区域 -->
-    <div class="collect-main" >
+    <div class="collect-main" v-loading="syncLoading">
       <!-- 搜索结果页面 -->
       <SearchResult 
         v-if="showSearchResult"
@@ -368,6 +368,9 @@ onMounted(async() => {
 </script>
 
 <style lang="less" scoped>
+::-webkit-scrollbar{
+  width: 8px;
+}
 .collect {
   width: 100%;
   height: 100%;
@@ -387,6 +390,10 @@ onMounted(async() => {
   .sidebar-header {
     padding: 16px 16px;
     border-bottom: 1px solid #dddddd;
+    -webkit-app-region: drag;    
+    .search-box{
+      -webkit-app-region: no-drag;    
+    }
     :deep(.el-input__wrapper) {
         background: #eaeaea !important;
         font-size: 12px;
@@ -478,6 +485,8 @@ onMounted(async() => {
     padding: 24px 32px 20px;
     background-color: #EDEDED;
     border-bottom: 1px solid #D5D5D5;
+    -webkit-app-region: drag;    
+
     .header-title {
       h2 {
         margin: 0;
@@ -490,10 +499,10 @@ onMounted(async() => {
   
   .collect-content {
     flex: 1;
-    padding: 16px 50px 16px 0px;
+    padding: 16px 40px 16px 0px;
     overflow-y: auto;
     background-color: #EDEDED;
-    
+    margin-right: 10px;
     .empty-state {
       display: flex;
       justify-content: center;

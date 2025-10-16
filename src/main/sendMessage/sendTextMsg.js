@@ -94,7 +94,8 @@ async function sendTextMsg(data) {
     const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData,'group')
     msgData.msgRiskInfo = msgRiskInfo
     if (data.messageBody) {
-      msgData.callIdList = JSON.stringify(data.messageBody?.callIdList)
+      const callIdList = Array.isArray(data.messageBody?.callIdList) ? JSON.stringify(data.messageBody?.callIdList) : data.messageBody?.callIdList
+      msgData.callIdList = callIdList
     }
 
     try {
