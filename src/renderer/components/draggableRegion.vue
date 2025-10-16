@@ -128,9 +128,10 @@ const handleSelect = async (key, keyPath) => {
       break;
     case "3":
       //消息通知
-      getFriendReqList();
-      innerDrawer.value = true;
-      chatStore.setFriendRequestNum(0);
+      // getFriendReqList();
+      // innerDrawer.value = true;
+      // chatStore.setFriendRequestNum(0);
+      window.electron.ipcRenderer.send('open-friend-notice-window');
       break;
     case "6":
       //设置
@@ -159,16 +160,33 @@ const keyWordChange = debounce(fnkeyWordChange, 500);
 
 //获取好友请求列表
 const notificationListObj = ref([]);
-const getFriendReqList = async () => {
-  const reData = {
-    userId: userInfo.value.id,
-  };
-  const userFriendReqListObj = await useAsyncData("userFriendReqList", reData);
-  if (userFriendReqListObj.resultCode === "200") {
-    notificationListObj.value = userFriendReqListObj.content.data;
-  }
-};
+// const getFriendReqList = async () => {
+//   const reData = {
+//     userId: userInfo.value.id,
+//   };
+//   const userFriendReqListObj = await useAsyncData("userFriendReqList", reData);
+//   if (userFriendReqListObj.resultCode === "200") {
+//     notificationListObj.value = userFriendReqListObj.content.data;
+//   }
+// };
 
+
+//退出登录
+// const logout = () => {
+//   ElMessageBox.confirm(getI18nPath('confirmLogout'), getI18nPath('tip'), {
+//     confirmButtonText: getI18nPath('confirm'),
+//     cancelButtonText: getI18nPath('cancel'),
+//     type: "warning",
+//   })
+//     .then((e) => {
+//       logoutFunction();
+//       chatStore.setLastSelectedThirdID(0)
+//       setState({}, "selectedfriend");
+//     })
+//     .catch((e) => {
+//       console.log(e);
+//     });
+// };
 const unreadNum = computed(() => {
   return ref(chatStore.unreadNumber).value;
 });
@@ -520,7 +538,7 @@ onBeforeUnmount(() => {
     border-radius: 50%;
     position: absolute;
     top: 10px;
-    right: 20px;
+    right: 15px;
   }
 }
 </style>

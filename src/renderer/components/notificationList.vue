@@ -46,7 +46,7 @@ const handleFriendReq = async (id, ind, item) => {
       $message.success(getI18nPath("added"));
 
       // 先刷新好友列表和群组列表
-      await getFriendListAndGroupList();
+      // await getFriendListAndGroupList(); // 暂时注释掉，避免循环调用
 
       // 延迟关闭对话框，确保数据更新完成
       setTimeout(() => {

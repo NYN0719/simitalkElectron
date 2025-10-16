@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted, nextTick, h } from "vue";
+import { ref, computed, watch, onMounted, nextTick, h, onBeforeUnmount, onUnmounted } from "vue";
 import { useAsyncData, UseAsyncDataController } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import { setUserState, getUserState } from "@/store/userStore";
@@ -26,6 +26,7 @@ import MultiSelectBar from "@/components/MultiSelectBar.vue";
 import SaveFileDialog from "@/components/SaveFileDialog.vue";
 import GroupUserList from "@/components/groupUserList.vue";
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
+import startGroupChat from "@/components/startGroupChat.vue";
 
 const { ipcRenderer } = window.electron;
 import {
@@ -468,7 +469,23 @@ const showGroupManagement = async () => {
 const reportShow = ref(false);
 const reportclcik = async () => {
   moredrawer.value = false;
-  reportShow.value = true;
+  
+  // 检查当前会话是否存在
+  if (!nowSession.value || !nowSession.value.thirdID) {
+    console.error('❌ 当前没有选中的会话');
+    createMessage('请先选择一个会话');
+    return;
+  }
+    console.log('🔍 当前会话信息:', nowSession.value);
+  // 传递当前会话信息给举报窗口
+  const reportData = {
+    thirdType: nowSession.value.thirdType, // 0: 用户, 1: 群组
+    thirdID: nowSession.value.thirdID,
+    sessionName: nowSession.value.sessionName,
+    sessionPic: nowSession.value.sessionPic
+  };
+  
+  window.electron.ipcRenderer.send('open-report-window', reportData);
 };
 // 清空聊天记录
 function clearMsg() {
@@ -511,7 +528,6 @@ const exitChat = async () => {
           try {
             deleteSessionHistory(nowSession.value);
             deleteSessionGroud(nowSession.value);
-            console.log("清理会话数据成功");
           } catch (error) {
             console.error("清理会话数据失败:", error);
           }
@@ -756,7 +772,6 @@ const updateFriendMarkName = async () => {
         sendMessage(data);
       } catch (error) {
         // 用户点击取消或关闭对话框的回调处理
-        console.log('用户取消了群名称修改');
 
         // 重置输入框状态
         inputMarkName.value = false;
@@ -1105,6 +1120,34 @@ const isMac = ref(false);
 
 onMounted(async () => {
   chatStore.userInfo = await getUserInfo();
+  
+  // 监听协议调用事件
+  ipcRenderer.on('protocol-open-chat', (event, data) => {
+    console.log('收到协议调用 - 打开聊天:', data);
+    // 这里可以添加打开特定聊天的逻辑
+    if (data.type === 'user' && data.userId) {
+      // 打开与特定用户的聊天
+      // 可以根据userId查找对应的会话并打开
+    } else if (data.type === 'group' && data.groupId) {
+      // 打开与特定群组的聊天
+      // 可以根据groupId查找对应的会话并打开
+    }
+  });
+  
+  ipcRenderer.on('protocol-add-friend', (event, data) => {
+    console.log('收到协议调用 - 添加好友:', data);
+    // 打开添加好友功能
+    showAddMenu.value = true;
+    // 可以进一步打开添加好友的对话框
+  });
+  
+  ipcRenderer.on('protocol-create-group', (event, data) => {
+    console.log('收到协议调用 - 创建群组:', data);
+    // 打开创建群组功能
+    showAddMenu.value = true;
+    // 可以进一步打开创建群组的对话框
+  });
+  
   // 监听群邀请横幅事件
   ipcRenderer.on('group-invite-banner', (event, data) => {
 
@@ -1146,10 +1189,6 @@ onMounted(async () => {
     console.error("获取系统信息失败:", error);
     // 如果获取失败，使用 navigator 作为备选
     isMac.value = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
-    console.log("使用备选方法检测系统:", {
-      platform: navigator.platform,
-      isMac: isMac.value,
-    });
   }
 
 });
@@ -1222,7 +1261,6 @@ const getGroupInfoWithUserList = async () => {
   } catch (e) {
     groupInfoWithUserList.value = null;
     if (e.code !== "ERR_CANCELED") {
-      console.log("getGroupInfoWithUserList error", e);
     }
   }
 };
@@ -1275,6 +1313,41 @@ const handleBannerClick = (event) => {
   // 打开群管理功能
   showGroupManagement();
 };
+// 处理创建群聊及添加好友事件
+const showAddMenu = ref(false);
+// 直接发起群聊框
+const startGroupChatShow = ref(false);
+const toggleClick = () => {
+  showAddMenu.value = !showAddMenu.value;
+}
+// 点击外部区域关闭菜单
+const handleClickOutside = (event) => {
+  const addButtonContainer = event.target.closest('.add-button-container');
+  if (!addButtonContainer && showAddMenu.value) {
+    showAddMenu.value = false;
+  }
+}
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleClickOutside);
+});
+
+const handleCreateGroup = () => {
+  // 发起群聊逻辑
+  showAddMenu.value = false;
+  startGroupChatShow.value = true;
+}
+
+const handleAddFriend = () => {
+  // 添加朋友逻辑
+  showAddMenu.value = false;
+  // 打开好友通知窗口
+  ipcRenderer.send("open-friend-notice-window");
+}
+
 </script>
 <template>
   <div class="homemain">
@@ -1292,6 +1365,20 @@ const handleBannerClick = (event) => {
         }"
       >
         <searchComponent @closeSearch="handleSidebarMouseEnter" />
+        <div class="add-button-container">
+            <img class="addImg" src="@/assets/images/add.png" alt="" @click="toggleClick">
+            <!-- 添加菜单弹出层 -->
+            <div v-if="showAddMenu" class="add-menu">
+                <div class="add-menu-item" @click="handleCreateGroup">
+                    <img src="../assets/images/gchat.png" alt="">
+                    <span>{{ getI18nPath('createGroup') }}</span>
+                </div>
+                <div class="add-menu-item" @click="handleAddFriend">
+                    <img src="../assets/images/addf.png" alt="">
+                    <span>{{ getI18nPath('addFriend') }}</span>
+                </div>
+            </div>
+        </div>
       </div>
       <sessionList
         @getUserOrGroupInfo="getUserOrGroupInfo"
@@ -1746,6 +1833,7 @@ const handleBannerClick = (event) => {
       @getList="submitCreateChartSuccess(nowSession)"
       @changeNewSession="changeNewSession"
     ></createChatList>
+    
     <!-- 举报投诉 -->
     <reportItem
       v-if="reportShow"
@@ -1774,6 +1862,13 @@ const handleBannerClick = (event) => {
         @close="closeGroupUserList"
       />
     </div>
+    <!-- 直接发起群聊 -->
+    <startGroupChat 
+      v-if="startGroupChatShow" 
+      :startGroupChatShow="startGroupChatShow"
+      @update:startGroupChatShow="startGroupChatShow = $event"
+      @changeNewSession="changeNewSession"
+    />
   </div>
 </template>
 <style scoped lang="less">
@@ -1793,7 +1888,11 @@ const handleBannerClick = (event) => {
     height: 100%;
     background-color: #f7f7f7;
     overflow-y: scroll;
-
+    div{
+      display: flex;
+      align-items: center;
+      // justify-content: space-between;
+    }
     /* .sidebar-top {
       display: flex;
       align-items: center;
@@ -2489,6 +2588,111 @@ const handleBannerClick = (event) => {
   border-radius: 6px !important;
   outline: none !important;
 }
+.add-button-container {
+    position: relative;
+    margin-left: 10px;
+    cursor: pointer;
+    app-region: no-drag !important;
+}
+.addImg {
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+    
+    &:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+    }
+}
+.add-menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 99998;
+    background: transparent;
+}
+
+.add-menu {
+    position: absolute;
+    top: 50px;
+    right:-5px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 8px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    min-width: 100px;
+    max-width: 200px;
+    align-items: flex-start;
+    white-space: wrap;
+    
+    &::before {
+        content: '';
+        position: absolute;
+        top: -10px;
+        right: 10px;
+        width: 0;
+        height: 0;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-bottom: 10px solid #fff;
+        filter: drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.2));
+    }
+    
+    &::after {
+        content: '';
+        position: absolute;
+        top: -7px;
+        right: 15px;
+        width: 0;
+        height: 0;
+        border-left: 7px solid transparent;
+        border-right: 7px solid transparent;
+    }
+}
+
+.add-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 8px;
+    cursor: pointer;
+    width: 90%;
+    transition: background-color 0.2s ease;
+    white-space: normal;
+    
+    img {
+        width: 20px;
+        height: 20px;
+        margin-right: 5px;
+        transition: filter 0.2s ease;
+    }
+    
+    &:hover {
+        background-color: #3988FF !important;
+        border-radius: 4px;
+        span {
+            color: #fff !important;
+        }
+        
+        img {
+            filter: brightness(0) invert(1);
+        }
+    }
+    
+    span {
+        font-size: 14px;
+        color: #333;
+        white-space: normal;
+        word-wrap: break-word;
+        line-height: 1.2;
+    }
+}
 </style>
 <style>
 .el-popper.is-tooltip_customized {
@@ -2546,4 +2750,5 @@ const handleBannerClick = (event) => {
   margin: 0 10px;
   width: 40%;
 }
+
 </style>

@@ -53,6 +53,7 @@ import {
 } from "@/common/utils/init";
 import { FORWARD_MSG_TYPE } from "@/constants";
 const chatStore = useChatStore();
+const { ipcRenderer } = window.electron;
 const props = defineProps({
   visible: {
     type: Boolean,
@@ -137,7 +138,6 @@ const handleRecommend = () => {
 };
 // 举报
 const handleReport = async (event) => {
-  console.log("handleReport");
   event.preventDefault(); // 阻止默认行为
   event.stopPropagation(); // 阻止事件冒泡
   
@@ -147,7 +147,15 @@ const handleReport = async (event) => {
   // 等待一个微任务，确保关闭事件被处理
   await new Promise(resolve => setTimeout(resolve, 0));
   
-  emit("update:reportShow", true);
+  // 传递用户信息给举报窗口
+  const reportData = {
+    thirdType: 0, // 0: 用户
+    thirdID: props.userInfo.userId,
+    sessionName: props.userInfo.userNick || props.userInfo.userName,
+    sessionPic: props.userInfo.userHeadUrl
+  };
+  
+  window.electron.ipcRenderer.send('open-report-window', reportData);
 };
 
 // 处理举报框关闭
@@ -263,7 +271,6 @@ const handleDelete = async () => {
             if(chatStore.nowSession.thirdID == props.userInfo.userId){
               chatStore.setNowSession({});
             }
-            console.log("清理会话数据成功");
           } catch (error) {
             console.error("清理会话数据失败:", error);
           }
@@ -286,7 +293,7 @@ const handleDelete = async () => {
   width: 130px;
   padding: 5px;
   border-radius: 5px;
-  line-height: 25px;
+  // line-height: 25px;
   z-index: 999;
   box-shadow: 2px 0 2px #ccc;
 
