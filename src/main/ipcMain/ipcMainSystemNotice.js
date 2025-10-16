@@ -5,12 +5,19 @@ import { notifyRendererSession } from "../handleMessage/session";
 import { useAsyncData } from "../http/index";
 import { getLocalLanguage } from "../utils/i18n";
 import { ipcMain } from "electron";
+import FileDownloader from "../file/fileDown";
 
 const THIRD_ID = "system";
 let sessionName = "系统通知";
 let sessionPic = "defultImg.png";
 const thirdType = 2;
 const chatType = 2;
+const locateMap = {
+    "zh_CN": "zh_cn",
+    "en_US": "english",
+    "zh_TW": "zh_hk",
+    "ru": "ru",
+}
 
 ipcMain.on("readSystemNotice", async(event, data) => {
     ChatManager.updateChatData(data.clientMsgID, data.sessionID, { isUnread: 0 })
@@ -49,13 +56,28 @@ export async function handleSystemNoticeMessage(message) {
     }
     const systemConfig = await getSystemConfig()
     
-    message.message.forEach(item => {
-        addLocalData(item);
-    })
+    for(const item of message.message){
+        await addLocalData(item);
+    }
     updateSession(message.message[message.message.length - 1],message.message.length);
 }
 
 async function addLocalData(message) {
+    const locale = getLocalLanguage();
+    
+    const content = message.messageBody[locateMap[locale]];
+    if(content.images && content.images.length > 0){
+        for(const item of content.images){
+            const suffix = item.split('.').pop();
+            const index = content.images.indexOf(item);
+            const fileName = `${message.messageId}-${index}.${suffix}`;
+            await downloadFile(item,fileName);
+        }
+    }
+    if(content.video){
+        await downloadFile(content.video);
+    }
+    await downloadFiles(message);
     const msgData = {
         clientMsgID: message.messageId,
         serverMsgID: "",
@@ -75,12 +97,7 @@ async function addLocalData(message) {
 
 async function updateSession(message = {},length = 1) {
     const locale = getLocalLanguage();
-    const locateMap = {
-        "zh_CN": "zh_cn",
-        "en_US": "english",
-        "zh_TW": "zh_hk",
-        "ru": "ru",
-    }
+    
     const title = message.messageBody[locateMap[locale]].title;
     const locleData = await SessionManager.getSessionByThirdID(THIRD_ID);
     if(locleData && locleData.length > 0){
@@ -120,4 +137,22 @@ async function getSystemConfig(thirdID,data) {
         sessionName = data.name;
         sessionPic = data.head_url;
     }
+}
+
+async function downloadFile(src,fileName){
+    console.log("systemNotice downloadFile", src, fileName);
+    const fileSliceDownloader = new FileDownloader({
+        fileName: fileName,
+        fileUrl: src,
+    });
+    // msgItem.downloadStatus = 1;
+    let res = null;
+    
+    try {
+        res = await fileSliceDownloader.downloadFile();
+        console.log("systemNotice downloadFile success", res);
+    } catch (error) {
+        console.error("systemNotice downloadFile error", error);
+    }
+    return '';
 }

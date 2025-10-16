@@ -80,4 +80,11 @@ export default class FileDownloader {
         }
         throw new Error('Failed to get file  signature');
     }
+
+    /**
+     * 分片下载可公开访问的文件
+     */
+    async downloadOpenFile(){
+
+    }
 }

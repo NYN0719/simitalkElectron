@@ -1,6 +1,6 @@
 <template>
     <div class="chat-item-system-notice">
-        <div v-if="msgContent.images.length > 0" class="images">
+        <div v-if="msgContent.images.length > 0" class="images" @click="previewImages">
             <img v-for="image in msgContent.images" :key="image" :src="image" />
         </div>
         <div v-if="msgContent.video">
@@ -13,6 +13,7 @@
 </template>
 <script setup>
 import { computed } from 'vue'
+import { PREVIEW_SOURCE } from '@/constants/index';
 
 const ipcRenderer = window.electron.ipcRenderer;
 
@@ -37,6 +38,18 @@ const msgContent = computed(() => {
 
 const handleRead = () => {
     ipcRenderer.send("readSystemNotice", {...props.chatItem});
+}
+
+const previewImages = () => {
+    ipcRenderer.send("open-media-preview", {
+        files: msgContent.value.images,
+        nowSession: {
+            thirdID: props.chatItem.thirdID,
+            thirdType: props.chatItem.thirdType,    
+        },
+        type: 'image',
+        source: PREVIEW_SOURCE.SYSTEM_NOTICE,
+    });
 }
 </script>
 <style scoped lang="less">

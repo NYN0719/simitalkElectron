@@ -38,12 +38,15 @@ ipcMain.on('open-media-preview', (event, query) => {
   const tableName = 'msgTable'
   const { thirdID,thirdType } = nowSession
   // 使用窗口管理器创建预览窗口
-  windowManager.createWindow(
+  const window = windowManager.createWindow(
     'media-preview', // 窗口唯一标识名
     previewWindowOptions,
     'preview', // 路由路径
     { url, type, tableName, clientMsgID, source, thirdID, thirdType,id } // URL查询参数
   );
+  window.on('ready-to-show', () => {
+    window.webContents.send('queryData', query);
+  });
 });
 
 // 监听二维码预览请求
