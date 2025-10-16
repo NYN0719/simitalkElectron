@@ -1345,7 +1345,7 @@ const handleAddFriend = () => {
   // 添加朋友逻辑
   showAddMenu.value = false;
   // 打开好友通知窗口
-  ipcRenderer.send("open-friend-notice-window");
+  ipcRenderer.send("open-addfriend-window");
 }
 
 </script>
