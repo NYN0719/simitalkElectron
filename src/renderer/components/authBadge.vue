@@ -104,7 +104,6 @@ onMounted(() => {
     userAuthUtil.init()
   }
 })
-
 // 计算属性
 const isUser = computed(() => props.type === 'user')
 
