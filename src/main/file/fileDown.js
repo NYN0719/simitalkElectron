@@ -85,6 +85,50 @@ export default class FileDownloader {
      * 分片下载可公开访问的文件
      */
     async downloadOpenFile(){
+        return new Promise(async (resolve, reject) => {
+            try {
+                // 直接下载，无需签名
+                const data = await downLoadChunkOracle({ 
+                    url: this.fileUrl, 
+                    headers: {}, 
+                    signal: this.abortController.signal, 
+                    responseType: 'stream' 
+                })
+                
+                if (data) {
+                    // 获取当前时间戳
+                    const timestamp = new Date().getTime();
+                    // 使用PathUtils生成安全的文件路径，避免Windows路径长度限制
+                    let finalFilePath = PathUtils.generateSafeFilePath(this.fileName, timestamp.toString());
+                    
+                    // 处理重复文件名
+                    finalFilePath = PathUtils.handleDuplicateFileName(finalFilePath);
 
+                    const writer = fs.createWriteStream(finalFilePath);
+                    data.pipe(writer)
+                    
+                    writer.on('finish', () => {
+                        resolve(finalFilePath)
+                    });
+                    
+                    writer.on('error', (error) => {
+                        reject(error)
+                    });
+
+                } else {
+                    // 检查是否是因为请求被取消
+                    if (this.abortController.signal.aborted) {
+                        console.log('文件下载被取消');
+                        reject(new Error('Download cancelled'));
+                    } else {
+                        console.log('文件下载返回空数据，可能是网络问题');
+                        reject(new Error('Download returned null data'));
+                    }
+                }
+
+            } catch (error) {
+                reject(error)
+            }
+        })
     }
 }

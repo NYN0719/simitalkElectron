@@ -161,6 +161,9 @@ let player = null;
 const msgSource = ref('')
 // 初始化URL和获取媒体列表
 const initUrl = async (query) => {
+  if(query.source === PREVIEW_SOURCE.SYSTEM_NOTICE){
+    return;
+  }
   const { url, type, source, clientMsgID, thirdID, thirdType, id } = query;
   msgSource.value = source
 
@@ -609,6 +612,16 @@ const downLoadBigImage = async () => {
   selectMedia(index)
 }
 onMounted(async () => {
+  ipcRenderer.on("queryData", async (_, query) => {
+    if(query.source === PREVIEW_SOURCE.SYSTEM_NOTICE){
+      currentMediaList.value=query.files.map((item)=>({
+        src: `file://${item}`,
+        type: query.type || 'image',
+      }));
+      mediaUrl.value = encodeFileUrl(query.files[0]);
+      mediaType.value = query.type || 'image';
+    }
+  });
   ipcRenderer.on("update-window-url", async (_, query) => {
     const queryObj = Object.fromEntries(new URLSearchParams(query));
     isShowExpand.value = false;

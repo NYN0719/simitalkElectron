@@ -42,7 +42,7 @@ const handleRead = () => {
 
 const previewImages = () => {
     ipcRenderer.send("open-media-preview", {
-        files: msgContent.value.images,
+        files: msgContent.value.localUrls,
         nowSession: {
             thirdID: props.chatItem.thirdID,
             thirdType: props.chatItem.thirdType,    

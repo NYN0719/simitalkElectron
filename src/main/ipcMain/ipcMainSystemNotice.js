@@ -66,18 +66,25 @@ async function addLocalData(message) {
     const locale = getLocalLanguage();
     
     const content = message.messageBody[locateMap[locale]];
+    const localUrls = [];
     if(content.images && content.images.length > 0){
         for(const item of content.images){
             const suffix = item.split('.').pop();
             const index = content.images.indexOf(item);
             const fileName = `${message.messageId}-${index}.${suffix}`;
-            await downloadFile(item,fileName);
+            const localUrl = await downloadFile(item,fileName);
+            localUrls.push(localUrl);
         }
     }
     if(content.video){
-        await downloadFile(content.video);
+        const suffix = content.video.split('.').pop();
+        const index = 0;
+        const fileName = `${message.messageId}-${index}.${suffix}`;
+        const localUrl = await downloadFile(content.video,fileName);
+        localUrls.push(localUrl);
     }
-    await downloadFiles(message);
+    message.messageBody[locateMap[locale]].localUrls = localUrls;
+
     const msgData = {
         clientMsgID: message.messageId,
         serverMsgID: "",
@@ -140,7 +147,6 @@ async function getSystemConfig(thirdID,data) {
 }
 
 async function downloadFile(src,fileName){
-    console.log("systemNotice downloadFile", src, fileName);
     const fileSliceDownloader = new FileDownloader({
         fileName: fileName,
         fileUrl: src,
@@ -149,10 +155,10 @@ async function downloadFile(src,fileName){
     let res = null;
     
     try {
-        res = await fileSliceDownloader.downloadFile();
+        res = await fileSliceDownloader.downloadOpenFile();
         console.log("systemNotice downloadFile success", res);
     } catch (error) {
         console.error("systemNotice downloadFile error", error);
     }
-    return '';
+    return res;
 }
