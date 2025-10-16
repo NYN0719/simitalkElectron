@@ -672,6 +672,8 @@ export default {
           groupNameNoChange:'修改群名稱？',
           submit:'修改',
           cancel:'取消',
+          createGroup: "發起群聊",
+          addFriend: "添加好友",
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",
@@ -705,6 +707,7 @@ export default {
           cancel: "取消",
           confirm: "確定",
           reportReasonTips: "請填寫詳細投訴原因：必填（2-1000字）",
+          submitting: "提交中...",
         },
         SaveFileDialog: {
           //保存視窗
@@ -967,6 +970,16 @@ export default {
         },
         authBadge:{
           officialAuth:'官方認證',
+        },
+        startGroupChat: {
+          search:'支持備註、暱稱、ID搜索',
+          choseFriend:'選擇好友',
+          cancel:'取消',
+          confirm:'確定',
+          creatChatSuces:'創建群聊成功',
+          creatChatFail:'創建群聊失敗',
+          pleaseSelectFriends:'請選擇好友',
+
         },
         addFriendReqDialog: {
           addFriendTittle: "發送好友申請信息",
@@ -1270,6 +1283,22 @@ export default {
           deleteSuccess: "刪除成功",
           addRemark: "添加備註",
         },
+        friendNoticeWindow: {
+          added: "已添加",
+          addFriendTips: "好友添加通知提醒",
+          accept: "接受",
+          noMsg: "暫無消息",
+          title: "好友添加通知提醒",
+          addFriendSuccess: "添加好友成功",
+          refuseFriendSuccess: "拒绝好友成功",
+          addFriendFail: "添加好友失败，请重试",
+          refuseFriendFail: "拒绝好友失败，请重试",
+          refuse: "拒绝",
+        },
+        reportNoticeWindow: {
+          title: "舉報",
+        },
+
       },
       composables: {
         useCollection: {

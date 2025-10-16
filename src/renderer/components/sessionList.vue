@@ -349,7 +349,7 @@ defineExpose({currentUnreadNum,selectSession})
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  height: calc(100% - 56px);
+  // height: calc(100% - 56px);
   width: 100%;
   &.topList{
     height: auto;

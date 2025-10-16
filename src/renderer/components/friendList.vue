@@ -726,9 +726,9 @@ onUnmounted(() => {
       <ul class="friend-list">
         <div class="sidebar-top">
           <SearchComponent />
-          <div class="addFriend" @click="addFriendClick">
+          <!-- <div class="addFriend" @click="addFriendClick">
             <img src="../assets/images/addfriend.png" alt="" />
-          </div>
+          </div> -->
         </div>
 
        

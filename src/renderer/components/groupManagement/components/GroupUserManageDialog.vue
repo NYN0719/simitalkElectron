@@ -80,7 +80,7 @@ const filteredList = computed(() => {
     return (
       markName.includes(searchKeyLower) ||
       userMarkName.includes(searchKeyLower) ||
-      userNick.includes(searchKeyLower) || 
+      userNick.includes(searchKeyLower) ||
       userName.includes(searchKeyLower)
     );
   });
@@ -166,36 +166,39 @@ watch(
               v-slot="{ item: data, index }"
             >
               <div class="contentList" :key="index">
-                                 <div 
-                   :key="data.userId" 
-                   class="contentListItem"
-                   @click="toggleCheckbox(data)"
-                 >
-                   <div class="checkBox">
-                     <el-checkbox
-                       v-model="data.checkBox"
-                       size="default"
-                       @change="checkChange(data, i)"
-                       @click.stop
-                       :disabled="data.isDeputyGroupMaster == 1"
-                     >
-                       <div class="header-box">
-                         <CommonAvatarImage
-                           class="header"
-                           :url="data.userHeadUrl"
-                           :name="`user-${data.userId}`"
-                           style="width: 100%; height: 100%"
-                         />
-                       </div>
-                       <authBadge 
-                         :nickname="data.markName || data.userMarkName || data.userNick"
-                         :userId="data.userId"
-                         type="user"
-                         style="padding-bottom:2px;"
-                       />
-                     </el-checkbox>
-                   </div>
-                 </div>
+                <div
+                  :key="data.userId"
+                  class="contentListItem"
+                  @click="toggleCheckbox(data)"
+                >
+                  <div class="checkBox">
+                    <el-checkbox
+                      v-model="data.checkBox"
+                      size="default"
+                      @change="checkChange(data, i)"
+                      @click.stop
+                      :disabled="data.isDeputyGroupMaster == 1"
+                    >
+                      <div class="header-box">
+                        <CommonAvatarImage
+                          class="header"
+                          :url="data.userHeadUrl"
+                          :name="`user-${data.userId}`"
+                          style="width: 100%; height: 100%"
+                        />
+                      </div>
+                      <authBadge
+                        :nickname="
+                          data.markName || data.userMarkName || data.userNick
+                        "
+                        :userId="data.userId"
+                        type="user"
+                        style="padding-bottom: 2px"
+                        class="markNameClass flex-grow-name"
+                      />
+                    </el-checkbox>
+                  </div>
+                </div>
               </div>
             </RecycleScroller>
           </div>
@@ -203,31 +206,31 @@ watch(
         <div class="selectFriient">
           <div class="selectTitle">{{ getI18nPath("choseFriend") }}</div>
           <div class="frientListArr">
-                         <div
-               v-for="(data, i) in selectList"
-               :key="i"
-               class="contentListItem mt-10"
-             >
-               <div class="header-box">
-                 <CommonAvatarImage
-                   class="header"
-                   :url="data.userHeadUrl"
-                   :name="`user-${data.userId}`"
-                   style="width: 100%; height: 100%"
-                 />
-               </div>
-               <authBadge 
-                 :nickname="data.markName || data.userMarkName || data.userNick"
-                 :userId="data.userId"
-                 type="user"
-                 style="padding-bottom:2px;"
-               />
-               <div class="deleicon" @click.stop="deleSelectFriend(data, i)">
-                 <el-icon>
-                   <CircleClose />
-                 </el-icon>
-               </div>
-             </div>
+            <div
+              v-for="(data, i) in selectList"
+              :key="i"
+              class="contentListItem"
+            >
+              <div class="header-box">
+                <CommonAvatarImage
+                  class="header"
+                  :url="data.userHeadUrl"
+                  :name="`user-${data.userId}`"
+                  style="width: 100%; height: 100%"
+                />
+              </div>
+              <authBadge
+                :nickname="data.markName || data.userMarkName || data.userNick"
+                :userId="data.userId"
+                type="user"
+                style="padding-bottom: 2px; flex: 1"
+              />
+              <div class="deleicon" @click.stop="deleSelectFriend(data, i)">
+                <el-icon>
+                  <CircleClose />
+                </el-icon>
+              </div>
+            </div>
           </div>
           <span slot="footer" class="dialog-footer">
             <el-button @click="cancle" :disabled="loading" class="cancel-btn">{{
@@ -262,7 +265,7 @@ watch(
   padding-right: 24px;
   display: flex;
   flex-direction: column;
-  padding: 30px 15px 30px 15px;
+  padding: 25px 15px 30px 15px;
   background-color: #f5f5f5;
   border-radius: 8px 0 0 8px;
 }
@@ -286,7 +289,7 @@ watch(
   img {
     width: 30px;
     height: 30px;
-    border-radius: 20px;
+    border-radius: 12px;
   }
 }
 
@@ -315,7 +318,7 @@ watch(
     background-color: #eaeaea;
   }
 
-  span {
+  > span {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -332,6 +335,7 @@ watch(
   display: flex;
   padding: 2px 0;
   width: 100%;
+  // overflow: hidden;
 }
 
 .frientListArr {
@@ -352,7 +356,7 @@ watch(
   border-left: 1px solid #e0e0e0;
 
   .selectTitle {
-    padding-bottom: 20px;
+    padding-bottom: 25px;
     color: #000;
   }
 
@@ -424,10 +428,70 @@ watch(
     overflow: visible;
   }
 }
+.markNameClass {
+  flex: 0 0 auto;
+  min-width: 0 !important;
+  overflow: visible !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  margin-left: var(--gap);
+  padding-right: var(--safe);
+  box-sizing: border-box;
+  width: calc(100% - var(--chk) - var(--avatar) - var(--gap) - var(--safe));
+}
 
+// 让认证用户徽章在 flex 容器中正确伸缩
+.flex-grow-name {
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+// 强制确保认证徽章内部的昵称显示省略号
+:deep(.user-auth .nickname) {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  max-width: 100% !important;
+}
+
+// 针对左侧面板中 el-checkbox 内部的 authBadge 特殊处理
+:deep(.el-checkbox) {
+  width: 100% !important;
+  overflow: visible !important;
+}
+
+:deep(.el-checkbox .el-checkbox__label) {
+  width: 100% !important;
+  overflow: visible !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+:deep(.el-checkbox .user-auth) {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+  padding-right: var(--safe) !important;
+  box-sizing: border-box !important;
+  // width: calc(100% - var(--avatar) - var(--gap) - var(--safe)) !important; /* label 内不含复选框本体 */
+}
+
+:deep(.el-checkbox .user-auth .nickname) {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  max-width: 100% !important;
+}
 </style>
 <style lang="less">
 .group-user-manage {
+  /* 宽度计算变量 */
+  --chk: 18px;     /* 复选框大小 */
+  --avatar: 36px;  /* 头像宽度 */
+  --gap: 10px;     /* 头像与昵称间距 */
+  --safe: 16px;    /* 昵称右侧安全预留（防止边框被裁剪） */
   .el-dialog {
     background-color: #f7f7f7;
     padding: 0;
@@ -439,7 +503,7 @@ watch(
   }
 
   .header-box .el-image {
-    border-radius: 20px;
+    border-radius: 12px;
     object-fit: cover;
   }
 
