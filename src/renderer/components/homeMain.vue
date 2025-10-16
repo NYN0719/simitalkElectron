@@ -1210,6 +1210,12 @@ onMounted(async () => {
     sessionGG(nowSession.value)
   })
 
+  // 监听群公告刷新事件
+  ipcRenderer.on('refresh-group-notice', () => {
+    // 重新获取群公告数据
+    refreshGroupNotice();
+  });
+
   
   // 获取系统信息
   try {
@@ -1240,6 +1246,33 @@ const getGroupLogFromLocal = async () => {
   const session = sessionListMap[nowSession.value.thirdID];
   if (session) {
     groupLog.value = session.groupLog;
+  }
+};
+
+// 刷新群公告数据
+const refreshGroupNotice = async () => {
+  if (nowSession.value.thirdType === 1 && nowSession.value.thirdID) {
+    try {
+      const userInfo = await getUserInfo();
+      const reData = {
+        userId: userInfo.id,
+        groupId: nowSession.value.thirdID,
+      };
+      
+      const getGroupNotice = await useAsyncData("getGroupNotice", reData);
+      if (getGroupNotice?.content) {
+        groupLog.value = getGroupNotice.content?.data || [];
+        
+        // 更新本地存储
+        const sessionListMap = (await getUserState("sessionListMap")) || {};
+        if (sessionListMap[nowSession.value.thirdID]) {
+          sessionListMap[nowSession.value.thirdID].groupLog = getGroupNotice.content?.data || [];
+          await setUserState("sessionListMap", sessionListMap);
+        }
+      }
+    } catch (error) {
+      console.error('刷新群公告失败:', error);
+    }
   }
 };
 const groupInfoWithUserList = ref({});

@@ -316,6 +316,8 @@ const submit = async () => {
       createMessage(getI18nPath('success'));
       addAnnouncement.value = false;
       groupNoticeId.value = null;
+      // 通知主窗口刷新群公告
+      ipcRenderer.send('refresh-group-notice-from-announcement');
       // 重新获取列表
       updateTitle();
     getList();
@@ -454,6 +456,8 @@ const menuItem = async (item, type) => {
       
       if (delResopone.resultCode == 200) {
         createMessage(getI18nPath('deleteSuccess'));
+        // 通知主窗口刷新群公告
+        ipcRenderer.send('refresh-group-notice-from-announcement');
         getList();
       } else {
         createMessage(delResopone.resultMsg || getI18nPath('failed'));
