@@ -1265,6 +1265,7 @@ export default {
           addFriendFail: "Не удалось добавить друга, попробуйте снова.",
           refuseFriendFail: "Отказ от дружбы не удался, попробуйте снова.",
           refuse: "Отклонить",
+          refused: "Отклонено",
         },
         reportNoticeWindow: {
           title: "Пожаловки",

@@ -1294,6 +1294,7 @@ export default {
           addFriendFail: "添加好友失败，请重试",
           refuseFriendFail: "拒绝好友失败，请重试",
           refuse: "拒绝",
+          refused: "已拒绝",
         },
         reportNoticeWindow: {
           title: "舉報",

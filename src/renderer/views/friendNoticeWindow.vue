@@ -10,7 +10,6 @@ import authBadge from "@/components/authBadge.vue";
 const $message = proxy?.$message;
 import eventBus from "@/common/utils/eventBus";
 
-
 import { useChatStore } from "@/store/pinia";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import { messageIdGenerator } from "@/common/utils/encrypt";
@@ -37,7 +36,7 @@ const cancelAddFriend = () => {
 };
 
 //验证好友请求
-const handleFriendReq = async (id, ind, item,type) => {
+const handleFriendReq = async (id, ind, item, type) => {
   try {
     const global = await getState();
     const reData = {
@@ -49,22 +48,23 @@ const handleFriendReq = async (id, ind, item,type) => {
     const userVerifyFriendObj = await useAsyncData("userVerifyFriend", reData);
     if (userVerifyFriendObj.resultCode === "200") {
       // props.notificationListObj[ind].reqState = 1;
-      if(type === 1){
+      if (type === 1) {
         createMessage(getI18nPath("addFriendSuccess"));
-      }else{
+        setTimeout(() => {
+          cancelAddFriend();
+          // 发送欢迎消息
+          sendMsg(item);
+        }, 500);
+      } else {
         createMessage(getI18nPath("refuseFriendSuccess"));
       }
+      getFriendReqList();
       // createMessage(getI18nPath("added"));
 
       // 先刷新好友列表和群组列表
       // await getFriendListAndGroupList(); // 暂时注释掉，避免循环调用
 
       // 延迟关闭对话框，确保数据更新完成
-      setTimeout(() => {
-        cancelAddFriend();
-        // 发送欢迎消息
-        sendMsg(item);
-      }, 500);
     } else {
       createMessage(getI18nPath("addFriendFail"));
     }
@@ -121,62 +121,66 @@ const sendMsg = async (item) => {
 };
 </script>
 <template>
- <div>
-  <div class="toolbar">
-    <div class="toolbar-center">
-      <span class="title">{{ getI18nPath("title") }}</span>
-    </div>
-  </div>
-  <ul class="notification-list">
-    <li v-for="(item, index) in notificationListObj" :key="item.id">
-      <CommonAvatarImage
-        class="img-head"
-        :url="item.userHeadUrl"
-        :name="`user-${item.requestUserId}`"
-      />
-      <div class="notification-content">
-        <authBadge
-          :nickname="item.userNick"
-          :userId="item.requestUserId"
-          type="user"
-          class="notification-auth-badge"
-        />
-        <p>{{ item.reqContent }}</p>
+  <div>
+    <div class="toolbar">
+      <div class="toolbar-center">
+        <span class="title">{{ getI18nPath("title") }}</span>
       </div>
-      <el-button
-        type="info"
-        class="notification-btn"
-        v-if="item.reqState === 0"
-        @click="handleFriendReq(item.requestUserId, index, item,2)"
-        >{{ getI18nPath("refuse") }}</el-button
-      >
-      <el-button
-        type="primary"
-        class="notification-btn1"
-        v-if="item.reqState === 0"
-        @click="handleFriendReq(item.requestUserId, index, item,1)"
-        >{{ getI18nPath("accept") }}</el-button
-      >
-      <el-button type="info" link disabled class="notification-btn" v-else>{{
-        getI18nPath("added")
-      }}</el-button>
-      <!-- <span v-else>已添加</span> -->
-    </li>
-    <li v-if="notificationListObj.length === 0" class="disCenter">
-      <el-empty :description="getI18nPath('noMsg')" />
-    </li>
-  </ul>
- </div>
+    </div>
+    <ul class="notification-list">
+      <li v-for="(item, index) in notificationListObj" :key="item.id">
+        <CommonAvatarImage
+          class="img-head"
+          :url="item.userHeadUrl"
+          :name="`user-${item.requestUserId}`"
+        />
+        <div class="notification-content">
+          <authBadge
+            :nickname="item.userNick"
+            :userId="item.requestUserId"
+            type="user"
+            class="notification-auth-badge"
+          />
+          <p>{{ item.reqContent }}</p>
+        </div>
+        <el-button
+          type="info"
+          class="notification-btn"
+          v-if="item.reqState === 0"
+          @click="handleFriendReq(item.requestUserId, index, item, 2)"
+          >{{ getI18nPath("refuse") }}</el-button
+        >
+        <el-button
+          type="primary"
+          class="notification-btn1"
+          v-if="item.reqState === 0"
+          @click="handleFriendReq(item.requestUserId, index, item, 1)"
+          >{{ getI18nPath("accept") }}</el-button
+        >
+        <el-button type="info" link disabled class="notification-btn" v-if="item.reqState === 1">{{
+          getI18nPath("added")
+        }}</el-button>
+        <el-button type="info" link disabled class="notification-btn" v-if="item.reqState === 2">{{
+          getI18nPath("refused")
+        }}</el-button>
+        <!-- <span v-else>已添加</span> -->
+      </li>
+      <li v-if="notificationListObj.length === 0" class="disCenter">
+        <el-empty :description="getI18nPath('noMsg')" />
+      </li>
+    </ul>
+  </div>
 </template>
 <style scoped lang="less">
 .notification-list {
   // width: 360px;
   padding: 0 20px;
   margin: 0 auto;
-  max-height: 500px;
-  min-height: 500px;
+  // max-height: 500px;
+  // height: 500px;
   overflow-y: scroll;
   background: #fff;
+  // margin-top: 40px;
   li {
     display: flex;
     align-items: center;
@@ -217,7 +221,7 @@ const sendMsg = async (item) => {
       // width: 60px;
       margin-left: auto;
       // margin-right: 10px;
-      background: #F3F3F3;
+      background: #f3f3f3;
       color: #000;
       border: none;
     }
@@ -237,28 +241,34 @@ const sendMsg = async (item) => {
   justify-content: center;
 }
 .toolbar {
-    height: 40px;
-    width: 100%;
-    flex-shrink: 0;
+  height: 40px;
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-app-region: drag;
+  background: transparent;
+  border-bottom: 1px solid #e5e5e5;
+  // position: fixed;
+  // top: 0;
+  // left: 0;
+  // right: 0;
+  // z-index: 9999;
+  // background: #fff;
+
+  .toolbar-center {
     display: flex;
     align-items: center;
     justify-content: center;
-    -webkit-app-region: drag;
-    background: transparent;
-    border-bottom: 1px solid #e5e5e5;
 
-    .toolbar-center {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      .title {
-        font-size: 16px;
-        font-weight: 500;
-        color: #333;
-      }
+    .title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #333;
     }
   }
+}
 </style>
 <style>
 .add-friend-dialog {
