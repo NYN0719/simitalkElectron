@@ -671,11 +671,16 @@ export default {
             collectSuccess: "Добавлено в избранное",
           },
           notificationList: {
-            //添加好友提示
             added: "Добавлено",
-            addFriendTips: "Уведомление о добавлении друга",
             accept: "Принять",
             noMsg: "Пока нет сообщений",
+            title: "Уведомление о добавлении друга",
+            addFriendSuccess: "Добавление друга успешно",
+            refuseFriendSuccess: "Отклонение друга успешно",
+            addFriendFail: "Не удалось добавить друга, попробуйте снова.",
+            refuseFriendFail: "Отказ от дружбы не удался, попробуйте снова.",
+            refuse: "Отклонить",
+            refused: "Отклонено",
           },
           playvoice: {
             //播放语音
@@ -1256,17 +1261,7 @@ export default {
           addRemark: "Добавить заметку",
         },
         friendNoticeWindow: {
-          added: "Добавлено",
-          addFriendTips: "Уведомление о добавлении друга",
-          accept: "Принять",
-          noMsg: "Пока нет сообщений",
           title: "Уведомление о добавлении друга",
-          addFriendSuccess: "Добавление друга успешно",
-          refuseFriendSuccess: "Отклонение друга успешно",
-          addFriendFail: "Не удалось добавить друга, попробуйте снова.",
-          refuseFriendFail: "Отказ от дружбы не удался, попробуйте снова.",
-          refuse: "Отклонить",
-          refused: "Отклонено",
         },
         reportNoticeWindow: {
           title: "Пожаловки",

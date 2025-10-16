@@ -15,7 +15,7 @@
       <div class="header-nav">
         <el-button 
           type="text" 
-          @click="$emit('close')"
+          @click="$emit('back')"
           class="back-btn"
         >
           <el-icon><ArrowLeft /></el-icon>
@@ -132,7 +132,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'back'])
 
 const chatStore = useChatStore()
 const { getI18nPath } = useI18nPath('message.renderer.components.homeMain')
@@ -368,7 +368,7 @@ onMounted(() => {
         min-width: 0;
         
         :deep(.auth-container) {
-          max-width: 100%;
+          max-width: 95%;
           overflow: hidden;
           
           .nickname {

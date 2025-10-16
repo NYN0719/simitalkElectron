@@ -89,7 +89,14 @@ const routes = [
 		name: 'FriendNotice',
 		component: () => import('@/views/friendNoticeWindow.vue'),
 		exact: true
-	}
+	},
+	// 举报
+	{
+		path: '/report',
+		name: 'Report',
+		component: () => import('@/views/reportNoticeWindow.vue'),
+		exact: true
+	},
 ]
 
 const router = createRouter({

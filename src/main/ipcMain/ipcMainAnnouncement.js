@@ -79,3 +79,12 @@ ipcMain.on("open-announcement-window", (event, data) => {
     });
   }
 });
+
+// 监听群公告刷新事件，转发给主窗口
+ipcMain.on('refresh-group-notice-from-announcement', (event) => {
+  // 获取主窗口并发送刷新消息
+  const mainWindow = windowManager.mainWindow;
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('refresh-group-notice');
+  }
+});

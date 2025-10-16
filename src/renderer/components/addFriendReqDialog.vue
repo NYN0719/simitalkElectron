@@ -86,6 +86,8 @@ const addFriendSend = async () => {
 };
 const cancle = () => {
   emit("update:visible", false);
+  greetWord.value = "";
+  notesWord.value = "";
 };
 </script>
 
