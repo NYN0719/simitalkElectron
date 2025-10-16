@@ -37,7 +37,7 @@ ipcMain.on("open-report-window", (event, data) => {
   const reportWindow = windowManager.createWindow(
     "report-window", // 窗口唯一标识名
     reportWindowOptions,
-    "reportWindow", // 路由路径
+    "report", // 路由路径
     data || {} // 查询参数，传递会话信息
   );
   
