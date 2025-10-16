@@ -701,9 +701,15 @@ export default {
         notificationList: {
           //Add friend tips
           added: "Added",
-          addFriendTips: "Friend add notification reminder",
           accept: "Accept",
           noMsg: "No messages",
+          title: "Friend Add Notification",
+          addFriendSuccess: "Add friend successfully",
+          refuseFriendSuccess: "Refuse friend successfully",
+          addFriendFail: "Add friend failed, please try again",
+          refuseFriendFail: "Refuse friend failed, please try again",
+          refuse: "Refuse",
+          refused: "Refused",
         },
         playvoice: {
           //Play voice
@@ -1356,17 +1362,7 @@ export default {
           addRemark: "Add remark",
         },
         friendNoticeWindow: {
-          added: "Added",
-          addFriendTips: "Friend Add Notification",
-          accept: "Accept",
-          noMsg: "No messages",
           title: "Friend Add Notification",
-          addFriendSuccess: "Add friend successfully",
-          refuseFriendSuccess: "Refuse friend successfully",
-          addFriendFail: "Add friend failed, please try again",
-          refuseFriendFail: "Refuse friend failed, please try again",
-          refuse: "Refuse",
-          refused: "Refused",
         },
         reportNoticeWindow: {
           title: "Report",

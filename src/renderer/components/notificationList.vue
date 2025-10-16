@@ -1,8 +1,7 @@
 <script setup>
-import { getCurrentInstance } from "vue";
+import { getCurrentInstance, ref } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, getUserInfo } from "@/store";
-import { getFriendListAndGroupList } from "@/common/utils/init";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { proxy } = getCurrentInstance();
@@ -14,52 +13,64 @@ import eventBus from "@/common/utils/eventBus";
 import { useChatStore } from "@/store/pinia";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import { messageIdGenerator } from "@/common/utils/encrypt";
+import { createMessage } from "@/common/plugins/globalMessage";
+import { getFriendReq } from "@/api/addressBook";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
-const props = defineProps({
-  innerDrawer: {
-    type: Boolean,
-    default: false,
-  },
-  notificationListObj: {
-    type: Array, // 根据实际情况选择合适的类型
-    required: true, // 如果这个 prop 是必需的，可以设置为 true
-  },
-});
-const emit = defineEmits(["update:modelValue"]);
-const cancelAddFriend = async () => {
-  emit("update:innerDrawer", false);
+const notificationListObj = ref([]);
+const getFriendReqList = async () => {
+  const userInfo = await getUserInfo();
+  const reData = {
+    userId: userInfo.id,
+  };
+  const userFriendReqListObj = await useAsyncData("userFriendReqList", reData);
+  if (userFriendReqListObj.resultCode === "200") {
+    notificationListObj.value = userFriendReqListObj.content.data;
+    const reqStateOneElements = notificationListObj.value.filter(element => element.reqState == 0);
+    console.log('更新好友请求数量:', reqStateOneElements.length);
+    chatStore.setFriendRequestNum(reqStateOneElements.length);
+   
+  }
 };
+getFriendReqList();
+const emit = defineEmits(["update:modelValue"]);
+
+// 关闭窗口函数
+const cancelAddFriend = () => {
+  emit("update:modelValue", false);
+};
+
 //验证好友请求
-const handleFriendReq = async (id, ind, item) => {
+const handleFriendReq = async (id, ind, item, type) => {
   try {
     const global = await getState();
     const reData = {
       userId: global.userInfo.id,
       friendUserId: id,
-      verifyState: 1, //验证状态(1:同意，2:拒绝)
+      verifyState: type, //验证状态(1:同意，2:拒绝)
     };
 
     const userVerifyFriendObj = await useAsyncData("userVerifyFriend", reData);
     if (userVerifyFriendObj.resultCode === "200") {
-      props.notificationListObj[ind].reqState = 1;
-      $message.success(getI18nPath("added"));
-
-      // 先刷新好友列表和群组列表
-      // await getFriendListAndGroupList(); // 暂时注释掉，避免循环调用
-
-      // 延迟关闭对话框，确保数据更新完成
-      setTimeout(() => {
-        cancelAddFriend();
-        // 发送欢迎消息
-        sendMsg(item);
-      }, 500);
+      // props.notificationListObj[ind].reqState = 1;
+      if (type === 1) {
+        createMessage(getI18nPath("addFriendSuccess"));
+        setTimeout(() => {
+          cancelAddFriend();
+          // 发送欢迎消息
+          sendMsg(item);
+        }, 500);
+      } else {
+        createMessage(getI18nPath("refuseFriendSuccess"));
+      }
+      // 刷新列表
+      getFriendReqList();
     } else {
-      $message.error("添加好友失败，请重试");
+      createMessage(getI18nPath("addFriendFail"));
     }
   } catch (error) {
     console.error("处理好友请求失败:", error);
-    $message.error("添加好友失败，请重试");
+    createMessage(getI18nPath("addFriendFail"));
   }
 };
 const sendMsg = async (item) => {
@@ -110,36 +121,43 @@ const sendMsg = async (item) => {
 };
 </script>
 <template>
-  <el-dialog
-    class="add-friend-dialog"
-    style="border-radius: 10px; width: 600px"
-    :model-value="innerDrawer"
-    :title="getI18nPath('addFriendTips')"
-    @close="cancelAddFriend"
-    :append-to-body="true"
-  >
+  <div>
+   
     <ul class="notification-list">
       <li v-for="(item, index) in notificationListObj" :key="item.id">
-        <!-- <el-image class="img-head" :src="item.userHeadUrl" fit="cover" /> -->
-        <CommonAvatarImage class="img-head" :url="item.userHeadUrl" :name="`user-${item.requestUserId}`" />
+        <CommonAvatarImage
+          class="img-head"
+          :url="item.userHeadUrl"
+          :name="`user-${item.requestUserId}`"
+        />
         <div class="notification-content">
-          <authBadge 
+          <authBadge
             :nickname="item.userNick"
             :userId="item.requestUserId"
             type="user"
+            class="notification-auth-badge"
           />
           <p>{{ item.reqContent }}</p>
         </div>
         <el-button
-          type="primary"
-          round
+          type="info"
           class="notification-btn"
-          v-if="item.reqState === 0"
-          @click="handleFriendReq(item.requestUserId, index, item)"
+          v-if="item.reqState == 0"
+          @click="handleFriendReq(item.requestUserId, index, item, 2)"
+          >{{ getI18nPath("refuse") }}</el-button
+        >
+        <el-button
+          type="primary"
+          class="notification-btn1"
+          v-if="item.reqState == 0"
+          @click="handleFriendReq(item.requestUserId, index, item, 1)"
           >{{ getI18nPath("accept") }}</el-button
         >
-        <el-button type="info" link disabled class="notification-btn" v-else>{{
+        <el-button type="info" link disabled class="notification-btn" v-if="item.reqState === 1">{{
           getI18nPath("added")
+        }}</el-button>
+        <el-button type="info" link disabled class="notification-btn" v-if="item.reqState === 2">{{
+          getI18nPath("refused")
         }}</el-button>
         <!-- <span v-else>已添加</span> -->
       </li>
@@ -147,66 +165,110 @@ const sendMsg = async (item) => {
         <el-empty :description="getI18nPath('noMsg')" />
       </li>
     </ul>
-  </el-dialog>
+  </div>
 </template>
 <style scoped lang="less">
 .notification-list {
   // width: 360px;
   padding: 0 20px;
   margin: 0 auto;
-  max-height: 500px;
-  min-height: 500px;
+  // max-height: 500px;
+  // height: 500px;
   overflow-y: scroll;
+  background: #fff;
+  // margin-top: 40px;
   li {
     display: flex;
     align-items: center;
     // justify-content: center;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
-    padding: 12px 0;
+    // border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+    // padding: 12px 0;
+    margin-top: 10px;
     .img-head {
       width: 36px;
       height: 36px;
       border-radius: 12px;
       margin-right: 10px;
       object-fit: cover;
+      flex-shrink: 0;
     }
     .notification-content {
-      width: 390px;
+      // width: 390px;
       height: 50px;
-      margin-right: 10px;
+      // margin-right: 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-around;
       align-items: flex-start;
       box-sizing: border-box;
-      padding-right: 30px;
+      // padding-right: 30px;
+      padding-top: 5px;
       p {
         width: 100%;
-        font-size: var(--global-font-size);
+        font-size: 12px;
         font-weight: 500;
         line-height: 22px;
         text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
         white-space: nowrap; /*让文字不换行*/
         overflow: hidden; /*超出要隐藏*/
+        color: #737373;
       }
     }
     .notification-btn {
-      width: 60px;
+      // width: 60px;
       margin-left: auto;
+      // margin-right: 10px;
+      background: #f3f3f3;
+      color: #000;
+      border: none;
     }
   }
   li:last-child {
     border-bottom: none;
   }
 }
+.notification-auth-badge {
+  color: #000;
+  font-size: 16px;
+  // width: 90%;
+  // width:calc(100% - 30px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .disCenter {
   display: flex;
   align-items: center;
   justify-content: center;
 }
-</style>
-<style>
-.add-friend-dialog {
-  app-region: no-drag;
+.toolbar {
+  height: 40px;
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-app-region: drag;
+  background: transparent;
+  border-bottom: 1px solid #e5e5e5;
+  // position: fixed;
+  // top: 0;
+  // left: 0;
+  // right: 0;
+  // z-index: 9999;
+  // background: #fff;
+
+  .toolbar-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #333;
+    }
+  }
 }
 </style>

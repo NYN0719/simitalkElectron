@@ -4,10 +4,12 @@ const { ipcMain } = require("electron");
 import windowManager from "../utils/windowManager";
 
 const friendNoticeWindowOptions = {
-  width: 500,
+  width: 600,
   height: 600,
-  minWidth: 500,
+  minWidth: 600,
   minHeight: 600,
+  maxWidth: 600,
+  maxHeight: 600,
   minimizable: false,
   backgroundColor: "#fff",
   frame: true,
