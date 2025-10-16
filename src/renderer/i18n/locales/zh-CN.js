@@ -943,6 +943,7 @@ export default {
             link: "链接",
             message: "聊天记录",
             all: "全部收藏",
+            noData: "未找到相关内容",
           },
         },
         userMenuDropdown: {

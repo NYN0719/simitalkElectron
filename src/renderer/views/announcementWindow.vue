@@ -802,7 +802,7 @@ const closeWindow = () => {
 .window-content {
   flex: 1;
   padding: 20px;
-  overflow-y: auto;
+  overflow: hidden;
   transition: padding 0.3s ease;
 }
 
@@ -872,6 +872,26 @@ const closeWindow = () => {
 .announcement-list {
   max-height: 400px;
   overflow-y: auto;
+  padding-right: 8px;
+}
+
+/* 自定义滚动条样式 */
+.announcement-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.announcement-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.announcement-list::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.announcement-list::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
 }
 
 .announcement-item {

@@ -60,10 +60,15 @@ onMounted(() => {
       color: #333333;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
+      white-space: pre-wrap;
       line-height: 1.4;
       width: 100%;
       max-width: calc(100% - 60px); /* 为右侧图标留出空间 */
+      word-break: break-all;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
     }
   }
 

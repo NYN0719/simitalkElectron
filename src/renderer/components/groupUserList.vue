@@ -330,6 +330,26 @@ onMounted(() => {
     flex: 1;
     overflow-y: auto;
     min-height: 0;
+   
+  }
+
+  /* 自定义滚动条样式 */
+  .scrollable-content::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .scrollable-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+  }
+
+  .scrollable-content::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+  }
+
+  .scrollable-content::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
   }
 
   .member-section {

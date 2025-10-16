@@ -21,12 +21,12 @@
     </div>
 
     <!-- 搜索结果列表 -->
-    <div class="search-results" v-loading="loading" ref="searchResultsRef">
+    <div class="search-results" v-loading="loading">
       <div v-if="filteredResults.length === 0" class="empty-state">
-        <el-empty description="未找到相关内容" />
+        <el-empty :description="getI18nPath('noData')" />
       </div>
       
-      <div v-else class="result-list">
+      <div v-else class="result-list" ref="searchResultsRef">
         <div 
           v-for="item in filteredResults" 
           :key="item.id" 
@@ -315,10 +315,13 @@ onMounted(() => {
 </script>
 
 <style lang="less" scoped>
+::-webkit-scrollbar{
+  width: 8px;
+}
 .search-result {
   width: 100%;
   height: 100%;
-  background-color: #F7F7F7;
+  background-color: #EDEDED;
   display: flex;
   flex-direction: column;
 }
@@ -384,7 +387,7 @@ onMounted(() => {
   padding: 16px 6%;
   overflow-y: auto;
   background-color: #EDEDED;
-  
+  margin-right: 10px;
   .empty-state {
     display: flex;
     justify-content: center;
@@ -396,7 +399,6 @@ onMounted(() => {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    
     .result-item {
       background-color: #ffffff;
       border-radius: 8px;

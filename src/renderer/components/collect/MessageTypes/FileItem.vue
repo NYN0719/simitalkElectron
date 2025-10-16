@@ -157,7 +157,11 @@ onMounted(() => {
       color: #333333;
       line-height: 20px;
       margin-bottom: 8px;
+      word-break: break-all;
+      text-overflow: ellipsis;
+      white-space: pre-wrap;
       width: 100%;
+      max-width: calc(100% - 60px); /* 为右侧图标留出空间 */
     }
     .file-size {
       font-size: 14px;
