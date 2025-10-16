@@ -34,10 +34,9 @@ export function useCollection() {
   const getCollectionsByType = async (type) => {
     loading.value = true
     try {
-      // 最近使用同步数据 ？？暂时不同步
-      // if (type === 'recent') {
-      //   await syncCollectToTable()
-      // }
+      if (type === 'recent') {
+        await syncCollectToTable()
+      }
       const list = await ipcRenderer.invoke('getCollectionListByType', type)
       collections.value = list.map((item)=>{
         return {
@@ -46,6 +45,10 @@ export function useCollection() {
           downloadStatus: item.downloadStatus??'silence',
           videoImageDownloadStatus: item.videoImageDownloadStatus??'silence',
         }
+      })
+      // 按照operateTime 排序
+      collections.value = collections.value.sort((a,b)=>{
+        return new Date(b.operateTime).getTime() - new Date(a.operateTime).getTime()
       })
     } catch (error) {
       console.error('获取收藏列表错误:', error)

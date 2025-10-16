@@ -135,7 +135,7 @@
       ref="contextMenuRef"
       :item="currentContextItem"
       @delete="handleDeleteCollection"
-      @forward="handleForwardCollection"
+      @forward="handleForwardCollectionFun"
       @close="handleCloseContextMenu"
       @multiSelect="handleMultiSelect"
     />
@@ -273,6 +273,10 @@ const handleCardClick = async (item) => {
   }
   // 点击卡片直接更新操作时间
   await handleUpdateOperateTime(item.id)
+}
+const handleForwardCollectionFun = async (item) => {
+  await handleForwardCollection(item)
+  handleUpdateOperateTime(item.id)
 }
 
 // 更新操作时间

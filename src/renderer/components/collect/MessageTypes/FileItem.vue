@@ -58,7 +58,6 @@
 
 <script setup>
 import { computed, onMounted, watch, ref, inject } from "vue";
-import { encodeFileUrl } from "@/common/utils";
 import { DOWNLOAD_STATUS } from "./index";
 import CollectCard from "../collectCard.vue";
 import { formatBytes } from "@/common/utils/index";
@@ -109,7 +108,7 @@ const handleClick = async () => {
   } else {
     const result = await window.electron.ipcRenderer.invoke(
       "open-file",
-      encodeFileUrl(props.item.localUrl)
+      props.item.localUrl
     );
     if (result.success) {
       console.log("文件打开成功");
