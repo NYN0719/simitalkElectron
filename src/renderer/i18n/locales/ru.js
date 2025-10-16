@@ -462,8 +462,8 @@ export default {
             logoutBoxTittle: "Подсказка",
             canel: "Отмена",
             confirm: "Подтвердить",
-            editProfile: "Редактировать профиль",
-            newFriend: "Уведомления о новых сообщениях",
+            editProfile: "Редактировать",
+            newFriend: "Уведомления",
             aboutSimi: "О SimiTalk",
             set: "Настройки",
           },
@@ -653,6 +653,8 @@ export default {
             groupNameNoChange:'Изменить название группы?',
             submit:'Изменить',
             cancel:'Отмена',
+            createGroup: "Начать групповой чат",
+            addFriend: "Добавить друга",
           },
           MultiSelectBar: {
             choseMsgTips: "Пожалуйста, выберите хотя бы одно сообщение",
@@ -686,6 +688,7 @@ export default {
             cancel: "Отмена",
             confirm: "Подтвердить",
             reportReasonTips: "Пожалуйста, заполните подробную причину жалобы: обязательно (2-1000 символов)",
+            submitting: "Отправка...",
           },
           SaveFileDialog: {
             title: "Подсказка",
@@ -949,7 +952,16 @@ export default {
           },
           authBadge:{
             officialAuth:'официальная сертификация',
-          }
+          },
+          startGroupChat: {
+            search:'Поддержка поиска по заметкам, никнейму, CID',
+            choseFriend:'Выбранные участники группы',
+            cancel:'Отмена',
+            confirm:'Подтвердить',
+            creatChatSuces:'Создание группы успешно',
+            creatChatFail:'Создание группы失败',
+            pleaseSelectFriends:'Пожалуйста, выберите друзей',
+          },
         },
         hook: {
           useBlack: {
@@ -1241,6 +1253,22 @@ export default {
           person: "человек",
           deleteSuccess: "Удалено успешно",
           addRemark: "Добавить заметку",
+        },
+        friendNoticeWindow: {
+          added: "Добавлено",
+          addFriendTips: "Уведомление о добавлении друга",
+          accept: "Принять",
+          noMsg: "Пока нет сообщений",
+          title: "Уведомление о добавлении друга",
+          addFriendSuccess: "Добавление друга успешно",
+          refuseFriendSuccess: "Отклонение друга успешно",
+          addFriendFail: "Не удалось добавить друга, попробуйте снова.",
+          refuseFriendFail: "Отказ от дружбы не удался, попробуйте снова.",
+          refuse: "Отклонить",
+          refused: "Отклонено",
+        },
+        reportNoticeWindow: {
+          title: "Пожаловки",
         },
       },
       composables: {

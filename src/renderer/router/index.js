@@ -43,6 +43,13 @@ const routes = [
 		component: SetupWindow,
 		exact: true
 	},
+	// 添加添加好友窗口路由
+	{
+		path: '/addFriend',
+		name: 'AddFriend',
+		component: () => import('@/views/addFriendWindow.vue'),
+		exact: true
+	},
 	// 添加群管理窗口路由
 	{
 		path: '/groupManagement',
@@ -68,6 +75,19 @@ const routes = [
 		path: '/tray-hover',
 		name: 'TrayHover',
 		component: TrayHover,
+		exact: true
+	},
+	{
+		path: '/announcement',
+		name: 'Announcement',
+		component: () => import('@/views/announcementWindow.vue'),
+		exact: true
+	},
+	// 添加好友通知窗口路由
+	{
+		path: '/friendNotice',
+		name: 'FriendNotice',
+		component: () => import('@/views/friendNoticeWindow.vue'),
 		exact: true
 	}
 ]
