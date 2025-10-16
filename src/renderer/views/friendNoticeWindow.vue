@@ -30,6 +30,12 @@ const getFriendReqList = async () => {
 };
 getFriendReqList();
 const emit = defineEmits(["update:modelValue"]);
+
+// 关闭窗口函数
+const cancelAddFriend = () => {
+  emit("update:modelValue", false);
+};
+
 //验证好友请求
 const handleFriendReq = async (id, ind, item,type) => {
   try {

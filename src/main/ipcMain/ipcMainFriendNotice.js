@@ -36,7 +36,7 @@ ipcMain.on("open-friend-notice-window", (event) => {
   const friendNoticeWindow = windowManager.createWindow(
     "friend-notice-window", // 窗口唯一标识名
     friendNoticeWindowOptions,
-    "friendNoticeWindow", // 路由路径
+    "friendNotice", // 路由路径
     {} // 查询参数
   );
   

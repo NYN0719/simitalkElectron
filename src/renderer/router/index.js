@@ -82,6 +82,13 @@ const routes = [
 		name: 'Announcement',
 		component: () => import('@/views/announcementWindow.vue'),
 		exact: true
+	},
+	// 添加好友通知窗口路由
+	{
+		path: '/friendNotice',
+		name: 'FriendNotice',
+		component: () => import('@/views/friendNoticeWindow.vue'),
+		exact: true
 	}
 ]
 
