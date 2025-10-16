@@ -1,12 +1,11 @@
 <script setup>
-import { ref, computed, watch, onMounted,onUnmounted, nextTick, h } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted, nextTick, h } from "vue";
 import { useAsyncData, shengWangGetToken, UseAsyncDataController } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
-import CommonAvatarImage from "./commonAvatarImage.vue"
+import CommonAvatarImage from "./commonAvatarImage.vue";
 import authBadge from "./authBadge.vue";
 const chatStore = useChatStore();
-
 
 import useNowSession from "@/hook/useNowSeesion";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
@@ -20,9 +19,16 @@ const { getNowSessionItem } = useNowSession();
 import { createMessage } from "@/common/plugins/globalMessage";
 import { ElMessageBox, ElCheckbox } from "element-plus";
 const apiController = new UseAsyncDataController();
-import {  getGroupList, getFriendList } from "@/common/utils/init";
-import { deleteSessionHistory, deleteSessionGroud } from "@/common/utils/ipcRendererEvents";
-import { showExitGroupConfirm, showDissolveGroupConfirm, showDeleteFriendConfirm } from "@/common/utils/confirmDialog";
+import { getGroupList, getFriendList } from "@/common/utils/init";
+import {
+  deleteSessionHistory,
+  deleteSessionGroud,
+} from "@/common/utils/ipcRendererEvents";
+import {
+  showExitGroupConfirm,
+  showDissolveGroupConfirm,
+  showDeleteFriendConfirm,
+} from "@/common/utils/confirmDialog";
 import {
   ArrowDown,
   ArrowRight,
@@ -94,8 +100,8 @@ const doDrag = (event) => {
 function removeGroupLocally(groupId) {
   try {
     let changed = false;
-    groupList.value = groupList.value.map(section => {
-      const newData = section.data.filter(item => item.id !== groupId);
+    groupList.value = groupList.value.map((section) => {
+      const newData = section.data.filter((item) => item.id !== groupId);
       if (newData.length !== section.data.length) changed = true;
       return { ...section, data: newData };
     });
@@ -111,17 +117,18 @@ function removeGroupLocally(groupId) {
 // 本地移除联系人
 function removeContactLocally(contactId) {
   try {
-    
     let changed = false;
-    friendList.value = friendList.value.map(section => {
-      const newData = section.data.filter(item => item.userId !== contactId);
+    friendList.value = friendList.value.map((section) => {
+      const newData = section.data.filter((item) => item.userId !== contactId);
       if (newData.length !== section.data.length) changed = true;
       return { ...section, data: newData };
     });
-    
+
     // 过滤掉空的分组
-    friendList.value = friendList.value.filter(section => section.data.length > 0);
-    
+    friendList.value = friendList.value.filter(
+      (section) => section.data.length > 0
+    );
+
     if (changed) {
       // 如果当前选中的是被移除的联系人，清空选中
       if (selectedfriend.value && selectedfriend.value.userId === contactId) {
@@ -129,7 +136,7 @@ function removeContactLocally(contactId) {
       }
     }
   } catch (error) {
-    console.error('removeContactLocally 错误:', error);
+    console.error("removeContactLocally 错误:", error);
   }
 }
 const stopDrag = () => {
@@ -167,12 +174,12 @@ const selectFriend = async (item) => {
     createMessage(getI18nPath("noRegistered"));
     return;
   }
-  
+
   // 关闭下拉菜单和相关状态
   showFriendMenu.value = false;
   reportShow.value = false;
   menuCooldown.value = false;
-  
+
   const obj = JSON.parse(JSON.stringify(item));
   selectedfriend.value = item;
   setState(obj, "selectedfriend");
@@ -320,10 +327,10 @@ const groupListData = computed(() => {
 function addFriendClick() {
   // 打开“添加好友”独立窗口
   try {
-    window.electron.ipcRenderer.send('open-addfriend-window');
+    window.electron.ipcRenderer.send("open-addfriend-window");
   } catch (e) {
     // 兼容无 ipcRenderer 的情况
-    console.error('ipcRenderer 不可用，无法打开添加好友窗口', e);
+    console.error("ipcRenderer 不可用，无法打开添加好友窗口", e);
   }
 }
 
@@ -357,7 +364,7 @@ const handleGroupRightClick = (event, group, groupTitle) => {
 
   // 先关闭当前菜单
   contextMenu.value.visible = false;
-  
+
   // 使用 nextTick 确保关闭后再打开新菜单
   nextTick(() => {
     contextMenu.value = {
@@ -404,7 +411,7 @@ const handleGroupSendMessage = async (targetId) => {
 const handleGroupExit = async (targetId) => {
   try {
     const result = await showExitGroupConfirm();
-    
+
     if (result.confirmed) {
       const userInfo = await getUserInfo();
       const data = {
@@ -412,13 +419,13 @@ const handleGroupExit = async (targetId) => {
         groupId: targetId,
       };
       const res = await apiController.request("signOutGroup", data);
-      
+
       if (res?.resultCode == 200) {
         createMessage(getI18nPath("groupExitSuccess"));
         removeGroupLocally(targetId);
         closeContextMenu();
         await getGroupList();
-        
+
         if (result.checkboxValue) {
           try {
             deleteSessionHistory({
@@ -429,7 +436,7 @@ const handleGroupExit = async (targetId) => {
               thirdID: targetId,
               thirdType: 1,
             });
-            if(chatStore.nowSession.thirdID == targetId){
+            if (chatStore.nowSession.thirdID == targetId) {
               chatStore.setNowSession({});
             }
             console.log("清理会话数据成功");
@@ -451,14 +458,14 @@ const handleGroupExit = async (targetId) => {
 const handleGroupDissolve = async (targetId) => {
   try {
     const result = await showDissolveGroupConfirm();
-    
+
     if (result.confirmed) {
       const userInfo = await getUserInfo();
       const res = await useAsyncData("dissGroup", {
         userId: userInfo.id,
         groupId: targetId,
       });
-      
+
       if (res?.resultCode == 200) {
         createMessage(getI18nPath("groupDissolveSuccess"));
         // 本地移除，并关闭菜单
@@ -479,8 +486,8 @@ const handleGroupDissolve = async (targetId) => {
           } catch (error) {
             console.error("清理会话数据失败:", error);
           }
-          
-          if(chatStore.nowSession.thirdID == targetId){
+
+          if (chatStore.nowSession.thirdID == targetId) {
             chatStore.setNowSession({});
           }
         } else {
@@ -503,14 +510,14 @@ const handleGroupDissolve = async (targetId) => {
 const handleContactDelete = async (targetId) => {
   try {
     const result = await showDeleteFriendConfirm();
-    
+
     if (result.confirmed) {
       const userInfo = await getUserInfo();
       const res = await useAsyncData("deleteFriend", {
         userId: userInfo.id,
         friendUserId: targetId,
       });
-      
+
       if (res?.resultCode == 200) {
         createMessage(getI18nPath("deleteFriendSuccess"));
         // 本地移除联系人，并关闭菜单
@@ -528,7 +535,7 @@ const handleContactDelete = async (targetId) => {
               thirdID: targetId,
               thirdType: 0,
             });
-            if(chatStore.nowSession.thirdID == targetId){
+            if (chatStore.nowSession.thirdID == targetId) {
               chatStore.setNowSession({});
             }
             console.log("清理会话数据成功");
@@ -584,7 +591,6 @@ const handleContactSendMessage = async (targetId) => {
     }
   }
 };
-
 
 const GROUP_COLLAPSE_KEY = "groupCollapseState";
 
@@ -656,12 +662,12 @@ function toggleFriendMenu(event) {
   if (event) {
     event.stopPropagation();
   }
-  
+
   // 如果举报框正在显示或菜单处于冷却期，不切换菜单状态
   if (reportShow.value || menuCooldown.value) {
     return;
   }
-  
+
   showFriendMenu.value = !showFriendMenu.value;
 }
 
@@ -671,7 +677,7 @@ function closeFriendMenu() {
   menuCooldown.value = false;
 }
 function openAddressBook() {
-  ipcRenderer.send('open-address-book');
+  ipcRenderer.send("open-address-book");
 }
 
 // 监听举报框状态变化
@@ -679,13 +685,13 @@ watch(reportShow, (newValue, oldValue) => {
   if (oldValue === true && newValue === false) {
     // 举报框从显示变为隐藏时，确保菜单状态重置
     showFriendMenu.value = false;
-    
+
     // 激活冷却期，防止点击事件冒泡导致菜单重新打开
     menuCooldown.value = true;
     setTimeout(() => {
       menuCooldown.value = false;
     }, 200); // 200ms 冷却期
-    
+
     // 使用 nextTick 确保状态更新完成
     nextTick(() => {
       // 状态更新完成
@@ -700,24 +706,27 @@ const handleGlobalClick = (event) => {
     showFriendMenu.value = false;
   }
 };
-const refreshAddressBook = (event,data) => {
-  if(data.friendUserIds&&data.friendUserIds.includes(nowSession.value.thirdID)) {
+const refreshAddressBook = (event, data) => {
+  if (
+    data.friendUserIds &&
+    data.friendUserIds.includes(nowSession.value.thirdID)
+  ) {
     // 如果当前的联系人是被删除的联系人，清空选中
-    chatStore.setNowSession({})
+    chatStore.setNowSession({});
     chatStore.setLastSelectedThirdID(null);
   }
   initFriendList();
-}
+};
 onMounted(() => {
   ipcRenderer.on("refreshAddressBook", refreshAddressBook);
   // 添加全局点击事件监听器
-  document.addEventListener('click', handleGlobalClick);
+  document.addEventListener("click", handleGlobalClick);
 });
 
 onUnmounted(() => {
-  ipcRenderer.removeListener("refreshAddressBook",refreshAddressBook);
+  ipcRenderer.removeListener("refreshAddressBook", refreshAddressBook);
   // 移除全局点击事件监听器
-  document.removeEventListener('click', handleGlobalClick);
+  document.removeEventListener("click", handleGlobalClick);
 });
 </script>
 <template>
@@ -731,7 +740,6 @@ onUnmounted(() => {
           </div> -->
         </div>
 
-       
         <!-- 群组分组折叠（独立控制） -->
         <li v-for="item in groupListData" :key="item.title">
           <p
@@ -772,7 +780,7 @@ onUnmounted(() => {
                 />
               </div>
               <p class="nick-name">
-                <authBadge 
+                <authBadge
                   :nickname="data.groupName"
                   :groupId="data.id"
                   type="group"
@@ -800,9 +808,9 @@ onUnmounted(() => {
             }}</span>
           </p>
           <div v-show="groupCollapse.friend">
-             <!-- 通讯录管理 -->
+            <!-- 通讯录管理 -->
             <div class="address-book-btn" @click="openAddressBook">
-              <img src="../assets/images/addressBook/address.png" alt="">
+              <img src="../assets/images/addressBook/address.png" alt="" />
               <span>{{ getI18nPath("addressBook") }}</span>
             </div>
             <div v-for="item in filteredData" :key="item.friendNickLetter">
@@ -829,14 +837,14 @@ onUnmounted(() => {
                   />
                 </div>
                 <p class="nick-name">
-                  <authBadge 
+                  <authBadge
                     :nickname="data.markName || data.userNick"
                     :userId="data.userId"
                     type="user"
                   />
                 </p>
-                <div class="notActive" v-if="data.notActive ==1">
-                  {{ getI18nPath('notActive') }}
+                <div class="notActive" v-if="data.notActive == 1">
+                  {{ getI18nPath("notActive") }}
                 </div>
               </div>
             </div>
@@ -850,6 +858,7 @@ onUnmounted(() => {
     <div
       class="friend-detail"
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
+      v-if="selectedfriend.userId || selectedfriend.id"
     >
       <div class="friend-box" v-if="selectedfriend.userId">
         <ul class="friend-info-list">
@@ -862,17 +871,19 @@ onUnmounted(() => {
             <div class="friend-info-box">
               <div class="friend-info-box-top">
                 <p class="friend-info-markName">
-                  <authBadge 
-                    :nickname="selectedfriend.markName || selectedfriend.userNick"
+                  <authBadge
+                    :nickname="
+                      selectedfriend.markName || selectedfriend.userNick
+                    "
                     :userId="selectedfriend.userId"
                     type="user"
                   />
-               </p>
-               <div
+                </p>
+                <div
                   class="friend-menu-btn"
                   @click="toggleFriendMenu($event)"
                   @click.stop
-                  v-if="selectedfriend.artificialType !=2"
+                  v-if="selectedfriend.artificialType != 2"
                 >
                   <el-icon><MoreFilled /></el-icon>
                   <UserMenuDropdown
@@ -981,22 +992,27 @@ onUnmounted(() => {
           :name="`group-${selectedfriend.id}`"
         />
         <p class="group-name">
-          <authBadge 
+          <authBadge
             :nickname="selectedfriend.groupName"
             :groupId="selectedfriend.id"
             type="group"
             :showAuthText="true"
           />
         </p>
-        <p class="group-send-btn" @click="sendMsg(1)">{{ getI18nPath('joinGroup') }}</p>
+        <p class="group-send-btn" @click="sendMsg(1)">
+          {{ getI18nPath("joinGroup") }}
+        </p>
         <!-- <p class="group-del">删除并退出群聊</p> -->
       </div>
       <!-- 空状态 -->
-      <div v-else style="app-region: drag;">
-        <img src="../assets/images/simiEmpty.png" alt="">
-      </div>
     </div>
-
+    <div
+      v-else
+      :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
+      class="friend-detail empty-detail"
+    >
+      <img src="../assets/images/simiEmpty.png" alt="" />
+    </div>
     <!-- 通用右键菜单 -->
     <UniversalContextMenu
       :visible="contextMenu.visible"
@@ -1049,7 +1065,7 @@ onUnmounted(() => {
       }
     }
   }
-  
+
   .address-book-btn {
     display: flex;
     align-items: center;
@@ -1057,20 +1073,20 @@ onUnmounted(() => {
     padding: 5px 15px;
     margin: 10px 15px;
     background: #fff;
-    border-radius:8px;
+    border-radius: 8px;
     cursor: pointer;
     transition: background-color 0.2s;
-    
+
     &:hover {
       background: #ececec;
     }
-    
+
     img {
       width: 28px;
       height: 28px;
       margin-right: 6px;
     }
-    
+
     span {
       font-size: 14px;
       color: #333;
@@ -1139,7 +1155,7 @@ onUnmounted(() => {
               max-width: 100%;
               display: inline-flex;
               align-items: center;
-              
+
               .nickname {
                 font-size: var(--global-font-size);
                 font-weight: 500;
@@ -1149,26 +1165,26 @@ onUnmounted(() => {
                 flex: 1;
                 min-width: 0;
               }
-              
+
               // 用户认证容器样式
               &.user-auth {
                 max-width: calc(100% - 4px);
                 margin: 0 2px;
                 min-width: 0;
-                
+
                 .user-auth-icon {
                   width: 16px;
                   height: 16px;
                   margin-right: 3px;
                   flex-shrink: 0;
                 }
-                
+
                 .nickname {
                   flex: 1;
                   min-width: 0;
                 }
               }
-              
+
               // 群组认证样式
               .group-auth-badge {
                 width: 16px;
@@ -1223,7 +1239,6 @@ onUnmounted(() => {
     overflow: hidden; /*超出要隐藏*/
     background-color: #fff;
     position: relative;
-    app-region: drag;
 
     .friend-detail-menu-btn {
       position: absolute;
@@ -1311,7 +1326,6 @@ onUnmounted(() => {
               display: flex;
               align-items: center;
               justify-content: space-between;
-              
             }
             .friend-info-markName {
               width: calc(100% - 65px);
@@ -1321,13 +1335,12 @@ onUnmounted(() => {
               margin: 8px 0;
               :deep(.auth-container) {
                 overflow: hidden;
-                
+
                 .nickname {
                   display: inline-block;
                   overflow: hidden;
                   text-overflow: ellipsis;
                   white-space: nowrap;
-
                 }
               }
             }
@@ -1408,11 +1421,11 @@ onUnmounted(() => {
         white-space: nowrap;
         text-align: center;
         overflow: hidden;
-        
+
         :deep(.auth-container) {
           max-width: 100%;
           overflow: hidden;
-          
+
           .nickname {
             text-align: center;
             overflow: hidden;
@@ -1453,10 +1466,16 @@ onUnmounted(() => {
     margin-right: 15px;
   }
 }
+.empty-detail{
+  app-region: drag;
+}
 </style>
 <style>
 /* 确保消息框与遮罩不受窗口可拖拽区域影响，按钮可点击 */
-.el-overlay, .el-message-box, .el-message-box__btns, .el-message-box__btns .el-button,
+.el-overlay,
+.el-message-box,
+.el-message-box__btns,
+.el-message-box__btns .el-button,
 .group-name-confirm-dialogFriendList {
   -webkit-app-region: no-drag;
 }
@@ -1468,11 +1487,15 @@ onUnmounted(() => {
   height: 16px;
 }
 
-.group-name-confirm-dialogFriendList .el-checkbox__input.is-checked .el-checkbox__inner {
+.group-name-confirm-dialogFriendList
+  .el-checkbox__input.is-checked
+  .el-checkbox__inner {
   border-radius: 50% !important;
 }
 
-.group-name-confirm-dialogFriendList .el-checkbox__input.is-checked .el-checkbox__inner::after {
+.group-name-confirm-dialogFriendList
+  .el-checkbox__input.is-checked
+  .el-checkbox__inner::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -1495,7 +1518,7 @@ onUnmounted(() => {
 .group-name-confirm-dialogFriendList .el-message-box__content {
   max-height: none !important;
   overflow: visible !important;
-} 
+}
 /* 群名称修改确认对话框样式 */
 .group-name-confirm-dialogFriendList {
   text-align: center;
@@ -1518,7 +1541,7 @@ onUnmounted(() => {
 
 .group-name-confirm-dialogFriendList .el-message-box__btns {
   text-align: center;
-  padding-bottom:15px;
+  padding-bottom: 15px;
   padding-top: 30px;
 }
 
