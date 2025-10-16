@@ -114,6 +114,7 @@ export default {
           chatList:{
             unreadMsg: `непрочитанных сообщений`,
             newMsg: `новых сообщений`,
+            systemNoticeAllRead: "Все прочитано",
           },
           chatItemDisplay: {
             articleNode: {

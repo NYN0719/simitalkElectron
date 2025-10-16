@@ -8,11 +8,13 @@
         </div>
         <div>{{ msgContent.title }}</div>
         <div>{{ msgContent.mainBody }}</div>
-        <div class="button" @click="handleClick">知道了</div>
+        <div class="button" @click="handleRead" v-if="chatItem.isUnread == 1">知道了</div>
     </div>
 </template>
 <script setup>
 import { computed } from 'vue'
+
+const ipcRenderer = window.electron.ipcRenderer;
 
 const props = defineProps({
     chatItem: {
@@ -33,8 +35,8 @@ const msgContent = computed(() => {
     return content[locateMap[locale]]
 });
 
-const handleClick = () => {
-    console.log('handleClick')
+const handleRead = () => {
+    ipcRenderer.send("readSystemNotice", {...props.chatItem});
 }
 </script>
 <style scoped lang="less">

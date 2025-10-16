@@ -95,7 +95,7 @@ ipcMain.handle("getUnReadInfo", async (event, data) => {
     console.error("Error fetching unread count:", error);
   });
   const [earliestUnreadMsg, unreadCount, includeCallList] = results;
-  if(unreadCount){
+  if(unreadCount && data.thirdType != 2){
     ChatManager.clearSessionMsgUnreadStatus(data.thirdID, data.thirdType);
   }
   
@@ -107,8 +107,9 @@ ipcMain.handle("getUnReadInfo", async (event, data) => {
 })
 
 ipcMain.on("clearSessionMsgUnreadStatus", async (event, data) => {
+  if(data.thirdType == 2 || data.thirdId == "system") return;
   ChatManager.clearSessionMsgUnreadStatus(data.thirdID, data.thirdType);
-  if(data.clearSessionCount && data.thirdType != 2 && data.thirdId != "system"){
+  if(data.clearSessionCount){
     SessionManager.updateSessionByThirdID(data.thirdID,{unreadNum:0});
   }
   

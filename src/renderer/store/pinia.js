@@ -280,8 +280,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
 
   async function updateDataChat(data) {
+    console.log("updateDataChat", data);
     const { thirdID, clientMsgID, ...otherData } = data;
-    if (Number(nowSession.value.thirdID) === Number(thirdID)) {
+    if (Number(nowSession.value.thirdID) === Number(thirdID) || thirdID === "system") {
       let updated = false;
       for (let i = 0; i < chatList.value.length; i++) {
         const item = chatList.value[i];

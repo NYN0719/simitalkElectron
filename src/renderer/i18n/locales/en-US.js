@@ -113,6 +113,7 @@ export default {
         chatList:{
           unreadMsg: `unread messages`,
           newMsg: `new messages`,
+          systemNoticeAllRead: "All read",
         },
         chatItemDisplay: {
           articleNode: {

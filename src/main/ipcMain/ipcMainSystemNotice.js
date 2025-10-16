@@ -4,11 +4,44 @@ import SessionManager from '../SQLite/sessionManager.ts'
 import { notifyRendererSession } from "../handleMessage/session";
 import { useAsyncData } from "../http/index";
 import { getLocalLanguage } from "../utils/i18n";
+import { ipcMain } from "electron";
 
 const THIRD_ID = "system";
 let sessionName = "系统通知";
 let sessionPic = "defultImg.png";
 const thirdType = 2;
+const chatType = 2;
+
+ipcMain.on("readSystemNotice", async(event, data) => {
+    ChatManager.updateChatData(data.clientMsgID, data.sessionID, { isUnread: 0 })
+    updateDataChat({
+        ...data,
+        thirdID: THIRD_ID,
+        isUnread: 0,
+    });
+
+    const locleData = await SessionManager.getSessionByThirdID(THIRD_ID);
+    if(locleData && locleData.length > 0){
+        const locleDataObj = locleData[0];
+        locleDataObj.unreadNum = Math.max(locleDataObj.unreadNum - 1, 0);
+        
+        SessionManager.updateSessionByThirdID(THIRD_ID,locleDataObj)
+        await notifyRendererSession()
+    }
+})
+
+ipcMain.on("readAllSystemNotice", async(event, data) => {
+    ChatManager.clearSessionMsgUnreadStatus( THIRD_ID, chatType);
+
+    const locleData = await SessionManager.getSessionByThirdID(THIRD_ID);
+    if(locleData && locleData.length > 0){
+        const locleDataObj = locleData[0];
+        locleDataObj.unreadNum = 0;
+        
+        SessionManager.updateSessionByThirdID(THIRD_ID,locleDataObj)
+        await notifyRendererSession()
+    }
+})
 
 export async function handleSystemNoticeMessage(message) {
     if(!message.message || message.message.length < 0) {
@@ -33,6 +66,7 @@ async function addLocalData(message) {
         msgTime: Date.now(),
         //文本消息内容
         msgContent: JSON.stringify(message.messageBody),
+        isUnread: 1,
     }
     await ChatManager.insertChatData({ ...msgData, sessionID: THIRD_ID, chatType: 2 })
     pushDataChat({ msgData, thirdID: THIRD_ID, isSelf: false })

@@ -27,13 +27,16 @@
         <SensitiveWordsCheck :msg="itemData" />
       </template>
     </VirtList>
-    <div v-if="chatStore.unreadInfo.unreadCount > 4" class="unread-reminder" @click="locateUnreadMsg">
+    <div v-if="nowSession.thirdType != 2 && chatStore.unreadInfo.unreadCount > 4" class="unread-reminder" @click="locateUnreadMsg">
       <img src="@/assets/doubleArrow.svg" />
       {{unreadInfo.unreadCount>99?'99+':unreadInfo.unreadCount}} {{ getI18nPath("unreadMsg") }}
     </div>
-    <div v-if="unreadInfo.unreadNewMsgCount > 0" class="newMsg-reminder" @click="locateNewMsg">
+    <div v-if="nowSession.thirdType != 2 && unreadInfo.unreadNewMsgCount > 0" class="newMsg-reminder" @click="locateNewMsg">
       <img src="@/assets/doubleArrow.svg" />
       {{unreadInfo.unreadNewMsgCount>99?'99+':unreadInfo.unreadNewMsgCount}} {{ getI18nPath("newMsg") }}
+    </div>
+    <div v-if="nowSession.thirdType == 2 && chatStore.unreadInfo.unreadCount > 1" class="system-notice-reminder" @click="readAllSystemNotice">
+      {{ getI18nPath("systemNoticeAllRead") }}
     </div>
     <AddFriendReqDialog v-model:visible="addFriendShow" :userId="nowSession.thirdID" />
   </div>
@@ -331,6 +334,10 @@ function locateNewMsg(){
   
 }
 
+function readAllSystemNotice(){
+  window.electron.ipcRenderer.send("readAllSystemNotice");
+}
+
 </script>
 
 <style scoped lang="less">
@@ -370,5 +377,16 @@ function locateNewMsg(){
 }
 .newMsg-reminder img{
   transform: rotate(180deg);
+}
+.system-notice-reminder{
+  position: absolute;
+  top: 16px;
+  right: 0;
+  background: #FFF;
+  color: #1677ff;
+  padding: 8px 10px 8px 20px;
+  border-radius: 16px 0 0 16px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(22,119,255,0.12);
 }
 </style>
