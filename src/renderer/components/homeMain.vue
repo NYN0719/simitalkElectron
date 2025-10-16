@@ -1047,6 +1047,34 @@ const isMac = ref(false);
 
 onMounted(async () => {
   chatStore.userInfo = await getUserInfo();
+  
+  // 监听协议调用事件
+  ipcRenderer.on('protocol-open-chat', (event, data) => {
+    console.log('收到协议调用 - 打开聊天:', data);
+    // 这里可以添加打开特定聊天的逻辑
+    if (data.type === 'user' && data.userId) {
+      // 打开与特定用户的聊天
+      // 可以根据userId查找对应的会话并打开
+    } else if (data.type === 'group' && data.groupId) {
+      // 打开与特定群组的聊天
+      // 可以根据groupId查找对应的会话并打开
+    }
+  });
+  
+  ipcRenderer.on('protocol-add-friend', (event, data) => {
+    console.log('收到协议调用 - 添加好友:', data);
+    // 打开添加好友功能
+    showAddMenu.value = true;
+    // 可以进一步打开添加好友的对话框
+  });
+  
+  ipcRenderer.on('protocol-create-group', (event, data) => {
+    console.log('收到协议调用 - 创建群组:', data);
+    // 打开创建群组功能
+    showAddMenu.value = true;
+    // 可以进一步打开创建群组的对话框
+  });
+  
   // 监听群邀请横幅事件
   ipcRenderer.on('group-invite-banner', (event, data) => {
 

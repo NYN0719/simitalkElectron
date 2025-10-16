@@ -63,6 +63,57 @@ let searchWindow = null;
 let tray = null;
 let unreadCount = 0; // 未读消息计数
 
+// 处理协议调用的函数
+function handleProtocolCall(url) {
+  console.log('处理协议调用:', url);
+  
+  try {
+    const urlObj = new URL(url);
+    const action = urlObj.searchParams.get('action');
+    const params = Object.fromEntries(urlObj.searchParams);
+    
+    console.log('协议参数:', { action, params });
+    
+    // 显示窗口
+    if (myWindow) {
+      if (myWindow.isMinimized()) {
+        myWindow.restore();
+      }
+      myWindow.show();
+      myWindow.focus();
+    }
+    
+    // 根据不同的action执行不同的操作
+    switch (action) {
+      case 'chat':
+        // 打开聊天功能
+        const userId = params.userId;
+        const groupId = params.groupId;
+        if (userId) {
+          myWindow.webContents.send('protocol-open-chat', { userId, type: 'user' });
+        } else if (groupId) {
+          myWindow.webContents.send('protocol-open-chat', { groupId, type: 'group' });
+        }
+        break;
+        
+      case 'add-friend':
+        // 打开添加好友功能
+        myWindow.webContents.send('protocol-add-friend', params);
+        break;
+        
+      case 'create-group':
+        // 打开创建群组功能
+        myWindow.webContents.send('protocol-create-group', params);
+        break;
+        
+      default:
+        console.log('未知的协议操作:', action);
+    }
+  } catch (error) {
+    console.error('处理协议调用时出错:', error);
+  }
+}
+
 import "./update";
 import { getI18nMainPath } from "./utils/i18n";
 
@@ -559,6 +610,36 @@ if (!gotTheLock) {
     });
     // Set app user model id for windows
     electronApp.setAppUserModelId(appId);
+
+    // 注册自定义协议
+    const protocolName = 'simitalk';
+    if (process.defaultApp) {
+      if (process.argv.length >= 2) {
+        app.setAsDefaultProtocolClient(protocolName, process.execPath, [path.resolve(process.argv[1])]);
+      }
+    } else {
+      app.setAsDefaultProtocolClient(protocolName);
+    }
+
+    // 处理协议调用
+    app.on('open-url', (event, url) => {
+      console.log('收到协议调用:', url);
+      handleProtocolCall(url);
+    });
+
+    // Windows 处理协议调用
+    app.on('second-instance', (event, commandLine, workingDirectory) => {
+      console.log('收到协议调用 (Windows):', commandLine);
+      const url = commandLine.find(arg => arg.startsWith(`${protocolName}://`));
+      if (url) {
+        handleProtocolCall(url);
+      }
+      // 显示窗口
+      if (myWindow) {
+        if (myWindow.isMinimized()) myWindow.restore();
+        myWindow.focus();
+      }
+    });
 
     // Default open or close DevTools by F12 in development
     app.on("browser-window-created", (_, window) => {
