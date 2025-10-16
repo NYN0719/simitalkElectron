@@ -329,6 +329,7 @@ const showMore = async () => {
 
 // 显示群成员列表
 const showGroupUserList = () => {
+  searchGroupName.value = "";
   if (nowSession.value.thirdType === 1) {
     showGroupUserListDialog.value = true;
     nextTick(() => {
