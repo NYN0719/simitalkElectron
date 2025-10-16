@@ -245,7 +245,13 @@ onMounted(() => {
     setState(false, "sessionListFoldStatus");
   });
 });
-
+const getIconUrl = (activeIcon, inactiveIcon, index) => {
+  if(navInd.value == index){
+    return new URL(`../assets/images/${activeIcon}`, import.meta.url).href;
+  }else{
+    return new URL(`../assets/images/${inactiveIcon}`, import.meta.url).href;
+  }
+}
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
   // 清理 IPC 监听器
@@ -260,7 +266,7 @@ onBeforeUnmount(() => {
       </li>
       <li>
         <img
-          :src="`../assets/images/${navInd === 1?'chaticon-chat.png':'chaticon.png'}`"
+          :src="getIconUrl('chaticon-chat.png', 'chaticon.png', 1)"
           alt=""
           class="icon-nav"
           @click="navInd === 1?jumpUnreadSession:toggleNav(1)"
@@ -271,7 +277,7 @@ onBeforeUnmount(() => {
       </li>
       <li>
         <img
-          :src="`../assets/images/${navInd === 2?'txl_click-chat.png':'txl_click.png'}`"
+          :src="getIconUrl('txl_click-chat.png', 'txl_click.png', 2)"
           alt=""
           class="icon-nav"
           @click="navInd === 2?'':toggleNav(2)"
@@ -279,7 +285,7 @@ onBeforeUnmount(() => {
       </li>
       <li>
         <img
-          :src="`../assets/images/${navInd === 3?'collect-select.png':'collect.png'}`"
+          :src="getIconUrl('collect-select.png', 'collect.png', 3)"
           alt=""
           class="icon-nav"
           @click="navInd === 3?'':toggleNav(3)"
