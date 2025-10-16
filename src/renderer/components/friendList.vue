@@ -992,7 +992,7 @@ onUnmounted(() => {
         <!-- <p class="group-del">删除并退出群聊</p> -->
       </div>
       <!-- 空状态 -->
-      <div v-else>
+      <div v-else style="app-region: drag;">
         <img src="../assets/images/simiEmpty.png" alt="">
       </div>
     </div>
@@ -1031,6 +1031,7 @@ onUnmounted(() => {
     top: 0;
     z-index: 1;
     background: #fff;
+    app-region: drag;
     .el-icon-menu {
       width: 1.5em;
       height: 1.5em;
