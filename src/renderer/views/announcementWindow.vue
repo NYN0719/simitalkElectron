@@ -54,7 +54,7 @@
           v-for="(item, index) in announcementArr"
           :key="index"
           @contextmenu.prevent="handleCardRightClick(item, $event)"
-          @click.stop="handleCardClick(item, $event)"
+          @auxclick="handleCardAuxClick(item, $event)"
         >
           <div class="user-info">
             <CommonAvatarImage
@@ -91,7 +91,11 @@
             </div>
           </div>
           <div class="announcement-content">
-            <div class="announcement-text">{{ item.groupNotice }}</div>
+            <div 
+              class="announcement-text" 
+              @contextmenu.prevent="handleCardRightClick(item, $event)"
+              @auxclick="handleCardAuxClick(item, $event)"
+            >{{ item.groupNotice }}</div>
           </div>
           
           <!-- 右键菜单 -->
@@ -331,6 +335,14 @@ const submit = async () => {
 
 // 处理右键菜单
 const handleCardRightClick = (item, event) => {
+  console.log('handleCardRightClick triggered:', {
+    platform: navigator.platform,
+    eventType: event.type,
+    button: event.button,
+    buttons: event.buttons
+  });
+  
+  // 所有平台：右键点击触发菜单
   // 关闭其他菜单
   announcementArr.value.forEach((ele) => {
     if (ele !== item) {
@@ -341,30 +353,27 @@ const handleCardRightClick = (item, event) => {
   // 显示当前菜单
   item.flag = true;
   
-  // 计算菜单位置（基于鼠标右键位置）
+  // 计算菜单位置（基于鼠标点击位置相对于卡片的位置）
+  const rect = event.currentTarget.getBoundingClientRect();
   const clickX = event.clientX;
   const clickY = event.clientY;
+  
+  // 计算相对于卡片的位置
+  let x = clickX - rect.left;
+  let y = clickY - rect.top;
   
   // 菜单尺寸（估算）
   const menuWidth = 120;
   const menuHeight = 120;
   
-  // 获取窗口尺寸
-  const windowWidth = window.innerWidth;
-  const windowHeight = window.innerHeight;
-  
-  // 计算菜单位置，防止超出窗口边界
-  let x = clickX;
-  let y = clickY;
-  
-  // 如果菜单会超出右边界，则向左调整
-  if (x + menuWidth > windowWidth) {
-    x = windowWidth - menuWidth - 10;
+  // 边界检测：防止菜单超出卡片右边
+  if (x + menuWidth > rect.width) {
+    x = rect.width - menuWidth - 10;
   }
   
-  // 如果菜单会超出下边界，则向上调整
-  if (y + menuHeight > windowHeight) {
-    y = windowHeight - menuHeight - 10;
+  // 边界检测：防止菜单超出卡片底部
+  if (y + menuHeight > rect.height) {
+    y = rect.height - menuHeight - 10;
   }
   
   // 确保不会是负值
@@ -377,53 +386,17 @@ const handleCardRightClick = (item, event) => {
   };
 };
 
-// 处理卡片点击
-const handleCardClick = (item, event) => {
-  // 关闭其他菜单
-  announcementArr.value.forEach((ele) => {
-    if (ele !== item) {
-      ele.flag = false;
-    }
+// 处理辅助点击（Mac双指触控）
+const handleCardAuxClick = (item, event) => {
+  console.log('handleCardAuxClick triggered:', {
+    platform: navigator.platform,
+    eventType: event.type,
+    button: event.button,
+    buttons: event.buttons
   });
   
-  // 切换当前菜单
-  item.flag = !item.flag;
-  
-  // 如果菜单要显示，计算位置
-  if (item.flag) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    
-    // 获取鼠标点击位置
-    const clickX = event.clientX;
-    const clickY = event.clientY;
-    
-    // 计算相对于卡片的位置
-    let x = clickX - rect.left;
-    let y = clickY - rect.top;
-    
-    // 菜单尺寸（估算）
-    const menuWidth = 120;
-    const menuHeight = 120; // 根据菜单项数量调整
-    
-    // 边界检测：防止菜单超出卡片右边
-    if (x + menuWidth > rect.width) {
-      x = rect.width - menuWidth - 10;
-    }
-    
-    // 边界检测：防止菜单超出卡片底部
-    if (y + menuHeight > rect.height) {
-      y = rect.height - menuHeight - 10;
-    }
-    
-    // 确保不会是负值
-    x = Math.max(10, x);
-    y = Math.max(10, y);
-    
-    menuPosition.value = {
-      x: x,
-      y: y
-    };
-  }
+  // Mac平台：双指触控触发菜单
+  handleCardRightClick(item, event);
 };
 
 // 菜单操作
@@ -470,12 +443,19 @@ const menuItem = async (item, type) => {
   } else if (type === '3') {
     // 复制公告
     try {
+      // 检查是否有选中的文本
+      const selection = window.getSelection();
+      const selectedText = selection.toString().trim();
+      
+      // 如果有选中文本，复制选中的文本；否则复制整个公告
+      const textToCopy = selectedText || item.groupNotice;
+      
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(item.groupNotice);
+        await navigator.clipboard.writeText(textToCopy);
       } else {
         // 兼容方案
         const textArea = document.createElement('textarea');
-        textArea.value = item.groupNotice;
+        textArea.value = textToCopy;
         textArea.style.position = 'fixed';
         textArea.style.left = '-999999px';
         document.body.appendChild(textArea);
@@ -483,6 +463,10 @@ const menuItem = async (item, type) => {
         document.execCommand('copy');
         document.body.removeChild(textArea);
       }
+      
+      // 清除选择
+      selection.removeAllRanges();
+      
       createMessage(getI18nPath('copySuccess'));
     } catch (error) {
       console.error('复制失败:', error);
@@ -999,6 +983,8 @@ const closeWindow = () => {
   color: #333;
   white-space: pre-wrap;
   word-break: break-word;
+  user-select: text;
+  cursor: text;
 }
 
 /* 公告编辑复制菜单 */
