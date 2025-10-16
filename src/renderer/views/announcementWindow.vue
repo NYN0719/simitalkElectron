@@ -300,10 +300,13 @@ const submit = async () => {
   }
 
   try {
+    // 将换行符转义为 \\n（后端期望的格式）
+    const formattedContent = textarea.value.replace(/\n/g, "\\n");
+    
     const obj = {
       userId: props.value.userInfoMsg?.id,
       groupId: props.value.nowSession?.thirdID,
-      groupNotice: textarea.value,
+      groupNotice: formattedContent,
       groupNoticeId: groupNoticeId.value || "",
     };
     
@@ -526,28 +529,61 @@ const handleEnterKey = (event) => {
   const lines = textBeforeCursor.split('\n');
   const currentLine = lines[lines.length - 1];
   
-  // 检查当前行是否以列表符号开始
-  const bulletMatch = currentLine.match(/^(\s*)(•\s)/);
-  const numberedMatch = currentLine.match(/^(\s*)(\d+\.\s)/);
+  // 检查当前行是否以列表符号开始（同时捕获内容部分）
+  const bulletMatch = currentLine.match(/^(\s*)(•\s)(.*)$/);
+  const numberedMatch = currentLine.match(/^(\s*)(\d+\.\s)(.*)$/);
   
   if (bulletMatch) {
-    // 当前是无序列表，继续添加 •
-    event.preventDefault();
     const indent = bulletMatch[1];
-    const newText = textarea.value.substring(0, cursorPos) + '\n' + indent + '• ' + textarea.value.substring(cursorPos);
-    textarea.value = newText;
-    textarea.setSelectionRange(cursorPos + indent.length + 3, cursorPos + indent.length + 3);
-    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    const listMarker = bulletMatch[2];
+    const content = bulletMatch[3];
+    
+    // 如果当前行只有列表符号，没有内容，则取消列表模式
+    if (content.trim() === '') {
+      event.preventDefault();
+      // 删除当前行的列表符号
+      const lineStart = cursorPos - currentLine.length;
+      const newText = textarea.value.substring(0, lineStart) + '\n' + textarea.value.substring(cursorPos);
+      textarea.value = newText;
+      textarea.setSelectionRange(lineStart + 1, lineStart + 1);
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      // 重置列表状态
+      listState.value.type = null;
+      listState.value.number = 1;
+    } else {
+      // 继续添加无序列表
+      event.preventDefault();
+      const newText = textarea.value.substring(0, cursorPos) + '\n' + indent + '• ' + textarea.value.substring(cursorPos);
+      textarea.value = newText;
+      textarea.setSelectionRange(cursorPos + indent.length + 3, cursorPos + indent.length + 3);
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    }
   } else if (numberedMatch) {
-    // 当前是有序列表，继续添加下一个编号
-    event.preventDefault();
     const indent = numberedMatch[1];
     const currentNumber = parseInt(numberedMatch[2]);
-    const nextNumber = currentNumber + 1;
-    const newText = textarea.value.substring(0, cursorPos) + '\n' + indent + nextNumber + '. ' + textarea.value.substring(cursorPos);
-    textarea.value = newText;
-    textarea.setSelectionRange(cursorPos + indent.length + nextNumber.toString().length + 3, cursorPos + indent.length + nextNumber.toString().length + 3);
-    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    const content = numberedMatch[3];
+    
+    // 如果当前行只有列表符号，没有内容，则取消列表模式
+    if (content.trim() === '') {
+      event.preventDefault();
+      // 删除当前行的列表符号
+      const lineStart = cursorPos - currentLine.length;
+      const newText = textarea.value.substring(0, lineStart) + '\n' + textarea.value.substring(cursorPos);
+      textarea.value = newText;
+      textarea.setSelectionRange(lineStart + 1, lineStart + 1);
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      // 重置列表状态
+      listState.value.type = null;
+      listState.value.number = 1;
+    } else {
+      // 继续添加有序列表
+      event.preventDefault();
+      const nextNumber = currentNumber + 1;
+      const newText = textarea.value.substring(0, cursorPos) + '\n' + indent + nextNumber + '. ' + textarea.value.substring(cursorPos);
+      textarea.value = newText;
+      textarea.setSelectionRange(cursorPos + indent.length + nextNumber.toString().length + 3, cursorPos + indent.length + nextNumber.toString().length + 3);
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    }
   } else if (listState.value.type === 'numbered') {
     // 如果当前处于有序列表状态，但当前行不是列表格式，则添加下一个编号
     event.preventDefault();
