@@ -948,6 +948,7 @@ export default {
               link: "Ссылки",
               message: "История чата",
               all: "Все избранное",
+              noData: "Пока нет данных",
             },
           },
           authBadge:{

@@ -961,6 +961,7 @@ export default {
             link: "Links",
             message: "Chat Records",
             all: "All Collections",
+            noData: "No data",
           },
         },
         addFriendReqDialog: {

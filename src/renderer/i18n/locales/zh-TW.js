@@ -916,7 +916,7 @@ export default {
             search:'搜尋文件、連結、聊天記錄',
             all:'全部收藏',
             recent:'最近使用',
-            link:'連結',
+            link:'鏈接',
             img:'圖片與視頻',
             message:'聊天記錄',
             file:'文件',
@@ -944,6 +944,7 @@ export default {
             link:'連結',
             message:'聊天記錄',
             all:'全部收藏',
+            noData:'未找到相關內容',
           }
         },
         userMenuDropdown: {
