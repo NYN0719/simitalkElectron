@@ -335,7 +335,7 @@ onMounted(() => {
 
   /* 自定义滚动条样式 */
   .scrollable-content::-webkit-scrollbar {
-    width: 4px;
+    width: 8px;
   }
 
   .scrollable-content::-webkit-scrollbar-track {
