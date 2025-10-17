@@ -112,8 +112,10 @@ export async function getCollectMediaList({id,collectId,source}) {
         continue;
       }
     }
-
-    return mediaItems;
+    // 收藏媒体消息按照收藏时间排序
+    return mediaItems.sort((a,b)=>{
+      return new Date(b.createTime).getTime() - new Date(a.createTime).getTime()
+    })
   } catch (error) {
     console.error("Get media list error:", error);
     return [];

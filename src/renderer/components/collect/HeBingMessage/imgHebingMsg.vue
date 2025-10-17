@@ -114,17 +114,18 @@ onMounted(() => {
   position: relative;
   cursor: pointer;
   .item-preview {
-    width: 100px;
-    height: 100px;
-    overflow: hidden;
     margin-bottom: 12px;
     position: relative;
     border-radius: 2px;
     background-color: #f5f5f5;
     img {
-      width: 100px;
-      height: 100px;
-      object-fit: cover;
+      max-width: 250px;
+      max-height: 300px;
+      width: auto;
+      height: auto;
+      cursor: pointer;
+      object-fit: contain;
+      border-radius: 4px;
     }
     
     .preview-placeholder {

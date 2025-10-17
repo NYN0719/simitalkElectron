@@ -39,6 +39,14 @@ const getFileTypeImagesByUrl = (fileUrl) => {
             return defaultImage;
         }
         const fileTypeImages = {
+            "jpg,png,jpeg,gif,bmp,webp": new URL(
+                "@/assets/images/filetype/filetype_0.png",
+                import.meta.url
+            ).href,
+            "mp4,avi,mov,wmv,flv,mkv": new URL(
+                "@/assets/images/filetype/filetype_1.png",
+                import.meta.url
+            ).href,
             "docx,doc": new URL(
                 "@/assets/images/filetype/filetype_2.png",
                 import.meta.url

@@ -209,8 +209,10 @@ onMounted(async () => {
   position: relative;
 
   .item-preview {
-    width: 100px;
-    height: 100px;
+    width: 100%;
+    height: 100%;
+    max-width: 100px;
+    max-height: 100px;
     border-radius: 2px;
     overflow: hidden;
     margin-bottom: 12px;

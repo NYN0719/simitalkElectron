@@ -129,8 +129,10 @@ onMounted(() => {
   position: relative;
   cursor: pointer;
   .item-preview {
-    width: 100px;
-    height: 100px;
+    width: 100%;
+    height: 100%;
+    max-width: 100px;
+    max-height: 100px;
     overflow: hidden;
     margin-bottom: 12px;
     position: relative;
