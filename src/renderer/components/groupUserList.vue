@@ -12,7 +12,7 @@
       />
     </div>
     <div class="group-user-header">
-      <div class="header-nav">
+      <div class="header-nav"  @click="$emit('back', { instant: true })">
         <el-button 
           type="text" 
           @click="$emit('back', { instant: true })"
@@ -30,8 +30,9 @@
       <!-- 群主 -->
       <div v-if="filteredGroupOwner" class="member-section">
         <div class="section-header">{{ getI18nPath("groupMaster") }}</div>
-        <div class="member-item" @click="handleMemberClick(filteredGroupOwner)">
-          <div class="member-avatar" @click.stop="openUserInfoCard(filteredGroupOwner, $event)">
+        <div class="member-item" @click="handleMemberClick(filteredGroupOwner)"
+         >
+          <div class="member-avatar">
             <CommonAvatarImage
               :style="{
                 border: filteredGroupOwner.isDeputyGroupMaster === 1
@@ -41,7 +42,8 @@
                     : '3px solid transparent',
                 borderRadius: '12px'
               }"
-              :src="filteredGroupOwner.userHeadUrl"
+              :url="filteredGroupOwner.userHeadUrl"
+              :name="`user-${filteredGroupOwner.userId}`"
               :nickname="filteredGroupOwner.userNick"
               :size="32"
             />
@@ -65,8 +67,9 @@
           :key="admin.userId"
           class="member-item"
           @click="handleMemberClick(admin)"
+          @click.stop="openUserInfoCard(admin, $event)"
         >
-          <div class="member-avatar" @click.stop="openUserInfoCard(admin, $event)">
+          <div class="member-avatar">
             <CommonAvatarImage
               :style="{
                 border: admin.isDeputyGroupMaster === 1
@@ -76,7 +79,8 @@
                     : '3px solid transparent',
                 borderRadius: '12px'
               }"
-              :src="admin.userHeadUrl"
+              :url="admin.userHeadUrl"
+              :name="`user-${admin.userId}`"
               :nickname="admin.userNick"
               :size="32"
             />
@@ -100,8 +104,9 @@
           :key="member.userId"
           class="member-item"
           @click="handleMemberClick(member)"
+          @click.stop="openUserInfoCard(member, $event)"
         >
-          <div class="member-avatar" @click.stop="openUserInfoCard(member, $event)">
+          <div class="member-avatar">
             <CommonAvatarImage
               :style="{
                 border: member.isDeputyGroupMaster === 1
@@ -111,7 +116,8 @@
                     : '3px solid transparent',
                 borderRadius: '12px'
               }"
-              :src="member.userHeadUrl"
+              :url="member.userHeadUrl"
+              :name="`user-${member.userId}`"
               :nickname="member.userNick"
               :size="32"
             />
@@ -136,7 +142,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useChatStore } from '@/store/pinia'
 import useI18nPath from '@/hook/useI18n'
 import CommonAvatarImage from '@/components/commonAvatarImage.vue'
@@ -273,15 +279,25 @@ const handleMemberClick = (member) => {
 // 点击头像，打开用户名片
 const openUserInfoCard = (user, evt) => {
   if (!user || !user.userId) return;
-  // 计算名片显示位置（跟随鼠标，带边界判断）
+  // 计算名片显示位置：在头像左侧展开（与 homeMain 一致），并做边界保护
   const vw = (window && window.innerWidth) || 800;
   const vh = (window && window.innerHeight) || 600;
-  const baseX = (evt && evt.clientX) ? evt.clientX + 10 : 200;
-  const baseY = (evt && evt.clientY) ? evt.clientY + 10 : 120;
   const cardW = 300; // 近似名片宽度
   const cardH = 220; // 近似名片高度
-  const x = Math.min(baseX, vw - cardW);
-  const y = Math.min(baseY, vh - cardH);
+  const pageX = (evt && (evt.pageX ?? evt.clientX)) ?? -200;
+  const pageY = (evt && (evt.pageY ?? evt.clientY)) ?? -100;
+  let x = pageX - (cardW * 0.9);   // 左侧展开，但更靠近点击位置（只偏移80%的卡片宽度）
+  if (x < 0) x = 0;                // 左边界保护
+  if (x + cardW > vw) x = vw - cardW; // 右边界保护
+  
+  // 改进的下边界保护逻辑
+  const verticalOffset = 10; // 向上额外偏移量
+  let y = pageY;
+  // 如果点击位置加上卡片高度会超出窗口底部，就向上显示
+  if (pageY + cardH > vh) {
+    y = pageY - cardH - verticalOffset; // 将卡片放在点击位置上方并额外偏移
+    if (y < 0) y = 0;  // 如果向上显示超出了顶部，就贴着顶部显示
+  }
 
   chatStore.setUserInfoCard({
     show: true,
@@ -343,10 +359,53 @@ watch(
   { deep: true }
 )
 
+/**
+ * 头像更新同步（自己或他人）
+ * 1) 监听全局 IPC 事件 user-avatar-updated：{ userId, userHeadUrl }
+ * 2) 监听 chatStore.userInfo.userHeadUrl（自己变更头像）
+ * 命中后仅更新当前群的成员缓存，避免整表刷新
+ */
+const handleAvatarUpdated = (event, payload) => {
+  const data = payload || {};
+  const userId = data.userId;
+  const userHeadUrl = data.userHeadUrl;
+  if (!userId || !userHeadUrl) return;
+  const key = String(props.groupId);
+  const list = chatStore.groupUsersByGroupId?.[key] || [];
+  if (!Array.isArray(list) || list.length === 0) return;
+  let changed = false;
+  const updated = list.map(m => {
+    if (m.userId === userId && m.userHeadUrl !== userHeadUrl) {
+      changed = true;
+      return { ...m, userHeadUrl };
+    }
+    return m;
+  });
+  if (changed) {
+    chatStore.setGroupUsers(props.groupId, updated);
+  }
+};
+
+// 监听“自己”的头像变化（Pinia 中的 userInfo）以同步到当前群成员列表
+watch(
+  () => chatStore.userInfo?.userHeadUrl,
+  (newUrl, oldUrl) => {
+    const selfId = chatStore.userInfo?.id;
+    if (newUrl && selfId && newUrl !== oldUrl) {
+      handleAvatarUpdated(null, { userId: selfId, userHeadUrl: newUrl });
+    }
+  }
+);
+
 onMounted(() => {
+  try { ipcRenderer.on('user-avatar-updated', handleAvatarUpdated); } catch (_) {}
   if (props.visible && (!chatStore.groupUsersByGroupId?.[String(props.groupId)] || chatStore.groupUsersByGroupId[String(props.groupId)].length === 0)) {
     getGroupMembers()
   }
+})
+
+onUnmounted(() => {
+  try { ipcRenderer.removeListener('user-avatar-updated', handleAvatarUpdated); } catch (_) {}
 })
 </script>
 
@@ -371,6 +430,7 @@ onMounted(() => {
       font-weight: 500;
       font-size: 14px;
       color: #000000;
+      cursor: pointer;
       
       .back-btn {
         padding: 6px 0px 6px 6px;
