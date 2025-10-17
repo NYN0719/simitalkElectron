@@ -183,7 +183,6 @@ const selectSession = async (items) => {
   } catch (err) {
     console.error("获取消息列表失败:", err);
   } finally {
-    console.log('items',items)
     if(items.thirdType != 2) items.unreadNum = 0
     const copyItems = {...items};
     delete copyItems.draft;

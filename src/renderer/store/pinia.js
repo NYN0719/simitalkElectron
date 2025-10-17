@@ -282,7 +282,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   async function updateDataChat(data) {
     console.log("updateDataChat", data);
     const { thirdID, clientMsgID, ...otherData } = data;
-    if (Number(nowSession.value.thirdID) === Number(thirdID) || thirdID === "system") {
+    if (Number(nowSession.value.thirdID) === Number(thirdID)) {
       let updated = false;
       for (let i = 0; i < chatList.value.length; i++) {
         const item = chatList.value[i];
@@ -365,6 +365,14 @@ export const useChatStore = defineStore("SimiTalk", () => {
           }
           updated = true;
         }
+      }
+      if(thirdID === "system"){
+        const old = chatList.value.find(item => item.clientMsgID === data.clientMsgID);
+        if(old){
+          Object.assign(old, data);
+        }
+        chatList.value = [...chatList.value];
+        updated = true;
       }
       if (updated) {
         chatList.value = chatList.value.filter(item => item.clientMsgID !== 123)  ;

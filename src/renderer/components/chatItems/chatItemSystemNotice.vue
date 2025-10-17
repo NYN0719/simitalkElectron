@@ -1,19 +1,22 @@
 <template>
+    <div class="time">{{ formatTimestamp(chatItem.msgTime) }}</div>
     <div class="chat-item-system-notice">
-        <div v-if="msgContent.images.length > 0" class="images" @click="previewImages">
-            <img v-for="image in msgContent.images" :key="image" :src="image" />
+        <div v-if="msgContent.images.length > 0 && msgContent.localUrls && msgContent.localUrls.length > 0" class="images" @click="previewImages">
+            <img v-if="msgContent.localUrls[0]" :src="`file://${msgContent.localUrls[0]}`" @error="handleImageError" />
+            <span class="image-count">{{ msgContent.localUrls.length }}</span>
         </div>
-        <div v-if="msgContent.video">
-            <video :src="msgContent.video" controls></video>
+        <div v-if="msgContent.videoCover && msgContent.localUrls && msgContent.localUrls.length > 0" class="videos" @click="previewImages">
+            <img v-if="msgContent.localVideoCover" :src="`file://${msgContent.videoCover}`" @error="handleVideoError" />
         </div>
-        <div>{{ msgContent.title }}</div>
-        <div>{{ msgContent.mainBody }}</div>
+        <div class="title">{{ msgContent.title }}</div>
+        <div class="mainBody">{{ msgContent.mainBody }}</div>
         <div class="button" @click="handleRead" v-if="chatItem.isUnread == 1">知道了</div>
     </div>
 </template>
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { PREVIEW_SOURCE } from '@/constants/index';
+import { formatTimestamp } from '@/common/utils';
 
 const ipcRenderer = window.electron.ipcRenderer;
 
@@ -23,6 +26,8 @@ const props = defineProps({
         default: () => ({})
     }
 })
+
+const imageError = ref(false);
 
 const msgContent = computed(() => {
     const content = JSON.parse(props.chatItem.msgContent)
@@ -41,34 +46,86 @@ const handleRead = () => {
 }
 
 const previewImages = () => {
+    if(imageError.value) {
+        ipcRenderer.send("systemNoticeDownloadFiles", {
+            clientMsgID: props.chatItem.clientMsgID,
+            thirdID: props.chatItem.thirdID,
+        });
+        return;
+    };
     ipcRenderer.send("open-media-preview", {
         files: msgContent.value.localUrls,
         nowSession: {
             thirdID: props.chatItem.thirdID,
             thirdType: props.chatItem.thirdType,    
         },
-        type: 'image',
+        type: msgContent.value.video ? 'video' : 'image',
         source: PREVIEW_SOURCE.SYSTEM_NOTICE,
     });
 }
+
+const handleImageError = (event) => {
+    imageError.value = true;
+    event.target.src = '/assets/images/emptyImg.png';
+    event.target.style.objectFit = 'none';
+}
+
+const handleVideoError = (event) => {
+    imageError.value = true;
+    event.target.src = '/assets/images/emptyVideo.png';
+    event.target.style.objectFit = 'none';
+}
 </script>
 <style scoped lang="less">
+.time{
+    font-size: 12px;
+    color: #999;
+    text-align: center;
+    margin-bottom: 10px;
+}
 .chat-item-system-notice{
     padding: 10px;
-    background-color: #f0f0f0;
+    background-color: #fff;
     border-radius: 10px;
     border: 1px solid #e0e0e0;
     width: 500px;
     margin: 10px auto;
     div{
         margin-bottom: 10px;
-
-        &:nth-child(1){
-            height: 150px;
+    }
+    .title{
+        font-size: 16px;
+        font-weight: bold;
+        white-space: normal;
+    }
+    .mainBody{
+        font-size: 14px;
+        color: #333;
+        width: 100%;
+        white-space: normal;
+        line-height: 1.5;
+    }
+    .images,.videos{
+        height: 150px;
+        position: relative;
+        img{
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background-color: #FFF;
+        }
+        .image-count{
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            padding: 5px 10px;
         }
     }
-    .images{
-        img{
+    .videos{
+        height: 150px;
+        video{
             width: 100%;
             height: 100%;
             object-fit: cover;

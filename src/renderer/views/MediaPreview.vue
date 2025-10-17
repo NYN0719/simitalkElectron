@@ -566,6 +566,7 @@ onBeforeUnmount(() => {
 });
 
 const initMedia = async (query) => {
+  console.log('initMedia',query,mediaType.value==="video")
   await initUrl(query);
   if (mediaType.value === "video") {
     readyShow.value = false;
@@ -584,6 +585,9 @@ const showAllMedia = () => {
 watch(
   () => route.query,
   async (val) => {
+    if(val.source === PREVIEW_SOURCE.SYSTEM_NOTICE){
+      return;
+    }
     initMedia(val);
   },
   { immediate: true }
@@ -620,6 +624,8 @@ onMounted(async () => {
       }));
       mediaUrl.value = encodeFileUrl(query.files[0]);
       mediaType.value = query.type || 'image';
+
+      initMedia(query);
     }
   });
   ipcRenderer.on("update-window-url", async (_, query) => {

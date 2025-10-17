@@ -335,6 +335,23 @@ function locateNewMsg(){
 }
 
 function readAllSystemNotice(){
+  chatStore.updateChatList(chatStore.chatList.map(item => {
+    if(item.sessionID === "system"){
+      return {
+        ...item,
+        isUnread: 0
+      }
+    }
+    return item;
+  }));
+
+  chatStore.updateUnreadInfo({
+    unreadCount: 0,
+    thirdID: chatStore.nowSession.thirdID,
+  });
+
+
+  chatStore.updateChatList([...chatStore.chatList, {clientMsgID:123}]);
   window.electron.ipcRenderer.send("readAllSystemNotice");
 }
 
