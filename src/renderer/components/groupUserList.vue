@@ -173,19 +173,29 @@ const visibleCount = ref(20) // 每次最多展示20个成员
 
 // 计算属性 - 按角色分组
 const groupOwner = computed(() => {
-  return groupMembers.value.find(member => member.isGroupMaster === 1)
+  return groupMembers.value.find(member => {
+    // 兼容字符串和数字类型
+    const isGroupMaster = Number(member.isGroupMaster) === 1
+    return isGroupMaster
+  })
 })
 
 const administrators = computed(() => {
-  return groupMembers.value.filter(member => 
-    member.isDeputyGroupMaster === 1 && member.isGroupMaster !== 1
-  )
+  return groupMembers.value.filter(member => {
+    // 兼容字符串和数字类型
+    const isDeputyGroupMaster = Number(member.isDeputyGroupMaster) === 1
+    const isGroupMaster = Number(member.isGroupMaster) === 1
+    return isDeputyGroupMaster && !isGroupMaster
+  })
 })
 
 const regularMembers = computed(() => {
-  return groupMembers.value.filter(member => 
-    member.isGroupMaster !== 1 && member.isDeputyGroupMaster !== 1
-  )
+  return groupMembers.value.filter(member => {
+    // 兼容字符串和数字类型
+    const isGroupMaster = Number(member.isGroupMaster) === 1
+    const isDeputyGroupMaster = Number(member.isDeputyGroupMaster) === 1
+    return !isGroupMaster && !isDeputyGroupMaster
+  })
 })
 
 // 群成员搜索过滤（与 homeMain.vue 保持一致）
