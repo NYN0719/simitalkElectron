@@ -31,6 +31,7 @@
       <div v-if="filteredGroupOwner" class="member-section">
         <div class="section-header">{{ getI18nPath("groupMaster") }}</div>
         <div class="member-item" @click="handleMemberClick(filteredGroupOwner)"
+         @click.stop="openUserInfoCard(filteredGroupOwner, $event)"
          >
           <div class="member-avatar">
             <CommonAvatarImage
@@ -148,6 +149,7 @@ import useI18nPath from '@/hook/useI18n'
 import CommonAvatarImage from '@/components/commonAvatarImage.vue'
 import authBadge from '@/components/authBadge.vue'
 import { ArrowLeft, Search } from '@element-plus/icons-vue'
+import { getUserInfo } from '@/store'
 
 const { ipcRenderer } = window.electron
 
@@ -289,6 +291,12 @@ const handleMemberClick = (member) => {
 // 点击头像，打开用户名片
 const openUserInfoCard = async (user, evt) => {
   if (!user || !user.userId) return;
+  
+  // 检查是否是自己，如果是则不显示名片（与 homeMain 保持一致）
+  const userInfo = await getUserInfo();
+  if (userInfo.id === user.userId) {
+    return false;
+  }
   
   // 先检查本地好友关系（与 homeMain 保持一致）
   const friend = await window.api.getFriendByUserId(user.userId);
