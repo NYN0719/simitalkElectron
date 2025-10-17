@@ -4,7 +4,7 @@ import zhTW from "../../renderer/i18n/locales/zh-TW";
 import ru from "../../renderer/i18n/locales/ru";
 import { getState } from "../ele-store";
 import { createI18n } from "vue-i18n";
-const getLocalLanguage = ()=>{
+export const getLocalLanguage = ()=>{
   const language = getState(null, "state.language") || "zh_CN";
   language.replace("-","_")
   return language;

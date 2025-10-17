@@ -22,6 +22,10 @@ export function getChat(data) {
     return ipcRenderer.invoke("getChat", data)
 }
 
+export function getSystemNotice(data) {
+    return ipcRenderer.invoke("getSystemNotice", data)
+}
+
 /**
  * 
  * @returns 获取群聊聊天记录 promise 
@@ -169,7 +173,7 @@ ipcRenderer.on('pushDataChat', async (event, data) => {
     }
     if(!chatStore.chatListIsScrolledToBottom){
         // console.log("chatStore.unreadInfo.unreadNewMsgCount",chatStore.unreadInfo.unreadNewMsgCount)
-        if(data.thirdID == chatStore.nowSession.thirdID){
+        if(data.thirdID == chatStore.nowSession.thirdID && chatStore.nowSession.thirdType != 2){
             ipcRenderer.send('clearSessionMsgUnreadStatus', { thirdID: chatStore.nowSession.thirdID, thirdType: chatStore.nowSession.thirdType })
             if(data.msgData.senderID != chatStore.userInfo.id){
                 chatStore.updateUnreadInfo({

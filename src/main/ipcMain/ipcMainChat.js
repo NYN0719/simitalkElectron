@@ -7,7 +7,7 @@
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
  */
 import { ipcMain } from "electron";
-import { getChat } from "../getSqlData";
+import { getChat,getSystemNotice } from "../getSqlData";
 import {
   insertFileChat,
   updateFileToChatOrGroup,
@@ -64,6 +64,13 @@ ipcMain.handle("getHistoryChat", async (event, arg) => {
 
 ipcMain.handle("getChat", getChat);
 
+/*
+ * 获取系统通知
+ */
+ipcMain.handle("getSystemNotice", (event, data) => {
+  return getSystemNotice(data);
+});
+
 /**
  * 获取群聊信息
  * @param {Number} groupId 群ID
@@ -88,7 +95,7 @@ ipcMain.handle("getUnReadInfo", async (event, data) => {
     console.error("Error fetching unread count:", error);
   });
   const [earliestUnreadMsg, unreadCount, includeCallList] = results;
-  if(unreadCount){
+  if(unreadCount && data.thirdType != 2){
     ChatManager.clearSessionMsgUnreadStatus(data.thirdID, data.thirdType);
   }
   
@@ -100,6 +107,7 @@ ipcMain.handle("getUnReadInfo", async (event, data) => {
 })
 
 ipcMain.on("clearSessionMsgUnreadStatus", async (event, data) => {
+  if(data.thirdType == 2 || data.thirdId == "system") return;
   ChatManager.clearSessionMsgUnreadStatus(data.thirdID, data.thirdType);
   if(data.clearSessionCount){
     SessionManager.updateSessionByThirdID(data.thirdID,{unreadNum:0});

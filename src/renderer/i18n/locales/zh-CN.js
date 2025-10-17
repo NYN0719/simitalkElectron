@@ -108,6 +108,7 @@ export default {
         chatList: {
           unreadMsg: `条未读消息`,
           newMsg: `条新消息`,
+          systemNoticeAllRead: "全部已读",
         },
         chatItemDisplay: {
           articleNode: {

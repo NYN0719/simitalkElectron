@@ -3,7 +3,7 @@
     <LoadingComponent v-if="loading" style="position:absolute;width:100%" />
     <VirtList
       itemKey="clientMsgID"
-      :list="chatListObj"
+      :list="chatListObj.concat({msgType:'system',clientMsgID:'system',msgTime:Date.now()})"
       :minSize="50"
       ref="scroller"
       @scroll="handleScroll"
@@ -12,7 +12,13 @@
       @itemResize="scrollerItemResize"
     >
       <template #default="{ itemData, index }">
+        <chatItemSystemNotice
+          v-if="itemData.sessionID === 'system'"
+          :chatItem="itemData"
+          :multiSelect="chatStore.multiSelect"
+        />
         <chatItem
+          v-else
           :key="itemData.clientMsgID"
           :chatItem="itemData"
           :lastItemTime="getLastItemTime(index)"
@@ -21,13 +27,16 @@
         <SensitiveWordsCheck :msg="itemData" />
       </template>
     </VirtList>
-    <div v-if="chatStore.unreadInfo.unreadCount > 4" class="unread-reminder" @click="locateUnreadMsg">
+    <div v-if="nowSession.thirdType != 2 && chatStore.unreadInfo.unreadCount > 4" class="unread-reminder" @click="locateUnreadMsg">
       <img src="@/assets/doubleArrow.svg" />
       {{unreadInfo.unreadCount>99?'99+':unreadInfo.unreadCount}} {{ getI18nPath("unreadMsg") }}
     </div>
-    <div v-if="unreadInfo.unreadNewMsgCount > 0" class="newMsg-reminder" @click="locateNewMsg">
+    <div v-if="nowSession.thirdType != 2 && unreadInfo.unreadNewMsgCount > 0" class="newMsg-reminder" @click="locateNewMsg">
       <img src="@/assets/doubleArrow.svg" />
       {{unreadInfo.unreadNewMsgCount>99?'99+':unreadInfo.unreadNewMsgCount}} {{ getI18nPath("newMsg") }}
+    </div>
+    <div v-if="nowSession.thirdType == 2 && chatStore.unreadInfo.unreadCount > 1" class="system-notice-reminder" @click="readAllSystemNotice">
+      {{ getI18nPath("systemNoticeAllRead") }}
     </div>
     <AddFriendReqDialog v-model:visible="addFriendShow" :userId="nowSession.thirdID" />
   </div>
@@ -51,6 +60,8 @@ import eventBus from "../common/utils/eventBus.js";
 import { VirtList } from "vue-virt-list";
 import useI18nPath from "@/hook/useI18n";
 import AddFriendReqDialog from "./addFriendReqDialog.vue";
+import chatItemSystemNotice from "./chatItems/chatItemSystemNotice.vue";
+
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const scroller = ref(null);
 const chatStore = useChatStore();
@@ -323,6 +334,27 @@ function locateNewMsg(){
   
 }
 
+function readAllSystemNotice(){
+  chatStore.updateChatList(chatStore.chatList.map(item => {
+    if(item.sessionID === "system"){
+      return {
+        ...item,
+        isUnread: 0
+      }
+    }
+    return item;
+  }));
+
+  chatStore.updateUnreadInfo({
+    unreadCount: 0,
+    thirdID: chatStore.nowSession.thirdID,
+  });
+
+
+  chatStore.updateChatList([...chatStore.chatList, {clientMsgID:123}]);
+  window.electron.ipcRenderer.send("readAllSystemNotice");
+}
+
 </script>
 
 <style scoped lang="less">
@@ -362,5 +394,16 @@ function locateNewMsg(){
 }
 .newMsg-reminder img{
   transform: rotate(180deg);
+}
+.system-notice-reminder{
+  position: absolute;
+  top: 16px;
+  right: 0;
+  background: #FFF;
+  color: #1677ff;
+  padding: 8px 10px 8px 20px;
+  border-radius: 16px 0 0 16px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(22,119,255,0.12);
 }
 </style>

@@ -108,13 +108,17 @@ const selectSession = async (items) => {
   const now = Date.now();
   if (now - lastSelectedTime.value <= 300) return; // 防抖
   const lastSelectedThirdID = chatStore.lastSelectedThirdID;
-  //清空所有未读消息
-  ipcRenderer.send("clearSessionMsgUnreadStatus", { 
-    thirdID: chatStore.nowSession.thirdID, 
-    thirdType: chatStore.nowSession.thirdType ,
-    clearSessionCount: true,
-  });
-  chatStore.clearUnreadInfo(chatStore.nowSession.thirdID);
+  if(items.thirdType != 2){
+    //清空所有未读消息
+    await ipcRenderer.send("clearSessionMsgUnreadStatus", { 
+      thirdID: chatStore.nowSession.thirdID, 
+      thirdType: chatStore.nowSession.thirdType ,
+      clearSessionCount: true,
+    });
+    chatStore.clearUnreadInfo(chatStore.nowSession.thirdID);
+  }else{
+    chatStore.setNowSession(items)
+  }
   if(chatStore.nowSession.thirdID == items.thirdID){
     chatStore.setNowSession({})
     chatStore.setLastSelectedThirdID(null);
@@ -129,7 +133,7 @@ const selectSession = async (items) => {
   }
   chatStore.setQuoteContent({});
   if (lastSelectedThirdID === items.thirdID) {
-    items.unreadNum = 0;
+    if(items.thirdType != 2) items.unreadNum = 0;
     const copyItems = {...items};
     delete copyItems.draft;
     updateSessionobj(copyItems);
@@ -179,7 +183,7 @@ const selectSession = async (items) => {
   } catch (err) {
     console.error("获取消息列表失败:", err);
   } finally {
-    items.unreadNum = 0
+    if(items.thirdType != 2) items.unreadNum = 0
     const copyItems = {...items};
     delete copyItems.draft;
     updateSessionobj(copyItems);

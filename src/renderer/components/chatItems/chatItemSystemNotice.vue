@@ -1,0 +1,187 @@
+<template>
+    <div class="time">{{ formatTimestamp(chatItem.msgTime) }}</div>
+    <div class="chat-item-system-notice">
+        <div v-if="msgContent.images.length > 0 && msgContent.localUrls && msgContent.localUrls.length > 0" class="images" @click="previewImages">
+            <img v-if="msgContent.localUrls[0]" :src="`file://${msgContent.localUrls[0]}`" @error="handleImageError" />
+            <span class="image-count" v-if="msgContent.localUrls.length > 1">{{ msgContent.localUrls.length }}</span>
+            <div class="mask" v-if="loading">
+                <el-icon><Loading v-if="loading" class="loading" /></el-icon>
+            </div>
+        </div>
+        <div v-if="msgContent.videoCover && msgContent.localUrls && msgContent.localUrls.length > 0" :cover="msgContent.localVideoCover" class="videos" @click="previewImages">
+            <img v-if="msgContent.localVideoCover" :src="`file://${msgContent.localVideoCover}`" @error="handleVideoError" />
+            <div class="mask" v-if="msgContent.localVideoCover">
+                <el-icon><VideoPlay v-if="!imageError" /><Loading v-else-if="loading" class="loading" /></el-icon>
+            </div>
+        </div>
+        <div class="title">{{ msgContent.title }}</div>
+        <div class="mainBody">{{ msgContent.mainBody }}</div>
+        <div class="button" @click="handleRead" v-if="chatItem.isUnread == 1">知道了</div>
+    </div>
+</template>
+<script setup>
+import { computed, ref,watch } from 'vue'
+import { PREVIEW_SOURCE } from '@/constants/index';
+import { formatTimestamp } from '@/common/utils';
+
+const ipcRenderer = window.electron.ipcRenderer;
+
+const props = defineProps({
+    chatItem: {
+        type: Object,
+        default: () => ({})
+    }
+})
+
+const imageError = ref(false);
+const loading = ref(false);
+
+const msgContent = computed(() => {
+    const content = JSON.parse(props.chatItem.msgContent)
+    const locale = localStorage.getItem("language") || "zh_CN";
+    const locateMap = {
+        "zh_CN": "zh_cn",
+        "en_US": "english",
+        "zh_TW": "zh_hk",
+        "ru": "ru",
+    }
+    return content[locateMap[locale]]
+});
+
+watch(msgContent, (newVal) => {
+    if(newVal) {
+        setTimeout(() => {
+            loading.value = false;
+            imageError.value = false;
+        }, 1000);
+    }
+});
+
+
+
+const handleRead = () => {
+    ipcRenderer.send("readSystemNotice", {...props.chatItem});
+}
+
+const previewImages = () => {
+    if(imageError.value) {
+        loading.value = true;
+        ipcRenderer.send("systemNoticeDownloadFiles", {
+            clientMsgID: props.chatItem.clientMsgID,
+            thirdID: props.chatItem.thirdID,
+        });
+        return;
+    };
+    ipcRenderer.send("open-media-preview", {
+        files: msgContent.value.localUrls,
+        nowSession: {
+            thirdID: props.chatItem.thirdID,
+            thirdType: props.chatItem.thirdType,    
+        },
+        type: msgContent.value.video ? 'video' : 'image',
+        source: PREVIEW_SOURCE.SYSTEM_NOTICE,
+    });
+}
+
+const handleImageError = (event) => {
+    imageError.value = true;
+    event.target.src = '/assets/images/emptyImg.png';
+    event.target.style.objectFit = 'none';
+}
+
+const handleVideoError = (event) => {
+    imageError.value = true;
+    event.target.src = '/assets/images/emptyVideo.png';
+    event.target.style.objectFit = 'none';
+}
+</script>
+<style scoped lang="less">
+.time{
+    font-size: 12px;
+    color: #999;
+    text-align: center;
+    margin-bottom: 10px;
+}
+.chat-item-system-notice{
+    padding: 10px;
+    background-color: #fff;
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    width: 500px;
+    margin: 10px auto;
+    div{
+        margin-bottom: 10px;
+    }
+    .title{
+        font-size: 16px;
+        font-weight: bold;
+        white-space: normal;
+    }
+    .mainBody{
+        font-size: 14px;
+        color: #333;
+        width: 100%;
+        white-space: normal;
+        line-height: 1.5;
+    }
+    .images,.videos{
+        height: 150px;
+        position: relative;
+        cursor: pointer;
+        img{
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background-color: #FFF;
+        }
+        .image-count{
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            padding: 5px 10px;
+        }
+        .loading{
+            font-size: 20px;
+            animation: loading-rotate 2s linear infinite;
+            margin: 0 auto;
+        }
+        .mask{
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            i{width: 30px; height: 30px;}
+            svg{width: 100%; height: 100%;}
+            transition: background-color 0.2s;
+            &:hover{
+                background-color: rgba(0, 0, 0, 0.5);
+            }
+        }
+    }
+    .videos{
+        height: 150px;
+        video{
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+    }
+}
+.button{
+    background-color: #007bff;
+    color: #fff;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+}
+</style>

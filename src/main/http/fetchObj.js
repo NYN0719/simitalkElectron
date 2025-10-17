@@ -336,4 +336,9 @@ export default {
     url: '/v1/voice/init',
     glbUrl: '/v1/voice/init'
   },
+  getSystemNoticeConfig: {
+    method: 'post',
+    url: '/v1/config/pcConfig',
+    glbUrl: '/v1/config/pcConfig',
+  },
 };

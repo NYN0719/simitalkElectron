@@ -22,6 +22,7 @@ import ChatManager from "../SQLite/chatManager";
 import { updateDataChat } from "../ipcMain/ipcMainChat";
 import { getI18nMainPath } from "../utils/i18n";
 import { userStore } from '../ipcMain/ipcMainUserStore'
+import { handleSystemNoticeMessage } from "../ipcMain/ipcMainSystemNotice";
 
 export default class MessageQueue {
     queue = new Set()
@@ -241,6 +242,10 @@ export default class MessageQueue {
                 await batchUpdateTopOrDisturb(message.changes);
                 break;
             case OBJECTTYPE.STATUS_READ:
+                break;
+            case OBJECTTYPE.SYSTEM_NOTICE:
+                console.log('ws message.SYSTEM_NOTICE',message)
+                await handleSystemNoticeMessage(message)
                 break;
             default:
                 // console.log('❌ 未处理的消息类型:', message.objectType);

@@ -1044,7 +1044,9 @@ const handleDrop = async (e) => {
 };
 const clearUnderNum = () => {
   const newSession = JSON.parse(JSON.stringify(nowSession.value));
+  if(newSession.thirdType == 2) return;
   if (newSession.unreadNum == 0) return;
+  
   newSession.unreadNum = 0;
   // 清除未读数
   //  nowSession.value.unreadNum = 0;
@@ -1503,6 +1505,7 @@ const handleAddFriend = () => {
               />
             </p>
             <img
+              v-if="nowSession.thirdType != 2"
               src="../assets/images/icon_more.png"
               alt=""
               class="icon_more"
@@ -1589,6 +1592,7 @@ const handleAddFriend = () => {
             <chat-list></chat-list>
           </div>
           <editor
+            v-if="nowSession.thirdType != 2"
             v-show="!chatStore.multiSelect"
             @dragover.prevent
             @drop.prevent="handleDrop"
