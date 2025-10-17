@@ -270,7 +270,7 @@ onMounted(async () => {
     .video-img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
     }
 
     .preview-placeholder {
