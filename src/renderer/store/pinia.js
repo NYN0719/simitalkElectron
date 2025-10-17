@@ -253,7 +253,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
  }
   function pushDataChat(data) {
     const { thirdID, msgData, isSelf } = data;
-    if (String(nowSession.value.thirdID) === String(thirdID)) {
+    if (thirdID !== "system" && String(nowSession.value.thirdID) === String(thirdID)) {
       chatList.value.push(msgData);
       checkScrollToBottom()
       if (data.msgBelong !== 0) {
@@ -269,6 +269,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
         //   sessionCallIds.value.delete(thirdID);
         // }
       }
+    }else if(thirdID === "system"){
+      chatList.value.push(msgData);
+      checkScrollToBottom()
     }
     
     // 如果不是自己发送的消息，并且不是当前正在查看的会话，则添加到新消息sessionID列表
@@ -280,9 +283,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
 
   async function updateDataChat(data) {
-    console.log("updateDataChat", data);
     const { thirdID, clientMsgID, ...otherData } = data;
-    if (Number(nowSession.value.thirdID) === Number(thirdID)) {
+    if (thirdID !== "system" && Number(nowSession.value.thirdID) === Number(thirdID)) {
       let updated = false;
       for (let i = 0; i < chatList.value.length; i++) {
         const item = chatList.value[i];
