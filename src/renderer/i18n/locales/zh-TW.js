@@ -378,6 +378,7 @@ export default {
           success: "操作成功",
           failed: "操作失败",
           done:'完成',
+          cutAnnouncement:'剪切'
         },
         chatItem: {
           //群組消息
