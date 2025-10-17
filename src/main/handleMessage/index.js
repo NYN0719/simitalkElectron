@@ -28,6 +28,7 @@ import { getState } from "../ele-store";
 import { createGroupTables } from "../ipcMain/ipcMainEvents.js"
 import { notifyRendererSession } from "./session";
 import SystemNotification from "../utils/notification.js";
+import { handleSystemNoticeMessage } from "../ipcMain/ipcMainSystemNotice.js";
 
 /**
  * 并行处理好友消息的函数。
@@ -186,6 +187,8 @@ async function handleChatMessage(chatObj) {
     if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
       await setSession(chatObj);
     }
+  }else if(chatObj.messageType == 100){
+    handleSystemNoticeMessage(chatObj);
   }else{
     handleVoiceCallMessage(chatObj);
   }
@@ -623,6 +626,10 @@ async function getAllUnreadMessages(message) {
         });
       }
     }
+  }
+
+  if(message.unreadPublicArticleList){
+    handleSystemNoticeMessage(message.unreadPublicArticleList);
   }
 }
 export {

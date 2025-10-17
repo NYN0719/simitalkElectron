@@ -201,6 +201,10 @@ const OBJECTTYPE = {
    * 已读回执
    */
   STATUS_READ: 101,
+  /**
+   * 系统通知
+   */
+  SYSTEM_NOTICE: 200,
 }
 const API_IP_LIST = import.meta.env.VITE_APP_TYPE === 'global' ? [
   "https://api.simitalk.chat",

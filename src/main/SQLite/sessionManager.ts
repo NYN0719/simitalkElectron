@@ -235,7 +235,7 @@ class SessionManager {
         try {
             for (let i = 0; i < content.length; i++) {
             const data = await ChatManager.getLastItemChatData(content[i].thirdID);
-            if (data && data.msgContent) {
+            if (data && data.msgContent && data.chatType !== 2) {
                 content[i].sessionContent = await getSessionContent(
                 data,
                 content[i]

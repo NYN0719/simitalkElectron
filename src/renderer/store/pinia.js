@@ -5,7 +5,8 @@ import {
   getChat,
   getGroupChat,
   getHistoryChat,
-  getUnReadInfo
+  getUnReadInfo,
+  getSystemNotice
 } from "@/common/utils/ipcRender/ipcRenderChat";
 import eventBus from "@/common/utils/eventBus";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
@@ -125,7 +126,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
       // 最后点击时间大于sessionTime
       if (
         sessionListMap[ele.thirdID] &&
-        sessionListMap[ele.thirdID].userLastReadTime >= ele.sessionTime
+        sessionListMap[ele.thirdID].userLastReadTime >= ele.sessionTime &&
+        ele.thirdType != 2
       ) {
         ele.unreadNum = 0;
       }
@@ -161,6 +163,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
         list = await getChat(params);
       } else if (thirdType === 1) {
         list = await getGroupChat(params);
+      }else if(thirdType === 2){
+        list = await getSystemNotice(params);
       }
       if(data.isFirst ){
         getUnReadInfo({...params,thirdType}).then((unreadInfo) => {
@@ -252,7 +256,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
  }
   function pushDataChat(data) {
     const { thirdID, msgData, isSelf } = data;
-    if (String(nowSession.value.thirdID) === String(thirdID)) {
+    if (thirdID !== "system" && String(nowSession.value.thirdID) === String(thirdID)) {
       chatList.value.push(msgData);
       checkScrollToBottom()
       if (data.msgBelong !== 0) {
@@ -268,6 +272,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
         //   sessionCallIds.value.delete(thirdID);
         // }
       }
+    }else if(thirdID === "system"){
+      chatList.value.push(msgData);
+      checkScrollToBottom()
     }
     
     // 如果不是自己发送的消息，并且不是当前正在查看的会话，则添加到新消息sessionID列表
@@ -280,7 +287,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
   async function updateDataChat(data) {
     const { thirdID, clientMsgID, ...otherData } = data;
-    if (Number(nowSession.value.thirdID) === Number(thirdID)) {
+    if (thirdID !== "system" && Number(nowSession.value.thirdID) === Number(thirdID)) {
       let updated = false;
       for (let i = 0; i < chatList.value.length; i++) {
         const item = chatList.value[i];
@@ -369,6 +376,13 @@ export const useChatStore = defineStore("SimiTalk", () => {
         chatList.value = [...chatList.value,{clientMsgID:123}];
         
       }
+    }else if(thirdID === "system"){
+      console.log("updateDataChat system", data)
+      const old = chatList.value.find(item => item.clientMsgID === data.clientMsgID);
+      if(old){
+        Object.assign(old, data);
+      }
+      chatList.value = [...chatList.value];
     }
   }
 
@@ -574,7 +588,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
       { thirdID }
     );
     let sessionItem = {};
-    if (localData && localData.length > 0) {
+    if (localData && localData.length > 0 && localData[0].thirdID !== 'system') {
       sessionItem = {
         ...localData[0],
         sessionTime: existingSession ? localData[0].sessionTime : Date.now(),

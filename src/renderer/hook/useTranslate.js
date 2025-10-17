@@ -52,20 +52,29 @@ const useTranslate = () => {
         callIdList = JSON.parse(callIdList);
       }
       if (callIdList && callIdList.length > 0) {
-        params.callIdList = callIdList.map((item)=>{
+        // callIdList  只能存isCallAll @所有人
+        const callAllIdList = callIdList.map((item)=>{
           let newItem = String(item).includes('isCallAll') ? 'isCallAll' : item
           return newItem
-        })
+        }).filter(item => String(item).includes('isCallAll'));
+
+        if(callAllIdList.length > 0) {
+          params.callIdList = callAllIdList;
+        }
         const currentGroupUserList = await ipcRenderer.invoke(
           "getGroupAllUsersByGroupId",
           chatStore.nowSession.thirdID
         );
-        const callNameList = callIdList.map(
+        const filterCallIdList = callIdList.filter(item => !String(item).includes('isCallAll'));
+        // callNameList  只存储@用户的昵称
+        const callNameList = filterCallIdList.map(
           (userId) =>
             currentGroupUserList.find((item) => item.userId === userId)
               ?.userNick || ""
-        );
-        params.callNameList = callNameList;
+        ).filter(item => !String(item).includes('isCallAll'));
+        if(callNameList.length > 0) {
+          params.callNameList = callNameList;
+        }
       }
       chatStore.setTranslateMsg(
         messageId,
