@@ -15,7 +15,7 @@
       <div class="header-nav">
         <el-button 
           type="text" 
-          @click="$emit('back')"
+          @click="$emit('back', { instant: true })"
           class="back-btn"
         >
           <el-icon><ArrowLeft /></el-icon>
@@ -31,8 +31,16 @@
       <div v-if="filteredGroupOwner" class="member-section">
         <div class="section-header">{{ getI18nPath("groupMaster") }}</div>
         <div class="member-item" @click="handleMemberClick(filteredGroupOwner)">
-          <div class="member-avatar">
+          <div class="member-avatar" @click.stop="openUserInfoCard(filteredGroupOwner, $event)">
             <CommonAvatarImage
+              :style="{
+                border: filteredGroupOwner.isDeputyGroupMaster === 1
+                  ? '3px solid #07C160'
+                  : filteredGroupOwner.isGroupMaster === 1
+                    ? '3px solid #EF872B'
+                    : '3px solid transparent',
+                borderRadius: '12px'
+              }"
               :src="filteredGroupOwner.userHeadUrl"
               :nickname="filteredGroupOwner.userNick"
               :size="32"
@@ -40,7 +48,7 @@
           </div>
           <div class="member-info">
             <authBadge 
-              :nickname="filteredGroupOwner.userMarkName || filteredGroupOwner.userNick || filteredGroupOwner.userName"
+              :nickname="filteredGroupOwner.markName || filteredGroupOwner.userMarkName || filteredGroupOwner.userNick || filteredGroupOwner.userName"
               :userId="filteredGroupOwner.userId"
               type="user"
               :border-radius="12"
@@ -58,8 +66,16 @@
           class="member-item"
           @click="handleMemberClick(admin)"
         >
-          <div class="member-avatar">
+          <div class="member-avatar" @click.stop="openUserInfoCard(admin, $event)">
             <CommonAvatarImage
+              :style="{
+                border: admin.isDeputyGroupMaster === 1
+                  ? '3px solid #07C160'
+                  : admin.isGroupMaster === 1
+                    ? '3px solid #EF872B'
+                    : '3px solid transparent',
+                borderRadius: '12px'
+              }"
               :src="admin.userHeadUrl"
               :nickname="admin.userNick"
               :size="32"
@@ -67,7 +83,7 @@
           </div>
           <div class="member-info">
             <authBadge 
-              :nickname="admin.userMarkName || admin.userNick || admin.userName"
+              :nickname="admin.markName || admin.userMarkName || admin.userNick || admin.userName"
               :userId="admin.userId"
               type="user"
               :border-radius="12"
@@ -85,8 +101,16 @@
           class="member-item"
           @click="handleMemberClick(member)"
         >
-          <div class="member-avatar">
+          <div class="member-avatar" @click.stop="openUserInfoCard(member, $event)">
             <CommonAvatarImage
+              :style="{
+                border: member.isDeputyGroupMaster === 1
+                  ? '3px solid #07C160'
+                  : member.isGroupMaster === 1
+                    ? '3px solid #EF872B'
+                    : '3px solid transparent',
+                borderRadius: '12px'
+              }"
               :src="member.userHeadUrl"
               :nickname="member.userNick"
               :size="32"
@@ -94,7 +118,7 @@
           </div>
           <div class="member-info">
             <authBadge 
-              :nickname="member.userMarkName || member.userNick || member.userName"
+              :nickname="member.markName || member.userMarkName || member.userNick || member.userName"
               :userId="member.userId"
               type="user"
               :border-radius="12"
@@ -138,7 +162,7 @@ const chatStore = useChatStore()
 const { getI18nPath } = useI18nPath('message.renderer.components.homeMain')
 
 const searchKeyword = ref('')
-const groupMembers = ref([])
+const groupMembers = computed(() => chatStore.groupUsersByGroupId?.[String(props.groupId)] || [])
 const visibleCount = ref(20) // 每次最多展示20个成员
 
 // 计算属性 - 按角色分组
@@ -231,9 +255,9 @@ const getGroupMembers = async () => {
     );
     
     if (currentGroupUserList && currentGroupUserList.length) {
-      groupMembers.value = currentGroupUserList;
+      chatStore.setGroupUsers(props.groupId, currentGroupUserList);
     } else {
-      groupMembers.value = [];
+      chatStore.setGroupUsers(props.groupId, []);
     }
   } catch (error) {
     console.error('获取群成员失败:', error)
@@ -243,8 +267,40 @@ const getGroupMembers = async () => {
 
 // 处理成员点击
 const handleMemberClick = (member) => {
-  console.log('点击成员:', member)
   // 这里可以添加点击成员后的逻辑，比如查看成员详情
+}
+
+// 点击头像，打开用户名片
+const openUserInfoCard = (user, evt) => {
+  if (!user || !user.userId) return;
+  // 计算名片显示位置（跟随鼠标，带边界判断）
+  const vw = (window && window.innerWidth) || 800;
+  const vh = (window && window.innerHeight) || 600;
+  const baseX = (evt && evt.clientX) ? evt.clientX + 10 : 200;
+  const baseY = (evt && evt.clientY) ? evt.clientY + 10 : 120;
+  const cardW = 300; // 近似名片宽度
+  const cardH = 220; // 近似名片高度
+  const x = Math.min(baseX, vw - cardW);
+  const y = Math.min(baseY, vh - cardH);
+
+  chatStore.setUserInfoCard({
+    show: true,
+    x,
+    y,
+    userInfo: {
+      userId: user.userId,
+      userHeadUrl: user.userHeadUrl,
+      userNick: user.userNick,
+      userName: user.userName,
+      markName: user.markName || user.userMarkName || '',
+      userMarkName: user.userMarkName || '',
+      isDeputyGroupMaster: user.isDeputyGroupMaster,
+      isGroupMaster: user.isGroupMaster,
+      isFriend: true, // 群成员通常为可能的好友标记，若有严格来源可在后续优化
+      addCardType: 1, // 维持名片交互正常显示（与项目现有逻辑对齐）
+      artificialType: user.artificialType ?? 0
+    }
+  });
 }
 
 // 加载更多成员
@@ -265,6 +321,15 @@ const handleScroll = (event) => {
 watch(searchKeyword, () => {
   visibleCount.value = 20
 })
+// 可见性变化时，若无缓存则拉取一次
+watch(() => props.visible, (v) => {
+  if (v) {
+    const cached = chatStore.groupUsersByGroupId?.[String(props.groupId)] || []
+    if (!cached.length) {
+      getGroupMembers()
+    }
+  }
+})
 
 // 监听当前会话变化，切换时关闭群成员列表
 watch(
@@ -279,7 +344,7 @@ watch(
 )
 
 onMounted(() => {
-  if (props.visible) {
+  if (props.visible && (!chatStore.groupUsersByGroupId?.[String(props.groupId)] || chatStore.groupUsersByGroupId[String(props.groupId)].length === 0)) {
     getGroupMembers()
   }
 })
@@ -379,7 +444,7 @@ onMounted(() => {
         :deep(.avatar-image) {
           width: 36px;
           height: 36px;
-          border-radius: 6px;
+          border-radius: 12px;
         }
       }
 

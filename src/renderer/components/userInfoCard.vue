@@ -117,6 +117,14 @@ const updateFriendMarkName = async () => {
       thirdID: chatStore.nowSession.thirdID,
       groupUserList,
     });
+    // 同步更新本地 Store 的群成员缓存，确保 UI 实时刷新
+    try {
+      chatStore.updateUserRemark(
+        chatStore.nowSession.thirdID,
+        userInfoCardObj.value.userInfo.userId,
+        markName
+      );
+    } catch (_) {}
   }
 };
 const sendMsg = async (chartType, item) => {

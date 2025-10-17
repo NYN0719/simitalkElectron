@@ -88,6 +88,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
   // 新消息会话ID列表 - 存储软件打开后接收到新消息的sessionID
   const newMessageSessionIds = ref(new Set()); // 存储有新消息的sessionID
   
+  // 群成员缓存：groupId -> 成员列表（统一数据源）
+  const groupUsersByGroupId = ref({});
+  
   // Getters
   const unreadNumber = computed(() => {
     const total = sessionList.value.reduce((acc, cur) => {
@@ -865,6 +868,27 @@ export const useChatStore = defineStore("SimiTalk", () => {
       newMessageSessionIds.value.has(String(session.thirdID))
     );
   });
+  
+  // 设置群成员缓存
+  const setGroupUsers = (groupId, list) => {
+    const key = String(groupId);
+    groupUsersByGroupId.value[key] = Array.isArray(list) ? list : [];
+    // 触发响应式
+    groupUsersByGroupId.value = { ...groupUsersByGroupId.value };
+  };
+  
+  // 更新群成员备注（实时更新 UI）
+  const updateUserRemark = (groupId, userId, remark) => {
+    const key = String(groupId);
+    const users = groupUsersByGroupId.value[key];
+    if (!Array.isArray(users) || !users.length) return;
+    const idx = users.findIndex(u => String(u.userId) === String(userId));
+    if (idx === -1) return;
+    const updated = { ...users[idx], userMarkName: remark };
+    const next = [...users];
+    next.splice(idx, 1, updated);
+    groupUsersByGroupId.value = { ...groupUsersByGroupId.value, [key]: next };
+  };
   const isFriend = ref(true);
   const setIsFriend = (value) => {
     isFriend.value = value;
@@ -926,6 +950,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     chatPrviewObj,
     lastSelectedThirdID,
     updateAvatarList,
+    groupUsersByGroupId,
     // Getters
     unreadNumber,
     hebingMsgData,
@@ -990,6 +1015,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
     unreadInfo,
     updateUnreadInfo,
     clearUnreadInfo,
+    // 群成员缓存相关
+    setGroupUsers,
+    updateUserRemark,
     // 群邀请横幅相关
     groupInviteBanners,
     setGroupInviteBanner,

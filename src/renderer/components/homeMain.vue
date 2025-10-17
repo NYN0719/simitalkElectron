@@ -230,6 +230,7 @@ const showChatWarning = computed(() => {
 });
 sessionGG(nowSession.value);
 const moredrawer = ref(false);
+const noDrawerTransition = ref(false);
 const searchGroupName = ref("");
 const moredrawerObj = ref({});
 const typeShow = ref(false); //群好友列表展开收缩状态
@@ -368,10 +369,21 @@ const closeGroupUserList = () => {
 };
 
 // 返回 moredrawer
-const backToMoreDrawer = () => {
+const backToMoreDrawer = (payload) => {
   showGroupUserListDialog.value = false;
-  // 保持 moredrawer 打开状态
-  moredrawer.value = true;
+  // 瞬开：临时关闭过渡，直接展示
+  if (payload?.instant) {
+    noDrawerTransition.value = true;
+    nextTick(() => {
+      moredrawer.value = true;
+      requestAnimationFrame(() => {
+        noDrawerTransition.value = false;
+      });
+    });
+  } else {
+    // 保持 moredrawer 打开状态
+    moredrawer.value = true;
+  }
   // 清理观察器
   if (resizeObserver) {
     resizeObserver.disconnect();
@@ -1590,7 +1602,7 @@ const handleAddFriend = () => {
         </div>
       </div>
     </div>
-    <template v-if="moredrawer && nowSession.thirdID && !showGroupUserListDialog">
+    <template v-if="nowSession.thirdID">
       <el-drawer
         v-model="moredrawer"
         size="300px"
@@ -1599,6 +1611,8 @@ const handleAddFriend = () => {
         :before-close="handleClose"
         :destroy-on-close="false"
         :duration="0"
+        :class="{ 'no-transition': noDrawerTransition }"
+        :modal-class="noDrawerTransition ? 'no-transition' : ''"
         append-to="#main-chat-contain"
       >
         <div class="moredrawer" v-if="!groupDetails">
@@ -2760,6 +2774,12 @@ const handleAddFriend = () => {
         word-wrap: break-word;
         line-height: 1.2;
     }
+}
+.no-transition :deep(.el-drawer__wrapper),
+.no-transition :deep(.el-overlay),
+.no-transition :deep(.el-drawer) {
+  transition: none !important;
+  animation: none !important;
 }
 </style>
 <style>

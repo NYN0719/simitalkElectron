@@ -68,7 +68,7 @@
       </div>
 
       <!-- 公告列表区域 -->
-      <div class="announcement-list" v-else-if="announcementArr.length > 0" @click="flagShow" @contextmenu.prevent="closeAllMenus">
+      <div class="announcement-list" v-else-if="announcementArr.length > 0" @click="handleListClick" @contextmenu.prevent="closeAllMenus">
         <div
           class="announcement-item"
           v-for="(item, index) in announcementArr"
@@ -585,13 +585,6 @@ const submit = async () => {
 
 // 处理右键菜单
 const handleCardRightClick = (item, event) => {
-  console.log('handleCardRightClick triggered:', {
-    platform: navigator.platform,
-    eventType: event.type,
-    button: event.button,
-    buttons: event.buttons
-  });
-  
   // 检测是否有选中文本
   const selection = window.getSelection();
   const selectedText = selection.toString().trim();
@@ -646,13 +639,6 @@ const handleCardRightClick = (item, event) => {
 
 // 处理辅助点击（Mac双指触控）
 const handleCardAuxClick = (item, event) => {
-  console.log('handleCardAuxClick triggered:', {
-    platform: navigator.platform,
-    eventType: event.type,
-    button: event.button,
-    buttons: event.buttons
-  });
-  
   // Mac平台：双指触控触发菜单
   handleCardRightClick(item, event);
 };
@@ -758,6 +744,27 @@ const closeAllMenus = () => {
   editingMenuFlag.value = false;
 };
 
+// 列表空白区点击时，清除文本选中
+const clearTextSelection = () => {
+  try {
+    const selection = window.getSelection && window.getSelection();
+    if (selection && selection.removeAllRanges) {
+      selection.removeAllRanges();
+    }
+  } catch (_) {}
+  hasListSelectedText.value = false;
+};
+
+const handleListClick = (event) => {
+  // 仅当点击不在公告文本区域内，才清除选中
+  const inText = event?.target?.closest && event.target.closest('.announcement-text');
+  if (!inText) {
+    clearTextSelection();
+  }
+  // 同时关闭所有菜单
+  flagShow();
+};
+
 // 全局点击处理函数
 const handleGlobalClick = (event) => {
   // 如果编辑态菜单是打开的，则关闭它
@@ -769,6 +776,18 @@ const handleGlobalClick = (event) => {
   announcementArr.value.forEach((ele) => {
     ele.flag = false;
   });
+
+  // 若点击位置不在公告文本区域内，则清除文本选中
+  const inText = event?.target?.closest && event.target.closest('.announcement-text');
+  if (!inText) {
+    try {
+      const selection = window.getSelection && window.getSelection();
+      if (selection && selection.removeAllRanges) {
+        selection.removeAllRanges();
+      }
+    } catch (_) {}
+    hasListSelectedText.value = false;
+  }
 };
 
 // 键盘事件
