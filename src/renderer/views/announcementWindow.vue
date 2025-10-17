@@ -1035,7 +1035,6 @@ const closeWindow = () => {
   height: 32px;
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.2s ease;
   background: transparent;
 }
 
@@ -1122,7 +1121,7 @@ const closeWindow = () => {
   flex: 1;
   padding: 20px;
   overflow: hidden;
-  transition: padding 0.3s ease;
+ 
 }
 
 /* 编辑状态时移除padding */
