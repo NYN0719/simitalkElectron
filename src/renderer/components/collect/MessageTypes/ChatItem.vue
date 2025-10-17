@@ -199,6 +199,11 @@ const parseFirstChatMessage = (firstChatMessage) => {
       display: flex;
       justify-content: center;
       align-items: center;
+      overflow: hidden;
+       img{
+        max-width: 100%;
+        max-height: 100%;
+       }
       .video-img {
         width: 100%;
         height: 100%;
