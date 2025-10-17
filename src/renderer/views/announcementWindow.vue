@@ -151,6 +151,7 @@ import { createMessage } from "@/common/plugins/globalMessage";
 import { More } from "@element-plus/icons-vue";
 import useI18nPath from "@/hook/useI18n";
 import { messageIdGenerator } from "@/common/utils/encrypt";
+import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import authBadge from "@/components/authBadge.vue";
 import userAuthUtil from "@/common/utils/userAuth";
@@ -457,13 +458,29 @@ const submit = async () => {
     if (arr.resultCode == 200) {
       const clientMessageId = messageIdGenerator();
       createMessage(getI18nPath('success'));
+      
+      // 群内同步消息：群公告 + 原始文本（保留换行）
+      const newFormattedContent = textarea.value;
+      try {
+        const sendData = {
+          messageType: 0,
+          targetID: props.value.nowSession?.thirdID,
+          chartType: 1,
+          msgContent: getI18nPath('announcementLineBreak') + newFormattedContent,
+          messageBody: { clientMessageId }
+        };
+        sendMessage(sendData);
+      } catch (e) {
+        console.error('发送群内公告同步消息失败:', e);
+      }
+      
       addAnnouncement.value = false;
       groupNoticeId.value = null;
       // 通知主窗口刷新群公告
       ipcRenderer.send('refresh-group-notice-from-announcement');
       // 重新获取列表
       updateTitle();
-    getList();
+      getList();
     } else {
       createMessage(arr.resultMsg || getI18nPath('failed'));
     }
