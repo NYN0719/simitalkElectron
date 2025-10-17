@@ -2,11 +2,15 @@
 import { ref, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { getCommunityInfoNew, getCommentList, getLikeUserList } from "@/api/home";
+import {
+  getCommunityInfoNew,
+  getCommentList,
+  getLikeUserList,
+} from "@/api/home";
 import { BASE_OSS_URL } from "@/config";
-import { isMobile } from '@/utils/isMobile'
+import { isMobile } from "@/utils/isMobile";
 import AppDialog from "@/components/simiPublic/AppDialog.vue";
-import { getDownloadLinks } from '@/utils/downloadManager'
+import { getDownloadLinks } from "@/utils/downloadManager";
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -24,189 +28,190 @@ function handleShowDialog() {
 }
 
 // 链接识别和处理 - 支持 http(s):// 和 www. 开头的链接
-const linkRegex = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/g
+const linkRegex = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/g;
 
 // 处理文本中的链接
 const processTextWithLinks = (text) => {
-  if (!text || typeof text !== 'string') return ''
-  
+  if (!text || typeof text !== "string") return "";
+
   try {
     // 移除所有可能导致问题的字符，包括Vue模板语法
     let cleanText = text
-      .replace(/\{\{[^}]*\}\}/g, '') // 移除Vue插值语法
-      .replace(/\{[^}]*\}/g, '') // 移除其他大括号内容
-      .replace(/[<>]/g, '') // 移除尖括号
-      .trim()
-    
-    if (!cleanText) return ''
-    
+      .replace(/\{\{[^}]*\}\}/g, "") // 移除Vue插值语法
+      .replace(/\{[^}]*\}/g, "") // 移除其他大括号内容
+      .replace(/[<>]/g, "") // 移除尖括号
+      .trim();
+
+    if (!cleanText) return "";
+
     // 转义HTML特殊字符
     let processedText = cleanText
-      .replace(/&/g, '&amp;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#x27;')
-    
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#x27;");
+
     // 处理链接
     return processedText.replace(linkRegex, (url) => {
       try {
-        const cleanUrl = url.replace(/[.,;!?]+$/, '')
-        const punctuation = url.slice(cleanUrl.length)
-        
-        const fullUrl = cleanUrl.startsWith('www.') ? `https://${cleanUrl}` : cleanUrl
-        
+        const cleanUrl = url.replace(/[.,;!?]+$/, "");
+        const punctuation = url.slice(cleanUrl.length);
+
+        const fullUrl = cleanUrl.startsWith("www.")
+          ? `https://${cleanUrl}`
+          : cleanUrl;
+
         // 验证URL格式
         try {
-          new URL(fullUrl)
+          new URL(fullUrl);
         } catch {
-          return url // 如果不是有效URL，返回原文本
+          return url; // 如果不是有效URL，返回原文本
         }
-        
-        const safeUrl = encodeURI(fullUrl)
-        const safeDisplayUrl = cleanUrl
-        
-        return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${safeDisplayUrl}</a>${punctuation}`
+
+        const safeUrl = encodeURI(fullUrl);
+        const safeDisplayUrl = cleanUrl;
+
+        return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${safeDisplayUrl}</a>${punctuation}`;
       } catch {
-        return url
+        return url;
       }
-    })
+    });
   } catch (error) {
-    console.error('链接处理出错:', error)
-    return text.replace(/[<>&"'{}]/g, '')
+    console.error("链接处理出错:", error);
+    return text.replace(/[<>&"'{}]/g, "");
   }
-}
+};
 
 // 图片预览相关
-const showImagePreview = ref(false)
-const previewImageUrl = ref('')
-const previewImageList = ref([])
-const currentPreviewIndex = ref(0)
+const showImagePreview = ref(false);
+const previewImageUrl = ref("");
+const previewImageList = ref([]);
+const currentPreviewIndex = ref(0);
 
 const openImagePreview = (imageUrl, event) => {
-    event.stopPropagation()
-    previewImageUrl.value = imageUrl
-    previewImageList.value = detail.value?.images || []
-    currentPreviewIndex.value = previewImageList.value.findIndex(img => img === imageUrl)
-    showImagePreview.value = true
-}
+  event.stopPropagation();
+  previewImageUrl.value = imageUrl;
+  previewImageList.value = detail.value?.images || [];
+  currentPreviewIndex.value = previewImageList.value.findIndex(
+    (img) => img === imageUrl
+  );
+  showImagePreview.value = true;
+};
 
 const closeImagePreview = () => {
-    showImagePreview.value = false
-    previewImageUrl.value = ''
-    previewImageList.value = []
-    currentPreviewIndex.value = 0
-}
+  showImagePreview.value = false;
+  previewImageUrl.value = "";
+  previewImageList.value = [];
+  currentPreviewIndex.value = 0;
+};
 
 // 切换图片
 const switchImage = (direction) => {
-    if (previewImageList.value.length <= 1) return
-    
-    if (direction === 'next') {
-        currentPreviewIndex.value = (currentPreviewIndex.value + 1) % previewImageList.value.length
-    } else {
-        currentPreviewIndex.value = (currentPreviewIndex.value - 1 + previewImageList.value.length) % previewImageList.value.length
-    }
-    previewImageUrl.value = previewImageList.value[currentPreviewIndex.value]
-}
+  if (previewImageList.value.length <= 1) return;
+
+  if (direction === "next") {
+    currentPreviewIndex.value =
+      (currentPreviewIndex.value + 1) % previewImageList.value.length;
+  } else {
+    currentPreviewIndex.value =
+      (currentPreviewIndex.value - 1 + previewImageList.value.length) %
+      previewImageList.value.length;
+  }
+  previewImageUrl.value = previewImageList.value[currentPreviewIndex.value];
+};
 
 // 触摸手势处理
-const touchStartX = ref(0)
-const touchStartY = ref(0)
-const isDragging = ref(false)
+const touchStartX = ref(0);
+const touchStartY = ref(0);
+const isDragging = ref(false);
 
 const handleTouchStart = (event) => {
-    touchStartX.value = event.touches[0].clientX
-    touchStartY.value = event.touches[0].clientY
-    isDragging.value = false
-}
+  touchStartX.value = event.touches[0].clientX;
+  touchStartY.value = event.touches[0].clientY;
+  isDragging.value = false;
+};
 
 const handleTouchMove = (event) => {
-    if (!isDragging.value) {
-        const deltaX = Math.abs(event.touches[0].clientX - touchStartX.value)
-        const deltaY = Math.abs(event.touches[0].clientY - touchStartY.value)
-        if (deltaX > deltaY && deltaX > 10) {
-            isDragging.value = true
-        }
+  if (!isDragging.value) {
+    const deltaX = Math.abs(event.touches[0].clientX - touchStartX.value);
+    const deltaY = Math.abs(event.touches[0].clientY - touchStartY.value);
+    if (deltaX > deltaY && deltaX > 10) {
+      isDragging.value = true;
     }
-}
+  }
+};
 
 const handleTouchEnd = (event) => {
-    if (isDragging.value) {
-        const deltaX = event.changedTouches[0].clientX - touchStartX.value
-        const threshold = 50 // 滑动阈值
-        
-        if (Math.abs(deltaX) > threshold) {
-            if (deltaX > 0) {
-                switchImage('prev')
-            } else {
-                switchImage('next')
-            }
-        }
+  if (isDragging.value) {
+    const deltaX = event.changedTouches[0].clientX - touchStartX.value;
+    const threshold = 50; // 滑动阈值
+
+    if (Math.abs(deltaX) > threshold) {
+      if (deltaX > 0) {
+        switchImage("prev");
+      } else {
+        switchImage("next");
+      }
     }
-    isDragging.value = false
-}
+  }
+  isDragging.value = false;
+};
 
 // 添加分享相关的变量和函数
-const isLoading = ref(false)
+const isLoading = ref(false);
 
 // 设备类型检测
 const detectDevice = () => {
-    const ua = navigator.userAgent.toLowerCase()
-    if (/iphone|ipad|ipod/.test(ua)) return "ios"
-    if (/android/.test(ua)) return "android"
-    return "other"
-}
+  const ua = navigator.userAgent.toLowerCase();
+  if (/iphone|ipad|ipod/.test(ua)) return "ios";
+  if (/android/.test(ua)) return "android";
+  return "other";
+};
 
 // 分享文章逻辑
-const handleShare = () => {
-    if (isLoading.value || !detail.value) return
-    isLoading.value = true
-    
-    const device = detectDevice()
-    const isMobile = device === "ios" || device === "android"
-    
-    if (!isMobile) {
-        // PC端复制链接到剪贴板
-        handleForward()
-        isLoading.value = false
-        window.location.href = getDownloadLinks().ios
-        return
-    }
-    
-    // 构造App内的文章链接 - 使用communityId作为文章ID
-    const communityId = detail.value.articleId
-    let scheme
-    
-    if (device === "ios") {
-        // iOS设备：直接尝试打开App
-        const appScheme = `simi://community?communityId=${communityId}`
-        
-        // 直接使用window.location.href，这是iOS上最可靠的方法
-        window.location.href = appScheme
-        
-        // 设置一个较短的超时，如果App没有安装，用户会看到错误提示
-        // 然后我们跳转到下载页面
-        setTimeout(() => {
-            isLoading.value = false
-            router.push('/appdownload')
-        }, 2000)
-        
-        return
-    }
-    
-    // Android设备：直接尝试打开App
-    const appScheme = `simi://community?communityId=${communityId}`
-    console.log('尝试打开Android App:', appScheme)
-    
-    // 直接使用window.location.href
-    window.location.href = appScheme
-    
-    // 设置超时检测
-    setTimeout(() => {
-        isLoading.value = false
-        router.push('/appdownload')
-    }, 2000)
-}
+const handleShare = (type) => {
+  if (isLoading.value || !detail.value) return;
+  isLoading.value = true;
 
+  if(type === "forward") {
+    window.open(`https://www.simitalk.top/appdownload?id=${detail.value.articleId}`, '_blank');
+    isLoading.value = false;
+    return;
+  }else {
+    window.open(`https://www.simitalk.top/appdownload`,'_blank');
+  }
+  // // 构造App内的文章链接 - 使用communityId作为文章ID
+  // const communityId = detail.value.articleId;
+  // let scheme;
+
+  // if (device === "ios") {
+  //   // iOS设备：直接尝试打开App
+  //   const appScheme = `simi://community?communityId=${communityId}`;
+
+  //   // 直接使用window.location.href，这是iOS上最可靠的方法
+  //   window.location.href = appScheme;
+
+  //   // 设置一个较短的超时，如果App没有安装，用户会看到错误提示
+  //   // 然后我们跳转到下载页面
+  //   setTimeout(() => {
+  //     isLoading.value = false;
+  //     router.push("/appdownload");
+  //   }, 2000);
+
+  //   return;
+  }
+
+  // Android设备：直接尝试打开App
+  // const appScheme = `simi://community?communityId=${communityId}`;
+  // console.log("尝试打开Android App:", appScheme);
+
+  // // 直接使用window.location.href
+  // window.location.href = appScheme;
+
+  // // 设置超时检测
+  // setTimeout(() => {
+  //   isLoading.value = false;
+  //   router.push("/appdownload");
+  // }, 2000);
 onMounted(async () => {
   await fetchData();
   await getComments();
@@ -217,17 +222,36 @@ const fetchData = async () => {
   try {
     const articleId = route.params.id;
     const response = await getCommunityInfoNew(articleId);
-   const articledetail = response.data?.content?.data;
+    const articledetail = response.data?.content?.data;
     if (articledetail) {
-      articledetail.userHeadUrl = articledetail.userHeadUrl ? articledetail.userHeadUrl.replace(articledetail.userHeadUrl.split('/n')[0], BASE_OSS_URL) : articledetail.userHeadUrl;
-      articledetail.groupHeadUrl = articledetail.groupHeadUrl ? articledetail.groupHeadUrl.replace(articledetail.groupHeadUrl.split('/n')[0], BASE_OSS_URL) : articledetail.groupHeadUrl;
-      articledetail.thumbnailImages = Array.isArray(articledetail.thumbnailImages)
-        ? articledetail.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img)
-        : [articledetail.thumbnailImages].filter(Boolean).map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img);
+      articledetail.userHeadUrl = articledetail.userHeadUrl
+        ? articledetail.userHeadUrl.replace(
+            articledetail.userHeadUrl.split("/n")[0],
+            BASE_OSS_URL
+          )
+        : articledetail.userHeadUrl;
+      articledetail.groupHeadUrl = articledetail.groupHeadUrl
+        ? articledetail.groupHeadUrl.replace(
+            articledetail.groupHeadUrl.split("/n")[0],
+            BASE_OSS_URL
+          )
+        : articledetail.groupHeadUrl;
+      articledetail.thumbnailImages = Array.isArray(
+        articledetail.thumbnailImages
+      )
+        ? articledetail.thumbnailImages.map((img) =>
+            img ? img.replace(img.split("/n")[0], BASE_OSS_URL) : img
+          )
+        : [articledetail.thumbnailImages]
+            .filter(Boolean)
+            .map((img) =>
+              img ? img.replace(img.split("/n")[0], BASE_OSS_URL) : img
+            );
       detail.value = articledetail;
-      articledetail.images = articledetail.images.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img);
-      console.log('detail.value', detail.value);
-    }else{
+      articledetail.images = articledetail.images?.map((img) =>
+        img ? img.replace(img.split("/n")[0], BASE_OSS_URL) : img
+      );
+    } else {
       detail.value = {};
     }
   } catch (e) {
@@ -239,15 +263,20 @@ const fetchData = async () => {
 };
 
 /**
-* 获取评论列表
-*/
+ * 获取评论列表
+ */
 const getComments = async () => {
   if (!detail.value?.articleId) return;
   try {
     const response = await getCommentList(detail.value.articleId);
     const list = response.data?.content?.data?.list || [];
     comments.value = list.map((item) => ({
-      userHeadUrl: item.userHeadUrl ? item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL) : item.userHeadUrl,
+      userHeadUrl: item.userHeadUrl
+        ? item.userHeadUrl.replace(
+            item.userHeadUrl.split("/n")[0],
+            BASE_OSS_URL
+          )
+        : item.userHeadUrl,
       createTime: formatTime(item.createTime),
       userNick: item.userNick,
       content: item.content,
@@ -260,15 +289,20 @@ const getComments = async () => {
 };
 
 /**
-* 获取点赞用户列表
-*/
+ * 获取点赞用户列表
+ */
 const getLikeUsers = async () => {
   if (!detail.value?.articleId) return;
   try {
     const response = await getLikeUserList(detail.value.articleId);
     const list = response.data?.content?.data?.list || [];
     likeUsers.value = list.map((item) => ({
-      userHeaderUrl: item.userHeaderUrl ? item.userHeaderUrl.replace(item.userHeaderUrl.split('/n')[0], BASE_OSS_URL) : item.userHeaderUrl,
+      userHeaderUrl: item.userHeaderUrl
+        ? item.userHeaderUrl.replace(
+            item.userHeaderUrl.split("/n")[0],
+            BASE_OSS_URL
+          )
+        : item.userHeaderUrl,
       likeTime: item.likeTime,
       userNick: item.userNick,
     }));
@@ -308,7 +342,8 @@ function handleShowToast(msg) {
 
 function handleForward() {
   // 构造当前详情页链接
-  const url = window.location.origin + "/articledetail/" + detail.value.articleId;
+  const url =
+    window.location.origin + "/articledetail/" + detail.value.articleId;
   if (navigator.clipboard) {
     navigator.clipboard.writeText(url).then(() => {
       handleShowToast(t("homeView.message.shareTips"));
@@ -326,12 +361,8 @@ function handleForward() {
 }
 
 const goDownload = () => {
-    if (isMobile()) {
-        router.push('/appdownload')
-    } else {
-        window.open('http://simitalk.top/appdownload/ios', '_blank');
-    }
-}
+  window.open('http://simitalk.top/appdownload', '_blank');
+};
 </script>
 
 <template>
@@ -358,118 +389,224 @@ const goDownload = () => {
         </div>
       </div>
       <div class="card-mark">
-                    <div class="mark-time">
-                      <div class="mark-time">
-                        <img src="@/assets/images/communityMark.png" class="communityMark" />
-                        <div class="card-community">无链社区</div>
-                      </div>
-                      <div class="card-time">{{ formatTime(detail.createTime) }}</div>
-                    </div>
-                    <div class="card-right"  @click="goDownload">
-                      <div class="card-menu-icon">
-                        <img src="@/assets/images/card-menu.png" class="card-menu-img" />
-                      </div>
-                    </div>
+        <div class="mark-time">
+          <div class="mark-time">
+            <img
+              src="@/assets/images/communityMark.png"
+              class="communityMark"
+            />
+            <div class="card-community">无链社区</div>
+          </div>
+          <div class="card-time">{{ formatTime(detail.createTime) }}</div>
         </div>
+        <div class="card-right" @click="goDownload">
+          <div class="card-menu-icon">
+            <img src="@/assets/images/card-menu.png" class="card-menu-img" />
+          </div>
+        </div>
+      </div>
       <div class="card-text">
-        <div class="card-text-content" v-html="detail?.content ? processTextWithLinks(detail.content) : ''"></div>
+        <div
+          class="card-text-content"
+          v-html="detail?.content ? processTextWithLinks(detail.content) : ''"
+        ></div>
         <!-- <br> -->
         <div
           class="card-text-topic"
           v-for="(topic, idx) in detail.topics"
           :key="idx"
         >
-        <div class="Newtopic">#</div>{{ topic }}
+          <div class="Newtopic">#</div>
+          {{ topic }}
         </div>
       </div>
       <div class="card-img" v-if="detail.images && detail.images.length">
-            <!-- 单张图片 -->
-            <div v-if="detail.images.length === 1" class="single-image">
-                <img :src="detail.images[0]" class="card-img-icon" @click="openImagePreview(detail.images[0], $event)" />
-            </div>
-
-            <!-- 两张图片：左右平分 -->
-            <div v-else-if="detail.images.length === 2" class="two-images">
-                <img :src="detail.images[0]" class="two-img-item" @click="openImagePreview(detail.images[0], $event)" />
-                <img :src="detail.images[1]" class="two-img-item" @click="openImagePreview(detail.images[1], $event)" />
-            </div>
-
-            <!-- 三张图片：左边一张大图，右边两张小图上下排列 -->
-            <div v-else-if="detail.images.length === 3" class="three-images">
-                <div class="three-left">
-                    <img :src="detail.images[0]" class="three-left-img" @click="openImagePreview(detail.images[0], $event)" />
-                </div>
-                <div class="three-right">
-                    <img :src="detail.images[1]" class="three-right-img" @click="openImagePreview(detail.images[1], $event)" />
-                    <img :src="detail.images[2]" class="three-right-img" @click="openImagePreview(detail.images[2], $event)" />
-                </div>
-            </div>
-
-            <!-- 四张图片：2x2网格 -->
-            <div v-else-if="detail.images.length === 4" class="four-images">
-                <div class="grid-row">
-                    <img :src="detail.images[0]" class="grid-img" @click="openImagePreview(detail.images[0], $event)" />
-                    <img :src="detail.images[1]" class="grid-img" @click="openImagePreview(detail.images[1], $event)" />
-                </div>
-                <div class="grid-row">
-                    <img :src="detail.images[2]" class="grid-img" @click="openImagePreview(detail.images[2], $event)" />
-                    <img :src="detail.images[3]" class="grid-img" @click="openImagePreview(detail.images[3], $event)" />
-                </div>
-            </div>
-
-            <!-- 大于4张图片：上中下，每个部分都2张图 -->
-            <div v-else class="more-than-four-images">
-                <div class="image-row">
-                    <img :src="detail.images[0]" class="row-img" @click="openImagePreview(detail.images[0], $event)" />
-                    <img :src="detail.images[1]" class="row-img" @click="openImagePreview(detail.images[1], $event)" />
-                </div>
-                <div class="image-row">
-                    <img :src="detail.images[2]" class="row-img" @click="openImagePreview(detail.images[2], $event)" />
-                    <img :src="detail.images[3]" class="row-img" @click="openImagePreview(detail.images[3], $event)" />
-                </div>
-                <div class="image-row">
-                    <img :src="detail.images[4]" class="row-img" @click="openImagePreview(detail.images[4], $event)" />
-                    <div v-if="detail.images.length > 6" class="row-img more-images-overlay" @click="openImagePreview(detail.images[5], $event)">
-                        <img :src="detail.images[5]" class="row-img-bg" />
-                        <div class="overlay-content">
-                            <span class="more-count">+{{ detail.images.length - 6 }}</span>
-                        </div>
-                    </div>
-                    <img v-else-if="detail.images.length > 5" :src="detail.images[5]" class="row-img" @click="openImagePreview(detail.images[5], $event)" />
-                </div>
-            </div>
+        <!-- 单张图片 -->
+        <div v-if="detail.images.length === 1" class="single-image">
+          <img
+            :src="detail.images[0]"
+            class="card-img-icon"
+            @click="openImagePreview(detail.images[0], $event)"
+          />
         </div>
-              <!-- 群组信息 -->
-      <div class="card-group" v-if="detail.groupHeadUrl && detail.groupName && detail.groupCurrenPersonNum"
-          @click="goDownload" :class="{ 'loading': isLoading }">
-          <div class="group-info">
-              <div class="group-head">
-                  <img :src="detail.groupHeadUrl" class="group-avatar" />
-                  <div class="group-name">
-                      <span>{{ detail.groupName && detail.groupName.length > 10 ? detail.groupName.slice(0, 10) + '...' : detail.groupName }}</span>
-                      <img src="@/assets/images/group-icon.png" class="group1" />
-                  </div>
-              </div>
-              <div class="group-num">
-                  <span>{{ t('homeView.message.member') }}({{ detail.groupCurrenPersonNum }})</span>
-                  <img src="@/assets/images/group-icon2.png" class="group2" />
-              </div>
+
+        <!-- 两张图片：左右平分 -->
+        <div v-else-if="detail.images.length === 2" class="two-images">
+          <img
+            :src="detail.images[0]"
+            class="two-img-item"
+            @click="openImagePreview(detail.images[0], $event)"
+          />
+          <img
+            :src="detail.images[1]"
+            class="two-img-item"
+            @click="openImagePreview(detail.images[1], $event)"
+          />
+        </div>
+
+        <!-- 三张图片：左边一张大图，右边两张小图上下排列 -->
+        <div v-else-if="detail.images.length === 3" class="three-images">
+          <div class="three-left">
+            <img
+              :src="detail.images[0]"
+              class="three-left-img"
+              @click="openImagePreview(detail.images[0], $event)"
+            />
           </div>
+          <div class="three-right">
+            <img
+              :src="detail.images[1]"
+              class="three-right-img"
+              @click="openImagePreview(detail.images[1], $event)"
+            />
+            <img
+              :src="detail.images[2]"
+              class="three-right-img"
+              @click="openImagePreview(detail.images[2], $event)"
+            />
+          </div>
+        </div>
+
+        <!-- 四张图片：2x2网格 -->
+        <div v-else-if="detail.images.length === 4" class="four-images">
+          <div class="grid-row">
+            <img
+              :src="detail.images[0]"
+              class="grid-img"
+              @click="openImagePreview(detail.images[0], $event)"
+            />
+            <img
+              :src="detail.images[1]"
+              class="grid-img"
+              @click="openImagePreview(detail.images[1], $event)"
+            />
+          </div>
+          <div class="grid-row">
+            <img
+              :src="detail.images[2]"
+              class="grid-img"
+              @click="openImagePreview(detail.images[2], $event)"
+            />
+            <img
+              :src="detail.images[3]"
+              class="grid-img"
+              @click="openImagePreview(detail.images[3], $event)"
+            />
+          </div>
+        </div>
+
+        <!-- 大于4张图片：上中下，每个部分都2张图 -->
+        <div v-else class="more-than-four-images">
+          <div class="image-row">
+            <img
+              :src="detail.images[0]"
+              class="row-img"
+              @click="openImagePreview(detail.images[0], $event)"
+            />
+            <img
+              :src="detail.images[1]"
+              class="row-img"
+              @click="openImagePreview(detail.images[1], $event)"
+            />
+          </div>
+          <div class="image-row">
+            <img
+              :src="detail.images[2]"
+              class="row-img"
+              @click="openImagePreview(detail.images[2], $event)"
+            />
+            <img
+              :src="detail.images[3]"
+              class="row-img"
+              @click="openImagePreview(detail.images[3], $event)"
+            />
+          </div>
+          <div class="image-row">
+            <img
+              :src="detail.images[4]"
+              class="row-img"
+              @click="openImagePreview(detail.images[4], $event)"
+            />
+            <div
+              v-if="detail.images.length > 6"
+              class="row-img more-images-overlay"
+              @click="openImagePreview(detail.images[5], $event)"
+            >
+              <img :src="detail.images[5]" class="row-img-bg" />
+              <div class="overlay-content">
+                <span class="more-count">+{{ detail.images.length - 6 }}</span>
+              </div>
+            </div>
+            <img
+              v-else-if="detail.images.length > 5"
+              :src="detail.images[5]"
+              class="row-img"
+              @click="openImagePreview(detail.images[5], $event)"
+            />
+          </div>
+        </div>
+      </div>
+      <!-- 群组信息 -->
+      <div
+        class="card-group"
+        v-if="
+          detail.groupHeadUrl && detail.groupName && detail.groupCurrenPersonNum
+        "
+        @click="goDownload"
+        :class="{ loading: isLoading }"
+      >
+        <div class="group-info">
+          <div class="group-head">
+            <img :src="detail.groupHeadUrl" class="group-avatar" />
+            <div class="group-name">
+              <span>{{
+                detail.groupName && detail.groupName.length > 10
+                  ? detail.groupName.slice(0, 10) + "..."
+                  : detail.groupName
+              }}</span>
+              <img src="@/assets/images/group-icon.png" class="group1" />
+            </div>
+          </div>
+          <div class="group-num">
+            <span
+              >{{ t("homeView.message.member") }}({{
+                detail.groupCurrenPersonNum
+              }})</span
+            >
+            <img src="@/assets/images/group-icon2.png" class="group2" />
+          </div>
+        </div>
       </div>
       <div class="card-menu">
-        <div class="like menu-div" @click="handleShare" :class="{ 'loading': isLoading }">
+        <div
+          class="like menu-div"
+          @click="handleShare('like')"
+          :class="{ loading: isLoading }"
+        >
           <img src="@/assets/images/nolike-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.likeCount }}</span>
         </div>
-        <div class="comment menu-div" @click="handleShare" :class="{ 'loading': isLoading }">
+        <div
+          class="comment menu-div"
+          @click="handleShare('comment')"
+          :class="{ loading: isLoading }"
+        >
           <img src="@/assets/images/comment-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.commentCount }}</span>
         </div>
-        <div class="forward menu-div" @click="handleShare" :class="{ 'loading': isLoading }">
+        <div
+          class="forward menu-div"
+          @click="handleShare('forward')"
+          :class="{ loading: isLoading }"
+        >
           <img src="@/assets/images/forward-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.forwardCount }}</span>
         </div>
-        <div class="hot menu-div" @click="handleShare" :class="{ 'loading': isLoading }">
+        <div
+          class="hot menu-div"
+          @click="handleShare('hot')"
+          :class="{ loading: isLoading }"
+        >
           <img src="@/assets/images/hot-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.browseCount }}</span>
         </div>
@@ -495,7 +632,11 @@ const goDownload = () => {
       <!-- 评论内容 -->
       <div class="more-comments" v-if="activeTab === 'comment'">
         <template v-if="comments.length">
-          <div v-for="(comment, idx) in comments" :key="idx" class="comment-item">
+          <div
+            v-for="(comment, idx) in comments"
+            :key="idx"
+            class="comment-item"
+          >
             <div class="people-info">
               <div class="comment-avatar">
                 <img :src="comment.userHeadUrl" class="comment-avatar-img" />
@@ -513,23 +654,30 @@ const goDownload = () => {
               {{ comment.content }}
             </div>
             <div class="comment-like-icon">
-              <img src="@/assets/images/comment-like.png" class="comment-like" />
+              <img
+                src="@/assets/images/comment-like.png"
+                class="comment-like"
+              />
               <p class="like-num">{{ comment.likeCount }}</p>
             </div>
             <div class="comment-line"></div>
           </div>
         </template>
-        <div v-else class="empty-state" style="margin-left: 0;">
+        <div v-else class="empty-state" style="margin-left: 0">
           <div class="empty-icon">
             <img src="@/assets/images/comment-icon.png" alt="no comments" />
           </div>
-          <div class="empty-text">{{ $t('detailsView.noComments') }}</div>
+          <div class="empty-text">{{ $t("detailsView.noComments") }}</div>
         </div>
       </div>
       <!-- 点赞内容 -->
       <div class="more-like" v-if="activeTab === 'like'">
         <template v-if="likeUsers.length">
-          <div class="likepeople-info" v-for="(user, idx) in likeUsers" :key="idx">
+          <div
+            class="likepeople-info"
+            v-for="(user, idx) in likeUsers"
+            :key="idx"
+          >
             <div class="avatar">
               <img :src="user.userHeaderUrl" class="like-avatar" />
             </div>
@@ -547,50 +695,65 @@ const goDownload = () => {
           <div class="empty-icon">
             <img src="@/assets/images/nolike-icon.png" alt="no likes" />
           </div>
-          <div class="empty-text">{{ $t('detailsView.noLikes') }}</div>
+          <div class="empty-text">{{ $t("detailsView.noLikes") }}</div>
         </div>
       </div>
     </div>
   </div>
-  
+
   <!-- 图片预览弹窗 -->
   <transition name="fade">
-      <div v-if="showImagePreview" class="preview-mask" @click.self="closeImagePreview">
-          <div class="preview-container" 
-               @touchstart="handleTouchStart"
-               @touchmove="handleTouchMove"
-               @touchend="handleTouchEnd">
-              <img :src="previewImageUrl" class="preview-img" @click.stop />
-              
-              <!-- 左右切换按钮 -->
-              <button v-if="previewImageList.length > 1" 
-                      class="preview-nav preview-prev" 
-                      @click="switchImage('prev')"
-                      @touchstart.stop>
-                  ‹
-              </button>
-              <button v-if="previewImageList.length > 1" 
-                      class="preview-nav preview-next" 
-                      @click="switchImage('next')"
-                      @touchstart.stop>
-                  ›
-              </button>
-              
-              <!-- 图片指示器 -->
-              <div v-if="previewImageList.length > 1" class="preview-indicators">
-                  <span v-for="(img, index) in previewImageList" 
-                        :key="index"
-                        :class="['indicator', { active: index === currentPreviewIndex }]"
-                        @click="currentPreviewIndex = index; previewImageUrl = img">
-                  </span>
-              </div>
-              
-              <!-- 关闭按钮 -->
-              <button class="preview-close" @click="closeImagePreview">×</button>
-          </div>
+    <div
+      v-if="showImagePreview"
+      class="preview-mask"
+      @click.self="closeImagePreview"
+    >
+      <div
+        class="preview-container"
+        @touchstart="handleTouchStart"
+        @touchmove="handleTouchMove"
+        @touchend="handleTouchEnd"
+      >
+        <img :src="previewImageUrl" class="preview-img" @click.stop />
+
+        <!-- 左右切换按钮 -->
+        <button
+          v-if="previewImageList.length > 1"
+          class="preview-nav preview-prev"
+          @click="switchImage('prev')"
+          @touchstart.stop
+        >
+          ‹
+        </button>
+        <button
+          v-if="previewImageList.length > 1"
+          class="preview-nav preview-next"
+          @click="switchImage('next')"
+          @touchstart.stop
+        >
+          ›
+        </button>
+
+        <!-- 图片指示器 -->
+        <div v-if="previewImageList.length > 1" class="preview-indicators">
+          <span
+            v-for="(img, index) in previewImageList"
+            :key="index"
+            :class="['indicator', { active: index === currentPreviewIndex }]"
+            @click="
+              currentPreviewIndex = index;
+              previewImageUrl = img;
+            "
+          >
+          </span>
+        </div>
+
+        <!-- 关闭按钮 -->
+        <button class="preview-close" @click="closeImagePreview">×</button>
       </div>
+    </div>
   </transition>
-  
+
   <AppDialog
     v-model="showDialog"
     :title="$t('AppDialog.title')"
@@ -708,31 +871,31 @@ const goDownload = () => {
   width: 24px;
   height: 24px;
 }
-.card-mark{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    margin-top: 12px;
+.card-mark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 12px;
 }
-.mark-time{
-    display: flex;
-    align-items: center;
-    margin-right: 5px;
+.mark-time {
+  display: flex;
+  align-items: center;
+  margin-right: 5px;
 }
-.card-community{
-  color: #3D8AF5;
-  font-feature-settings: 'liga' off, 'clig' off;
-  
+.card-community {
+  color: #3d8af5;
+  font-feature-settings: "liga" off, "clig" off;
+
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
   line-height: normal;
 }
-.communityMark{
-    width: 12px;
-    height: 12px;
-    margin-right: 2px;
+.communityMark {
+  width: 12px;
+  height: 12px;
+  margin-right: 2px;
 }
 .card-text {
   /* display: flex; */
@@ -750,14 +913,14 @@ const goDownload = () => {
   font-style: normal;
   font-weight: 400;
   line-height: 22px; /* 137.5% */
-  word-break: break-word;          /* 或者 break-all，不含空格的字符串也可断行 */
-  overflow-wrap: anywhere;         /* 更激进的断行，现代浏览器支持更好 */
-  box-sizing: border-box;          /* 避免未来加内边距时的视觉超宽 */
-  max-width: 100%;                 /* 进一步限制 */
+  word-break: break-word; /* 或者 break-all，不含空格的字符串也可断行 */
+  overflow-wrap: anywhere; /* 更激进的断行，现代浏览器支持更好 */
+  box-sizing: border-box; /* 避免未来加内边距时的视觉超宽 */
+  max-width: 100%; /* 进一步限制 */
 }
 
 .text-link {
-  color: #3D8AF5;
+  color: #3d8af5;
   text-decoration: underline;
   cursor: pointer;
   word-break: break-all;
@@ -774,21 +937,20 @@ const goDownload = () => {
   font-weight: 400;
   margin-top: 5px;
   border-radius: 47px;
-    border: 1px solid rgba(61, 138, 245, 0.30);
-    width: fit-content;
+  border: 1px solid rgba(61, 138, 245, 0.3);
+  width: fit-content;
   padding: 6px;
-    display: flex;
-    align-items: center;
-    margin-right: 8px;
-
+  display: flex;
+  align-items: center;
+  margin-right: 8px;
 }
-.Newtopic{
-    color: #fff;
-    background-color: #3D8AF5;
-    border-radius: 50%;
-    width: fit-content;
-    padding: 2px 6px;
-    margin-right: 2px;
+.Newtopic {
+  color: #fff;
+  background-color: #3d8af5;
+  border-radius: 50%;
+  width: fit-content;
+  padding: 2px 6px;
+  margin-right: 2px;
 }
 .card-img {
   display: flex;
@@ -1082,13 +1244,12 @@ const goDownload = () => {
   color: #999;
 }
 
-
 /* 群组信息样式 */
 .card-group {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  background-color: #F1F1F1;
+  background-color: #f1f1f1;
   width: 100%;
   margin-top: 8px;
   border-radius: 8px;
@@ -1098,7 +1259,7 @@ const goDownload = () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: #F1F1F1;
+  background-color: #f1f1f1;
   margin-left: 10px;
   width: 95%;
   padding: 5px 0px;
@@ -1238,13 +1399,15 @@ const goDownload = () => {
   width: 100%;
 }
 
-.image-row, .grid-row {
+.image-row,
+.grid-row {
   display: flex;
   gap: 2px;
   height: calc(33.33% - 2px);
 }
 
-.row-img, .grid-img {
+.row-img,
+.grid-img {
   width: 50%;
   object-fit: cover;
   height: 200px;
@@ -1304,122 +1467,120 @@ const goDownload = () => {
 
 /* 图片预览样式 */
 .preview-mask {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.85);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    touch-action: none; /* 禁止触摸操作 */
-    overflow: hidden; /* 禁止滚动 */
-
-
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  touch-action: none; /* 禁止触摸操作 */
+  overflow: hidden; /* 禁止滚动 */
 }
 
 .preview-container {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .preview-img {
-    max-width: 92vw;
-    max-height: 86vh;
-    object-fit: contain;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
-    transition: transform 0.3s ease;
+  max-width: 92vw;
+  max-height: 86vh;
+  object-fit: contain;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  transition: transform 0.3s ease;
 }
 
 .preview-close {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(255, 255, 255, 0.15);
-    color: #fff;
-    font-size: 22px;
-    line-height: 36px;
-    text-align: center;
-    cursor: pointer;
-    z-index: 10001;
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 22px;
+  line-height: 36px;
+  text-align: center;
+  cursor: pointer;
+  z-index: 10001;
 }
 
 /* 左右切换按钮 */
 .preview-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    background: rgba(255, 255, 255, 0.15);
-    border: none;
-    color: white;
-    font-size: 28px;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10001;
-    transition: background 0.3s ease;
-    line-height: 1;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: white;
+  font-size: 28px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10001;
+  transition: background 0.3s ease;
+  line-height: 1;
 }
 
 .preview-nav:hover {
-    background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.25);
 }
 
 .preview-prev {
-    left: 20px;
+  left: 20px;
 }
 
 .preview-next {
-    right: 20px;
+  right: 20px;
 }
 
 /* 图片指示器 */
 .preview-indicators {
-    position: absolute;
-    bottom: 30px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 8px;
-    z-index: 10001;
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 10001;
 }
 
 .indicator {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.4);
-    cursor: pointer;
-    transition: background 0.3s ease;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: background 0.3s ease;
 }
 
 .indicator.active {
-    background: white;
+  background: white;
 }
 
 .indicator:hover {
-    background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.7);
 }
 
 /* 过渡动画 */
 .fade-enter-active,
 .fade-leave-active {
-    transition: opacity 0.2s;
+  transition: opacity 0.2s;
 }
 
 .fade-enter-from,
 .fade-leave-to {
-    opacity: 0;
+  opacity: 0;
 }
 </style>

@@ -35,22 +35,22 @@ const communityNavItems = ref([
     {
         type: 'admin',
         icon: require('@/assets/images/community-admin.png'),
-        label: t('homeView.message.communityAdmin')
+        label: 'homeView.message.communityAdmin'
     },
     {
         type: 'group', 
         icon: require('@/assets/images/community-group.png'),
-        label: t('homeView.message.communityGroup')
+        label: 'homeView.message.communityGroup'
     },
     {
         type: 'vip',
         icon: require('@/assets/images/people-vip.png'), 
-        label: t('homeView.message.communityVip')
+        label: 'homeView.message.communityVip'
     },
     {
         type: 'member',
         icon: require('@/assets/images/people-list.png'),
-        label: t('homeView.message.communityList')
+        label: 'homeView.message.communityList'
     }
 ])
 
@@ -389,12 +389,7 @@ const handleLinkClick = (event) => {
 }
 // 下载
 const goDownload = () => {
-    if (isMobile()) {
-        router.push('/appdownload')
-    } else {
-        const links = getDownloadLinks()
-        window.open(links.ios, '_blank');
-    }
+    window.open('https://simitalk.top/appdownload', '_blank');
 }
 
 
