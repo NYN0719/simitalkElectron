@@ -27,6 +27,12 @@
   max-width: 100%;
   .nickname{
     line-height: 1.2;
+    // 为没有认证信息的普通昵称也添加文本截断
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
   }
   // 用户认证容器 - 整个容器有圆形边框，包含图标+昵称
   &.user-auth {
@@ -56,6 +62,11 @@
   &.group-auth {
     .nickname {
       order: 1;
+      flex: 1;
+      min-width: 0; // 允许flex项目缩小到内容以下
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .after-text {
       order: 2;

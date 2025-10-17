@@ -648,6 +648,10 @@ watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
             color: #7f7f7f;
             margin-top: 4px;
             line-height: 1.5;
+            max-width: 150px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
           }
         }
         .userinfo-title {
