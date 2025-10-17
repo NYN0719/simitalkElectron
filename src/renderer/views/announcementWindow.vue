@@ -28,7 +28,7 @@
     <div class="window-content">
       <!-- 编辑公告区域 -->
       <div class="add-announcement-section" v-if="addAnnouncement">
-        <div class="mb-10">
+        <div class="mb-10" @contextmenu.prevent="handleEditorContextMenu">
           <el-input
             ref="textArea"
             :readonly="false"
@@ -44,6 +44,20 @@
             @input="handleTextareaInput"
             class="announcement-textarea"
           />
+          <!-- 编辑态右键复制菜单 -->
+          <div 
+            class="context-menu" 
+            v-if="editingMenuFlag"
+            :style="{ top: editingMenuPosition.y + 'px', left: editingMenuPosition.x + 'px' }"
+            @click.stop
+          >
+            <div class="menu-item" @click="copySelectedTextEditor">
+              <span>{{ getI18nPath('copyAnnouncement') }}</span>
+            </div>
+            <div class="menu-item" @click="cutSelectedTextEditor">
+              <span>{{ getI18nPath('cutAnnouncement') }}</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -190,6 +204,131 @@ const textarea = ref("");
 const announcementTitle = ref("");
 const announcementArr = ref([]);
 const menuPosition = ref({ x: 0, y: 0 });
+
+// 编辑态右键菜单
+const editingMenuFlag = ref(false);
+const editingMenuPosition = ref({ x: 0, y: 0 });
+
+const handleEditorContextMenu = (event) => {
+  const ta = document.querySelector('.announcement-textarea textarea');
+  if (!ta) {
+    editingMenuFlag.value = false;
+    return;
+  }
+  const start = ta.selectionStart ?? 0;
+  const end = ta.selectionEnd ?? 0;
+  const selectedText = ta.value.substring(start, end).trim();
+
+  // 无选中文本则不弹菜单
+  if (!selectedText) {
+    editingMenuFlag.value = false;
+    return;
+  }
+
+  // 关闭列表区所有菜单
+  closeAllMenus();
+
+  // 计算菜单位置（相对容器）
+  const rect = event.currentTarget.getBoundingClientRect();
+  const clickX = event.clientX;
+  const clickY = event.clientY;
+
+  let x = clickX - rect.left;
+  let y = clickY - rect.top;
+
+  const menuWidth = 140;
+  const menuHeight = 48;
+
+  if (x + menuWidth > rect.width) x = rect.width - menuWidth - 10;
+  if (y + menuHeight > rect.height) y = rect.height - menuHeight - 10;
+
+  x = Math.max(10, x);
+  y = Math.max(10, y);
+
+  editingMenuPosition.value = { x, y };
+  editingMenuFlag.value = true;
+};
+
+const copySelectedTextEditor = async () => {
+  try {
+    const ta = document.querySelector('.announcement-textarea textarea');
+    if (!ta) {
+      editingMenuFlag.value = false;
+      return;
+    }
+    const start = ta.selectionStart ?? 0;
+    const end = ta.selectionEnd ?? 0;
+    const selectedText = ta.value.substring(start, end);
+    if (!selectedText || !selectedText.trim()) {
+      editingMenuFlag.value = false;
+      return;
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(selectedText);
+    } else {
+      const helper = document.createElement('textarea');
+      helper.value = selectedText;
+      helper.style.position = 'fixed';
+      helper.style.left = '-999999px';
+      document.body.appendChild(helper);
+      helper.select();
+      document.execCommand('copy');
+      document.body.removeChild(helper);
+    }
+
+    createMessage(getI18nPath('copySuccess'));
+  } catch (e) {
+    console.error('编辑态复制失败:', e);
+    createMessage(getI18nPath('copyFailed'));
+  } finally {
+    editingMenuFlag.value = false;
+  }
+};
+
+const cutSelectedTextEditor = async () => {
+  try {
+    const ta = document.querySelector('.announcement-textarea textarea');
+    if (!ta) {
+      editingMenuFlag.value = false;
+      return;
+    }
+    const start = ta.selectionStart ?? 0;
+    const end = ta.selectionEnd ?? 0;
+    const selectedText = ta.value.substring(start, end);
+    if (!selectedText || !selectedText.trim()) {
+      editingMenuFlag.value = false;
+      return;
+    }
+
+    // 复制到剪贴板
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(selectedText);
+    } else {
+      const helper = document.createElement('textarea');
+      helper.value = selectedText;
+      helper.style.position = 'fixed';
+      helper.style.left = '-999999px';
+      document.body.appendChild(helper);
+      helper.select();
+      document.execCommand('copy');
+      document.body.removeChild(helper);
+    }
+
+    // 删除选中内容并同步 v-model
+    const newValue = ta.value.substring(0, start) + ta.value.substring(end);
+    ta.value = newValue;
+    ta.setSelectionRange(start, start);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+
+    createMessage(getI18nPath('copySuccess'));
+  } catch (e) {
+    console.error('编辑态剪切失败:', e);
+    createMessage(getI18nPath('copyFailed'));
+  } finally {
+    editingMenuFlag.value = false;
+  }
+};
 
 // 列表状态管理
 const listState = ref({
@@ -495,6 +634,8 @@ const closeAllMenus = () => {
   announcementArr.value.forEach((ele) => {
     ele.flag = false;
   });
+  // 关闭编辑态菜单
+  editingMenuFlag.value = false;
 };
 
 // 键盘事件
@@ -870,7 +1011,7 @@ const closeWindow = () => {
 }
 
 .announcement-list {
-  max-height: 400px;
+  max-height: 100%;
   overflow-y: auto;
   padding-right: 8px;
 }
@@ -1064,6 +1205,7 @@ const closeWindow = () => {
 .mb-10 {
   margin-bottom: 10px;
   height: calc(100vh - 120px);
+  position: relative; /* 为编辑态菜单定位提供上下文 */
 }
 
 

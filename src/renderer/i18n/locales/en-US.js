@@ -375,6 +375,7 @@ export default {
           success: "Success",
           failed: "Failed",
           done:'Done',
+          cutAnnouncement:'cut'
         },
         chatItem: {
           //Group messages
