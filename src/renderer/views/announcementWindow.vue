@@ -18,9 +18,12 @@
         </div>
       </div>
       <div class="add-announcement" 
-           :class="{ 'empty-content': addAnnouncement && !textarea.trim() }"
+           :class="{ 
+             'empty-content': addAnnouncement && !textarea.trim(),
+             'disabled': addAnnouncement && !isDoneButtonEnabled
+           }"
            v-if="props.isGroupMaster || props.isDeputyGroupMaster" 
-           @click="handleButtonClick">
+           @click="isDoneButtonEnabled ? handleButtonClick() : null">
         {{ addAnnouncement ? getI18nPath('done') : getI18nPath('addAnnouncement') }}
       </div>
     </div>
@@ -225,6 +228,16 @@ const hasSelectedText = ref(false);
 // 公告列表区域选中文本状态
 const hasListSelectedText = ref(false);
 
+// 记录原始文本，用于判断是否有变化
+const originalText = ref("");
+
+// 计算完成按钮是否可点击
+const isDoneButtonEnabled = computed(() => {
+  if (!addAnnouncement.value) return true; // 非编辑状态，按钮可点击
+  if (!textarea.value.trim()) return false; // 无文本，按钮不可点击
+  return textarea.value.trim() !== originalText.value.trim(); // 有变化才可点击
+});
+
 const handleEditorContextMenu = (event) => {
   const ta = document.querySelector('.announcement-textarea textarea');
   if (!ta) {
@@ -241,21 +254,33 @@ const handleEditorContextMenu = (event) => {
   // 关闭列表区所有菜单
   closeAllMenus();
 
-  // 计算菜单位置（相对容器）
-  const rect = event.currentTarget.getBoundingClientRect();
+  // 计算菜单位置（基于鼠标点击位置相对于窗口的位置）
   const clickX = event.clientX;
   const clickY = event.clientY;
-
-  let x = clickX - rect.left;
-  let y = clickY - rect.top;
 
   const menuWidth = 140;
   // 根据是否有选中文本调整菜单高度
   const menuHeight = hasSelectedText.value ? 48 : 16; // 有选中文本时3个选项，没有时1个选项
 
-  if (x + menuWidth > rect.width) x = rect.width - menuWidth - 10;
-  if (y + menuHeight > rect.height) y = rect.height - menuHeight - 10;
+  // 获取窗口尺寸
+  const windowWidth = window.innerWidth;
+  const windowHeight = window.innerHeight;
 
+  // 计算菜单位置（相对于窗口）
+  let x = clickX;
+  let y = clickY;
+
+  // 边界检测：防止菜单超出窗口右边
+  if (x + menuWidth > windowWidth) {
+    x = windowWidth - menuWidth - 10;
+  }
+
+  // 边界检测：防止菜单超出窗口底部
+  if (y + menuHeight > windowHeight) {
+    y = windowHeight - menuHeight - 10;
+  }
+
+  // 确保不会是负值
   x = Math.max(10, x);
   y = Math.max(10, y);
 
@@ -490,6 +515,7 @@ const getList = async () => {
 // 新增公告
 const addItem = async () => {
   textarea.value = "";
+  originalText.value = ""; // 新增时原始文本为空
   addAnnouncement.value = true;
 };
 
@@ -640,6 +666,7 @@ const menuItem = async (item, type) => {
     // 编辑公告
     addAnnouncement.value = true;
     textarea.value = item.groupNotice;
+    originalText.value = item.groupNotice; // 记录原始文本
     groupNoticeId.value = item.groupNoticeId;
   } else if (type === '2') {
     // 删除公告
@@ -737,6 +764,11 @@ const handleGlobalClick = (event) => {
   if (editingMenuFlag.value) {
     editingMenuFlag.value = false;
   }
+  
+  // 关闭所有公告列表菜单
+  announcementArr.value.forEach((ele) => {
+    ele.flag = false;
+  });
 };
 
 // 键盘事件
@@ -942,8 +974,19 @@ const closeWindow = () => {
   align-items: center;
   justify-content: center;
   padding: 0 16px;
-  -webkit-app-region: drag;
   transition: background-color 0.3s ease;
+  position: relative;
+}
+
+.window-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  -webkit-app-region: drag;
+  z-index: 0;
 }
 
 /* 编辑状态时窗口标题栏背景色 */
@@ -955,6 +998,10 @@ const closeWindow = () => {
   font-size: 14px;
   font-weight: 500;
   color: #333;
+  position: relative;
+  z-index: 2;
+  -webkit-app-region: no-drag;
+  cursor: pointer;
 }
 .toolbar-left{
   display: flex;
@@ -1038,6 +1085,17 @@ const closeWindow = () => {
 
 /* 当群公告为空时的样式 */
 .add-announcement.empty-content {
+  background-color: #7BBAFF;
+}
+
+/* 禁用状态样式 */
+.add-announcement.disabled {
+  background-color: #7BBAFF;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.add-announcement.disabled:hover {
   background-color: #7BBAFF;
 }
 
