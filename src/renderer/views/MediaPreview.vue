@@ -154,6 +154,8 @@ const position = ref({ x: 0, y: 0 });
 const isDragging = ref(false);
 const dragStart = ref({ x: 0, y: 0 });
 const moduleName= ref('')
+const source = ref('');
+
 // 控制导航按钮显示
 const showNavigation = ref(false);
 
@@ -161,6 +163,10 @@ let player = null;
 const msgSource = ref('')
 // 初始化URL和获取媒体列表
 const initUrl = async (query) => {
+  console.log('initUrl',query)
+  if(query.source === PREVIEW_SOURCE.SYSTEM_NOTICE){
+    return;
+  }
   const { url, type, source, clientMsgID, thirdID, thirdType, id } = query;
   msgSource.value = source
 
@@ -226,7 +232,7 @@ const initCollectMedia = async (query)=>{
       type: item.type,
     }));
     // 找到当前媒体在列表中的索引
-    if(source===PREVIEW_SOURCE.CHAT){ 
+    if(source===PREVIEW_SOURCE.CHAT){
       currentIndex.value = currentMediaList.value.findIndex(
           (item) => item.id == id && item.collectId == collectId
         );
@@ -479,6 +485,7 @@ const onImageError = (e) => {
 
 // 保存媒体
 const saveMedia = async () => {
+
   const handleSaveFileResponse = async (_, response) => {
     if (response.success) {
       createMessage(getI18nPath("saveSuccess"));
@@ -489,7 +496,7 @@ const saveMedia = async () => {
   };
   ipcRenderer.on("save-file-response", handleSaveFileResponse);
   let fileName = ''
-  const localUrl = currentMedia.value.localUrl;
+  let localUrl = currentMedia.value.localUrl;
 
   if(moduleName.value===PREVIEW_MODULE.COLLECT){
     fileName = currentMedia.value.fileName
@@ -498,6 +505,9 @@ const saveMedia = async () => {
     }
   }else{
     fileName = await window.api.getFileBaseName(mediaUrl.value);
+    if(source.value === PREVIEW_SOURCE.SYSTEM_NOTICE){
+      localUrl = currentMedia.value.src.replace('file://','');
+    }
     if (mediaType.value === "video" && currentMedia.value) {
       const msgContent = currentMedia.value.msgContent
         ? JSON.parse(currentMedia.value.msgContent)
@@ -615,7 +625,7 @@ const initMedia = async (query) => {
     await initUrl(query);
   }
   moduleName.value = module
- 
+
   if (mediaType.value === "video") {
     readyShow.value = false;
     await nextTick();
@@ -634,6 +644,9 @@ const showAllMedia = () => {
 watch(
   () => route.query,
   async (val) => {
+    if(val.source === PREVIEW_SOURCE.SYSTEM_NOTICE){
+      return;
+    }
     initMedia(val);
   },
   { immediate: true }
@@ -648,6 +661,9 @@ const getCurrentImageIsBigImage = () => {
   }
 }
 watch(()=>currentIndex.value,(val)=>{
+  if(source.value === PREVIEW_SOURCE.SYSTEM_NOTICE){
+    return;
+  }
   if(val !== -1&&currentMediaList.value.length&&moduleName.value==PREVIEW_MODULE.CHAT){
     getCurrentImageIsBigImage()
   }
@@ -662,6 +678,19 @@ const downLoadBigImage = async () => {
   selectMedia(index)
 }
 onMounted(async () => {
+  ipcRenderer.on("queryData", async (_, query) => {
+    if(query.source === PREVIEW_SOURCE.SYSTEM_NOTICE){
+      currentMediaList.value=query.files.map((item)=>({
+        src: `file://${item}`,
+        type: query.type || 'image',
+      }));
+      mediaUrl.value = encodeFileUrl(query.files[0]);
+      mediaType.value = query.type || 'image';
+
+      initMedia(query);
+      source.value = query.source;
+    }
+  });
   ipcRenderer.on("update-window-url", async (_, query) => {
     const queryObj = Object.fromEntries(new URLSearchParams(query));
     isShowExpand.value = false;

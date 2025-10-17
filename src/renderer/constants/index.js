@@ -143,6 +143,7 @@ const FORWARD_MSG_TYPE = {
 const PREVIEW_SOURCE = {
   HEBING_MSG: 'hebingMsg',
   CHAT: 'chat',
+  SYSTEM_NOTICE: 'systemNotice',
 }
 /**
  * 预览模块

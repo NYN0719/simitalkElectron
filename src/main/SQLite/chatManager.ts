@@ -138,7 +138,7 @@ export interface ChatDataStruct {
   ID?: number;
   // 消息所属会话id
   sessionID: number;
-  chatType: 0 | 1; //0 单聊 1 群聊
+  chatType: 0 | 1 | 2; //0 单聊 1 群聊 2 系统通知
   clientMsgID: string;
   serverMsgID: string | null;
   senderID: number;

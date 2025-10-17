@@ -376,6 +376,10 @@ const generateNewChatMsgData = async (item) => {
   return item
 }
 
+export const getSystemNotice = async ({ thirdID: systemID, pageSize, msgTime,locateMsgId,beforeOrAfter,latest,isFirst }) => {
+  return ChatManager.getChatTableLatest({sessionID:systemID,pageSize:pageSize,chatType:2})
+}
+
 // 获取聊天数据
 async function getChatDataFromTable(data,chatType) {
   if(data.locateMsgId){
