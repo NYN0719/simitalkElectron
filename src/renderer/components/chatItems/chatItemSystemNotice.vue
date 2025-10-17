@@ -111,6 +111,7 @@ const handleVideoError = (event) => {
     .images,.videos{
         height: 150px;
         position: relative;
+        cursor: pointer;
         img{
             width: 100%;
             height: 100%;
@@ -139,11 +140,17 @@ const handleVideoError = (event) => {
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
+            background-color: rgba(0, 0, 0, 0.3);
             color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
+            i{width: 40px; height: 40px;}
+            svg{width: 100%; height: 100%;}
+            transition: background-color 0.2s;
+            &:hover{
+                background-color: rgba(0, 0, 0, 0.5);
+            }
         }
     }
 }
