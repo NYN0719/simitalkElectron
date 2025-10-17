@@ -23,8 +23,10 @@
 import { computed, ref,watch } from 'vue'
 import { PREVIEW_SOURCE } from '@/constants/index';
 import { formatTimestamp } from '@/common/utils';
+import { useChatStore } from "@/store/pinia";
 
 const ipcRenderer = window.electron.ipcRenderer;
+const chatStore = useChatStore();
 
 const props = defineProps({
     chatItem: {
@@ -60,7 +62,11 @@ watch(msgContent, (newVal) => {
 
 
 const handleRead = () => {
-    ipcRenderer.send("readSystemNotice", {...props.chatItem});
+    ipcRenderer.send("readSystemNotice", JSON.parse(JSON.stringify(props.chatItem)));
+    chatStore.updateUnreadInfo({
+        unreadCount: chatStore.unreadInfo.unreadCount - 1,
+        thirdID: props.chatItem.thirdID,
+    });
 }
 
 const previewImages = () => {
