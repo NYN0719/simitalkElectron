@@ -196,6 +196,9 @@ const parseFirstChatMessage = (firstChatMessage) => {
     :deep(.item-preview) {
       width: 76px;
       height: 76px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       .video-img {
         width: 100%;
         height: 100%;

@@ -47,9 +47,15 @@ export function useCollection() {
         }
       })
       // 按照operateTime 排序
-      collections.value = collections.value.sort((a,b)=>{
-        return new Date(b.operateTime).getTime() - new Date(a.operateTime).getTime()
-      })
+      if(type === 'recent'){
+        collections.value = collections.value.sort((a,b)=>{
+          return new Date(b.operateTime).getTime() - new Date(a.operateTime).getTime()
+        })
+      }else{
+        collections.value = collections.value.sort((a,b)=>{
+          return new Date(b.createTime).getTime() - new Date(a.createTime).getTime()
+        })
+      }
     } catch (error) {
       console.error('获取收藏列表错误:', error)
       return null
@@ -944,6 +950,9 @@ function getLinkIconUrl(chatItem) {
   }
   if (chatItem.msgType === MESSAGE_TYPE.VIDEO) {
     return chatItem.videoImageUrl
+  }
+  if(chatItem.msgType === MESSAGE_TYPE.IMAGE){
+    return chatItem.thumbURL || chatItem.picOriginalURL
   }
   return ''
 }
