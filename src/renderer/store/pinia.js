@@ -272,7 +272,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         //   sessionCallIds.value.delete(thirdID);
         // }
       }
-    }else if(thirdID === "system"){
+    }else if(thirdID === "system" && String(nowSession.value.thirdID) === String(thirdID)){
       chatList.value.push(msgData);
       checkScrollToBottom()
     }
@@ -377,12 +377,12 @@ export const useChatStore = defineStore("SimiTalk", () => {
         
       }
     }else if(thirdID === "system"){
-      console.log("updateDataChat system", data)
       const old = chatList.value.find(item => item.clientMsgID === data.clientMsgID);
       if(old){
         Object.assign(old, data);
       }
-      chatList.value = [...chatList.value];
+      chatList.value = chatList.value.filter(item => item.clientMsgID !== 'system')  ;
+      chatList.value = [...chatList.value,{clientMsgID:Date.now()}];
     }
   }
 

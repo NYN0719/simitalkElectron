@@ -58,7 +58,6 @@ ipcMain.on("systemNoticeDownloadFiles", async (event, data) => {
         const msgContent = JSON.parse(msg.msgContent);
         const locale = getLocalLanguage();
         const content = msgContent[locateMap[locale]];
-        console.log("content", content)
 
         if (content.images && content.images.length > 0) {
             for (const item of content.images) {
@@ -86,8 +85,6 @@ ipcMain.on("systemNoticeDownloadFiles", async (event, data) => {
         content.localUrls = localUrls;
         msgContent[locateMap[locale]] = content;
         msg.msgContent = JSON.stringify(msgContent);
-        console.log("msg.clientMsgID", msg.clientMsgID)
-        console.log("msg.videoCover", videoCover)
         await ChatManager.updateChatData(msg.clientMsgID, THIRD_ID, { msgContent: msg.msgContent })
         updateDataChat({
             ...msg,
@@ -113,8 +110,7 @@ export async function handleSystemNoticeMessage(message) {
         await addLocalData(item);
     }
     const unreadNum = await ChatManager.getUnreadCount(THIRD_ID, chatType);
-    console.log("unreadNum", unreadNum)
-    updateSession(message.message[message.message.length - 1], unreadNum);
+    updateSession(message.message[message.message.length - 1], unreadNum,message.timestamp);
 }
 
 async function addLocalData(message) {
@@ -170,7 +166,7 @@ async function addLocalData(message) {
 
 }
 
-async function updateSession(message = {}, length = 1) {
+async function updateSession(message = {}, length = 1,timestamp = Date.now()) {
     const locale = getLocalLanguage();
 
     const title = message.messageBody[locateMap[locale]].title;
@@ -179,6 +175,7 @@ async function updateSession(message = {}, length = 1) {
         const locleDataObj = locleData[0];
         locleDataObj.unreadNum = length;
         locleDataObj.sessionContent = title;
+        locleDataObj.sessionTime = timestamp;
 
         SessionManager.updateSessionByThirdID(THIRD_ID, locleDataObj)
         await notifyRendererSession()
@@ -192,7 +189,7 @@ async function updateSession(message = {}, length = 1) {
         isTop: 0,
         disturbSetting: 0,
         sessionContent: title,
-        sessionTime: message.timestamp || Date.now(),
+        sessionTime: timestamp,
         unreadNum: length,
         show: 0
     }
