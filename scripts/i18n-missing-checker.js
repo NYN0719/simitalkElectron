@@ -49,21 +49,37 @@ class I18nMissingChecker {
   }
 
   /**
+   * 移除代码中的注释内容
+   */
+  removeComments(content) {
+    // 移除单行注释 //
+    let result = content.replace(/\/\/.*$/gm, '');
+    
+    // 移除多行注释 /* */
+    result = result.replace(/\/\*[\s\S]*?\*\//g, '');
+    
+    return result;
+  }
+
+  /**
    * 解析 Vue 文件中的翻译键使用
    */
   parseVueFileForKeys(filePath) {
     try {
       const content = fs.readFileSync(filePath, 'utf8');
       
+      // 移除注释内容，避免检测注释中的 getI18nPath
+      const contentWithoutComments = this.removeComments(content);
+      
       // 查找 useI18nPath 的调用，检查参数
-      const useI18nPathMatch = content.match(/useI18nPath\(['"`]?([^'"`\s\)]+)['"`]?\)/);
+      const useI18nPathMatch = contentWithoutComments.match(/useI18nPath\(['"`]?([^'"`\s\)]+)['"`]?\)/);
       const useI18nPathParam = useI18nPathMatch ? useI18nPathMatch[1] : null;
       
       // 检查参数是否是 __I18N_PATH__
       const isDynamicPath = useI18nPathParam === '__I18N_PATH__';
       
-      // 查找 getI18nPath 的使用
-      const getI18nPathMatches = content.matchAll(/getI18nPath\(['"`]([^'"`]+)['"`]\)/g);
+      // 查找 getI18nPath 的使用（在移除注释后的内容中）
+      const getI18nPathMatches = contentWithoutComments.matchAll(/getI18nPath\(['"`]([^'"`]+)['"`]\)/g);
       
       let keysFound = 0;
       for (const match of getI18nPathMatches) {
@@ -106,8 +122,11 @@ class I18nMissingChecker {
       const fullPath = path.join(__dirname, '..', filePath);
       const content = fs.readFileSync(fullPath, 'utf8');
       
+      // 移除注释内容，避免检测注释中的 useI18nPath
+      const contentWithoutComments = this.removeComments(content);
+      
       // 查找 useI18nPath 的调用，检查参数
-      const useI18nPathMatch = content.match(/useI18nPath\(['"`]?([^'"`\s\)]+)['"`]?\)/);
+      const useI18nPathMatch = contentWithoutComments.match(/useI18nPath\(['"`]?([^'"`\s\)]+)['"`]?\)/);
       const useI18nPathParam = useI18nPathMatch ? useI18nPathMatch[1] : null;
       const isDynamicPath = useI18nPathParam === '__I18N_PATH__';
       

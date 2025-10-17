@@ -96,7 +96,6 @@ export default {
         unmuteOther:"[您取消禁言了成員]",
         youReceivedMessage: "你收到了一條消息",
         noNetwork: "當前網路不可用，無法語音聊天，檢查網路設置後再試",
-        noNetwork2: "當前網路不可用，無法語音聊天，檢查網路設置後再試",
       },
       socket: {
         messageQueue:{
