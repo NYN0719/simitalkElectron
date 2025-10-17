@@ -127,10 +127,7 @@ async function addLocalData(message) {
             const suffix = item.split('.').pop();
             const index = content.images.indexOf(item);
             const fileName = `${message.messageId}-${index}.${suffix}`;
-            const localUrl = await downloadFile(item, fileName).catche(error => {
-                console.error("downloadFile error", error);
-                return null;
-            });
+            const localUrl = await downloadFile(item, fileName)
             localUrls.push(localUrl);
         }
     }
@@ -138,20 +135,14 @@ async function addLocalData(message) {
         const suffix = content.video.split('.').pop();
         const index = 0;
         const fileName = `${message.messageId}-${index}.${suffix}`;
-        const localUrl = await downloadFile(content.video, fileName).catche(error => {
-            console.error("downloadFile error", error);
-            return null;
-        });
+        const localUrl = await downloadFile(content.video, fileName)
         localUrls.push(localUrl);
     }
     if (content.videoCover) {
         const suffix = content.videoCover.split('.').pop();
         const index = 0;
         const fileName = `${message.messageId}-${index}.${suffix}`;
-        const localUrl = await downloadFile(content.videoCover, fileName).catche(error => {
-            console.error("downloadFile error", error);
-            return null;
-        });
+        const localUrl = await downloadFile(content.videoCover, fileName)
         message.messageBody[locateMap[locale]].localVideoCover = localUrl;
     }
     message.messageBody[locateMap[locale]].localUrls = localUrls;
