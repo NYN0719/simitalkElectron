@@ -6,7 +6,10 @@
             <span class="image-count">{{ msgContent.localUrls.length }}</span>
         </div>
         <div v-if="msgContent.videoCover && msgContent.localUrls && msgContent.localUrls.length > 0" class="videos" @click="previewImages">
-            <img v-if="msgContent.localVideoCover" :src="`file://${msgContent.videoCover}`" @error="handleVideoError" />
+            <img v-if="msgContent.localVideoCover" :src="`file://${msgContent.localVideoCover}`" @error="handleVideoError" />
+            <div class="mask" v-if="msgContent.localVideoCover">
+                <el-icon><VideoPlay /></el-icon>
+            </div>
         </div>
         <div class="title">{{ msgContent.title }}</div>
         <div class="mainBody">{{ msgContent.mainBody }}</div>
@@ -129,6 +132,18 @@ const handleVideoError = (event) => {
             width: 100%;
             height: 100%;
             object-fit: cover;
+        }
+        .mask{
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
     }
 }

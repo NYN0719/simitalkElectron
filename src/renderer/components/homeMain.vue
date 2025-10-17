@@ -1261,6 +1261,7 @@ const handleBannerClick = (event) => {
               />
             </p>
             <img
+              v-if="nowSession.thirdType != 2"
               src="../assets/images/icon_more.png"
               alt=""
               class="icon_more"
@@ -1347,6 +1348,7 @@ const handleBannerClick = (event) => {
             <chat-list></chat-list>
           </div>
           <editor
+            v-if="nowSession.thirdType != 2"
             v-show="!chatStore.multiSelect"
             @dragover.prevent
             @drop.prevent="handleDrop"

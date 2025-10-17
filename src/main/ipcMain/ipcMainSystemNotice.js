@@ -200,7 +200,7 @@ async function updateSession(message = {}, length = 1) {
         isTop: 0,
         disturbSetting: 0,
         sessionContent: title,
-        sessionTime: Date.now(),
+        sessionTime: message.timestamp || Date.now(),
         unreadNum: length,
         show: 0
     }
