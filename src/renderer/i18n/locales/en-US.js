@@ -375,7 +375,10 @@ export default {
           success: "Success",
           failed: "Failed",
           done:'Done',
-          cutAnnouncement:'cut'
+          cutAnnouncement:'cut',
+          pasteAnnouncement:'paste',
+          pasteSuccess:'Paste successful',
+          pasteFailed:'Paste failed'
         },
         chatItem: {
           //Group messages

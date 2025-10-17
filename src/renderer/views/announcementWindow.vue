@@ -1,12 +1,12 @@
 <template>
   <div class="announcement-window" :class="{ editing: addAnnouncement }">
     <!-- 窗口标题栏 -->
-    <div class="window-header">
+    <div class="window-header" @click="flagShow">
       <div class="window-title" v-if="addAnnouncement">{{ announcementTitle }}</div>
     </div>
-    <div class="title">
+    <div class="title" @click="flagShow">
       <div class="window-title" v-if="!addAnnouncement">{{ announcementTitle }}</div>
-      <div class="toolbar-left" v-if="addAnnouncement">
+      <div class="toolbar-left" v-if="addAnnouncement" @click.stop>
         <div class="toolbar-item" @click="insertSeparator" >
           <img src="@/assets/images/text-tool1.png" class="toolbar-item-img">
         </div>
@@ -51,11 +51,14 @@
             :style="{ top: editingMenuPosition.y + 'px', left: editingMenuPosition.x + 'px' }"
             @click.stop
           >
-            <div class="menu-item" @click="copySelectedTextEditor">
+            <div class="menu-item" @click="copySelectedTextEditor" v-if="hasSelectedText">
               <span>{{ getI18nPath('copyAnnouncement') }}</span>
             </div>
-            <div class="menu-item" @click="cutSelectedTextEditor">
+            <div class="menu-item" @click="cutSelectedTextEditor" v-if="hasSelectedText">
               <span>{{ getI18nPath('cutAnnouncement') }}</span>
+            </div>
+            <div class="menu-item" @click="pasteTextEditor">
+              <span>{{ getI18nPath('pasteAnnouncement') }}</span>
             </div>
           </div>
         </div>
@@ -119,13 +122,13 @@
             :style="{ top: menuPosition.y + 'px', left: menuPosition.x + 'px' }"
             @click.stop
           >
-            <div class="menu-item" @click="menuItem(item, '1')" v-if="props.isGroupMaster || props.isDeputyGroupMaster">
+            <div class="menu-item" @click="menuItem(item, '1')" v-if="(props.isGroupMaster || props.isDeputyGroupMaster) && !hasListSelectedText">
               <span>{{ getI18nPath('editAnnouncement') }}</span>
             </div>
             <div class="menu-item" @click="menuItem(item, '3')">
               <span>{{ getI18nPath('copyAnnouncement') }}</span>
             </div>
-            <div class="menu-item delete" @click="menuItem(item, '2')" v-if="props.isGroupMaster || props.isDeputyGroupMaster">
+            <div class="menu-item delete" @click="menuItem(item, '2')" v-if="(props.isGroupMaster || props.isDeputyGroupMaster) && !hasListSelectedText">
               <span>{{ getI18nPath('deleteAnnouncement') }}</span>
             </div>
           </div>
@@ -142,7 +145,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted, onUnmounted, computed } from "vue";
 import { useRoute } from "vue-router";
 import { useAsyncData } from "@/api";
 import moment from "moment";
@@ -196,6 +199,14 @@ if (ipcRenderer) {
         console.error('❌ 公告窗口 - 用户认证数据初始化失败:', error);
       });
     }
+
+    // 添加全局点击监听器来关闭编辑态菜单
+    document.addEventListener('click', handleGlobalClick);
+  });
+
+  // 清理全局点击监听器
+  onUnmounted(() => {
+    document.removeEventListener('click', handleGlobalClick);
   });
 } else {}
 
@@ -209,6 +220,10 @@ const menuPosition = ref({ x: 0, y: 0 });
 // 编辑态右键菜单
 const editingMenuFlag = ref(false);
 const editingMenuPosition = ref({ x: 0, y: 0 });
+const hasSelectedText = ref(false);
+
+// 公告列表区域选中文本状态
+const hasListSelectedText = ref(false);
 
 const handleEditorContextMenu = (event) => {
   const ta = document.querySelector('.announcement-textarea textarea');
@@ -220,11 +235,8 @@ const handleEditorContextMenu = (event) => {
   const end = ta.selectionEnd ?? 0;
   const selectedText = ta.value.substring(start, end).trim();
 
-  // 无选中文本则不弹菜单
-  if (!selectedText) {
-    editingMenuFlag.value = false;
-    return;
-  }
+  // 设置是否有选中文本的状态
+  hasSelectedText.value = !!selectedText;
 
   // 关闭列表区所有菜单
   closeAllMenus();
@@ -238,7 +250,8 @@ const handleEditorContextMenu = (event) => {
   let y = clickY - rect.top;
 
   const menuWidth = 140;
-  const menuHeight = 48;
+  // 根据是否有选中文本调整菜单高度
+  const menuHeight = hasSelectedText.value ? 48 : 16; // 有选中文本时3个选项，没有时1个选项
 
   if (x + menuWidth > rect.width) x = rect.width - menuWidth - 10;
   if (y + menuHeight > rect.height) y = rect.height - menuHeight - 10;
@@ -326,6 +339,61 @@ const cutSelectedTextEditor = async () => {
   } catch (e) {
     console.error('编辑态剪切失败:', e);
     createMessage(getI18nPath('copyFailed'));
+  } finally {
+    editingMenuFlag.value = false;
+  }
+};
+
+const pasteTextEditor = async () => {
+  try {
+    const ta = document.querySelector('.announcement-textarea textarea');
+    if (!ta) {
+      editingMenuFlag.value = false;
+      return;
+    }
+
+    // 从剪贴板读取文本
+    let clipboardText = '';
+    if (navigator.clipboard && window.isSecureContext) {
+      clipboardText = await navigator.clipboard.readText();
+    } else {
+      // 兼容方案：使用 document.execCommand
+      const helper = document.createElement('textarea');
+      helper.style.position = 'fixed';
+      helper.style.left = '-999999px';
+      document.body.appendChild(helper);
+      helper.focus();
+      const success = document.execCommand('paste');
+      if (success) {
+        clipboardText = helper.value;
+      }
+      document.body.removeChild(helper);
+    }
+
+    if (!clipboardText) {
+      editingMenuFlag.value = false;
+      return;
+    }
+
+    // 获取当前光标位置
+    const start = ta.selectionStart ?? 0;
+    const end = ta.selectionEnd ?? 0;
+
+    // 插入粘贴的文本
+    const newValue = ta.value.substring(0, start) + clipboardText + ta.value.substring(end);
+    ta.value = newValue;
+    
+    // 设置光标位置到粘贴文本的末尾
+    const newCursorPos = start + clipboardText.length;
+    ta.setSelectionRange(newCursorPos, newCursorPos);
+    
+    // 触发 input 事件以更新 v-model
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+
+    createMessage(getI18nPath('pasteSuccess'));
+  } catch (e) {
+    console.error('编辑态粘贴失败:', e);
+    createMessage(getI18nPath('pasteFailed'));
   } finally {
     editingMenuFlag.value = false;
   }
@@ -498,6 +566,11 @@ const handleCardRightClick = (item, event) => {
     buttons: event.buttons
   });
   
+  // 检测是否有选中文本
+  const selection = window.getSelection();
+  const selectedText = selection.toString().trim();
+  hasListSelectedText.value = !!selectedText;
+  
   // 所有平台：右键点击触发菜单
   // 关闭其他菜单
   announcementArr.value.forEach((ele) => {
@@ -509,27 +582,30 @@ const handleCardRightClick = (item, event) => {
   // 显示当前菜单
   item.flag = true;
   
-  // 计算菜单位置（基于鼠标点击位置相对于卡片的位置）
-  const rect = event.currentTarget.getBoundingClientRect();
+  // 计算菜单位置（基于鼠标点击位置相对于窗口的位置）
   const clickX = event.clientX;
   const clickY = event.clientY;
   
-  // 计算相对于卡片的位置
-  let x = clickX - rect.left;
-  let y = clickY - rect.top;
-  
   // 菜单尺寸（估算）
   const menuWidth = 120;
-  const menuHeight = 120;
+  const menuHeight = hasListSelectedText.value ? 16 : 48; // 根据是否有选中文本调整高度
   
-  // 边界检测：防止菜单超出卡片右边
-  if (x + menuWidth > rect.width) {
-    x = rect.width - menuWidth - 10;
+  // 获取窗口尺寸
+  const windowWidth = window.innerWidth;
+  const windowHeight = window.innerHeight;
+  
+  // 计算菜单位置（相对于窗口）
+  let x = clickX;
+  let y = clickY;
+  
+  // 边界检测：防止菜单超出窗口右边
+  if (x + menuWidth > windowWidth) {
+    x = windowWidth - menuWidth - 10;
   }
   
-  // 边界检测：防止菜单超出卡片底部
-  if (y + menuHeight > rect.height) {
-    y = rect.height - menuHeight - 10;
+  // 边界检测：防止菜单超出窗口底部
+  if (y + menuHeight > windowHeight) {
+    y = windowHeight - menuHeight - 10;
   }
   
   // 确保不会是负值
@@ -653,6 +729,14 @@ const closeAllMenus = () => {
   });
   // 关闭编辑态菜单
   editingMenuFlag.value = false;
+};
+
+// 全局点击处理函数
+const handleGlobalClick = (event) => {
+  // 如果编辑态菜单是打开的，则关闭它
+  if (editingMenuFlag.value) {
+    editingMenuFlag.value = false;
+  }
 };
 
 // 键盘事件
@@ -1167,7 +1251,7 @@ const closeWindow = () => {
 
 /* 公告编辑复制菜单 */
 .context-menu {
-  position: absolute;
+  position: fixed;
   background: #FFFFFF;
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);

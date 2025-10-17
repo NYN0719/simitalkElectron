@@ -368,7 +368,10 @@ export default {
           success: "操作成功",
           failed: "操作失败",
           done:'完成',
-          cutAnnouncement:'剪切'
+          cutAnnouncement:'剪切',
+          pasteAnnouncement:'粘贴',
+          pasteSuccess:'粘贴成功',
+          pasteFailed:'粘贴失败'
         },
         chatItem: {
           //群消息
