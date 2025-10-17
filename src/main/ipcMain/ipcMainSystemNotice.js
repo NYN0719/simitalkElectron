@@ -58,6 +58,7 @@ ipcMain.on("systemNoticeDownloadFiles", async (event, data) => {
         const msgContent = JSON.parse(msg.msgContent);
         const locale = getLocalLanguage();
         const content = msgContent[locateMap[locale]];
+        console.log("content", content)
 
         if (content.images && content.images.length > 0) {
             for (const item of content.images) {

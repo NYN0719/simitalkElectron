@@ -366,19 +366,18 @@ export const useChatStore = defineStore("SimiTalk", () => {
           updated = true;
         }
       }
-      if(thirdID === "system"){
-        const old = chatList.value.find(item => item.clientMsgID === data.clientMsgID);
-        if(old){
-          Object.assign(old, data);
-        }
-        chatList.value = [...chatList.value];
-        updated = true;
-      }
       if (updated) {
         chatList.value = chatList.value.filter(item => item.clientMsgID !== 123)  ;
         chatList.value = [...chatList.value,{clientMsgID:123}];
         
       }
+    }else if(thirdID === "system"){
+      console.log("updateDataChat system", data)
+      const old = chatList.value.find(item => item.clientMsgID === data.clientMsgID);
+      if(old){
+        Object.assign(old, data);
+      }
+      chatList.value = [...chatList.value];
     }
   }
 

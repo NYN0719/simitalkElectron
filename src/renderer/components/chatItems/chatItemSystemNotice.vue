@@ -3,12 +3,15 @@
     <div class="chat-item-system-notice">
         <div v-if="msgContent.images.length > 0 && msgContent.localUrls && msgContent.localUrls.length > 0" class="images" @click="previewImages">
             <img v-if="msgContent.localUrls[0]" :src="`file://${msgContent.localUrls[0]}`" @error="handleImageError" />
-            <span class="image-count">{{ msgContent.localUrls.length }}</span>
+            <span class="image-count" v-if="msgContent.localUrls.length > 1">{{ msgContent.localUrls.length }}</span>
+            <div class="mask" v-if="loading">
+                <el-icon><Loading v-if="loading" class="loading" /></el-icon>
+            </div>
         </div>
-        <div v-if="msgContent.videoCover && msgContent.localUrls && msgContent.localUrls.length > 0" class="videos" @click="previewImages">
+        <div v-if="msgContent.videoCover && msgContent.localUrls && msgContent.localUrls.length > 0" :cover="msgContent.localVideoCover" class="videos" @click="previewImages">
             <img v-if="msgContent.localVideoCover" :src="`file://${msgContent.localVideoCover}`" @error="handleVideoError" />
             <div class="mask" v-if="msgContent.localVideoCover">
-                <el-icon><VideoPlay /></el-icon>
+                <el-icon><VideoPlay v-if="!imageError" /><Loading v-else-if="loading" class="loading" /></el-icon>
             </div>
         </div>
         <div class="title">{{ msgContent.title }}</div>
@@ -17,7 +20,7 @@
     </div>
 </template>
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref,watch } from 'vue'
 import { PREVIEW_SOURCE } from '@/constants/index';
 import { formatTimestamp } from '@/common/utils';
 
@@ -31,6 +34,7 @@ const props = defineProps({
 })
 
 const imageError = ref(false);
+const loading = ref(false);
 
 const msgContent = computed(() => {
     const content = JSON.parse(props.chatItem.msgContent)
@@ -44,12 +48,24 @@ const msgContent = computed(() => {
     return content[locateMap[locale]]
 });
 
+watch(msgContent, (newVal) => {
+    if(newVal) {
+        setTimeout(() => {
+            loading.value = false;
+            imageError.value = false;
+        }, 1000);
+    }
+});
+
+
+
 const handleRead = () => {
     ipcRenderer.send("readSystemNotice", {...props.chatItem});
 }
 
 const previewImages = () => {
     if(imageError.value) {
+        loading.value = true;
         ipcRenderer.send("systemNoticeDownloadFiles", {
             clientMsgID: props.chatItem.clientMsgID,
             thirdID: props.chatItem.thirdID,
@@ -126,13 +142,10 @@ const handleVideoError = (event) => {
             color: #fff;
             padding: 5px 10px;
         }
-    }
-    .videos{
-        height: 150px;
-        video{
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+        .loading{
+            font-size: 20px;
+            animation: loading-rotate 2s linear infinite;
+            margin: 0 auto;
         }
         .mask{
             position: absolute;
@@ -145,13 +158,22 @@ const handleVideoError = (event) => {
             display: flex;
             align-items: center;
             justify-content: center;
-            i{width: 40px; height: 40px;}
+            i{width: 30px; height: 30px;}
             svg{width: 100%; height: 100%;}
             transition: background-color 0.2s;
             &:hover{
                 background-color: rgba(0, 0, 0, 0.5);
             }
         }
+    }
+    .videos{
+        height: 150px;
+        video{
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
     }
 }
 .button{
