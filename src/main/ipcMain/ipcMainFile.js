@@ -11,6 +11,7 @@ import { ipcMain, dialog, app } from "electron";
 import { myWindow } from "../index";
 import { getFileInfo } from "../file/index";
 import FileSliceUploader from "../file/fileSliceUploader";
+import CommonFileSliceUploader from "../file/commonFileSliceUp";
 import { updateDataChat } from "./ipcMainChat";
 import FileSliceDownloader from "../file/fileSliceDown";
 import path from "path"; // 确保引入 path 模块
@@ -402,6 +403,27 @@ ipcMain.handle("save-batch-file-to-computer", async (event, fileList) => {
       success: false,
       message: error.message
     });
+  }
+});
+
+// 使用公共上传类开始上传文件
+ipcMain.handle("start-common-upload-file", async (event, params) => {
+  const { uploadId, filePath, fileName, chunkSize=5 * 1024 * 1024 } = params;
+  console.log('params', params);
+  try {
+    const uploader = new CommonFileSliceUploader({
+      uploadId,
+      filePath,
+      fileName,
+      chunkSize,
+    });
+    
+    await uploader.start();
+    const uploadUrl = uploader.getUploadUrl();
+    return { success: true, uploadUrl };
+  } catch (error) {
+    console.error("公共上传失败:", error);
+    return { success: false, error: error.message };
   }
 });
 
