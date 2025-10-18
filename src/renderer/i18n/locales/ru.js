@@ -382,6 +382,8 @@ export default {
             copySuccess: "Копирование успешно",
             copyFailed: "Репликация не удалась",
             deleteSuccess: "Удалено успешно",
+            copyAnnouncement:'копия',
+            deleteConfirm:'Удалить это объявление?'
           },
           chatItem: {
             //群消息
