@@ -16,7 +16,7 @@ import { formatBytes, isVideoFile, isImgFile,delay } from "@/common/utils";
 import { ElMessage } from "element-plus";
 const { saveImageByBase64 } = window.api;
 import base64ToFile from "@/common/utils/base64ToFile";
-import { uploadImge } from "@/api";
+import { uploadImge, uploadImageToOSS } from "@/api";
 import { updateImageChat } from "@/common/utils/ipcRender/ipcRenderImg";
 const { ipcRenderer } = window.electron
 import { MESSAGE_TYPE } from "@/constants/index";
@@ -138,9 +138,6 @@ export default function useFile() {
           while (retryCount < maxRetries) {
             try {
               const imgfile = base64ToFile(base64Data, "chatImage.png");
-              const result = await uploadImge(imgfile);
-              
-              // 确保 result 存在且有 resultCode 属性
               if (result && result.resultCode === "200") {
                 fileData.messageBody.videoImageUrl = result.content.fileUrl;
                 fileData.messageBody.videoImageWidth = result.content.fileWidth;
@@ -149,6 +146,13 @@ export default function useFile() {
               } else {
                 throw new Error("上传结果无效或上传失败");
               }
+              // if(result && result.success){
+              //   const result = await uploadImageToOSS(fileData.messageBody);
+              //   fileData.messageBody.videoImageUrl = result.uploadUrl;
+              //   return true;
+              // }else{
+              //   throw new Error("上传结果无效或上传失败");
+              // }
             } catch (error) {
               retryCount++;
               console.error(`视频封面上传失败(第${retryCount}次尝试):`, error);
