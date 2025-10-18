@@ -1307,6 +1307,10 @@ export default {
           addMemberFailed: "Не удалось добавить участников тега",
           rename: "Переименовать",
           copy: "Копировать",
+          copySuccess: "Копирование прошло успешно",
+          copyFailed: "Не удалось скопировать",
+          renameTagSuccess: "Тег успешно переименован",
+          renameTagFailed: "Не удалось переименовать тег",
         },
         friendNoticeWindow: {
           title: "Уведомление о добавлении друга",

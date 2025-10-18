@@ -209,7 +209,7 @@
                 <div class="tag-column" >
                   <div v-if="contact.labels.length > 0" class="tag-names" :title="getLabelNames(contact.labels)">{{ getLabelNames(contact.labels) }}</div>
                   <div v-else class="tag-names">{{ getI18nPath("noTag") }}</div>
-                  <editLabel :friendUserId="contact.id" :selectedLabels="contact.labels || []" @labelChanged="handleLabelChanged" />
+                  <editLabel v-if="!!filteredContacts.find(item => item.id === contact.id)" :friendUserId="contact.id" :selectedLabels="contact.labels || []" @labelChanged="handleLabelChanged" />
                 </div>
               </div>
             </RecycleScroller>
@@ -359,7 +359,7 @@ const filteredContacts = computed(() => {
     // 根据选中的标签过滤联系人
     if (selectedTag.value === null) {
       // 显示无标签的联系人
-      contacts = allContacts.value.filter(contact => !contact.tags || contact.tags.length === 0);
+      contacts = allContacts.value.filter(contact => !contact.labels || contact.labels.length === 0);
     } else {
       // 显示有指定标签的联系人
       const idList = tags.value.find(item=> item.id === selectedTag.value).userFriendIdList;
@@ -660,7 +660,7 @@ const selectTag = (tagId) => {
 
 // 获取无标签联系人数量
 const getUntaggedCount = () => {
-  return allContacts.value.filter(contact => !contact.tags || contact.tags.length === 0).length;
+  return allContacts.value.filter(contact => !contact.labels || contact.labels.length === 0).length;
 };
 
 // 创建新标签
@@ -918,7 +918,7 @@ const confirmTagRename = async (tag) => {
       labelName: newName
     });
     
-    if (res.resultCode !== 200) {
+    if (res.resultCode != 200) {
       createMessage(getI18nPath("renameTagFailed"));
       cancelTagRename(tag);
       return;

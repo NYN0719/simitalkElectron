@@ -1,5 +1,5 @@
 <template>
-    <el-popover placement="bottom-end" width="100" trigger="click" value="isVisiblePopover" popper-class="edit-label-popover">
+    <el-popover placement="bottom-end" width="100" trigger="click"  popper-class="edit-label-popover">
         <template #reference>
             <el-icon size="16" v-show="!inputMarkName" style="margin-left: auto; cursor: pointer" @click.stop="initLabels">
                 <Edit />
@@ -18,7 +18,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onBeforeUnmount } from 'vue';
 import { ElInput, ElIcon } from 'element-plus';
 import { Edit } from '@element-plus/icons-vue';
 import useI18nPath from "@/hook/useI18n";
@@ -38,11 +38,16 @@ const props = defineProps({
   }
 });
 
+onBeforeUnmount(() => {
+  console.log("onBeforeUnmount", isVisiblePopover.value);
+  isVisiblePopover.value = false;
+});
+
 const emit = defineEmits(["labelChanged"]);
 
 const tagFilterKeyword = ref('');
 const labels = ref([]);
-const isVisiblePopover = ref(true);
+const isVisiblePopover = ref(false);
 
 // 过滤后的标签列表
 const filteredLabels = computed(() => {
@@ -69,7 +74,7 @@ const changeFriendTag = async (label) => {
   const res = await useAsyncData("changeFriendLabel", { 
     userId: userInfo.id, 
     friendUserId: props.friendUserId, 
-    labelIdList: labelIdList || [],
+    labelIdList: labelIdList.length > 0 ? labelIdList : '',
   });
   if(res.resultCode != 200){
     createMessage(getI18nPath("changeFriendTagFailed"));
@@ -77,7 +82,7 @@ const changeFriendTag = async (label) => {
   }
   createMessage(getI18nPath("changeFriendTagSuccess"));
   emit("labelChanged");
-  isVisiblePopover.value = false;
+  // isVisiblePopover.value = false;
 };
 
 const handleSearchEnter = async () =>{

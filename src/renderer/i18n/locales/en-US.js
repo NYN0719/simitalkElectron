@@ -1412,6 +1412,10 @@ export default {
           addMemberFailed: "Failed to add tag members",
           rename: "Rename",
           copy: "Copy",
+          copySuccess: "Copy successful",
+          copyFailed: "Copy failed",
+          renameTagSuccess: "Tag renamed successfully",
+          renameTagFailed: "Failed to rename tag",
         },
         friendNoticeWindow: {
           title: "Friend Add Notification",

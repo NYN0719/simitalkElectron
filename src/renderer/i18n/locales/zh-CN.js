@@ -1336,6 +1336,10 @@ export default {
           addMemberFailed: "添加标签成员失败",
           rename: "重命名",
           copy: "复制",
+          copySuccess: "复制成功",
+          copyFailed: "复制失败",
+          renameTagSuccess: "标签重命名成功",
+          renameTagFailed: "标签重命名失败",
         },
         friendNoticeWindow: {
           title: "好友添加通知提醒",

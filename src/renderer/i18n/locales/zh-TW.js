@@ -1340,6 +1340,10 @@ export default {
           addMemberFailed: "添加標籤成員失敗",
           rename: "重命名",
           copy: "複製",
+          copySuccess: "複製成功",
+          copyFailed: "複製失敗",
+          renameTagSuccess: "標籤重命名成功",
+          renameTagFailed: "標籤重命名失敗",
         },
         friendNoticeWindow: {
           title: "好友添加通知提醒",

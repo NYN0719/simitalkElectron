@@ -505,4 +505,9 @@ export default {
     url: '/v1/user/changeFriendLabel',
     glbUrl: '/v1/user/changeFriendLabel'
   },
+  updateLabel:{
+    method: 'post',
+    url: '/v1/user/updateLabelName',
+    glbUrl: '/v1/user/updateLabelName'
+  }
 };
