@@ -401,7 +401,7 @@ const addFriendSend = async () => {
               flex: 0 0 auto;
             }
             :deep(.notification-btn){
-                width: 20%;
+                
                 background: #F2F2F2;
                 border-radius: 6px;
                 border: none;

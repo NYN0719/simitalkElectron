@@ -46,6 +46,7 @@
             @focus="handleTextareaFocus"
             @input="handleTextareaInput"
             class="announcement-textarea"
+            autofocus
           />
           <!-- 编辑态右键复制菜单 -->
           <div 
@@ -148,7 +149,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed } from "vue";
+import { ref, onMounted, onUnmounted, computed, watch, nextTick } from "vue";
 import { useRoute } from "vue-router";
 import { useAsyncData } from "@/api";
 import moment from "moment";
@@ -215,6 +216,22 @@ if (ipcRenderer) {
 
 const groupNoticeId = ref(null);
 const addAnnouncement = ref(false);
+// 进入编辑态后自动聚焦到文本域并显示光标
+watch(addAnnouncement, async (v) => {
+  if (v) {
+    await nextTick();
+    const ta = document.querySelector('.announcement-textarea textarea');
+    if (ta) {
+      try { window.focus(); } catch (_) {}
+      ta.focus();
+      // 将光标定位到文本末尾，便于继续输入
+      const endPos = ta.value.length;
+      try {
+        ta.setSelectionRange(endPos, endPos);
+      } catch (_) {}
+    }
+  }
+});
 const textarea = ref("");
 const announcementTitle = ref("");
 const announcementArr = ref([]);
@@ -777,9 +794,10 @@ const handleGlobalClick = (event) => {
     ele.flag = false;
   });
 
-  // 若点击位置不在公告文本区域内，则清除文本选中
-  const inText = event?.target?.closest && event.target.closest('.announcement-text');
-  if (!inText) {
+  // 在编辑输入框(.announcement-textarea)内不清除选中；仅在列表文本(.announcement-text)之外才清除
+  const inListText = event?.target?.closest && event.target.closest('.announcement-text');
+  const inEditor = event?.target?.closest && event.target.closest('.announcement-textarea');
+  if (!inListText && !inEditor) {
     try {
       const selection = window.getSelection && window.getSelection();
       if (selection && selection.removeAllRanges) {
@@ -979,6 +997,7 @@ const closeWindow = () => {
   display: flex;
   flex-direction: column;
   transition: background-color 0.3s ease;
+  -webkit-app-region: no-drag;
 }
 
 /* 编辑状态时的背景色 */
@@ -1121,6 +1140,7 @@ const closeWindow = () => {
   flex: 1;
   padding: 20px;
   overflow: hidden;
+  -webkit-app-region: no-drag;
  
 }
 
@@ -1135,6 +1155,7 @@ const closeWindow = () => {
   margin-bottom: 20px;
   background-color: #ffffff;
   border-radius: 8px;
+  -webkit-app-region: no-drag;
   /* height: 100%; */
   
   /* padding: 16px; */
@@ -1161,6 +1182,9 @@ const closeWindow = () => {
   overflow-y: auto;
   word-wrap: break-word;
   white-space: pre-wrap;
+  -webkit-app-region: no-drag;
+  caret-color: #333;
+  pointer-events: auto;
 }
 
 .announcement-textarea :deep(.el-textarea__inner):focus {
@@ -1383,6 +1407,7 @@ const closeWindow = () => {
   margin-bottom: 10px;
   height: calc(100vh - 120px);
   position: relative; /* 为编辑态菜单定位提供上下文 */
+  -webkit-app-region: no-drag;
 }
 
 
