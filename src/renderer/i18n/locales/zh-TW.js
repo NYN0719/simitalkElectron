@@ -105,6 +105,13 @@ export default {
     },
     renderer: {
       components: {
+        editLabel: {
+          searchTags: "搜索標籤",
+          noMatchingTags: "沒有匹配的標籤",
+          noTags: "暫無標籤",
+          changeFriendTagFailed: "修改好友標籤失敗",
+          changeFriendTagSuccess: "修改好友標籤成功",
+        },
         chatList:{
           unreadMsg: `條未讀消息`,
           newMsg: `條新消息`,
@@ -144,6 +151,23 @@ export default {
           voiceNode: {
             voiceMsg: "[語音消息]",
           },
+        },
+        friendSelectDialog: {
+          addMember: "添加成員",
+          selectedCount: "已選擇",
+          contacts: "個聯系人",
+          clearSelection: "清空",
+          searchUserIdPlaceholder: "搜索用戶名和ID",
+          noMatchingContacts: "暫無匹配的聯系人",
+          complete: "完成",
+          cancel: "取消",
+          allContacts: "所有聯系人",
+          selectedContacts: "已選擇聯系人",
+          clearAll: "清空全部",
+          noSelectedContacts: "暫無選擇聯系人",
+          add: "添加",
+          added: "已添加",
+          remove: "移除"
         },
         chatItems: {
           chatItemArticle: {
@@ -609,6 +633,8 @@ export default {
           deleteFriendSuccess: "删除好友成功",
           deleteFriendError: "删除好友失败",
           totalLengthTips: "總計不能超過20個字符",
+          noTag: "無標籤",
+          labels: "標籤",
         },
         groupFileList: {
           //群組文件
@@ -850,6 +876,8 @@ export default {
           save: "保存",
           startVoiceCall: "語音通話",
           netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
+          tags: "標籤",
+          noTag: "無標籤",
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -1277,22 +1305,41 @@ export default {
           invalidLink:'無效的連結'
         },
         AddressBook: {
-          addressBook: "联系人管理",
+          addressBook: "聯絡人管理",
           all: "全部",
           blacklist: "黑名單",
           nickname: "暱稱",
           remark: "備註",
           cid: "ID",
           search: "支持搜索暱稱、備註、ID",
+          searchTags: "搜索標籤",
+          noMatchingTags: "沒有匹配的標籤",
+          noTags: "暫無標籤",
           choosed: "已選擇",
           cancelChoose: "取消選擇",
           delete: "刪除",
           removeBlacklist: "移出黑名單",
-          saveRemarkFailed: "保存备注失败",
-          saveRemarkSuccess: "备注修改成功",
+          saveRemarkFailed: "保存備註失敗",
+          saveRemarkSuccess: "備註修改成功",
           person: "人",
           deleteSuccess: "刪除成功",
           addRemark: "添加備註",
+          tags: "標籤",
+          noTag: "無標籤",
+          newTag: "新建標籤",
+          inputTagName: "請輸入標籤名稱",
+          tagNameExists: "標籤名稱已存在",
+          createTagSuccess: "標籤創建成功",
+          createTagFailed: "標籤創建失敗",
+          deleteTagFailed: "標籤刪除失敗",
+          changeFriendTagFailed: "修改好友標籤失敗",
+          changeFriendTagSuccess: "修改好友標籤成功",
+          addMember: "添加成員",
+          noMembersInTag: "當前標籤暫無成員",
+          addMemberSuccess: "成功添加好友到標籤",
+          addMemberFailed: "添加標籤成員失敗",
+          rename: "重命名",
+          copy: "複製",
         },
         friendNoticeWindow: {
           title: "好友添加通知提醒",
@@ -1327,6 +1374,8 @@ export default {
           showExitGroupConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
           showDissolveGroupConfirmMessage: "您確定要解散群組{groupName}嗎？",
           showDissolveGroupConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showDeleteTagConfirmMessage: "確定要刪除該標籤嗎？",
+          showDeleteTagConfirmMessageWithName: "確定要刪除標籤 {tagName} 嗎？",
         }
       }
     },

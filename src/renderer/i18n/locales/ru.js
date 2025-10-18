@@ -106,6 +106,13 @@ export default {
       },
       renderer: {
         components: {
+        editLabel: {
+          searchTags: "Поиск тегов",
+          noMatchingTags: "Нет подходящих тегов",
+          noTags: "Нет тегов",
+          changeFriendTagFailed: "Не удалось изменить тег друга",
+          changeFriendTagSuccess: "Тег друга успешно изменен",
+        },
           chatList:{
             unreadMsg: `непрочитанных сообщений`,
             newMsg: `новых сообщений`,
@@ -145,6 +152,23 @@ export default {
             voiceNode: {
               voiceMsg: "[Голосовое сообщение]",
             },
+          },
+          friendSelectDialog: {
+            addMember: "Добавить участника",
+            selectedCount: "Выбрано",
+            contacts: "контактов",
+            clearSelection: "Очистить",
+            searchUserIdPlaceholder: "Поиск по имени пользователя и ID",
+            noMatchingContacts: "Нет подходящих контактов",
+            complete: "Завершить",
+            cancel: "Отмена",
+            allContacts: "Все контакты",
+            selectedContacts: "Выбранные контакты",
+            clearAll: "Очистить все",
+            noSelectedContacts: "Нет выбранных контактов",
+            add: "Добавить",
+            added: "Добавлено",
+            remove: "Удалить"
           },
           chatItems: {
             chatItemArticle: {
@@ -592,6 +616,8 @@ export default {
             deleteFriendSuccess: "Удалить друга успешно",
             deleteFriendError: "Удалить друга не удалось",
             totalLengthTips: "Общее количество не должно превышать 20 символов",
+          noTag: "Без тегов",
+          labels: "Теги",
         },
           groupFileList: {
             //群文件
@@ -827,6 +853,8 @@ export default {
             save:'Сохранить',
             startVoiceCall: "Голосовой звонок",
             netWorkTip:'Текущая сеть недоступна, голосовой чат невозможен, проверьте настройки сети и попробуйте снова',
+            tags: "Теги",
+            noTag: "Без тегов",
           },
           virtuaScroller: {},
           WarnComponent: {
@@ -1251,6 +1279,9 @@ export default {
           remark: "Заметка",
           cid: "ID",
           search: "Поддержка поиска по никнейму, заметке, ID",
+          searchTags: "Поиск тегов",
+          noMatchingTags: "Нет подходящих тегов",
+          noTags: "Нет тегов",
           choosed: "Выбрано",
           cancelChoose: "Отменить выбор",
           delete: "Удалить",
@@ -1260,6 +1291,22 @@ export default {
           person: "человек",
           deleteSuccess: "Удалено успешно",
           addRemark: "Добавить заметку",
+          tags: "Теги",
+          noTag: "Без тегов",
+          newTag: "Новый тег",
+          inputTagName: "Введите название тега",
+          tagNameExists: "Название тега уже существует",
+          createTagSuccess: "Тег создан успешно",
+          createTagFailed: "Не удалось создать тег",
+          deleteTagFailed: "Не удалось удалить тег",
+          changeFriendTagFailed: "Не удалось изменить тег друга",
+          changeFriendTagSuccess: "Тег друга успешно изменен",
+          addMember: "Добавить участника",
+          noMembersInTag: "В текущем теге нет участников",
+          addMemberSuccess: "Друзья успешно добавлены в тег",
+          addMemberFailed: "Не удалось добавить участников тега",
+          rename: "Переименовать",
+          copy: "Копировать",
         },
         friendNoticeWindow: {
           title: "Уведомление о добавлении друга",
@@ -1293,6 +1340,8 @@ export default {
           showExitGroupConfirmCheckboxText: "Очистить историю чата и удалить локальные изображения/видео/файлы",
           showDissolveGroupConfirmMessage: "Вы уверены, что хотите распустить группу {groupName}?",
           showDissolveGroupConfirmCheckboxText: "Очистить историю чата и удалить локальные изображения/видео/файлы",
+          showDeleteTagConfirmMessage: "Вы уверены, что хотите удалить этот тег?",
+          showDeleteTagConfirmMessageWithName: "Вы уверены, что хотите удалить тег \"{tagName}\"?",
         }
       }
     },

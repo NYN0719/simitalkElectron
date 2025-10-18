@@ -155,6 +155,23 @@ export function showDeleteSessionConfirm(sessionName = '') {
 }
 
 /**
+ * 简化版本：删除标签确认对话框
+ * @param {string} tagName 标签名称（可选）
+ * @returns {Promise<{confirmed: boolean}>}
+ */
+export async function showDeleteTagConfirm(tagName = '') {
+  const message = tagName 
+    ? getI18nPath('showDeleteTagConfirmMessageWithName', { tagName })
+    : getI18nPath('showDeleteTagConfirmMessage');
+    
+  return showSimpleConfirm({
+    message: message,
+    confirmButtonText: getI18nPath('confirm'),
+    cancelButtonText: getI18nPath('cancel')
+  });
+}
+
+/**
  * 通用方法：只有确认按钮的简单对话框
  * @param {Object} options 配置选项
  * @returns {Promise<{confirmed: boolean}>}

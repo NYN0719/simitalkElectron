@@ -485,4 +485,24 @@ export default {
     url: '/v1/user/isFriend',
     glbUrl: '/v1/user/checkFriend'
   },
+  getLabelList: {
+    method: 'get',
+    url: '/v1/user/labels',
+    glbUrl: '/v1/user/labels'
+  },
+  createLabel: {
+    method: 'post',
+    url: '/v1/user/newLabel',
+    glbUrl: '/v1/user/newLabel'
+  },
+  removeLabel: {
+    method: 'post',
+    url: '/v1/user/removeLabel',
+    glbUrl: '/v1/user/removeLabel'
+  },
+  changeFriendLabel: {
+    method: 'post',
+    url: '/v1/user/changeFriendLabel',
+    glbUrl: '/v1/user/changeFriendLabel'
+  },
 };
