@@ -31,13 +31,14 @@
       <div v-if="filteredGroupOwner" class="member-section">
         <div class="section-header">{{ getI18nPath("groupMaster") }}</div>
         <div class="member-item" @click="handleMemberClick(filteredGroupOwner)"
+         @click.stop="openUserInfoCard(filteredGroupOwner, $event)"
          >
           <div class="member-avatar">
             <CommonAvatarImage
               :style="{
-                border: filteredGroupOwner.isDeputyGroupMaster === 1
+                border: Number(filteredGroupOwner.isDeputyGroupMaster) === 1
                   ? '3px solid #07C160'
-                  : filteredGroupOwner.isGroupMaster === 1
+                  : Number(filteredGroupOwner.isGroupMaster) === 1
                     ? '3px solid #EF872B'
                     : '3px solid transparent',
                 borderRadius: '12px'
@@ -72,9 +73,9 @@
           <div class="member-avatar">
             <CommonAvatarImage
               :style="{
-                border: admin.isDeputyGroupMaster === 1
+                border: Number(admin.isDeputyGroupMaster) === 1
                   ? '3px solid #07C160'
-                  : admin.isGroupMaster === 1
+                  : Number(admin.isGroupMaster) === 1
                     ? '3px solid #EF872B'
                     : '3px solid transparent',
                 borderRadius: '12px'
@@ -109,9 +110,9 @@
           <div class="member-avatar">
             <CommonAvatarImage
               :style="{
-                border: member.isDeputyGroupMaster === 1
+                border: Number(member.isDeputyGroupMaster) === 1
                   ? '3px solid #07C160'
-                  : member.isGroupMaster === 1
+                  : Number(member.isGroupMaster) === 1
                     ? '3px solid #EF872B'
                     : '3px solid transparent',
                 borderRadius: '12px'
@@ -148,6 +149,7 @@ import useI18nPath from '@/hook/useI18n'
 import CommonAvatarImage from '@/components/commonAvatarImage.vue'
 import authBadge from '@/components/authBadge.vue'
 import { ArrowLeft, Search } from '@element-plus/icons-vue'
+import { getUserInfo } from '@/store'
 
 const { ipcRenderer } = window.electron
 
@@ -173,19 +175,29 @@ const visibleCount = ref(20) // 每次最多展示20个成员
 
 // 计算属性 - 按角色分组
 const groupOwner = computed(() => {
-  return groupMembers.value.find(member => member.isGroupMaster === 1)
+  return groupMembers.value.find(member => {
+    // 兼容字符串和数字类型
+    const isGroupMaster = Number(member.isGroupMaster) === 1
+    return isGroupMaster
+  })
 })
 
 const administrators = computed(() => {
-  return groupMembers.value.filter(member => 
-    member.isDeputyGroupMaster === 1 && member.isGroupMaster !== 1
-  )
+  return groupMembers.value.filter(member => {
+    // 兼容字符串和数字类型
+    const isDeputyGroupMaster = Number(member.isDeputyGroupMaster) === 1
+    const isGroupMaster = Number(member.isGroupMaster) === 1
+    return isDeputyGroupMaster && !isGroupMaster
+  })
 })
 
 const regularMembers = computed(() => {
-  return groupMembers.value.filter(member => 
-    member.isGroupMaster !== 1 && member.isDeputyGroupMaster !== 1
-  )
+  return groupMembers.value.filter(member => {
+    // 兼容字符串和数字类型
+    const isGroupMaster = Number(member.isGroupMaster) === 1
+    const isDeputyGroupMaster = Number(member.isDeputyGroupMaster) === 1
+    return !isGroupMaster && !isDeputyGroupMaster
+  })
 })
 
 // 群成员搜索过滤（与 homeMain.vue 保持一致）
@@ -277,8 +289,18 @@ const handleMemberClick = (member) => {
 }
 
 // 点击头像，打开用户名片
-const openUserInfoCard = (user, evt) => {
+const openUserInfoCard = async (user, evt) => {
   if (!user || !user.userId) return;
+  
+  // 检查是否是自己，如果是则不显示名片（与 homeMain 保持一致）
+  const userInfo = await getUserInfo();
+  if (userInfo.id === user.userId) {
+    return false;
+  }
+  
+  // 先检查本地好友关系（与 homeMain 保持一致）
+  const friend = await window.api.getFriendByUserId(user.userId);
+  
   // 计算名片显示位置：在头像左侧展开（与 homeMain 一致），并做边界保护
   const vw = (window && window.innerWidth) || 800;
   const vh = (window && window.innerHeight) || 600;
@@ -304,6 +326,7 @@ const openUserInfoCard = (user, evt) => {
     x,
     y,
     userInfo: {
+      ...(friend ? friend : user), // 如果有好友信息则使用好友信息，否则使用群成员信息
       userId: user.userId,
       userHeadUrl: user.userHeadUrl,
       userNick: user.userNick,
@@ -312,7 +335,7 @@ const openUserInfoCard = (user, evt) => {
       userMarkName: user.userMarkName || '',
       isDeputyGroupMaster: user.isDeputyGroupMaster,
       isGroupMaster: user.isGroupMaster,
-      isFriend: true, // 群成员通常为可能的好友标记，若有严格来源可在后续优化
+      isFriend: !!friend, // 根据本地好友关系设置（与 homeMain 保持一致）
       addCardType: 1, // 维持名片交互正常显示（与项目现有逻辑对齐）
       artificialType: user.artificialType ?? 0
     }
