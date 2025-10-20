@@ -121,7 +121,7 @@
         <!-- 联系人列表 -->
         <div class="contact-list" v-if="activeTab !== 'tags' || filteredContacts.length > 0">
           <div class="list-header">
-            <div class="checkbox-column">
+            <div class="checkbox-column" v-show="activeTab !== 'tags'">
               <el-checkbox
                 class="address-checkbox"
                 v-model="selectAll"
@@ -160,7 +160,7 @@
                 :class="{ selected: contact.selected }"
                 @click="handleContactClick(contact)"
               >
-                <div class="checkbox-column">
+                <div class="checkbox-column" v-show="activeTab !== 'tags'">
                   <el-checkbox
                     class="address-checkbox"
                     v-model="contact.selected"
@@ -711,8 +711,10 @@ const deleteTag = async(tagId) => {
     createMessage(getI18nPath("deleteTagFailed"));
     return;
   }
+  if(selectedTag.value == tagId){
+    selectedTag.value = null;
+  }
   initTags();
-  getAllFriendList();
 };
 
 // 监听新建标签输入框显示状态，自动聚焦
@@ -732,10 +734,10 @@ const cancelNewTag = () => {
 
 const handleLabelChanged = () => {
   initTags();
-  getAllFriendList();
 };
 // 初始化标签数据
 const initTags = async () => {
+  getAllFriendList();
   try {
     // 这里应该从API获取标签列表
     const response = await useAsyncData("getLabelList", { userId: userInfo.value.id });
@@ -792,20 +794,20 @@ const handleFriendSelectConfirm = async (selectedFriends) => {
     return;
   }
 
+  showFriendSelectDialog.value = false;
   try {
     // 批量添加好友到标签
     const friendIds = selectedFriends.map(friend => friend.userId);
     
-    for (const friendId of friendIds) {
-      const res = await useAsyncData("changeFriendLabel", { 
-        userId: userInfo.value.id, 
-        friendUserId: friendId, 
-        labelIdList: [selectedTag.value]
-      });
-      
-      if (res.resultCode !== 200) {
-        console.error(`添加好友 ${friendId} 到标签失败:`, res);
-      }
+    const res = await useAsyncData("changeFriendInLabel", { 
+      userId: userInfo.value.id, 
+      labelId: selectedTag.value, 
+      labelName: tags.value.find(tag => tag.id === selectedTag.value)?.labelName,
+      friendIdList: friendIds
+    });
+    
+    if (res.resultCode != 200) {
+      console.error(`添加好友 ${selectedFriends.map(friend => friend.userNick).join(',')} 到标签失败:`, res);
     }
     
     // 刷新标签数据
@@ -1028,6 +1030,7 @@ onMounted(async () => {
       width: 240px;
       background-color: #ededed;
       padding: 0;
+      overflow-y: auto;
       .title {
         height: 48px;
         line-height: 48px;

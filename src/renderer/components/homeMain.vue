@@ -118,6 +118,9 @@ const sessionGG = async (nowSession) => {
       chatHistoryloading.value = false;
       return;
     }
+    if(nowSession.thirdType == 2){
+      return;
+    }
     // chatHistoryloading.value = true; // 判断当前的loading加载
     if (nowSession.thirdType == 1) {
       groupDetail.value.groupType = true;

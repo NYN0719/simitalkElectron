@@ -1,15 +1,15 @@
 <template>
     <div class="time">{{ formatTimestamp(chatItem.msgTime) }}</div>
     <div class="chat-item-system-notice">
-        <div v-if="msgContent.images.length > 0 && msgContent.localUrls && msgContent.localUrls.length > 0" class="images" @click="previewImages">
-            <img v-if="msgContent.localUrls[0]" :src="`file://${msgContent.localUrls[0]}`" @error="handleImageError" />
-            <span class="image-count" v-if="msgContent.localUrls.length > 1">{{ msgContent.localUrls.length }}</span>
+        <div v-if="msgContent.images.length > 0" class="images" @click="previewImages">
+            <img :src="msgContent.localUrls && msgContent.localUrls.length > 0 && msgContent.localUrls[0] ? `file://${msgContent.localUrls[0]}` : ''" @error="handleImageError" />
+            <span class="image-count" v-if="msgContent.localUrls && msgContent.localUrls.length > 1">{{ msgContent.localUrls.length }}</span>
             <div class="mask" v-if="loading">
                 <el-icon><Loading v-if="loading" class="loading" /></el-icon>
             </div>
         </div>
-        <div v-if="msgContent.videoCover && msgContent.localUrls && msgContent.localUrls.length > 0" :cover="msgContent.localVideoCover" class="videos" @click="previewImages">
-            <img v-if="msgContent.localVideoCover" :src="`file://${msgContent.localVideoCover}`" @error="handleVideoError" />
+        <div v-if="msgContent.videoCover" :cover="msgContent.localVideoCover" class="videos" @click="previewImages">
+            <img :src="msgContent.localVideoCover ? `file://${msgContent.localVideoCover}` : ''" @error="handleVideoError" />
             <div class="mask" v-if="msgContent.localVideoCover">
                 <el-icon><VideoPlay v-if="!imageError" /><Loading v-else-if="loading" class="loading" /></el-icon>
             </div>

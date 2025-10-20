@@ -165,7 +165,7 @@ const selectSession = async (items) => {
       chatStore.setNowGroup(nowGroup);
       await nextTick();
     }
-  }else{
+  }else if(items.thirdType != 2){
     // 获取是否是好友
     chatStore.getIsFriendFn(items.thirdID)
   }

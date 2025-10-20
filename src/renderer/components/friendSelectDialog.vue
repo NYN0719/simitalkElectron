@@ -6,7 +6,7 @@
     :before-close="handleClose"
     class="friend-select-dialog"
   >
-    <div class="dialog-content">
+    <div class="dialog-content friend-select-dialog-content">
       
 
       <!-- 左右两列布局 -->
@@ -302,7 +302,6 @@ const handleConfirm = () => {
 .friend-select-dialog {
   :deep(.el-dialog) {
     border-radius: 8px;
-    
   }
   
   :deep(.el-dialog__header) {
@@ -331,7 +330,7 @@ const handleConfirm = () => {
 .dialog-content {
   display: flex;
   flex-direction: column;
-  height: 600px;
+  height: 400px;
 }
 
 .search-section {

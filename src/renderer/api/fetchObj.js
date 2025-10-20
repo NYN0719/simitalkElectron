@@ -509,5 +509,10 @@ export default {
     method: 'post',
     url: '/v1/user/updateLabelName',
     glbUrl: '/v1/user/updateLabelName'
+  },
+  changeFriendInLabel: {
+    method: 'post',
+    url: '/v1/user/updatelabelfriends',
+    glbUrl: '/v1/user/changeFriendInLabel'
   }
 };
