@@ -245,6 +245,9 @@ const showMoreLoading = ref(false);
 const showGroupUserListDialog = ref(false); // 控制群成员列表弹窗显示
 let resizeObserver = null; // ResizeObserver 实例
 const showMore = async () => {
+  if(nowSession.value.thirdID==='system'){
+    return;
+  }
   inputMarkName.value = false;
   showEditIcon.value = false;
   typeShow.value = false;
