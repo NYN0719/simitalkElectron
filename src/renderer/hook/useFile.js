@@ -138,6 +138,7 @@ export default function useFile() {
           while (retryCount < maxRetries) {
             try {
               const imgfile = base64ToFile(base64Data, "chatImage.png");
+              const result = await uploadImge(imgfile);
               if (result && result.resultCode === "200") {
                 fileData.messageBody.videoImageUrl = result.content.fileUrl;
                 fileData.messageBody.videoImageWidth = result.content.fileWidth;
