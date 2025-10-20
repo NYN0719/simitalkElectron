@@ -713,7 +713,7 @@ const goDownload = () => {
     cursor: pointer;
     width: 95%;
     margin: 0 auto;
-    padding-top: 15px;
+    padding-top: 44px;
     display: flex;
     align-items: center;
 }

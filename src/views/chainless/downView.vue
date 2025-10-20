@@ -252,9 +252,9 @@ const goBack = () => {
         {{ shareText }}
       </div>
     </div>
-    <div class="line">
+    <div class="line" v-if="showDownTips">
     </div>
-    <div @click="goBack">
+    <div @click="goBack" class="goBack">
       <img src="@/assets/images/back.png" class="back">
     </div>
     <div class="header">
@@ -546,7 +546,9 @@ body,
     height: 100%;
   }
 }
-
+.goBack{
+  margin-top: 44px;
+}
 // @media (max-width: 500px) {
 //   .box {
 //     width: 100vw;

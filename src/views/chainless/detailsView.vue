@@ -612,10 +612,11 @@ const goDownload = () => {
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  margin-top: 15px;
+  margin-top: 44px;
   width: 95%;
   margin-left: 10px;
   margin-bottom: 15px;
+  
 }
 
 .back-img {
