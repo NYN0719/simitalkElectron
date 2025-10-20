@@ -360,11 +360,11 @@ const filteredContacts = computed(() => {
     // 根据选中的标签过滤联系人
     if (selectedTag.value === null) {
       // 显示无标签的联系人
-      contacts = allContacts.value.filter(contact => !contact.labels || contact.labels.length === 0);
+      contacts = allContacts.value.concat(blacklistContacts.value).filter(contact => !contact.labels || contact.labels.length === 0);
     } else {
       // 显示有指定标签的联系人
       const idList = tags.value.find(item=> item.id == selectedTag.value).userFriendIdList;
-      contacts = allContacts.value.filter(contact => idList.includes(contact.id));
+      contacts = allContacts.value.concat(blacklistContacts.value).filter(contact => idList.includes(contact.id));
     }
   }
 
