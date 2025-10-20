@@ -258,6 +258,10 @@ export default {
             //Voice message
             voice: "[Voice]",
           },
+          chatItemSystemNotice: {
+            //System notice
+            know: "Got it",
+          },
         },
         message: {
           articleHebingMsg: {

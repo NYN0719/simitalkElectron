@@ -254,6 +254,10 @@ export default {
             //語音消息
             voice: "[語音]",
           },
+          chatItemSystemNotice: {
+            //系統通知
+            know: "知道了",
+          },
         },
         message: {
           articleHebingMsg: {

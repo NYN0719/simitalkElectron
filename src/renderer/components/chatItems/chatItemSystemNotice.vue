@@ -16,7 +16,7 @@
         </div>
         <div class="title">{{ msgContent.title }}</div>
         <div class="mainBody">{{ msgContent.mainBody }}</div>
-        <div class="button" @click="handleRead" v-if="chatItem.isUnread == 1">知道了</div>
+        <div class="button" @click="handleRead" v-if="chatItem.isUnread == 1">{{ getI18nPath('know') }}</div>
     </div>
 </template>
 <script setup>
@@ -24,6 +24,9 @@ import { computed, ref,watch } from 'vue'
 import { PREVIEW_SOURCE } from '@/constants/index';
 import { formatTimestamp } from '@/common/utils';
 import { useChatStore } from "@/store/pinia";
+import useI18nPath from "@/hook/useI18n";
+
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
 const ipcRenderer = window.electron.ipcRenderer;
 const chatStore = useChatStore();

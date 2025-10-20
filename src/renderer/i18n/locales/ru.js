@@ -255,6 +255,10 @@ export default {
               //语音消息
               voice: "[Голосовое]",
             },
+            chatItemSystemNotice: {
+              //系统通知
+              know: "Понятно",
+            },
           },
           message: {
             articleHebingMsg: {
