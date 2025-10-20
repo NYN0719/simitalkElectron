@@ -91,13 +91,13 @@ const previewImages = () => {
 
 const handleImageError = (event) => {
     imageError.value = true;
-    event.target.src = '/assets/images/emptyImg.png';
+    event.target.src = new URL("@/assets/images/emptyImg.png", import.meta.url).href;
     event.target.style.objectFit = 'none';
 }
 
 const handleVideoError = (event) => {
     imageError.value = true;
-    event.target.src = '/assets/images/emptyVideo.png';
+    event.target.src = new URL("@/assets/images/emptyVideo.png", import.meta.url).href;
     event.target.style.objectFit = 'none';
 }
 </script>
@@ -122,6 +122,7 @@ const handleVideoError = (event) => {
         font-size: 16px;
         font-weight: bold;
         white-space: normal;
+        user-select: text;
     }
     .mainBody{
         font-size: 14px;
@@ -129,6 +130,7 @@ const handleVideoError = (event) => {
         width: 100%;
         white-space: normal;
         line-height: 1.5;
+        user-select: text;
     }
     .images,.videos{
         height: 150px;
