@@ -977,7 +977,7 @@ onUnmounted(() => {
           <li>
             <p class="friend-info-title">{{ getI18nPath("labels") }}：</p>
             <p class="friend-info-value">
-              <div v-if="selectedfriend.labels.length > 0" class="tag-names" :title="getLabelNames(selectedfriend.labels)">{{ getLabelNames(selectedfriend.labels) }}</div>
+              <div v-if="selectedfriend.labels && selectedfriend.labels.length > 0" class="tag-names" :title="getLabelNames(selectedfriend.labels)">{{ getLabelNames(selectedfriend.labels) }}</div>
               <div v-else>{{ getI18nPath("noTag") }}</div>
             </p>
             <!-- <editLabel selectedLabels="selectedfriend.selectedLabels" /> -->
