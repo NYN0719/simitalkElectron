@@ -874,7 +874,7 @@ export async function collectMultipleMessages(chatItems, nowSession) {
 function getFileName(chatItem) {
   switch (chatItem.msgType) {
     case MESSAGE_TYPE.TEXT:
-      return '云收藏'
+      return getI18nPath('textTitle')
     case MESSAGE_TYPE.IMAGE: // 图片
       return chatItem?.picOriginalURL.split('/').pop() || ''
     case MESSAGE_TYPE.FILE: // 文件
