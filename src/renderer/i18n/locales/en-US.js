@@ -106,7 +106,14 @@ export default {
     },
     renderer: {
       components: {
-        chatList: {
+        editLabel: {
+          searchTags: "Search tags",
+          noMatchingTags: "No matching tags",
+          noTags: "No tags",
+          changeFriendTagFailed: "Failed to change friend tag",
+          changeFriendTagSuccess: "Friend tag changed successfully",
+        },
+        chatList:{
           unreadMsg: `unread messages`,
           newMsg: `new messages`,
           systemNoticeAllRead: "All read",
@@ -146,6 +153,23 @@ export default {
           voiceNode: {
             voiceMsg: "[Voice message]",
           },
+        },
+        friendSelectDialog: {
+          addMember: "Add Member",
+          selectedCount: "Selected",
+          contacts: "contacts",
+          clearSelection: "Clear",
+          searchUserIdPlaceholder: "Search username and ID",
+          noMatchingContacts: "No matching contacts",
+          complete: "Complete",
+          cancel: "Cancel",
+          allContacts: "All Contacts",
+          selectedContacts: "Selected Contacts",
+          clearAll: "Clear All",
+          noSelectedContacts: "No selected contacts",
+          add: "Add",
+          added: "Added",
+          remove: "Remove"
         },
         chatItems: {
           chatItemArticle: {
@@ -612,6 +636,8 @@ export default {
           deleteFriendSuccess: "Delete friend successfully",
           deleteFriendError: "Delete friend failed",
           totalLengthTips: "Total cannot exceed 20 characters",
+          noTag: "No Tags",
+          labels: "Labels",
         },
         groupFileList: {
           //Group files
@@ -862,8 +888,9 @@ export default {
           send: "Send",
           save: "Save",
           startVoiceCall: "Voice Call",
-          netWorkTip:
-            "Current network is unavailable, cannot voice chat, please check network settings and try again",
+          netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
+          tags: "Tags",
+          noTag: "No Tags",
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -1357,6 +1384,9 @@ export default {
           remark: "Remark",
           cid: "ID",
           search: "Support search by nickname, remark, ID",
+          searchTags: "Search tags",
+          noMatchingTags: "No matching tags",
+          noTags: "No tags",
           choosed: "Choosed",
           cancelChoose: "Cancel Choose",
           delete: "Delete",
@@ -1366,6 +1396,26 @@ export default {
           person: "Person",
           deleteSuccess: "Delete successfully",
           addRemark: "Add remark",
+          tags: "Tags",
+          noTag: "No Tags",
+          newTag: "New Tag",
+          inputTagName: "Enter tag name",
+          tagNameExists: "Tag name already exists",
+          createTagSuccess: "Tag created successfully",
+          createTagFailed: "Failed to create tag",
+          deleteTagFailed: "Failed to delete tag",
+          changeFriendTagFailed: "Failed to change friend tag",
+          changeFriendTagSuccess: "Friend tag changed successfully",
+          addMember: "Add Member",
+          noMembersInTag: "No members in current tag",
+          addMemberSuccess: "Successfully added friends to tag",
+          addMemberFailed: "Failed to add tag members",
+          rename: "Rename",
+          copy: "Copy",
+          copySuccess: "Copy successful",
+          copyFailed: "Copy failed",
+          renameTagSuccess: "Tag renamed successfully",
+          renameTagFailed: "Failed to rename tag",
         },
         friendNoticeWindow: {
           title: "Friend Add Notification",
@@ -1379,6 +1429,7 @@ export default {
           chatMessages: "Chat history between {friendName} and {userName}",
           groupChatMessages: "Group chat history",
           collectFailed: "Collection failed",
+          textTitle: "Cloud Collection",
         },
       },
       utils: {
@@ -1389,32 +1440,22 @@ export default {
             "Clean chat records and delete local images/videos/files",
           cancel: "Cancel",
           confirm: "Confirm",
-          showDeleteContactsConfirmMessage:
-            "Are you sure you want to delete this contact? ",
-          showDeleteContactsConfirmMessageBatch:
-            "Are you sure you want to delete the selected {count} contacts? ",
-          showDeleteContactsConfirmCheckboxText:
-            "Clean chat records and delete local images/videos/files",
-          showDeleteFriendConfirmMessage:
-            "Are you sure you want to delete the friend {friendName}?",
-          showDeleteFriendConfirmCheckboxText:
-            "Clean chat records and delete local images/videos/files",
-          showDeleteSessionConfirmMessage:
-            "Are you sure you want to delete this conversation?",
-          showDeleteSessionConfirmMessageWithName:
-            "Are you sure you want to delete the session {sessionName}?",
-          showDeleteSessionConfirmCheckboxText:
-            "Clean chat records and delete local images/videos/files",
-          showExitGroupConfirmMessage:
-            "Are you sure you want to exit the group {groupName}?",
-          showExitGroupConfirmCheckboxText:
-            "Clean chat records and delete local images/videos/files",
-          showDissolveGroupConfirmMessage:
-            "Are you sure you want to dissolve the group {groupName}?",
-          showDissolveGroupConfirmCheckboxText:
-            "Clean chat records and delete local images/videos/files",
-        },
-      },
+          showDeleteContactsConfirmMessage: "Are you sure you want to delete this contact? ",
+          showDeleteContactsConfirmMessageBatch: "Are you sure you want to delete the selected {count} contacts? ",
+          showDeleteContactsConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDeleteFriendConfirmMessage: "Are you sure you want to delete the friend {friendName}?",
+          showDeleteFriendConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDeleteSessionConfirmMessage: "Are you sure you want to delete this conversation?",
+          showDeleteSessionConfirmMessageWithName: "Are you sure you want to delete the session {sessionName}?",
+          showDeleteSessionConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showExitGroupConfirmMessage: "Are you sure you want to exit the group {groupName}?",
+          showExitGroupConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDissolveGroupConfirmMessage: "Are you sure you want to dissolve the group {groupName}?",
+          showDissolveGroupConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDeleteTagConfirmMessage: "Are you sure you want to delete this tag?",
+          showDeleteTagConfirmMessageWithName: "Are you sure you want to delete the tag \"{tagName}\"?",
+        }
+      }
     },
     index: {
       tittle: "SimiTalk",

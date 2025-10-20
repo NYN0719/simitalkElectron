@@ -265,10 +265,11 @@ class CollectionManager {
 
     // 按文件类型筛选
     if (fileType && fileType != "all") {
-      // 最近使用，判断逻辑operateTime和createTime 都存在且不相等
+      // 第一版逻辑，按照微信 最近使用，判断逻辑operateTime和createTime 都存在且不相等 
+      // 第二版逻辑，最近使用的时间是createTime和operateTime中最大的那个，渲染进程处理
       if (fileType == "recent") {
-        whereClause +=
-          " AND (operateTime IS NOT NULL AND createTime IS NOT NULL AND operateTime != createTime)";
+        // whereClause +=
+        //   " AND (operateTime IS NOT NULL AND createTime IS NOT NULL AND operateTime != createTime)";
       } else if(fileType == "message"){
         // 9 和 10 类型
         whereClause += " AND (fileType = '9' OR fileType = '10')";

@@ -46,7 +46,7 @@ ipcMain.on("readAllSystemNotice", async (event, data) => {
         const locleDataObj = locleData[0];
         locleDataObj.unreadNum = 0;
 
-        SessionManager.updateSessionByThirdID(THIRD_ID, locleDataObj)
+        await SessionManager.updateSessionByThirdID(THIRD_ID, locleDataObj)
         await notifyRendererSession()
     }
 })
@@ -195,7 +195,7 @@ async function updateSession(message = {}, length = 1,timestamp = Date.now()) {
     }
 
     try {
-        SessionManager.insertSessionToTable(sqlData)
+        await SessionManager.insertSessionToTable(sqlData)
         await notifyRendererSession()
     } catch (error) {
         console.error('SessionManager.insertSessionToTable error', error)

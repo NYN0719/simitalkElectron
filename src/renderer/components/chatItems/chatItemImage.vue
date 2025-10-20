@@ -159,8 +159,8 @@ const imageStyle = computed(() => {
     // width = Math.max(width, 100);
     // height = Math.max(height, 100);image.png
     return {
-      width: width + "px",
-      height: height + "px",
+      // width: width + "px",
+      // height: height + "px",
       cursor: "pointer",
       display: "flex",
       alignItems: "center",

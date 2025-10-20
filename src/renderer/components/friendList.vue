@@ -7,6 +7,7 @@ import CommonAvatarImage from "./commonAvatarImage.vue";
 import authBadge from "./authBadge.vue";
 const chatStore = useChatStore();
 
+import editLabel from "./editLabel.vue";
 import useNowSession from "@/hook/useNowSeesion";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import SearchComponent from "@/components/searchComponent.vue";
@@ -183,7 +184,24 @@ const selectFriend = async (item) => {
   const obj = JSON.parse(JSON.stringify(item));
   selectedfriend.value = item;
   setState(obj, "selectedfriend");
+
+  const res = await useAsyncData("userUserInfo", {
+    userId: selectedfriend.value.userId,
+  })
+  if(res.resultCode == 200){
+    selectedfriend.value.labels = res.content.data.labels;
+  }
+
 };
+
+const updateFriendInfo = async () => {
+  const res = await useAsyncData("userUserInfo", {
+    userId: selectedfriend.value.userId,
+  })
+  if(res.resultCode == 200){
+    selectedfriend.value.labels = res.content.data.labels || [];
+  }
+}
 
 const sendMsg = async (chartType) => {
   const thirdID =
@@ -716,7 +734,16 @@ const refreshAddressBook = (event, data) => {
     chatStore.setLastSelectedThirdID(null);
   }
   initFriendList();
+}
+
+const getLabelNames = (labels) => {
+  const labelNames = labels.map(label => label.labelName).join(", ");
+  if(labelNames.endsWith(",")){
+    return labelNames.slice(0, -1);
+  }
+  return labelNames;
 };
+
 onMounted(() => {
   ipcRenderer.on("refreshAddressBook", refreshAddressBook);
   // 添加全局点击事件监听器
@@ -947,7 +974,19 @@ onUnmounted(() => {
               {{ getI18nPath("save") }}
             </div>
           </li>
-
+          <li>
+            <p class="friend-info-title">{{ getI18nPath("labels") }}：</p>
+            <p class="friend-info-value">
+              <div v-if="selectedfriend.labels.length > 0" class="tag-names" :title="getLabelNames(selectedfriend.labels)">{{ getLabelNames(selectedfriend.labels) }}</div>
+              <div v-else>{{ getI18nPath("noTag") }}</div>
+            </p>
+            <!-- <editLabel selectedLabels="selectedfriend.selectedLabels" /> -->
+            <editLabel
+              :friendUserId="selectedfriend.userId"
+              :selectedLabels="selectedfriend.labels || []"
+              @labelChanged="updateFriendInfo"
+            />
+          </li>
           <!-- 产品说先不展示 -->
           <!-- <li>
             <p class="friend-info-title">共同群聊</p>
@@ -1360,9 +1399,15 @@ onUnmounted(() => {
           .friend-info-value {
             font-size: calc(var(--global-font-size) * 0.9375);
             color: #7f7f7f;
+            max-width: calc(100% - 100px);
             .mark {
               font-size: calc(var(--global-font-size) * 0.9375);
               color: #bababa;
+            }
+            .tag-names{
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
             }
           }
           .updateBtn {

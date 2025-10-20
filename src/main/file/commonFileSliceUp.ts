@@ -8,7 +8,6 @@ import {
 import { EventEmitter } from "events";
 import fs from "fs";
 import path from "path";
-import { app } from "electron";
 import { fileSliceUploaderMap } from "../ipcMain/ipcMainFile";
 
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 5MB
@@ -188,7 +187,7 @@ export default class FileSliceUploader extends EventEmitter {
       }
 
       // 重新扫描已上传的切片并构建上传队列
-      this.rescanAndBuildQueue();
+      await this.rescanAndBuildQueue();
 
       // 如果所有切片都已上传完成，直接提交
       if (this.uploadQueue.length === 0 && this.completedChunks === this.totalChunks) {
@@ -221,15 +220,51 @@ export default class FileSliceUploader extends EventEmitter {
   }
 
   // 继续上传时重新扫描并构建队列
-  private rescanAndBuildQueue(): void {
+  private async rescanAndBuildQueue(): Promise<void> {
     this.uploadQueue = [];
     this.completedChunks = 0;
     this.partInfoList = [];
 
     console.log(`重新扫描已上传切片，总切片数: ${this.totalChunks}`);
 
-    // 这里需要调用 listChatFileMultipartUploadParts 来获取已上传的切片信息
-    // 由于这是异步操作，需要在调用此方法前先获取已上传的切片信息
+    try {
+      // 调用 listChatFileMultipartUploadParts 来获取已上传的切片信息
+      const result = await listChatFileMultipartUploadParts({ 
+        fileName: this.taskFileName, 
+        uploadId: this.uploadId 
+      });
+
+      if (result.resultCode == 200) {
+        const multipartUploadPartSummaryList = result?.content?.multipartUploadPartSummaryList ?? [];
+        
+        // 重新构建上传队列
+        for (let i = 0; i < this.totalChunks; i++) {
+          if (multipartUploadPartSummaryList.filter((item: any) => item.partNumber === i + 1).length === 0) {
+            this.uploadQueue.push(i);
+          } else {
+            // 已上传的切片数量
+            this.completedChunks++;
+          }
+        }
+
+        this.partInfoList = multipartUploadPartSummaryList.map((item: any) => ({ 
+          etag: item.etag, 
+          partNumber: item.partNumber 
+        }));
+
+        console.log(`重新扫描完成，已完成: ${this.completedChunks}，待上传: ${this.uploadQueue.length}`);
+      } else {
+        throw new Error(`listChatFileMultipartUploadParts code ${result.resultCode}`);
+      }
+    } catch (error: any) {
+      console.log('重新扫描已上传切片失败', error);
+      // 如果扫描失败，重新开始所有切片的上传
+      for (let i = 0; i < this.totalChunks; i++) {
+        this.uploadQueue.push(i);
+      }
+      this.completedChunks = 0;
+      this.partInfoList = [];
+    }
   }
 
   // 设置已上传的切片信息（用于断点续传）
@@ -457,5 +492,109 @@ export default class FileSliceUploader extends EventEmitter {
 
   getUploadUrl(): string {
     return this.uploadUrl;
+  }
+
+  // 获取上传进度
+  getUploadProgress(): { uploadedChunks: number; totalChunks: number; progress: number } {
+    const progress = this.totalChunks > 0 ? (this.completedChunks / this.totalChunks) * 100 : 0;
+    return {
+      uploadedChunks: this.completedChunks,
+      totalChunks: this.totalChunks,
+      progress: Math.floor(progress)
+    };
+  }
+
+  // 延迟函数
+  delay(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  // 取消或暂停上传
+  async cancelOrPause(): Promise<void> {
+    this.isCancelled = true;
+    this.abortController.abort(); // 取消所有上传请求
+    console.log("上传已取消或暂停");
+  }
+
+  // 继续上传（断点续传的另一种实现）
+  async resume(data: {
+    uploadId: string;
+    taskFileName: string;
+    fileName: string;
+    fileURL: string;
+    msgType: number;
+    percentage: number;
+  }): Promise<void> {
+    const {
+      uploadId,
+      taskFileName,
+      fileName,
+    } = data;
+
+    this.fileName = fileName;
+    this.taskFileName = taskFileName;
+    this.uploadId = uploadId;
+
+    try {
+      if (!taskFileName || !uploadId) {
+        return;
+      }
+
+      const result = await listChatFileMultipartUploadParts({ 
+        fileName: taskFileName, 
+        uploadId 
+      });
+
+      console.log('resume result', result);
+
+      if (result.resultCode == 200) {
+        const multipartUploadPartSummaryList = result?.content?.multipartUploadPartSummaryList ?? [];
+        this.computedTotalChunks();
+
+        // 重新构建上传队列
+        this.uploadQueue = [];
+        this.completedChunks = 0;
+        this.partInfoList = [];
+
+        for (let i = 0; i < this.totalChunks; i++) {
+          if (multipartUploadPartSummaryList.filter((item: any) => item.partNumber === i + 1).length === 0) {
+            this.uploadQueue.push(i);
+          } else {
+            // 已上传的切片数量
+            this.completedChunks++;
+          }
+        }
+
+        this.partInfoList = multipartUploadPartSummaryList.map((item: any) => ({ 
+          etag: item.etag, 
+          partNumber: item.partNumber 
+        }));
+
+        console.log(`断点续传，已完成: ${this.completedChunks}，待上传: ${this.uploadQueue.length}`);
+        await this.processQueue();
+      } else {
+        throw new Error(`listChatFileMultipartUploadParts code ${result.resultCode}`);
+      }
+    } catch (error: any) {
+      console.log('resume error', error);
+      this.uploadErrorFunc ? this.uploadErrorFunc(error) : "";
+    }
+  }
+
+  // 重置切片
+  async reset(): Promise<void> {
+    this.completedChunks = 0;
+    this.uploadQueue = [];
+    this.partInfoList = [];
+    this.uploadErrorChunks = [];
+    
+    const stats = fs.statSync(this.filePath);
+    this.fileSize = stats.size;
+    this.totalChunks = Math.ceil(stats.size / this.chunkSize);
+    
+    for (let i = 0; i < this.totalChunks; i++) {
+      this.uploadQueue.push(i);
+    }
+    console.log('切片已重置');
   }
 }

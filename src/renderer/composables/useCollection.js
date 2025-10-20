@@ -16,6 +16,7 @@ const FILE_TYPE = {
   LINK: '8',
   SINGLE_CHAT: '9',
   GROUP_CHAT: '10',
+  AUDIO: '13',
 }
 export function useCollection() {
   const loading = ref(false)
@@ -49,7 +50,9 @@ export function useCollection() {
       // 按照operateTime 排序
       if(type === 'recent'){
         collections.value = collections.value.sort((a,b)=>{
-          return new Date(b.operateTime).getTime() - new Date(a.operateTime).getTime()
+          let aTime = a.operateTime??a.createTime
+          let bTime = b.operateTime??b.createTime
+          return new Date(bTime).getTime() - new Date(aTime).getTime()
         })
       }else{
         collections.value = collections.value.sort((a,b)=>{
@@ -159,12 +162,19 @@ export function useCollection() {
       if (item.sendUserName && item.sendUserName.toLowerCase().includes(lowerKeyword)) {
         return true
       }
-
       // 搜索文件名
-      if (![FILE_TYPE.IMAGE, FILE_TYPE.VIDEO].includes(item.fileType) && item.fileName && item.fileName.toLowerCase().includes(lowerKeyword)) {
+      if ([FILE_TYPE.LINK, FILE_TYPE.FILE].includes(item.fileType) && item.fileName && item.fileName.toLowerCase().includes(lowerKeyword)) {
         return true
       }
-
+      // 搜索聊天记录标题
+      if ([FILE_TYPE.SINGLE_CHAT, FILE_TYPE.GROUP_CHAT].includes(item.fileType) && item.fileName && item.fileName.toLowerCase().includes(lowerKeyword)) {
+        const chatList = JSON.parse(item.chatContent)
+        // 单条显示云收藏，不支持搜索
+        if(chatList.length==1){
+          return false
+        }
+        return true
+      }
       // 搜索聊天记录内容
       if (item.chatContent&&[FILE_TYPE.SINGLE_CHAT, FILE_TYPE.GROUP_CHAT].includes(item.fileType)) {
         try {
@@ -401,8 +411,8 @@ function createImageMessage(item, userInfo) {
     },
     localUrl: item.localUrl,
     msgContent: JSON.stringify({
-      picWidth: item.height || 200,
-      picHeight: item.width || 200,
+      picWidth: item.width || 200,
+      picHeight: item.height || 200,
       picSuffix: item.oriFileUrl.split('.').pop(),
       thumbWidth: item.width || 200,
       thumbHeight: item.height || 200,
@@ -823,17 +833,17 @@ export async function collectMultipleMessages(chatItems, nowSession) {
   } else {
     fileName = `${getI18nPath('groupChatMessages')}`
   }
-  const firstMessage = msgList[0]
-  const isFirstImage = firstMessage?.messageType === MESSAGE_TYPE.IMAGE
-  const isFirstVideo = firstMessage?.messageType === MESSAGE_TYPE.Video
+  const firstMetaMessage = msgList.find(item=>item.messageType === MESSAGE_TYPE.IMAGE || item.messageType === MESSAGE_TYPE.VIDEO)
+  const isFirstImage = firstMetaMessage?.messageType === MESSAGE_TYPE.IMAGE
+  const isFirstVideo = firstMetaMessage?.messageType === MESSAGE_TYPE.VIDEO
   let linkIconUrl = '', oriFileUrl = '', iconType = ''
   if (isFirstImage) {
-    oriFileUrl = firstMessage.originalURL
-    linkIconUrl = firstMessage.originalURL
+    oriFileUrl = firstMetaMessage.originalURL
+    linkIconUrl = firstMetaMessage.originalURL
     iconType = 1
   } else if (isFirstVideo) {
-    linkIconUrl = firstMessage.videoImage
-    oriFileUrl = firstMessage.video
+    linkIconUrl = firstMetaMessage.videoImage
+    oriFileUrl = firstMetaMessage.video
     iconType = 2
   }
 

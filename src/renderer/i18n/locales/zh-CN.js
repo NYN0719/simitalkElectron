@@ -105,7 +105,14 @@ export default {
     },
     renderer: {
       components: {
-        chatList: {
+        editLabel: {
+          searchTags: "搜索标签",
+          noMatchingTags: "没有匹配的标签",
+          noTags: "暂无标签",
+          changeFriendTagFailed: "修改好友标签失败",
+          changeFriendTagSuccess: "修改好友标签成功",
+        },
+        chatList:{
           unreadMsg: `条未读消息`,
           newMsg: `条新消息`,
           systemNoticeAllRead: "全部已读",
@@ -144,6 +151,23 @@ export default {
           voiceNode: {
             voiceMsg: "[语音消息]",
           },
+        },
+        friendSelectDialog: {
+          addMember: "添加成员",
+          selectedCount: "已选择",
+          contacts: "个联系人",
+          clearSelection: "清空",
+          searchUserIdPlaceholder: "搜索用户名和ID",
+          noMatchingContacts: "暂无匹配的联系人",
+          complete: "完成",
+          cancel: "取消",
+          allContacts: "所有联系人",
+          selectedContacts: "已选择联系人",
+          clearAll: "清空全部",
+          noSelectedContacts: "暂无选择联系人",
+          add: "添加",
+          added: "已添加",
+          remove: "移除"
         },
         chatItems: {
           chatItemArticle: {
@@ -602,6 +626,9 @@ export default {
           deleteFriendSuccess: "删除好友成功",
           deleteFriendError: "删除好友失败",
           totalLengthTips: "总计不能超过20个字符",
+          noTag: "无标签",
+          labels: "标签",
+
         },
         groupFileList: {
           //群文件
@@ -841,7 +868,9 @@ export default {
           send: "发送",
           save: "保存",
           startVoiceCall: "语音通话",
-          netWorkTip: "当前网络不可用，无法语音聊天，检查网络设置后再试",
+          netWorkTip:'当前网络不可用，无法语音聊天，检查网络设置后再试',
+          tags: "标签",
+          noTag: "无标签",
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -1279,6 +1308,9 @@ export default {
           remark: "备注",
           cid: "ID",
           search: "支持搜索昵称、备注、ID",
+          searchTags: "搜索标签",
+          noMatchingTags: "没有匹配的标签",
+          noTags: "暂无标签",
           choosed: "已选择",
           cancelChoose: "取消选择",
           delete: "删除",
@@ -1288,6 +1320,26 @@ export default {
           person: "人",
           deleteSuccess: "删除成功",
           addRemark: "添加备注",
+          tags: "标签",
+          noTag: "无标签",
+          newTag: "新建标签",
+          inputTagName: "请输入标签名称",
+          tagNameExists: "标签名称已存在",
+          createTagSuccess: "标签创建成功",
+          createTagFailed: "标签创建失败",
+          deleteTagFailed: "标签删除失败",
+          changeFriendTagFailed: "修改好友标签失败",
+          changeFriendTagSuccess: "修改好友标签成功",
+          addMember: "添加成员",
+          noMembersInTag: "当前标签暂无成员",
+          addMemberSuccess: "成功添加好友到标签",
+          addMemberFailed: "添加标签成员失败",
+          rename: "重命名",
+          copy: "复制",
+          copySuccess: "复制成功",
+          copyFailed: "复制失败",
+          renameTagSuccess: "标签重命名成功",
+          renameTagFailed: "标签重命名失败",
         },
         friendNoticeWindow: {
           title: "好友添加通知提醒",
@@ -1301,6 +1353,7 @@ export default {
           chatMessages: "{friendName}与{userName}的聊天记录",
           groupChatMessages: "群聊的聊天记录",
           collectFailed: "收藏失败",
+          textTitle: "云收藏"
         },
       },
       utils: {
@@ -1327,10 +1380,11 @@ export default {
           showExitGroupConfirmCheckboxText:
             "清理聊天记录同时删除本地图片/视频/文件",
           showDissolveGroupConfirmMessage: "您确定要解散群组{groupName}吗？",
-          showDissolveGroupConfirmCheckboxText:
-            "清理聊天记录同时删除本地图片/视频/文件",
-        },
-      },
+          showDissolveGroupConfirmCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+          showDeleteTagConfirmMessage: "确定要删除该标签吗？",
+          showDeleteTagConfirmMessageWithName: "确定要删除标签 {tagName} 吗？",
+        }
+      }
     },
     index: {
       tittle: "私米",
