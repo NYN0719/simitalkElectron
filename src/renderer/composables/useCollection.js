@@ -49,7 +49,9 @@ export function useCollection() {
       // 按照operateTime 排序
       if(type === 'recent'){
         collections.value = collections.value.sort((a,b)=>{
-          return new Date(b.operateTime).getTime() - new Date(a.operateTime).getTime()
+          let aTime = a.operateTime??a.createTime
+          let bTime = b.operateTime??b.createTime
+          return new Date(bTime).getTime() - new Date(aTime).getTime()
         })
       }else{
         collections.value = collections.value.sort((a,b)=>{
