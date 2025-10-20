@@ -401,8 +401,8 @@ function createImageMessage(item, userInfo) {
     },
     localUrl: item.localUrl,
     msgContent: JSON.stringify({
-      picWidth: item.height || 200,
-      picHeight: item.width || 200,
+      picWidth: item.width || 200,
+      picHeight: item.height || 200,
       picSuffix: item.oriFileUrl.split('.').pop(),
       thumbWidth: item.width || 200,
       thumbHeight: item.height || 200,
