@@ -426,8 +426,8 @@ body,
   width: 100%;
 }
 .back{
-  width: 20px;
-  height: 20px;
+  width: 14px;
+  height: 14px;
   margin-left: 10px;
   margin-top: 10px;
 }
@@ -548,6 +548,7 @@ body,
 }
 .goBack{
   margin-top: 44px;
+  
 }
 // @media (max-width: 500px) {
 //   .box {
