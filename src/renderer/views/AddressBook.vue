@@ -1062,6 +1062,9 @@ onMounted(async () => {
         font-weight: 600;
         color: #000;
         app-region: drag;
+        position: sticky;
+        background: #ededed;
+        top: 0;
       }
       .nav-item {
         padding: 16px 20px;
