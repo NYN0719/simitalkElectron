@@ -1353,6 +1353,7 @@ export default {
           chatMessages: "{friendName}与{userName}的聊天记录",
           groupChatMessages: "群聊的聊天记录",
           collectFailed: "收藏失败",
+          textTitle: "云收藏"
         },
       },
       utils: {
