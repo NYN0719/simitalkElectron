@@ -192,10 +192,10 @@ async function fetchShareInfo(shareId) {
       if (contentType) {
         // 当contentType为none时，路由守卫已经处理跳转，这里不需要额外处理
         if (contentType === "none") {
-          window.open('https://www.simitalk.top/appdownload')
-          // router.replace({ path: "/appdownload", query: { ct: "none" } });
+          router.replace({ path: "/appdownload", query: { ct: "none" } });
           return;
         }
+
         // 当contentType为community时，解析contentUrl中的id并获取帖子详情
         if (contentType === "community" && contentUrl) {
           await fetchCommunityDetail(contentUrl);

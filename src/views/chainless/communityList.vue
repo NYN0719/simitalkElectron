@@ -10,7 +10,11 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const goDownload = () => {
-    window.open('http://simitalk.top/appdownload', '_blank');
+    if (isMobile()) {
+        router.push('/appdownload')
+    } else {
+        window.open('http://simitalk.top/appdownload/ios', '_blank');
+    }
 }
 // 根据路由参数确定页面类型
 const pageType = ref(route.params.type || 'member')

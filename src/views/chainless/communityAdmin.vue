@@ -412,7 +412,11 @@ onUnmounted(() => {
 
 
 const goDownload = () => {
-    window.open('http://simitalk.top/appdownload', '_blank');
+    if (isMobile()) {
+        router.push('/appdownload')
+    } else {
+        window.open('http://simitalk.top/appdownload/ios', '_blank');
+    }
 }
 </script>
 
@@ -554,7 +558,7 @@ const goDownload = () => {
                         </div>
                     </div>
                     <div class="follow-info" @click="goDownload">
-                        <div class="follow-btn">
+                        <div class="follow-btn" @click="handleShowDialog">
                             <span class="follow-text">{{ t('homeView.message.follow') }}</span>
                         </div>
                         <div class="card-menu-icon" @click="handleShowDialog">
@@ -646,7 +650,7 @@ const goDownload = () => {
                         <img src="@/assets/images/comment-icon.png" class="menu-icon" />
                         <span class="menu-text">{{ item.commentCount }}</span>
                     </div>
-                    <div class="forward menu-div" @click="goToDetails(item)">
+                    <div class="forward menu-div" @click="handleShowDialog">
                         <img src="@/assets/images/forward-icon.png" class="menu-icon" />
                         <span class="menu-text">{{ item.forwardCount }}</span>
                     </div>
