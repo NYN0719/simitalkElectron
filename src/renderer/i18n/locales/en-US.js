@@ -1429,6 +1429,7 @@ export default {
           chatMessages: "Chat history between {friendName} and {userName}",
           groupChatMessages: "Group chat history",
           collectFailed: "Collection failed",
+          textTitle: "Cloud Collection",
         },
       },
       utils: {

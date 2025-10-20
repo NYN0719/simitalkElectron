@@ -384,7 +384,7 @@ onMounted(() => {
 
 .search-results {
   flex: 1;
-  padding: 16px 6%;
+  padding: 16px 50px;
   overflow-y: auto;
   background-color: #EDEDED;
   margin-right: 10px;

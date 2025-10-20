@@ -385,6 +385,7 @@ export default {
           cancel: "取消",
           announcementLineBreak: "群組公告\n",
           deleteAnnounTips: "確定要刪除此條群組公告？",
+          deleteConfirm: "確定要刪除此條群組公告？",
           groupAnnouncement: "群組的公告",
           inputAnnouncement: "請輸入公告內容（1-4000）字元",
           minute: "分鐘前",
@@ -1358,6 +1359,7 @@ export default {
           chatMessages: '{friendName}與{userName}的聊天記錄',
           groupChatMessages: '群聊的聊天記錄',
           collectFailed: "收藏失敗",
+          textTitle: "雲收藏"
         },
       },
       utils:{
