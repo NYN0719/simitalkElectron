@@ -136,7 +136,7 @@ const handleVideoError = (event) => {
         user-select: text;
     }
     .images,.videos{
-        height: 150px;
+        height: 200px;
         position: relative;
         cursor: pointer;
         img{
@@ -178,7 +178,6 @@ const handleVideoError = (event) => {
         }
     }
     .videos{
-        height: 150px;
         video{
             width: 100%;
             height: 100%;
