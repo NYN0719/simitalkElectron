@@ -8,6 +8,8 @@ import { ipcMain } from "electron";
 import FileDownloader from "../file/fileDown";
 import { sendMsg } from "../socket/index";
 
+getSystemConfig();
+
 const THIRD_ID = "system";
 let sessionName = "系统通知";
 let sessionPic = "defultImg.png";
@@ -204,6 +206,7 @@ async function updateSession(message = {}, length = 1,timestamp = Date.now()) {
 
 async function getSystemConfig(thirdID, data) {
     const res = await useAsyncData('getSystemNoticeConfig', {})
+    console.log('getSystemConfig',res)
     if (res.resultCode == 200) {
         const data = JSON.parse(res.content.publicArticlePushInfo);
         sessionName = data.name;

@@ -610,6 +610,9 @@ const handleContactClick = (contact) => {
   if (contact.artificialType == 2) {
     return;
   }
+  if(activeTab.value === "tags"){
+    return;
+  }
   contact.selected = !contact.selected;
 };
 watch(
