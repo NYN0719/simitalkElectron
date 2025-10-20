@@ -175,7 +175,11 @@ const props = defineProps({
   excludeIds: {
     type: Array,
     default: () => []
-  }
+  },
+  onlyActivedFriend: {
+    type: Boolean,
+    default: false
+  },
 })
 
 // Emits
@@ -206,7 +210,15 @@ const getAllFriendList = async () => {
   const data = await useAsyncData("userFiendList", {
     userId: userInfo.id
   });
-  groupedFriends.value = data?.content?.data || [];
+  
+  if(props.onlyActivedFriend){
+    groupedFriends.value = data?.content?.data.map(group=>{
+      group.data = group.data.filter(friend=> !!!friend.notActive)
+      return group;
+    })
+  }else{
+    groupedFriends.value = data?.content?.data || [];
+  }
 }
 
 // 过滤可选择的好友（排除已在标签中的好友）

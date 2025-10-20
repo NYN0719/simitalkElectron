@@ -272,6 +272,7 @@
       :exclude-ids="getCurrentTagFriendIds"
       @confirm="handleFriendSelectConfirm"
       @cancel="showFriendSelectDialog = false"
+      :onlyActivedFriend="true"
     />
 
     <!-- 标签右键菜单 -->
@@ -362,7 +363,7 @@ const filteredContacts = computed(() => {
       contacts = allContacts.value.filter(contact => !contact.labels || contact.labels.length === 0);
     } else {
       // 显示有指定标签的联系人
-      const idList = tags.value.find(item=> item.id === selectedTag.value).userFriendIdList;
+      const idList = tags.value.find(item=> item.id == selectedTag.value).userFriendIdList;
       contacts = allContacts.value.filter(contact => idList.includes(contact.id));
     }
   }
@@ -880,7 +881,7 @@ const handleCopyTagName = async () => {
 // 处理从菜单删除标签
 const handleDeleteTagFromMenu = async () => {
   if (!currentContextTag.value) return;
-  
+  showContextMenu.value = false;
   try {
     const result = await showDeleteTagConfirm(currentContextTag.value.labelName);
     if (result.confirmed) {
@@ -890,7 +891,7 @@ const handleDeleteTagFromMenu = async () => {
     console.error("删除标签失败:", error);
   }
   
-  showContextMenu.value = false;
+  
 };
 
 // 设置标签输入框引用
