@@ -832,9 +832,31 @@ const showTagContextMenu = (event, tag) => {
   event.stopPropagation();
   
   currentContextTag.value = tag;
+  
+  // 计算菜单位置，考虑窗口边界
+  const menuHeight = 120; // 菜单高度（3个菜单项 × 40px）
+  const menuWidth = 120; // 菜单宽度
+  const windowHeight = window.innerHeight;
+  const windowWidth = window.innerWidth;
+  const clickX = event.clientX;
+  const clickY = event.clientY;
+  
+  let menuX = clickX;
+  let menuY = clickY;
+  
+  // 如果菜单会超出窗口下边缘，则向上调整位置
+  if (clickY + menuHeight > windowHeight) {
+    menuY = Math.max(10, windowHeight - menuHeight - 10); // 留10px边距
+  }
+  
+  // 如果菜单会超出窗口右边缘，则向左调整位置
+  if (clickX + menuWidth > windowWidth) {
+    menuX = Math.max(10, windowWidth - menuWidth - 10); // 留10px边距
+  }
+  
   contextMenuPosition.value = {
-    x: event.clientX,
-    y: event.clientY
+    x: menuX,
+    y: menuY
   };
   showContextMenu.value = true;
   
