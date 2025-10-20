@@ -8,7 +8,6 @@ import {
 import { EventEmitter } from "events";
 import fs from "fs";
 import path from "path";
-import { app } from "electron";
 import { fileSliceUploaderMap } from "../ipcMain/ipcMainFile";
 
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 5MB

@@ -31,7 +31,6 @@ ipcMain.handle("removeFromCollection", async (event, collectionId) => {
 
 // 按类型获取收藏列表
 ipcMain.handle("getCollectionListByType", async (event, fileType) => {
-  console.log("getCollectionListByType fileType:", fileType);
   try {
     const result = await CollectionManager.getCollectionListByType(fileType);
     return result;

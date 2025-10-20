@@ -409,7 +409,6 @@ ipcMain.handle("save-batch-file-to-computer", async (event, fileList) => {
 // 使用公共上传类开始上传文件
 ipcMain.handle("start-common-upload-file", async (event, params) => {
   const { uploadId, filePath, fileName, chunkSize=5 * 1024 * 1024 } = params;
-  console.log('params', params);
   try {
     const uploader = new CommonFileSliceUploader({
       uploadId,

@@ -24,7 +24,7 @@
       </div>
       <!-- 存在消息是图片或者视频 -->
       <div
-        v-if="hasImg || hasVideo"
+        v-if="hasImgOrVideo"
         class="first-preview"
         @click.capture
       >
@@ -32,13 +32,13 @@
           :msg="firstImgOrVideChatContent"
           :collectId="item.id"
           :canPreview="false"
-          v-if="hasImg"
+          v-if="firstMetaIsImg"
         />
         <VideoHebingMsg
           :msg="firstImgOrVideChatContent"
           :collectId="item.id"
           :canPreview="false"
-          v-else-if="hasVideo"
+          v-else-if="firstMetaIsVideo"
         />
       </div>
     </div>
@@ -68,17 +68,27 @@ const multiSelectShow = inject("multiSelectShow", ref(false));
 const parseChatContent = computed(() => {
   return JSON.parse(props.item.chatContent);
 });
+// 先获取第一条图片或视频消息
+const firstImgOrVideoMessage = computed(() => {
+  return parseChatContent.value?.find(item => item.messageType == 1 || item.messageType == 13);
+});
+
 const firstImgOrVideChatContent = computed(() => {
   // 获取第一条图片或视频消息
-  const res = parseChatContent.value?.find(item => item.messageType == 1 || item.messageType == 13);
+  const res = firstImgOrVideoMessage.value;
   if(!res) return {};
-  res.downloadStatus = res.downloadStatus ?? DOWNLOAD_STATUS.SILENCE;
-  if (hasVideo) {
-    res.videoImageDownloadStatus =
-      res.videoImageDownloadStatus ?? DOWNLOAD_STATUS.SILENCE;
+  
+  const result = { ...res };
+  result.downloadStatus = result.downloadStatus ?? DOWNLOAD_STATUS.SILENCE;
+  
+  // 直接判断消息类型，避免循环依赖
+  if (result.messageType === 13) {
+    result.videoImageDownloadStatus =
+      result.videoImageDownloadStatus ?? DOWNLOAD_STATUS.SILENCE;
   }
-  return res;
+  return result;
 });
+
 const onlyOneText = computed(() => {
   if (parseChatContent.value.length === 1&&parseChatContent.value[0]?.messageType == 0) {
     return true;
@@ -89,13 +99,25 @@ const firstItemData = computed(() => {
   return parseChatContent.value[0];
 });
 
-const hasImg = computed(() => {
+const hasImgOrVideo = computed(() => {
   if (parseChatContent.value.length === 0) return false;
-  return parseChatContent.value?.some(item => item.messageType == 1);
+  return parseChatContent.value?.some(item => item.messageType == 1 || item.messageType == 13);
 });
-const hasVideo = computed(() => {
-  if (parseChatContent.value.length === 0) return false;
-  return parseChatContent.value?.some(item => item.messageType == 13);
+
+const firstMetaIsVideo = computed(() => {
+  const res = firstImgOrVideoMessage.value;
+  if(res?.messageType == 13){
+    return true;
+  }
+  return false;
+});
+
+const firstMetaIsImg = computed(() => {
+  const res = firstImgOrVideoMessage.value;
+  if(res?.messageType == 1){
+    return true;
+  }
+  return false;
 });
 
 const handleClick = () => {
