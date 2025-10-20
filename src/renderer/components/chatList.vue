@@ -157,8 +157,11 @@ const loadMore = async (type) => {
       // 不用组件scrollToIndex，因为组件会计算位置，导致多选消息跳转位置上移
       // scroller.value.scrollToIndex(list.length);
       if(list.length > 0){
-        const last = chatListObj.value[list.length-1]
-        document.getElementById(last.clientMsgID).scrollIntoView({ block: 'start',inline: 'nearest' })
+        let last = chatListObj.value[list.length-1]
+        if(last.sessionID === "system"){
+          last = chatListObj.value.findLast(item => item.sessionID === "system")
+        }
+        document.getElementById(last.clientMsgID)?.scrollIntoView({ block: 'start',inline: 'nearest' })
       }
     }
   } catch (error) {

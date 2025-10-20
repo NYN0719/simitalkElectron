@@ -39,7 +39,6 @@ const props = defineProps({
 });
 
 onBeforeUnmount(() => {
-  console.log("onBeforeUnmount", isVisiblePopover.value);
   isVisiblePopover.value = false;
 });
 
@@ -106,6 +105,7 @@ const handleSearchEnter = async () =>{
 
 // 初始化标签数据
 const initLabels = async () => {
+    tagFilterKeyword.value = '';
     isVisiblePopover.value = true;
     const userInfo = await getUserInfo();
   try {
