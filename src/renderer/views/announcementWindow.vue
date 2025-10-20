@@ -605,7 +605,40 @@ const handleCardRightClick = (item, event) => {
   // 检测是否有选中文本
   const selection = window.getSelection();
   const selectedText = selection.toString().trim();
-  hasListSelectedText.value = !!selectedText;
+  
+  // 如果有选中文本，需要判断右键点击位置是否在选中范围内
+  if (selectedText) {
+    // 检查右键点击位置是否在选中文本范围内
+    const range = selection.getRangeAt(0);
+    const rects = range.getClientRects();
+    
+    let isClickInSelection = false;
+    for (let i = 0; i < rects.length; i++) {
+      const rect = rects[i];
+      if (
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom
+      ) {
+        isClickInSelection = true;
+        break;
+      }
+    }
+    
+    // 如果点击位置不在选中文本范围内，不显示菜单
+    if (!isClickInSelection) {
+      // 关闭所有菜单
+      announcementArr.value.forEach((ele) => {
+        ele.flag = false;
+      });
+      return;
+    }
+    
+    hasListSelectedText.value = true;
+  } else {
+    hasListSelectedText.value = false;
+  }
   
   // 所有平台：右键点击触发菜单
   // 关闭其他菜单
