@@ -367,12 +367,12 @@ class UseAsyncDataController {
 // 上传图片通用接口
 async function uploadImageToOSS(file) {
   const uploadId = file.fileName+new Date().getTime();
+  const fileName = Date.now()+'.'+file.videoImageLocalUrl.split('.').pop();
   const result = await window.electron.ipcRenderer.invoke('start-common-upload-file', {
       uploadId: uploadId,
-      filePath: file.fileUrl,
-      fileName: file.fileName,
+      filePath: file.videoImageLocalUrl,
+      fileName: fileName,
       chunkSize: 5 * 1024 * 1024,
-      
     });
     return result;
 }

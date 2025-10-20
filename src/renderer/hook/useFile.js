@@ -91,6 +91,7 @@ export default function useFile() {
         const base64Data = await ipcRenderer.invoke('capture-first-frame', currentFile.path);
         captureBase64Data.value = base64Data
         const videoImageLocalUrl = await saveImageByBase64(base64Data);
+        console.log('videoImageLocalUrl', videoImageLocalUrl);
         const { width, height } = await ipcRenderer.invoke('getImageWidthAndHeight', videoImageLocalUrl.filePath);
 
         fileData.messageBody.videoImageLocalUrl = videoImageLocalUrl.filePath;
@@ -137,23 +138,24 @@ export default function useFile() {
           
           while (retryCount < maxRetries) {
             try {
-              const imgfile = base64ToFile(base64Data, "chatImage.png");
-              const result = await uploadImge(imgfile);
-              if (result && result.resultCode === "200") {
-                fileData.messageBody.videoImageUrl = result.content.fileUrl;
-                fileData.messageBody.videoImageWidth = result.content.fileWidth;
-                fileData.messageBody.videoImageHeight = result.content.fileHeight;
-                return true;
-              } else {
-                throw new Error("上传结果无效或上传失败");
-              }
-              // if(result && result.success){
-              //   const result = await uploadImageToOSS(fileData.messageBody);
-              //   fileData.messageBody.videoImageUrl = result.uploadUrl;
+              // const imgfile = base64ToFile(base64Data, "chatImage.png");
+              // const result = await uploadImge(imgfile);
+              // if (result && result.resultCode === "200") {
+              //   fileData.messageBody.videoImageUrl = result.content.fileUrl;
+              //   fileData.messageBody.videoImageWidth = result.content.fileWidth;
+              //   fileData.messageBody.videoImageHeight = result.content.fileHeight;
               //   return true;
-              // }else{
+              // } else {
               //   throw new Error("上传结果无效或上传失败");
               // }
+              // 使用oss上传封面
+              const result = await uploadImageToOSS(fileData.messageBody);
+              if(result && result.success){
+                fileData.messageBody.videoImageUrl = result.uploadUrl;
+                return true;
+              }else{
+                throw new Error("上传结果无效或上传失败");
+              }
             } catch (error) {
               retryCount++;
               console.error(`视频封面上传失败(第${retryCount}次尝试):`, error);
