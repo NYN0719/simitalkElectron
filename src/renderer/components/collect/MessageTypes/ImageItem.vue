@@ -7,7 +7,7 @@
           <el-icon size="32">
             <Picture color="#000" />
           </el-icon>
-          <img
+          <!-- <img
             v-if="
               !item.downloadStatus ||
               item.downloadStatus == DOWNLOAD_STATUS.SILENCE
@@ -15,7 +15,7 @@
             class="download-icon"
             src="@/assets/images/upload.png"
             alt=""
-          />
+          /> -->
           <div
             v-if="
               item.downloadStatus == DOWNLOAD_STATUS.PENDING ||
@@ -57,7 +57,7 @@ const multiSelectShow = inject("multiSelectShow", ref(false));
 const displayUrl = computed(() => {
   return encodeFileUrl(props.item.localUrl);
 });
-const isHasAndExistLocalFile = ref(true);
+const isHasAndExistLocalFile = ref(false);
 const checkLocalFileExist = async () => {
   if (props.item.localUrl) {
     const result = await window.api.checkFileExists(props.item.localUrl);
@@ -70,7 +70,7 @@ const checkLocalFileExist = async () => {
   } else {
     props.item.downloadStatus = DOWNLOAD_STATUS.SILENCE;
     isHasAndExistLocalFile.value = false;
-    startDownFile();
+    
   }
 };
 
@@ -117,8 +117,11 @@ watch(
     }
   }
 );
-onMounted(() => {
-  checkLocalFileExist();
+onMounted(async () => {
+ await checkLocalFileExist();
+  if (!isHasAndExistLocalFile.value) {
+    startDownFile();
+  }
 });
 </script>
 
@@ -164,7 +167,6 @@ onMounted(() => {
         position: absolute;
         width: 20px;
         height: 20px;
-        transform: rotate(180deg);
         padding: 10px;
         border-radius: 50%;
         background-color: rgba(0, 0, 0, 0.4);

@@ -484,7 +484,7 @@ watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
         </li>
         <li
           class="userinfo-list-bot"
-          style="margin-top: 10px; border-bottom: none"
+          style=" border-bottom: none"
           v-if="
             userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe
           "
@@ -593,7 +593,7 @@ watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 10000;
+  z-index: 2111;
   .userinfo-card-shadow {
     width: 100%;
     height: 100%;
@@ -601,7 +601,7 @@ watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
     position: absolute;
     top: 0;
     left: 0;
-    z-index: 1001;
+   
   }
   .userinfo-card-main {
     width: 280px;

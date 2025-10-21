@@ -712,6 +712,12 @@ export async function collectMessage(chatItem, nowSession) {
       collectData.sendUserId = nowSession.thirdType == 0 ? chatItem.senderID : nowSession.thirdID
       collectData.customParams = nowSession.thirdType == 0 ? '1' : '2'
     }
+    if(collectData.type=='9'||collectData.type=='10'){
+      collectData.sendUserId = nowSession.thirdID
+    }
+    if(!collectData.fileName){
+      throw new Error(getI18nPath('collectFailed'))
+    }
     const response = await useAsyncData('collectFile', collectData)
     if (response&&response?.resultCode === '200') {
       return true
@@ -720,7 +726,7 @@ export async function collectMessage(chatItem, nowSession) {
     }
   } catch (error) {
     console.error('收藏消息错误:', error)
-    throw new Error(getI18nPath('collectFailed'))
+    throw error
   }
 }
 
@@ -933,7 +939,7 @@ function getMsgType(chatItem, nowSession) {
   switch (chatItem.msgType) {
     case MESSAGE_TYPE.TEXT: // 文本消息
     case MESSAGE_TYPE.QUOTE: // 引用
-      return '9' // 聊天记录类型
+      return nowSession.thirdType == 0 ? '9' : '10' // 聊天记录类型
     case MESSAGE_TYPE.IMAGE: // 图片
       return '6' // 图片类型
     case MESSAGE_TYPE.FILE: // 文件

@@ -244,6 +244,10 @@ ipcMain.on("startDownloadCollect", async (event, params) => {
             collectId: collectId,
             chatContent: chatContent,
           });
+          notifyRenderer("updateCollectData", {
+            collectId: collectId,
+            chatContent: JSON.stringify(chatContent),
+          });
         } else {
           CollectionManager.updateCollectionById(collectId, {
             [updateUrlDbKey]: finalFilePath,

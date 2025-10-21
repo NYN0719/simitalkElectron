@@ -9,7 +9,7 @@
         <div v-else class="upload-video-placeholder">
           <img
            v-if="!msg.downloadStatus||msg.downloadStatus == DOWNLOAD_STATUS.SILENCE" class="download-icon"
-            src="@/assets/images/upload.png"
+            src="@/assets/images/play.png"
             alt=""
           />
           <div v-if="msg.downloadStatus == DOWNLOAD_STATUS.PENDING||
@@ -18,7 +18,7 @@
            class="progress-box">
            <img
               class="download"
-              src="@/assets/images/upload.png"
+              src="@/assets/images/play.png"
               alt=""
               v-if="msg.downloadStatus == DOWNLOAD_STATUS.PAUSED"
             />
@@ -38,7 +38,7 @@
         </el-icon>
         <img
          v-if="msg.videoImageDownloadStatus == DOWNLOAD_STATUS.SILENCE" class="download-icon"
-          src="@/assets/images/upload.png"
+          src="@/assets/images/play.png"
           alt=""
         />
         <div v-if="!msg.videoImageDownloadStatus||msg.videoImageDownloadStatus == DOWNLOAD_STATUS.PENDING||
@@ -97,6 +97,7 @@ const handleClick = () => {
   }
 }
 const downloadVideoImage = ()=>{
+  console.log('downloadVideoImage',props.msg.videoImageDownloadStatus)
   if(props.msg.videoImageDownloadStatus != DOWNLOAD_STATUS.SILENCE
     ){
       return
@@ -142,7 +143,7 @@ watch(()=>props.msg.downloadStatus,(val)=>{
     checkLocalFileExist()
   }
 })
-watch(()=>props.msg.videoImageDownloadStatus,(val)=>{
+watch(()=>props.msg?.videoImageDownloadStatus,(val)=>{
   if(val == DOWNLOAD_STATUS.SILENCE||val == DOWNLOAD_STATUS.COMPLETED){
     checkVideoImageExist()
   }
@@ -158,11 +159,6 @@ const checkVideoImageExist = async () => {
 }
 const isHasAndExistLocalFile = ref(true)
 const checkLocalFileExist = async () => {
-  // 外层默认是播放图标
-  if(!props.canPreview){
-    isHasAndExistLocalFile.value = true
-    return
-  }
   if (props.msg.localUrl) {
     const result = await window.api.checkFileExists(props.msg.localUrl);
     isHasAndExistLocalFile.value = result.exists
@@ -213,7 +209,6 @@ onMounted(async () => {
           position: absolute;
           width: 20px;
           height: 20px;
-          transform: rotate(180deg);
           padding: 8px;
           border-radius: 50%;
           background-color: rgba(0, 0, 0, 0.4);
@@ -264,7 +259,6 @@ onMounted(async () => {
         position: absolute;
         width: 20px;
         height: 20px;
-        transform: rotate(180deg);
         padding: 14px;
         border-radius: 50%;
         background-color: rgba(0, 0, 0, 0.4);
@@ -291,7 +285,6 @@ onMounted(async () => {
         border: 0;
         width: 18px;
         height: 18px;
-        transform: rotate(180deg);
       }
     }
   }

@@ -4,17 +4,17 @@
       <img v-if="isHasAndExistLocalFile" :src="displayUrl" alt="" />
       <div v-else class="preview-placeholder">
         <el-icon size="32">
-          <Picture color="#000"/>
+          <Picture color="#000" />
         </el-icon>
-        <img
-         v-if="!msg.downloadStatus||msg.downloadStatus == DOWNLOAD_STATUS.SILENCE" class="download-icon"
-          src="@/assets/images/upload.png"
-          alt=""
-        />
-       <div v-if="msg.downloadStatus == DOWNLOAD_STATUS.PENDING||
-        msg.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING">
-          <el-progress type="circle" :percentage="msg.progress" :show-text="false" :stroke-width="4" :width="50" class="progress" />
-        </div>
+        <template v-if="!hideDownloadIcon">
+          <img v-if="!msg.downloadStatus || msg.downloadStatus == DOWNLOAD_STATUS.SILENCE" class="download-icon"
+            src="@/assets/images/upload.png" alt="" />
+          <div v-if="msg.downloadStatus == DOWNLOAD_STATUS.PENDING ||
+            msg.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING">
+            <el-progress type="circle" :percentage="msg.progress" :show-text="false" :stroke-width="4" :width="50"
+              class="progress" />
+          </div>
+        </template>
       </div>
     </div>
   </div>
@@ -31,13 +31,13 @@ const props = defineProps({
     type: Object,
     required: true
   },
-  collectId:{
-    type: [String,Number],
+  collectId: {
+    type: [String, Number],
     required: true
   },
-  canPreview:{
-    type:Boolean,
-    default:true
+  canPreview: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -45,36 +45,41 @@ const displayUrl = computed(() => {
   return encodeFileUrl(props.msg.localUrl)
 })
 const isHasAndExistLocalFile = ref(true)
+const hideDownloadIcon = ref(false)
 const checkLocalFileExist = async () => {
+  // 外层默认是图片预览 不下载
+  if (!props.canPreview) {
+    hideDownloadIcon.value = true
+  }
   if (props.msg.localUrl) {
     const result = await window.api.checkFileExists(props.msg.localUrl);
     if (result.exists) {
       isHasAndExistLocalFile.value = true
-    }else{
+    } else {
       props.msg.downloadStatus = DOWNLOAD_STATUS.SILENCE
       isHasAndExistLocalFile.value = false
     }
-  }else{
+  } else {
     props.msg.downloadStatus = DOWNLOAD_STATUS.SILENCE
     isHasAndExistLocalFile.value = false
   }
 }
 
 const handleClick = () => {
-  if(!props.canPreview){
-      return
-    }
-  if(!isHasAndExistLocalFile.value){
-    if(props.msg.downloadStatus != DOWNLOAD_STATUS.SILENCE
-    ){
+  if (!props.canPreview) {
+    return
+  }
+  if (!isHasAndExistLocalFile.value) {
+    if (props.msg.downloadStatus != DOWNLOAD_STATUS.SILENCE
+    ) {
       return
     }
     downloadFile()
-  }else{
+  } else {
     // 使用新窗口预览视频
     window.electron.ipcRenderer.send("open-media-preview", {
       module: 'collect',
-      source:'hebingMsg',
+      source: 'hebingMsg',
       url: props.msg.localUrl,
       type: "image",
       collectId: props.collectId,
@@ -83,25 +88,25 @@ const handleClick = () => {
   }
 }
 const downloadFile = async () => {
-  let fileName = props.msg.picName?props.msg.picName:props.msg.originalURL.split('/').pop()
-    ipcRenderer.send('startDownloadCollect',{
-      type:'hebing',
-      hebingId:props.msg._id,
-      collectId:props.collectId,
-      fileUrl:props.msg.originalURL,
-      fileName:fileName,
-      updateUrlDbKey:'localUrl',
-      updateStatusDbKey:'downloadStatus'
-    })
+  let fileName = props.msg.picName ? props.msg.picName : props.msg.originalURL.split('/').pop()
+  ipcRenderer.send('startDownloadCollect', {
+    type: 'hebing',
+    hebingId: props.msg._id,
+    collectId: props.collectId,
+    fileUrl: props.msg.originalURL,
+    fileName: fileName,
+    updateUrlDbKey: 'localUrl',
+    updateStatusDbKey: 'downloadStatus'
+  })
 }
-watch(()=>props.msg?.downloadStatus,(val)=>{
-  if(val == DOWNLOAD_STATUS.SILENCE||val == DOWNLOAD_STATUS.COMPLETED){
+watch(() => props.msg?.downloadStatus, (val) => {
+  if (val == DOWNLOAD_STATUS.SILENCE || val == DOWNLOAD_STATUS.COMPLETED) {
     checkLocalFileExist()
   }
 })
-onMounted(() => {
-  checkLocalFileExist()
-  if(!props.msg.localUrl){
+onMounted(async () => {
+  await checkLocalFileExist()
+  if (!isHasAndExistLocalFile.value) {
     downloadFile()
   }
 })
@@ -113,11 +118,13 @@ onMounted(() => {
   flex-direction: column;
   position: relative;
   cursor: pointer;
+
   .item-preview {
     margin-bottom: 12px;
     position: relative;
     border-radius: 2px;
     background-color: #f5f5f5;
+
     img {
       max-width: 250px;
       max-height: 300px;
@@ -127,7 +134,7 @@ onMounted(() => {
       object-fit: contain;
       border-radius: 4px;
     }
-    
+
     .preview-placeholder {
       width: 100%;
       height: 100%;
@@ -140,6 +147,7 @@ onMounted(() => {
       max-width: 250px;
       max-height: 300px;
       min-height: 60px;
+
       .progress {
         color: #999999;
         position: absolute;
@@ -148,7 +156,8 @@ onMounted(() => {
         transform: translate(-50%, -50%);
         font-size: 20px;
       }
-      .download-icon{
+
+      .download-icon {
         position: absolute;
         width: 20px;
         height: 20px;

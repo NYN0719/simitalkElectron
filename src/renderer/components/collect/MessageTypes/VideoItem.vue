@@ -14,7 +14,7 @@
                 item.downloadStatus == DOWNLOAD_STATUS.SILENCE
               "
               class="download-icon"
-              src="@/assets/images/upload.png"
+              src="@/assets/images/play.png"
               alt=""
             />
             <div
@@ -27,7 +27,7 @@
             >
               <img
                 class="download"
-                src="@/assets/images/upload.png"
+                src="@/assets/images/play.png"
                 alt=""
                 v-if="item.downloadStatus == DOWNLOAD_STATUS.PAUSED"
               />
@@ -55,7 +55,7 @@
           <img
             v-if="item.videoImageDownloadStatus == DOWNLOAD_STATUS.SILENCE"
             class="download-icon"
-            src="@/assets/images/upload.png"
+            src="@/assets/images/play.png"
             alt=""
           />
           <div
@@ -235,7 +235,6 @@ onMounted(async () => {
           position: absolute;
           width: 20px;
           height: 20px;
-          transform: rotate(180deg);
           padding: 8px;
           border-radius: 50%;
           background-color: rgba(0, 0, 0, 0.4);
@@ -286,7 +285,6 @@ onMounted(async () => {
         position: absolute;
         width: 20px;
         height: 20px;
-        transform: rotate(180deg);
         padding: 14px;
         border-radius: 50%;
         background-color: rgba(0, 0, 0, 0.4);
@@ -312,7 +310,6 @@ onMounted(async () => {
         border: 0;
         width: 18px;
         height: 18px;
-        transform: rotate(180deg);
       }
     }
   }
