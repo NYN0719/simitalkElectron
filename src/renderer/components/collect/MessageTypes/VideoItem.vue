@@ -196,7 +196,7 @@ const checkLocalFileExist = async () => {
 onMounted(async () => {
   await checkVideoImageExist();
   checkLocalFileExist();
-  if (!props.item.videoImageLocalUrl) {
+  if (!isHasAndExistVideoImage.value) {
     downloadVideoImage();
   }
 });

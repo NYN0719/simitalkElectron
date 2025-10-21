@@ -137,7 +137,9 @@ onMounted(() => {
       background-color: rgba(0, 0, 0, 0.2);
       z-index: 9;
       position: relative;
-   
+      max-width: 250px;
+      max-height: 300px;
+      min-height: 60px;
       .progress {
         color: #999999;
         position: absolute;

@@ -83,8 +83,8 @@ const firstImgOrVideChatContent = computed(() => {
   
   // 直接判断消息类型，避免循环依赖
   if (result.messageType === 13) {
-    result.videoImageDownloadStatus =
-      result.videoImageDownloadStatus ?? DOWNLOAD_STATUS.SILENCE;
+    result.videoImageDownloadStatus = DOWNLOAD_STATUS.COMPLETED;
+    result.downloadStatus = DOWNLOAD_STATUS.COMPLETED
   }
   return result;
 });

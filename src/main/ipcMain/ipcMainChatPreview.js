@@ -66,7 +66,8 @@ ipcMain.handle("get-collected-chat-messages", async (event, chatId) => {
               message.downloadStatus = 'silence'
               message.localUrl = message.localUrl??''
             }
-            if(!message.videoImageDownloadStatus){
+            // isNaN 判断是否为数字，因为之前消息表结构有过这个字段，所以需要重新定义一下
+            if(!message.videoImageDownloadStatus||!isNaN(message.videoImageDownloadStatus)){
               message.videoImageDownloadStatus = 'silence'
               message.videoImageLocalUrl = message.videoImageLocalUrl??''
             }

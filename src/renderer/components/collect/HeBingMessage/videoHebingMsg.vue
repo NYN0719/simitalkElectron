@@ -102,7 +102,7 @@ const downloadVideoImage = ()=>{
       return
     }
     const videoImageUrl = props.msg.videoImageUrl?props.msg.videoImageUrl:props.msg.videoImage
-    let fileName = videoImageUrl.split('/').pop()
+    let fileName = videoImageUrl.split('/').pop()??Date.now()+'_videoImage.png'
     ipcRenderer.send('startDownloadCollect',{
       type:'hebing',
       hebingId:props.msg._id,
@@ -158,6 +158,11 @@ const checkVideoImageExist = async () => {
 }
 const isHasAndExistLocalFile = ref(true)
 const checkLocalFileExist = async () => {
+  // 外层默认是播放图标
+  if(!props.canPreview){
+    isHasAndExistLocalFile.value = true
+    return
+  }
   if (props.msg.localUrl) {
     const result = await window.api.checkFileExists(props.msg.localUrl);
     isHasAndExistLocalFile.value = result.exists
@@ -168,7 +173,7 @@ const checkLocalFileExist = async () => {
 onMounted(async () => {
   await checkVideoImageExist()
   checkLocalFileExist()
-  if(!props.msg.videoImageLocalUrl){
+  if(!isHasAndExistVideoImage.value){
     downloadVideoImage()
   }
 })
