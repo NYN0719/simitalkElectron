@@ -67,7 +67,13 @@ const code2TranslateConfig  = {
     "en_US": "Original file does not exist",
     "zh_TW": "原文件不存在",
     "ru": "Исходный файл не существует",
-  }
+  },
+  ER591:{
+    "zh_CN": "用户正在收藏文件，请稍后再试",
+    "en_US": "The user is collecting files, please try again later",
+    "zh_TW": "用戶正在收藏文件，請稍後再試",
+    "ru": "Пользователь собирает файлы, пожалуйста, попробуйте позже",
+  },
 }
 const useI18nPath = (currentPath) => {
   const path = currentPath;
