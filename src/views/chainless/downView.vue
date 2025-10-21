@@ -547,7 +547,11 @@ body,
   }
 }
 .goBack{
-  margin-top: 44px;
+  // margin-top: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   
 }
 // @media (max-width: 500px) {

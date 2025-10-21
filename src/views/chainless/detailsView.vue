@@ -612,7 +612,8 @@ const goDownload = () => {
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  margin-top: 44px;
+  /* margin-top: 44px; */
+  height: 44px;
   width: 95%;
   margin-left: 10px;
   margin-bottom: 15px;

@@ -421,10 +421,10 @@ onUnmounted(() => {
 .back-title{
     width: 95%;
     margin: 0 auto;
-    padding-top: 44px;
-
+    height: 44px;
     display: flex;
     align-items: center;
+    justify-content: flex-start;
 }
 .back{
     cursor: pointer;
