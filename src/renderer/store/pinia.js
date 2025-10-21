@@ -638,7 +638,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         sessionPic,
         sessionName,
         // isTop: data.isTop,
-        sessionContent: "",
+        sessionContent: thirdID==='system'?localData[0].sessionContent:"",
         sessionTime: existingSession ? localData[0].sessionTime : Date.now(),
         unreadNum: thirdID==='system'?localData[0].unreadNum:0,
         show: 0,
