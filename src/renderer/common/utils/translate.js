@@ -18,6 +18,16 @@ const getAllUtilsTransData = () => {
 }
 // 翻译会话内容 使用message.main.utils 中的数据
 const translateSessionContent = (allUtilsTransData,item) => {
+    if(item.thirdID === 'system'){
+        try {
+          const content = JSON.parse(item.sessionContent);
+          const locale = localStorage.getItem('language');
+          return content[locale] || "";
+        } catch (error) {
+          console.error("JSON.parse error", error);
+          return "";
+        }
+    }
     const { getI18nPath } = useI18nPath('message.main.utils');
     const sessionContent = item.sessionContent
     if(!sessionContent) return;

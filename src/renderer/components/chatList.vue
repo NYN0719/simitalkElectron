@@ -15,7 +15,6 @@
         <chatItemSystemNotice
           v-if="itemData.sessionID === 'system'"
           :chatItem="itemData"
-          :multiSelect="chatStore.multiSelect"
         />
         <chatItem
           v-else

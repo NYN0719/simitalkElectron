@@ -1502,7 +1502,22 @@ const handleAddFriend = () => {
                   : '0px',
             }"
           >
-            <p class="main-box-top-title" @click="showMore">
+            <div class="main-box-top-title-system-config" v-if="nowSession.thirdID === 'system'">
+              <CommonAvatarImage
+                :url="nowSession.sessionPic"
+                :name="`user-${nowSession.thirdID}`"
+                alt=""
+                class="bigIcon"
+              />
+              <div class="infos">
+                <span class="main-box-top-title-text">
+                  {{ nowSession.sessionName }}
+                  <img class="iconUrlSystem" :src="chatStore.systemNoticeConfig.iconUrl" alt="">
+                </span>
+                <span class="infoSystem">{{ chatStore.systemNoticeConfig.info }}</span>
+              </div>
+            </div>
+            <p class="main-box-top-title" @click="showMore" v-else>
               <authBadge 
                 :nickname="nowSession.sessionName"
                 :userId="nowSession.thirdType === 0 ? nowSession.thirdID : null"
@@ -2111,6 +2126,37 @@ const handleAddFriend = () => {
             .user-auth-icon {
               flex-shrink: 0;
             }
+          }
+        }
+
+        .main-box-top-title-system-config {
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 10px;
+          .main-box-top-title-text{
+            color: #5388f4;
+            font-size: 16px;
+          }
+          .bigIcon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+          }
+          .infos {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            gap: 5px;
+          }
+          .iconUrlSystem {
+            width: 15px;
+            height: 15px;
+          }
+          .infoSystem {
+            font-size: 13px;
+            color: #737373;
           }
         }
 

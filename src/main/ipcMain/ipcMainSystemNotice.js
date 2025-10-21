@@ -7,6 +7,7 @@ import { getLocalLanguage } from "../utils/i18n";
 import { ipcMain } from "electron";
 import FileDownloader from "../file/fileDown";
 import { sendMsg } from "../socket/index";
+import { store } from "../ele-store";
 
 getSystemConfig();
 
@@ -59,33 +60,40 @@ ipcMain.on("systemNoticeDownloadFiles", async (event, data) => {
     if (msg && msg.clientMsgID) {
         const msgContent = JSON.parse(msg.msgContent);
         const locale = getLocalLanguage();
-        const content = msgContent[locateMap[locale]];
+        
 
-        if (content.images && content.images.length > 0) {
-            for (const item of content.images) {
-                const suffix = item.split('.').pop();
-                const index = content.images.indexOf(item);
+        for(let key of Object.keys(locateMap)){
+            const content = msgContent[locateMap[key]];
+            const localUrls = [];
+            console.log("content", content);
+            if(content.images && content.images.length > 0){
+                for(const item of content.images){
+                    const suffix = item.split('.').pop();
+                    const index = content.images.indexOf(item);
+                    const fileName = `${msg.clientMsgID}-${index}.${suffix}`;
+                    const localUrl = await downloadFile(item, fileName);
+                    localUrls.push(localUrl);
+                }
+            }
+            if(content.video){
+                const suffix = content.video.split('.').pop();
+                const index = 0;
                 const fileName = `${msg.clientMsgID}-${index}.${suffix}`;
-                const localUrl = await downloadFile(item, fileName);
+                const localUrl = await downloadFile(content.video, fileName);
                 localUrls.push(localUrl);
             }
+            if(content.videoCover){
+                const suffix = content.videoCover.split('.').pop();
+                const index = 0;
+                const fileName = `${msg.clientMsgID}-${index}.${suffix}`;
+                const localUrl = await downloadFile(content.videoCover, fileName);
+                videoCover = localUrl;
+            }
+            content.localUrls = localUrls;
+            content.localVideoCover = videoCover;
+            msgContent[locateMap[key]] = content;
         }
-        if (content.video) {
-            const suffix = content.video.split('.').pop();
-            const index = 0;
-            const fileName = `${msg.clientMsgID}-${index}.${suffix}`;
-            const localUrl = await downloadFile(content.video, fileName);
-            localUrls.push(localUrl);
-        }
-        if (content.videoCover) {
-            const suffix = content.videoCover.split('.').pop();
-            const index = 0;
-            const fileName = `${msg.clientMsgID}-${index}.${suffix}`;
-            const localUrl = await downloadFile(content.videoCover, fileName);
-            content.localVideoCover = localUrl;
-        }
-        content.localUrls = localUrls;
-        msgContent[locateMap[locale]] = content;
+
         msg.msgContent = JSON.stringify(msgContent);
         await ChatManager.updateChatData(msg.clientMsgID, THIRD_ID, { msgContent: msg.msgContent })
         updateDataChat({
@@ -118,32 +126,37 @@ export async function handleSystemNoticeMessage(message) {
 async function addLocalData(message) {
     const locale = getLocalLanguage();
 
-    const content = message.messageBody[locateMap[locale]];
-    let localUrls = [],videoCover="";
-    if (content.images && content.images.length > 0) {
-        for (const item of content.images) {
-            const suffix = item.split('.').pop();
-            const index = content.images.indexOf(item);
+    for(let key of Object.keys(locateMap)){
+        const content = message.messageBody[locateMap[key]];
+        const localUrls = [],videoCover = "";
+        if(content.images && content.images.length > 0){
+            for(const item of content.images){
+                const suffix = item.split('.').pop();
+                const index = content.images.indexOf(item);
+                const fileName = `${message.messageId}-${index}.${suffix}`;
+                const localUrl = await downloadFile(item, fileName);
+                localUrls.push(localUrl);
+            }
+        }
+        if(content.video){
+            const suffix = content.video.split('.').pop();
+            const index = 0;
             const fileName = `${message.messageId}-${index}.${suffix}`;
-            const localUrl = await downloadFile(item, fileName)
+            const localUrl = await downloadFile(content.video, fileName);
             localUrls.push(localUrl);
         }
+        if(content.videoCover){
+            const suffix = content.videoCover.split('.').pop();
+            const index = 0;
+            const fileName = `${message.messageId}-${index}.${suffix}`;
+            const localUrl = await downloadFile(content.videoCover, fileName);
+            videoCover = localUrl;
+        }
+        content.localUrls = localUrls;
+        content.localVideoCover = videoCover;
+        message.messageBody[locateMap[key]] = content;
     }
-    if (content.video) {
-        const suffix = content.video.split('.').pop();
-        const index = 0;
-        const fileName = `${message.messageId}-${index}.${suffix}`;
-        const localUrl = await downloadFile(content.video, fileName)
-        localUrls.push(localUrl);
-    }
-    if (content.videoCover) {
-        const suffix = content.videoCover.split('.').pop();
-        const index = 0;
-        const fileName = `${message.messageId}-${index}.${suffix}`;
-        const localUrl = await downloadFile(content.videoCover, fileName)
-        message.messageBody[locateMap[locale]].localVideoCover = localUrl;
-    }
-    message.messageBody[locateMap[locale]].localUrls = localUrls;
+    
 
     const msgData = {
         clientMsgID: message.messageId,
@@ -171,15 +184,18 @@ async function addLocalData(message) {
 async function updateSession(message = {}, length = 1,timestamp = Date.now()) {
     const locale = getLocalLanguage();
 
-    const title = message.messageBody[locateMap[locale]].title;
+    const content = {};
+    for(let key of Object.keys(locateMap)){
+        content[key] = message.messageBody[locateMap[key]].title;
+    }
     const locleData = await SessionManager.getSessionByThirdID(THIRD_ID);
     if (locleData && locleData.length > 0) {
         const locleDataObj = locleData[0];
         locleDataObj.unreadNum = length;
-        locleDataObj.sessionContent = title;
+        locleDataObj.sessionContent = JSON.stringify(content);
         locleDataObj.sessionTime = timestamp;
 
-        SessionManager.updateSessionByThirdID(THIRD_ID, locleDataObj)
+        await SessionManager.updateSessionByThirdID(THIRD_ID, locleDataObj)
         await notifyRendererSession()
         return;
     }
@@ -190,7 +206,7 @@ async function updateSession(message = {}, length = 1,timestamp = Date.now()) {
         sessionName: sessionName,
         isTop: 0,
         disturbSetting: 0,
-        sessionContent: title,
+        sessionContent: JSON.stringify(content),
         sessionTime: timestamp,
         unreadNum: length,
         show: 0
@@ -211,7 +227,21 @@ async function getSystemConfig(thirdID, data) {
         const data = JSON.parse(res.content.publicArticlePushInfo);
         sessionName = data.name;
         sessionPic = data.head_url;
+
+        const config = {};
+        Object.keys(locateMap).forEach(key=>{
+            config[key] = {
+                name: data[`name_${locateMap[key]}`] || data.name,
+                info: data[`info_${locateMap[key]}`] || data.info,
+                head_url: data.head_url,
+                iconUrl: data.iconUrl
+            }
+        })
+        //保存config到用户配置文件，key为systemNoticeConfig
+        store.set('systemNoticeConfig', config);
+        await notifyRendererSession();
     }
+    return null;
 }
 
 async function downloadFile(src, fileName) {
