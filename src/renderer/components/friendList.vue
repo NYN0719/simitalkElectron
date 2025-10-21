@@ -543,6 +543,9 @@ const handleContactDelete = async (targetId) => {
         closeContextMenu(); // 关闭菜单
         await getFriendList();
         await initFriendList();
+        if(selectedfriend.value.userId == targetId){
+          selectedfriend.value = {};
+        }
         if (result.checkboxValue) {
           try {
             deleteSessionHistory({
