@@ -251,9 +251,9 @@ const handleFileClick = async () => {
           type: "error",
           message: `${getI18nPath("openFileFailed")}`,
         });
-        props.chatItem.fileState = 0;
-        props.chatItem.isUpload = false;
-        props.chatItem.percentage = 0;
+        // props.chatItem.fileState = 0;
+        // props.chatItem.isUpload = false;
+        // props.chatItem.percentage = 0;
         // 不重置文件状态，因为文件确实存在，只是打开失败
       }
     } else {
