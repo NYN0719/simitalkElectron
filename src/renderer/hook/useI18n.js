@@ -50,11 +50,23 @@ const code2TranslateConfig  = {
     "zh_TW": "系統異常",
     "ru": "Системная аномалия",
   },
+  ER588:{
+    "zh_CN": "存储空间不足",
+    "en_US": "Storage space is insufficient",
+    "zh_TW": "存儲空間不足",
+    "ru": "Недостаточно места на диске",
+  },
   ER589:{
     "zh_CN": "文件已经收藏了",
     "en_US": "File already collected",
     "zh_TW": "文件已經收藏了",
     "ru": "Файл уже в избранном",
+  },
+  ER590:{
+    "zh_CN": "原文件不存在",
+    "en_US": "Original file does not exist",
+    "zh_TW": "原文件不存在",
+    "ru": "Исходный файл не существует",
   }
 }
 const useI18nPath = (currentPath) => {
