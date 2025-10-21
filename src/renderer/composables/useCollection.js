@@ -556,8 +556,55 @@ function createChatMessage(item) {
           ...e.File,
           msgContent: e.msgContent??JSON.stringify(e?.File??{})
         }
-      }
-      else {
+      }else if(e.messageType === MESSAGE_TYPE.IMAGE) {
+        return {
+          ...baseData,
+          msgContent: JSON.stringify({
+            ...e,
+            thumbURL:e.image,
+            picHeight:e.imageHeight,
+            picWidth:e.imageWidth,
+            picOriginalURL:e.originalURL,
+            thumbWidth:e.imageWidth,
+            thumbHeight:e.imageHeight,
+            picSuffix:e.picSuffix,
+            fileReduceUrl:e.originalURL,
+            localUrl:e.localUrl,
+          })
+        }
+      }else if(e.messageType === MESSAGE_TYPE.VIDEO) {
+        return {
+          ...baseData,
+          fileSuffix:e.fileSuffix,
+          fileName:e.videoName,
+          fileURL:e.video,
+          videoImageUrl:e.videoImage,
+          fileSize:e.fileSize,
+          localUrl:e.localUrl,
+          fileState:0,
+          percentage:0,
+          msgState:e.isState,
+          msgContent: JSON.stringify({
+            ...e,
+            fileSuffix:e.fileSuffix,
+            fileName:e.videoName,
+            fileURL:e.video,
+            videoImageUrl:e.videoImage,
+            fileSize:e.fileSize,
+            localUrl:e.localUrl,
+            fileState:0,
+            percentage:0,
+            msgState:e.isState,
+          })
+        }
+      }else if(e.messageType === MESSAGE_TYPE.VOICE) {
+        return {
+          ...baseData,
+          msgContent: JSON.stringify({
+            ...e,
+          })
+        }
+      } else {
         return {
           ...e,
           ...e.user,
@@ -860,6 +907,10 @@ export async function collectMultipleMessages(chatItems, nowSession) {
     width: '',
     height: ''
   };
+  // 服务端要求 单聊和群聊不传原始文件URL
+  if(collectData.type==9||collectData.type==10){
+    delete collectData.oriFileUrl
+  }
   const response = await useAsyncData('collectFile', collectData)
   if (response?.resultCode === '200') {
     return true
@@ -880,7 +931,11 @@ function getFileName(chatItem) {
     case MESSAGE_TYPE.FILE: // 文件
       return chatItem.fileName || ''
     case MESSAGE_TYPE.VIDEO:
-      return chatItem.fileName || ''
+      if(chatItem.fileName.includes(chatItem.fileSuffix)){
+        return chatItem.fileName
+      }else{
+        return chatItem.fileName + '.' + chatItem.fileSuffix
+      }
     case MESSAGE_TYPE.FORWARD:
       return '聊天记录'
     case MESSAGE_TYPE.OUTLINK:
@@ -985,7 +1040,7 @@ function getChatContent(chatItem, nowSession, userInfo) {
       avatar: userAvatar
     },
     text: '',
-    createdAt: new Date(chatItem.msgTime).toISOString(),
+    createdAt: chatItem.msgTime,
     msgTime: chatItem.msgTime,
     messageType: chatItem.msgType
   }
