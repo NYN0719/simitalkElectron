@@ -67,23 +67,6 @@ export function useCollection() {
     }
   }
 
-  /**
-   * 添加收藏
-   */
-  const addCollection = async (data) => {
-    try {
-      const response = await useAsyncData('collectFile', data)
-
-      if (response?.resultCode === '200') {
-        return true
-      } else {
-        throw new Error(response?.resultDesc || '收藏失败')
-      }
-    } catch (error) {
-      console.error('添加收藏错误:', error)
-      return false
-    }
-  }
 
   const removeCollection = async (id) => {
     try {
@@ -375,7 +358,6 @@ export function useCollection() {
     forwardType,
     // 方法
     getCollectionsByType,
-    addCollection,
     removeCollection,
     updateOperateTime,
     searchCollections,
@@ -731,15 +713,14 @@ export async function collectMessage(chatItem, nowSession) {
       collectData.customParams = nowSession.thirdType == 0 ? '1' : '2'
     }
     const response = await useAsyncData('collectFile', collectData)
-
-    if (response?.resultCode === '200') {
+    if (response&&response?.resultCode === '200') {
       return true
     } else {
       throw new Error(code2Translate(response.resultCode, getI18nPath('collectFailed')))
     }
   } catch (error) {
     console.error('收藏消息错误:', error)
-    throw error
+    throw new Error(getI18nPath('collectFailed'))
   }
 }
 
@@ -1011,7 +992,7 @@ function getOriFileUrl(chatItem) {
  */
 function getLinkIconUrl(chatItem) {
   if (chatItem.msgType === MESSAGE_TYPE.OUTLINK) {
-    return chatItem.logo
+    return chatItem.logo??''
   }
   if (chatItem.msgType === MESSAGE_TYPE.VIDEO) {
     return chatItem.videoImageUrl
