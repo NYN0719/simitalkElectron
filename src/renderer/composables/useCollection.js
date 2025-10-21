@@ -232,7 +232,6 @@ export function useCollection() {
     forwardType.value = FORWARD_MSG_TYPE.SINGLE
     try {
       forwardMsgList.value = await genForwardMsg(item)
-      console.log('forwardMsgList',forwardMsgList.value)
 
     } catch (error) {
       console.error('构建转发消息列表失败:', error)
@@ -516,7 +515,6 @@ function createChatMessage(item) {
     } else if (Array.isArray(item.chatContent)) {
       msgList = item.chatContent
     }
-    console.log('msgList', msgList)
     // 确保每条消息都有正确的结构
     return msgList.map(e => {
       let baseData = {
