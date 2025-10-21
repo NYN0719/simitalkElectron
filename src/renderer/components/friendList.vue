@@ -525,6 +525,14 @@ const handleGroupDissolve = async (targetId) => {
     console.error("解散群组操作失败:", error);
   }
 };
+const handleDeleteCallBack = async (targetId) => {
+  
+  removeContactLocally(targetId);
+  await getFriendList();
+  await initFriendList();
+  selectedfriend.value = {};
+  
+}
 const handleContactDelete = async (targetId) => {
   try {
     const result = await showDeleteFriendConfirm();
@@ -921,7 +929,7 @@ onUnmounted(() => {
                     :userInfo="selectedfriend"
                     :reportShow="reportShow"
                     @close="closeFriendMenu"
-                    @deleteContact="handleContactDelete"
+                    @deleteContact="handleDeleteCallBack"
                     @update:reportShow="reportShow = $event"
                     @updateAddressBook="initFriendList"
                   />
