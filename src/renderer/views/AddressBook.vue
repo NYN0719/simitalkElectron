@@ -567,7 +567,7 @@ const handleDeleteAction = async () => {
       createMessage(getI18nPath("deleteSuccess"));
       clearSelection();
       syncFriendListToDB();
-      getAllFriendList();
+      initDatas();
       ipcRenderer.send("messageToMain", {
         type: "refreshAddressBook",
         data: {
@@ -619,9 +619,9 @@ watch(
   () => activeTab.value,
   () => {
     if (activeTab.value === "blacklist") {
-      getBlackList();
+      initDatas();
     } else {
-      getAllFriendList();
+      initDatas();
     }
     clearSelection();
   }
@@ -697,7 +697,7 @@ const createTag = async () => {
     }
     
     //tags.value.push();
-    initTags();
+    initDatas();
     createMessage(getI18nPath("createTagSuccess"));
     
     // 重置输入状态
@@ -718,7 +718,7 @@ const deleteTag = async(tagId) => {
   if(selectedTag.value == tagId){
     selectedTag.value = null;
   }
-  initTags();
+  initDatas();
 };
 
 // 监听新建标签输入框显示状态，自动聚焦
@@ -737,11 +737,10 @@ const cancelNewTag = () => {
 };
 
 const handleLabelChanged = () => {
-  initTags();
+  initDatas();
 };
 // 初始化标签数据
 const initTags = async () => {
-  getAllFriendList();
   try {
     // 这里应该从API获取标签列表
     const response = await useAsyncData("getLabelList", { userId: userInfo.value.id });
@@ -777,7 +776,7 @@ const changeFriendTag = async (contact, tag) => {
     return;
   }
   createMessage(getI18nPath("changeFriendTagSuccess"));
-  initTags();
+  initDatas();
 };
 
 // 添加标签成员
@@ -815,7 +814,7 @@ const handleFriendSelectConfirm = async (selectedFriends) => {
     }
     
     // 刷新标签数据
-    await initTags();
+    await initDatas();
     createMessage(getI18nPath("addMemberSuccess"));
     
   } catch (error) {
@@ -954,7 +953,7 @@ const confirmTagRename = async (tag) => {
     
     createMessage(getI18nPath("renameTagSuccess"));
     tag.editMode = false;
-    initTags(); // 刷新标签列表
+    initDatas(); // 刷新标签列表
   } catch (error) {
     console.error("重命名标签失败:", error);
     createMessage(getI18nPath("renameTagFailed"));
@@ -967,6 +966,12 @@ const cancelTagRename = (tag) => {
   tag.editMode = false;
   tag.editName = tag.labelName; // 恢复原始名称
 };
+
+function initDatas(){
+  getAllFriendList();
+  getBlackList();
+  initTags();
+}
 
 const getAllFriendList = async (inputData) => {
   loading.value = true;
@@ -1030,7 +1035,7 @@ const userInfo = ref(null);
 onMounted(async () => {
   userInfo.value = await getUserInfo();
   initAndSyncDataDB();
-  initTags(); // 初始化标签数据
+  initDatas(); // 初始化标签数据
   const systemInfo = await ipcRenderer.invoke("get-system-info");
   if (systemInfo.osName !== "macOS") {
     isMac.value = false;

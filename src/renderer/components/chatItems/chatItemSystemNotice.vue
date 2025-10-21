@@ -1,21 +1,27 @@
 <template>
     <div class="time">{{ formatTimestamp(chatItem.msgTime) }}</div>
     <div class="chat-item-system-notice">
-        <div v-if="msgContent.images.length > 0" class="images" @click="previewImages">
-            <img :src="msgContent.localUrls && msgContent.localUrls.length > 0 && msgContent.localUrls[0] ? `file://${msgContent.localUrls[0]}` : ''" @error="handleImageError" />
-            <span class="image-count" v-if="msgContent.localUrls && msgContent.localUrls.length > 1">{{ msgContent.localUrls.length }}</span>
-            <div class="mask" v-if="loading">
-                <el-icon><Loading v-if="loading" class="loading" /></el-icon>
+        <div class="content">
+            <div class="configTitle">
+                {{ systemNoticeConfig.name }}
+                <img :src="systemNoticeConfig.iconUrl" class="icon" />
             </div>
-        </div>
-        <div v-if="msgContent.videoCover" :cover="msgContent.localVideoCover" class="videos" @click="previewImages">
-            <img :src="msgContent.localVideoCover ? `file://${msgContent.localVideoCover}` : ''" @error="handleVideoError" />
-            <div class="mask" v-if="msgContent.localVideoCover">
-                <el-icon><VideoPlay v-if="!imageError" /><Loading v-else-if="loading" class="loading" /></el-icon>
+            <div v-if="msgContent.images.length > 0" class="images" @click="previewImages">
+                <img :src="msgContent.localUrls && msgContent.localUrls.length > 0 && msgContent.localUrls[0] ? `file://${msgContent.localUrls[0]}` : ''" @error="handleImageError" />
+                <span class="image-count" v-if="msgContent.localUrls && msgContent.localUrls.length > 1">{{ msgContent.localUrls.length }}</span>
+                <div class="mask" v-if="loading">
+                    <el-icon><Loading v-if="loading" class="loading" /></el-icon>
+                </div>
             </div>
+            <div v-if="msgContent.videoCover" :cover="msgContent.localVideoCover" class="videos" @click="previewImages">
+                <img :src="msgContent.localVideoCover ? `file://${msgContent.localVideoCover}` : ''" @error="handleVideoError" />
+                <div class="mask" v-if="msgContent.localVideoCover">
+                    <el-icon><VideoPlay v-if="!imageError" /><Loading v-else-if="loading" class="loading" /></el-icon>
+                </div>
+            </div>
+            <div class="title">{{ msgContent.title }}</div>
+            <div class="mainBody">{{ msgContent.mainBody }}</div>
         </div>
-        <div class="title">{{ msgContent.title }}</div>
-        <div class="mainBody">{{ msgContent.mainBody }}</div>
         <div class="button" @click="handleRead" v-if="chatItem.isUnread == 1">{{ getI18nPath('know') }}</div>
     </div>
 </template>
@@ -41,6 +47,13 @@ const props = defineProps({
 const imageError = ref(false);
 const loading = ref(false);
 
+const systemNoticeConfig = computed(() => {
+    if(chatStore.systemNoticeConfig) {
+        return chatStore.systemNoticeConfig;
+    }
+    return {};
+});
+
 const msgContent = computed(() => {
     const content = JSON.parse(props.chatItem.msgContent)
     const locale = localStorage.getItem("language") || "zh_CN";
@@ -52,6 +65,7 @@ const msgContent = computed(() => {
     }
     return content[locateMap[locale]]
 });
+
 
 watch(msgContent, (newVal) => {
     if(newVal) {
@@ -73,6 +87,7 @@ const handleRead = () => {
 }
 
 const previewImages = () => {
+    console.log("imageError", imageError.value)
     if(imageError.value) {
         loading.value = true;
         ipcRenderer.send("systemNoticeDownloadFiles", {
@@ -112,20 +127,38 @@ const handleVideoError = (event) => {
     margin-bottom: 10px;
 }
 .chat-item-system-notice{
-    padding: 10px;
     background-color: #fff;
     border-radius: 10px;
     border: 1px solid #e0e0e0;
-    width: 500px;
+    width: 350px;
     margin: 10px auto;
+    
     div{
         margin-bottom: 10px;
+    }
+    .content{
+        padding: 15px;
+        margin-bottom: 0;
     }
     .title{
         font-size: 16px;
         font-weight: bold;
         white-space: normal;
         user-select: text;
+    }
+    .configTitle{
+        font-size: 16px;
+        font-weight: bold;
+        white-space: normal;
+        user-select: text;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 5px;
+    }
+    .icon{
+        width: 15px;
+        height: 15px;
     }
     .mainBody{
         font-size: 14px;
@@ -136,9 +169,11 @@ const handleVideoError = (event) => {
         user-select: text;
     }
     .images,.videos{
-        height: 200px;
+        height: 135px;
         position: relative;
         cursor: pointer;
+        border-radius: 10px;
+        overflow: hidden;
         img{
             width: 100%;
             height: 100%;
@@ -187,11 +222,11 @@ const handleVideoError = (event) => {
     }
 }
 .button{
-    background-color: #007bff;
-    color: #fff;
-    padding: 10px;
-    border-radius: 10px;
+    color: #007bff;
+    padding: 20px;
     cursor: pointer;
     text-align: center;
+    border-top: 1px solid rgba(115, 115, 115, 0.3);
+    margin-bottom: 0!important;
 }
 </style>

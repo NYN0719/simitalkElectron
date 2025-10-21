@@ -24,6 +24,7 @@
         <div class="session-list-info-name">
           <authBadge 
             :nickname="item.sessionName"
+            :iconUrl="item.iconUrl"
             :userId="item.thirdType === 0 ? item.thirdID : null"
             :groupId="item.thirdType === 1 ? item.thirdID : null"
             :type="item.thirdType === 0 ? 'user' : 'group'"

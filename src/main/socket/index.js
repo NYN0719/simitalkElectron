@@ -11,6 +11,7 @@ const { powerMonitor } = require('electron');
 import { fileSliceUploaderMap, fileSliceDownloaderMap } from '../ipcMain/ipcMainFile'
 import { messageStatusManager } from "../index";
 import statistics from '../statistics'
+import { stopTaskbarFlash } from '../index'
 const url = import.meta.env.VITE_SOCKET_URL
 const wsUrl = url;
 let ws = null
@@ -341,6 +342,7 @@ function Offline() {
 		ws.close();
 		ws = null;
 	}
+	stopTaskbarFlash();
 }
 
 //处理返回message

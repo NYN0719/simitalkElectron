@@ -313,6 +313,7 @@ ipcMain.on('update-sessionobj', async (event, data) => {
 
   try {
     delete data.isCallShow
+    delete data.iconUrl;
     await SessionManager.updateSessionByThirdID(data.thirdID,data)
 
     notifyRendererSession()

@@ -65,6 +65,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const checkSessionStatusId = ref(null); // 需要检查会话状态的id
   const hasRevokePermission = ref(false) //当前会话的角色 0普通,1管理员,2群主
   const isGetChatListFinish = ref(true) // 获取聊天列表是否完成
+  const systemNoticeConfig = ref({}); // 系统通知配置
   const unreadInfo = ref({
     unreadNewMsg: "", // 最新未读消息ID
     unreadNewMsgCount: 0, // 未读消息数量
@@ -107,7 +108,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
   async function setSessionList(list) {
     const sessionListMap = (await getUserState("sessionListMap")) || {};
-    list.forEach((ele) => {
+    const systemNoticeConfigState = await getState("systemNoticeConfig");
+    
+    list.forEach((ele,index) => {
       ele.disturbSetting = Number(ele.disturbSetting || 0);
       ele.isTop = Number(ele.isTop || 0);
       if (ele.sessionContent) {
@@ -130,6 +133,15 @@ export const useChatStore = defineStore("SimiTalk", () => {
         ele.thirdType != 2
       ) {
         ele.unreadNum = 0;
+      }
+
+      const locale = localStorage.getItem('language');
+      systemNoticeConfig.value = systemNoticeConfigState[locale];
+      if(ele.thirdID === 'system' && systemNoticeConfigState && systemNoticeConfigState[locale]){
+        ele.sessionName = systemNoticeConfigState[locale].name;
+        ele.sessionPic = systemNoticeConfigState[locale].head_url;
+        ele.iconUrl = systemNoticeConfigState[locale].iconUrl;
+        
       }
     });
     sessionList.value = list;
@@ -979,6 +991,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     hasRevokePermission,
     isGetChatListFinish,
     isFriend,
+    systemNoticeConfig,
     // Actions
     setHasRevokePermission,
     setCheckSessionStatusId,

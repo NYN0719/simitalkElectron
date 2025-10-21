@@ -23,6 +23,15 @@
       :style="groupBadgeStyle"
       alt="群组认证标志"
     />
+
+    <!-- 认证标志 - 在昵称后方 -->
+    <img 
+      v-if="iconUrl" 
+      class="group-auth-badge"
+      :src="iconUrl"
+      :style="groupBadgeStyle"
+      alt="认证标志"
+    />
     
     <!-- 群组认证文本 -->
     <span 
@@ -94,6 +103,10 @@ const props = defineProps({
   showAuthText: {
     type: Boolean,
     default: false
+  },
+  iconUrl: {
+    type: String,
+    default: null
   }
 })
 
