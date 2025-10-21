@@ -67,23 +67,6 @@ export function useCollection() {
     }
   }
 
-  /**
-   * 添加收藏
-   */
-  const addCollection = async (data) => {
-    try {
-      const response = await useAsyncData('collectFile', data)
-
-      if (response?.resultCode === '200') {
-        return true
-      } else {
-        throw new Error(response?.resultDesc || '收藏失败')
-      }
-    } catch (error) {
-      console.error('添加收藏错误:', error)
-      return false
-    }
-  }
 
   const removeCollection = async (id) => {
     try {
@@ -375,7 +358,6 @@ export function useCollection() {
     forwardType,
     // 方法
     getCollectionsByType,
-    addCollection,
     removeCollection,
     updateOperateTime,
     searchCollections,
@@ -556,8 +538,55 @@ function createChatMessage(item) {
           ...e.File,
           msgContent: e.msgContent??JSON.stringify(e?.File??{})
         }
-      }
-      else {
+      }else if(e.messageType === MESSAGE_TYPE.IMAGE) {
+        return {
+          ...baseData,
+          msgContent: JSON.stringify({
+            ...e,
+            thumbURL:e.image,
+            picHeight:e.imageHeight,
+            picWidth:e.imageWidth,
+            picOriginalURL:e.originalURL,
+            thumbWidth:e.imageWidth,
+            thumbHeight:e.imageHeight,
+            picSuffix:e.picSuffix,
+            fileReduceUrl:e.originalURL,
+            localUrl:e.localUrl,
+          })
+        }
+      }else if(e.messageType === MESSAGE_TYPE.VIDEO) {
+        return {
+          ...baseData,
+          fileSuffix:e.fileSuffix,
+          fileName:e.videoName,
+          fileURL:e.video,
+          videoImageUrl:e.videoImage,
+          fileSize:e.fileSize,
+          localUrl:e.localUrl,
+          fileState:0,
+          percentage:0,
+          msgState:e.isState,
+          msgContent: JSON.stringify({
+            ...e,
+            fileSuffix:e.fileSuffix,
+            fileName:e.videoName,
+            fileURL:e.video,
+            videoImageUrl:e.videoImage,
+            fileSize:e.fileSize,
+            localUrl:e.localUrl,
+            fileState:0,
+            percentage:0,
+            msgState:e.isState,
+          })
+        }
+      }else if(e.messageType === MESSAGE_TYPE.VOICE) {
+        return {
+          ...baseData,
+          msgContent: JSON.stringify({
+            ...e,
+          })
+        }
+      } else {
         return {
           ...e,
           ...e.user,
@@ -684,15 +713,14 @@ export async function collectMessage(chatItem, nowSession) {
       collectData.customParams = nowSession.thirdType == 0 ? '1' : '2'
     }
     const response = await useAsyncData('collectFile', collectData)
-
-    if (response?.resultCode === '200') {
+    if (response&&response?.resultCode === '200') {
       return true
     } else {
       throw new Error(code2Translate(response.resultCode, getI18nPath('collectFailed')))
     }
   } catch (error) {
     console.error('收藏消息错误:', error)
-    throw error
+    throw new Error(getI18nPath('collectFailed'))
   }
 }
 
@@ -860,6 +888,10 @@ export async function collectMultipleMessages(chatItems, nowSession) {
     width: '',
     height: ''
   };
+  // 服务端要求 单聊和群聊不传原始文件URL
+  if(collectData.type==9||collectData.type==10){
+    delete collectData.oriFileUrl
+  }
   const response = await useAsyncData('collectFile', collectData)
   if (response?.resultCode === '200') {
     return true
@@ -880,7 +912,11 @@ function getFileName(chatItem) {
     case MESSAGE_TYPE.FILE: // 文件
       return chatItem.fileName || ''
     case MESSAGE_TYPE.VIDEO:
-      return chatItem.fileName || ''
+      if(chatItem.fileName.includes(chatItem.fileSuffix)){
+        return chatItem.fileName
+      }else{
+        return chatItem.fileName + '.' + chatItem.fileSuffix
+      }
     case MESSAGE_TYPE.FORWARD:
       return '聊天记录'
     case MESSAGE_TYPE.OUTLINK:
@@ -956,7 +992,7 @@ function getOriFileUrl(chatItem) {
  */
 function getLinkIconUrl(chatItem) {
   if (chatItem.msgType === MESSAGE_TYPE.OUTLINK) {
-    return chatItem.logo
+    return chatItem.logo??''
   }
   if (chatItem.msgType === MESSAGE_TYPE.VIDEO) {
     return chatItem.videoImageUrl
@@ -985,7 +1021,7 @@ function getChatContent(chatItem, nowSession, userInfo) {
       avatar: userAvatar
     },
     text: '',
-    createdAt: new Date(chatItem.msgTime).toISOString(),
+    createdAt: chatItem.msgTime,
     msgTime: chatItem.msgTime,
     messageType: chatItem.msgType
   }
