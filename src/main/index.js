@@ -256,7 +256,7 @@ function startTaskbarFlash() {
   }, 1000); // 每秒闪烁一次
 }
 
-function stopTaskbarFlash() {
+export function stopTaskbarFlash() {
   if (taskbarFlashInterval) {
     clearInterval(taskbarFlashInterval);
     taskbarFlashInterval = null;
