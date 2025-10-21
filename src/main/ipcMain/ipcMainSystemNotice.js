@@ -8,6 +8,7 @@ import { ipcMain } from "electron";
 import FileDownloader from "../file/fileDown";
 import { sendMsg } from "../socket/index";
 import { store } from "../ele-store";
+import statistics from "../statistics";
 
 getSystemConfig();
 
@@ -39,6 +40,8 @@ ipcMain.on("readSystemNotice", async (event, data) => {
         SessionManager.updateSessionByThirdID(THIRD_ID, locleDataObj)
         await notifyRendererSession()
     }
+
+    statistics.push({eventName:"readSystemNotice",value:{ messaeId: data.clientMsgID }})
 })
 
 ipcMain.on("readAllSystemNotice", async (event, data) => {
@@ -52,6 +55,7 @@ ipcMain.on("readAllSystemNotice", async (event, data) => {
         await SessionManager.updateSessionByThirdID(THIRD_ID, locleDataObj)
         await notifyRendererSession()
     }
+    statistics.push({eventName:"readAllSystemNotice",value:{  }})
 })
 
 ipcMain.on("systemNoticeDownloadFiles", async (event, data) => {
@@ -64,8 +68,7 @@ ipcMain.on("systemNoticeDownloadFiles", async (event, data) => {
 
         for(let key of Object.keys(locateMap)){
             const content = msgContent[locateMap[key]];
-            const localUrls = [];
-            console.log("content", content);
+            let localUrls = [],videoCover = "";
             if(content.images && content.images.length > 0){
                 for(const item of content.images){
                     const suffix = item.split('.').pop();
@@ -128,7 +131,7 @@ async function addLocalData(message) {
 
     for(let key of Object.keys(locateMap)){
         const content = message.messageBody[locateMap[key]];
-        const localUrls = [],videoCover = "";
+        let localUrls = [],videoCover = "";
         if(content.images && content.images.length > 0){
             for(const item of content.images){
                 const suffix = item.split('.').pop();
