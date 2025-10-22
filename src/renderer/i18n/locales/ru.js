@@ -1012,6 +1012,11 @@ export default {
               all: "Все избранное",
               noData: "Пока нет данных",
             },
+            MessageTypes:{
+              ChatItem:{
+                textTitle: "Cloud Collection",
+              }
+            }
           },
           authBadge:{
             officialAuth:'официальная сертификация',

@@ -983,6 +983,11 @@ export default {
             all: "全部收藏",
             noData: "未找到相关内容",
           },
+          MessageTypes:{
+            ChatItem:{
+              textTitle: "云收藏",
+            }
+          }
         },
         userMenuDropdown: {
           recommendCard: "推荐名片给朋友",
@@ -1357,7 +1362,6 @@ export default {
           chatMessages: "{friendName}与{userName}的聊天记录",
           groupChatMessages: "群聊的聊天记录",
           collectFailed: "收藏失败",
-          textTitle: "云收藏"
         },
       },
       utils: {

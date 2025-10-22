@@ -36,7 +36,7 @@ ipcMain.on("open-chat-preview-window", (event, chatData) => {
     'chatPreview', // 路由路径
     { 
       chatId: chatId,
-      title: title || '聊天记录'
+      title: title || ''
     }
   );
 });

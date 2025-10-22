@@ -151,11 +151,6 @@ export function useCollection() {
       }
       // 搜索聊天记录标题
       if ([FILE_TYPE.SINGLE_CHAT, FILE_TYPE.GROUP_CHAT].includes(item.fileType) && item.fileName && item.fileName.toLowerCase().includes(lowerKeyword)) {
-        const chatList = JSON.parse(item.chatContent)
-        // 单条显示云收藏，不支持搜索
-        if(chatList.length==1){
-          return false
-        }
         return true
       }
       // 搜索聊天记录内容
@@ -716,9 +711,6 @@ export async function collectMessage(chatItem, nowSession) {
     if(collectData.type=='9'||collectData.type=='10'){
       collectData.sendUserId = nowSession.thirdID
     }
-    if(!collectData.fileName){
-      throw new Error(getI18nPath('collectFailed'))
-    }
     const response = await useAsyncData('collectFile', collectData)
     if (response&&response?.resultCode === '200') {
       return true
@@ -740,7 +732,6 @@ export async function collectMessage(chatItem, nowSession) {
 export async function collectMultipleMessages(chatItems, nowSession) {
   // 如果多选只有一条，按照单条收藏处理
   if (chatItems.length === 1) {
-    console.log('多选只有一条，按照单条收藏处理', chatItems[0])
     return await collectMessage(chatItems[0], nowSession)
   }
   const messageList = chatItems.sort(
@@ -913,7 +904,7 @@ export async function collectMultipleMessages(chatItems, nowSession) {
 function getFileName(chatItem) {
   switch (chatItem.msgType) {
     case MESSAGE_TYPE.TEXT:
-      return getI18nPath('textTitle')
+      return '' // 单条设置为空，显示时候判断展示云收藏
     case MESSAGE_TYPE.IMAGE: // 图片
       return chatItem?.picOriginalURL.split('/').pop() || ''
     case MESSAGE_TYPE.FILE: // 文件
@@ -924,12 +915,10 @@ function getFileName(chatItem) {
       }else{
         return chatItem.fileName + '.' + chatItem.fileSuffix
       }
-    case MESSAGE_TYPE.FORWARD:
-      return '聊天记录'
     case MESSAGE_TYPE.OUTLINK:
       return chatItem.name || ''
     default:
-      return `聊天记录`
+      return ``
   }
 }
 

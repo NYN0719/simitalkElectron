@@ -1005,6 +1005,11 @@ export default {
             all: "All Collections",
             noData: "No data",
           },
+          MessageTypes:{
+            ChatItem:{
+              textTitle: "Cloud Collection",
+            }
+          }
         },
         addFriendReqDialog: {
           addFriendTittle: "Send friend request message",
@@ -1433,7 +1438,6 @@ export default {
           chatMessages: "Chat history between {friendName} and {userName}",
           groupChatMessages: "Group chat history",
           collectFailed: "Collection failed",
-          textTitle: "Cloud Collection",
         },
       },
       utils: {

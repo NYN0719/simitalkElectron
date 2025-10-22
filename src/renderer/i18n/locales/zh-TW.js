@@ -988,6 +988,11 @@ export default {
             message:'聊天記錄',
             all:'全部收藏',
             noData:'未找到相關內容',
+          },
+          MessageTypes:{
+            ChatItem:{
+              textTitle: "雲收藏",
+            }
           }
         },
         userMenuDropdown: {
