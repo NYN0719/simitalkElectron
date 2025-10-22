@@ -5,10 +5,12 @@ import { notifyRendererSession } from "../handleMessage/session";
 import { useAsyncData } from "../http/index";
 import { getLocalLanguage } from "../utils/i18n";
 import { ipcMain } from "electron";
-import FileDownloader from "../file/fileDown";
+import FileDownloader from "../file/commonFileSliceDown";
+import FileDown from "../file/fileDown.js";
 import { sendMsg } from "../socket/index";
 import { store } from "../ele-store";
 import statistics from "../statistics";
+import windowManager from "../utils/windowManager";
 
 getSystemConfig();
 
@@ -23,6 +25,31 @@ const locateMap = {
     "zh_TW": "zh_hk",
     "ru": "ru",
 }
+
+ipcMain.on("open-system-notice-info", async (event, data) => {
+    const window = windowManager.createWindow('SystemNoticeInfo', {
+        width: 380,
+        height: 500,
+        
+        frame: true,
+        alwaysOnTop: true,
+        resizable: false,
+        skipTaskbar: true,
+        focusable: true,
+        show: false,
+        alwaysOnTop: true,
+        titleBarStyle: "hidden",
+        titleBarOverlay: process.platform !== "darwin" ? {
+            color: "#00000000",
+            height: 30
+          } : {
+            color: "transparent",
+          },
+        webPreferences: {
+            devTools: false,
+        }
+    }, 'systemNoticeInfo');
+})
 
 ipcMain.on("readSystemNotice", async (event, data) => {
     ChatManager.updateChatData(data.clientMsgID, data.sessionID, { isUnread: 0 })
@@ -41,10 +68,20 @@ ipcMain.on("readSystemNotice", async (event, data) => {
         await notifyRendererSession()
     }
 
-    statistics.push({eventName:"readSystemNotice",value:{ messaeId: data.clientMsgID }})
+    const localMsg = await ChatManager.getChatDataByClientMsgID(data.clientMsgID, data.thirdID);
+    const content = JSON.parse(localMsg.msgContent);
+    const locale = getLocalLanguage();
+    const localContent = content[locateMap[locale]];
+    statistics.push({eventName:"push_know",value:{ 
+        msg_id: data.clientMsgID,
+        type: localContent.video?"video":"image",
+        title: localContent.title || "",
+        msg_time: localMsg.msgTime,
+    }})
 })
 
 ipcMain.on("readAllSystemNotice", async (event, data) => {
+    const msgList = await ChatManager.getUnreadMsgList(THIRD_ID, chatType);
     ChatManager.clearSessionMsgUnreadStatus(THIRD_ID, chatType);
 
     const locleData = await SessionManager.getSessionByThirdID(THIRD_ID);
@@ -55,7 +92,7 @@ ipcMain.on("readAllSystemNotice", async (event, data) => {
         await SessionManager.updateSessionByThirdID(THIRD_ID, locleDataObj)
         await notifyRendererSession()
     }
-    statistics.push({eventName:"readAllSystemNotice",value:{  }})
+    statistics.push({eventName:"push_all_know",value:{ msg_id_list: msgList.map(item=>item.clientMsgID) }})
 })
 
 ipcMain.on("systemNoticeDownloadFiles", async (event, data) => {
@@ -82,7 +119,7 @@ ipcMain.on("systemNoticeDownloadFiles", async (event, data) => {
                 const suffix = content.video.split('.').pop();
                 const index = 0;
                 const fileName = `${msg.clientMsgID}-${index}.${suffix}`;
-                const localUrl = await downloadFile(content.video, fileName);
+                const localUrl = await downloadFile(content.video, fileName,"video");
                 localUrls.push(localUrl);
             }
             if(content.videoCover){
@@ -113,7 +150,6 @@ ipcMain.on("systemNoticeDownloadFiles", async (event, data) => {
 })
 
 export async function handleSystemNoticeMessage(message) {
-    console.log("handleSystemNoticeMessage", message)
     if (!message.message || message.message.length < 0) {
         return;
     }
@@ -145,7 +181,7 @@ async function addLocalData(message) {
             const suffix = content.video.split('.').pop();
             const index = 0;
             const fileName = `${message.messageId}-${index}.${suffix}`;
-            const localUrl = await downloadFile(content.video, fileName);
+            const localUrl = await downloadFile(content.video, fileName,"video");
             localUrls.push(localUrl);
         }
         if(content.videoCover){
@@ -225,7 +261,6 @@ async function updateSession(message = {}, length = 1,timestamp = Date.now()) {
 
 async function getSystemConfig(thirdID, data) {
     const res = await useAsyncData('getSystemNoticeConfig', {})
-    console.log('getSystemConfig',res)
     if (res.resultCode == 200) {
         const data = JSON.parse(res.content.publicArticlePushInfo);
         sessionName = data.name;
@@ -247,16 +282,20 @@ async function getSystemConfig(thirdID, data) {
     return null;
 }
 
-async function downloadFile(src, fileName) {
-    const fileSliceDownloader = new FileDownloader({
-        fileName: fileName,
-        fileUrl: src,
-    });
+async function downloadFile(src, fileName,type="image") {
+    
     // msgItem.downloadStatus = 1;
     let res = null;
 
     try {
-        res = await fileSliceDownloader.downloadOpenFile();
+        const fileSliceDownloader = new FileDownloader({
+            downloadId:Date.now(),
+            fileUrl:src,
+            fileName,
+            isNeedSignature: type==="video",
+        })
+        await fileSliceDownloader.start();
+        res = fileSliceDownloader.getDownloadLocalPath();
         console.log("systemNotice downloadFile success", res);
     } catch (error) {
         console.error("systemNotice downloadFile error", error);

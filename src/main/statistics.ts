@@ -45,7 +45,7 @@ export default {
     ipList: [] as string[],
     async init() {
         if (this.inited) return;
-
+        console.log("init statistics",this.filePath);
         this.inited = true;
         this.basicInfo = await this.getBasicInfo();
         // if(process.env.NODE_ENV !== "production") {
@@ -88,6 +88,8 @@ export default {
             const fileData = fs.readFileSync(this.filePath, "utf-8");
             const list = JSON.parse(fileData);
             if (list.length === 0) return;
+            // console.log("stat list",list)
+            // return;
 
             this.report(
                 {

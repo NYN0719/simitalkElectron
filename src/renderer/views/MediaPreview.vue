@@ -155,6 +155,7 @@ const isDragging = ref(false);
 const dragStart = ref({ x: 0, y: 0 });
 const moduleName= ref('')
 const source = ref('');
+const queryState = ref({});
 
 // 控制导航按钮显示
 const showNavigation = ref(false);
@@ -594,6 +595,64 @@ const initVideoPlayer = () => {
         ],
       },
     });
+
+    //只统计系统公告数据
+    if(source.value !== PREVIEW_SOURCE.SYSTEM_NOTICE){
+      return;
+    }
+
+    let p90 = false,s10 = [];
+
+    player.on("ready",()=>{
+      setTimeout(() => {
+        window._stat.push("push_video",{ 
+          msg_id: queryState.value.clientMsgID,
+          event_type: "start",
+          title: queryState.value.title || "",
+          msg_time: queryState.value.msgTime,
+          length: player.duration(),
+          pace: 0,
+        })
+      }, 100);
+      
+    })
+
+    player.on("timeupdate",()=>{
+      const currentTime = player.currentTime();
+      if(parseInt(currentTime) > 0 && parseInt(currentTime) %10 == 0 && !s10.includes(parseInt(currentTime)%10)){
+        s10.push(parseInt(currentTime)%10);
+        window._stat.push("push_video",{ 
+          msg_id: queryState.value.clientMsgID,
+          event_type: "10s",
+          title: queryState.value.title || "",
+          msg_time: queryState.value.msgTime,
+          length: player.duration(),
+          pace: player.currentTime(),
+        })
+      }
+      if(currentTime/player.duration() > 0.9 && !p90){
+        p90 = true;
+        window._stat.push("push_video",{ 
+          msg_id: queryState.value.clientMsgID,
+          event_type: "90p",
+          title: queryState.value.title || "",
+          msg_time: queryState.value.msgTime,
+          length: player.duration(),
+          pace: player.currentTime(),
+        })
+      }
+    })
+
+    player.on("ended",()=>{
+      window._stat.push("push_video",{ 
+        msg_id: queryState.value.clientMsgID,
+        event_type: "end",
+        title: queryState.value.title || "",
+        msg_time: queryState.value.msgTime,
+        length: player.duration(),
+        pace: player.duration(),
+      })
+    })
   }
 };
 
@@ -689,6 +748,8 @@ onMounted(async () => {
 
       initMedia(query);
       source.value = query.source;
+      queryState.value = {...query};
+      console.log("query",query)
     }
   });
   ipcRenderer.on("update-window-url", async (_, query) => {

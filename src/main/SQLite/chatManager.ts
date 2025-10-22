@@ -812,6 +812,21 @@ class ChatManager {
     });
   }
 
+  async getUnreadMsgList(sessionID: number, chatType: number): Promise<ChatDataStruct[]> {
+    const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND chatType = ? AND isUnread = 1 ORDER BY msgTime DESC`;
+    const db = getDatabaseConnection();
+    return new Promise<ChatDataStruct[]>((resolve, reject) => {
+      db?.all(sql, [sessionID, chatType], (err, rows: ChatDataStruct[]) => {
+        if (err) {
+          console.error("getUnreadMsgList error:", err);
+          reject(err);
+        } else {
+          resolve(rows || []);
+        }
+      });
+    });
+  }
+
   async getUnreadCallList(
     sessionID: number,
     chatType: number,

@@ -102,7 +102,10 @@ const previewImages = () => {
             thirdID: props.chatItem.thirdID,
             thirdType: props.chatItem.thirdType,    
         },
+        clientMsgID: props.chatItem.clientMsgID,
         type: msgContent.value.video ? 'video' : 'image',
+        title: msgContent.value.title || "",
+        msgTime: props.chatItem.msgTime,
         source: PREVIEW_SOURCE.SYSTEM_NOTICE,
     });
 }
@@ -124,7 +127,7 @@ const handleVideoError = (event) => {
     font-size: 12px;
     color: #999;
     text-align: center;
-    margin-bottom: 10px;
+    margin: 10px 0;
 }
 .chat-item-system-notice{
     background-color: #fff;

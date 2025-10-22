@@ -78,6 +78,12 @@ const routes = [
 		exact: true
 	},
 	{
+		path: '/systemNoticeInfo',
+		name: 'SystemNoticeInfo',
+		component: () => import('@/views/systemNoticeInfo.vue'),
+		exact: true
+	},
+	{
 		path: '/announcement',
 		name: 'Announcement',
 		component: () => import('@/views/announcementWindow.vue'),
