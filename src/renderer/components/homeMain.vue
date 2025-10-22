@@ -244,6 +244,12 @@ const newGroupName = ref("");
 const showMoreLoading = ref(false);
 const showGroupUserListDialog = ref(false); // 控制群成员列表弹窗显示
 let resizeObserver = null; // ResizeObserver 实例
+
+
+const showSystemNoticeInfo = () => {
+  ipcRenderer.send("open-system-notice-info", {});
+}
+
 const showMore = async () => {
   if(nowSession.value.thirdID==='system'){
     return;
@@ -1502,7 +1508,7 @@ const handleAddFriend = () => {
                   : '0px',
             }"
           >
-            <div class="main-box-top-title-system-config" v-if="nowSession.thirdID === 'system'">
+            <div class="main-box-top-title-system-config" v-if="nowSession.thirdID === 'system'" @click="showSystemNoticeInfo">
               <CommonAvatarImage
                 :url="nowSession.sessionPic"
                 :name="`user-${nowSession.thirdID}`"
@@ -2130,6 +2136,7 @@ const handleAddFriend = () => {
         }
 
         .main-box-top-title-system-config {
+          cursor: pointer;
           display: flex;
           align-items: center;
           justify-content: flex-start;

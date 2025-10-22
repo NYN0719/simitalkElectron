@@ -244,7 +244,7 @@ export default class MessageQueue {
             case OBJECTTYPE.STATUS_READ:
                 break;
             case OBJECTTYPE.SYSTEM_NOTICE:
-                console.log('ws message.SYSTEM_NOTICE :', message)
+                console.log('ws message.SYSTEM_NOTICE')
                 await handleSystemNoticeMessage(message)
                 break;
             default:
