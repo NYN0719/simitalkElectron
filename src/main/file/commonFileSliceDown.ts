@@ -442,13 +442,13 @@ export default class FileSliceDownloader extends EventEmitter {
         console.warn(`切片 ${i} 不存在，无法合并。`);
       }
     }
+    this.downloadLocalPath = finalFilePath
 
     writeStream.end(); // 结束写入
     writeStream.on("finish", async () => {
       console.log("文件下载完成:", finalFilePath);
 
       this.downloadComplateFunc ? this.downloadComplateFunc(finalFilePath) : "";
-      this.downloadLocalPath = finalFilePath
       this.cleanUp(); // 清理临时文件
       // 从Map中删除下载器实例
       if (fileSliceDownloaderMap.has(this.downloadId)) {
