@@ -66,7 +66,7 @@
                 <div class="line" v-if="item.isFriend == 1"></div>
         
               <el-button
-                v-if="item.isFriend == 0"
+                v-if="item.isFriend == 0 && userInfo.id !== item.userId"
                 round
                 class="notification-btn"
                 @click="openAddFriendDialog(item)"
@@ -74,7 +74,7 @@
                 {{ getI18nPath('addFriend') }}
               </el-button>
               <el-button
-                v-else
+                v-else-if="userInfo.id !== item.userId"
                 round
                 class="notification-btn"
                 @click="goSendMsg(item)"
@@ -183,13 +183,17 @@ const fnkeyWordChange = async () => {
     "userInfoByUserNameOrUserAccount",
     reData
   );
-  addFriendSearchResultList.value =
-    userInfoByUserNameOrUserAccountObj.content.list;
+  
+  // 确保 list 是数组，如果不是则设为空数组
+  const list = userInfoByUserNameOrUserAccountObj?.content?.list;
+  addFriendSearchResultList.value = Array.isArray(list) ? list : [];
   
   // 为已添加的好友获取备注
-  for (const item of addFriendSearchResultList.value) {
-    if (item.isFriend == 1) {
-      await getFriendMarkName(item.userId);
+  if (Array.isArray(addFriendSearchResultList.value)) {
+    for (const item of addFriendSearchResultList.value) {
+      if (item.isFriend == 1) {
+        await getFriendMarkName(item.userId);
+      }
     }
   }
 };
@@ -355,11 +359,13 @@ const addFriendSend = async () => {
                 justify-content: flex-start;
                 margin-bottom: 25px;
                 width: 100%;
+                margin-top: -15px;
             }
             .id-sign-desc{ 
                 display: flex;
                 flex-direction: column;
                 gap: 5px;
+                margin-top: 15px;
             }
             .userdesc{
                 font-size: 12px;
@@ -394,8 +400,8 @@ const addFriendSend = async () => {
       
             }
             .img-head {
-              width: 50px;
-              height: 50px;
+              width: 60px;
+              height: 60px;
               border-radius: 6px;
               margin-right: 10px;
               flex: 0 0 auto;
