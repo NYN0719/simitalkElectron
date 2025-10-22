@@ -618,7 +618,6 @@ const initVideoPlayer = () => {
     })
 
     player.on("timeupdate",()=>{
-      console.log("timeupdate",player.currentTime(),player.duration())
       const currentTime = player.currentTime();
       if(parseInt(currentTime) > 0 && parseInt(currentTime) %10 == 0 && !s10.includes(parseInt(currentTime)%10)){
         s10.push(parseInt(currentTime)%10);
