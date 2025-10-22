@@ -1357,7 +1357,6 @@ export default {
           chatMessages: "История чата {friendName} с {userName}",
           groupChatMessages: "История чата группы",
           collectFailed: "Не удалось добавить в избранное",
-          textTitle: "Избранное",
         },  
       },
       utils:{

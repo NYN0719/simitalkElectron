@@ -1060,7 +1060,7 @@ function getChatContent(chatItem, nowSession, userInfo) {
               break
             case MESSAGE_TYPE.IMAGE:
               newQuoteMsgData = {
-                image:quotedMsgInfo.picOriginalURL,
+                image:quotedMsgInfo.thumbURL||quotedMsgInfo.picOriginalURL,
                 originalURL:quotedMsgInfo.picOriginalURL,
                 imageHeight:quotedMsgInfo.picHeight,
                 imageWidth:quotedMsgInfo.picWidth,
