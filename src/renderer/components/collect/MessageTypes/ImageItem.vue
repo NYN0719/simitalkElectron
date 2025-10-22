@@ -120,6 +120,7 @@ watch(
 onMounted(async () => {
  await checkLocalFileExist();
   if (!isHasAndExistLocalFile.value) {
+    props.item.downloadStatus = DOWNLOAD_STATUS.SILENCE;
     startDownFile();
   }
 });

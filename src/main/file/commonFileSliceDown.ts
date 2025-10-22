@@ -23,6 +23,7 @@ interface ConstructorParams {
   downloadingFunc?: Function;
   downloadComplateFunc?: Function;
   downloadErrorFunc?: Function;
+  isNeedSignature?: boolean;
 }
 
 interface SignatureResult {
@@ -83,6 +84,8 @@ export default class FileSliceDownloader extends EventEmitter {
   private downloadingFunc?: Function;
   private downloadComplateFunc?: Function;
   private downloadErrorFunc?: Function;
+  private downloadLocalPath: string;
+  private isNeedSignature: boolean;
   constructor({
     downloadId,
     fileUrl,
@@ -93,6 +96,7 @@ export default class FileSliceDownloader extends EventEmitter {
     downloadingFunc,
     downloadComplateFunc,
     downloadErrorFunc,
+    isNeedSignature = true,
   }: ConstructorParams) {
     super(); // 先调用父类的构造函数
     this.downloadId = downloadId;
@@ -127,6 +131,8 @@ export default class FileSliceDownloader extends EventEmitter {
     this.downloadingFunc = downloadingFunc;
     this.downloadComplateFunc = downloadComplateFunc;
     this.downloadErrorFunc = downloadErrorFunc;
+    this.downloadLocalPath = ''
+    this.isNeedSignature = isNeedSignature
   }
   // 开始新的下载
   async start(): Promise<void> {
@@ -331,10 +337,12 @@ export default class FileSliceDownloader extends EventEmitter {
       // 使用已经获取的签名
       const result: any = this.getPrivateFileSignatureResult;
       const headers = {};
-      result.headers.forEach((header) => {
+      if(this.isNeedSignature){
+        result.headers.forEach((header) => {
         const [key, value] = Object.entries(header)[0];
-        headers[key] = value;
-      });
+          headers[key] = value;
+        });
+      }
       headers["Range"] = `bytes=${start}-${end}`;
 
       const data = await downLoadChunkOracle({
@@ -440,6 +448,7 @@ export default class FileSliceDownloader extends EventEmitter {
       console.log("文件下载完成:", finalFilePath);
 
       this.downloadComplateFunc ? this.downloadComplateFunc(finalFilePath) : "";
+      this.downloadLocalPath = finalFilePath
       this.cleanUp(); // 清理临时文件
       // 从Map中删除下载器实例
       if (fileSliceDownloaderMap.has(this.downloadId)) {
@@ -482,7 +491,6 @@ export default class FileSliceDownloader extends EventEmitter {
     url: string,
     signatureHeaders: Array<Record<string, string>>
   ): Promise<Record<string, string>> {
-    console.log("get File Headers");
     const headers = {};
     signatureHeaders.forEach((header) => {
       const [key, value] = Object.entries(header)[0];
@@ -552,5 +560,9 @@ export default class FileSliceDownloader extends EventEmitter {
     }
 
     await this.mergeChunks(finalFilePath);
+  }
+  // 获取下载后的本地路径
+  getDownloadLocalPath(): string|null {
+    return this.downloadLocalPath
   }
 }

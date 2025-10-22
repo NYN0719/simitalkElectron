@@ -197,6 +197,7 @@ onMounted(async () => {
   await checkVideoImageExist();
   checkLocalFileExist();
   if (!isHasAndExistVideoImage.value) {
+    props.item.videoImageDownloadStatus = DOWNLOAD_STATUS.SILENCE;
     downloadVideoImage();
   }
 });
