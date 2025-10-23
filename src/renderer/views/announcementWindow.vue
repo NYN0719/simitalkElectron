@@ -7,9 +7,9 @@
     <div class="title" @click="flagShow">
       <div class="window-title" v-if="!addAnnouncement">{{ announcementTitle }}</div>
       <div class="toolbar-left" v-if="addAnnouncement" @click.stop>
-        <div class="toolbar-item" @click="insertSeparator" >
+        <!-- <div class="toolbar-item" @click="insertSeparator" >
           <img src="@/assets/images/text-tool1.png" class="toolbar-item-img">
-        </div>
+        </div> -->
         <div class="toolbar-item" @click="insertNumberedList">
           <img src="@/assets/images/text-tool2.png" class="toolbar-item-img">
         </div>
