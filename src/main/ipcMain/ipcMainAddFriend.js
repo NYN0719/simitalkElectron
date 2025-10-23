@@ -7,6 +7,7 @@ const addFriendWindowOptions = {
   minWidth: 420,
   minHeight: 400,
   minimizable: false,
+  maximizable: false,
   backgroundColor: "#f5f5f5",
   frame: true,
   autoHideMenuBar: true,
