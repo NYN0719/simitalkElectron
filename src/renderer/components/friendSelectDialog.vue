@@ -231,7 +231,7 @@ const availableFriends = computed(() => {
 // 根据搜索关键词过滤好友列表
 const filteredGroupedFriends = computed(() => {
   if (!searchKeyword.value.trim()) {
-    return groupedFriends.value
+    return groupedFriends.value.filter(group => group.data.length > 0)
   }
   
   const keyword = searchKeyword.value.toLowerCase().trim()
