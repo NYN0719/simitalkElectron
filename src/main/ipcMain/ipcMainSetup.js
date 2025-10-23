@@ -7,6 +7,7 @@ const setupWindowOptions = {
   minWidth: 600,
   minHeight: 600,
   minimizable: false,
+  maximizable: false,
   backgroundColor: "#f5f5f5",
   frame: true,
   autoHideMenuBar: true,
