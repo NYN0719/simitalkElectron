@@ -36,17 +36,17 @@ const ipcRenderer = window.electron.ipcRenderer;
 
 const content = {
     zh_CN: {
-        c1: 'SimiTalk官方推送：您的专属更新与通知助手 SimiTalk官方推送服务是连接您与SimiTalk应用的重要桥梁，致力于为您提供及时、可靠的版本更新信息和关键通知。',
+        c1: 'SimiTalk官方推送：您的专属更新与通知助手 SimiTalk官方推送服务是连接您与SimiTalk应用的重要桥梁，致力于为您提供及时、可靠的版本更新信息和关键通知。SimiTalk官方推送：您的专属更新与通知助手 SimiTalk官方推送服务是连接您与SimiTalk应用的重要桥梁，致力于为您提供及时、可靠的版本更新信息和关键通知。',
         c2: '官方网址',
         url: 'https://www.simitalk.com',
     },
     en_US: {
-        c1: 'SimiTalk官方推送：您的專屬更新與通知助手 SimiTalk官方推送服務是連接您與SimiTalk應用的重要橋樑，致力於為您提供及時、可靠的版本更新資訊和關鍵通知。',
+        c1: 'SimiTalk Official Push: Your Exclusive Update and Notification Assistant The SimiTalk official push service serves as a vital bridge connecting you with the SimiTalk application, dedicated to providing you with timely and reliable version update information and critical notifications.',
         c2: 'Official Website',
         url: 'https://www.simitalk.com',
     },
     zh_TW: {
-        c1: 'SimiTalk Official Push: Your Exclusive Update and Notification Assistant The SimiTalk official push service serves as a vital bridge connecting you with the SimiTalk application, dedicated to providing you with timely and reliable version update information and critical notifications.',
+        c1: 'SimiTalk官方推送：您的專屬更新與通知助手 SimiTalk官方推送服務是連接您與SimiTalk應用的重要橋樑，致力於為您提供及時、可靠的版本更新資訊和關鍵通知。',
         c2: '官方網站',
         url: 'https://www.simitalk.com',
     },
@@ -74,6 +74,9 @@ const openUrl = () => {
 .contain{
     background-color: #e0e0e0;
     padding: 70px 40px 60px;
+    height: 100vh;
+    overflow: hidden;
+    box-sizing: border-box;
 }
 .top{
     display: flex;
@@ -108,14 +111,17 @@ const openUrl = () => {
 .content{
     background-color: #fff;
     border-radius: 10px;
-    height: auto;
+    height: 100%;
     padding: 10px;
+    
 }
 .body{
     font-size: 14px;
     color: #333;
-    padding: 10px 0;
+    margin: 10px 0;
     line-height: 1.5;
+    overflow: auto;
+    height: calc(100% - 100px);
     .url{
         color: #5388f4;
         cursor: pointer;

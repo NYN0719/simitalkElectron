@@ -29,7 +29,7 @@ const locateMap = {
 ipcMain.on("open-system-notice-info", async (event, data) => {
     const window = windowManager.createWindow('SystemNoticeInfo', {
         width: 380,
-        height: 350,
+        height: 500,
         
         frame: true,
         alwaysOnTop: true,
