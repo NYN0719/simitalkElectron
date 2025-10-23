@@ -189,13 +189,11 @@ const sendMsg = async (item) => {
 <style scoped lang="less">
 .notification-list {
   // width: 360px;
-  padding: 0 20px;
-  margin: 0 auto;
-  // max-height: 500px;
-  // height: 500px;
-  overflow-y: scroll;
+  padding: 0 10px;
+  margin-top: 25px;
   background: #fff;
-  // margin-top: 40px;
+  max-height: calc(100vh - 60px);
+  overflow-y: scroll;
   li {
     display: flex;
     align-items: center;
