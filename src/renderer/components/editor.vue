@@ -1629,7 +1629,6 @@ function startVoiceCall(){
   ipcRenderer.send('voice-call-start', { thirdID: nowSession.value.thirdID  });
 }
 
-
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">
@@ -1836,7 +1835,7 @@ function startVoiceCall(){
               }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 69"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+              >{{ quoteObj.senderUserNick || quoteObj.userNick || quoteObj.nickName }}:{{
                 getI18nPath("quoteArticles")
               }}</span
             >

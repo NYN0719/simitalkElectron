@@ -12,7 +12,7 @@
       />
     </div>
     <div class="group-user-header">
-      <div class="header-nav"  @click="$emit('back', { instant: true })">
+      <div class="header-nav"  >
         <el-button 
           type="text" 
           @click="$emit('back', { instant: true })"
