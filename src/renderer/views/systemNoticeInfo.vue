@@ -18,7 +18,7 @@
             </div>
         </div>
         <div class="body">
-            {{ config.c1 }}
+            <span v-html="config.c1"></span>
             <br/>
             <br/>
             {{ config.c2 }}: <span class="url" @click="openUrl">{{ config.url }}</span>
@@ -36,22 +36,22 @@ const ipcRenderer = window.electron.ipcRenderer;
 
 const content = {
     zh_CN: {
-        c1: 'SimiTalk是一款新一代智能全球化的社区平台，主打“人人都有自己的社区"。在这里，用户不仅可以安全的即时聊天，还能一键创建并运营专属社区，轻松分享内容、管理成员。平台融合AI助手，提供智能推荐与高效管理，让社区更有活力。同时支持外部分享与跨平台连接，帮助用户把社群影响力扩展到更广的网络。SimiTalk的目标是打造一个开放、智能、价值驱动的全球社交生态，让每个人都能表达、连接并创造价值。',
+        c1: 'SimiTalk官方推送：您的专属更新与通知助手 SimiTalk官方推送服务是连接您与SimiTalk应用的重要桥梁，致力于为您提供及时、可靠的版本更新信息和关键通知。',
         c2: '官方网址',
         url: 'https://www.simitalk.com',
     },
     en_US: {
-        c1: 'SimiTalk is a新一代智能全球化的社区平台，主打“人人都有自己的社区"。在这里，用户不仅可以安全的即时聊天，还能一键创建并运营专属社区，轻松分享内容、管理成员。平台融合AI助手，提供智能推荐与高效管理，让社区更有活力。同时支持外部分享与跨平台连接，帮助用户把社群影响力扩展到更广的网络。SimiTalk的目标是打造一个开放、智能、价值驱动的全球社交生态，让每个人都能表达、连接并创造价值。',
+        c1: 'SimiTalk官方推送：您的專屬更新與通知助手 SimiTalk官方推送服務是連接您與SimiTalk應用的重要橋樑，致力於為您提供及時、可靠的版本更新資訊和關鍵通知。',
         c2: 'Official Website',
         url: 'https://www.simitalk.com',
     },
     zh_TW: {
-        c1: 'SimiTalk是一款新一代智能全球化的社区平台，主打“人人都有自己的社区"。在这里，用户不仅可以安全的即时聊天，还能一键创建并运营专属社区，轻松分享内容、管理成员。平台融合AI助手，提供智能推荐与高效管理，让社区更有活力。同时支持外部分享与跨平台连接，帮助用户把社群影响力扩展到更广的网络。SimiTalk的目标是打造一个开放、智能、价值驱动的全球社交生态，让每个人都能表达、连接并创造价值。',
+        c1: 'SimiTalk Official Push: Your Exclusive Update and Notification Assistant The SimiTalk official push service serves as a vital bridge connecting you with the SimiTalk application, dedicated to providing you with timely and reliable version update information and critical notifications.',
         c2: '官方網站',
         url: 'https://www.simitalk.com',
     },
     ru: {
-        c1: 'SimiTalk是一款新一代智能全球化的社区平台，主打“人人都有自己的社区"。在这里，用户不仅可以安全的即时聊天，还能一键创建并运营专属社区，轻松分享内容、管理成员。平台融合AI助手，提供智能推荐与高效管理，让社区更有活力。同时支持外部分享与跨平台连接，帮助用户把社群影响力扩展到更广的网络。SimiTalk的目标是打造一个开放、智能、价值驱动的全球社交生态，让每个人都能表达、连接并创造价值。',
+        c1: 'SimiTalk Официальный Push-сервис: Ваш эксклюзивный помощник по обновлениям и уведомлениям Официальная push-служба SimiTalk является важным связующим звеном между вами и приложением SimiTalk, стремясь предоставлять вам своевременную и надежную информацию об обновлениях версий и ключевых уведомлениях.',
         c2: 'Официальный сайт',
         url: 'https://www.simitalk.com',
     },
@@ -108,7 +108,7 @@ const openUrl = () => {
 .content{
     background-color: #fff;
     border-radius: 10px;
-    height: 360px;
+    height: auto;
     padding: 10px;
 }
 .body{
