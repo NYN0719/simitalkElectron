@@ -373,7 +373,7 @@
           <div v-else class="quoteUserName">
             <!-- 群组 -->
             {{
-              `${chatItem.quoteData?.user.name || chatItem.nickName || chatItem.userNick || chatItem.userName}：`
+              `${chatItem.quotedMsgInfo?.senderUserNick || chatItem.quoteData?.user.name || chatItem.nickName || chatItem.userNick || chatItem.userName}：`
             }}
           </div>
           <div>
