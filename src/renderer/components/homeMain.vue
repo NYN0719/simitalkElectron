@@ -2896,7 +2896,7 @@ const handleAddFriend = () => {
   right: 0;
   bottom: 0;
   background: transparent;
-  z-index: 2012;  /*层级要大于外面的群列表成员列表，外面的2011*/
+  z-index: 2050;  /*层级要高于 moredrawer (2019/2020)，但低于名片 (2111)*/
   display: flex;
   justify-content: flex-end;
   /* top 值由 ResizeObserver 动态设置 */
