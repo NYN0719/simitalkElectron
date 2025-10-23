@@ -273,7 +273,9 @@ class CollectionManager {
       } else if(fileType == "message"){
         // 9 和 10 类型
         whereClause += " AND (fileType = '9' OR fileType = '10')";
-      }else {
+      } else if(fileType == "7"){
+        whereClause += " AND (fileType = '0' OR fileType = '1' OR fileType = '2' OR fileType = '3' OR fileType = '4' OR fileType = '5' OR fileType = '7')";
+      } else {
         if (fileType == "6") {
           // 图片与视频包含类型6和12
           whereClause += " AND (fileType = '6' OR fileType = '12')";

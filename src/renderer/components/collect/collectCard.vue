@@ -2,7 +2,7 @@
   <div class="collect-card">
     <slot></slot>
     <div class="item-info">
-      <div class="sender-name">{{ item.sendUserName }}</div>
+      <div class="sender-name">{{ item.sendUserName || getI18nPath('unknownUser') }}</div>
       <div class="create-time">{{ formatDay(item.createTime) }}</div>
     </div>
   </div>
@@ -10,6 +10,8 @@
 
 <script setup>
 import { formatDay } from "@/common/utils/time";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   item: {
     type: Object,

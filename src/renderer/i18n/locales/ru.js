@@ -995,6 +995,9 @@ export default {
               notSupport: "Не поддерживается",
               syncing: "Содержимое синхронизируется",
             },
+            collectCard: {
+              unknownUser: "Неизвестный пользователь",
+            },
             CollectionContextMenu: {
               forward: "Переслать",
               delete: " Удалить",

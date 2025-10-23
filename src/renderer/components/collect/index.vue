@@ -117,6 +117,9 @@
                 v-else-if="item.fileType === '13'"
                 :item="item"
               />
+              <div v-else-if="oldCompatibleType.includes(item.fileType)">
+                <OldCompatibleType :item="item" />
+              </div>
               <div v-else>
                 <CollectCard :item="item">
                   <div>
@@ -161,7 +164,7 @@
 <script setup>
 import { ref, computed, onMounted, nextTick, provide } from 'vue'
 import { useCollection } from '@/composables/useCollection'
-import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem } from './MessageTypes'
+import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem, OldCompatibleType } from './MessageTypes'
 import CollectionContextMenu from './CollectionContextMenu.vue'
 import CollectMultiBar from './collectMultiBar.vue'
 import SearchResult from './SearchResult.vue'
@@ -179,7 +182,7 @@ import forwardSession from "@/components/forwardSession.vue"; // 转发
 import { debounce } from "@/common/utils";
 import { getUserState } from "@/store/userStore";
 import CollectCard from "./collectCard.vue";
-
+const oldCompatibleType = ['0','1','2','3','4','5']
 function formatBytes(bytes,fix = 2) {
    if (bytes >= 1024 * 1024 * 1024) {
     return (bytes / (1024 * 1024 * 1024)).toFixed(fix) + 'GB';
