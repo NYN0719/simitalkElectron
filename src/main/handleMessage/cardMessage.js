@@ -12,7 +12,7 @@ async function handCardMessage(msgItem, isHistory) {
 			cardName: visitingCard.userName,
 			cardAvatarURL: visitingCard.userHeadUrl,
 			cardID: visitingCard.userId,
-			cardAccount: '',
+			cardAccount: visitingCard.userAccount,
 	  })
 	})
 	await ChatManager.insertChatData(msgData)

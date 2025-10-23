@@ -63,7 +63,7 @@ async function sendForwardOneByOne(data) {
             cardName: visitingCard.userName,
             cardAvatarURL: visitingCard.userHeadUrl,
             cardID: visitingCard.userId,
-            cardAccount: '',
+            cardAccount: visitingCard.userAccount,
           })
           await insertChart(localData);
           await updateChartSession(localData);

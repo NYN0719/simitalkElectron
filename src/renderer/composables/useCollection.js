@@ -1121,6 +1121,24 @@ const generateQuoteData = (chatItem) => {
             isState:2
           }
           break
+        case MESSAGE_TYPE.ARTICLE:
+          newQuoteMsgData = {
+            articleContent:quotedMsgInfo.msgContent,
+            isState:2
+          }
+          break
+        case MESSAGE_TYPE.CARD:
+          newQuoteMsgData = {
+            BusinessCard:{
+              userHeadUrl:quotedMsgInfo.cardAvatarURL,
+              userNick:quotedMsgInfo.cardNick,
+              userName:quotedMsgInfo.cardName,
+              userId:quotedMsgInfo.cardID,
+              userAccount:quotedMsgInfo.cardAccount,
+            },
+            isState:2
+          }
+          break
       }
      Object.assign(quoteData, newQuoteMsgData)
     }

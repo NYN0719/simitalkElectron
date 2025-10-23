@@ -986,6 +986,7 @@ export default {
             collectMaxFileSize: "Total",
             collectFileSum: "Used",
             notSupport: "Not supported",
+            syncing: "Content syncing",
           },
           CollectionContextMenu: {
             forward: "Forward",

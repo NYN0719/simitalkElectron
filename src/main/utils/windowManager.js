@@ -81,6 +81,7 @@ class WindowManager {
       },
       show: false,
       backgroundColor: "#ffffff",
+      parent: this.mainWindow || null,
     };
 
     // 合并配置，确保 webPreferences 也进行深度合并

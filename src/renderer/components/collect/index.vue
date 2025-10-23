@@ -41,7 +41,7 @@
     </div>
 
     <!-- 右侧内容区域 -->
-    <div class="collect-main" v-loading="syncLoading">
+    <div class="collect-main">
       <!-- 搜索结果页面 -->
       <SearchResult 
         v-if="showSearchResult"
@@ -54,15 +54,23 @@
       
       <!-- 正常收藏列表页面 -->
       <template v-else>
+       
         <!-- 顶部标题栏 -->
         <div class="main-header">
           <div class="header-title">
             <h2>{{ getCurrentCategoryLabel() }} ({{ collectionList.length }})</h2>
           </div>
         </div>
-
+        <div v-if="syncLoading" class="sync-loading-container">
+         <p>
+          <el-icon><Loading /></el-icon>
+         </p>
+          <p>{{ getI18nPath('syncing') }}</p>
+        </div>
         <!-- 收藏内容列表 -->
-        <div class="collect-content" v-loading="loading" ref="collectConentRef">
+        <div class="collect-content"
+         v-loading="loading"
+         ref="collectConentRef">
         <div v-if="collectionList.length === 0" class="empty-state">
           <el-empty :description="getI18nPath('noData')" />
         </div>
@@ -548,7 +556,32 @@ onMounted(async() => {
   }
 }
 
-
+.sync-loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100px;
+  p {
+    margin: 0;
+    color: #333333;
+    text-align: center;
+  }
+  :deep(.el-icon) {
+    font-size: 30px;
+    color: #333333;
+    margin-bottom: 10px;
+    animation: loading 2s linear infinite;
+  }
+}
+@keyframes loading {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
 
 .empty-state {
   display: flex;

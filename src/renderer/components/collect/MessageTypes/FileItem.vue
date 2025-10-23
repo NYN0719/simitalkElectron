@@ -198,7 +198,6 @@ onMounted(() => {
         position: absolute;
         width: 100%;
         height: 100%;
-        background-color: rgba(0, 0, 0, 0.2);
         padding: 6px;
         border-radius: 8px;
         z-index: 9;
