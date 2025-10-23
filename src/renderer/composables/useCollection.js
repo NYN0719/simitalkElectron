@@ -759,15 +759,7 @@ export async function collectMultipleMessages(chatItems, nowSession) {
         userNick: item.userNick ?? "",
       };
     }
-
-    let quoteData = item.quoteData ?? ''
-    if (quoteData) {
-      if (quoteData.text && Array.isArray(quoteData.text) && item.quotedMsgInfo) {
-        quoteData.text = item.quotedMsgInfo.msgContent
-      }
-      quoteData.revoked = item.revoked
-    }
-
+    const quoteData = generateQuoteData(item)
     const target = {
       _id: item.clientMsgID,
       messageType: item.msgType,
@@ -775,7 +767,7 @@ export async function collectMultipleMessages(chatItems, nowSession) {
       createdAt: item.msgTime,
       msgTime: item.msgTime,
       user,
-      quoteData: JSON.stringify(item.quoteData)
+      quoteData: quoteData
     };
 
     // 图片
@@ -1035,64 +1027,7 @@ function getChatContent(chatItem, nowSession, userInfo) {
       // 引用消息类型为文本消息
       chatData.messageType = MESSAGE_TYPE.TEXT
       chatData.text = parseMsgContent.text || ''
-      let quoteData = chatItem.quoteData ?? ''
-      if (quoteData) {
-        if (quoteData.text && Array.isArray(quoteData.text) && chatItem.quotedMsgInfo) {
-          quoteData.text = chatItem.quotedMsgInfo.msgContent
-        }
-        quoteData.revoked = chatItem.revoked
-        if(chatItem.quotedMsgInfo){
-          const quotedMsgInfo = chatItem.quotedMsgInfo??{}
-          const msgType = quotedMsgInfo.msgType
-          let newQuoteMsgData = {}
-          switch(msgType){
-            case MESSAGE_TYPE.VIDEO:
-              newQuoteMsgData = {
-                video:quotedMsgInfo.fileURL,
-                videoImage:quotedMsgInfo.videoImageUrl,
-                fileSize:quotedMsgInfo.fileSize,
-                fileSuffix:quotedMsgInfo.fileSuffix,
-                videoName:quotedMsgInfo.fileName,
-                videoImageHeight:quotedMsgInfo.videoImageHeight,
-                videoImageWidth:quotedMsgInfo.videoImageWidth,
-                isState:2
-              }
-              break
-            case MESSAGE_TYPE.IMAGE:
-              newQuoteMsgData = {
-                image:quotedMsgInfo.thumbURL||quotedMsgInfo.picOriginalURL,
-                originalURL:quotedMsgInfo.picOriginalURL,
-                imageHeight:quotedMsgInfo.picHeight,
-                imageWidth:quotedMsgInfo.picWidth,
-                picSuffix:quotedMsgInfo.picSuffix,
-                isState:2
-              }
-              break
-            case MESSAGE_TYPE.FILE:
-              newQuoteMsgData = {
-                File: {
-                  fileName:quotedMsgInfo.fileName,
-                  fileSize:quotedMsgInfo.fileSize,
-                  fileSuffix:quotedMsgInfo.fileSuffix,
-                  type:quotedMsgInfo.fileType,
-                  uri:quotedMsgInfo.fileURL,
-                },
-                isState:2
-              }
-              break
-            case MESSAGE_TYPE.VOICE:
-              newQuoteMsgData = {
-                Voice:quotedMsgInfo.voiceURL,
-                VoiceTime:quotedMsgInfo.voiceTime,
-                VoiceSize:quotedMsgInfo.voiceSize,
-                isState:2
-              }
-              break
-          }
-         Object.assign(quoteData, newQuoteMsgData)
-        }
-      }
-      chatData.quoteData = JSON.stringify(quoteData)
+      chatData.quoteData = generateQuoteData(chatItem)
       break
     case MESSAGE_TYPE.VOICE:
       chatData.Voice = parseMsgContent.voiceURL
@@ -1130,4 +1065,71 @@ export function canCollectMessage(chatItem) {
   }
 
   return true
+}
+
+const generateQuoteData = (chatItem) => {
+  let quoteData = chatItem.quoteData ?? ''
+  if (quoteData) {
+    if (quoteData.text && Array.isArray(quoteData.text) && chatItem.quotedMsgInfo) {
+      quoteData.text = chatItem.quotedMsgInfo.msgContent
+    }
+    quoteData.revoked = chatItem.revoked
+    if(chatItem.quotedMsgInfo){
+      const quotedMsgInfo = chatItem.quotedMsgInfo??{}
+      const msgType = quotedMsgInfo.msgType
+      let newQuoteMsgData = {}
+      switch(msgType){
+        case MESSAGE_TYPE.VIDEO:
+          newQuoteMsgData = {
+            video:quotedMsgInfo.fileURL,
+            videoImage:quotedMsgInfo.videoImageUrl,
+            fileSize:quotedMsgInfo.fileSize,
+            fileSuffix:quotedMsgInfo.fileSuffix,
+            videoName:quotedMsgInfo.fileName,
+            videoImageHeight:quotedMsgInfo.videoImageHeight,
+            videoImageWidth:quotedMsgInfo.videoImageWidth,
+            isState:2
+          }
+          break
+        case MESSAGE_TYPE.IMAGE:
+          newQuoteMsgData = {
+            image:quotedMsgInfo.thumbURL||quotedMsgInfo.picOriginalURL,
+            originalURL:quotedMsgInfo.picOriginalURL,
+            imageHeight:quotedMsgInfo.picHeight,
+            imageWidth:quotedMsgInfo.picWidth,
+            picSuffix:quotedMsgInfo.picSuffix,
+            isState:2
+          }
+          break
+        case MESSAGE_TYPE.FILE:
+          newQuoteMsgData = {
+            File: {
+              fileName:quotedMsgInfo.fileName,
+              fileSize:quotedMsgInfo.fileSize,
+              fileSuffix:quotedMsgInfo.fileSuffix,
+              type:quotedMsgInfo.fileType,
+              uri:quotedMsgInfo.fileURL,
+            },
+            isState:2
+          }
+          break
+        case MESSAGE_TYPE.VOICE:
+          newQuoteMsgData = {
+            Voice:quotedMsgInfo.voiceURL,
+            VoiceTime:quotedMsgInfo.voiceTime,
+            VoiceSize:quotedMsgInfo.voiceSize,
+            isState:2
+          }
+          break
+      }
+     Object.assign(quoteData, newQuoteMsgData)
+    }
+  }
+   // 撤回的数据不传quoteData
+  if(chatItem.revoked){
+    quoteData = ''
+  }else{
+    quoteData = JSON.stringify(quoteData)
+  }
+  return quoteData
 }
