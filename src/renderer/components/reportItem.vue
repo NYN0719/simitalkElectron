@@ -37,7 +37,13 @@ const reportClick = async (item, index) => {
   reportName.value = item.name;
 };
 const isDisabled = computed(() => {
-  return reportName.value && textarea.value;
+  if(reportIndex.value == reportList.value.length - 1){
+    // 最后一个选项，需要同时满足：选择了选项且输入了内容
+    return !!(reportName.value && textarea.value);
+  }else{
+    // 不是最后一个选项，只需要选择了选项
+    return !!reportName.value;
+  }
 });
 const getReportList = async () => {
   const reportReasonRes = await useAsyncData("reportReasonList", {
@@ -178,7 +184,7 @@ onMounted(async () => {
       <el-button 
         type="primary" 
         @click="submit" 
-        :disabled="!isDisabled || loading"
+        :disabled="!isDisabled"
         :loading="loading"
       >
         {{ loading ? getI18nPath("submitting") : getI18nPath("confirm") }}
