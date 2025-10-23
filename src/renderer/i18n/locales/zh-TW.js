@@ -354,7 +354,7 @@ export default {
           search: "搜索",
           addFriend: "添加好友",
           goChat: "去聊天",
-          noUser: "暫無",
+          noUser: "無法找到該用戶，請檢查你填寫的賬號是否正確",
           sendAddFriedn: "發送好友申請信息",
           sendGreet: "跟新朋友打個招呼吧!",
           greeting: "問候",
