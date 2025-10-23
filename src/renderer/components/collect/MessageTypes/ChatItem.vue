@@ -152,6 +152,7 @@ const parseFirstChatMessage = (firstChatMessage) => {
     min-width: 0; /* 关键：允许flex项目收缩到内容宽度以下 */
     display: flex;
     flex-direction: column;
+    width: 0;
     .item-title {
       font-weight: 500;
       font-size: 17px;
@@ -170,7 +171,6 @@ const parseFirstChatMessage = (firstChatMessage) => {
       text-overflow: ellipsis;
     }
     .text-title {
-      display: inline-block;
       font-size: 16px;
       color: #000;
       overflow: hidden;
@@ -201,11 +201,8 @@ const parseFirstChatMessage = (firstChatMessage) => {
           display: inline-block;
           color: #000;
           word-break: break-all;
-          white-space: pre-wrap;
+          white-space: nowrap;
           // 最多一行显示
-          display: -webkit-box;
-          -webkit-line-clamp: 1;
-          -webkit-box-orient: vertical;
           overflow: hidden;
           text-overflow: ellipsis;
         }
