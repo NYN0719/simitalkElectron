@@ -192,7 +192,7 @@ const sendMsg = async (item) => {
   padding: 0 10px;
   margin-top: 25px;
   background: #fff;
-  max-height: calc(100vh - 60px);
+  max-height: calc(100vh - 50px);
   overflow-y: scroll;
   li {
     display: flex;
