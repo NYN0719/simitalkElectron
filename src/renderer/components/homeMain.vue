@@ -902,6 +902,7 @@ const showCard = async (event, id, objInfo) => {
       x: event.pageX - 300,
       y: event.pageY,
       userInfo: {
+        ...userUserInfoObj.content.data,
         isFriend: true,
         labels: userUserInfoObj.content.data.labels || [],
         ...friend,
@@ -2233,11 +2234,13 @@ const handleAddFriend = () => {
       background: #fff;
       position: sticky;
       top: 0;
-      z-index: 9999;
+      z-index: 2020;
     }
     .moredrawer-top {
       padding: 0px 10px 0px;
       box-sizing: border-box;
+      position: relative;
+      z-index: 2019;
       .moredrawer-userlist {
         width: 100%;
         padding-top: 15px;

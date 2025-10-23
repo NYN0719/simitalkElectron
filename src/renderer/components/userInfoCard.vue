@@ -777,12 +777,16 @@ watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
     color: #7f7f7f;
     line-height: 1.5;
     display: flex;
-    height: 40px;
+    min-height: 40px;
+    height: auto;
     border-top: solid 1px #ebebeb;
     border-bottom: solid 1px #ebebeb;
     .userinfo-text {
       margin-top: 4px;
       font-size: calc(var(--global-font-size) * 0.75);
+      word-break: break-all;
+      overflow-wrap: break-word;
+      white-space: normal;
       /* border: none; */
       /* padding-bottom: 10px; */
     }
