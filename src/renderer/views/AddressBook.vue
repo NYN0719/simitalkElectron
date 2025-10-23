@@ -1160,6 +1160,16 @@ onMounted(async () => {
                   font-size: 13px;
                   color: #000;
                 }
+                
+                .el-input__count {
+                  background: transparent !important;
+                  background-color: transparent !important;
+                }
+                
+                .el-input__count-inner {
+                  background: transparent !important;
+                  background-color: transparent !important;
+                }
               }
             }
 
@@ -1208,6 +1218,16 @@ onMounted(async () => {
                   &.is-focus {
                     border-color: #5e6b8f;
                   }
+                }
+                
+                .el-input__count {
+                  background: transparent !important;
+                  background-color: transparent !important;
+                }
+                
+                .el-input__count-inner {
+                  background: transparent !important;
+                  background-color: transparent !important;
                 }
               }
             }
@@ -1578,4 +1598,16 @@ onMounted(async () => {
   }
 }
 
+// 全局强制覆盖通讯录页面的字数统计背景
+// .address-book {
+//   :deep(.el-input__count) {
+//     background: transparent !important;
+//     background-color: transparent !important;
+//   }
+  
+//   :deep(.el-input__count-inner) {
+//     background: transparent !important;
+//     background-color: transparent !important;
+//   }
+// }
 </style>
