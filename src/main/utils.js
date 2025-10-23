@@ -10,7 +10,7 @@ import { getI18nMainPath } from './utils/i18n'
 import GroupUserManager from './SQLite/groupUserManager.ts'
 import { notifyRenderer } from './ipcMain/ipcMainEvents.js'
 const { spawn } = require('child_process');
-
+import { resetSessionList } from './trayUtils'
 const key = 'PRooC73BjLKokdQF'
 /**
  * 生成签名
@@ -398,5 +398,19 @@ async function getSessionContent(item, session) {
     default:
       return getI18nMainPath('utils.newMsg')
   }
+}
+
+export function closeOtherWindow() {
+  const { BrowserWindow } = require("electron");
+  // 获取所有窗口，找到主窗口（通常是第一个创建的窗口，或者URL包含home的窗口）
+  const allWindows = BrowserWindow.getAllWindows();
+  // 关闭所有其他窗口
+  allWindows.forEach((win) => {
+    const url = win.webContents.getURL();
+    if (!url.includes("login") ) {
+      win.close();
+    }
+  });
+  resetSessionList();
 }
 export { getRequestString, aesEncrypt, aesDecrypt, isInGroup, downloadFile, saveImageByBase64, openFile, getHeader, getSessionContent }
