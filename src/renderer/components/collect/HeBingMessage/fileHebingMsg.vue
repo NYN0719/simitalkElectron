@@ -190,8 +190,9 @@ onMounted(() => {
       justify-content: center;
       border-radius: 8px;
       position: relative;
+      margin: 10px;
       img{
-        width: 50px;
+        width: 40px;
       }
       .download-icon-box {
         position: absolute;

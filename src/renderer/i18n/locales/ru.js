@@ -993,6 +993,7 @@ export default {
               collectMaxFileSize: "Общий",
               collectFileSum: "Использовано",
               notSupport: "Не поддерживается",
+              syncing: "Содержимое синхронизируется",
             },
             CollectionContextMenu: {
               forward: "Переслать",

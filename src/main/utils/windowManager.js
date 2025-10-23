@@ -80,6 +80,7 @@ class WindowManager {
       },
       show: false,
       backgroundColor: "#ffffff",
+      parent: this.mainWindow || null,
     };
 
     // 合并配置，确保 webPreferences 也进行深度合并
@@ -92,7 +93,7 @@ class WindowManager {
       },
     };
 
-    // 如果存在主窗口，让子窗口跟随主窗口在同一个显示器上
+    // // 如果存在主窗口，让子窗口跟随主窗口在同一个显示器上
     if (this.mainWindow && !this.mainWindow.isDestroyed()) {
       const mainBounds = this.mainWindow.getBounds();
       const mainDisplay = screen.getDisplayNearestPoint({

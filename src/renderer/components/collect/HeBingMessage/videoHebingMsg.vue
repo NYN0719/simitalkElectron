@@ -75,13 +75,14 @@ const props = defineProps({
 const displayVideoImageUrl = computed(() => {
   return encodeFileUrl(props.msg.videoImageLocalUrl)
 })
-const handleClick = () => {
+const handleClick = async () => {
   if(!props.canPreview){
     return
   }
   if(!isHasAndExistVideoImage.value){
     downloadVideoImage()
   }else{
+    await checkLocalFileExist()
     if(!isHasAndExistLocalFile.value){
       downloadVideo()
     }else{
@@ -97,12 +98,14 @@ const handleClick = () => {
   }
 }
 const downloadVideoImage = ()=>{
-  console.log('downloadVideoImage',props.msg.videoImageDownloadStatus)
   if(props.msg.videoImageDownloadStatus != DOWNLOAD_STATUS.SILENCE
     ){
       return
     }
-    const videoImageUrl = props.msg.videoImageUrl?props.msg.videoImageUrl:props.msg.videoImage
+    const videoImageUrl = props.msg.videoImageUrl||props.msg.videoImage||''
+    if(!videoImageUrl){
+      return
+    }
     let fileName = videoImageUrl.split('/').pop()??Date.now()+'_videoImage.png'
     ipcRenderer.send('startDownloadCollect',{
       type:'hebing',
@@ -164,6 +167,9 @@ const checkLocalFileExist = async () => {
     isHasAndExistLocalFile.value = result.exists
   }else{
     isHasAndExistLocalFile.value = false
+  }
+  if(!isHasAndExistLocalFile.value){
+    props.msg.downloadStatus = DOWNLOAD_STATUS.SILENCE;
   }
 }
 onMounted(async () => {

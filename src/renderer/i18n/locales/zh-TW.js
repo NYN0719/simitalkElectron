@@ -970,6 +970,7 @@ export default {
             collectMaxFileSize:'收藏總空間',
             collectFileSum:'已用',
             notSupport:'暫不支持該類型',
+            syncing:'內容同步中',
           },
           CollectionContextMenu:{
             forward:"轉發",
