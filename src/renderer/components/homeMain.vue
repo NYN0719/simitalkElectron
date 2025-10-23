@@ -2141,6 +2141,7 @@ const handleAddFriend = () => {
           align-items: center;
           justify-content: flex-start;
           gap: 10px;
+          app-region: no-drag;
           .main-box-top-title-text{
             color: #5388f4;
             font-size: 16px;
