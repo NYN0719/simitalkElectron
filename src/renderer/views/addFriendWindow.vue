@@ -44,7 +44,7 @@
                     effect="light"
                     v-if="item.userSign && item.userSign.length > 30"
                     >
-                    <p class="userdesc">{{ item.userSign }}</p>
+                    <p class="userdesc">{{ getI18nPath('sign') }}：{{ item.userSign }}</p>
                     </el-tooltip>
                     <p class="userdesc" v-else>{{ getI18nPath('sign') }}：{{ item.userSign  || getI18nPath('noSign')}}</p>
                 </div>
@@ -370,6 +370,9 @@ const addFriendSend = async () => {
             .userdesc{
                 font-size: 12px;
                 color: #7F7F7F;
+                word-break: break-all;
+                overflow-wrap: break-word;
+                white-space: normal;
             }
             .line{
               width: 100%;
