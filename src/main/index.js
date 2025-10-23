@@ -317,7 +317,7 @@ function createWindow() {
     width: windowState.width,
     height: windowState.height,
     minWidth: 900, // Set the minimum width
-    minHeight: 700, // Set the minimum height
+    minHeight: 750, // Set the minimum height
     x: windowState.x,
     y: windowState.y,
     show: false,

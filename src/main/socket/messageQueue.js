@@ -23,7 +23,7 @@ import { updateDataChat } from "../ipcMain/ipcMainChat";
 import { getI18nMainPath } from "../utils/i18n";
 import { userStore } from '../ipcMain/ipcMainUserStore'
 import { handleSystemNoticeMessage } from "../ipcMain/ipcMainSystemNotice";
-
+import { closeOtherWindow } from "../utils";
 export default class MessageQueue {
     queue = new Set()
     isRunning = false
@@ -215,6 +215,7 @@ export default class MessageQueue {
             case OBJECTTYPE.OTHERDEVICELOGIN:
                 //通知渲染进程登录状态
                 await notifyRenderer('other-device-login', {})
+                closeOtherWindow()
                 break
             case OBJECTTYPE.REFRESHTOKEN:
                 //调用刷新token后再次发送消息

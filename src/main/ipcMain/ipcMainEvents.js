@@ -4,7 +4,7 @@ import https from 'https'
 import {getSearchWindow, myWindow, searchWindow,updateUnreadCount} from '../index'
 import windowManager from '../utils/windowManager.js'
 import { notifyRendererSession } from '../handleMessage/session'
-import { downloadFile, saveImageByBase64, openFile } from '../utils'
+import { downloadFile, saveImageByBase64, openFile, closeOtherWindow } from '../utils'
 import { createWebSocket, Offline } from '../socket'
 import { updateState, getState, updateStateNoFilter } from '../ele-store'
 import { initDB, closeDB } from '../SQLite/SQLiteUtils'
@@ -24,7 +24,6 @@ import statistics from "../statistics";
 import FriendManager from '../SQLite/friendManager'
 import GroupManager from '../SQLite/groupManager'
 import SessionManager from '../SQLite/sessionManager.ts'
-import { resetSessionList } from '../trayUtils'
 import BlacklistManager from '../SQLite/blacklistManager'
 import '../localMessage/index'
 function notifyRenderer(methodName, data) {
@@ -424,17 +423,7 @@ ipcMain.on("sendMessageToWindowByName", (e, data) => {
 });
 // 关闭其他窗口
 ipcMain.on('closeOtherWindow', () => {
-  const { BrowserWindow } = require("electron");
-  // 获取所有窗口，找到主窗口（通常是第一个创建的窗口，或者URL包含home的窗口）
-  const allWindows = BrowserWindow.getAllWindows();
-   // 关闭所有其他窗口
-  allWindows.forEach((win) => {
-    const url = win.webContents.getURL();
-    if (!url.includes("login") ) {
-      win.close();
-    }
-  });
-  resetSessionList();
+  closeOtherWindow()
 })
 // 更新群信息
 ipcMain.on('update-group-info', async (event, data) => {

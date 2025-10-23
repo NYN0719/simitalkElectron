@@ -902,6 +902,7 @@ const showCard = async (event, id, objInfo) => {
       x: event.pageX - 300,
       y: event.pageY,
       userInfo: {
+        ...userUserInfoObj.content.data,
         isFriend: true,
         labels: userUserInfoObj.content.data.labels || [],
         ...friend,
@@ -2233,11 +2234,13 @@ const handleAddFriend = () => {
       background: #fff;
       position: sticky;
       top: 0;
-      z-index: 9999;
+      z-index: 2020;
     }
     .moredrawer-top {
       padding: 0px 10px 0px;
       box-sizing: border-box;
+      position: relative;
+      z-index: 2019;
       .moredrawer-userlist {
         width: 100%;
         padding-top: 15px;
@@ -2893,7 +2896,7 @@ const handleAddFriend = () => {
   right: 0;
   bottom: 0;
   background: transparent;
-  z-index: 2012;  /*层级要大于外面的群列表成员列表，外面的2011*/
+  z-index: 2050;  /*层级要高于 moredrawer (2019/2020)，但低于名片 (2111)*/
   display: flex;
   justify-content: flex-end;
   /* top 值由 ResizeObserver 动态设置 */
