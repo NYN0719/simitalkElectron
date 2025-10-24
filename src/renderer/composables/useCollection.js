@@ -32,8 +32,10 @@ export function useCollection() {
   /**
    * 获取收藏列表
    */
-  const getCollectionsByType = async (type) => {
-    loading.value = true
+  const getCollectionsByType = async (type,isLoading = true) => {
+    if(isLoading){
+      loading.value = true
+    }
     try {
       if (type === 'recent') {
         await syncCollectToTable()
@@ -1167,10 +1169,10 @@ const generateQuoteData = (chatItem) => {
           break
         case MESSAGE_TYPE.ARTICLE:
           newQuoteMsgData = {
-            articleContent:{
-              ...quotedMsgInfo.msgContent,
+            articleContent:JSON.stringify({
+              ...JSON.parse(quotedMsgInfo.msgContent),
               userNick:quotedMsgInfo.senderUserNick,
-            },
+            }),
             isState:2
           }
           break
