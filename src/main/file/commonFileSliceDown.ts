@@ -149,6 +149,7 @@ export default class FileSliceDownloader extends EventEmitter {
 
     try {
       const signature = await this.getPrivateFileHeadSignature();
+      console.log('signature',signature)
       const signatureHeaders = signature.headers;
       this.signatureUrl = signature.url;
       const headers = await this.getFileHeaders(
@@ -305,7 +306,6 @@ export default class FileSliceDownloader extends EventEmitter {
     }
   }
   private async getPrivateFileSignature(): Promise<SignatureResult> {
-    console.log("get PrivateFil Signature");
     const result = await getPrivateFileSignature({
       fileName: this.signatureUrl,
     });
@@ -477,7 +477,6 @@ export default class FileSliceDownloader extends EventEmitter {
   private async getPrivateFileHeadSignature(
     url?: string
   ): Promise<SignatureResult> {
-    console.log("getPrivateFileHeadSignature");
     const result = await getPrivateFileHeadSignature({
       fileName: url ? url : this.fileUrl,
     });

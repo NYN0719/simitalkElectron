@@ -115,10 +115,13 @@ export async function uploadOracleAddProgress(data, retries = 3) {
 
 //
 export async function getFileDownHeaders(headers, url) {
+    let ossBaseUrl = getOssBaseUrl() // 直接获取当前OSS地址，不重置
+    let originalWebSite = url.split('/n')[0]
+    let newUrl = url.replace(originalWebSite, ossBaseUrl)
     try {
         const response = await axios({
             method: 'HEAD',
-            url,
+            url: newUrl,
             headers,
             timeout: 30000,
         })
