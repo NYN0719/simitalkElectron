@@ -1525,12 +1525,12 @@ const handleAddFriend = () => {
             }"
           >
             <div class="main-box-top-title-system-config" v-if="nowSession.thirdID === 'system'" @click="showSystemNoticeInfo">
-              <CommonAvatarImage
+              <!-- <CommonAvatarImage
                 :url="nowSession.sessionPic"
                 :name="`user-${nowSession.thirdID}`"
                 alt=""
                 class="bigIcon"
-              />
+              /> -->
               <div class="infos">
                 <span class="main-box-top-title-text">
                   {{ nowSession.sessionName }}

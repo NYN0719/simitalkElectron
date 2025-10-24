@@ -128,14 +128,14 @@ const handleVideoError = (event) => {
     color: #999;
     text-align: center;
     margin: 10px 0;
-    width: 60%;
+    width: 70%;
 }
 .chat-item-system-notice{
     background-color: #fff;
     border-radius: 10px;
     border: 1px solid #e0e0e0;
-    width: 60%;
-    margin: 10px 0;
+    width: 70%;
+    margin: 10px 0 10px 5px;
     
     div{
         margin-bottom: 10px;
