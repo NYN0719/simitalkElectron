@@ -11,6 +11,7 @@ import { sendMsg } from "../socket/index";
 import { store } from "../ele-store";
 import statistics from "../statistics";
 import windowManager from "../utils/windowManager";
+import AvatarDownloader from "../utils/avatarDownloader";
 
 getSystemConfig();
 
@@ -265,6 +266,10 @@ async function getSystemConfig(thirdID, data) {
         const data = JSON.parse(res.content.publicArticlePushInfo);
         sessionName = data.name;
         sessionPic = data.head_url;
+
+        const avatarDownloader = new AvatarDownloader();
+        avatarDownloader.push(data.head_url, `user-system`);
+        await avatarDownloader.download();
 
         const config = {};
         Object.keys(locateMap).forEach(key=>{

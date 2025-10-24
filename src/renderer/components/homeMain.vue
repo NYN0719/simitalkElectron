@@ -2165,7 +2165,7 @@ const handleAddFriend = () => {
           .bigIcon {
             width: 30px;
             height: 30px;
-            border-radius: 50%;
+            border-radius: 5px;
           }
           .infos {
             display: flex;

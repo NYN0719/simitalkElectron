@@ -44,29 +44,23 @@ ipcMain.handle("syncCollectToTable", async (event) => {
   try {
     let lastUpdateTime =
       (await userStore.getState("collectLastUpdateTime")) || "";
-
     let currentPage = 1;
     let totalSynced = 0;
     const pageSize = 200;
 
     // 循环获取数据直到没有更多数据
     while (true) {
-      console.log("collectLastUpdateTime", lastUpdateTime);
-
       const requestParams = {
         page: currentPage,
         pageSize: pageSize,
+        lastUpdateTime: await userStore.getState("collectLastUpdateTime")||''
       };
-
-      if (lastUpdateTime) {
-        requestParams.lastUpdateTime = lastUpdateTime;
-      }
-
+     
       console.log(`正在同步第 ${currentPage} 页数据...`);
       const response = await useAsyncData("getMyCollectionList", requestParams);
       if (response?.resultCode === "200") {
         const lastUpdateTime = response.content?.lastUpdateTime;
-        userStore.updateState("collectLastUpdateTime", lastUpdateTime);
+        lastUpdateTime&&userStore.updateState("collectLastUpdateTime", lastUpdateTime);
         userStore.updateState("collectMaxFileSize", response.content?.maxFileSize);
         userStore.updateState("collectFileSum", response.content?.fileSum);
         const pageData = response.content?.page;
@@ -142,7 +136,6 @@ ipcMain.on("startDownloadCollect", async (event, params) => {
   
   // 首先尝试继续现有下载
   const canContinue = await CommonFileSliceDownader.continueDownloadIfExists(downloadId);
-  console.log('canContinue',canContinue,downloadId)
   if (!canContinue) {
     const FileSliceDownloader = new CommonFileSliceDownader({
       downloadId,
