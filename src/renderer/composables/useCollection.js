@@ -449,7 +449,8 @@ function createFileMessage(item, userInfo) {
 function createOldCompatibleMessage(item, userInfo) {
   const msgTime = Date.now()
   const clientMsgID = messageIdGenerator()
-
+  // 过滤掉文件名中的_$outside$_
+  const fileUrl = item.oriFileUrl.replace(/_\$outside\$\_/, '');
   return [{
     _id: clientMsgID,
     messageType: MESSAGE_TYPE.FILE,
@@ -470,7 +471,7 @@ function createOldCompatibleMessage(item, userInfo) {
       fileSuffix: getFileSuffix(item.fileName),
       fileType: getFileType(item.fileName),
       localUrl: item.localUrl,
-      fileURL: item.oriFileUrl,
+      fileURL: fileUrl,
       isUpload: false
     })
   }]
