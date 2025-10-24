@@ -20,9 +20,9 @@
         >
           <el-icon><ArrowLeft /></el-icon>
         </el-button>
-        <div class="group-list-title">
-            {{ getI18nPath("groupMember") }} 
-        </div>
+        <div class="group-list-title"  @click="$emit('back', { instant: true })">
+            {{ getI18nPath("groupMember") }} ({{ groupMemberCount }})
+          </div>
       </div>
     </div>
     <!-- 可滚动的内容区域 -->

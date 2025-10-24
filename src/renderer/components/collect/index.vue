@@ -242,9 +242,9 @@ const getCurrentCategoryLabel = () => {
 }
 
 // 获取收藏列表
-const getCollectionListByType = async () => {
+const getCollectionListByType = async (isLoading = true) => {
   const params = activeCategory.value
-  await getCollectionsByType(params)
+  await getCollectionsByType(params,isLoading)
  
 }
 const collectConentRef = ref(null)
@@ -375,8 +375,10 @@ const getCollectFiSize = async () => {
 onMounted(async() => {
  getCollectFiSize()
  getCollectionListByType()
- await syncCollectToTable()
- getCollectionListByType()
+ nextTick(async () => {
+  await syncCollectToTable()
+  getCollectionListByType(false)
+ })
 })
 
 </script>
@@ -388,8 +390,8 @@ onMounted(async() => {
 .collect {
   width: 100%;
   height: 100%;
-  background-color: #F7F7F7;
   display: flex;
+  background-color: #EDEDED;
 }
 
 // 左侧分类导航

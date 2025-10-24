@@ -3,7 +3,7 @@
     <div class="file-item">
       <div class="item-content">
         <div class="item-title">{{ item.fileName }}</div>
-        <p class="file-size">{{ formatBytes(Number(item.fileSize)) }}</p>
+        <p class="file-size">{{ item.fileSizeStr || formatBytes(Number(item.fileSize)) }}</p>
       </div>
 
       <div class="item-right">

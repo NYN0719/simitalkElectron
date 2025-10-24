@@ -149,7 +149,6 @@ onMounted(() => {
   cursor: pointer;
   .item-content {
     flex: 1;
-    margin-bottom: 12px;
     display: flex;
     align-items: flex-start;
     flex-direction: column;
@@ -184,13 +183,15 @@ onMounted(() => {
   
   .item-right {
     margin-left: auto;
+    display: flex;
+    align-items: center;
     .item-icon {
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 8px;
       position: relative;
-      margin: 10px;
+      // margin: 10px;
       img{
         width: 40px;
       }

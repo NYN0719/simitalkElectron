@@ -32,8 +32,10 @@ export function useCollection() {
   /**
    * 获取收藏列表
    */
-  const getCollectionsByType = async (type) => {
-    loading.value = true
+  const getCollectionsByType = async (type,isLoading = true) => {
+    if(isLoading){
+      loading.value = true
+    }
     try {
       if (type === 'recent') {
         await syncCollectToTable()
@@ -449,7 +451,8 @@ function createFileMessage(item, userInfo) {
 function createOldCompatibleMessage(item, userInfo) {
   const msgTime = Date.now()
   const clientMsgID = messageIdGenerator()
-
+  // 过滤掉文件名中的_$outside$_
+  const fileUrl = item.oriFileUrl.replace(/_\$outside\$\_/, '');
   return [{
     _id: clientMsgID,
     messageType: MESSAGE_TYPE.FILE,
@@ -470,7 +473,7 @@ function createOldCompatibleMessage(item, userInfo) {
       fileSuffix: getFileSuffix(item.fileName),
       fileType: getFileType(item.fileName),
       localUrl: item.localUrl,
-      fileURL: item.oriFileUrl,
+      fileURL: fileUrl,
       isUpload: false
     })
   }]
@@ -1166,10 +1169,10 @@ const generateQuoteData = (chatItem) => {
           break
         case MESSAGE_TYPE.ARTICLE:
           newQuoteMsgData = {
-            articleContent:{
-              ...quotedMsgInfo.msgContent,
+            articleContent:JSON.stringify({
+              ...JSON.parse(quotedMsgInfo.msgContent),
               userNick:quotedMsgInfo.senderUserNick,
-            },
+            }),
             isState:2
           }
           break

@@ -17,14 +17,29 @@
       v-else
     />
     {{ msg.VoiceTime }}″
+    <div v-if="!isHasAndExistLocalFile" class="mask-download" @click="downloadVoice">
+      <img
+        class="download"
+        src="@/assets/images/upload.png"
+        alt=""
+        v-if="!msg.downloadStatus||msg.downloadStatus == DOWNLOAD_STATUS.SILENCE"
+      />
+      <img
+        class="pause"
+        src="@/assets/images/pause.png"
+        alt=""
+        v-else
+      />
+    </div>
   </div>
   <div class="voice">
     <audio ref="voiceAudio" :src="voiceUrl" preload="auto"></audio>
   </div>
 </template>
 <script setup>
-import { ref, watch } from "vue";
+import { ref, watch, onMounted } from "vue";
 const { ipcRenderer } = window.electron;
+import { DOWNLOAD_STATUS } from "../MessageTypes/index"
 const props = defineProps({
   msg: {
     type: Object,
@@ -38,7 +53,9 @@ const voiceAudio = ref(null);
 const voiceUrl = ref("");
 const voiceIsPlay = ref(false);
 const handleVoiceClick = () => {
-  console.log("voiceIsPlay", voiceIsPlay.value);
+  if(!isHasAndExistLocalFile.value){
+    return
+  }
   if (!voiceIsPlay.value) {
     playVoice();
     setTimeout(() => {
@@ -57,16 +74,29 @@ const pauseVoice = () => {
   voiceAudio.value.pause();
   voiceIsPlay.value = false;
 };
+const isHasAndExistLocalFile = ref(true)
+const checkLocalFileExist = async () => {
+  if (props.msg.localUrl) {
+    const result = await window.api.checkFileExists(props.msg.localUrl);
+    isHasAndExistLocalFile.value = result.exists
+  }else{
+    isHasAndExistLocalFile.value = false
+  }
+}
 watch(
   () => props.msg.localUrl,
   (newVal) => {
-    console.log("newVal", props.msg);
     if (newVal) {
+      checkLocalFileExist()
       voiceUrl.value = `file://${newVal}`;
     } else if(props.msg.Voice){
-      // 下载文件
-      console.log("下载文件", props.msg);
-      const fileName = props.msg._id + "." + props.msg.Voice.split(".").pop();
+      downloadVoice()
+    }
+  },
+);
+const downloadVoice = () => {
+  // 下载文件
+  const fileName = props.msg._id + "." + props.msg.Voice.split(".").pop();
       ipcRenderer.send("startDownloadCollect", {
         type: "hebing",
         hebingId: props.msg._id,
@@ -76,12 +106,11 @@ watch(
         updateUrlDbKey: "localUrl",
         updateStatusDbKey: "downloadStatus",
       });
-    }
-  },
-  {
-    immediate: true,
-  }
-);
+}
+onMounted(() => {
+  checkLocalFileExist()
+})
+
 </script>
 <style scoped lang="less">
 .voiceMsg {
@@ -103,8 +132,44 @@ watch(
     height: 20px;
     margin-right: 10px;
   }
+  position: relative;
 }
 .voice {
   display: none;
+}
+.mask-download {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  color: #fff;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  :deep(.el-icon) {
+    font-size: 20px;
+  }
+  .download {
+    width: 20px;
+    height: 20px;
+    transform: rotate(180deg);
+    padding: 6px;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.4);
+    border: 2px solid #fff;
+    margin-right: 6px;
+  }
+  .pause {
+    width: 20px;
+    height: 20px;
+    margin-right: 6px;
+    padding: 6px;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.4);
+    border: 2px solid #fff;
+  }
 }
 </style>
