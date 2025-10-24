@@ -619,10 +619,25 @@ async function announcementClick(val, item) {
   // 打开群公告窗口
   const ipcRenderer = window.electron?.ipcRenderer;
   if (ipcRenderer) {
-    // 直接使用已经计算好的权限标志（在 getGroupInfoWithUserList 中设置，不依赖侧边栏展开）
-    // 这些值在切换会话时会自动更新
-    const isGroupMasterCalc = isGroupMasterRef.value || false;
-    const isDeputyGroupMasterCalc = isDeputyGroupMasterRef.value || false;
+    // 实时获取当前用户在群中的权限，避免使用可能过时的 ref 值
+    let isGroupMasterCalc = false;
+    let isDeputyGroupMasterCalc = false;
+    
+    try {
+      // 从群成员列表中获取当前用户的实时权限
+      const groupUsers = await ipcRenderer.invoke('getGroupAllUsersByGroupId', nowSession.value.thirdID);
+      const currentUser = groupUsers?.find(u => u.userId === chatStore.userInfo?.id);
+      
+      if (currentUser) {
+        isGroupMasterCalc = currentUser.isGroupMaster === 1;
+        isDeputyGroupMasterCalc = currentUser.isDeputyGroupMaster === 1;
+      }
+    } catch (error) {
+      console.error('获取群成员权限失败，使用缓存值:', error);
+      // 降级方案：使用 ref 中的值
+      isGroupMasterCalc = isGroupMasterRef.value || false;
+      isDeputyGroupMasterCalc = isDeputyGroupMasterRef.value || false;
+    }
 
     // 只传递可序列化的基础数据
     const announcementData = {
