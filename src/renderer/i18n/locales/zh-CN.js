@@ -966,6 +966,9 @@ export default {
             notSupport: "暂不支持该类型",
             syncing: "内容同步中",
           },
+          collectCard: {
+            unknownUser: "未知用户",
+          },
           CollectionContextMenu: {
             forward: "转发",
             delete: " 删除",

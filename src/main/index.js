@@ -463,10 +463,10 @@ function createWindow() {
     if (!mainWindow) return;
     const bounds = mainWindow.getBounds();
     store.set("windowState", {
-      x: bounds.x,
-      y: bounds.y,
-      width: bounds.width,
-      height: bounds.height,
+      x: parseInt(bounds.x),
+      y: parseInt(bounds.y),
+      width: parseInt(bounds.width),
+      height: parseInt(bounds.height),
     });
   }
 

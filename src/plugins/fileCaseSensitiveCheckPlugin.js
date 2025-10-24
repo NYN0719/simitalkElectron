@@ -1,6 +1,20 @@
 import fs from 'fs'
 import path from 'path'
 
+// 移除代码中的注释
+function removeComments(code) {
+  // 移除单行注释 //
+  let result = code.replace(/\/\/.*$/gm, '')
+  
+  // 移除多行注释 /* */
+  result = result.replace(/\/\*[\s\S]*?\*\//g, '')
+  
+  // 移除 HTML 注释 <!-- -->
+  result = result.replace(/<!--[\s\S]*?-->/g, '')
+  
+  return result
+}
+
 // 检查导入路径的大小写敏感性
 function checkImportCaseSensitivity(importPath, importer) {
   try {
@@ -69,10 +83,18 @@ export default function caseSensitiveCheckPlugin() {
     
     // 添加更多调试信息
     transform(code, id) {
+      // 跳过 node_modules 中的文件
+      if (id.includes('node_modules')) {
+        return null
+      }
+      
       // 只对Vue和JS文件进行详细检查
       if (id.endsWith('.vue') || id.endsWith('.js') || id.endsWith('.ts')) {
+        // 移除注释，避免检测注释中的导入语句
+        const codeWithoutComments = removeComments(code)
+        
         // 检查代码中的相对路径导入和别名导入
-        const allImports = code.match(/import\s+.*?\s+from\s+['"]([^'"]+)['"]/g)
+        const allImports = codeWithoutComments.match(/import\s+.*?\s+from\s+['"]([^'"]+)['"]/g)
         if (allImports) {
           allImports.forEach(importLine => {
             const match = importLine.match(/from\s+['"]([^'"]+)['"]/)

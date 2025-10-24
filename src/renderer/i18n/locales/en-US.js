@@ -988,6 +988,9 @@ export default {
             notSupport: "Not supported",
             syncing: "Content syncing",
           },
+          collectCard: {
+            unknownUser: "Unknown user",
+          },
           CollectionContextMenu: {
             forward: "Forward",
             delete: " Delete",

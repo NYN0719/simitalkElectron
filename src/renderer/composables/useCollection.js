@@ -237,6 +237,15 @@ export function useCollection() {
     const userInfo = await getUserInfo()
     let forwardMsg = []
       switch (item.fileType) {
+        case '0':
+        case '1':
+        case '2':
+        case '3':
+        case '4':
+        case '5':
+        // 旧版本兼容类型
+          forwardMsg = createOldCompatibleMessage(item, userInfo)
+          break
         case '6': // 图片类型
           forwardMsg = createImageMessage(item, userInfo)
           break
@@ -404,6 +413,40 @@ function createImageMessage(item, userInfo) {
  * 创建文件消息结构
  */
 function createFileMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = messageIdGenerator()
+
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.FILE,
+    msgType: MESSAGE_TYPE.FILE,
+    createdAt: msgTime,
+    msgTime: msgTime,
+    user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    localUrl: item.localUrl,
+    msgContent: JSON.stringify({
+      fileName: item.fileName,
+      fileSize: item.fileSize || item.fileSizeStr,
+      fileSuffix: getFileSuffix(item.fileName),
+      fileType: getFileType(item.fileName),
+      localUrl: item.localUrl,
+      fileURL: item.oriFileUrl,
+      isUpload: false
+    })
+  }]
+}
+
+
+/**
+ * 创建旧版本兼容消息结构
+ */
+function createOldCompatibleMessage(item, userInfo) {
   const msgTime = Date.now()
   const clientMsgID = messageIdGenerator()
 
@@ -1123,7 +1166,10 @@ const generateQuoteData = (chatItem) => {
           break
         case MESSAGE_TYPE.ARTICLE:
           newQuoteMsgData = {
-            articleContent:quotedMsgInfo.msgContent,
+            articleContent:{
+              ...quotedMsgInfo.msgContent,
+              userNick:quotedMsgInfo.senderUserNick,
+            },
             isState:2
           }
           break
