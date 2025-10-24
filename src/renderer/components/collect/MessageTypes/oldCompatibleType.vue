@@ -65,7 +65,9 @@ import { getFileTypeImagesByUrl } from "@/common/utils/file";
 const { ipcRenderer } = window.electron;
 // 添加文件类型图标计算属性
 const fileTypeIcon = computed(() => {
-  return getFileTypeImagesByUrl(props.item?.oriFileUrl);
+  // 替换掉文件名中的_$outside$_
+  const url = props.item?.oriFileUrl?.replace(/_\$outside\$\_/, '');
+  return getFileTypeImagesByUrl(url);
 });
 const props = defineProps({
   item: {
@@ -98,7 +100,6 @@ const handleClick = async () => {
     let fileName = props.item.fileName
       ? props.item.fileName
       : props.item.oriFileUrl.split("/").pop();
-      console.log('props.item.oriFileUrl',props.item.oriFileUrl)
     ipcRenderer.send("startDownloadCollect", {
       collectId: props.item.id,
       fileUrl: props.item.oriFileUrl,
