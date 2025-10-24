@@ -602,6 +602,9 @@ const submit = async () => {
 
 // 处理右键菜单
 const handleCardRightClick = (item, event) => {
+  // 阻止事件冒泡，避免触发父元素的 closeAllMenus
+  event.stopPropagation();
+  
   // 检测是否有选中文本
   const selection = window.getSelection();
   const selectedText = selection.toString().trim();
@@ -690,6 +693,7 @@ const handleCardRightClick = (item, event) => {
 // 处理辅助点击（Mac双指触控）
 const handleCardAuxClick = (item, event) => {
   // Mac平台：双指触控触发菜单
+  // handleCardRightClick 内部会调用 stopPropagation
   handleCardRightClick(item, event);
 };
 
