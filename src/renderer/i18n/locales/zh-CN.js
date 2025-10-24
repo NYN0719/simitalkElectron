@@ -739,7 +739,7 @@ export default {
           reportImage: "请选择投诉的照片",
           cancel: "取消",
           confirm: "确定",
-          reportReasonTips: "请填写详细投诉原因：必填（2-1000字）",
+          reportReasonTips: "请填写详细投诉原因（2-1000字）",
           submitting: "提交中...",
         },
         SaveFileDialog: {
