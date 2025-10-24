@@ -747,7 +747,7 @@ export default {
           reportImage: "請選擇投訴的照片",
           cancel: "取消",
           confirm: "確定",
-          reportReasonTips: "請填寫詳細投訴原因：必填（2-1000字）",
+          reportReasonTips: "請填寫詳細投訴原因（2-1000字）",
           submitting: "提交中...",
         },
         SaveFileDialog: {

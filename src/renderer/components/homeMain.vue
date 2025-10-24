@@ -1,5 +1,14 @@
 <script setup>
-import { ref, computed, watch, onMounted, nextTick, h, onBeforeUnmount, onUnmounted } from "vue";
+import {
+  ref,
+  computed,
+  watch,
+  onMounted,
+  nextTick,
+  h,
+  onBeforeUnmount,
+  onUnmounted,
+} from "vue";
 import { useAsyncData, UseAsyncDataController } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import { setUserState, getUserState } from "@/store/userStore";
@@ -17,9 +26,13 @@ import authBadge from "@/components/authBadge.vue";
 import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
-import { ElMessageBox, ElMessage,ElCheckbox } from "element-plus";
+import { ElMessageBox, ElMessage, ElCheckbox } from "element-plus";
 import { getGroupList } from "@/common/utils/init";
-import { showExitGroupConfirm, showDeleteSessionConfirm, showSimpleConfirm } from "@/common/utils/confirmDialog";
+import {
+  showExitGroupConfirm,
+  showDeleteSessionConfirm,
+  showSimpleConfirm,
+} from "@/common/utils/confirmDialog";
 import ChatWarning from "./chatWarning.vue";
 import { updateSessionStatus } from "@/api/session";
 import MultiSelectBar from "@/components/MultiSelectBar.vue";
@@ -52,14 +65,11 @@ const chatStore = useChatStore();
 const nowSession = computed(() => chatStore.nowSession);
 const nowGroup = computed(() => chatStore.nowGroup);
 
-
 const chatHistoryloading = ref(false);
-
 
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const groupNameInputRef = ref(null);
-
 
 //窗口可拖动
 const isDragging = ref(false);
@@ -118,7 +128,7 @@ const sessionGG = async (nowSession) => {
       chatHistoryloading.value = false;
       return;
     }
-    if(nowSession.thirdType == 2){
+    if (nowSession.thirdType == 2) {
       return;
     }
     // chatHistoryloading.value = true; // 判断当前的loading加载
@@ -158,17 +168,16 @@ const sessionGG = async (nowSession) => {
           apiController
             .request("getGroupNotice", reData)
             .then(async (getGroupNotice) => {
-              if(getGroupNotice?.content){
-              groupLog.value = getGroupNotice.content?.data;
-              const sessionListMap =
-                (await getUserState("sessionListMap")) || {};
-              if (sessionListMap[nowSession.thirdID]) {
-                sessionListMap[nowSession.thirdID].groupLog =
-                  getGroupNotice.content?.data;
-                setUserState("sessionListMap", sessionListMap);
+              if (getGroupNotice?.content) {
+                groupLog.value = getGroupNotice.content?.data;
+                const sessionListMap =
+                  (await getUserState("sessionListMap")) || {};
+                if (sessionListMap[nowSession.thirdID]) {
+                  sessionListMap[nowSession.thirdID].groupLog =
+                    getGroupNotice.content?.data;
+                  setUserState("sessionListMap", sessionListMap);
+                }
               }
-              }
-
             })
             .catch((error) => {
               if (error.code !== "ERR_CANCELED") {
@@ -193,31 +202,29 @@ const sessionGG = async (nowSession) => {
         })
         .then(async (userUserInfo) => {
           //更新本地 store
-              const fiendInfo = await window.api.getFriendByUserId(thirdID)
-              if (!fiendInfo||!userUserInfo?.content) return;
-              if (
-                fiendInfo.userNick !== userUserInfo.content.data?.userNick ||
-                fiendInfo.userHeadUrl !==
-                  userUserInfo.content.data?.userHeadUrl ||
-                fiendInfo.userNick == fiendInfo.markName
-              ) {
-                if (fiendInfo.markName === fiendInfo.userNick) {
-                  fiendInfo.markName = "";
-                }
-                fiendInfo.userNick = userUserInfo.content.data?.userNick;
-                fiendInfo.userHeadUrl = userUserInfo.content.data?.userHeadUrl;
-                nowSession.sessionPic = userUserInfo.content.data?.userHeadUrl;
-                nowSession.sessionName =
-                  fiendInfo.markName || fiendInfo.userNick;
-                updateSessionobj(nowSession);
-              }
-            })
-            .catch((error) => {
-              if (error.code !== "ERR_CANCELED") {
-                console.error("Error fetching user info:", error);
-              }
-            });
-     }
+          const fiendInfo = await window.api.getFriendByUserId(thirdID);
+          if (!fiendInfo || !userUserInfo?.content) return;
+          if (
+            fiendInfo.userNick !== userUserInfo.content.data?.userNick ||
+            fiendInfo.userHeadUrl !== userUserInfo.content.data?.userHeadUrl ||
+            fiendInfo.userNick == fiendInfo.markName
+          ) {
+            if (fiendInfo.markName === fiendInfo.userNick) {
+              fiendInfo.markName = "";
+            }
+            fiendInfo.userNick = userUserInfo.content.data?.userNick;
+            fiendInfo.userHeadUrl = userUserInfo.content.data?.userHeadUrl;
+            nowSession.sessionPic = userUserInfo.content.data?.userHeadUrl;
+            nowSession.sessionName = fiendInfo.markName || fiendInfo.userNick;
+            updateSessionobj(nowSession);
+          }
+        })
+        .catch((error) => {
+          if (error.code !== "ERR_CANCELED") {
+            console.error("Error fetching user info:", error);
+          }
+        });
+    }
   }, 500);
 };
 const chatWarningRef = ref(null);
@@ -245,13 +252,12 @@ const showMoreLoading = ref(false);
 const showGroupUserListDialog = ref(false); // 控制群成员列表弹窗显示
 let resizeObserver = null; // ResizeObserver 实例
 
-
 const showSystemNoticeInfo = () => {
   ipcRenderer.send("open-system-notice-info", {});
-}
+};
 
 const showMore = async () => {
-  if(nowSession.value.thirdID==='system'){
+  if (nowSession.value.thirdID === "system") {
     return;
   }
   inputMarkName.value = false;
@@ -296,8 +302,11 @@ const showMore = async () => {
           "getGroupAllUsersByGroupId",
           chatStore.nowSession.thirdID
         );
-        
-        groupInfoWithUserList.value = Object.assign(groupInfoWithUserList.value || {}, res.content?.groupInfo ?? {});
+
+        groupInfoWithUserList.value = Object.assign(
+          groupInfoWithUserList.value || {},
+          res.content?.groupInfo ?? {}
+        );
         if (currentGroupUserList && currentGroupUserList.length) {
           groupInfoWithUserList.value.userList = currentGroupUserList;
         }
@@ -306,9 +315,9 @@ const showMore = async () => {
         );
         //如果在当前群主内
         moredrawerObj.value = groupInfoCentent;
-        moredrawerObj.value.isDeputyGroupMaster = currentGroupUserList.find(
-              user => user.userId === userInfo.id
-            )?.isDeputyGroupMaster == 1;
+        moredrawerObj.value.isDeputyGroupMaster =
+          currentGroupUserList.find((user) => user.userId === userInfo.id)
+            ?.isDeputyGroupMaster == 1;
 
         groupDetails.value = false;
         showMoreLoading.value = false;
@@ -346,19 +355,19 @@ const showGroupUserList = () => {
   if (nowSession.value.thirdType === 1) {
     showGroupUserListDialog.value = true;
     nextTick(() => {
-      const mainBoxTop = document.querySelector('.main-box-top');
-      const overlay = document.querySelector('.group-user-list-overlay');
-      
+      const mainBoxTop = document.querySelector(".main-box-top");
+      const overlay = document.querySelector(".group-user-list-overlay");
+
       if (mainBoxTop && overlay) {
         // 创建 ResizeObserver
         resizeObserver = new ResizeObserver(() => {
           const height = mainBoxTop.offsetHeight;
           overlay.style.top = `${height}px`;
         });
-        
+
         // 开始观察
         resizeObserver.observe(mainBoxTop);
-        
+
         // 初始设置位置
         const height = mainBoxTop.offsetHeight;
         overlay.style.top = `${height}px`;
@@ -473,20 +482,20 @@ const addFriendClcik = async (val, num) => {
   addFriendShow.value = true;
 };
 
-const groupQrCodeVisible = computed(()=>{
-  return nowSession.value.thirdType === 1
-})
+const groupQrCodeVisible = computed(() => {
+  return nowSession.value.thirdType === 1;
+});
 // 显示群二维码
 const showGroupQrCode = async () => {
   moredrawer.value = false;
   // 获取群信息
   // const groupInfo = nowGroup.value || groupDetail.value;
-  let groupInfo = {}
-  if(groupDetail.value.id){
-    groupInfo =  groupDetail.value
-  }else{
+  let groupInfo = {};
+  if (groupDetail.value.id) {
+    groupInfo = groupDetail.value;
+  } else {
     // 从通讯录进入该群后 群详情接口防抖没有数据所以取pinia的
-    groupInfo = nowGroup.value
+    groupInfo = nowGroup.value;
   }
   if (!groupInfo || !groupInfo.groupQrcodeUrl) {
     return;
@@ -497,14 +506,17 @@ const showGroupQrCode = async () => {
     faceURL: nowSession.value.sessionPic,
     groupQrcodeUrl: groupInfo.groupQrcodeUrl,
     groupUserCount: groupInfo.groupCurrenPersonNum,
-    groupUserReport:moredrawerObj.value?.groupUserReport?1:0,
+    groupUserReport: moredrawerObj.value?.groupUserReport ? 1 : 0,
   });
 };
 
-const groupManagementVisible = computed(()=>{
-  return nowSession.value.thirdType === 1&&
-  (moredrawerObj.value.isGroupMaster||moredrawerObj.value.isDeputyGroupMaster)
-})
+const groupManagementVisible = computed(() => {
+  return (
+    nowSession.value.thirdType === 1 &&
+    (moredrawerObj.value.isGroupMaster ||
+      moredrawerObj.value.isDeputyGroupMaster)
+  );
+});
 // 显示群组管理
 const showGroupManagement = async () => {
   moredrawer.value = false;
@@ -512,35 +524,35 @@ const showGroupManagement = async () => {
   const data = {
     groupId: nowSession.value.thirdID,
     groupName: nowSession.value.sessionName,
-    isGroupMaster:  moredrawerObj.value.isGroupMaster,
+    isGroupMaster: moredrawerObj.value.isGroupMaster,
     isDeputyGroupMaster: moredrawerObj.value.isDeputyGroupMaster,
   };
 
   ipcRenderer.send("open-group-management", data);
-  await syncReplaceGroupUsers(nowSession.value.thirdID)
+  await syncReplaceGroupUsers(nowSession.value.thirdID);
 };
 
 // 举报
 const reportShow = ref(false);
 const reportclcik = async () => {
   moredrawer.value = false;
-  
+
   // 检查当前会话是否存在
   if (!nowSession.value || !nowSession.value.thirdID) {
-    console.error('❌ 当前没有选中的会话');
-    createMessage('请先选择一个会话');
+    console.error("❌ 当前没有选中的会话");
+    createMessage("请先选择一个会话");
     return;
   }
-    console.log('🔍 当前会话信息:', nowSession.value);
+  console.log("🔍 当前会话信息:", nowSession.value);
   // 传递当前会话信息给举报窗口
   const reportData = {
     thirdType: nowSession.value.thirdType, // 0: 用户, 1: 群组
     thirdID: nowSession.value.thirdID,
     sessionName: nowSession.value.sessionName,
-    sessionPic: nowSession.value.sessionPic
+    sessionPic: nowSession.value.sessionPic,
   };
-  
-  window.electron.ipcRenderer.send('open-report-window', reportData);
+
+  window.electron.ipcRenderer.send("open-report-window", reportData);
 };
 // 清空聊天记录
 function clearMsg() {
@@ -566,10 +578,10 @@ function clearMsg() {
 const exitChat = async () => {
   try {
     const result = await showExitGroupConfirm();
-    
+
     if (result.confirmed) {
       moredrawer.value = false;
-      
+
       // 后续逻辑保持不变
       const userInfo = await getUserInfo();
       const data = {
@@ -578,7 +590,6 @@ const exitChat = async () => {
       };
       const res = await apiController.request("signOutGroup", data);
       if (res?.resultCode == 200) {
-       
         if (result.checkboxValue) {
           try {
             deleteSessionHistory(nowSession.value);
@@ -615,25 +626,30 @@ async function announcementClick(val, item) {
   noticeMsg.value.type = val;
   noticeMsg.value.obj = item;
   moredrawer.value = false;
-  
+
   // 打开群公告窗口
   const ipcRenderer = window.electron?.ipcRenderer;
   if (ipcRenderer) {
     // 实时获取当前用户在群中的权限，避免使用可能过时的 ref 值
     let isGroupMasterCalc = false;
     let isDeputyGroupMasterCalc = false;
-    
+
     try {
       // 从群成员列表中获取当前用户的实时权限
-      const groupUsers = await ipcRenderer.invoke('getGroupAllUsersByGroupId', nowSession.value.thirdID);
-      const currentUser = groupUsers?.find(u => u.userId === chatStore.userInfo?.id);
-      
+      const groupUsers = await ipcRenderer.invoke(
+        "getGroupAllUsersByGroupId",
+        nowSession.value.thirdID
+      );
+      const currentUser = groupUsers?.find(
+        (u) => u.userId === chatStore.userInfo?.id
+      );
+
       if (currentUser) {
         isGroupMasterCalc = currentUser.isGroupMaster === 1;
         isDeputyGroupMasterCalc = currentUser.isDeputyGroupMaster === 1;
       }
     } catch (error) {
-      console.error('获取群成员权限失败，使用缓存值:', error);
+      console.error("获取群成员权限失败，使用缓存值:", error);
       // 降级方案：使用 ref 中的值
       isGroupMasterCalc = isGroupMasterRef.value || false;
       isDeputyGroupMasterCalc = isDeputyGroupMasterRef.value || false;
@@ -644,28 +660,28 @@ async function announcementClick(val, item) {
       nowSession: {
         thirdID: Number(nowSession.value.thirdID) || 0,
         thirdType: Number(nowSession.value.thirdType) || 0,
-        sessionName: String(nowSession.value.sessionName || ''),
-        sessionPic: String(nowSession.value.sessionPic || '')
+        sessionName: String(nowSession.value.sessionName || ""),
+        sessionPic: String(nowSession.value.sessionPic || ""),
       },
       userInfoMsg: {
         id: Number(userInfoMsg.value.id) || 0,
-        userName: String(userInfoMsg.value.userName || ''),
-        userNick: String(userInfoMsg.value.userNick || '')
+        userName: String(userInfoMsg.value.userName || ""),
+        userNick: String(userInfoMsg.value.userNick || ""),
       },
       isGroupMaster: Boolean(isGroupMasterCalc),
       noticeMsg: {
         type: Number(noticeMsg.value.type) || 1,
         obj: {
-          groupNotice: String(noticeMsg.value.obj?.groupNotice || ''),
-          groupNoticeId: String(noticeMsg.value.obj?.groupNoticeId || ''),
-          noticeCreateTime: String(noticeMsg.value.obj?.noticeCreateTime || '')
-        }
+          groupNotice: String(noticeMsg.value.obj?.groupNotice || ""),
+          groupNoticeId: String(noticeMsg.value.obj?.groupNoticeId || ""),
+          noticeCreateTime: String(noticeMsg.value.obj?.noticeCreateTime || ""),
+        },
       },
       isDeputyGroupMaster: Boolean(isDeputyGroupMasterCalc),
-      currentUserId: Number(chatStore.userInfo?.id) || 0
+      currentUserId: Number(chatStore.userInfo?.id) || 0,
     };
-    
-    ipcRenderer.send('open-announcement-window', announcementData);
+
+    ipcRenderer.send("open-announcement-window", announcementData);
   }
 }
 // 群成员搜索过滤（避免不必要的 toLowerCase 调用和空值报错）
@@ -676,7 +692,11 @@ const filteredList = computed(() => {
       const markName = item.userMarkName?.toLowerCase() || "";
       const nick = item.userNick?.toLowerCase() || "";
       const userName = item.userName?.toLowerCase() || "";
-      return markName.includes(keyword) || nick.includes(keyword) || userName.includes(keyword);
+      return (
+        markName.includes(keyword) ||
+        nick.includes(keyword) ||
+        userName.includes(keyword)
+      );
     });
     if (keyword.trim() === "" && !typeShow.value) {
       return list?.slice(0, 20) || [];
@@ -787,25 +807,21 @@ const updateFriendMarkName = async () => {
       createMessage(getI18nPath("groupNameNull"));
     } else if (currentLength.value > 36) {
       createMessage(getI18nPath("groupNameLengthLimit"));
-    } else if(newGroupName.value.trim() === nowSession.value.sessionName.trim()){
+    } else if (
+      newGroupName.value.trim() === nowSession.value.sessionName.trim()
+    ) {
       inputMarkName.value = false;
       return;
-    }
-    else {
-
+    } else {
       // 显示二次确认框
       try {
-        await ElMessageBox.confirm(
-          getI18nPath("groupNameNoChange"),
-          {
-            confirmButtonText: getI18nPath("submit"),
-            cancelButtonText: getI18nPath("cancel"),
-            showClose: true,
-            center: true,
-            customClass: 'group-name-confirm-dialog',
-
-          }
-        );
+        await ElMessageBox.confirm(getI18nPath("groupNameNoChange"), {
+          confirmButtonText: getI18nPath("submit"),
+          cancelButtonText: getI18nPath("cancel"),
+          showClose: true,
+          center: true,
+          customClass: "group-name-confirm-dialog",
+        });
 
         // 用户点击确认后执行修改逻辑
         inputMarkName.value = false;
@@ -816,7 +832,7 @@ const updateFriendMarkName = async () => {
           groupName: newGroupName.value,
         });
 
-        const groupListObj = await window.api.getGroupListOriginal()
+        const groupListObj = await window.api.getGroupListOriginal();
         groupListObj.forEach((ele) => {
           const targetId = nowSession.value.thirdID;
           ele.data = ele.data.map((item) => {
@@ -827,7 +843,7 @@ const updateFriendMarkName = async () => {
           });
         });
         nowSession.value.sessionName = newGroupName.value;
-        await ipcRenderer.invoke('syncCreateGroupTables', groupListObj)
+        await ipcRenderer.invoke("syncCreateGroupTables", groupListObj);
         const data = {
           messageType: 15,
           chartType: nowSession.value.thirdType,
@@ -882,7 +898,7 @@ const handleMouseEnter = () => {
 const handleMouseLeave = (event) => {
   // 检查鼠标是否移动到编辑图标上
   const editIcon = event.relatedTarget;
-  if (editIcon && editIcon.closest('.edit-icon')) {
+  if (editIcon && editIcon.closest(".edit-icon")) {
     return; // 如果移动到编辑图标上，不隐藏
   }
   showEditIcon.value = false;
@@ -962,7 +978,9 @@ const isShow = computed(() => {
     filteredList.value &&
     filteredList.value.some(
       (item) =>
-        (item.isDeputyGroupMaster == 1 && item.userId == chatStore.userInfo?.id )|| (item.isGroupMaster == 1 && item.userId == chatStore.userInfo?.id)
+        (item.isDeputyGroupMaster == 1 &&
+          item.userId == chatStore.userInfo?.id) ||
+        (item.isGroupMaster == 1 && item.userId == chatStore.userInfo?.id)
     )
   ) {
     return 14;
@@ -973,13 +991,13 @@ const isShow = computed(() => {
 const delSession = async () => {
   try {
     const result = await showDeleteSessionConfirm();
-    
+
     if (result.confirmed) {
       if (result.checkboxValue) {
         deleteSessionGroud(nowSession.value); // 删除会话
         moredrawer.value = false; // 关闭详情
         deleteSessionHistory(nowSession.value); // 删除会话历史
-        nowSession.value.sessionContent = ""; // 清空会话内容 
+        nowSession.value.sessionContent = ""; // 清空会话内容
         setState({}, "selectedfriend"); // 清空最后选择的会话
         chatStore.setNowSession({}); // 清空会话
         chatStore.setLastSelectedThirdID(null); // 清空最后选择的会话
@@ -995,7 +1013,7 @@ const delSession = async () => {
   } catch (error) {
     console.error("删除会话操作失败:", error);
   }
-}
+};
 const deleteGrounp = () => {
   ElMessageBox.confirm(getI18nPath("deleteGroupTips"), {
     confirmButtonText: getI18nPath("confirm"),
@@ -1029,7 +1047,6 @@ const moredrawerClocse = () => {
 const handleClose = () => {
   if (inputMarkName.value && !newGroupName.value) {
     createMessage(getI18nPath("groupNameNull"));
-
   } else {
     moredrawer.value = false;
     typeShow.value = false;
@@ -1074,9 +1091,9 @@ const handleDrop = async (e) => {
 };
 const clearUnderNum = () => {
   const newSession = JSON.parse(JSON.stringify(nowSession.value));
-  if(newSession.thirdType == 2) return;
+  if (newSession.thirdType == 2) return;
   if (newSession.unreadNum == 0) return;
-  
+
   newSession.unreadNum = 0;
   // 清除未读数
   //  nowSession.value.unreadNum = 0;
@@ -1084,7 +1101,9 @@ const clearUnderNum = () => {
   // 清除@人标识
   chatStore.clearsessionCallIds(nowSession.value.thirdID);
   // 同步清除该群的 [进群申请信息]，与清除@逻辑复用同一入口（仅列表标签消失，不隐藏横幅）
-  try { localStorage.setItem(`invite_seen_${nowSession.value.thirdID}`, '1'); } catch(_) {}
+  try {
+    localStorage.setItem(`invite_seen_${nowSession.value.thirdID}`, "1");
+  } catch (_) {}
 };
 // 获取群消息后，重新检查群组未读消息的风险检查
 const getUserOrGroupInfo = async () => {
@@ -1172,12 +1191,12 @@ watch(
 watch(
   () => chatStore.navInd,
   async (newVal) => {
-    if(!nowSession?.value.thirdID)return;
-    if(nowSession?.value.thirdType == 1){
+    if (!nowSession?.value.thirdID) return;
+    if (nowSession?.value.thirdType == 1) {
       sessionGG(nowSession.value);
-    }else{
-      if(newVal == 1){
-        chatStore.getIsFriendFn(nowSession.value.thirdID)
+    } else {
+      if (newVal == 1) {
+        chatStore.getIsFriendFn(nowSession.value.thirdID);
       }
     }
   },
@@ -1195,46 +1214,42 @@ const isMac = ref(false);
 
 onMounted(async () => {
   chatStore.userInfo = await getUserInfo();
-  
+
   // 监听协议调用事件
-  ipcRenderer.on('protocol-open-chat', (event, data) => {
-    console.log('收到协议调用 - 打开聊天:', data);
+  ipcRenderer.on("protocol-open-chat", (event, data) => {
+    console.log("收到协议调用 - 打开聊天:", data);
     // 这里可以添加打开特定聊天的逻辑
-    if (data.type === 'user' && data.userId) {
+    if (data.type === "user" && data.userId) {
       // 打开与特定用户的聊天
       // 可以根据userId查找对应的会话并打开
-    } else if (data.type === 'group' && data.groupId) {
+    } else if (data.type === "group" && data.groupId) {
       // 打开与特定群组的聊天
       // 可以根据groupId查找对应的会话并打开
     }
   });
-  
-  ipcRenderer.on('protocol-add-friend', (event, data) => {
-    console.log('收到协议调用 - 添加好友:', data);
+
+  ipcRenderer.on("protocol-add-friend", (event, data) => {
+    console.log("收到协议调用 - 添加好友:", data);
     // 打开添加好友功能
     showAddMenu.value = true;
     // 可以进一步打开添加好友的对话框
   });
-  
-  ipcRenderer.on('protocol-create-group', (event, data) => {
-    console.log('收到协议调用 - 创建群组:', data);
+
+  ipcRenderer.on("protocol-create-group", (event, data) => {
+    console.log("收到协议调用 - 创建群组:", data);
     // 打开创建群组功能
     showAddMenu.value = true;
     // 可以进一步打开创建群组的对话框
   });
-  
+
   // 监听群邀请横幅事件
-  ipcRenderer.on('group-invite-banner', (event, data) => {
-
-
+  ipcRenderer.on("group-invite-banner", (event, data) => {
     // 无论是否为当前会话，均更新到全局 banner 状态，供会话列表展示
     chatStore.setGroupInviteBanner(data);
   });
 
   // 测试监听器：监听所有特殊事件
-  ipcRenderer.on('execute-special-event', (event, data) => {
-
-
+  ipcRenderer.on("execute-special-event", (event, data) => {
     // 测试：只要是objectType为10就显示提示
     if (data.objectType === 10) {
       // 无论是否为当前会话，均更新到全局 banner 状态，供会话列表展示
@@ -1242,26 +1257,25 @@ onMounted(async () => {
         groupId: data.groupId,
         sendUserId: data.sendUserId,
         userIdList: [],
-        messageId: data.messageId
+        messageId: data.messageId,
       });
     }
   });
 
   ipcRenderer.on("refreshGroupDetail", () => {
-    sessionGG(nowSession.value)
+    sessionGG(nowSession.value);
   });
 
   ipcRenderer.on("user-mute", (event, data) => {
-    sessionGG(nowSession.value)
-  })
+    sessionGG(nowSession.value);
+  });
 
   // 监听群公告刷新事件
-  ipcRenderer.on('refresh-group-notice', () => {
+  ipcRenderer.on("refresh-group-notice", () => {
     // 重新获取群公告数据
     refreshGroupNotice();
   });
 
-  
   // 获取系统信息
   try {
     const systemInfo = await ipcRenderer.invoke("get-system-info");
@@ -1271,7 +1285,6 @@ onMounted(async () => {
     // 如果获取失败，使用 navigator 作为备选
     isMac.value = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   }
-
 });
 
 // 组件卸载时清理 ResizeObserver
@@ -1303,20 +1316,21 @@ const refreshGroupNotice = async () => {
         userId: userInfo.id,
         groupId: nowSession.value.thirdID,
       };
-      
+
       const getGroupNotice = await useAsyncData("getGroupNotice", reData);
       if (getGroupNotice?.content) {
         groupLog.value = getGroupNotice.content?.data || [];
-        
+
         // 更新本地存储
         const sessionListMap = (await getUserState("sessionListMap")) || {};
         if (sessionListMap[nowSession.value.thirdID]) {
-          sessionListMap[nowSession.value.thirdID].groupLog = getGroupNotice.content?.data || [];
+          sessionListMap[nowSession.value.thirdID].groupLog =
+            getGroupNotice.content?.data || [];
           await setUserState("sessionListMap", sessionListMap);
         }
       }
     } catch (error) {
-      console.error('刷新群公告失败:', error);
+      console.error("刷新群公告失败:", error);
     }
   }
 };
@@ -1338,7 +1352,7 @@ const getGroupInfoWithUserList = async () => {
     if (res && res.resultCode == 200) {
       groupInfoWithUserList.value = res.content.groupInfo;
       chatStore.setNowGroup(res.content.groupInfo);
-      ipcRenderer.send('update-group-info', {
+      ipcRenderer.send("update-group-info", {
         id: nowSession.value.thirdID,
         groupData: res.content.groupInfo,
       });
@@ -1346,18 +1360,23 @@ const getGroupInfoWithUserList = async () => {
         groupInfo: res.content.groupInfo,
         thirdID: nowSession.value.thirdID,
       });
-             // 同步群邀请确认开关：后端布尔，true=开启，false=关闭（严格按 content.groupInfo.groupUserReport 布尔取值）
-       const rawReport = res?.content?.groupInfo?.groupUserReport;
-       const serverInviteConfirm = rawReport === true;
-       inviteConfirmEnabled.value = serverInviteConfirm;
-       // 同步到全局状态，便于其他组件直接读取
-       try { await setState(serverInviteConfirm, 'currentGroupInviteConfirmEnabled'); } catch(_) {}
-       try {
-         const sessionListMap = (await getUserState('sessionListMap')) || {};
-         const thirdID = nowSession.value.thirdID;
-         sessionListMap[thirdID] = { ...(sessionListMap[thirdID] || {}), inviteConfirmEnabled: serverInviteConfirm };
-         await setUserState('sessionListMap', sessionListMap);
-       } catch (_) {}
+      // 同步群邀请确认开关：后端布尔，true=开启，false=关闭（严格按 content.groupInfo.groupUserReport 布尔取值）
+      const rawReport = res?.content?.groupInfo?.groupUserReport;
+      const serverInviteConfirm = rawReport === true;
+      inviteConfirmEnabled.value = serverInviteConfirm;
+      // 同步到全局状态，便于其他组件直接读取
+      try {
+        await setState(serverInviteConfirm, "currentGroupInviteConfirmEnabled");
+      } catch (_) {}
+      try {
+        const sessionListMap = (await getUserState("sessionListMap")) || {};
+        const thirdID = nowSession.value.thirdID;
+        sessionListMap[thirdID] = {
+          ...(sessionListMap[thirdID] || {}),
+          inviteConfirmEnabled: serverInviteConfirm,
+        };
+        await setUserState("sessionListMap", sessionListMap);
+      } catch (_) {}
       const resUser = res.content.groupInfo.userList.find(
         (item) => item.userId === userInfo.id
       );
@@ -1388,7 +1407,7 @@ watch(
     if (newVal) {
       groupDetail.value = {
         groupType: true,
-      }
+      };
       groupInfoWithUserList.value = null;
       apiController.abortAll();
       moredrawer.value = false;
@@ -1406,17 +1425,14 @@ watch(
 
 const changeNewSession = (session) => {
   const id = session.id;
-  const newSession = chatStore.sessionList.find(item=>item.thirdID === id)
-  newSession && sessionListRef.value.selectSession(newSession)
-}
+  const newSession = chatStore.sessionList.find((item) => item.thirdID === id);
+  newSession && sessionListRef.value.selectSession(newSession);
+};
 
 // 处理横幅点击事件
 const handleBannerClick = (event) => {
-
-
   // 隐藏当前用户的横幅
   chatStore.hideGroupInviteBanner(nowSession.value.thirdID);
-
 
   // 打开群管理功能
   showGroupManagement();
@@ -1427,35 +1443,34 @@ const showAddMenu = ref(false);
 const startGroupChatShow = ref(false);
 const toggleClick = () => {
   showAddMenu.value = !showAddMenu.value;
-}
+};
 // 点击外部区域关闭菜单
 const handleClickOutside = (event) => {
-  const addButtonContainer = event.target.closest('.add-button-container');
+  const addButtonContainer = event.target.closest(".add-button-container");
   if (!addButtonContainer && showAddMenu.value) {
     showAddMenu.value = false;
   }
-}
+};
 onMounted(() => {
-  document.addEventListener('click', handleClickOutside);
+  document.addEventListener("click", handleClickOutside);
 });
 
 onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside);
+  document.removeEventListener("click", handleClickOutside);
 });
 
 const handleCreateGroup = () => {
   // 发起群聊逻辑
   showAddMenu.value = false;
   startGroupChatShow.value = true;
-}
+};
 
 const handleAddFriend = () => {
   // 添加朋友逻辑
   showAddMenu.value = false;
   // 打开好友通知窗口
   ipcRenderer.send("open-addfriend-window");
-}
-
+};
 </script>
 <template>
   <div class="homemain">
@@ -1474,18 +1489,23 @@ const handleAddFriend = () => {
       >
         <searchComponent @closeSearch="handleSidebarMouseEnter" />
         <div class="add-button-container">
-            <img class="addImg" src="@/assets/images/add.png" alt="" @click="toggleClick">
-            <!-- 添加菜单弹出层 -->
-            <div v-if="showAddMenu" class="add-menu">
-                <div class="add-menu-item" @click="handleCreateGroup">
-                    <img src="../assets/images/gchat.png" alt="">
-                    <span>{{ getI18nPath('createGroup') }}</span>
-                </div>
-                <div class="add-menu-item" @click="handleAddFriend">
-                    <img src="../assets/images/addf.png" alt="">
-                    <span>{{ getI18nPath('addFriend') }}</span>
-                </div>
+          <img
+            class="addImg"
+            src="@/assets/images/add.png"
+            alt=""
+            @click="toggleClick"
+          />
+          <!-- 添加菜单弹出层 -->
+          <div v-if="showAddMenu" class="add-menu">
+            <div class="add-menu-item" @click="handleCreateGroup">
+              <img src="../assets/images/gchat.png" alt="" />
+              <span>{{ getI18nPath("createGroup") }}</span>
             </div>
+            <div class="add-menu-item" @click="handleAddFriend">
+              <img src="../assets/images/addf.png" alt="" />
+              <span>{{ getI18nPath("addFriend") }}</span>
+            </div>
+          </div>
         </div>
       </div>
       <sessionList
@@ -1524,7 +1544,11 @@ const handleAddFriend = () => {
                   : '0px',
             }"
           >
-            <div class="main-box-top-title-system-config" v-if="nowSession.thirdID === 'system'" @click="showSystemNoticeInfo">
+            <div
+              class="main-box-top-title-system-config"
+              v-if="nowSession.thirdID === 'system'"
+              @click="showSystemNoticeInfo"
+            >
               <CommonAvatarImage
                 :url="nowSession.sessionPic"
                 :name="`user-${nowSession.thirdID}`"
@@ -1534,18 +1558,32 @@ const handleAddFriend = () => {
               <div class="infos">
                 <span class="main-box-top-title-text">
                   {{ nowSession.sessionName }}
-                  <img class="iconUrlSystem" :src="chatStore.systemNoticeConfig.iconUrl" alt="">
+                  <img
+                    class="iconUrlSystem"
+                    :src="chatStore.systemNoticeConfig.iconUrl"
+                    alt=""
+                  />
                 </span>
-                <span class="infoSystem">{{ chatStore.systemNoticeConfig.info }}</span>
+                <span class="infoSystem">{{
+                  chatStore.systemNoticeConfig.info
+                }}</span>
               </div>
             </div>
             <p class="main-box-top-title" @click="showMore" v-else>
-              <authBadge 
+              <authBadge
                 :nickname="nowSession.sessionName"
                 :userId="nowSession.thirdType === 0 ? nowSession.thirdID : null"
-                :groupId="nowSession.thirdType === 1 ? nowSession.thirdID : null"
+                :groupId="
+                  nowSession.thirdType === 1 ? nowSession.thirdID : null
+                "
                 :type="nowSession.thirdType === 0 ? 'user' : 'group'"
-                :afterText="nowSession.thirdType === 1 && nowGroup?.groupCurrenPersonNum > 0 && groupDetail?.groupType ? `(${nowGroup.groupCurrenPersonNum})` : null"
+                :afterText="
+                  nowSession.thirdType === 1 &&
+                  nowGroup?.groupCurrenPersonNum > 0 &&
+                  groupDetail?.groupType
+                    ? `(${nowGroup.groupCurrenPersonNum})`
+                    : null
+                "
                 :showAuthText="true"
               />
             </p>
@@ -1665,275 +1703,307 @@ const handleAddFriend = () => {
         append-to="#main-chat-contain"
       >
         <div class="moredrawer" v-if="!groupDetails">
-          <div class="moredrawer-input">
-            <el-input
-              class="moredrawer-top-search"
-              v-model="searchGroupName"
-              :placeholder="getI18nPath('searchGroupUser')"
-              :prefix-icon="Search"
-              v-if="nowSession.thirdType === 1"
-            />
-          </div>
-          <div class="group-info" v-if="nowSession.thirdType === 1">
+          <template v-if="!showGroupUserListDialog">
+            <div class="moredrawer-input">
+              <el-input
+                class="moredrawer-top-search"
+                v-model="searchGroupName"
+                :placeholder="getI18nPath('searchGroupUser')"
+                :prefix-icon="Search"
+                v-if="nowSession.thirdType === 1"
+              />
+            </div>
+            <div class="group-info" v-if="nowSession.thirdType === 1">
               <div class="group-number">
                 {{ getI18nPath("groupMember") }}
               </div>
               <div class="group-item" @click="showGroupUserList">
-                {{ nowGroup?.groupCurrenPersonNum || 0 }} {{ getI18nPath("groupMemberNum") }} <img src="@/assets/images/icon_arrow.png" class="group-arrow" >
+                {{ nowGroup?.groupCurrenPersonNum || 0 }}
+                {{ getI18nPath("groupMemberNum") }}
+                <img src="@/assets/images/icon_arrow.png" class="group-arrow" />
               </div>
-          </div>
-          <div class="moredrawer-top">
-            <ul class="moredrawer-userlist">
-              <!-- 加上添加按钮显示20个 初始展示20个 查看更多全部展示 -->
-              <template v-if="!showMoreLoading">
-                <li
-                  v-for="(item, index) in visibleMembers"
-                  :key="item.userId || index"
-                  @click.stop="handleUserHeadClick($event, item)"
-                >
-                  <div class="userHead">
-                    <CommonAvatarImage
-                      class="header"
-                      :style="{
-                        border: item.isDeputyGroupMaster
-                          ? '3px solid #07C160'
-                          : item.isGroupMaster
-                            ? '3px solid #EF872B'
-                            : '3px solid transparent',
-                      }"
-                      :url="item.userHeadUrl"
-                      :name="`user-${item.userId}`"
-                    />
-                    <div class="notActive" v-if="item.notActive == 1">
-                      {{ getI18nPath("notReg") }}
+            </div>
+            <div class="moredrawer-top">
+              <ul class="moredrawer-userlist">
+                <!-- 加上添加按钮显示20个 初始展示20个 查看更多全部展示 -->
+                <template v-if="!showMoreLoading">
+                  <li
+                    v-for="(item, index) in visibleMembers"
+                    :key="item.userId || index"
+                    @click.stop="handleUserHeadClick($event, item)"
+                  >
+                    <div class="userHead">
+                      <CommonAvatarImage
+                        class="header"
+                        :style="{
+                          border: item.isDeputyGroupMaster
+                            ? '3px solid #07C160'
+                            : item.isGroupMaster
+                              ? '3px solid #EF872B'
+                              : '3px solid transparent',
+                        }"
+                        :url="item.userHeadUrl"
+                        :name="`user-${item.userId}`"
+                      />
+                      <div class="notActive" v-if="item.notActive == 1">
+                        {{ getI18nPath("notReg") }}
+                      </div>
                     </div>
-                  </div>
-                  <authBadge 
-                    :nickname="item.userMarkName || item.userNick"
-                    :userId="item.userId"
-                    type="user"
-                    :border-radius="12"
+                    <authBadge
+                      :nickname="item.userMarkName || item.userNick"
+                      :userId="item.userId"
+                      type="user"
+                      :border-radius="12"
+                    />
+                  </li>
+                </template>
+                <template v-else>
+                  <!-- 骨架屏显示 -->
+                  <li
+                    v-for="i in 14"
+                    :key="`skeleton-${i}`"
+                    class="skeleton-item"
+                  >
+                    <div class="skeleton-avatar"></div>
+                    <div class="skeleton-text"></div>
+                  </li>
+                </template>
+                <!-- isGroupMaster是否群主 -->
+                <!-- groupUserReport 是否需要审核 -->
+                <!-- thirdType 好友类型  0单聊   1群聊 -->
+                <!-- v-if="moredrawerObj.isGroupMaster || !moredrawerObj.groupUserReport || nowSession.thirdType === 0" -->
+                <li
+                  class="add"
+                  v-if="nowSession.thirdType == 0"
+                  @click="showCard($event, nowSession.thirdID)"
+                >
+                  <CommonAvatarImage
+                    :url="nowSession.sessionPic"
+                    :name="`user-${nowSession.thirdID}`"
+                    alt=""
+                  />
+                  <authBadge
+                    :nickname="nowSession.sessionName"
+                    :userId="
+                      nowSession.thirdType === 0 ? nowSession.thirdID : null
+                    "
+                    :groupId="
+                      nowSession.thirdType === 1 ? nowSession.thirdID : null
+                    "
+                    :type="nowSession.thirdType === 0 ? 'user' : 'group'"
+                    class="session-list-info-name"
                   />
                 </li>
-              </template>
-              <template v-else>
-                <!-- 骨架屏显示 -->
                 <li
-                  v-for="i in 14"
-                  :key="`skeleton-${i}`"
-                  class="skeleton-item"
+                  class="add"
+                  @click="addFriendClcik(nowSession.thirdType, 0)"
                 >
-                  <div class="skeleton-avatar"></div>
-                  <div class="skeleton-text"></div>
+                  <img
+                    src="../assets/images/icon_add.png"
+                    alt=""
+                    style="border: 1px dashed #b3b3b3"
+                  />
+                  <span>{{ getI18nPath("add") }}</span>
                 </li>
-              </template>
-              <!-- isGroupMaster是否群主 -->
-              <!-- groupUserReport 是否需要审核 -->
-              <!-- thirdType 好友类型  0单聊   1群聊 -->
-              <!-- v-if="moredrawerObj.isGroupMaster || !moredrawerObj.groupUserReport || nowSession.thirdType === 0" -->
-              <li
-                class="add"
-                v-if="nowSession.thirdType == 0"
-                @click="showCard($event, nowSession.thirdID)"
-              >
-                <CommonAvatarImage
-                  :url="nowSession.sessionPic"
-                  :name="`user-${nowSession.thirdID}`"
-                  alt=""
-                />
-                <authBadge 
-                  :nickname="nowSession.sessionName"
-                  :userId="nowSession.thirdType === 0 ? nowSession.thirdID : null"
-                  :groupId="nowSession.thirdType === 1 ? nowSession.thirdID : null"
-                  :type="nowSession.thirdType === 0 ? 'user' : 'group'"
-                  class="session-list-info-name"
-                />
-              </li>
-              <li class="add" @click="addFriendClcik(nowSession.thirdType, 0)">
-                <img
-                  src="../assets/images/icon_add.png"
-                  alt=""
-                  style="border: 1px dashed #b3b3b3"
-                />
-                <span>{{ getI18nPath("add") }}</span>
-              </li>
-              <!-- {{ filteredList }} -->
-              <li
-                class="add"
-                @click="addFriendClcik(nowSession.thirdType, 1)"
-                v-if="
-                  moredrawerObj.isGroupMaster ||
-                  (filteredList &&
-                    filteredList.some(
-                      (item) =>
-                        item.isDeputyGroupMaster == 1 &&
-                        item.userId == chatStore.userInfo.id
-                    ))
-                "
-              >
-                <img
-                  src="../assets/images/sc@2x.png"
-                  alt=""
-                  style="border: none; width: 37px; height: 37px"
-                />
-                <span>{{ getI18nPath("deletePeople") }}</span>
-              </li>
-              <div
-                v-if="typeShow && (filteredList?.length || 0) > visibleCount"
-                class="viewMore"
-                @click="increaseVisible"
-              >
-                {{ getI18nPath("seeMore") }}
-                <img
-                  src="../assets/images/icon_arrow.png"
-                  alt=""
-                  style="width: 12px; height: 12px; transform: rotate(90deg)"
-                />
-              </div>
-            </ul>
-            <div class="moredrawer-top-box">
-              <!-- 群组名称部分 -->
-              <template v-if="!showMoreLoading">
-                <div
-                  v-if="nowSession.thirdType === 1"
-                  class="groupNameContainer"
+                <!-- {{ filteredList }} -->
+                <li
+                  class="add"
+                  @click="addFriendClcik(nowSession.thirdType, 1)"
+                  v-if="
+                    moredrawerObj.isGroupMaster ||
+                    (filteredList &&
+                      filteredList.some(
+                        (item) =>
+                          item.isDeputyGroupMaster == 1 &&
+                          item.userId == chatStore.userInfo.id
+                      ))
+                  "
                 >
-                  <div class="top-box-title">
-                    {{ getI18nPath("groupName") }}
-                  </div>
-                  <div style="justify-content: flex-end">
-                    <div v-if="!inputMarkName" class="seesionName-container">
-                      <p class="seesionName">
-                        {{ nowSession.sessionName }}
-                      </p>
-                      <el-icon
-                        size="16"
-                        v-show="moredrawerObj.isGroupMaster"
-                        style="cursor: pointer; color: #7f7f7f"
-                        @click="toggleMarkNameInput"
-                        ><Edit
-                      /></el-icon>
-                    </div>
-                    <input
-                      v-else
-                      v-model="newGroupName"
-                      :placeholder="getI18nPath('inputRemark')"
-                      class="remark-input"
-                      style="width: 100%"
-                      size="small"
-                      ref="groupNameInputRef"
-                      @blur="handleBlur"
-                      @input="handleInput"
-                      @keyup.enter="handleEnter"
-                    />
-                  </div>
+                  <img
+                    src="../assets/images/sc@2x.png"
+                    alt=""
+                    style="border: none; width: 37px; height: 37px"
+                  />
+                  <span>{{ getI18nPath("deletePeople") }}</span>
+                </li>
+                <div
+                  v-if="typeShow && (filteredList?.length || 0) > visibleCount"
+                  class="viewMore"
+                  @click="increaseVisible"
+                >
+                  {{ getI18nPath("seeMore") }}
+                  <img
+                    src="../assets/images/icon_arrow.png"
+                    alt=""
+                    style="width: 12px; height: 12px; transform: rotate(90deg)"
+                  />
                 </div>
-              </template>
-              <!-- 骨架屏显示 -->
-              <div
-                v-if="showMoreLoading && nowSession.thirdType === 1"
-                class="skeleton-box"
-              >
-                <div class="skeleton-title"></div>
-                <div class="skeleton-content"></div>
-              </div>
-              <!-- 群公告部分 -->
-              <template v-if="!showMoreLoading">
+              </ul>
+              <div class="moredrawer-top-box">
+                <!-- 群组名称部分 -->
+                <template v-if="!showMoreLoading">
+                  <div
+                    v-if="nowSession.thirdType === 1"
+                    class="groupNameContainer"
+                  >
+                    <div class="top-box-title">
+                      {{ getI18nPath("groupName") }}
+                    </div>
+                    <div style="justify-content: flex-end">
+                      <div v-if="!inputMarkName" class="seesionName-container">
+                        <p class="seesionName">
+                          {{ nowSession.sessionName }}
+                        </p>
+                        <el-icon
+                          size="16"
+                          v-show="moredrawerObj.isGroupMaster"
+                          style="cursor: pointer; color: #7f7f7f"
+                          @click="toggleMarkNameInput"
+                          ><Edit
+                        /></el-icon>
+                      </div>
+                      <input
+                        v-else
+                        v-model="newGroupName"
+                        :placeholder="getI18nPath('inputRemark')"
+                        class="remark-input"
+                        style="width: 100%"
+                        size="small"
+                        ref="groupNameInputRef"
+                        @blur="handleBlur"
+                        @input="handleInput"
+                        @keyup.enter="handleEnter"
+                      />
+                    </div>
+                  </div>
+                </template>
+                <!-- 骨架屏显示 -->
                 <div
-                  v-if="nowSession.thirdType === 1"
-                  @click="announcementClick(1, {})"
+                  v-if="showMoreLoading && nowSession.thirdType === 1"
+                  class="skeleton-box"
                 >
-                  <div style="overflow: hidden">
+                  <div class="skeleton-title"></div>
+                  <div class="skeleton-content"></div>
+                </div>
+                <!-- 群公告部分 -->
+                <template v-if="!showMoreLoading">
+                  <div
+                    v-if="nowSession.thirdType === 1"
+                    @click="announcementClick(1, {})"
+                  >
+                    <div style="overflow: hidden">
+                      <p class="top-box-title">
+                        {{ getI18nPath("groupAnnouncement") }}
+                      </p>
+                      <p
+                        class="top-box-content"
+                        v-if="!moredrawerObj.groupNoticeLog.noticeContent"
+                      >
+                        {{ getI18nPath("ownerNotSet") }}
+                      </p>
+                      <p class="top-box-content" v-else>
+                        {{
+                          moredrawerObj.groupNoticeLog.noticeContent.replace(
+                            /\\n/g,
+                            "\n"
+                          )
+                        }}
+                      </p>
+                    </div>
+                    <img src="../assets/images/icon_arrow.png" alt="" />
+                  </div>
+                </template>
+                <!-- 群公告骨架屏 -->
+                <div
+                  v-if="showMoreLoading && nowSession.thirdType === 1"
+                  class="skeleton-box"
+                >
+                  <div>
+                    <div
+                      class="skeleton-title"
+                      style="margin-bottom: 8px"
+                    ></div>
+                    <div class="skeleton-content" style="width: 180px"></div>
+                  </div>
+                  <div class="skeleton-arrow"></div>
+                </div>
+                <div v-if="groupQrCodeVisible" @click="showGroupQrCode">
+                  <div>
                     <p class="top-box-title">
-                      {{ getI18nPath("groupAnnouncement") }}
-                    </p>
-                    <p
-                      class="top-box-content"
-                      v-if="!moredrawerObj.groupNoticeLog.noticeContent"
-                    >
-                      {{ getI18nPath("ownerNotSet") }}
-                    </p>
-                    <p class="top-box-content" v-else>
-                      {{
-                        moredrawerObj.groupNoticeLog.noticeContent.replace(
-                          /\\n/g,
-                          "\n"
-                        )
-                      }}
+                      {{ getI18nPath("groupQrCode") }}
                     </p>
                   </div>
                   <img src="../assets/images/icon_arrow.png" alt="" />
                 </div>
-              </template>
-              <!-- 群公告骨架屏 -->
-              <div
-                v-if="showMoreLoading && nowSession.thirdType === 1"
-                class="skeleton-box"
-              >
-                <div>
-                  <div class="skeleton-title" style="margin-bottom: 8px"></div>
-                  <div class="skeleton-content" style="width: 180px"></div>
+                <div v-if="groupManagementVisible" @click="showGroupManagement">
+                  <div>
+                    <p class="top-box-title">
+                      {{ getI18nPath("groupManagement") }}
+                    </p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
                 </div>
-                <div class="skeleton-arrow"></div>
+                <!-- 举报 -->
+                <div @click="reportclcik">
+                  <div>
+                    <p class="top-box-title">{{ getI18nPath("report") }}</p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
+                </div>
               </div>
-              <div v-if="groupQrCodeVisible" @click="showGroupQrCode">
+              <div class="moredrawer-top-box">
                 <div>
-                  <p class="top-box-title">{{ getI18nPath("groupQrCode") }}</p>
+                  <div>
+                    <p class="top-box-title">{{ getI18nPath("pinChat") }}</p>
+                  </div>
+                  <el-switch
+                    :model-value="nowSession.isTop == 1"
+                    @change="changeGroupUserSetting(1)"
+                  />
                 </div>
-                <img src="../assets/images/icon_arrow.png" alt="" />
-              </div>
-              <div v-if="groupManagementVisible" @click="showGroupManagement">
                 <div>
-                  <p class="top-box-title">
-                    {{ getI18nPath("groupManagement") }}
-                  </p>
+                  <div>
+                    <p class="top-box-title">
+                      {{ getI18nPath("msgNoRemind") }}
+                    </p>
+                  </div>
+                  <el-switch
+                    :model-value="nowSession.disturbSetting == 1"
+                    @change="changeGroupUserSetting(2)"
+                  />
                 </div>
-                <img src="../assets/images/icon_arrow.png" alt="" />
-              </div>
-              <!-- 举报 -->
-              <div @click="reportclcik">
-                <div>
-                  <p class="top-box-title">{{ getI18nPath("report") }}</p>
-                </div>
-                <img src="../assets/images/icon_arrow.png" alt="" />
-              </div>
-            
-            </div>
-            <div class="moredrawer-top-box">
-              <div>
-                <div>
-                  <p class="top-box-title">{{ getI18nPath("pinChat") }}</p>
-                </div>
-                <el-switch
-                  :model-value="nowSession.isTop == 1"
-                  @change="changeGroupUserSetting(1)"
-                />
-              </div>
-              <div>
-                <div>
-                  <p class="top-box-title">{{ getI18nPath("msgNoRemind") }}</p>
-                </div>
-                <el-switch
-                  :model-value="nowSession.disturbSetting == 1"
-                  @change="changeGroupUserSetting(2)"
-                />
               </div>
             </div>
-          </div>
-          <p class="moredrawer-btn" @click="delSession">
-            {{ getI18nPath("deleteSession") }}
-          </p>
-          <!-- <p class="moredrawer-btn" @click="deleFriend">删除好友</p> -->
-          <p
-            class="moredrawer-btn"
-            v-if="nowSession.thirdType === 1 && !moredrawerObj.isGroupMaster"
-            @click="exitChat()"
-          >
-            {{ getI18nPath("exitGroup") }}
-          </p>
-          <p class="moredrawer-btn" @click="clearMsg()">
-            {{ getI18nPath("cleanMsgHistory") }}
-          </p>
+            <p class="moredrawer-btn" @click="delSession">
+              {{ getI18nPath("deleteSession") }}
+            </p>
+            <!-- <p class="moredrawer-btn" @click="deleFriend">删除好友</p> -->
+            <p
+              class="moredrawer-btn"
+              v-if="nowSession.thirdType === 1 && !moredrawerObj.isGroupMaster"
+              @click="exitChat()"
+            >
+              {{ getI18nPath("exitGroup") }}
+            </p>
+            <p class="moredrawer-btn" @click="clearMsg()">
+              {{ getI18nPath("cleanMsgHistory") }}
+            </p>
+          </template>
+          <template v-else>
+            <div
+              class="group-user-list-overlay"
+              @click.self="handleOverlayClick"
+            >
+              <div class="group-user-list-panel">
+                <GroupUserList
+                  :groupId="nowSession.thirdID"
+                  :visible="showGroupUserListDialog"
+                  @close="closeGroupUserList"
+                  @back="backToMoreDrawer"
+                />
+              </div>
+            </div>
+          </template>
         </div>
         <div class="moredrawer" v-else>
           <div class="groupNameClass">
@@ -1961,7 +2031,7 @@ const handleAddFriend = () => {
       @getList="submitCreateChartSuccess(nowSession)"
       @changeNewSession="changeNewSession"
     ></createChatList>
-    
+
     <!-- 举报投诉 -->
     <reportItem
       v-if="reportShow"
@@ -1974,7 +2044,7 @@ const handleAddFriend = () => {
       v-model:groupFileShow="groupFileShow"
       :nowSession="nowSession"
     ></groupFileList>
-    
+
     <hebingMsg v-if="chatStore.hebingMsgData.show" />
     <save-file-dialog
       v-if="saveDialogVisible"
@@ -1983,19 +2053,10 @@ const handleAddFriend = () => {
     />
 
     <!-- 群成员列表全屏展示 -->
-    <div v-if="showGroupUserListDialog" class="group-user-list-overlay" @click.self="handleOverlayClick">
-      <div class="group-user-list-panel">
-        <GroupUserList
-          :groupId="nowSession.thirdID"
-          :visible="showGroupUserListDialog"
-          @close="closeGroupUserList"
-          @back="backToMoreDrawer"
-        />
-      </div>
-    </div>
+
     <!-- 直接发起群聊 -->
-    <startGroupChat 
-      v-if="startGroupChatShow" 
+    <startGroupChat
+      v-if="startGroupChatShow"
       :startGroupChatShow="startGroupChatShow"
       @update:startGroupChatShow="startGroupChatShow = $event"
       @changeNewSession="changeNewSession"
@@ -2019,7 +2080,7 @@ const handleAddFriend = () => {
     height: 100%;
     background-color: #f7f7f7;
     overflow-y: scroll;
-    div{
+    div {
       display: flex;
       align-items: center;
       // justify-content: space-between;
@@ -2124,19 +2185,19 @@ const handleAddFriend = () => {
           max-width: calc(100% - 65px);
           display: inline-block;
           cursor: pointer;
-          
+
           // authBadge 组件样式定制 - 确保边框不被切断
           :deep(.auth-container) {
             max-width: 100%;
             display: inline-flex;
             align-items: center;
-            
+
             &.user-auth {
               // 给边框留出足够空间，避免被切断
               max-width: calc(100% - 4px);
               margin: 0 2px;
             }
-            
+
             .nickname {
               text-overflow: ellipsis;
               white-space: nowrap;
@@ -2144,7 +2205,7 @@ const handleAddFriend = () => {
               flex: 1;
               min-width: 0;
             }
-            
+
             .user-auth-icon {
               flex-shrink: 0;
             }
@@ -2158,7 +2219,7 @@ const handleAddFriend = () => {
           justify-content: flex-start;
           gap: 10px;
           app-region: no-drag;
-          .main-box-top-title-text{
+          .main-box-top-title-text {
             color: #5388f4;
             font-size: 16px;
           }
@@ -2294,32 +2355,32 @@ const handleAddFriend = () => {
             margin-top: 8px;
             padding-bottom: 2px;
           }
-          
+
           // authBadge 组件样式定制 - 确保所有容器高度一致
           :deep(.auth-container) {
             justify-content: center;
             margin-top: 2px;
             max-width: 90%;
-            min-height: 20px;           // 统一最小高度
+            min-height: 20px; // 统一最小高度
             display: flex;
             align-items: center;
-            
+
             .nickname {
               font-size: 12px;
               text-align: center;
               overflow: hidden;
               text-overflow: ellipsis;
               white-space: nowrap;
-              line-height: 16px;         // 统一行高
+              line-height: 16px; // 统一行高
             }
-            
+
             // 用户认证样式 - 保持边框但确保高度一致
             &.user-auth {
-              padding: .5px 4px;          // 调整内边距
-              box-sizing: border-box;    // 包含边框在内计算高度
-              min-height: 20px;          // 与普通容器相同的最小高度
+              padding: 0.5px 4px; // 调整内边距
+              box-sizing: border-box; // 包含边框在内计算高度
+              min-height: 20px; // 与普通容器相同的最小高度
             }
-            
+
             .user-auth-icon {
               width: 12px;
               height: 12px;
@@ -2338,18 +2399,18 @@ const handleAddFriend = () => {
           img {
             border-radius: 10px;
           }
-          .session-list-info-name{
+          .session-list-info-name {
             font-size: 13px;
             margin-top: 5px;
             // width: 100%;
             text-overflow: ellipsis;
             overflow: hidden;
             white-space: nowrap;
-            
+
             :deep(.auth-container) {
               max-width: 100%;
               overflow: hidden;
-              
+
               .nickname {
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -2492,40 +2553,40 @@ const handleAddFriend = () => {
       border-top: 1px solid #ebebeb;
       cursor: pointer;
     }
-    .group-info{
+    .group-info {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0px 18px 0px;
       margin-top: 15px;
 
-      .group-number{
-      font-family: PingFang SC;
-      font-weight: 500;
-      font-size: 14px;
-      color: #000000;
-    }
-     .group-item{
-      font-family: PingFang SC;
-      font-weight: 400;
-      font-size: 14px;
-      color: #7F7F7F;
-      display: flex;
-      align-items: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      padding: 4px 8px;
-      border-radius: 4px;
-      
-      &:hover {
-        background-color: rgba(0, 0, 0, 0.05);
-        color: #333;
+      .group-number {
+        font-family: PingFang SC;
+        font-weight: 500;
+        font-size: 14px;
+        color: #000000;
       }
-     }
-     .group-arrow{
-      width: 12px;
-      height: 12px;
-     }
+      .group-item {
+        font-family: PingFang SC;
+        font-weight: 400;
+        font-size: 14px;
+        color: #7f7f7f;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        padding: 4px 8px;
+        border-radius: 4px;
+
+        &:hover {
+          background-color: rgba(0, 0, 0, 0.05);
+          color: #333;
+        }
+      }
+      .group-arrow {
+        width: 12px;
+        height: 12px;
+      }
     }
   }
 
@@ -2755,109 +2816,109 @@ const handleAddFriend = () => {
   outline: none !important;
 }
 .add-button-container {
-    position: relative;
-    margin-left: 10px;
-    cursor: pointer;
-    app-region: no-drag !important;
+  position: relative;
+  margin-left: 10px;
+  cursor: pointer;
+  app-region: no-drag !important;
 }
 .addImg {
-    width: 32px;
-    height: 32px;
-    cursor: pointer;
-    border-radius: 6px;
-    transition: background-color 0.2s ease;
-    
-    &:hover {
-        background-color: rgba(0, 0, 0, 0.05);
-    }
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
 }
 .add-menu-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 99998;
-    background: transparent;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 99998;
+  background: transparent;
 }
 
 .add-menu {
+  position: absolute;
+  top: 50px;
+  right: -5px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 8px;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  min-width: 100px;
+  max-width: 200px;
+  align-items: flex-start;
+  white-space: wrap;
+
+  &::before {
+    content: "";
     position: absolute;
-    top: 50px;
-    right:-5px;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    padding: 8px;
-    z-index: 99999;
-    display: flex;
-    flex-direction: column;
-    min-width: 100px;
-    max-width: 200px;
-    align-items: flex-start;
-    white-space: wrap;
-    
-    &::before {
-        content: '';
-        position: absolute;
-        top: -10px;
-        right: 10px;
-        width: 0;
-        height: 0;
-        border-left: 10px solid transparent;
-        border-right: 10px solid transparent;
-        border-bottom: 10px solid #fff;
-        filter: drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.2));
-    }
-    
-    &::after {
-        content: '';
-        position: absolute;
-        top: -7px;
-        right: 15px;
-        width: 0;
-        height: 0;
-        border-left: 7px solid transparent;
-        border-right: 7px solid transparent;
-    }
+    top: -10px;
+    right: 10px;
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 10px solid #fff;
+    filter: drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.2));
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: -7px;
+    right: 15px;
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+  }
 }
 
 .add-menu-item {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 8px;
-    cursor: pointer;
-    width: 90%;
-    transition: background-color 0.2s ease;
-    white-space: normal;
-    
-    img {
-        width: 20px;
-        height: 20px;
-        margin-right: 5px;
-        transition: filter 0.2s ease;
-    }
-    
-    &:hover {
-        background-color: #3988FF !important;
-        border-radius: 4px;
-        span {
-            color: #fff !important;
-        }
-        
-        img {
-            filter: brightness(0) invert(1);
-        }
-    }
-    
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 8px;
+  cursor: pointer;
+  width: 90%;
+  transition: background-color 0.2s ease;
+  white-space: normal;
+
+  img {
+    width: 20px;
+    height: 20px;
+    margin-right: 5px;
+    transition: filter 0.2s ease;
+  }
+
+  &:hover {
+    background-color: #3988ff !important;
+    border-radius: 4px;
     span {
-        font-size: 14px;
-        color: #333;
-        white-space: normal;
-        word-wrap: break-word;
-        line-height: 1.2;
+      color: #fff !important;
     }
+
+    img {
+      filter: brightness(0) invert(1);
+    }
+  }
+
+  span {
+    font-size: 14px;
+    color: #333;
+    white-space: normal;
+    word-wrap: break-word;
+    line-height: 1.2;
+  }
 }
 .no-transition :deep(.el-drawer__wrapper),
 .no-transition :deep(.el-overlay),
@@ -2911,7 +2972,7 @@ const handleAddFriend = () => {
   right: 0;
   bottom: 0;
   background: transparent;
-  z-index: 2050;  /*层级要高于 moredrawer (2019/2020)，但低于名片 (2111)*/
+  z-index: 2050; /*层级要高于 moredrawer (2019/2020)，但低于名片 (2111)*/
   display: flex;
   justify-content: flex-end;
   /* top 值由 ResizeObserver 动态设置 */
@@ -2930,5 +2991,4 @@ const handleAddFriend = () => {
   margin: 0 10px;
   width: 40%;
 }
-
 </style>

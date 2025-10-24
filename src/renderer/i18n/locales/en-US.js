@@ -757,7 +757,7 @@ export default {
           reportImage: "Please select the photo for the complaint",
           cancel: "Cancel",
           confirm: "Confirm",
-          reportReasonTips: "Please fill in the detailed complaint reason: (required)",
+          reportReasonTips: "Please fill in the detailed complaint reason (2-1000 characters)",
           submitting: "Submitting...",
         },
         SaveFileDialog: {
