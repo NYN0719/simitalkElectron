@@ -20,7 +20,7 @@
         >
           <el-icon><ArrowLeft /></el-icon>
         </el-button>
-        <div class="group-list-title">
+        <div class="group-list-title"  @click="$emit('back', { instant: true })">
             {{ getI18nPath("groupMember") }} 
         </div>
       </div>
