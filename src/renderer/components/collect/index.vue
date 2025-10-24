@@ -51,17 +51,15 @@
         @item-click="handleCardClick"
         @contextmenu="handleSearchResultContextMenu"
       />
-      
       <!-- 正常收藏列表页面 -->
       <template v-else>
-       
         <!-- 顶部标题栏 -->
         <div class="main-header">
           <div class="header-title">
             <h2>{{ getCurrentCategoryLabel() }} ({{ collectionList.length }})</h2>
           </div>
         </div>
-        <div v-if="syncLoading" class="sync-loading-container">
+        <div v-if="syncLoading&&activeCategory!='recent'" class="sync-loading-container">
          <p>
           <el-icon><Loading /></el-icon>
          </p>
@@ -376,6 +374,7 @@ const getCollectFiSize = async () => {
 // 组件挂载时获取数据
 onMounted(async() => {
  getCollectFiSize()
+ getCollectionListByType()
  await syncCollectToTable()
  getCollectionListByType()
 })
