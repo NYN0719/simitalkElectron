@@ -21,7 +21,7 @@
           <el-icon><ArrowLeft /></el-icon>
         </el-button>
         <div class="group-list-title">
-            {{ getI18nPath("groupMember") }} 
+            {{ getI18nPath("groupMember") }} ({{ groupMemberCount }})
         </div>
       </div>
     </div>
