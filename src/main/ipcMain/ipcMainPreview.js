@@ -17,6 +17,10 @@ const previewWindowOptions = {
   titleBarOverlay:{
     color: 'transparent'
   },
+  // 关键：禁止进入全屏，避免主窗口全屏时继承全屏态
+  fullscreenable: false,
+  // 关键：不要设置父窗口，避免在 macOS 全屏空间中被系统拉成全屏且隐藏交通灯
+  parent: null,
 };
 
 const qrCodeWindowOptions = {
@@ -30,6 +34,8 @@ const qrCodeWindowOptions = {
     color: 'transparent'
   },
   resizable: false,
+  fullscreenable: false,
+  parent: null,
 };
 
 // 监听预览请求
