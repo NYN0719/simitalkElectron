@@ -19,13 +19,18 @@ const getAllUtilsTransData = () => {
 // 翻译会话内容 使用message.main.utils 中的数据
 const translateSessionContent = (allUtilsTransData,item) => {
     if(item.thirdID === 'system'){
+        // 检查 sessionContent 是否存在
+        if (!item.sessionContent) {
+          return "";
+        }
+        
         try {
           const content = JSON.parse(item.sessionContent);
           const locale = localStorage.getItem('language');
           return content[locale] || "";
         } catch (error) {
-          console.error("JSON.parse error", error);
-          return "";
+          // 非 JSON 格式的会话内容直接返回原字符串（如 "[新消息]"）
+          return item.sessionContent || "";
         }
     }
     const { getI18nPath } = useI18nPath('message.main.utils');
