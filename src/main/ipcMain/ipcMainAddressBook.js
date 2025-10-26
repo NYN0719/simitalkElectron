@@ -17,6 +17,8 @@ const addressBookWindowOptions = {
     color: "transparent",
   },
   resizable: true,
+  fullscreenable: false,
+  parent: null,
 };
 
 // 监听通讯录管理窗口打开请求

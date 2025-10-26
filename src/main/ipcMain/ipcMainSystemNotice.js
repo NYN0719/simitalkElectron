@@ -31,7 +31,6 @@ ipcMain.on("open-system-notice-info", async (event, data) => {
     const window = windowManager.createWindow('SystemNoticeInfo', {
         width: 380,
         height: 500,
-        
         frame: true,
         alwaysOnTop: true,
         resizable: false,
@@ -39,6 +38,8 @@ ipcMain.on("open-system-notice-info", async (event, data) => {
         focusable: true,
         show: false,
         alwaysOnTop: true,
+        fullscreenable: false,
+        parent: null,
         titleBarStyle: "hidden",
         titleBarOverlay: process.platform !== "darwin" ? {
             color: "#00000000",

@@ -23,6 +23,8 @@ const chatPreviewWindowOptions = {
   } : {
     color: "transparent",
   },
+  fullscreenable: false,
+  parent: null,
 };
 
 // 打开聊天预览窗口
