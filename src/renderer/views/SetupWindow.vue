@@ -43,8 +43,6 @@
 
         <!-- 关于我们 -->
         <AboutSimi v-if="activeTab === 'aboutUs'" />
-
-        <NewFriendSetting v-if="activeTab === 'newFriend'" />
       </div>
     </div>
   </div>
@@ -62,7 +60,6 @@ import GeneralSetting from "@/components/settingWindow/generalSetting.vue";
 import NoticeSetting from "@/components/settingWindow/noticeSetting.vue";
 import ShortcutSetting from "@/components/settingWindow/shortcutSetting.vue";
 import AboutSimi from "@/components/settingWindow/aboutSimi.vue";
-import NewFriendSetting from "@/components/settingWindow/newFriendSetting.vue";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron?.ipcRenderer;
 import account from '@/assets/account.png'
@@ -104,11 +101,6 @@ const tabs = ref([
     label: "aboutUs",
     img: gy
   },
-  {
-    key: "newFriend",
-    label: "newFriend",
-    img: gy
-  }
 ]);
 
 onMounted(async () => {
