@@ -22,9 +22,8 @@
           <!-- <el-icon v-else class="loading-spin" @click.top><Loading /></el-icon> -->
         </div>
       </div>
-      <div v-else :key="'image'">
+      <div v-else :key="'image'" :style="imageStyle" class="image-wrapper">
         <img
-          :style="imageStyle"
           :src="encodeFileUrl(chatItem.localUrl)"
           class="content-img"
           fit="cover"
@@ -159,8 +158,8 @@ const imageStyle = computed(() => {
     // width = Math.max(width, 100);
     // height = Math.max(height, 100);image.png
     return {
-      // width: width + "px",
-      // height: height + "px",
+      width: width + "px",
+      height: height + "px",
       cursor: "pointer",
       display: "flex",
       alignItems: "center",
@@ -181,14 +180,19 @@ const imageStyle = computed(() => {
 :deep(.el-image-viewer__close){
   app-region: no-drag;
 }
+.image-wrapper{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .content-img {
-  width: auto;
-  height: auto;
-  max-width: 250px;
-  max-height: 300px;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
   cursor: pointer;
   display: block;
-  object-fit: contain;
+  object-fit: cover;
   :deep(.el-image-viewer__wrapper) {
     top: 5% !important;
     left: 5% !important;
