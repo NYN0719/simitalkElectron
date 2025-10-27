@@ -1034,6 +1034,15 @@ export default {
           pleaseSelectFriends:'請選擇好友',
 
         },
+        settingWindow: {
+          newFriendSetting: {
+            friendsAndPrivacy: "好友與隱私",
+            friendsAndPrivacyDesc: "加我為好友的驗證方式",
+            newFriendWelcome: "新好友歡迎語",
+            newFriendWelcomeDesc: "加我為好友後給對方的歡迎內容",
+            manage: "管理",
+          },
+        },
         addFriendReqDialog: {
           addFriendTittle: "發送好友申請信息",
           sendGreet: "跟新朋友打個招呼吧！",
@@ -1184,8 +1193,10 @@ export default {
           copy: '複製',
           phoneNumber: '賬號',
           generalSettings: '通用',
-          aboutUs: '關於SimiTalk',
           generalSettingsDesc: '管理應用的基本設置和通知選項',
+          permissions: '權限設置',
+          permissionsDesc: '管理應用權限和系統訪問設置',
+          aboutUs: '關於SimiTalk',
           notice: '通知',
           languageSettingsDesc: '設置應用界面語言和翻譯選項',
           accountSettings: '賬戶設置',
@@ -1230,6 +1241,7 @@ export default {
           windowShown: '窗口已顯示',
           hideWindowConfirm: '隱藏窗口後，您需要從主窗口重新打開設置。確定要隱藏嗎？',
           phoneNumber: '賬號',
+          permissions: '權限設置',
           shortcuts: '快捷鍵',
           notice: '通知',
           aboutUs: '關於SimiTalk',
@@ -1364,6 +1376,19 @@ export default {
         },
         reportNoticeWindow: {
           title: "舉報",
+        },
+        newMessageManageWindow: {
+          title: "歡迎語設置",
+          addNew: "新增",
+          enableWelcome: "開啟新好友歡迎語",
+          enableWelcomeDesc: "開啟後，新好友添加成功時將自動發送全部的歡迎語消息內容",
+          textMessage: "文字消息(No.{index})",
+          imageMessage: "圖片消息(No.{index})",
+          videoMessage: "視頻消息(No.{index})",
+          inputPlaceholder: "請輸入文本消息",
+          text: "文本",
+          image: "圖片",
+          video: "視頻",
         },
 
       },

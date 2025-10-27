@@ -547,6 +547,34 @@ ipcMain.on('focus-main-window', (event) => {
   }
 });
 
+ipcMain.on('open-new-message-manage-window', (event) => {
+  const newMessageManageWindowOptions = {
+    width: 600,
+    height: 600,
+    minWidth: 600,
+    minHeight: 600,
+    maximizable: false,
+    minimizable: false,
+    backgroundColor: '#fff',
+    frame: true,
+    autoHideMenuBar: true,
+    titleBarStyle: 'hidden',
+    fullscreenable: false,
+    titleBarOverlay: process.platform !== "darwin" ? {
+      color: "#00000000",
+      height: 30
+    } : {
+      color: "transparent",
+    },
+  };
+  const newMessageManageWindow = windowManager.createWindow(
+    'new-message-manage-window',
+    newMessageManageWindowOptions,
+    'newMessageManage',
+    {}
+  );
+});
+
 export {
   notifyRenderer,
   createFriendTables,

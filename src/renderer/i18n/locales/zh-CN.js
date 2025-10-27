@@ -1036,7 +1036,16 @@ export default {
           creatChatSuces:'创建群聊成功',
           creatChatFail:'创建群聊失败',
           pleaseSelectFriends:'请选择好友',
-        }
+        },
+        settingWindow: {
+          newFriendSetting: {
+            friendsAndPrivacy: "好友与隐私",
+            friendsAndPrivacyDesc: "加我为好友的验证方式",
+            newFriendWelcome: "新好友欢迎语",
+            newFriendWelcomeDesc: "加我为好友后给对方的欢迎内容",
+            manage: "管理",
+          },
+        },
       },
       hook: {
         useBlack: {
@@ -1178,6 +1187,8 @@ export default {
           phoneNumber: "账号",
           generalSettings: "通用",
           generalSettingsDesc: "管理应用的基本设置和通知选项",
+          permissions: "权限设置",
+          permissionsDesc: "管理应用权限和系统访问设置",
           notice: "通知",
           languageSettingsDesc: "设置应用界面语言和翻译选项",
           accountSettings: "账户设置",
@@ -1224,6 +1235,7 @@ export default {
           hideWindowConfirm:
             "隐藏窗口后，您需要从主窗口重新打开设置。确定要隐藏吗？",
           phoneNumber: "账号",
+          permissions: "权限设置",
           shortcuts: "快捷键",
           notice: "通知",
           aboutUs: "关于SimiTalk",
@@ -1359,6 +1371,19 @@ export default {
         },
         reportNoticeWindow: {
           title: "举报",
+        },
+        newMessageManageWindow: {
+          title: "欢迎语设置",
+          addNew: "新增",
+          enableWelcome: "开启新好友欢迎语",
+          enableWelcomeDesc: "开启后，新好友添加成功时将自动发送全部的欢迎语消息内容",
+          textMessage: "文字消息(No.{index})",
+          imageMessage: "图片消息(No.{index})",
+          videoMessage: "视频消息(No.{index})",
+          inputPlaceholder: "请输入文本消息",
+          text: "文本",
+          image: "图片",
+          video: "视频",
         },
       },
       composables: {

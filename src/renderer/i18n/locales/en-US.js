@@ -1064,6 +1064,15 @@ export default {
           creatChatFail:'Create group failed',
           pleaseSelectFriends:'Please select friends',
         },
+        settingWindow: {
+          newFriendSetting: {
+            friendsAndPrivacy: "Friends & Privacy",
+            friendsAndPrivacyDesc: "Friend request verification method",
+            newFriendWelcome: "New Friend Welcome Message",
+            newFriendWelcomeDesc: "Welcome message sent to new friends",
+            manage: "Manage",
+          },
+        },
       },
       hook: {
         useBlack: {
@@ -1212,9 +1221,11 @@ export default {
           copy: "Copy",
           phoneNumber: "Account number",
           generalSettings: "General",
-          aboutUs: "About SimiTalk",
           generalSettingsDesc:
             "Manage basic app settings and notification options",
+          permissions: "Permissions",
+          permissionsDesc: "Manage app permissions and system access settings",
+          aboutUs: "About SimiTalk",
           notice: "Notice",
           languageSettingsDesc:
             "Set app interface language and translation options",
@@ -1266,6 +1277,7 @@ export default {
           hideWindowConfirm:
             "After hiding the window, you need to reopen settings from the main window. Are you sure you want to hide it?",
           phoneNumber: "Account",
+          permissions: "Permissions",
           shortcuts: "Shortcuts",
           notice: "Notification",
           aboutUs: "About SimiTalk",
@@ -1435,6 +1447,19 @@ export default {
         },
         reportNoticeWindow: {
           title: "Report",
+        },
+        newMessageManageWindow: {
+          title: "Welcome Message Settings",
+          addNew: "Add",
+          enableWelcome: "Enable New Friend Welcome Message",
+          enableWelcomeDesc: "When enabled, all welcome messages will be automatically sent when a new friend is successfully added",
+          textMessage: "Text Message (No.{index})",
+          imageMessage: "Image Message (No.{index})",
+          videoMessage: "Video Message (No.{index})",
+          inputPlaceholder: "Please enter text message",
+          text: "Text",
+          image: "Image",
+          video: "Video",
         },
       },
       composables: {

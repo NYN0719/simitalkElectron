@@ -1034,6 +1034,15 @@ export default {
             creatChatFail:'Создание группы失败',
             pleaseSelectFriends:'Пожалуйста, выберите друзей',
           },
+          settingWindow: {
+            newFriendSetting: {
+              friendsAndPrivacy: "Друзья и конфиденциальность",
+              friendsAndPrivacyDesc: "Метод подтверждения запросов в друзья",
+              newFriendWelcome: "Приветственное сообщение для новых друзей",
+              newFriendWelcomeDesc: "Приветственное содержание, отправляемое новым друзьям",
+              manage: "Управление",
+            },
+          },
         },
         hook: {
           useBlack: {
@@ -1175,6 +1184,8 @@ export default {
             phoneNumber: 'Аккаунт',
             generalSettings: 'Общие',
             generalSettingsDesc: 'Управление основными настройками приложения и опциями уведомлений',
+            permissions: 'Настройки разрешений',
+            permissionsDesc: 'Управление разрешениями приложения и настройками доступа к системе',
             notice: 'Уведомления',
             languageSettingsDesc: 'Настройка языка интерфейса приложения и опций перевода',
             accountSettings: 'Настройки аккаунта',
@@ -1220,6 +1231,7 @@ export default {
             windowShown: 'Окно показано',
             hideWindowConfirm: 'После скрытия окна вам нужно будет заново открыть настройки из главного окна. Скрыть?',
             phoneNumber: 'Аккаунт',
+            permissions: 'Настройки разрешений',
             shortcuts: 'Горячие клавиши',
             notice: 'Уведомления',
             aboutUs: 'О SimiTalk',
@@ -1354,6 +1366,19 @@ export default {
         },
         reportNoticeWindow: {
           title: "Пожаловки",
+        },
+        newMessageManageWindow: {
+          title: "Настройки приветствия",
+          addNew: "Добавить",
+          enableWelcome: "Включить приветственное сообщение для новых друзей",
+          enableWelcomeDesc: "При включении все приветственные сообщения будут автоматически отправлены при успешном добавлении нового друга",
+          textMessage: "Текстовое сообщение (No.{index})",
+          imageMessage: "Изображение (No.{index})",
+          videoMessage: "Видео (No.{index})",
+          inputPlaceholder: "Пожалуйста, введите текстовое сообщение",
+          text: "Текст",
+          image: "Изображение",
+          video: "Видео",
         },
       },
       composables: {
