@@ -26,6 +26,7 @@ import GroupManager from '../SQLite/groupManager'
 import SessionManager from '../SQLite/sessionManager.ts'
 import BlacklistManager from '../SQLite/blacklistManager'
 import '../localMessage/index'
+import FileDownloader from '../file/commonFileSliceDown'
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }
@@ -573,6 +574,17 @@ ipcMain.on('open-new-message-manage-window', (event) => {
     'newMessageManage',
     {}
   );
+});
+
+ipcMain.handle('download-private-file', async (event, url) => {
+  const fileSliceDownloader = new FileDownloader({
+    downloadId:Date.now(),
+    fileUrl:url,
+    isNeedSignature: true,
+  })
+  await fileSliceDownloader.start();
+  const localUrl = fileSliceDownloader.getDownloadLocalPath();
+  return localUrl;
 });
 
 export {

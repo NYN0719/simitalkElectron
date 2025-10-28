@@ -374,6 +374,7 @@ export default {
           remark: "Remark",
           noRemark: "No remark",
           label: "Label",
+          notAcceptFriendReq: "The other party is not accepting friend requests for now",
         },
         announcement: {
           //Group announcement
@@ -1072,6 +1073,11 @@ export default {
             newFriendWelcomeDesc: "Welcome message sent to new friends",
             manage: "Manage",
           },
+          newFriendSelect: {
+            requireApproval: "Require my approval",
+            autoAccept: "Auto accept",
+            autoReject: "Auto reject",
+          },
         },
       },
       hook: {
@@ -1460,6 +1466,15 @@ export default {
           text: "Text",
           image: "Image",
           video: "Video",
+          maxLimit: "You can add up to 10 messages",
+          updateFailed: "Update failed",
+          deleteFailed: "Delete failed",
+          moveUpFailed: "Move up failed",
+          moveDownFailed: "Move down failed",
+          deleteConfirmTitle: "Confirm Delete",
+          deleteConfirmMessage: "Are you sure you want to delete this welcome message?",
+          confirm: "Confirm",
+          cancel: "Cancel",
         },
       },
       composables: {

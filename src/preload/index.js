@@ -45,6 +45,7 @@ const api = {
     }
   },
 
+  downloadPrivateFile: (url) => ipcRenderer.invoke('download-private-file', url),
   // 读取文件内容
   readFile: (url) => ipcRenderer.invoke('read-file', url),
   downloadFile: (url) => ipcRenderer.invoke('download-file', url),

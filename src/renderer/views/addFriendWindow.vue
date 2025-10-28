@@ -264,7 +264,9 @@ const addFriendSend = async () => {
     ElMessage.success(getI18nPath("sendSuccess"));
     // 保持窗口模式：发送完成不强制关闭窗口
     sendAddFriendDialogTableVisible.value = false;
-  } else {
+  } else if(userAddFriendObj.resultCode === "ER624"){
+    ElMessage.error(getI18nPath("notAcceptFriendReq"));
+  }else {
     ElMessage.error(userAddFriendObj.resultDesc);
   }
 };

@@ -1,14 +1,14 @@
 <template>
     <div class="language-selector">
         <div class="selector-display" @click="toggleDropdown" :class="{ 'active': showDropdown }">
-            <span>{{ currentLanguage }}</span>
+            <span>{{ getCurrentFriendOptionLabel() }}</span>
             <div class="custom-dropdown-icon" :class="{ 'rotate': showDropdown }">
                 <img src="@/assets/images/cletct.png" alt="">
             </div>
         </div>
         <div v-if="showDropdown" class="dropdown-menu">
             <div v-for="option in friendOption" :key="option.value" class="dropdown-item"
-                :class="{ 'selected': locale === option.value }" @click="handleCommand(option.value)">
+                :class="{ 'selected': configValue == option.value }" @click="handleCommand(option.value)">
                 <span class="option-text">{{ option.label }}</span>
             </div>
         </div>
@@ -16,15 +16,17 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import useI18nPath from "@/hook/useI18n";
+import { useAsyncData } from "@/api";
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { locale } = useI18n()
 const { ipcRenderer } = window.electron
 
-const showDropdown = ref(false)
+const showDropdown = ref(false);
+const configValue = ref(0);
 
 const props = defineProps({
     languageType: {
@@ -33,18 +35,41 @@ const props = defineProps({
     }
 })
 
+onMounted(() => {
+    getConfig();
+});
+
+const getConfig = async () => {
+    const res = await useAsyncData("getFriendAutoProcessStrategy", {});
+    if(res.resultCode === "200"){
+        configValue.value = res.content.friendAutoProcessStrategy;
+    }
+};
+
 // 语言选项
-const friendOption = [
-    { value: '0', label: '默认' },
-    { value: '1', label: '自动通过' },
-    { value: '2', label: '自动拒绝' },
-]
+const friendOption = ref([
+    { value: 0, label: getI18nPath('requireApproval') },
+    { value: 1, label: getI18nPath('autoAccept') },
+    { value: 2, label: getI18nPath('autoReject') },
+])
 
 // 切换下拉菜单
 const toggleDropdown = () => {
     showDropdown.value = !showDropdown.value
 }
 
+const getCurrentFriendOptionLabel = () => {
+    return friendOption.value.find(option => option.value == configValue.value)?.label || '';
+}
+
+const handleCommand = async(value) => {
+    showDropdown.value = false;
+    await useAsyncData("setFriendAutoProcessStrategy", {
+        strategy: value,
+    });
+    getConfig();
+    
+}
 
 // 点击外部关闭下拉菜单
 document.addEventListener('click', (e) => {

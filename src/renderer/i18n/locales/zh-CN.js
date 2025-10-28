@@ -369,6 +369,7 @@ export default {
           remark: "备注",
           noRemark: "暂无备注",
           label: "标签",
+          notAcceptFriendReq: "对方暂不接受好友请求",
         },
         announcement: {
           //群公告
@@ -1045,6 +1046,11 @@ export default {
             newFriendWelcomeDesc: "加我为好友后给对方的欢迎内容",
             manage: "管理",
           },
+          newFriendSelect: {
+            requireApproval: "需要我同意",
+            autoAccept: "自动通过",
+            autoReject: "自动拒绝",
+          },
         },
       },
       hook: {
@@ -1384,6 +1390,15 @@ export default {
           text: "文本",
           image: "图片",
           video: "视频",
+          maxLimit: "最多添加10条消息",
+          updateFailed: "修改失败",
+          deleteFailed: "删除失败",
+          moveUpFailed: "上移失败",
+          moveDownFailed: "下移失败",
+          deleteConfirmTitle: "确认删除",
+          deleteConfirmMessage: "确定要删除该条欢迎语消息吗？",
+          confirm: "确定",
+          cancel: "取消",
         },
       },
       composables: {

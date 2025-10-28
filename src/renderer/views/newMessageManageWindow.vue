@@ -11,7 +11,7 @@
                     <span class="setting-desc">{{ getI18nPath('enableWelcomeDesc') }}</span>
                 </div>
                 <div class="setting-control">
-                    <el-switch v-model="switchValue" />
+                    <el-switch @change="handleSwitchChange" v-model="switchValue" />
                 </div>
             </div>
         </div>
@@ -31,29 +31,34 @@
                     <template v-else-if="item.type === 'video'">{{ getI18nPath('videoMessage', { index: index + 1 }) }}</template>
                 </div>
                 <div class="operates">
-                    <div class="operate-item" @click="moveUp(index)">
+                    <div class="operate-item" @click="moveUp(index)" v-if="index > 0">
                         <img src="@/assets/images/settings/up.png" alt="上" />
                     </div>
-                    <div class="operate-item" @click="moveDown(index)">
+                    <div class="operate-item" @click="moveDown(index)" v-if="index < messageList.length - 1">
                         <img src="@/assets/images/settings/down.png" alt="下"/>
                     </div>
-                    <div class="operate-item" @click="editMessage(item)">
+                    <div class="operate-item" @click="editMessage(item)" v-if="item.type === 'text'">
                         <img src="@/assets/images/settings/edit.png" alt="编辑"/>
                     </div>
-                    <div class="operate-item" @click="deleteMessage(index)">
+                    <div class="operate-item" @click="deleteMessage(item)">
                         <img src="@/assets/images/settings/delete.png" alt="删除"/>
                     </div>
                 </div>
             </div>
             <!-- 文本类型 - 编辑模式 -->
             <div v-if="item.type === 'text' && item.isEditing" class="content">
-                <textarea
+                <el-input
+                    type="textarea"
+                    autosize
+                    resize="none"
+                    maxlength="2000"
+                    :show-word-limit="true"
                     v-model="item.content"
                     class="text-input"
                     @blur="saveTextMessage(item)"
                     ref="textInputRef"
                     :placeholder="getI18nPath('inputPlaceholder')"
-                ></textarea>
+                ></el-input>
             </div>
             <!-- 文本类型 - 显示模式 -->
             <div v-else-if="item.type === 'text'" class="content">
@@ -61,12 +66,12 @@
             </div>
             <!-- 图片类型 -->
             <div v-else-if="item.type === 'image'" class="content">
-                <img :src="item.content" alt="图片" class="preview-image" />
+                <img :src="`file://${item.localUrl}`" alt="图片" class="preview-image" />
             </div>
             <!-- 视频类型 -->
             <div v-else-if="item.type === 'video'" class="content">
                 <video
-                    :src="item.content"
+                    :src="`file://${item.localUrl}`"
                     class="preview-video"
                     controls
                 ></video>
@@ -113,12 +118,18 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, nextTick } from "vue";
+import { ref, onMounted, onUnmounted, nextTick, watch,getCurrentInstance } from "vue";
 import useI18nPath from "@/hook/useI18n";
+import { uploadImge, useAsyncData,uploadFile } from "@/api";
+import { getUserState, setUserState, setUserStateSync } from "@/store/userStore";
+import base64ToFile from "@/common/utils/base64ToFile";
+
+const { proxy } = getCurrentInstance();
+const $message = proxy?.$message;
 
 const { getI18nPath } = useI18nPath("message.renderer.views.newMessageManageWindow");
 
-const switchValue = ref(false);
+const switchValue = ref(0);
 const messageList = ref([]);
 const popupPosition = ref({ x: 0, y: 0 });
 const imageInputRef = ref(null);
@@ -127,9 +138,38 @@ const textInputRef = ref(null);
 let messageIdCounter = 0;
 const showPopup = ref(false);
 
+onMounted(() => {
+    getWelcomeMessageList();
+    getConfig();
+});
+
+watch(messageList, (newVal) => {
+    setUserStateSync("welcomeMessageList", JSON.parse(JSON.stringify(newVal)));
+});
+
+const getConfig = async () => {
+    const res = await useAsyncData("getUserConfig", {});
+    console.log("res", res);
+    if(res.resultCode === "200"){
+        // switchValue.value = res.content.data.welcomeMessageSwitch;
+        switchValue.value = !!res.content.data.welcomeSwitch;
+    }
+};
+
+const handleSwitchChange = async (value) => {
+    const res = await useAsyncData("updateUserWelcomeConfig", {
+        welcome: value ? 1 : 0,
+    });
+    getConfig();
+};
+
 // 处理添加消息按钮点击
 const handleAddMessage = (event) => {
     event.stopPropagation();
+    if(messageList.value.length >= 10){
+        $message.error(getI18nPath('maxLimit'));
+        return;
+    }
 
     // 弹窗尺寸（需要与CSS中的样式匹配）
     const popupWidth = 140; // 弹窗宽度
@@ -172,8 +212,6 @@ const handleAddMessage = (event) => {
 
 // 选择消息类型
 const selectMessageType = (type) => {
-    console.log("选择的消息类型:", type);
-
     // 根据类型执行不同的操作
     switch (type) {
         case "text":
@@ -197,7 +235,6 @@ const selectMessageType = (type) => {
 // 添加文本消息
 const addTextMessage = () => {
     const newMessage = {
-        id: ++messageIdCounter,
         type: "text",
         content: "",
         isEditing: true,
@@ -217,63 +254,92 @@ const addTextMessage = () => {
 };
 
 // 保存文本消息
-const saveTextMessage = (item) => {
-    if (item.content.trim()) {
-        item.isEditing = false;
-        console.log("保存文本消息:", item.content);
-        // 这里可以添加保存到后端的逻辑
-    } else {
-        // 如果内容为空，删除该项
-        const index = messageList.value.findIndex((msg) => msg.id === item.id);
-        if (index !== -1) {
-            messageList.value.splice(index, 1);
+const saveTextMessage = async (item) => {
+    console.log("item", item);
+    if(item.id){
+        const res = await useAsyncData("updateWelcomeMessage", {
+            id: item.id,
+            content: item.content,
+        });
+        if(res.resultCode === "200"){
+            getWelcomeMessageList();
+        }else{
+            $message.error(getI18nPath('updateFailed'));
+        }
+    }else {
+        if (item.content.trim()) {
+            item.isEditing = false;
+            console.log("保存文本消息:", item.content);
+            addWelcomeMessage({
+                messageType: 0,
+                content: item.content,
+            });
+        } else {
+            // 如果内容为空，删除该项
+            const index = messageList.value.findIndex((msg) => msg.id === item.id);
+            if (index !== -1) {
+                messageList.value.splice(index, 1);
+            }
         }
     }
 };
 
 // 处理图片选择
-const handleImageSelect = (event) => {
+const handleImageSelect = async(event) => {
     const file = event.target.files[0];
-    if (file) {
-        // 创建预览URL
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const newMessage = {
-                id: ++messageIdCounter,
-                type: "image",
-                content: e.target.result,
-                file: file,
-                isEditing: false,
-            };
-            messageList.value.push(newMessage);
-            console.log("添加图片消息:", file.name);
-            // 这里可以添加上传到服务器的逻辑
-        };
-        reader.readAsDataURL(file);
+    const res = await uploadImge(file);
+    if(res.resultCode == "200"){
+        addWelcomeMessage({
+            messageType: 1,
+            imageUrl: res.content.fileUrl,
+            smallImageUrl: res.content.fileThumbnailUrl,
+            reduceImageUrl: res.content.fileReduceUrl,
+            fileName: res.content.fileName,
+            imageSuffix: res.content.fileSuffix,
+            imageWidth: res.content.fileWidth,
+            imageHeight: res.content.fileHeight,
+            smallImageWidth: res.content.thumbnailFileWidth,
+            smallImageHeight: res.content.thumbnailFileHeight,
+            reduceImageWidth: res.content.reduceFileWidth,
+            reduceImageHeight: res.content.reduceFileHeight,
+        })
     }
     // 清空input，允许重复选择同一文件
     event.target.value = "";
 };
 
 // 处理视频选择
-const handleVideoSelect = (event) => {
+const handleVideoSelect = async(event) => {
     const file = event.target.files[0];
     if (file) {
+        let videoImageUrl = "",videoImageWidth = "",videoImageHeight = "";
+        const cover = await window.electron.ipcRenderer.invoke('capture-first-frame', file.path);
+        const imgfile = base64ToFile(cover, "chatImage.png");
+        const coverResult = await uploadImge(imgfile);
+        if(coverResult.resultCode == "200"){
+            videoImageUrl = coverResult.content.fileUrl;
+            videoImageWidth = coverResult.content.fileWidth;
+            videoImageHeight = coverResult.content.fileHeight;
+        }
+
         // 创建预览URL
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const newMessage = {
-                id: ++messageIdCounter,
-                type: "video",
-                content: e.target.result,
-                file: file,
-                isEditing: false,
-            };
-            messageList.value.push(newMessage);
-            console.log("添加视频消息:", file.name);
-            // 这里可以添加上传到服务器的逻辑
-        };
-        reader.readAsDataURL(file);
+        const result = await window.electron.ipcRenderer.invoke('start-common-upload-file', {
+            uploadId: Date.now(),
+            filePath: file.path,
+            fileName: file.name,
+            chunkSize: 5 * 1024 * 1024,
+        });
+        if(result.success){
+            addWelcomeMessage({
+                messageType: 13,
+                videoUrl: result.uploadUrl,
+                videoImageUrl: videoImageUrl,
+                videoSuffix: file.name.split('.').pop(),
+                videoSize: file.size,
+                videoImageWidth: videoImageWidth,
+                videoImageHeight: videoImageHeight,
+            })
+        }
     }
     // 清空input，允许重复选择同一文件
     event.target.value = "";
@@ -306,25 +372,107 @@ const editMessage = (item) => {
 };
 
 // 删除消息
-const deleteMessage = (index) => {
-    messageList.value.splice(index, 1);
+const deleteMessage = async (item) => {
+    try {
+        await proxy.$confirm(
+            getI18nPath('deleteConfirmMessage'),
+            getI18nPath('deleteConfirmTitle'),
+            {
+                confirmButtonText: getI18nPath('confirm'),
+                cancelButtonText: getI18nPath('cancel'),
+                type: 'warning',
+            }
+        );
+        
+        const res = await useAsyncData("deleteWelcomeMessage", {
+            id: item.id,
+        });
+        if(res.resultCode === "200"){
+            getWelcomeMessageList();
+        }else{
+            $message.error(getI18nPath('deleteFailed'));
+        }
+    } catch (error) {
+        // 用户取消删除
+        console.log('取消删除');
+    }
 };
 
 // 上移
-const moveUp = (index) => {
-    if (index > 0) {
-        const temp = messageList.value[index];
-        messageList.value[index] = messageList.value[index - 1];
-        messageList.value[index - 1] = temp;
+const moveUp = async(index) => {
+    const msgSort = messageList.value[index].msgSort;
+    messageList.value[index].msgSort = messageList.value[index-1].msgSort;
+    messageList.value[index-1].msgSort = msgSort;
+    const res = await useAsyncData("updateWelcomeMessageSort", {sortData:JSON.stringify(messageList.value.map(item=>({
+        id:item.id,
+        msgSort:item.msgSort,
+    })))});
+    if(res.resultCode === "200"){
+        getWelcomeMessageList();
+    }else{
+        $message.error(getI18nPath('moveUpFailed'));
     }
 };
 
 // 下移
-const moveDown = (index) => {
-    if (index < messageList.value.length - 1) {
-        const temp = messageList.value[index];
-        messageList.value[index] = messageList.value[index + 1];
-        messageList.value[index + 1] = temp;
+const moveDown = async (index) => {
+    const msgSort = messageList.value[index].msgSort;
+    messageList.value[index].msgSort = messageList.value[index+1].msgSort;
+    messageList.value[index+1].msgSort = msgSort;
+    const res = await useAsyncData("updateWelcomeMessageSort", {sortData:JSON.stringify(messageList.value.map(item=>({
+        id:item.id,
+        msgSort:item.msgSort,
+    })))});
+    if(res.resultCode === "200"){
+        getWelcomeMessageList();
+    }else{
+        $message.error(getI18nPath('moveDownFailed'));
+    }
+};
+
+const addWelcomeMessage = async (data) => {
+    const res = await useAsyncData("addWelcomeMessage", data);
+    if(res.resultCode === "200"){
+        // messageList.value = res.content;
+        getWelcomeMessageList();
+    }
+};
+
+const getWelcomeMessageList = async () => {
+    const res = await useAsyncData("getWelcomeMessageList", {});
+    if(res.resultCode === "200"){
+        let newMessageList = res.content.data.map(item=>{
+            return {
+                ...item,
+                type: item.messageType === 1 ? "image" : item.messageType === 13 ? "video" : "text",
+            }
+        });
+        let localMessageList = await getUserState("welcomeMessageList") || [];
+        console.log("localMessageList", localMessageList);
+        newMessageList.forEach(item=>{
+            if(item.messageType === 1){
+                item.localUrl = localMessageList.find(localItem=>localItem.id === item.id)?.localUrl;
+                if(!item.localUrl){
+                    downloadFile(item.id,item.reduceImageUrl);
+                }
+            }else if(item.messageType === 13){
+                item.localUrl = localMessageList.find(localItem=>localItem.id === item.id)?.localUrl;
+                if(!item.localUrl){
+                    downloadFile(item.id,item.videoUrl);
+                }
+            }
+            
+        });
+        messageList.value = newMessageList;
+    }
+};
+
+const downloadFile = async (id,url) => {
+    const localUrl = await api.downloadPrivateFile(url);
+    console.log("localUrl", localUrl);
+    if(localUrl){
+        messageList.value.find(item=>item.id === id).localUrl = localUrl;
+        messageList.value = [...messageList.value];
     }
 };
 </script>
@@ -441,8 +589,6 @@ const moveDown = (index) => {
 
             .text-input {
                 width: 100%;
-                padding: 5px 10px;
-                border: 1px solid #d9d9d9;
                 border-radius: 4px;
                 font-size: 14px;
                 outline: none;
@@ -460,14 +606,14 @@ const moveDown = (index) => {
             }
 
             .preview-image {
-                max-width: 200px;
-                max-height: 150px;
+                width: 100%;
+                max-height: 200px;
                 border-radius: 4px;
-                object-fit: contain;
+                object-fit: none;
             }
 
             .preview-video {
-                max-width: 300px;
+                width: 100%;
                 max-height: 200px;
                 border-radius: 4px;
             }

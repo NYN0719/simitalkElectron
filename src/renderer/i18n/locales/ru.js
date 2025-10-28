@@ -370,6 +370,7 @@ export default {
           remark: "Замечание",
           noRemark: "Нет заметок",
           label: "Этикетка",
+          notAcceptFriendReq: "Собеседник временно не принимает заявки в друзья",
         },
         addFriendReqDialog: {
           addFriendTittle: "Отправить заявку в друзья",
@@ -1042,6 +1043,11 @@ export default {
               newFriendWelcomeDesc: "Приветственное содержание, отправляемое новым друзьям",
               manage: "Управление",
             },
+          newFriendSelect: {
+            requireApproval: "Требуется мое согласие",
+            autoAccept: "Автопринятие",
+            autoReject: "Автоотклонение",
+          },
           },
         },
         hook: {
@@ -1379,6 +1385,15 @@ export default {
           text: "Текст",
           image: "Изображение",
           video: "Видео",
+          maxLimit: "Можно добавить не более 10 сообщений",
+          updateFailed: "Не удалось обновить",
+          deleteFailed: "Не удалось удалить",
+          moveUpFailed: "Не удалось переместить вверх",
+          moveDownFailed: "Не удалось переместить вниз",
+          deleteConfirmTitle: "Подтвердить удаление",
+          deleteConfirmMessage: "Вы уверены, что хотите удалить это приветственное сообщение?",
+          confirm: "Подтвердить",
+          cancel: "Отмена",
         },
       },
       composables: {

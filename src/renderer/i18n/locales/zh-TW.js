@@ -369,6 +369,7 @@ export default {
           remark: "備註",
           noRemark: "暫無備註",
           label: "標籤",
+          notAcceptFriendReq: "對方暫不接受好友請求",
         },
         addFriendReqDialog: {
           addFriendTittle: "發送好友申請信息",
@@ -1042,6 +1043,11 @@ export default {
             newFriendWelcomeDesc: "加我為好友後給對方的歡迎內容",
             manage: "管理",
           },
+          newFriendSelect: {
+            requireApproval: "需要我同意",
+            autoAccept: "自動通過",
+            autoReject: "自動拒絕",
+          },
         },
         addFriendReqDialog: {
           addFriendTittle: "發送好友申請信息",
@@ -1389,6 +1395,15 @@ export default {
           text: "文本",
           image: "圖片",
           video: "視頻",
+          maxLimit: "最多新增 10 條消息",
+          updateFailed: "修改失敗",
+          deleteFailed: "刪除失敗",
+          moveUpFailed: "上移失敗",
+          moveDownFailed: "下移失敗",
+          deleteConfirmTitle: "確認刪除",
+          deleteConfirmMessage: "確定要刪除該條歡迎語消息嗎？",
+          confirm: "確定",
+          cancel: "取消",
         },
 
       },

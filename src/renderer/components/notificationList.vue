@@ -68,7 +68,8 @@ const handleFriendReq = async (id, ind, item, type) => {
         setTimeout(() => {
           cancelAddFriend();
           // 发送欢迎消息，使用保存的信息
-          sendMsg(friendInfo);
+          // 改为服务端发送
+          // sendMsg(friendInfo);
         }, 500);
       } else {
         createMessage(getI18nPath("refuseFriendSuccess"));
