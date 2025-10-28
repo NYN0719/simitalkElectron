@@ -8,6 +8,7 @@ import VoiceCall from '@/views/voiceCall.vue';
 import SetupWindow from '@/views/SetupWindow.vue';
 import ChatMessagesPreview from '@/views/ChatMessagesPreview.vue';
 import TrayHover from '@/views/TrayHover.vue';
+import groupNameCard from '@/views/groupNameCard.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
 	{ path: '/login', name: 'login', component: Start, exact: true },
@@ -29,6 +30,13 @@ const routes = [
 		path: '/QrCodePreview',
 		name: 'QrCodePreview',
 		component: QrCodePreview,
+		exact: true
+	},
+	// 添加群名片预览页面路由
+	{
+		path: '/groupNameCard',
+		name: 'groupNameCard',
+		component: groupNameCard,
 		exact: true
 	},
 	{

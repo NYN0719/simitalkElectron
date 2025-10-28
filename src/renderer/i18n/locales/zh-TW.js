@@ -17,6 +17,7 @@ export default {
         },
         ipcMainPreview:{
           saveQrCode:"儲存二維碼",
+          saveNameCard:"儲存群名片",
           userCancelSave:"用戶取消儲存"
         }
       },
@@ -687,6 +688,7 @@ export default {
           groupAnnouncement: "群組公告",
           ownerNotSet: "群組主未設置群公告",
           groupQrCode: "群組二維碼",
+          groupNameCard: "群名片分享",
           report: "舉報",
           pinChat: "置頂聊天",
           msgNoRemind: "消息免打擾",
@@ -1014,6 +1016,7 @@ export default {
           removeBlacklist: "移出黑名单",
           removeBlacklistTips: "移除黑名单后，可以接收用户消息",
           removeBlacklistSuccess: "移出黑名单成功",
+          userCardShare: "海報分享",
         },
         universalContextMenu: {
           sendMessage: "發送消息",
@@ -1304,6 +1307,22 @@ export default {
           group:"群聊",
           qrCode:"二維碼",
           checkTips:'該群已經開啟進群驗證',
+        },
+        groupNameCard: {
+          title: "名片",
+          tips: "掃描二維碼加入群聊",
+          nameCardLoadError: "群名片載入失敗",
+          nameCardNotLoad: "群名片未載入完成",
+          saveSuccess: "儲存成功",
+          saveFail: "儲存失敗",
+          addGroup: "掃一掃加入群聊",
+          saveImage: "儲存圖片",
+          group: "群聊",
+          nameCard: "名片",
+          checkTips: "群成員已開啟舉報功能，暫時無法分享群名片",
+          copyUrl: "複製地址",
+          copySuccess: "複製成功",
+          copyFail: "複製失敗",
         },
         GroupManagement: {
           inviteConfirmation: '邀請確認',

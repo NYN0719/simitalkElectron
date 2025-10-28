@@ -510,6 +510,34 @@ const showGroupQrCode = async () => {
   });
 };
 
+const groupNameCardVisible = computed(() => {
+  return nowSession.value.thirdType === 1;
+});
+// 显示群名片
+const showgroupNameCard = async () => {
+  moredrawer.value = false;
+  // 获取群信息
+  let groupInfo = {};
+  if (groupDetail.value.id) {
+    groupInfo = groupDetail.value;
+  } else {
+    // 从通讯录进入该群后 群详情接口防抖没有数据所以取pinia的
+    groupInfo = nowGroup.value;
+  }
+  if (!groupInfo || !groupInfo.groupPlacardUrl) {
+    return;
+  }
+  // 发送打开群名片预览窗口的请求
+  ipcRenderer.send("open-group-name-card", {
+    type: 'group',
+    name: groupInfo.groupName,
+    faceURL: groupInfo.groupHeadUrl,
+    qrcodeUrl: groupInfo.groupPlacardUrl,
+    groupUserCount: groupInfo.groupCurrenPersonNum,
+    link: groupInfo.groupPlacardUrlLink,
+  });
+};
+
 const groupManagementVisible = computed(() => {
   return (
     nowSession.value.thirdType === 1 &&
@@ -1927,6 +1955,14 @@ const handleAddFriend = () => {
                   <div>
                     <p class="top-box-title">
                       {{ getI18nPath("groupQrCode") }}
+                    </p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
+                </div>
+                <div v-if="groupNameCardVisible" @click="showgroupNameCard">
+                  <div>
+                    <p class="top-box-title">
+                      {{ getI18nPath("groupNameCard") }}
                     </p>
                   </div>
                   <img src="../assets/images/icon_arrow.png" alt="" />

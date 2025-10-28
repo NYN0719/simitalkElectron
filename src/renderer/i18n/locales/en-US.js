@@ -17,6 +17,7 @@ export default {
         },
         ipcMainPreview: {
           saveQrCode: "Save QR code",
+          saveNameCard: "Save name card",
           userCancelSave: "User cancelled save",
         },
       },
@@ -694,6 +695,7 @@ export default {
           groupAnnouncement: "Group announcement",
           ownerNotSet: "Group owner has not set the group announcement",
           groupQrCode: "Group QR Code",
+          groupNameCard: "Share Group Name Card",
           report: "Report",
           pinChat: "Pin chat",
           msgNoRemind: "Message do not disturb",
@@ -1045,6 +1047,7 @@ export default {
           removeBlacklistTips:
             "Remove from blacklist, you can receive messages from this person",
           removeBlacklistSuccess: "Remove from blacklist successfully",
+          userCardShare: "Poster share",
         },
         universalContextMenu: {
           sendMessage: "Send message",
@@ -1374,6 +1377,22 @@ export default {
           group: "Group chat",
           qrCode: "QR code",
           checkTips: "This group has enabled join group verification",
+        },
+        groupNameCard: {
+          title: "Name Card",
+          tips: "Scan QR code to join group chat",
+          nameCardLoadError: "Name card failed to load",
+          nameCardNotLoad: "Name card not loaded yet",
+          saveSuccess: "Save successful",
+          saveFail: "Save failed",
+          addGroup: "Scan to join group chat",
+          saveImage: "Save image",
+          group: "Group chat",
+          nameCard: "Name card",
+          checkTips: "Group members have enabled reporting, temporarily unable to share name card",
+          copyUrl: "Copy URL",
+          copySuccess: "Copy successful",
+          copyFail: "Copy failed",
         },
         GroupManagement: {
           inviteConfirmation: "Invite Confirmation",

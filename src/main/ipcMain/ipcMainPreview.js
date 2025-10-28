@@ -79,6 +79,19 @@ ipcMain.on('open-qr-code-preview', (event, query) => {
   );
 });
 
+// 监听群名片预览请求
+ipcMain.on('open-group-name-card', (event, query) => {
+  const { name, faceURL, qrcodeUrl,type = 'group',groupUserCount,link } = query;
+  
+  // 使用窗口管理器创建群名片预览窗口
+  windowManager.createWindow(
+    'group-name-card', // 窗口唯一标识名
+    qrCodeWindowOptions,
+    'groupNameCard', // 路由路径
+    { name, faceURL, qrcodeUrl,type,groupUserCount,link } // URL查询参数
+  );
+});
+
 // 处理二维码保存
 ipcMain.on('save-qr-code', async (event, { fileName, captureArea }) => {
   try {
@@ -122,5 +135,51 @@ ipcMain.on('save-qr-code', async (event, { fileName, captureArea }) => {
     
   } catch (error) {
     event.reply('save-qr-code-response', { success: false, error: error.message });
+  }
+});
+
+// 处理群名片保存
+ipcMain.on('save-name-card', async (event, { fileName, captureArea }) => {
+  try {
+    // 显示保存对话框
+    const result = await dialog.showSaveDialog({
+      title: getI18nMainPath('ipcMain.ipcMainPreview.saveNameCard'),
+      defaultPath: fileName,
+      filters: [
+        { name: 'PNG Images', extensions: ['png'] },
+        { name: 'All Files', extensions: ['*'] }
+      ]
+    });
+
+    if (result.canceled) {
+      event.reply('save-name-card-response', { success: false, error: getI18nMainPath('ipcMain.ipcMainPreview.userCancelSave') });
+      return;
+    }
+
+    const savePath = result.filePath;
+    
+    // 获取发送事件的窗口
+    const webContents = event.sender;
+    
+    // 截取指定区域的屏幕截图
+    const image = await webContents.capturePage({
+      x: captureArea.x,
+      y: captureArea.y,
+      width: captureArea.width,
+      height: captureArea.height
+    });
+    
+    // 将截图保存为PNG文件
+    const buffer = image.toPNG();
+    fs.writeFile(savePath, buffer, (err) => {
+      if (err) {
+        event.reply('save-name-card-response', { success: false, error: err.message });
+      } else {
+        event.reply('save-name-card-response', { success: true });
+      }
+    });
+    
+  } catch (error) {
+    event.reply('save-name-card-response', { success: false, error: error.message });
   }
 }); 
