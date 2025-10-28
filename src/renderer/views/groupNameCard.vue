@@ -32,8 +32,13 @@
                             </el-icon>
                         </div>
                         <!-- 实际群名片 -->
-                        <img v-show="nameCardLoaded && nameCardUrl" :src="nameCardUrl" :alt="getI18nPath('title')"
+                        <img v-show="nameCardLoaded && nameCardUrl&&nameCardLoadSuccess" :src="nameCardUrl" :class="{ 'whiteMask': groupInfo.groupUserReport == 1 }" 
                             class="name-card-image" @load="onNameCardLoad" @error="onNameCardError" />
+                            <div v-if="!nameCardLoadSuccess" class="name-card-error">
+                                {{ getI18nPath('nameCardLoadError') }}
+                            </div>
+                            <p v-if="groupInfo.groupUserReport == 1" class="checkTips">{{ getI18nPath('checkTips') }}</p>
+
                     </div>
                 </div>
             </div>
@@ -42,7 +47,7 @@
             </p>
             <!-- 按钮区域 -->
             <div class="button-container">
-                <el-button type="primary" @click="saveNameCard" class="save-button">
+                <el-button type="primary" @click="saveNameCard" class="save-button" :disabled="groupInfo.groupUserReport == 1">
                     {{ getI18nPath('saveImage') }}
                 </el-button>
                 <el-button type="primary" @click="copyUrl">{{ getI18nPath('copyUrl') }}</el-button>
@@ -71,7 +76,8 @@ const groupInfo = ref({
     groupUserCount: 0,
     faceURL: '',
     qrcodeUrl: '',
-    link: ''
+    link: '',
+    groupUserReport: 0
 })
 const nameCardContainer = ref(null)
 const defaultAvatar = ref(new URL('../assets/def.png', import.meta.url).href)
@@ -80,7 +86,7 @@ const nameCardLoaded = ref(false)
 const cardType = ref('group')
 // 初始化数据
 const initNameCard = (query) => {
-    const { name, faceURL, qrcodeUrl, type = 'group',groupUserCount,link } = query
+    const { name, faceURL, qrcodeUrl, type = 'group',groupUserCount,link,groupUserReport } = query
 
     groupInfo.value = {
         name: decodeURIComponent(name || ''),
@@ -88,9 +94,9 @@ const initNameCard = (query) => {
         qrcodeUrl: decodeURIComponent(qrcodeUrl || ''),
         groupUserCount: decodeURIComponent(groupUserCount || ''),
         type: type,
-        link: decodeURIComponent(link || '')
+        link: decodeURIComponent(link || ''),
+        groupUserReport: decodeURIComponent(groupUserReport || '0')
     }
-    console.log(type)
     cardType.value = type || 'group'
     // 重置加载状态
     avatarLoaded.value = false
@@ -120,11 +126,13 @@ const onNameCardLoad = () => {
     nameCardLoaded.value = true
 }
 
+const nameCardLoadSuccess = ref(true)
 // 群名片加载错误处理
 const onNameCardError = (e) => {
     console.error('Name card load error:', e)
     nameCardLoaded.value = true // 停止显示骨架屏
     createMessage(getI18nPath('nameCardLoadError'))
+    nameCardLoadSuccess.value = false
 }
 
 // 复制地址
@@ -364,6 +372,24 @@ onBeforeUnmount(() => {
     }
 }
 
+.whiteMask {
+    filter: blur(5px) opacity(0.5);
+}
+.name-card-error {
+    width: 200px;
+    height: 200px;
+    background: #f0f0f0;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: #181818;
+    line-height: 1;
+    user-select: text;
+}
 @keyframes rotate {
     from {
         transform: rotate(0deg);
@@ -392,5 +418,8 @@ onBeforeUnmount(() => {
     user-select: text;
     width: 100%;
     text-align: center;
+}
+.checkTips {
+    position: absolute;
 }
 </style>

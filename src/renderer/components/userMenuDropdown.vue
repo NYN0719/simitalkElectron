@@ -295,7 +295,6 @@ const handleDelete = async () => {
 const handleUserCardShare = () => {
   emit("close");
   emit("hideCard");
-  console.log(props.userInfo)
   ipcRenderer.send("open-group-name-card", {
     type: 'user',
     name: props.userInfo.userNick || props.userInfo.markName,

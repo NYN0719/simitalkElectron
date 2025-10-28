@@ -81,14 +81,14 @@ ipcMain.on('open-qr-code-preview', (event, query) => {
 
 // 监听群名片预览请求
 ipcMain.on('open-group-name-card', (event, query) => {
-  const { name, faceURL, qrcodeUrl,type = 'group',groupUserCount,link } = query;
+  const { name, faceURL, qrcodeUrl,type = 'group',groupUserCount,link,groupUserReport } = query;
   
   // 使用窗口管理器创建群名片预览窗口
   windowManager.createWindow(
     'group-name-card', // 窗口唯一标识名
     qrCodeWindowOptions,
     'groupNameCard', // 路由路径
-    { name, faceURL, qrcodeUrl,type,groupUserCount,link } // URL查询参数
+    { name, faceURL, qrcodeUrl,type,groupUserCount,link,groupUserReport } // URL查询参数
   );
 });
 

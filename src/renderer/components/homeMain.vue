@@ -524,7 +524,7 @@ const showgroupNameCard = async () => {
     // 从通讯录进入该群后 群详情接口防抖没有数据所以取pinia的
     groupInfo = nowGroup.value;
   }
-  if (!groupInfo || !groupInfo.groupPlacardUrl) {
+  if (!groupInfo) {
     return;
   }
   // 发送打开群名片预览窗口的请求
@@ -535,6 +535,7 @@ const showgroupNameCard = async () => {
     qrcodeUrl: groupInfo.groupPlacardUrl,
     groupUserCount: groupInfo.groupCurrenPersonNum,
     link: groupInfo.groupPlacardUrlLink,
+    groupUserReport: moredrawerObj.value?.groupUserReport ? 1 : 0,
   });
 };
 

@@ -1389,7 +1389,7 @@ export default {
           saveImage: "Save image",
           group: "Group chat",
           nameCard: "Name card",
-          checkTips: "Group members have enabled reporting, temporarily unable to share name card",
+          checkTips: "This group has enabled join group verification",
           copyUrl: "Copy URL",
           copySuccess: "Copy successful",
           copyFail: "Copy failed",
