@@ -141,6 +141,13 @@ const showPopup = ref(false);
 onMounted(() => {
     getWelcomeMessageList();
     getConfig();
+    // 添加全局点击事件监听，点击空白处关闭弹窗
+    document.addEventListener('click', handleClickOutside);
+});
+
+onUnmounted(() => {
+    // 移除全局点击事件监听
+    document.removeEventListener('click', handleClickOutside);
 });
 
 watch(messageList, (newVal) => {
@@ -161,6 +168,13 @@ const handleSwitchChange = async (value) => {
         welcome: value ? 1 : 0,
     });
     getConfig();
+};
+
+// 处理点击空白处关闭弹窗
+const handleClickOutside = () => {
+    if (showPopup.value) {
+        showPopup.value = false;
+    }
 };
 
 // 处理添加消息按钮点击
