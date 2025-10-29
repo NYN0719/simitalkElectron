@@ -51,7 +51,7 @@ const props = defineProps({
     default: false
   },
   targetId: {
-    type: [String, Number],
+    type: [String, Number,null],
     required: true
   },
   position: {

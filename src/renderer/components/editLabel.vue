@@ -1,7 +1,7 @@
 <template>
     <el-popover placement="bottom-end" width="100" trigger="click"  popper-class="edit-label-popover">
         <template #reference>
-            <el-icon size="16" v-show="!inputMarkName" style="margin-left: auto; cursor: pointer" @click.stop="initLabels">
+            <el-icon size="16" style="margin-left: auto; cursor: pointer" @click.stop="initLabels">
                 <Edit />
             </el-icon>
         </template>
@@ -33,7 +33,7 @@ const props = defineProps({
     required: true
   },
   friendUserId: {
-    type: String,
+    type: [String,Number],
     required: true
   }
 });
