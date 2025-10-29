@@ -175,6 +175,7 @@ const selectFriend = async (item) => {
     createMessage(getI18nPath("noRegistered"));
     return;
   }
+  
 
   // 关闭下拉菜单和相关状态
   showFriendMenu.value = false;
@@ -184,6 +185,8 @@ const selectFriend = async (item) => {
   const obj = JSON.parse(JSON.stringify(item));
   selectedfriend.value = item;
   setState(obj, "selectedfriend");
+
+  if(!selectedfriend.value.userId) return;
 
   const res = await useAsyncData("userUserInfo", {
     userId: selectedfriend.value.userId,
@@ -1068,7 +1071,7 @@ onUnmounted(() => {
       :visible="contextMenu.visible"
       :type="contextMenu.type"
       :isGroupOwner="contextMenu.isGroupOwner"
-      :targetId="contextMenu.targetId"
+      :targetId="contextMenu.targetId || ''"
       :position="contextMenu.position"
       :isShowDelete="contextMenu.isShowDelete"
       @close="closeContextMenu"
