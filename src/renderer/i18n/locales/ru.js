@@ -18,6 +18,7 @@ export default {
           },
           ipcMainPreview:{
             saveQrCode:"Сохранить QR-код",
+            saveNameCard:"Сохранить визитку",
             userCancelSave:"Пользователь отменил сохранение"
           }
         },
@@ -689,6 +690,7 @@ export default {
             groupAnnouncement: "Объявление группы",
             ownerNotSet: "Администратор не установил объявление группы",
             groupQrCode: "QR-код группы",
+            groupNameCard: "Групповой обмен визитными карточками",
             report: "Пожаловаться",
             pinChat: "Закрепить чат",
             msgNoRemind: "Не беспокоить",
@@ -971,6 +973,7 @@ export default {
             removeBlacklist: "Удалить из черного списка",
             removeBlacklistTips: "Удалить из черного списка, можно получать сообщения от пользователя",
             removeBlacklistSuccess: "Удалить из черного списка успешно",
+            userCardShare: "Поделиться постером",
           },
           universalContextMenu: {
             sendMessage: "Отправить сообщение",
@@ -1312,6 +1315,22 @@ export default {
             group:"Групповой чат",
             qrCode:"QR-код",
             checkTips:'В этой группе включена проверка при вступлении',
+          },
+          groupNameCard: {
+            title: "Визитка группы",
+            tips: "Сканировать QR-код для вступления в группу",
+            nameCardLoadError: "Ошибка загрузки карточки",
+            nameCardNotLoad: "Карточка не загружена полностью",
+            saveSuccess: "Сохранено успешно",
+            saveFail: "Не удалось сохранить",
+            addGroup: "Сканировать для вступления в группу",
+            saveImage: "Сохранить изображение",
+            group: "Групповой чат",
+            nameCard: "визитная карточка",
+            checkTips: "В этой группе включена проверка при вступлении",
+            copyUrl: "Копировать URL",
+            copySuccess: "Скопировано успешно",
+            copyFail: "Не удалось скопировать",
           },
         GroupManagement: {
           inviteConfirmation: "Подтверждение приглашения",
