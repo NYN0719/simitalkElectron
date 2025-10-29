@@ -11,7 +11,7 @@
                     <span class="setting-desc">{{ getI18nPath('enableWelcomeDesc') }}</span>
                 </div>
                 <div class="setting-control">
-                    <el-switch @change="handleSwitchChange" v-model="switchValue" />
+                    <el-switch @click.stop="handleSwitchChange" v-model="switchValue" />
                 </div>
             </div>
         </div>
@@ -165,7 +165,7 @@ const getConfig = async () => {
 
 const handleSwitchChange = async (value) => {
     const res = await useAsyncData("updateUserWelcomeConfig", {
-        welcome: value ? 1 : 0,
+        welcome: switchValue.value ? 1 : 0,
     });
     getConfig();
 };
@@ -600,6 +600,7 @@ const downloadFile = async (id,url) => {
             min-height: 40px;
             display: flex;
             align-items: top;
+            word-break: break-all;
 
             .text-input {
                 width: 100%;
