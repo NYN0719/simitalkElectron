@@ -11,16 +11,20 @@
       <div class="menu-item" @click.stop="handleRecommend">
         <span>{{ getI18nPath('recommendCard') }}</span>
       </div>
-      <div class="menu-item" @click.stop="handleReport">
+      <!-- 用户名片分享 -->
+      <div class="menu-item" @click.stop="handleUserCardShare">
+        <span>{{ getI18nPath('userCardShare') }}</span>
+      </div>
+      <div class="menu-item" @click.stop="handleReport" v-if="!isMe">
         <span>{{ getI18nPath('report') }}</span>
       </div>
-      <div class="menu-item" @click.stop="handleBlacklist" v-if="!showBlacklist">
+      <div class="menu-item" @click.stop="handleBlacklist" v-if="!showBlacklist && !isMe">
         <span>{{ getI18nPath('blacklist') }}</span>
       </div>
-      <div class="menu-item" @click.stop="handleRemoveBlacklist" v-else>
+      <div class="menu-item" @click.stop="handleRemoveBlacklist" v-else-if="!isMe">
         <span>{{ getI18nPath('removeBlacklist') }}</span>
       </div>
-      <div class="menu-item danger" @click.stop="handleDelete">
+      <div class="menu-item danger" @click.stop="handleDelete" v-if="!isMe">
         <span>{{ getI18nPath('deleteContact') }}</span>
       </div>
     </div>
@@ -64,6 +68,9 @@ const props = defineProps({
     type: Boolean,
     default: false,
   }
+});
+const isMe = computed(() => {
+  return props.userInfo.isMe;
 });
 const emit = defineEmits(["delete", "close", "hideCard", "update:reportShow", "deleteContact", "updateAddressBook"]);
 const dropdownRef = ref(null);
@@ -284,6 +291,24 @@ const handleDelete = async () => {
     emit("close");
   }
 };
+// 用户名片分享 和群名片分享功能一样
+const handleUserCardShare = async () => {
+  emit("close");
+  emit("hideCard");
+  // 获取用户信息
+  const res = await useAsyncData('userUserInfo', { userId: props.userInfo.userId });
+  let userInfo = props.userInfo
+  if(res.resultCode == 200){
+     userInfo = res.content.data;
+  }
+  ipcRenderer.send("open-group-name-card", {
+    type: 'user',
+    name: userInfo.userNick || userInfo.markName,
+    faceURL: userInfo.userHeadUrl,
+    qrcodeUrl: userInfo.userPlacardUrl,
+    link: userInfo.userPlacardUrlLink,
+  });
+}
 </script>
 
 <style scoped lang="less">

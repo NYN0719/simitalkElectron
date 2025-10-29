@@ -15,7 +15,7 @@
             <div class="group-avatar">
               <!-- 群头像骨架屏 -->
               <div v-if="!avatarLoaded" class="avatar-skeleton"></div>
-              <img v-show="avatarLoaded" :src="groupInfo.faceURL || defaultAvatar" :alt="groupInfo.groupName" 
+              <img v-show="avatarLoaded" :src="groupInfo.faceURL || defaultAvatar"  
                    @load="onAvatarLoad" @error="onAvatarError" />
             </div>
             <div class="group-name">{{ groupInfo.groupName }} </div>
@@ -81,6 +81,7 @@ const qrCodeLoaded = ref(false)
 
 // 初始化数据
 const initQrCode = (query) => {
+  
   const { groupName, faceURL, groupQrcodeUrl, groupUserCount, groupUserReport } = query
 
   groupInfo.value = {

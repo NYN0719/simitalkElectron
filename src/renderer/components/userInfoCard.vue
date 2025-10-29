@@ -359,7 +359,7 @@ watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
         class="userinfo-menu-btn"
         @click="toggleMenu"
         @click.stop
-        v-if="!userInfoCardObj.userInfo.isMe && userInfoCardObj.userInfo.isFriend && userInfoCardObj.userInfo.artificialType !=2"
+        v-if="userInfoCardObj.userInfo.isMe || userInfoCardObj.userInfo.isFriend && userInfoCardObj.userInfo.artificialType !=2"
       >
         <el-icon><MoreFilled /></el-icon>
         <UserMenuDropdown
