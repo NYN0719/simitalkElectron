@@ -43,6 +43,8 @@
 
         <!-- 关于我们 -->
         <AboutSimi v-if="activeTab === 'aboutUs'" />
+
+        <NewFriendSetting v-if="activeTab === 'permissions'" />
       </div>
     </div>
   </div>
@@ -67,6 +69,7 @@ import kjj from '@/assets/kjj.png'
 import aet from '@/assets/aet.png'
 import tongzhi from '@/assets/tongzhi.png'
 import gy from '@/assets/gy.png'
+import permissions from '@/assets/permissions.png'
 // 初始化快捷键支持
 const { reloadShortcuts } = useGlobalAppShortcuts();
 
@@ -87,6 +90,11 @@ const tabs = ref([
     img: aet
   },
   {
+    key: "permissions",
+    label: "permissions",
+    img: permissions
+  },
+  {
     key: "shortcuts",
     label: "shortcuts",
     img: kjj
@@ -101,6 +109,7 @@ const tabs = ref([
     label: "aboutUs",
     img: gy
   },
+
 ]);
 
 onMounted(async () => {

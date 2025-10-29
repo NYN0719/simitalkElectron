@@ -116,6 +116,9 @@ export default class FileSliceDownloader extends EventEmitter {
     this.fileUrl = fileUrl;
     // 文件
     this.fileName = fileName as string;
+    if(!this.fileName){
+      this.fileName = Date.now().toString();
+    }
     // 保证有文件后缀
     if (!this.fileName.includes(".")) {
       this.fileName = `${this.fileName}.${fileUrl.split(".").pop()}`;

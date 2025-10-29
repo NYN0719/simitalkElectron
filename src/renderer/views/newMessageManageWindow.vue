@@ -1,0 +1,700 @@
+<template>
+    <div class="pageTitle">
+        <div class="title">{{ getI18nPath('title') }}</div>
+        <div class="addMessage" @click="handleAddMessage">{{ getI18nPath('addNew') }}</div>
+    </div>
+    <div class="setting-section">
+        <div class="setting-group">
+            <div class="setting-item">
+                <div class="setting-info">
+                    <span class="setting-label">{{ getI18nPath('enableWelcome') }}</span>
+                    <span class="setting-desc">{{ getI18nPath('enableWelcomeDesc') }}</span>
+                </div>
+                <div class="setting-control">
+                    <el-switch @change="handleSwitchChange" v-model="switchValue" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="messageList">
+
+        <!-- 动态渲染消息列表 -->
+        <div
+            v-for="(item, index) in messageList"
+            :key="item.id"
+            class="messageItem"
+        >
+            <div class="title">
+                <div class="text">
+                    <template v-if="item.type === 'text'">{{ getI18nPath('textMessage', { index: index + 1 }) }}</template>
+                    <template v-else-if="item.type === 'image'">{{ getI18nPath('imageMessage', { index: index + 1 }) }}</template>
+                    <template v-else-if="item.type === 'video'">{{ getI18nPath('videoMessage', { index: index + 1 }) }}</template>
+                </div>
+                <div class="operates">
+                    <div class="operate-item" @click="moveUp(index)" v-if="index > 0">
+                        <img src="@/assets/images/settings/up.png" alt="上" />
+                    </div>
+                    <div class="operate-item" @click="moveDown(index)" v-if="index < messageList.length - 1">
+                        <img src="@/assets/images/settings/down.png" alt="下"/>
+                    </div>
+                    <div class="operate-item" @click="editMessage(item)" v-if="item.type === 'text'">
+                        <img src="@/assets/images/settings/edit.png" alt="编辑"/>
+                    </div>
+                    <div class="operate-item" @click="deleteMessage(item)">
+                        <img src="@/assets/images/settings/delete.png" alt="删除"/>
+                    </div>
+                </div>
+            </div>
+            <!-- 文本类型 - 编辑模式 -->
+            <div v-if="item.type === 'text' && item.isEditing" class="content">
+                <el-input
+                    type="textarea"
+                    autosize
+                    resize="none"
+                    maxlength="2000"
+                    :show-word-limit="true"
+                    v-model="item.content"
+                    class="text-input"
+                    @blur="saveTextMessage(item)"
+                    ref="textInputRef"
+                    :placeholder="getI18nPath('inputPlaceholder')"
+                ></el-input>
+            </div>
+            <!-- 文本类型 - 显示模式 -->
+            <div v-else-if="item.type === 'text'" class="content">
+                {{ item.content }}
+            </div>
+            <!-- 图片类型 -->
+            <div v-else-if="item.type === 'image'" class="content">
+                <img :src="`file://${item.localUrl}`" alt="图片" class="preview-image" />
+            </div>
+            <!-- 视频类型 -->
+            <div v-else-if="item.type === 'video'" class="content">
+                <video
+                    :src="`file://${item.localUrl}`"
+                    class="preview-video"
+                    controls
+                ></video>
+            </div>
+        </div>
+
+        <!-- 隐藏的文件选择输入框 -->
+        <input
+            ref="imageInputRef"
+            type="file"
+            accept="image/*"
+            style="display: none"
+            @change="handleImageSelect"
+        />
+        <input
+            ref="videoInputRef"
+            type="file"
+            accept="video/*"
+            style="display: none"
+            @change="handleVideoSelect"
+        />
+
+        <!-- 消息类型选择弹窗 -->
+        <div
+            v-if="showPopup"
+            class="message-type-popup"
+            :style="{
+                left: popupPosition.x + 'px',
+                top: popupPosition.y + 'px',
+            }"
+            @click.stop
+        >
+            <div class="popup-item" @click="selectMessageType('text')">
+                {{ getI18nPath('text') }}
+            </div>
+            <div class="popup-item" @click="selectMessageType('image')">
+                {{ getI18nPath('image') }}
+            </div>
+            <div class="popup-item" @click="selectMessageType('video')">
+                {{ getI18nPath('video') }}
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { ref, onMounted, onUnmounted, nextTick, watch,getCurrentInstance } from "vue";
+import useI18nPath from "@/hook/useI18n";
+import { uploadImge, useAsyncData,uploadFile } from "@/api";
+import { getUserState, setUserState, setUserStateSync } from "@/store/userStore";
+import base64ToFile from "@/common/utils/base64ToFile";
+
+const { proxy } = getCurrentInstance();
+const $message = proxy?.$message;
+
+const { getI18nPath } = useI18nPath("message.renderer.views.newMessageManageWindow");
+
+const switchValue = ref(0);
+const messageList = ref([]);
+const popupPosition = ref({ x: 0, y: 0 });
+const imageInputRef = ref(null);
+const videoInputRef = ref(null);
+const textInputRef = ref(null);
+let messageIdCounter = 0;
+const showPopup = ref(false);
+
+onMounted(() => {
+    getWelcomeMessageList();
+    getConfig();
+    // 添加全局点击事件监听，点击空白处关闭弹窗
+    document.addEventListener('click', handleClickOutside);
+});
+
+onUnmounted(() => {
+    // 移除全局点击事件监听
+    document.removeEventListener('click', handleClickOutside);
+});
+
+watch(messageList, (newVal) => {
+    setUserStateSync("welcomeMessageList", JSON.parse(JSON.stringify(newVal)));
+});
+
+const getConfig = async () => {
+    const res = await useAsyncData("getUserConfig", {});
+    console.log("res", res);
+    if(res.resultCode === "200"){
+        // switchValue.value = res.content.data.welcomeMessageSwitch;
+        switchValue.value = !!res.content.data.welcomeSwitch;
+    }
+};
+
+const handleSwitchChange = async (value) => {
+    const res = await useAsyncData("updateUserWelcomeConfig", {
+        welcome: value ? 1 : 0,
+    });
+    getConfig();
+};
+
+// 处理点击空白处关闭弹窗
+const handleClickOutside = () => {
+    if (showPopup.value) {
+        showPopup.value = false;
+    }
+};
+
+// 处理添加消息按钮点击
+const handleAddMessage = (event) => {
+    event.stopPropagation();
+    if(messageList.value.length >= 10){
+        $message.error(getI18nPath('maxLimit'));
+        return;
+    }
+
+    // 弹窗尺寸（需要与CSS中的样式匹配）
+    const popupWidth = 140; // 弹窗宽度
+    const popupHeight = 120; // 弹窗高度（3个选项，每个约40px）
+
+    // 获取窗口尺寸
+    const windowWidth = window.innerWidth;
+    const windowHeight = window.innerHeight;
+
+    // 计算初始位置
+    let x = event.clientX;
+    let y = event.clientY;
+
+    // 检查右边界，如果超出则向左调整
+    if (x + popupWidth > windowWidth) {
+        x = windowWidth - popupWidth - 10; // 留10px边距
+    }
+
+    // 检查底部边界，如果超出则向上调整
+    if (y + popupHeight > windowHeight) {
+        y = windowHeight - popupHeight - 10; // 留10px边距
+    }
+
+    // 检查左边界
+    if (x < 10) {
+        x = 10;
+    }
+
+    // 检查顶部边界
+    if (y < 10) {
+        y = 10;
+    }
+
+    // 设置弹窗位置
+    popupPosition.value = { x, y };
+
+    // 显示弹窗
+    showPopup.value = true;
+};
+
+// 选择消息类型
+const selectMessageType = (type) => {
+    // 根据类型执行不同的操作
+    switch (type) {
+        case "text":
+            // 添加文本消息 - 在列表中新增一个输入框
+            addTextMessage();
+            break;
+        case "image":
+            // 打开图片选择器
+            imageInputRef.value?.click();
+            break;
+        case "video":
+            // 打开视频选择器
+            videoInputRef.value?.click();
+            break;
+    }
+
+    // 关闭弹窗
+    showPopup.value = false;
+};
+
+// 添加文本消息
+const addTextMessage = () => {
+    const newMessage = {
+        type: "text",
+        content: "",
+        isEditing: true,
+    };
+    messageList.value.push(newMessage);
+
+    // 等待DOM更新后自动聚焦输入框
+    nextTick(() => {
+        if (textInputRef.value) {
+            // 如果是数组，获取最后一个元素
+            const input = Array.isArray(textInputRef.value)
+                ? textInputRef.value[textInputRef.value.length - 1]
+                : textInputRef.value;
+            input?.focus();
+        }
+    });
+};
+
+// 保存文本消息
+const saveTextMessage = async (item) => {
+    console.log("item", item);
+    if(item.id){
+        const res = await useAsyncData("updateWelcomeMessage", {
+            id: item.id,
+            content: item.content,
+        });
+        if(res.resultCode === "200"){
+            getWelcomeMessageList();
+        }else{
+            $message.error(getI18nPath('updateFailed'));
+        }
+    }else {
+        if (item.content.trim()) {
+            item.isEditing = false;
+            console.log("保存文本消息:", item.content);
+            addWelcomeMessage({
+                messageType: 0,
+                content: item.content,
+            });
+        } else {
+            // 如果内容为空，删除该项
+            const index = messageList.value.findIndex((msg) => msg.id === item.id);
+            if (index !== -1) {
+                messageList.value.splice(index, 1);
+            }
+        }
+    }
+};
+
+// 处理图片选择
+const handleImageSelect = async(event) => {
+    const file = event.target.files[0];
+    const res = await uploadImge(file);
+    if(res.resultCode == "200"){
+        addWelcomeMessage({
+            messageType: 1,
+            imageUrl: res.content.fileUrl,
+            smallImageUrl: res.content.fileThumbnailUrl,
+            reduceImageUrl: res.content.fileReduceUrl,
+            fileName: res.content.fileName,
+            imageSuffix: res.content.fileSuffix,
+            imageWidth: res.content.fileWidth,
+            imageHeight: res.content.fileHeight,
+            smallImageWidth: res.content.thumbnailFileWidth,
+            smallImageHeight: res.content.thumbnailFileHeight,
+            reduceImageWidth: res.content.reduceFileWidth,
+            reduceImageHeight: res.content.reduceFileHeight,
+        })
+    }
+    // 清空input，允许重复选择同一文件
+    event.target.value = "";
+};
+
+// 处理视频选择
+const handleVideoSelect = async(event) => {
+    const file = event.target.files[0];
+    if (file) {
+        let videoImageUrl = "",videoImageWidth = "",videoImageHeight = "";
+        const cover = await window.electron.ipcRenderer.invoke('capture-first-frame', file.path);
+        const imgfile = base64ToFile(cover, "chatImage.png");
+        const coverResult = await uploadImge(imgfile);
+        if(coverResult.resultCode == "200"){
+            videoImageUrl = coverResult.content.fileUrl;
+            videoImageWidth = coverResult.content.fileWidth;
+            videoImageHeight = coverResult.content.fileHeight;
+        }
+
+        // 创建预览URL
+        const result = await window.electron.ipcRenderer.invoke('start-common-upload-file', {
+            uploadId: Date.now(),
+            filePath: file.path,
+            fileName: file.name,
+            chunkSize: 5 * 1024 * 1024,
+        });
+        if(result.success){
+            addWelcomeMessage({
+                messageType: 13,
+                videoUrl: result.uploadUrl,
+                videoImageUrl: videoImageUrl,
+                videoSuffix: file.name.split('.').pop(),
+                videoSize: file.size,
+                videoImageWidth: videoImageWidth,
+                videoImageHeight: videoImageHeight,
+            })
+        }
+    }
+    // 清空input，允许重复选择同一文件
+    event.target.value = "";
+};
+
+// 编辑消息
+const editMessage = (item) => {
+    if (item.type === "text") {
+        item.isEditing = true;
+        nextTick(() => {
+            if (textInputRef.value) {
+                const input = Array.isArray(textInputRef.value)
+                    ? textInputRef.value.find((el, index) => {
+                          const listItem = messageList.value[index];
+                          return listItem && listItem.id === item.id;
+                      })
+                    : textInputRef.value;
+                input?.focus();
+            }
+        });
+    }
+    // 图片和视频可以重新选择文件
+    else if (item.type === "image") {
+        imageInputRef.value?.click();
+        // 可以选择是更新还是新增
+    } else if (item.type === "video") {
+        videoInputRef.value?.click();
+        // 可以选择是更新还是新增
+    }
+};
+
+// 删除消息
+const deleteMessage = async (item) => {
+    try {
+        await proxy.$confirm(
+            getI18nPath('deleteConfirmMessage'),
+            getI18nPath('deleteConfirmTitle'),
+            {
+                confirmButtonText: getI18nPath('confirm'),
+                cancelButtonText: getI18nPath('cancel'),
+                type: 'warning',
+            }
+        );
+        
+        const res = await useAsyncData("deleteWelcomeMessage", {
+            id: item.id,
+        });
+        if(res.resultCode === "200"){
+            getWelcomeMessageList();
+        }else{
+            $message.error(getI18nPath('deleteFailed'));
+        }
+    } catch (error) {
+        // 用户取消删除
+        console.log('取消删除');
+    }
+};
+
+// 上移
+const moveUp = async(index) => {
+    const msgSort = messageList.value[index].msgSort;
+    messageList.value[index].msgSort = messageList.value[index-1].msgSort;
+    messageList.value[index-1].msgSort = msgSort;
+    const res = await useAsyncData("updateWelcomeMessageSort", {sortData:JSON.stringify(messageList.value.map(item=>({
+        id:item.id,
+        msgSort:item.msgSort,
+    })))});
+    if(res.resultCode === "200"){
+        getWelcomeMessageList();
+    }else{
+        $message.error(getI18nPath('moveUpFailed'));
+    }
+};
+
+// 下移
+const moveDown = async (index) => {
+    const msgSort = messageList.value[index].msgSort;
+    messageList.value[index].msgSort = messageList.value[index+1].msgSort;
+    messageList.value[index+1].msgSort = msgSort;
+    const res = await useAsyncData("updateWelcomeMessageSort", {sortData:JSON.stringify(messageList.value.map(item=>({
+        id:item.id,
+        msgSort:item.msgSort,
+    })))});
+    if(res.resultCode === "200"){
+        getWelcomeMessageList();
+    }else{
+        $message.error(getI18nPath('moveDownFailed'));
+    }
+};
+
+const addWelcomeMessage = async (data) => {
+    const res = await useAsyncData("addWelcomeMessage", data);
+    if(res.resultCode === "200"){
+        // messageList.value = res.content;
+        getWelcomeMessageList();
+    }
+};
+
+const getWelcomeMessageList = async () => {
+    const res = await useAsyncData("getWelcomeMessageList", {});
+    if(res.resultCode === "200"){
+        let newMessageList = res.content.data.map(item=>{
+            return {
+                ...item,
+                type: item.messageType === 1 ? "image" : item.messageType === 13 ? "video" : "text",
+            }
+        });
+        let localMessageList = await getUserState("welcomeMessageList") || [];
+        console.log("localMessageList", localMessageList);
+        newMessageList.forEach(item=>{
+            if(item.messageType === 1){
+                item.localUrl = localMessageList.find(localItem=>localItem.id === item.id)?.localUrl;
+                if(!item.localUrl){
+                    downloadFile(item.id,item.reduceImageUrl);
+                }
+            }else if(item.messageType === 13){
+                item.localUrl = localMessageList.find(localItem=>localItem.id === item.id)?.localUrl;
+                if(!item.localUrl){
+                    downloadFile(item.id,item.videoUrl);
+                }
+            }
+            
+        });
+        messageList.value = newMessageList;
+    }
+};
+
+const downloadFile = async (id,url) => {
+    const localUrl = await api.downloadPrivateFile(url);
+    console.log("localUrl", localUrl);
+    if(localUrl){
+        messageList.value.find(item=>item.id === id).localUrl = localUrl;
+        messageList.value = [...messageList.value];
+    }
+};
+</script>
+
+<style scoped lang="less">
+
+.pageTitle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding:30px 20px 20px;
+    border-bottom: 1px solid #e0e0e0;
+
+    .addMessage {
+        background: #409eff;
+        border-radius: 5px;
+        text-align: center;
+        padding: 6px 10px;
+        color: #fff;
+        cursor: pointer;
+        font-size: 12px;
+    }
+}
+// 设置部分样式
+.setting-section {
+    padding: 20px;
+}
+
+.setting-group {
+    border-radius: 12px;
+    transition: all 0.2s;
+
+    .setting-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        transition: all 0.2s;
+
+        &::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 20px;
+            right: 20px;
+            height: 1px;
+            background-color: #F0F0F0;
+        }
+
+        &:last-child::after {
+            display: none;
+        }
+
+        .setting-info {
+            flex: 1;
+            margin-right: 16px;
+
+            .setting-label {
+                display: block;
+                font-size: 14px;
+                font-weight: 500;
+                color: #000;
+                margin-bottom: 4px;
+            }
+
+            .setting-desc {
+                display: block;
+                font-size: 12px;
+                color: #999;
+                line-height: 1.4;
+            }
+        }
+
+        .setting-control {
+            flex-shrink: 0;
+        }
+    }
+}
+
+.messageList {
+    padding: 20px;
+    height: calc(100vh - 200px);
+    overflow-y: auto;
+    .setting-title {
+        font-size: 16px;
+        font-weight: 500;
+        color: #000;
+        margin-bottom: 10px;
+    }
+    
+
+    .messageItem {
+        position: relative;
+        margin-bottom: 15px;
+        padding: 15px;
+        border-radius: 8px;
+        background: #FFF;
+        .title{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            .text{
+                font-size: 14px;
+                color: #000;
+            }
+        }
+
+        .content {
+            margin-bottom: 10px;
+            min-height: 40px;
+            display: flex;
+            align-items: top;
+
+            .text-input {
+                width: 100%;
+                border-radius: 4px;
+                font-size: 14px;
+                outline: none;
+                transition: border-color 0.3s;
+                resize: none;
+                height: fit-content;
+
+                &:focus {
+                    border-color: #409eff;
+                }
+
+                &::placeholder {
+                    color: #bbb;
+                }
+            }
+
+            .preview-image {
+                width: 100%;
+                max-height: 200px;
+                border-radius: 4px;
+                object-fit: none;
+            }
+
+            .preview-video {
+                width: 100%;
+                max-height: 200px;
+                border-radius: 4px;
+            }
+        }
+
+        .operates {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+
+            div {
+                cursor: pointer;
+                font-size: 13px;
+                color: #666;
+                transition: color 0.2s;
+
+                &:hover {
+                    color: #409eff;
+                }
+            }
+            .operate-item {
+                cursor: pointer;
+                width: 20px;
+                height: 20px;
+                img {
+                    width: 100%;
+                    height: 100%;
+                }
+            }
+        }
+    }
+}
+
+// 消息类型选择弹窗样式
+.message-type-popup {
+    position: fixed;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 4px 0;
+    z-index: 9999;
+    min-width: 100px;
+    animation: popupFadeIn 0.2s ease;
+
+    .popup-item {
+        padding: 10px 20px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        font-size: 14px;
+        color: #333;
+        text-align: center;
+        user-select: none;
+
+        &:hover {
+            background-color: #f5f5f5;
+        }
+
+        &:active {
+            background-color: #e8e8e8;
+        }
+    }
+}
+</style>
+
+<style>
+body{
+    background: #F4F4F4;
+}
+</style>

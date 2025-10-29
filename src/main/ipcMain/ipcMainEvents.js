@@ -26,6 +26,7 @@ import GroupManager from '../SQLite/groupManager'
 import SessionManager from '../SQLite/sessionManager.ts'
 import BlacklistManager from '../SQLite/blacklistManager'
 import '../localMessage/index'
+import FileDownloader from '../file/commonFileSliceDown'
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }
@@ -545,6 +546,45 @@ ipcMain.on('focus-main-window', (event) => {
   } catch (error) {
     console.error('处理focus-main-window失败:', error);
   }
+});
+
+ipcMain.on('open-new-message-manage-window', (event) => {
+  const newMessageManageWindowOptions = {
+    width: 600,
+    height: 600,
+    minWidth: 600,
+    minHeight: 600,
+    maximizable: false,
+    minimizable: false,
+    backgroundColor: '#fff',
+    frame: true,
+    autoHideMenuBar: true,
+    titleBarStyle: 'hidden',
+    fullscreenable: false,
+    titleBarOverlay: process.platform !== "darwin" ? {
+      color: "#00000000",
+      height: 30
+    } : {
+      color: "transparent",
+    },
+  };
+  const newMessageManageWindow = windowManager.createWindow(
+    'new-message-manage-window',
+    newMessageManageWindowOptions,
+    'newMessageManage',
+    {}
+  );
+});
+
+ipcMain.handle('download-private-file', async (event, url) => {
+  const fileSliceDownloader = new FileDownloader({
+    downloadId:Date.now(),
+    fileUrl:url,
+    isNeedSignature: true,
+  })
+  await fileSliceDownloader.start();
+  const localUrl = fileSliceDownloader.getDownloadLocalPath();
+  return localUrl;
 });
 
 export {

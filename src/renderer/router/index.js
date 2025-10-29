@@ -103,6 +103,13 @@ const routes = [
 		component: () => import('@/views/reportNoticeWindow.vue'),
 		exact: true
 	},
+	// 新消息管理窗口路由
+	{
+		path: '/newMessageManage',
+		name: 'NewMessageManage',
+		component: () => import('@/views/newMessageManageWindow.vue'),
+		exact: true
+	},
 ]
 
 const router = createRouter({

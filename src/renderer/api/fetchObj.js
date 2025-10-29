@@ -514,5 +514,50 @@ export default {
     method: 'post',
     url: '/v1/user/updatelabelfriends',
     glbUrl: '/v1/user/changeFriendInLabel'
+  },
+  addWelcomeMessage: {
+    method: 'post',
+    url: '/v1/user/addWelcomeMessage',
+    glbUrl: '/v1/user/addWelcomeMessage'
+  },
+  getWelcomeMessageList: {
+    method: 'get',
+    url: '/v1/user/getWelcomeMessageList',
+    glbUrl: '/v1/user/getWelcomeMessageList'
+  },
+  deleteWelcomeMessage: {
+    method: 'post',
+    url: '/v1/user/deleteWelcomeMessage',
+    glbUrl: '/v1/user/deleteWelcomeMessage'
+  },
+  updateWelcomeMessageSort: {
+    method: 'post',
+    url: '/v1/user/updateWelcomeMessageSort',
+    glbUrl: '/v1/user/updateWelcomeMessageSort'
+  },
+  updateWelcomeMessage: {
+    method: 'post',
+    url: '/v1/user/updateWelcomeMessage',
+    glbUrl: '/v1/user/updateWelcomeMessage'
+  },
+  updateUserWelcomeConfig:{
+    method: 'post',
+    url: '/v1/config/updateUserWelcomeConfig',
+    glbUrl: '/v1/config/updateUserWelcomeConfig'
+  },
+  getUserConfig: {
+    method: 'get',
+    url: '/v1/config/notice',
+    glbUrl: '/v1/config/notice'
+  },
+  getFriendAutoProcessStrategy:{
+    method: 'get',
+    url: '/v1/user/getFriendAutoProcessStrategy',
+    glbUrl: '/v1/user/getFriendAutoProcessStrategy'
+  },
+  setFriendAutoProcessStrategy:{
+    method: 'post',
+    url: '/v1/user/setFriendAutoProcessStrategy',
+    glbUrl: '/v1/user/setFriendAutoProcessStrategy'
   }
 };
