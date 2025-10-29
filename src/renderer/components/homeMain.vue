@@ -2306,7 +2306,7 @@ const handleAddFriend = () => {
       background: #fff;
       position: sticky;
       top: 0;
-      z-index: 2020;
+      // z-index: 2020;
     }
     .moredrawer-top {
       padding: 0px 10px 0px;
