@@ -6,7 +6,7 @@
                 <span class="title">{{ getI18nPath('title') }}</span>
             </div>
         </div>
-        <div class="out-container">
+        <div class="out-container" v-if="isRender">
             <!-- 主内容区域 -->
             <div class="content-container">
                 <div class="card-content">
@@ -16,7 +16,8 @@
                             <!-- 群头像骨架屏 -->
                             <div v-if="!avatarLoaded" class="avatar-skeleton"></div>
                             <img v-show="avatarLoaded" :src="groupInfo.faceURL || defaultAvatar"
-                                :alt="groupInfo.name" @load="onAvatarLoad" @error="onAvatarError" />
+                                 @load="onAvatarLoad" @error="onAvatarError" />
+                            
                         </div>
                         <div class="group-name">{{ groupInfo.name }} </div>
                     </div>
@@ -53,12 +54,11 @@
                 <el-button type="primary" @click="copyUrl">{{ getI18nPath('copyUrl') }}</el-button>
             </div>
         </div>
-
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { Loading } from '@element-plus/icons-vue'
 import { createMessage } from '@/common/plugins/globalMessage'
@@ -84,8 +84,11 @@ const defaultAvatar = ref(new URL('../assets/def.png', import.meta.url).href)
 const avatarLoaded = ref(false)
 const nameCardLoaded = ref(false)
 const cardType = ref('group')
+const isRender = ref(false)
 // 初始化数据
 const initNameCard = (query) => {
+    isRender.value = true
+    nameCardLoadSuccess.value = true
     const { name, faceURL, qrcodeUrl, type = 'group',groupUserCount,link,groupUserReport } = query
 
     groupInfo.value = {
@@ -129,7 +132,6 @@ const onNameCardLoad = () => {
 const nameCardLoadSuccess = ref(true)
 // 群名片加载错误处理
 const onNameCardError = (e) => {
-    console.error('Name card load error:', e)
     nameCardLoaded.value = true // 停止显示骨架屏
     createMessage(getI18nPath('nameCardLoadError'))
     nameCardLoadSuccess.value = false
@@ -210,7 +212,11 @@ onMounted(async () => {
     // 监听窗口URL更新
     ipcRenderer.on('update-window-url', (_, query) => {
         const queryObj = Object.fromEntries(new URLSearchParams(query))
-        initNameCard(queryObj)
+        // 重新渲染组件
+        isRender.value = false
+        nextTick(() => {
+            initNameCard(queryObj)
+        })
     })
 })
 

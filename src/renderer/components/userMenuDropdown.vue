@@ -292,15 +292,21 @@ const handleDelete = async () => {
   }
 };
 // 用户名片分享 和群名片分享功能一样
-const handleUserCardShare = () => {
+const handleUserCardShare = async () => {
   emit("close");
   emit("hideCard");
+  // 获取用户信息
+  const res = await useAsyncData('userUserInfo', { userId: props.userInfo.userId });
+  let userInfo = props.userInfo
+  if(res.resultCode == 200){
+     userInfo = res.content.data;
+  }
   ipcRenderer.send("open-group-name-card", {
     type: 'user',
-    name: props.userInfo.userNick || props.userInfo.markName,
-    faceURL: props.userInfo.userHeadUrl,
-    qrcodeUrl: props.userInfo.userPlacardUrl,
-    link: props.userInfo.userPlacardUrlLink,
+    name: userInfo.userNick || userInfo.markName,
+    faceURL: userInfo.userHeadUrl,
+    qrcodeUrl: userInfo.userPlacardUrl,
+    link: userInfo.userPlacardUrlLink,
   });
 }
 </script>
