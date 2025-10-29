@@ -55,6 +55,7 @@ import { onMounted, onBeforeUnmount, ref, markRaw } from "vue";
 import { getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 import { useGlobalAppShortcuts } from "@/composables/useAppShortcuts";
+import NewFriendSetting from "@/components/settingWindow/newFriendSetting.vue";
 
 // 导入拆分的组件
 import UserSetting from "@/components/settingWindow/userSetting.vue";
