@@ -805,6 +805,7 @@ const closeMediaViewer = () => {
     z-index: 9999;
     min-width: 100px;
     animation: popupFadeIn 0.2s ease;
+    app-region: no-drag;
 
     .popup-item {
         padding: 10px 20px;
