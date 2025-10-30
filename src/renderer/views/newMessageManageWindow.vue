@@ -273,7 +273,7 @@ const saveTextMessage = async (item) => {
     if(item.id){
         const res = await useAsyncData("updateWelcomeMessage", {
             id: item.id,
-            content: item.content,
+            content: item.content.replace(/\n/g, "\\n"),
         });
         if(res.resultCode === "200"){
             getWelcomeMessageList();
@@ -285,7 +285,7 @@ const saveTextMessage = async (item) => {
             item.isEditing = false;
             addWelcomeMessage({
                 messageType: 0,
-                content: item.content,
+                content: item.content.replace(/\n/g, "\\n"),
             });
         } else {
             // 如果内容为空，删除该项
@@ -463,6 +463,9 @@ const getWelcomeMessageList = async () => {
         let localMessageList = await getUserState("welcomeMessageList") || [];
         console.log("localMessageList", localMessageList);
         newMessageList.forEach(item=>{
+            if(item.content){
+                item.content = item.content.replace(/\\n/g, "\n");
+            }
             if(item.messageType === 1){
                 item.localUrl = localMessageList.find(localItem=>localItem.id === item.id)?.localUrl;
                 if(!item.localUrl){
