@@ -139,6 +139,7 @@ import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import useNowSession from "@/hook/useNowSeesion";
 import useI18nPath from "@/hook/useI18n";
 import authBadge from "@/components/authBadge.vue";
+import {getFriendList} from "@/common/utils/init";
 
 const chatStore = useChatStore();
 const { getNowSessionItem } = useNowSession();
@@ -266,6 +267,7 @@ const addFriendSend = async () => {
     sendAddFriendDialogTableVisible.value = false;
     if(userAddFriendObj.content.friendAutoProcessStrategy === 1){
       addFriendSearchResultList.value.find(item=>item.userId === friendUserId.value).isFriend = 1;
+      getFriendList();
       // friendMarkNames.value[friendUserId.value] = notesWord.value;
       // getFriendMarkName(friendUserId.value);
     }
