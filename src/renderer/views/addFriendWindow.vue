@@ -264,6 +264,11 @@ const addFriendSend = async () => {
     ElMessage.success(getI18nPath("sendSuccess"));
     // 保持窗口模式：发送完成不强制关闭窗口
     sendAddFriendDialogTableVisible.value = false;
+    if(userAddFriendObj.content.friendAutoProcessStrategy === 1){
+      addFriendSearchResultList.value.find(item=>item.userId === friendUserId.value).isFriend = 1;
+      // friendMarkNames.value[friendUserId.value] = notesWord.value;
+      // getFriendMarkName(friendUserId.value);
+    }
   } else if(userAddFriendObj.resultCode === "ER624"){
     ElMessage.error(getI18nPath("notAcceptFriendReq"));
   }else {
