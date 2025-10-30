@@ -283,7 +283,6 @@ const saveTextMessage = async (item) => {
     }else {
         if (item.content.trim()) {
             item.isEditing = false;
-            console.log("保存文本消息:", item.content);
             addWelcomeMessage({
                 messageType: 0,
                 content: item.content,
@@ -601,6 +600,8 @@ const downloadFile = async (id,url) => {
             display: flex;
             align-items: top;
             word-break: break-all;
+            white-space: pre-wrap;
+            line-height: 1.2;
 
             .text-input {
                 width: 100%;
