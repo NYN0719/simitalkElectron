@@ -81,7 +81,8 @@ class WindowManager {
       },
       show: false,
       backgroundColor: "#ffffff",
-      parent: this.mainWindow || null,
+      // 不设置父窗口，让子窗口在独立窗口中显示
+      // parent: this.mainWindow || null,
     };
 
     // 合并配置，确保 webPreferences 也进行深度合并
