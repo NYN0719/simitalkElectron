@@ -66,7 +66,13 @@
             </div>
             <!-- 图片类型 -->
             <div v-else-if="item.type === 'image'" class="content">
-                <img v-if="item.localUrl" :src="`file://${item.localUrl}`" alt="图片" class="preview-image" />
+                <img 
+                    v-if="item.localUrl" 
+                    :src="`file://${item.localUrl}`" 
+                    alt="图片" 
+                    class="preview-image"
+                    @click="openMediaViewer(item)"
+                />
             </div>
             <!-- 视频类型 -->
             <div v-else-if="item.type === 'video'" class="content">
@@ -74,7 +80,7 @@
                     v-if="item.localUrl"
                     :src="`file://${item.localUrl}`"
                     class="preview-video"
-                    controls
+                    @click="openMediaViewer(item)"
                 ></video>
             </div>
         </div>
@@ -123,6 +129,30 @@
                 <div class="upload-text">{{ getI18nPath('uploading') }}</div>
             </div>
         </div>
+
+        <!-- 媒体查看弹窗 -->
+        <div v-if="showMediaViewer" class="media-viewer-mask" @click="closeMediaViewer">
+            <div class="media-viewer-content" @click.stop>
+                <div class="media-viewer-close" @click="closeMediaViewer">
+                    <span>✕</span>
+                </div>
+                <div class="media-viewer-wrapper">
+                    <img 
+                        v-if="currentMedia.type === 'image'" 
+                        :src="`file://${currentMedia.localUrl}`" 
+                        alt="查看图片"
+                        class="media-viewer-image"
+                    />
+                    <video 
+                        v-else-if="currentMedia.type === 'video'" 
+                        :src="`file://${currentMedia.localUrl}`"
+                        class="media-viewer-video"
+                        controls
+                        autoplay
+                    ></video>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -147,6 +177,8 @@ const textInputRef = ref(null);
 let messageIdCounter = 0;
 const showPopup = ref(false);
 const uploadingMask = ref(false);
+const showMediaViewer = ref(false);
+const currentMedia = ref({});
 
 onMounted(() => {
     getWelcomeMessageList();
@@ -525,6 +557,18 @@ const downloadFile = async (id,url) => {
         messageList.value = [...messageList.value];
     }
 };
+
+// 打开媒体查看器
+const openMediaViewer = (item) => {
+    currentMedia.value = item;
+    showMediaViewer.value = true;
+};
+
+// 关闭媒体查看器
+const closeMediaViewer = () => {
+    showMediaViewer.value = false;
+    currentMedia.value = {};
+};
 </script>
 
 <style scoped lang="less">
@@ -665,12 +709,24 @@ const downloadFile = async (id,url) => {
                 max-height: 200px;
                 border-radius: 4px;
                 object-fit: scale-down;
+                cursor: pointer;
+                transition: opacity 0.2s;
+
+                &:hover {
+                    opacity: 0.8;
+                }
             }
 
             .preview-video {
                 width: 100%;
                 max-height: 200px;
                 border-radius: 4px;
+                cursor: pointer;
+                transition: opacity 0.2s;
+
+                &:hover {
+                    opacity: 0.8;
+                }
             }
         }
 
@@ -782,6 +838,84 @@ const downloadFile = async (id,url) => {
 @keyframes spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+// 媒体查看弹窗样式
+.media-viewer-mask {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: transparent;
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+
+    .media-viewer-content {
+        position: relative;
+        width: 80vw;
+        height: 80vh;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .media-viewer-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #666;
+            font-size: 24px;
+            z-index: 10002;
+            transition: all 0.2s;
+            background-color: rgba(0, 0, 0, 0.05);
+            border-radius: 50%;
+            app-region: no-drag;
+
+            &:hover {
+                transform: scale(1.1);
+                color: #409eff;
+                background-color: rgba(64, 158, 255, 0.1);
+            }
+
+            span {
+                line-height: 1;
+            }
+        }
+
+        .media-viewer-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            .media-viewer-image {
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+                border-radius: 8px;
+            }
+
+            .media-viewer-video {
+                max-width: 100%;
+                max-height: 100%;
+                border-radius: 8px;
+            }
+        }
     }
 }
 </style>
