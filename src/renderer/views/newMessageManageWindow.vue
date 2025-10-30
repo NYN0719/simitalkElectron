@@ -155,6 +155,8 @@
                         class="media-viewer-video"
                         controls
                         autoplay
+                        controlslist="nodownload nofullscreen"
+                        disablePictureInPicture
                     ></video>
                 </div>
             </div>
