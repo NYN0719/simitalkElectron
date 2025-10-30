@@ -76,12 +76,18 @@
             </div>
             <!-- 视频类型 -->
             <div v-else-if="item.type === 'video'" class="content">
-                <video
-                    v-if="item.localUrl"
-                    :src="`file://${item.localUrl}`"
-                    class="preview-video"
-                    @click="openMediaViewer(item)"
-                ></video>
+                <div v-if="item.localUrl" class="video-wrapper" @click="openMediaViewer(item)">
+                    <video
+                        :src="`file://${item.localUrl}`"
+                        class="preview-video"
+                    ></video>
+                    <div class="video-play-icon">
+                        <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="30" cy="30" r="30" fill="rgba(0, 0, 0, 0.5)"/>
+                            <path d="M23 18L43 30L23 42V18Z" fill="white"/>
+                        </svg>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -168,7 +174,7 @@ const $message = proxy?.$message;
 
 const { getI18nPath } = useI18nPath("message.renderer.views.newMessageManageWindow");
 
-const switchValue = ref(0);
+const switchValue = ref(1);
 const messageList = ref([]);
 const popupPosition = ref({ x: 0, y: 0 });
 const imageInputRef = ref(null);
@@ -717,15 +723,43 @@ const closeMediaViewer = () => {
                 }
             }
 
-            .preview-video {
+            .video-wrapper {
+                position: relative;
                 width: 100%;
-                max-height: 200px;
-                border-radius: 4px;
                 cursor: pointer;
-                transition: opacity 0.2s;
+                border-radius: 4px;
+                overflow: hidden;
 
                 &:hover {
-                    opacity: 0.8;
+                    .preview-video {
+                        opacity: 0.8;
+                    }
+
+                    .video-play-icon {
+                        transform: translate(-50%, -50%) scale(1.1);
+                    }
+                }
+
+                .preview-video {
+                    width: 100%;
+                    max-height: 200px;
+                    border-radius: 4px;
+                    display: block;
+                    transition: opacity 0.2s;
+                }
+
+                .video-play-icon {
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    pointer-events: none;
+                    transition: transform 0.2s;
+                    z-index: 1;
+
+                    svg {
+                        filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
+                    }
                 }
             }
         }
