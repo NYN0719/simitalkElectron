@@ -501,6 +501,7 @@ const downloadFile = async (id,url) => {
     justify-content: space-between;
     padding:30px 20px 20px;
     border-bottom: 1px solid #e0e0e0;
+    app-region: drag;
 
     .addMessage {
         background: #409eff;
@@ -510,6 +511,7 @@ const downloadFile = async (id,url) => {
         color: #fff;
         cursor: pointer;
         font-size: 12px;
+        app-region: no-drag;
     }
 }
 // 设置部分样式
@@ -628,7 +630,7 @@ const downloadFile = async (id,url) => {
                 width: 100%;
                 max-height: 200px;
                 border-radius: 4px;
-                object-fit: none;
+                object-fit: scale-down;
             }
 
             .preview-video {
