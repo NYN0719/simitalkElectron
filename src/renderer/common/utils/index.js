@@ -51,7 +51,7 @@ function generateSignature(params, token, timestamp) {
     paramString += `${token}&`
   }
   paramString += `${timestamp}&${key}`
-  return md5(paramString)
+  return md5(paramString.replace(/\r\n/g, '').replace(/\n/g, '').replace(/\r/g, ''))
 }
 
 /**
