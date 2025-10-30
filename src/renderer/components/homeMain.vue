@@ -1031,6 +1031,7 @@ const delSession = async () => {
         chatStore.setNowSession({}); // 清空会话
         chatStore.setLastSelectedThirdID(null); // 清空最后选择的会话
         nowSession.value.ID = ""; // 清空会话ID
+        chatStore.clearChatList();
       } else {
         deleteSessionGroud(nowSession.value);
         moredrawer.value = false;
