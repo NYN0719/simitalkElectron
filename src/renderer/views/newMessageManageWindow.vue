@@ -66,11 +66,12 @@
             </div>
             <!-- 图片类型 -->
             <div v-else-if="item.type === 'image'" class="content">
-                <img :src="`file://${item.localUrl}`" alt="图片" class="preview-image" />
+                <img v-if="item.localUrl" :src="`file://${item.localUrl}`" alt="图片" class="preview-image" />
             </div>
             <!-- 视频类型 -->
             <div v-else-if="item.type === 'video'" class="content">
                 <video
+                    v-if="item.localUrl"
                     :src="`file://${item.localUrl}`"
                     class="preview-video"
                     controls
@@ -114,6 +115,14 @@
                 {{ getI18nPath('video') }}
             </div>
         </div>
+
+        <!-- 上传遮罩 -->
+        <div v-if="uploadingMask" class="upload-mask">
+            <div class="upload-content">
+                <div class="upload-spinner"></div>
+                <div class="upload-text">{{ getI18nPath('uploading') }}</div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -137,6 +146,7 @@ const videoInputRef = ref(null);
 const textInputRef = ref(null);
 let messageIdCounter = 0;
 const showPopup = ref(false);
+const uploadingMask = ref(false);
 
 onMounted(() => {
     getWelcomeMessageList();
@@ -300,31 +310,49 @@ const saveTextMessage = async (item) => {
 // 处理图片选择
 const handleImageSelect = async(event) => {
     const file = event.target.files[0];
-    const res = await uploadImge(file);
-    if(res.resultCode == "200"){
-        addWelcomeMessage({
-            messageType: 1,
-            imageUrl: res.content.fileUrl,
-            smallImageUrl: res.content.fileThumbnailUrl,
-            reduceImageUrl: res.content.fileReduceUrl,
-            fileName: res.content.fileName,
-            imageSuffix: res.content.fileSuffix,
-            imageWidth: res.content.fileWidth,
-            imageHeight: res.content.fileHeight,
-            smallImageWidth: res.content.thumbnailFileWidth,
-            smallImageHeight: res.content.thumbnailFileHeight,
-            reduceImageWidth: res.content.reduceFileWidth,
-            reduceImageHeight: res.content.reduceFileHeight,
-        })
+    if (!file) return;
+    
+    try {
+        // 显示上传遮罩
+        uploadingMask.value = true;
+        
+        const res = await uploadImge(file);
+        if(res.resultCode == "200"){
+            addWelcomeMessage({
+                messageType: 1,
+                imageUrl: res.content.fileUrl,
+                smallImageUrl: res.content.fileThumbnailUrl,
+                reduceImageUrl: res.content.fileReduceUrl,
+                fileName: res.content.fileName,
+                imageSuffix: res.content.fileSuffix,
+                imageWidth: res.content.fileWidth,
+                imageHeight: res.content.fileHeight,
+                smallImageWidth: res.content.thumbnailFileWidth,
+                smallImageHeight: res.content.thumbnailFileHeight,
+                reduceImageWidth: res.content.reduceFileWidth,
+                reduceImageHeight: res.content.reduceFileHeight,
+            })
+        }
+    } catch (error) {
+        console.error('上传图片失败:', error);
+        $message.error(getI18nPath('uploadFailed'));
+    } finally {
+        // 隐藏上传遮罩
+        uploadingMask.value = false;
+        // 清空input，允许重复选择同一文件
+        event.target.value = "";
     }
-    // 清空input，允许重复选择同一文件
-    event.target.value = "";
 };
 
 // 处理视频选择
 const handleVideoSelect = async(event) => {
     const file = event.target.files[0];
-    if (file) {
+    if (!file) return;
+    
+    try {
+        // 显示上传遮罩
+        uploadingMask.value = true;
+        
         let videoImageUrl = "",videoImageWidth = "",videoImageHeight = "";
         const cover = await window.electron.ipcRenderer.invoke('capture-first-frame', file.path);
         const imgfile = base64ToFile(cover, "chatImage.png");
@@ -353,9 +381,15 @@ const handleVideoSelect = async(event) => {
                 videoImageHeight: videoImageHeight,
             })
         }
+    } catch (error) {
+        console.error('上传视频失败:', error);
+        $message.error(getI18nPath('uploadFailed'));
+    } finally {
+        // 隐藏上传遮罩
+        uploadingMask.value = false;
+        // 清空input，允许重复选择同一文件
+        event.target.value = "";
     }
-    // 清空input，允许重复选择同一文件
-    event.target.value = "";
 };
 
 // 编辑消息
@@ -696,6 +730,58 @@ const downloadFile = async (id,url) => {
         &:active {
             background-color: #e8e8e8;
         }
+    }
+}
+
+// 上传遮罩样式
+.upload-mask {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+
+    .upload-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+
+        .upload-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .upload-text {
+            font-size: 16px;
+            color: #fff;
+            font-weight: 500;
+        }
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
     }
 }
 </style>

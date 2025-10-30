@@ -1423,6 +1423,8 @@ export default {
           deleteConfirmMessage: "確定要刪除該條歡迎語消息嗎？",
           confirm: "確定",
           cancel: "取消",
+          uploading: "正在上傳...",
+          uploadFailed: "上傳失敗",
         },
 
       },

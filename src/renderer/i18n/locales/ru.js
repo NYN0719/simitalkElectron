@@ -1413,6 +1413,8 @@ export default {
           deleteConfirmMessage: "Вы уверены, что хотите удалить это приветственное сообщение?",
           confirm: "Подтвердить",
           cancel: "Отмена",
+          uploading: "Загрузка...",
+          uploadFailed: "Не удалось загрузить",
         },
       },
       composables: {

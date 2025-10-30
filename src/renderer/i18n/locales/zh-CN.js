@@ -1419,6 +1419,8 @@ export default {
           deleteConfirmMessage: "确定要删除该条欢迎语消息吗？",
           confirm: "确定",
           cancel: "取消",
+          uploading: "正在上传...",
+          uploadFailed: "上传失败",
         },
       },
       composables: {

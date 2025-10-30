@@ -1494,6 +1494,8 @@ export default {
           deleteConfirmMessage: "Are you sure you want to delete this welcome message?",
           confirm: "Confirm",
           cancel: "Cancel",
+          uploading: "Uploading...",
+          uploadFailed: "Upload failed",
         },
       },
       composables: {
