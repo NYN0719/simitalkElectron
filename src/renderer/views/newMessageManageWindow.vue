@@ -569,7 +569,12 @@ const downloadFile = async (id,url) => {
 // 打开媒体查看器
 const openMediaViewer = (item) => {
     currentMedia.value = item;
-    showMediaViewer.value = true;
+    // showMediaViewer.value = true;
+    window.electron.ipcRenderer.send('open-media-preview', {
+        module: 'preview',
+        url: item.localUrl,
+        type: item.type === 'image' ? 'image' : 'video',
+    });
 };
 
 // 关闭媒体查看器

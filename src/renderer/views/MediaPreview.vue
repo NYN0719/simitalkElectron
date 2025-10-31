@@ -2,7 +2,17 @@
   <div class="media-preview">
     <!-- 顶部工具栏 -->
     <div class="toolbar" :style="{ paddingLeft: isMac ? '80px' : '20px' }">
-      <div class="toolbar-left">
+      <!-- 仅仅预览的模块，不支持其他功能 -->
+      <div class="toolbar-left" v-if="moduleName === 'preview'">
+        <template v-if="mediaType === 'image'">
+          <el-icon @click="zoomOut"><ZoomOut /></el-icon>
+          <el-icon @click="zoomIn"><ZoomIn /></el-icon>
+          <el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon>
+          <el-icon @click="rotateLeft"><RefreshLeft /></el-icon>
+          <el-icon @click="rotateRight"><RefreshRight /></el-icon>
+        </template>
+      </div>
+      <div class="toolbar-left" v-else>
         <el-icon @click="prevMedia"><Back /></el-icon>
         <el-icon @click="nextMedia"><Right /></el-icon>
         <el-icon @click="showAllMedia" :class="{ 'active-menu': isShowExpand }"

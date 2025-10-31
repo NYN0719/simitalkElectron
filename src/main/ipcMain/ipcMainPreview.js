@@ -49,7 +49,17 @@ ipcMain.on('open-media-preview', (event, {module='chat',...query}) => {
       'preview', // 路由路径
       { url, type, id, module, source, collectId } // URL查询参数
     );
-  } else{
+  } else if(module==='preview'){ 
+    // 仅仅预览单个媒体文件的功能，不支持其他功能
+    const { url, type } = query;
+    windowManager.createWindow(
+      'media-preview', // 窗口唯一标识名
+      previewWindowOptions, 
+      'preview', // 路由路径
+      { url, type, module } // URL查询参数
+    );
+  } else {
+    // 默认模块为聊天模块
     const { url, type, clientMsgID ,nowSession, source, id} = query;
     const tableName = 'msgTable'
     const { thirdID,thirdType } = nowSession
