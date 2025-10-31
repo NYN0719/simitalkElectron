@@ -568,11 +568,9 @@ const reportclcik = async () => {
 
   // 检查当前会话是否存在
   if (!nowSession.value || !nowSession.value.thirdID) {
-    console.error("❌ 当前没有选中的会话");
     createMessage("请先选择一个会话");
     return;
   }
-  console.log("🔍 当前会话信息:", nowSession.value);
   // 传递当前会话信息给举报窗口
   const reportData = {
     thirdType: nowSession.value.thirdType, // 0: 用户, 1: 群组
@@ -669,13 +667,14 @@ async function announcementClick(val, item) {
         "getGroupAllUsersByGroupId",
         nowSession.value.thirdID
       );
+      console.log('groupUsers', groupUsers);
       const currentUser = groupUsers?.find(
         (u) => u.userId === chatStore.userInfo?.id
       );
-
+      console.log('currentUser', currentUser);
       if (currentUser) {
-        isGroupMasterCalc = currentUser.isGroupMaster === 1;
-        isDeputyGroupMasterCalc = currentUser.isDeputyGroupMaster === 1;
+        isGroupMasterCalc = currentUser.isGroupMaster == 1;
+        isDeputyGroupMasterCalc = currentUser.isDeputyGroupMaster == 1;
       }
     } catch (error) {
       console.error("获取群成员权限失败，使用缓存值:", error);
@@ -1247,7 +1246,6 @@ onMounted(async () => {
 
   // 监听协议调用事件
   ipcRenderer.on("protocol-open-chat", (event, data) => {
-    console.log("收到协议调用 - 打开聊天:", data);
     // 这里可以添加打开特定聊天的逻辑
     if (data.type === "user" && data.userId) {
       // 打开与特定用户的聊天
@@ -1259,14 +1257,12 @@ onMounted(async () => {
   });
 
   ipcRenderer.on("protocol-add-friend", (event, data) => {
-    console.log("收到协议调用 - 添加好友:", data);
     // 打开添加好友功能
     showAddMenu.value = true;
     // 可以进一步打开添加好友的对话框
   });
 
   ipcRenderer.on("protocol-create-group", (event, data) => {
-    console.log("收到协议调用 - 创建群组:", data);
     // 打开创建群组功能
     showAddMenu.value = true;
     // 可以进一步打开创建群组的对话框
