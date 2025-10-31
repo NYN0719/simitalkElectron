@@ -1319,6 +1319,7 @@ export default {
           groupNameCard: {
             title: "Визитка группы",
             tips: "Сканировать QR-код для вступления в группу",
+            userTips: "Сканировать QR-код для добавления друга",
             nameCardLoadError: "Ошибка загрузки карточки",
             nameCardNotLoad: "Карточка не загружена полностью",
             saveSuccess: "Сохранено успешно",
