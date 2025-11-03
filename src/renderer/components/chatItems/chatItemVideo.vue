@@ -9,7 +9,7 @@
     }"
     :class="{
       videoItemHasImg: videoCoverImage && videoImageExists,
-      videoNotDownload: !isVideoDownload,
+      videoNotDownload: !isVideoDownload || chatItem.fileState == 0||chatItem.fileState == 2,
       downloading: !isVideoDownload && imgDownloading,
     }"
     @click="handleVideoClick"
@@ -500,6 +500,7 @@ onMounted(async () => {
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.4);
+    z-index: 3;
   }
 
   // 当正在下载时使用白色背景
@@ -526,6 +527,7 @@ onMounted(async () => {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  z-index: 5;
 }
 .playClass-container {
   cursor: pointer;
