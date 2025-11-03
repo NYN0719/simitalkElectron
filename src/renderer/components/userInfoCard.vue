@@ -19,7 +19,9 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import editLabel from "@/components/editLabel.vue";
-
+import {
+  replaceGroupUsers,
+} from "@/common/utils/ipcRender/ipcRenderGroupUser";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 import { useOnline } from "@/store/store";
@@ -120,6 +122,17 @@ const updateFriendMarkName = async () => {
       thirdID: chatStore.nowSession.thirdID,
       groupUserList,
     });
+
+    const res = await useAsyncData("getGroupInfo", {
+      groupId: chatStore.nowSession.thirdID,
+      userId: userInfo.id,
+    });
+    if (res && res.resultCode == 200) {
+      replaceGroupUsers({
+        groupInfo: res.content.groupInfo,
+        thirdID: chatStore.nowSession.thirdID,
+      });
+    }
     // 同步更新本地 Store 的群成员缓存，确保 UI 实时刷新
     try {
       chatStore.updateUserRemark(
