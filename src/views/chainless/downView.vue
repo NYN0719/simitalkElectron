@@ -141,8 +141,32 @@ const checkAppInstalled = () => {
   }
 }
 
-// 应用打开判断逻辑
+// 直接下载应用（第一个按钮：下载）
 const handleDownload = () => {
+  if (isLoading.value) return;
+  
+  const device = detectDevice();
+  const links = getDownloadLinks();
+  
+  console.log('用户点击下载按钮');
+  
+  if (device === 'android') {
+    // 安卓：直接下载APK
+    console.log('安卓设备，直接下载APK:', links.android);
+    window.location.href = links.android;
+  } else if (device === 'ios') {
+    // iOS：跳转到App Store
+    console.log('iOS设备，跳转App Store:', links.ios);
+    window.location.href = links.ios;
+  } else {
+    // 非移动端：默认跳转iOS链接
+    console.log('非移动端设备，跳转App Store:', links.ios);
+    window.location.href = links.ios;
+  }
+};
+
+// 尝试打开已安装的App（第二个按钮：打开App）
+const handleOpenApp = () => {
   if (isLoading.value) return;
   isLoading.value = true;
 
@@ -158,36 +182,162 @@ const handleDownload = () => {
 
   // 直接尝试打开App
   const scheme = device === 'ios' ? APP_SCHEME_IOS : APP_SCHEME_ANDROID;
-  console.log('尝试打开App:', scheme);
+  console.log('用户点击打开App按钮，尝试打开App:', scheme);
   
-  // 直接使用window.location.href打开App
+  let appOpened = false;
+  const startTime = Date.now();
+  
+  // 检测到app打开
+  const markAppOpened = () => {
+    if (appOpened) return;
+    appOpened = true;
+    console.log('检测到App已打开，准备返回上一页');
+    
+    // app成功打开后，返回上一页
+    // 这样用户从app回来时不会回到下载页面，避免重复打开app
+    setTimeout(() => {
+      goBack();
+    }, 300);
+  };
+  
+  // 监听页面可见性变化 - 这是最可靠的判断方式
+  const visibilityHandler = () => {
+    if (document.hidden) {
+      console.log('visibilitychange: 页面变为hidden，App已打开');
+      markAppOpened();
+    }
+  };
+  
+  // 监听页面隐藏事件
+  const pagehideHandler = () => {
+    console.log('pagehide: 页面隐藏，App已打开');
+    markAppOpened();
+  };
+  
+  // 清理所有监听器
+  const cleanupListeners = () => {
+    document.removeEventListener('visibilitychange', visibilityHandler);
+    window.removeEventListener('pagehide', pagehideHandler);
+  };
+  
+  // 添加监听器（移除blur，因为对话框也会触发blur）
+  document.addEventListener('visibilitychange', visibilityHandler);
+  window.addEventListener('pagehide', pagehideHandler);
+  
+  // 尝试打开App
   window.location.href = scheme;
   
   // 设置超时检测
   setTimeout(() => {
+    cleanupListeners();
     isLoading.value = false;
-    // 如果App没有安装，跳转到下载页面
-    const links = getDownloadLinks()
-    if (device === 'ios') {
-      window.location.href = links.ios;
-    } else if (device === 'android') {
-      window.location.href = links.android;
+    
+    const elapsedTime = Date.now() - startTime;
+    console.log(`打开App检测结束: appOpened=${appOpened}, elapsedTime=${elapsedTime}ms, document.hidden=${document.hidden}`);
+    
+    // 如果app已打开，会自动返回上一页
+    // 如果app未打开或用户点击取消，跳转下载
+    if (!appOpened && !document.hidden) {
+      const links = getDownloadLinks();
+      console.log('App未安装，进行下载');
+      
+      if (device === 'ios') {
+        // iOS跳转到App Store
+        console.log('iOS设备，跳转App Store:', links.ios);
+        window.location.href = links.ios;
+      } else if (device === 'android') {
+        // 安卓直接下载APK
+        console.log('安卓设备，直接下载APK:', links.android);
+        window.location.href = links.android;
+      }
+    } else if (!appOpened) {
+      // 用户点击了取消，停留在当前页面
+      console.log('用户取消打开，停留在当前页面');
     }
-  }, 2000);
+  }, 2500);
 };
 
 // 页面可见性变化处理
 const handleVisibilityChange = () => {
   if (document.visibilityState === 'visible') {
-    console.log('页面重新可见，重新检测应用状态')
-    // 页面重新可见时，重新检测应用状态
-    setTimeout(() => {
-      checkAppInstalled()
-    }, 200)
+    console.log('页面重新可见')
+    // 不再自动检测app，避免重复打开
+    // 因为如果app成功打开，页面会自动返回上一页
+    // 用户从app回来时不会回到这个页面
   }
 }
 
-// 页面加载时检测 App
+// 尝试自动打开App（页面加载时调用）
+const tryAutoOpenApp = () => {
+  const device = detectDevice();
+  const isMobile = device === 'ios' || device === 'android';
+  
+  if (!isMobile) {
+    console.log('非移动端设备，不自动打开app');
+    return;
+  }
+  
+  const scheme = device === 'ios' ? APP_SCHEME_IOS : APP_SCHEME_ANDROID;
+  console.log('页面加载，自动尝试打开App:', scheme);
+  
+  let appOpened = false;
+  const startTime = Date.now();
+  
+  // 检测到app打开
+  const markAppOpened = () => {
+    if (appOpened) return;
+    appOpened = true;
+    console.log('检测到App已打开，准备返回上一页');
+    
+    // app成功打开后，返回上一页
+    setTimeout(() => {
+      goBack();
+    }, 300);
+  };
+  
+  // 监听页面可见性变化
+  const visibilityHandler = () => {
+    if (document.hidden) {
+      console.log('visibilitychange: 页面变为hidden，App已打开');
+      markAppOpened();
+    }
+  };
+  
+  // 监听页面隐藏事件
+  const pagehideHandler = () => {
+    console.log('pagehide: 页面隐藏，App已打开');
+    markAppOpened();
+  };
+  
+  // 清理所有监听器
+  const cleanupListeners = () => {
+    document.removeEventListener('visibilitychange', visibilityHandler);
+    window.removeEventListener('pagehide', pagehideHandler);
+  };
+  
+  // 添加监听器
+  document.addEventListener('visibilitychange', visibilityHandler);
+  window.addEventListener('pagehide', pagehideHandler);
+  
+  // 尝试打开App
+  window.location.href = scheme;
+  
+  // 设置超时检测
+  setTimeout(() => {
+    cleanupListeners();
+    
+    const elapsedTime = Date.now() - startTime;
+    console.log(`自动打开检测结束: appOpened=${appOpened}, elapsedTime=${elapsedTime}ms, document.hidden=${document.hidden}`);
+    
+    // 只有在明确检测到app打开时才返回上一页
+    // 如果用户点击了取消或app未安装，页面不会变为hidden，就停留在当前页面
+    if (!appOpened) {
+      console.log('App未打开或用户取消，停留在下载页面');
+    }
+  }, 2500);
+};
+
+// 页面加载时初始化
 onMounted(async () => {
   // 确保页面滚动到顶部
   window.scrollTo({
@@ -198,9 +348,9 @@ onMounted(async () => {
   // 获取下载链接信息
   await fetchDownloadInfo()
   
-  // 延迟一点时间再检测，确保页面完全加载
+  // 延迟一点时间再尝试打开app，确保页面完全加载
   setTimeout(() => {
-    checkAppInstalled();
+    tryAutoOpenApp();
   }, 500);
   
   // 添加页面可见性检测
@@ -290,7 +440,7 @@ const goBack = () => {
           </template>
         </span>
       </button>
-      <button type="button" class="down" @click="handleDownload" :disabled="isLoading">
+      <button type="button" class="down" @click="handleOpenApp" :disabled="isLoading">
         <span class="down-text">
           <template v-if="isLoading">
             <svg class="loading-icon" viewBox="0 0 50 50" width="18" height="18">
