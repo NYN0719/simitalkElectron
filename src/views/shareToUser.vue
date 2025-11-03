@@ -1870,15 +1870,18 @@ font-weight: 400;
 
 .comment-content {
   display: flex;
-  margin-left: 45px;
-  margin-top: 10px;
+
   color: var(--Grays-Black, var(--Grays-Black, #000));
   font-family: "SF Pro Text";
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
   line-height: 1.2;
-  /* 138.462% */
+  word-wrap: break-word;
+  word-break: break-all;
+  white-space: pre-wrap;
+  width: 80%;
+  margin: 0 auto;
 }
 
 .comment-like-icon {
