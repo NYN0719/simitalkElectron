@@ -1556,7 +1556,7 @@ const handleAddFriend = () => {
         v-if="!nowSession.ID"
         :style="{
           background: `url(${noChatBg}) center center no-repeat`,
-          backgroundSize: 'auto',
+          backgroundSize: '120px',
         }"
       ></div>
       <div class="main-box" v-else>
