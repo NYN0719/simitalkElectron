@@ -66,7 +66,7 @@
                     {{ item.content }}
                 </div>
                 <div v-if="isLongText(item.content)" class="expand-toggle" @click="toggleExpand(item.id)">
-                    {{ expandedMessages.has(item.id) ? '收起' : '展开更多' }}
+                    {{ expandedMessages.has(item.id) ? getI18nPath('collapse') : getI18nPath('expandMore') }}
                 </div>
             </div>
             <!-- 图片类型 -->

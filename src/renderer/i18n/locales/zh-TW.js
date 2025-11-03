@@ -1426,6 +1426,8 @@ export default {
           cancel: "取消",
           uploading: "正在上傳...",
           uploadFailed: "上傳失敗",
+          collapse: "收起",
+          expandMore: "展開更多",
         },
 
       },
