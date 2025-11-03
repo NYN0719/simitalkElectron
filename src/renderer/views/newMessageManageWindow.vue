@@ -169,7 +169,7 @@
 
         <!-- 右键菜单 -->
         <div v-if="contextMenu.show" class="context-menu" :style="{ left: contextMenu.x + 'px', top: contextMenu.y + 'px' }" @click.stop>
-            <div class="context-menu-item" @click="copyText">复制</div>
+            <div class="context-menu-item" @click="copyText">{{ getI18nPath('copy') }}</div>
         </div>
     </div>
 </template>
@@ -183,6 +183,7 @@ import base64ToFile from "@/common/utils/base64ToFile";
 
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
+import { createMessage } from "@/common/plugins/globalMessage";
 
 const { getI18nPath } = useI18nPath("message.renderer.views.newMessageManageWindow");
 
@@ -681,10 +682,10 @@ const copyText = async () => {
                 const clipboard = window.api.clipboard;
                 clipboard.writeText(textToCopy);
             }
-            $message.success('复制成功');
+            createMessage(getI18nPath('copySuccess'));
         } catch (error) {
             console.error('复制失败:', error);
-            $message.error('复制失败');
+            createMessage(getI18nPath('copyFailed'));
         }
     } else {
         $message.warning('没有可复制的内容');
@@ -1102,12 +1103,12 @@ const copyText = async () => {
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
     z-index: 9999;
     padding: 4px 0;
-    min-width: 100px;
+    // min-width: 100px;
 
     .context-menu-item {
         padding: 8px 16px;
         font-size: 14px;
-        color: #333;
+        color: #000;
         cursor: pointer;
         transition: background-color 0.2s;
         white-space: nowrap;

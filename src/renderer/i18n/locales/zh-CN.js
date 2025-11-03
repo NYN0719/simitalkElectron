@@ -1423,6 +1423,8 @@ export default {
           uploadFailed: "上传失败",
           collapse: "收起",
           expandMore: "展开更多",
+          copy: "复制",
+          copySuccess: "复制成功",
         },
       },
       composables: {

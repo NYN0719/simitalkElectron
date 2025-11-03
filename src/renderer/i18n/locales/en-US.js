@@ -1499,6 +1499,8 @@ export default {
           uploadFailed: "Upload failed",
           collapse: "Collapse",
           expandMore: "Expand More",
+          copy: "Copy",
+          copySuccess: "Copy successful",
         },
       },
       composables: {
