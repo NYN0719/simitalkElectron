@@ -943,13 +943,14 @@ const showCard = async (event, id, objInfo) => {
     return false;
   }
   const friend = await window.api.getFriendByUserId(id);
+  const isMyFriend = await chatStore.getIsFriendFn(id);
   chatStore.setUserInfoCard({
     show: true,
     x: event.pageX - 300,
     y: event.pageY,
     userInfo: {
       ...(friend ? friend : objInfo),
-      isFriend: !!friend,
+      isFriend: isMyFriend,
     },
   });
   let userUserInfoObj = await apiController.request("userUserInfo", {
@@ -962,7 +963,7 @@ const showCard = async (event, id, objInfo) => {
       y: event.pageY,
       userInfo: {
         ...userUserInfoObj.content.data,
-        isFriend: true,
+        isFriend: isMyFriend,
         labels: userUserInfoObj.content.data.labels || [],
         ...friend,
       },
@@ -983,7 +984,7 @@ const showCard = async (event, id, objInfo) => {
         x: event.pageX - 300,
         y: event.pageY,
         userInfo: {
-          isFriend: false,
+          isFriend: isMyFriend,
           labels: userUserInfoObj.content.data.labels || [],
           ...userUserInfoObj.content.data,
         },

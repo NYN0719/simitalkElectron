@@ -951,6 +951,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
       // 更新通讯录好友
       getFriendList()
     }
+    return isFriendNew==1;
   };
   return {
     // State

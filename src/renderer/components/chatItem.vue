@@ -65,6 +65,7 @@ const showCard = async (event, id, objInfo) => {
   const userInfo = await getUserInfo();
   if (userInfo.id == id) return;
   const friend = await window.api.getFriendByUserId(id)
+  const isMyFriend = await chatStore.getIsFriendFn(id);
   objInfo.isFriend = friend?true:false;
   objInfo.userHeadUrl = objInfo.avatar
   objInfo.userId = id;
@@ -74,7 +75,7 @@ const showCard = async (event, id, objInfo) => {
     y: event.pageY,
     userInfo: {
       ...(friend ? friend : objInfo),
-      isFriend: !!friend,
+      isFriend: isMyFriend,
     },
   });
   let userUserInfoObj = await useAsyncData("userUserInfo", { userId: id });
@@ -84,7 +85,7 @@ const showCard = async (event, id, objInfo) => {
       x: event.pageX,
       y: event.pageY,
       userInfo: {
-        isFriend: true,
+        isFriend: isMyFriend,
         isMe: false,
         isDeputyGroupMaster: objInfo.isDeputyGroupMaster,
         isGroupMaster: objInfo.isGroupMaster,
@@ -110,7 +111,7 @@ const showCard = async (event, id, objInfo) => {
         x: userInfo.id != id ? event.pageX : event.pageX - 300,
         y: event.pageY,
         userInfo: {
-          isFriend: !!friend,
+          isFriend: isMyFriend,
           isMe: userInfo.id == id ? true : false,
           ...userUserInfoObj.content.data,
           userNick: objInfo.nickName || userUserInfoObj.content.data.userNick,

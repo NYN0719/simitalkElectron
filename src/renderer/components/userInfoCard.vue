@@ -322,28 +322,6 @@ watch(reportShow, (newValue, oldValue) => {
     });
   }
 });
-// 监听显示状态变化，查询是否是好友
-watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
-  if (newValue) {
-    nextTick(async() => {
-      try {
-        await chatStore.getIsFriendFn(userInfoCardObj.value.userInfo.userId);
-        // 更新用户信息卡片中的 isFriend 状态
-        const updatedUserInfo = {
-          ...userInfoCardObj.value.userInfo,
-          isFriend: chatStore.isFriend
-        };
-        
-        chatStore.setUserInfoCard({
-          ...userInfoCardObj.value,
-          userInfo: updatedUserInfo
-        });
-      } catch (error) {
-        console.error('检查好友状态失败:', error);
-      }
-    })
-  }
-});
 
 </script>
 <template>
