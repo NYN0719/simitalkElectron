@@ -23,6 +23,7 @@
             v-for="(item, index) in messageList"
             :key="item.id"
             class="messageItem"
+            v-if="messageList.length > 0"
         >
             <div class="title">
                 <div class="text">
@@ -95,7 +96,9 @@
                 </div>
             </div>
         </div>
-
+        <div class="no-content-tips" v-if="messageList.length === 0"> 
+            {{ getI18nPath('noContentTips') }}
+        </div>
         <!-- 隐藏的文件选择输入框 -->
         <input
             ref="imageInputRef"
@@ -1016,7 +1019,15 @@ const copyText = async () => {
         transform: rotate(360deg);
     }
 }
-
+.no-content-tips{
+    text-align: center;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888888;
+    font-size: 14px;
+}
 // 媒体查看弹窗样式
 .media-viewer-mask {
     position: fixed;

@@ -1501,6 +1501,7 @@ export default {
           expandMore: "Expand More",
           copy: "Copy",
           copySuccess: "Copy successful",
+          noContentTips: "No auto reply content, add welcome message now!",
         },
       },
       composables: {

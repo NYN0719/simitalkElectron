@@ -1425,6 +1425,7 @@ export default {
           expandMore: "展开更多",
           copy: "复制",
           copySuccess: "复制成功",
+          noContentTips: "暂无自动回复内容，快去添加欢迎语吧！",
         },
       },
       composables: {

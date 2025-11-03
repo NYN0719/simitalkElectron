@@ -1430,6 +1430,7 @@ export default {
           expandMore: "展開更多",
           copy: "複製",
           copySuccess: "複製成功",
+          noContentTips: "暫無自動回復內容，快去添加歡迎語吧！",
         },
 
       },
