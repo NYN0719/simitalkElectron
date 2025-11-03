@@ -73,7 +73,7 @@ const openUrl = () => {
 <style scoped lang="less">
 .contain{
     background-color: #e0e0e0;
-    padding: 70px 40px 60px;
+    padding: 60px 40px 60px;
     height: 100vh;
     overflow: hidden;
     box-sizing: border-box;
@@ -112,7 +112,7 @@ const openUrl = () => {
     background-color: #fff;
     border-radius: 10px;
     height: 100%;
-    padding: 10px;
+    padding:10px 20px 20px;
     
 }
 .body{
