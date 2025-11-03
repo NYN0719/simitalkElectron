@@ -667,8 +667,9 @@ const addFriend = () => {
   .multiple-box {
     display: flex;
     justify-content: center;
-    padding: 10px 0;
+    padding: 10px 12px;
     justify-content: flex-start;
+    box-sizing: border-box;
     .checkbox-container {
       width: 32px;
       .chat-item-checkbox {
