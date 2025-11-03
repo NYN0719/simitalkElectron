@@ -93,7 +93,7 @@ function getAvatarName(item){
     display: flex; padding: 10px 15px; align-items: center; gap: 10px; cursor: pointer;
     img{width: 36px; height: 36px; border-radius: 12px;}
   }
-  .sessionName{overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+  .sessionName{overflow: hidden; text-overflow: ellipsis; white-space: nowrap;color: #000;}
 }
 .buttons{
   text-align: right; padding: 15px 15px 20px; border-top: 1px solid #e0e0e0; color: #5B6B92;
