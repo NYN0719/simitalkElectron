@@ -412,7 +412,11 @@ onUnmounted(() => {
 
 
 const goDownload = (item) => {
-    window.open('http://simitalk.top/appdownload?communityId=' + item?.articleId, '_blank');
+    if (item?.articleId) {
+        window.open('http://simitalk.top/appdownload?communityId=' + item?.articleId, '_blank');
+    } else {
+        window.open('http://simitalk.top/appdownload', '_blank');
+    }
     // if (isMobile()) {
     //     router.push('/appdownload')
     // } else {
