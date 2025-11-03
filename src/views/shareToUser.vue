@@ -190,9 +190,9 @@ async function fetchShareInfo(shareId) {
 
       // 可以根据contentType做不同的处理
       if (contentType) {
-        // 当contentType为none时，路由守卫已经处理跳转，这里不需要额外处理
+        // 当contentType为none时，跳转到下载页面
         if (contentType === "none") {
-          router.replace({ path: "/appdownload", query: { ct: "none" } });
+          window.location.href = 'http://simitalk.top/appdownload'
           return;
         }
 
@@ -256,7 +256,7 @@ async function fetchShareInfo(shareId) {
         }
       } else {
         // 当contentType为none时，跳转到downView页面
-        router.replace({ path: "/appdownload", query: { ct: "none" } });
+        window.open('http://simitalk.top/appdownload?communityId=' + urlId.value, '_blank')
         // 跳转前也触发系统弹窗（可按需保留/移除）
         setTimeout(() => {
           autoLaunchApp();
@@ -725,10 +725,6 @@ const APP_SCHEME_IOS = "simi://open";
 // 存储当前的communityId
 const currentCommunityId = ref("");
 
-// 定义下载链接
-const DOWNLOAD_IOS = "https://simitalk.top/appdownload/ios";
-const DOWNLOAD_ANDROID =
-  "https://idpdeuxb29fz.objectstorage.ap-tokyo-1.oci.customer-oci.com/n/idpdeuxb29fz/b/bucket-im/o/package/simitalk_release.apk";
 
 // 设备类型检测
 const detectDevice = () => {
@@ -740,6 +736,7 @@ const detectDevice = () => {
 
 // 应用打开判断逻辑
 const handleDownload = () => {
+  
   if (isLoading.value) return;
   isLoading.value = true;
 
@@ -770,7 +767,7 @@ const handleDownload = () => {
     // 使用系统级弹窗方式
     window.location.href = scheme;
     
-    // 设置超时重置
+    // 设置超时重置状态，不自动跳转到下载页面
     setTimeout(() => {
       isLoading.value = false;
     }, 2000);
@@ -804,16 +801,22 @@ const handleDownload = () => {
   document.addEventListener("visibilitychange", onVisibilityChange);
   window.location.href = scheme;
 
-  // 添加超时重置，确保isLoading状态能正确重置
+  // 添加超时重置，确保isLoading状态能正确重置，不自动跳转到下载页面
   timer = setTimeout(() => {
     document.removeEventListener("visibilitychange", onVisibilityChange);
     isLoading.value = false;
-    if (device === "ios") {
-      // window.location.href = DOWNLOAD_IOS;
-    } else if (device === "android") {
-      // window.location.href = DOWNLOAD_ANDROID;
-    }
   }, 2000);
+};
+
+// 用户手动点击下载时跳转到下载页面
+const handleManualDownload = () => {
+  // 如果是帖子类型，跳转到下载页面并携带 communityId
+  if (shareInfo.value?.contentType === "community" && currentCommunityId.value) {
+    window.location.href = `https://www.simitalk.top/appdownload/?communityId=${currentCommunityId.value}`;
+  } else {
+    // 如果不是帖子类型，跳转到下载页面不带参数
+    window.location.href = 'https://www.simitalk.top/appdownload';
+  }
 };
 
 // 轻量级预取（可选）
@@ -862,7 +865,7 @@ async function forceReloadCommunityImages() {
           <img src="@/assets/images/down-tips.png" class="down-tips-icon" />
                     SimiTalk
                 </div>
-        <div class="down-btn" @click="handleDownload">
+        <div class="down-btn" @click="handleManualDownload">
           <!-- <template v-if="isLoading">
             正在加载...
           </template> -->
@@ -1163,7 +1166,7 @@ async function forceReloadCommunityImages() {
         </div>
         </template>
             <div class="two-btn">
-          <div class="go-app" @click="handleDownload">
+          <div class="go-app" @click="handleManualDownload">
           {{ t("shareToUser.goToApp") }}
             </div>
         </div>

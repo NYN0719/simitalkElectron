@@ -52,19 +52,10 @@ const routes = [
         const contentType = res?.data?.content?.contentType
         const contentData = res?.data?.content
         
-        // 当contentType为none或API返回异常数据时，都跳转到download页面
+        // 当contentType为none或API返回异常数据时，都跳转到外部下载页面
         if (contentType === 'none' || !contentType || !res?.data?.content) {
-          
-          return next({ 
-            name: 'appdownload', 
-            query: { 
-              ct: 'none',
-              shareText: contentData?.sareText || '',
-              userNick: contentData?.userNick || '',
-              userHeadUrl: contentData?.userHeadUrl || ''
-            }, 
-            replace: true 
-          })
+          window.location.href = 'http://simitalk.top/appdownload'
+          return
         }
         return next()
       } catch (e) {
