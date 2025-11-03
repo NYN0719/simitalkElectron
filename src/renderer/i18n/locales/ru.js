@@ -1418,6 +1418,9 @@ export default {
           uploadFailed: "Не удалось загрузить",
           collapse: "Свернуть",
           expandMore: "Показать больше",
+          copy: "Копировать",
+          copySuccess: "Копирование прошло успешно",
+          noContentTips: "Приветственное сообщение пока пусто, добавьте сейчас!",
         },
       },
       composables: {

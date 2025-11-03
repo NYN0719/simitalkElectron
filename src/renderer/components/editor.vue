@@ -379,6 +379,10 @@ const fouceBlurNum = () => {
     lastCursorPosition1.value = currentLineContent.length;
   }
 };
+const handleEditorClick = () => {
+  const editor = document.querySelector('[contenteditable="true"]');
+  editor.focus();
+};
 function insertAtLine(content, lineNumber, insertContent) {
   // 基础检查
   if (!content)
@@ -1692,96 +1696,30 @@ function startVoiceCall(){
           {{ getI18nPath("paste") }}
         </div>
       </div>
-      <div
-        ref="editor"
-        contenteditable="true"
-        @paste="handlePaste"
-        @keydown="handleKeyDown"
-        @compositionstart="handleCompositionStart"
-        @compositionend="handleCompositionEnd"
-        @dragover.prevent="handleDragOver"
-        class="editormain"
-        :style="{
-          height: quoteObj.clientMsgID
-            ? sidebarHeight - 130 + 'px'
-            : sidebarHeight - 100 + 'px',
-        }"
-        @input="handleInput"
-        @blur="fouceBlurNum"
-        id="editorContain"
-      ></div>
-      <div
-        class="footerBtn"
-        :style="{ marginTop: quoteObj.clientMsgID ? '0px' : '-30px' }"
-      >
-        <div class="submit">
-          <el-tooltip
-            :visible="showSendTips"
-            :content="getI18nPath('sendTips')"
-            effect="light"
-            placement="top-end"
-            :arrow-offset="195"
+      <div  
+         :style="{
+            height: sidebarHeight - 110 + 'px',
+            maxHeight: sidebarHeight - 110 + 'px',
+            overflow: 'auto',
+          }"
+          @paste="handlePaste"
+          @dragover.prevent="handleDragOver"
+          @click="handleEditorClick"
           >
-            <el-dropdown
-              split-button
-              class="submit-button"
-              type="primary"
-              placement="top-end"
-              trigger="click"
-              @click="() => {
-                // 检查是否有实际内容
-                const textContent = editor.innerText.trim();
-                // 移除零宽度空格和其他不可见字符
-                const cleanTextContent = textContent.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
-                const images = editor.getElementsByTagName('img');
-                const hasImages = images.length > 0;
-                
-                console.log('按钮点击检查内容:', {
-                  textContent,
-                  cleanTextContent,
-                  textContentLength: textContent.length,
-                  cleanTextContentLength: cleanTextContent.length,
-                  hasImages,
-                  innerHTML: editor.innerHTML,
-                  innerText: editor.innerText
-                });
-                
-                if (!cleanTextContent && !hasImages) {
-                  // 如果既没有文本内容也没有图片，不发送消息
-                  console.log('按钮点击: 没有内容，不发送消息');
-                  return;
-                }
-                
-                sendContent(nowSession);
-              }"
-              @command="changeSendType"
-            >
-              {{ getI18nPath("send") }}
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item command="1">
-                    <span class="send-icon-check"
-                      ><el-icon v-if="sendType == 1"><Check /></el-icon
-                    ></span>
-                    {{ sendTypeDisplayText.enter }}
-                  </el-dropdown-item>
-                  <el-dropdown-item command="2">
-                    <span class="send-icon-check"
-                      ><el-icon v-if="sendType == 2"><Check /></el-icon
-                    ></span>
-                    {{ sendTypeDisplayText.ctrlEnter }}
-                  </el-dropdown-item>
-                  <el-dropdown-item command="0">
-                    <span class="send-icon-check"
-                      ><el-icon v-if="sendType == 0"><Check /></el-icon
-                    ></span>
-                    {{ sendTypeDisplayText.button }}
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </el-tooltip>
-        </div>
+        <div
+          ref="editor"
+          contenteditable="true"
+          @keydown="handleKeyDown"
+          @compositionstart="handleCompositionStart"
+          @compositionend="handleCompositionEnd"
+          class="editormain"
+          :style="{
+            minHeight: '20px',
+          }"
+          @input="handleInput"
+          @blur="fouceBlurNum"
+          id="editorContain"
+        ></div>
         <div
           class="quoteClass"
           v-if="
@@ -1859,6 +1797,79 @@ function startVoiceCall(){
             <el-icon size="18"><CircleClose /></el-icon>
           </span>
         </div>
+      </div>
+      <div
+        class="footerBtn"
+      >
+        <div class="submit">
+          <el-tooltip
+            :visible="showSendTips"
+            :content="getI18nPath('sendTips')"
+            effect="light"
+            placement="top-end"
+            :arrow-offset="195"
+          >
+            <el-dropdown
+              split-button
+              class="submit-button"
+              type="primary"
+              placement="top-end"
+              trigger="click"
+              @click="() => {
+                // 检查是否有实际内容
+                const textContent = editor.innerText.trim();
+                // 移除零宽度空格和其他不可见字符
+                const cleanTextContent = textContent.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
+                const images = editor.getElementsByTagName('img');
+                const hasImages = images.length > 0;
+                
+                console.log('按钮点击检查内容:', {
+                  textContent,
+                  cleanTextContent,
+                  textContentLength: textContent.length,
+                  cleanTextContentLength: cleanTextContent.length,
+                  hasImages,
+                  innerHTML: editor.innerHTML,
+                  innerText: editor.innerText
+                });
+                
+                if (!cleanTextContent && !hasImages) {
+                  // 如果既没有文本内容也没有图片，不发送消息
+                  console.log('按钮点击: 没有内容，不发送消息');
+                  return;
+                }
+                
+                sendContent(nowSession);
+              }"
+              @command="changeSendType"
+            >
+              {{ getI18nPath("send") }}
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item command="1">
+                    <span class="send-icon-check"
+                      ><el-icon v-if="sendType == 1"><Check /></el-icon
+                    ></span>
+                    {{ sendTypeDisplayText.enter }}
+                  </el-dropdown-item>
+                  <el-dropdown-item command="2">
+                    <span class="send-icon-check"
+                      ><el-icon v-if="sendType == 2"><Check /></el-icon
+                    ></span>
+                    {{ sendTypeDisplayText.ctrlEnter }}
+                  </el-dropdown-item>
+                  <el-dropdown-item command="0">
+                    <span class="send-icon-check"
+                      ><el-icon v-if="sendType == 0"><Check /></el-icon
+                    ></span>
+                    {{ sendTypeDisplayText.button }}
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </el-tooltip>
+        </div>
+       
       </div>
     </div>
     <div class="editGround" v-else-if="!groupDetail?.groupType" @click.stop>
@@ -2114,7 +2125,7 @@ function startVoiceCall(){
     padding: 0 15px;
     font-size: var(--global-font-size);
     color: #1a1a1a;
-    margin-bottom: 20px;
+    margin-bottom: 4px;
     margin-right: 5px;
     line-height: 24px;
     // overflow-y: scroll;
@@ -2382,7 +2393,7 @@ function startVoiceCall(){
   align-items: center;
   justify-content: space-between;
   padding-right: 20px;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
   flex-direction: row-reverse;
   // margin-top: 10px;
   .submit {

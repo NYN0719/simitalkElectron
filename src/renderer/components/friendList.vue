@@ -1064,7 +1064,7 @@ onUnmounted(() => {
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
       class="friend-detail empty-detail"
     >
-      <img src="../assets/images/simiEmpty.png" alt="" />
+      <img src="../assets/images/simiEmpty.png" alt="" style="width: 120px;height: 120px;" />
     </div>
     <!-- 通用右键菜单 -->
     <UniversalContextMenu
