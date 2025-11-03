@@ -1556,7 +1556,7 @@ const handleAddFriend = () => {
         v-if="!nowSession.ID"
         :style="{
           background: `url(${noChatBg}) center center no-repeat`,
-          backgroundSize: 'auto',
+          backgroundSize: '120px',
         }"
       ></div>
       <div class="main-box" v-else>
@@ -2211,7 +2211,7 @@ const handleAddFriend = () => {
           line-height: 22px;
           font-weight: 500;
           font-size: calc(var(--global-font-size) * 1.125);
-          color: #1a1a1a;
+          color: #000;
           max-width: calc(100% - 65px);
           display: inline-block;
           cursor: pointer;
