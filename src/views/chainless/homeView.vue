@@ -8,6 +8,7 @@ import { BASE_OSS_URL } from '@/config'
 import { isMobile } from '@/utils/isMobile'
 import AppDialog from '@/components/simiPublic/AppDialog.vue'
 import { fetchDownloadInfo, getDownloadLinks } from '@/utils/downloadManager'
+import { getUrlParam } from '@/utils/getUrlParam'
 const { t } = useI18n()
 const communityList = ref([]) // 添加communityList响应式变量
 const loading = ref(true)
@@ -176,7 +177,9 @@ onMounted(async () => {
 // 添加获取社区信息的函数
 const fetchCommunityInfo = async () => {
     try {
-        const response = await getCommunityById()
+        // 从 URL 获取 communityId，如果没有则使用默认值 1
+        const communityId = getUrlParam('communityId') || 1
+        const response = await getCommunityById(communityId)
         if (response?.data?.resultCode == '200') {
             const data = response.data.content.data
             data.headUrl = data?.headUrl?.replace(data.headUrl.split('/n')[0], BASE_OSS_URL)
@@ -289,7 +292,8 @@ const articleList = async (isOfficial = false, isAppend = false) => {
   
   try {
     const params = buildParams(isOfficial)
-    params.communityId = 1  // 固定传递 communityId: 1
+    // 从 URL 获取 communityId，如果没有则从 communityInfo 获取，最后使用默认值 1
+    params.communityId = getUrlParam('communityId') || communityInfo.value?.id || communityInfo.value?.communityId || 1
     const response = await getCommunityListNew(params)
 
     if (response?.data?.content?.data) {
@@ -388,13 +392,29 @@ const handleLinkClick = (event) => {
     }
 }
 // 下载
-const goDownload = () => {
-    if (isMobile()) {
-        router.push('/appdownload')
-    } else {
-        const links = getDownloadLinks()
-        window.open(links.ios, '_blank');
-    }
+const goDownload = (articleId = null) => {
+    // URL 参数名为 communityId，但实际传递的是 articleId
+    // 如果有文章 ID，则使用文章 ID；否则传空
+    const paramValue = articleId || ''
+    
+    const downloadUrl = `http://simitalk.top/appdownload?communityId=${paramValue}`
+    
+    // if (isMobile()) {
+        window.location.href = downloadUrl
+    // } else {
+    //     window.open(downloadUrl, '_blank')
+    // }
+}
+
+const goDownloadNoParam = () => {
+    const downloadUrl = `http://simitalk.top/appdownload`
+        
+    // if (isMobile()) {
+        window.location.href = downloadUrl
+    // } else {
+    //     window.open(downloadUrl, '_blank')
+    // }
+
 }
 
 
@@ -517,25 +537,25 @@ const appSource = localStorage.getItem('appSource')
                 <div class="header-top-left">
                     <img src="@/assets/images/header-top-logo.png" class="logo-img">
                 </div>
-                <div class="header-top-right" @click.stop="showDownloadMenu = !showDownloadMenu">
+                <div class="header-top-right" @click="goDownloadNoParam">
                     <img src="@/assets/images/header-down.png" class="msg-img">
                     <span class="msg-text">
                     {{t('headerTop.download')}}
                     </span>
-                    <img
+                    <!-- <img
                         src="@/assets/images/header-down-arrow.png"
                         class="down-arrow-img"
                         :style="{ transform: showDownloadMenu ? 'rotate(180deg)' : 'none', transition: 'transform 0.3s' }"
-                        />
-                    <div v-if="showDownloadMenu" class="download-menu-card" @click.stop>
-                        <div class="download-menu-item" @click="handleDownloadMenuClick('ios')">
+                        /> -->
+                    <!-- <div v-if="showDownloadMenu" class="download-menu-card" @click.stop>
+                        <div class="download-menu-item" @click="goDownloadNoParam">
                             <span>{{t('headerTop.ios')}}</span>
                             <span class="arrow">&gt;</span>
                         </div>
-                        <div class="download-menu-item" @click="handleDownloadMenuClick('android')">
+                        <div class="download-menu-item" @click="goDownloadNoParam">
                             <span>{{t('headerTop.android')}}</span>
                         </div>
-                    </div>
+                    </div> -->
                 </div>
             </div>
         </div>
@@ -635,7 +655,7 @@ const appSource = localStorage.getItem('appSource')
                     <div class="card-over">
                         <div class="card" v-for="(item, index) in userInfo" :key="index">
                             <div class="card-header">
-                                <div class="personal-info"  @click="goDownload">
+                                <div class="personal-info"  @click="goDownload(item.articleId)">
                                     <img v-lazy="item.userHeadUrl" class="avatar-img" />
                                     <div class="name-time">
                                             <div class="mark" v-if="item.authTypeInfo" :style="{ borderColor: item.authTypeInfo.color }">
@@ -652,10 +672,10 @@ const appSource = localStorage.getItem('appSource')
                                     </div>
                                 </div>
                                 <div class="follow-info">
-                                    <div class="follow-btn"  @click="goDownload">
+                                    <div class="follow-btn"  @click="goDownload(item.articleId)">
                                         <span class="follow-text">{{ t('homeView.message.follow') }}</span>
                                     </div>
-                                    <div class="card-menu-icon"  @click="goDownload">
+                                    <div class="card-menu-icon"  @click="goDownload(item.articleId)">
                                         <img src="@/assets/images/card-menu.png" class="card-menu-img" />
                                     </div>
                                 </div>
@@ -756,7 +776,7 @@ const appSource = localStorage.getItem('appSource')
                 </template>
             </div>
             <!-- 如果source为空，则显示下载提示 -->
-            <div class="down-tips" @click="goDownload" v-if="!appSource || appSource ==5">
+            <div class="down-tips" @click="goDownloadNoParam" v-if="!appSource || appSource ==5">
                 <span class="downTips-text">{{ t('homeView.message.downTips') }}</span>
             </div>
         </div>

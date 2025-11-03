@@ -157,7 +157,9 @@ const detectDevice = () => {
 }
 
 // 分享文章逻辑
-const handleShare = () => {
+const handleShare = () => { 
+  window.open('http://simitalk.top/appdownload?communityId=' + detail.value?.articleId, '_blank')
+  return
     if (isLoading.value || !detail.value) return
     isLoading.value = true
     
@@ -165,10 +167,11 @@ const handleShare = () => {
     const isMobile = device === "ios" || device === "android"
     
     if (!isMobile) {
-        // PC端复制链接到剪贴板
-        handleForward()
+        // PC端跳转到下载页面，携带文章ID
+        const articleId = detail.value.articleId || ''
+        const downloadUrl = `http://simitalk.top/appdownload?communityId=${articleId}`
         isLoading.value = false
-        window.location.href = getDownloadLinks().ios
+        window.open(downloadUrl, '_blank')
         return
     }
     
@@ -184,10 +187,11 @@ const handleShare = () => {
         window.location.href = appScheme
         
         // 设置一个较短的超时，如果App没有安装，用户会看到错误提示
-        // 然后我们跳转到下载页面
+        // 然后我们跳转到下载页面，携带文章ID
         setTimeout(() => {
             isLoading.value = false
-            router.push('/appdownload')
+            const downloadUrl = `http://simitalk.top/appdownload?communityId=${communityId}`
+            window.location.href = downloadUrl
         }, 2000)
         
         return
@@ -200,10 +204,11 @@ const handleShare = () => {
     // 直接使用window.location.href
     window.location.href = appScheme
     
-    // 设置超时检测
+    // 设置超时检测，如果App没有安装，跳转到下载页面并携带文章ID
     setTimeout(() => {
         isLoading.value = false
-        router.push('/appdownload')
+        const downloadUrl = `http://simitalk.top/appdownload?communityId=${communityId}`
+        window.location.href = downloadUrl
     }, 2000)
 }
 
@@ -325,12 +330,9 @@ function handleForward() {
   }
 }
 
-const goDownload = () => {
-    if (isMobile()) {
-        router.push('/appdownload')
-    } else {
-        window.open('http://simitalk.top/appdownload/ios', '_blank');
-    }
+const goDownload = (articleId) => {
+    const downloadUrl = `http://simitalk.top/appdownload?communityId=${articleId}`
+    window.location.href = downloadUrl
 }
 </script>
 
@@ -351,7 +353,7 @@ const goDownload = () => {
             <span class="card-time">ID:{{ detail.userName }}</span>
           </div>
         </div>
-        <div class="follow-info" @click="goDownload">
+        <div class="follow-info" @click="goDownload(detail.articleId)">
           <div class="follow-btn">
             <span class="follow-text">{{ t("homeView.message.follow") }}</span>
           </div>
@@ -365,7 +367,7 @@ const goDownload = () => {
                       </div>
                       <div class="card-time">{{ formatTime(detail.createTime) }}</div>
                     </div>
-                    <div class="card-right"  @click="goDownload">
+                    <div class="card-right"  @click="goDownload(detail.articleId)">
                       <div class="card-menu-icon">
                         <img src="@/assets/images/card-menu.png" class="card-menu-img" />
                       </div>
