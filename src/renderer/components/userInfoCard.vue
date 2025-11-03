@@ -612,7 +612,7 @@ watch(()=>userInfoCardObj.value.show, (newValue, oldValue) => {
     /* padding-bottom: 28px; */
 
     position: absolute;
-    z-index: 1002;
+    z-index: 9999;
 
     .userinfo-menu-btn {
       position: absolute;
