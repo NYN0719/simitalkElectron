@@ -62,7 +62,12 @@
             </div>
             <!-- 文本类型 - 显示模式 -->
             <div v-else-if="item.type === 'text'" class="content">
-                {{ item.content }}
+                <div :class="['text-content', { 'text-collapsed': !expandedMessages.has(item.id) }]" @contextmenu="(e) => handleContextMenu(e, item)">
+                    {{ item.content }}
+                </div>
+                <div v-if="isLongText(item.content)" class="expand-toggle" @click="toggleExpand(item.id)">
+                    {{ expandedMessages.has(item.id) ? '收起' : '展开更多' }}
+                </div>
             </div>
             <!-- 图片类型 -->
             <div v-else-if="item.type === 'image'" class="content">
@@ -161,6 +166,11 @@
                 </div>
             </div>
         </div>
+
+        <!-- 右键菜单 -->
+        <div v-if="contextMenu.show" class="context-menu" :style="{ left: contextMenu.x + 'px', top: contextMenu.y + 'px' }" @click.stop>
+            <div class="context-menu-item" @click="copyText">复制</div>
+        </div>
     </div>
 </template>
 
@@ -187,17 +197,28 @@ const showPopup = ref(false);
 const uploadingMask = ref(false);
 const showMediaViewer = ref(false);
 const currentMedia = ref({});
+const expandedMessages = ref(new Set()); // 存储展开的消息ID
+const contextMenu = ref({
+    show: false,
+    x: 0,
+    y: 0,
+    hasSelectedText: false,
+    fullContent: '' // 存储当前消息的完整内容
+});
 
 onMounted(() => {
     getWelcomeMessageList();
     getConfig();
     // 添加全局点击事件监听，点击空白处关闭弹窗
     document.addEventListener('click', handleClickOutside);
+    // 添加全局点击事件监听，关闭右键菜单
+    document.addEventListener('click', closeContextMenu);
 });
 
 onUnmounted(() => {
     // 移除全局点击事件监听
     document.removeEventListener('click', handleClickOutside);
+    document.removeEventListener('click', closeContextMenu);
 });
 
 watch(messageList, (newVal) => {
@@ -582,6 +603,94 @@ const closeMediaViewer = () => {
     showMediaViewer.value = false;
     currentMedia.value = {};
 };
+
+// 判断文本是否超过3行
+const isLongText = (content) => {
+    if (!content) return false;
+    // 粗略估算：假设平均每行50-60个字符，3行就是150-180个字符
+    // 考虑到换行符，设置一个合理的阈值
+    return content.length > 150 || content.split('\n').length > 3;
+};
+
+// 切换展开/收起状态
+const toggleExpand = (messageId) => {
+    if (expandedMessages.value.has(messageId)) {
+        expandedMessages.value.delete(messageId);
+    } else {
+        expandedMessages.value.add(messageId);
+    }
+};
+
+// 处理右键菜单
+const handleContextMenu = (event, item) => {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    // 检测是否有选中文本
+    const selection = window.getSelection();
+    const selectedText = selection.toString().trim();
+    contextMenu.value.hasSelectedText = !!selectedText;
+    
+    // 存储消息完整内容
+    contextMenu.value.fullContent = item.content || '';
+    
+    // 计算菜单位置
+    const clickX = event.clientX;
+    const clickY = event.clientY;
+    const menuWidth = 100;
+    const menuHeight = 48; // 固定高度，因为现在总是显示复制按钮
+    
+    // 边界检测
+    const windowWidth = window.innerWidth;
+    const windowHeight = window.innerHeight;
+    let x = clickX;
+    let y = clickY;
+    
+    if (x + menuWidth > windowWidth) {
+        x = windowWidth - menuWidth - 10;
+    }
+    if (y + menuHeight > windowHeight) {
+        y = windowHeight - menuHeight - 10;
+    }
+    x = Math.max(10, x);
+    y = Math.max(10, y);
+    
+    contextMenu.value.x = x;
+    contextMenu.value.y = y;
+    contextMenu.value.show = true;
+};
+
+// 关闭右键菜单
+const closeContextMenu = () => {
+    contextMenu.value.show = false;
+};
+
+// 复制文本
+const copyText = async () => {
+    const selection = window.getSelection();
+    const selectedText = selection.toString().trim();
+    
+    // 如果有选中文本，复制选中的；否则复制全部
+    const textToCopy = selectedText || contextMenu.value.fullContent;
+    
+    if (textToCopy) {
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(textToCopy);
+            } else {
+                const clipboard = window.api.clipboard;
+                clipboard.writeText(textToCopy);
+            }
+            $message.success('复制成功');
+        } catch (error) {
+            console.error('复制失败:', error);
+            $message.error('复制失败');
+        }
+    } else {
+        $message.warning('没有可复制的内容');
+    }
+    closeContextMenu();
+};
 </script>
 
 <style scoped lang="less">
@@ -693,11 +802,35 @@ const closeMediaViewer = () => {
         .content {
             margin-bottom: 10px;
             min-height: 40px;
-            display: flex;
-            align-items: top;
-            word-break: break-all;
-            white-space: pre-wrap;
-            line-height: 1.2;
+
+            .text-content {
+                display: block;
+                word-break: break-all;
+                white-space: pre-wrap;
+                line-height: 1.5;
+                user-select: text;
+                -webkit-user-select: text;
+                
+                &.text-collapsed {
+                    display: -webkit-box;
+                    -webkit-box-orient: vertical;
+                    -webkit-line-clamp: 3;
+                    line-clamp: 3;
+                    overflow: hidden;
+                }
+            }
+
+            .expand-toggle {
+                color: #409eff;
+                cursor: pointer;
+                font-size: 13px;
+                margin-top: 5px;
+                transition: color 0.3s;
+                text-align: right;
+                &:hover {
+                    color: #66b1ff;
+                }
+            }
 
             .text-input {
                 width: 100%;
@@ -957,6 +1090,30 @@ const closeMediaViewer = () => {
                 max-height: 100%;
                 border-radius: 8px;
             }
+        }
+    }
+}
+
+// 右键菜单样式
+.context-menu {
+    position: fixed;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    z-index: 9999;
+    padding: 4px 0;
+    min-width: 100px;
+
+    .context-menu-item {
+        padding: 8px 16px;
+        font-size: 14px;
+        color: #333;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        white-space: nowrap;
+
+        &:hover {
+            background-color: #f5f5f5;
         }
     }
 }
