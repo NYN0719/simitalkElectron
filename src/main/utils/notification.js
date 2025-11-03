@@ -83,6 +83,10 @@ class SystemNotification {
             // 只处理非自己发送的消息
             const { userInfo } = getState();
             const isFromSelf = message.sendUserId === userInfo.id || message.userId === userInfo.id || message.friendUserId === userInfo.id;
+
+            if(message.messageType == MESSAGETYPE.NEWFRIEND) {
+                return;
+            }
             
             if (isFromSelf) {
                 return; // 不显示自己发送的消息通知
