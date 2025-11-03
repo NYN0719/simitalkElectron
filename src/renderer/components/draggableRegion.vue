@@ -272,7 +272,7 @@ onBeforeUnmount(() => {
           @click="navInd === 1?jumpUnreadSession:toggleNav(1)"
         />
         <i class="unread" v-if="unreadNum > 0">{{
-          unreadNum <= 99 ? unreadNum : "..."
+          unreadNum <= 99 ? unreadNum : "···"
         }}</i>
       </li>
       <li>

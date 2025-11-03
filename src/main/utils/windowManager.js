@@ -116,7 +116,7 @@ class WindowManager {
       windowOptions.x = finalX;
       windowOptions.y = finalY;
     }
-    console.log(123,this.mainWindow.getBounds(),windowOptions.x,windowOptions.y);
+    console.log('windowOptions',this.mainWindow.getBounds(),windowOptions.x,windowOptions.y,windowOptions.width,windowOptions.height);
 
     // 创建窗口
     const window = new BrowserWindow(windowOptions);

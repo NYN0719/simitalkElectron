@@ -264,6 +264,7 @@ const handleDelete = async () => {
       });
       if(res.resultCode == 200){
         createMessage(getI18nPath('operationSuccess'));
+        chatStore.setLastSelectedThirdID(null);
         
         // 触发删除联系人事件
         emit("deleteContact", props.userInfo.userId);
