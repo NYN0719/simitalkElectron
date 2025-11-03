@@ -75,6 +75,7 @@ const updateFriendMarkName = async () => {
         : userInfoCardObj.value.userInfo.userNick;
     }
   });
+  chatStore.updateChatList([...chatStore.chatList]);
   const sessionItem = chatStore.sessionList.find(
     (item) => item.thirdID === userInfoCardObj.value.userInfo.userId
   );
