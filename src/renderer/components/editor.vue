@@ -443,6 +443,7 @@ function getLineNumber(node) {
 }
 
 const editor = ref(null);
+const editorScrollContainer = ref(null);
 const setContextMenu = ref({
   show: false,
   x: 0,
@@ -595,7 +596,7 @@ const handlePaste = (event) => {
     // 如果是 Word 内容，优先使用纯文本
     if (hasText) {
       insertTextAtCaret(hasText);
-      scrollToBottom();
+      nextTick(() => scrollToCursor());
       return;
     }
   }
@@ -604,7 +605,7 @@ const handlePaste = (event) => {
     // 检查是否为文件类型
     if (item.type.indexOf("application") !== -1) {
       insertTextAtCaret("");
-      scrollToBottom();
+      nextTick(() => scrollToCursor());
       hasClipboardContent.value = false;
       return;
     } else if (item.type.indexOf("image") !== -1) {
@@ -618,28 +619,28 @@ const handlePaste = (event) => {
           "max-width: 30%; height: auto; display: block; margin: 4px 0;"
         );
         insertNodeAtCaret(img);
-        scrollToBottom();
+        nextTick(() => scrollToCursor());
       };
       reader.readAsDataURL(file);
     } else if (item.kind === "string") {
       if (item.type === "text/plain") {
         item.getAsString((text) => {
           insertTextAtCaret(text);
-          scrollToBottom();
+          nextTick(() => scrollToCursor());
         });
       }
     }
   }
 };
 const scrollToBottom = () => {
-  if (editor.value) {
-    editor.value.scrollTop = editor.value.scrollHeight; // 设置滚动位置为内容的高度
+  if (editorScrollContainer.value) {
+    editorScrollContainer.value.scrollTop = editorScrollContainer.value.scrollHeight;
   }
 };
 
 // 滚动到光标位置
 const scrollToCursor = () => {
-  if (!editor.value) return;
+  if (!editor.value || !editorScrollContainer.value) return;
   
   const selection = window.getSelection();
   if (!selection.rangeCount) return;
@@ -654,29 +655,29 @@ const scrollToCursor = () => {
   try {
     range.insertNode(tempSpan);
     
-    // 获取临时元素相对于编辑器的位置
+    // 获取临时元素相对于编辑器内容区域的位置
     const spanRect = tempSpan.getBoundingClientRect();
-    const editorRect = editor.value.getBoundingClientRect();
+    const containerRect = editorScrollContainer.value.getBoundingClientRect();
     
-    // 计算光标在编辑器内容中的绝对位置
-    const cursorTopInEditor = spanRect.top - editorRect.top + editor.value.scrollTop;
-    const cursorBottomInEditor = cursorTopInEditor + spanRect.height;
+    // 计算光标在滚动容器中的绝对位置
+    const cursorTopInContainer = spanRect.top - containerRect.top + editorScrollContainer.value.scrollTop;
+    const cursorBottomInContainer = cursorTopInContainer + spanRect.height;
     
-    // 获取编辑器的可视区域
-    const viewTop = editor.value.scrollTop;
-    const viewBottom = viewTop + editor.value.clientHeight;
+    // 获取滚动容器的可视区域
+    const viewTop = editorScrollContainer.value.scrollTop;
+    const viewBottom = viewTop + editorScrollContainer.value.clientHeight;
     
     // 判断是否需要滚动
     const margin = 20; // 边距
     
-    if (cursorBottomInEditor > viewBottom - margin) {
+    if (cursorBottomInContainer > viewBottom - margin) {
       // 光标在可视区域下方，向下滚动
-      const newScrollTop = cursorBottomInEditor - editor.value.clientHeight + margin;
-      editor.value.scrollTop = Math.min(newScrollTop, editor.value.scrollHeight - editor.value.clientHeight);
-    } else if (cursorTopInEditor < viewTop + margin) {
+      const newScrollTop = cursorBottomInContainer - editorScrollContainer.value.clientHeight + margin;
+      editorScrollContainer.value.scrollTop = Math.min(newScrollTop, editorScrollContainer.value.scrollHeight - editorScrollContainer.value.clientHeight);
+    } else if (cursorTopInContainer < viewTop + margin) {
       // 光标在可视区域上方，向上滚动
-      const newScrollTop = cursorTopInEditor - margin;
-      editor.value.scrollTop = Math.max(newScrollTop, 0);
+      const newScrollTop = cursorTopInContainer - margin;
+      editorScrollContainer.value.scrollTop = Math.max(newScrollTop, 0);
     }
     
   } finally {
@@ -1697,6 +1698,7 @@ function startVoiceCall(){
         </div>
       </div>
       <div  
+         ref="editorScrollContainer"
          :style="{
             height: sidebarHeight - 110 + 'px',
             maxHeight: sidebarHeight - 110 + 'px',
@@ -2356,6 +2358,7 @@ function startVoiceCall(){
       display: -webkit-box; /* 使用 WebKit 盒子模型 */
       -webkit-box-orient: vertical; /* 设置盒子方向为垂直 */
       -webkit-line-clamp: 2; /* 限制文本显示为2行 */
+      line-clamp: 2;
       overflow: hidden; /* 隐藏超出内容 */
       text-overflow: ellipsis; /* 超出部分显示省略号 */
       white-space: normal; /* 允许换行 */
