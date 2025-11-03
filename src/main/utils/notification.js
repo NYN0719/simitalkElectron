@@ -79,10 +79,15 @@ class SystemNotification {
      * @param {Object} message - 消息对象
      */
     async processMessage(message) {
+        console.log("processMessage", message);
         try {
             // 只处理非自己发送的消息
             const { userInfo } = getState();
             const isFromSelf = message.sendUserId === userInfo.id || message.userId === userInfo.id || message.friendUserId === userInfo.id;
+
+            if(message.messageType == MESSAGETYPE.NEWFRIEND) {
+                return;
+            }
             
             if (isFromSelf) {
                 return; // 不显示自己发送的消息通知
