@@ -411,12 +411,13 @@ onUnmounted(() => {
 })
 
 
-const goDownload = () => {
-    if (isMobile()) {
-        router.push('/appdownload')
-    } else {
-        window.open('http://simitalk.top/appdownload/ios', '_blank');
-    }
+const goDownload = (item) => {
+    window.open('http://simitalk.top/appdownload?communityId=' + item?.articleId, '_blank');
+    // if (isMobile()) {
+    //     router.push('/appdownload')
+    // } else {
+    //     window.open('http://simitalk.top/appdownload/ios', '_blank');
+    // }
 }
 </script>
 
@@ -447,7 +448,7 @@ const goDownload = () => {
                         </div>
                     </div>
                     <div class="community-info">
-                        <div class="info"  @click="goDownload">
+                        <div class="info"  @click="goDownload()">
                             <div class="number">
                                 {{ userInfo?.blogsCount }}
                             </div>
@@ -455,7 +456,7 @@ const goDownload = () => {
                                 {{t('communityAdmin.Dynamic')}}
                             </div>
                         </div>
-                        <div class="info"  @click="goDownload">
+                        <div class="info"  @click="goDownload()">
                             <div class="number">
                                 {{ userInfo?.byLikeCount }}
                             </div>
@@ -463,7 +464,7 @@ const goDownload = () => {
                                 {{t('communityAdmin.Like')}}
                             </div>
                         </div>
-                        <div class="info"  @click="goDownload">
+                        <div class="info"  @click="goDownload()">
                             <div class="number">
                                 {{ userInfo?.attentionCount }}
                             </div>
@@ -507,7 +508,7 @@ const goDownload = () => {
                     </div> -->
                 </div>
                 <div class="community-list">
-                    <div class="community-item" @click="goDownload" v-for="(community, index) in myCommunityList" :key="community.id">
+                    <div class="community-item" @click="goDownload(community)" v-for="(community, index) in myCommunityList" :key="community.id">
                         <img v-lazy="community.headUrl" class="community-icon">
                         <div class="community-name">
                             {{ community.name }}
@@ -541,7 +542,7 @@ const goDownload = () => {
             </div>
             <div class="card" v-for="(item, index) in dynamicList" :key="index">
                 <div class="card-header">
-                    <div class="personal-info"  @click="goDownload">
+                    <div class="personal-info"  @click="goDownload(item)">
                         <img v-lazy="item.userHeadUrl" class="avatar-img" />
                         <div class="name-time">
                             <div class="mark" v-if="item.authTypeInfo" :style="{ borderColor: item.authTypeInfo.color }">
@@ -557,7 +558,7 @@ const goDownload = () => {
                             <div class="card-time">{{ item.relativeTime }}</div>
                         </div>
                     </div>
-                    <div class="follow-info" @click="goDownload">
+                    <div class="follow-info" @click="goDownload(item)">
                         <div class="follow-btn" @click="handleShowDialog">
                             <span class="follow-text">{{ t('homeView.message.follow') }}</span>
                         </div>
