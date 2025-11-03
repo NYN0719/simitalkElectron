@@ -79,7 +79,6 @@ class SystemNotification {
      * @param {Object} message - 消息对象
      */
     async processMessage(message) {
-        console.log("processMessage", message);
         try {
             // 只处理非自己发送的消息
             const { userInfo } = getState();
