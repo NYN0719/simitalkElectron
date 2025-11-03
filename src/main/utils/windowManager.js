@@ -116,9 +116,10 @@ class WindowManager {
       windowOptions.x = finalX;
       windowOptions.y = finalY;
     }
-    const zoomFactor = this.mainWindow.webContents.getZoomFactor();
-    windowOptions.width = parseInt(windowOptions.width * zoomFactor);
-    windowOptions.height = parseInt(windowOptions.height * zoomFactor);
+    const primaryDisplay = screen.getPrimaryDisplay();
+    const scaleFactor = primaryDisplay.scaleFactor;
+    windowOptions.width = parseInt(windowOptions.width * scaleFactor);
+    windowOptions.height = parseInt(windowOptions.height * scaleFactor);
 
 
     // 创建窗口
