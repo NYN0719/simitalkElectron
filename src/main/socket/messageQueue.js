@@ -24,6 +24,8 @@ import { getI18nMainPath } from "../utils/i18n";
 import { userStore } from '../ipcMain/ipcMainUserStore'
 import { handleSystemNoticeMessage } from "../ipcMain/ipcMainSystemNotice";
 import { closeOtherWindow } from "../utils";
+import { insertLocalMessage } from "../localMessage";
+import { LOCALMESSAGE } from "../constant";
 export default class MessageQueue {
     queue = new Set()
     isRunning = false
@@ -176,6 +178,10 @@ export default class MessageQueue {
                             if(listMap[sessionID]){
                                 listMap[sessionID].isFriend = 0
                                 userStore.updateState('sessionListMap',listMap)
+                                insertLocalMessage({
+                                    messageType: LOCALMESSAGE.NOT_FRIEND,
+                                    sessionID: sessionID,
+                                });
                             }
                         }
                     }else{

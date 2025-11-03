@@ -44,6 +44,7 @@ import { createMessage } from "@/common/plugins/globalMessage";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import { ElMessage } from "element-plus";
 import useI18nPath from "@/hook/useI18n";
+import { useChatStore } from "@/store/pinia";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const greetWord = ref("");
 const notesWord = ref("");
@@ -58,7 +59,7 @@ const props = defineProps({
   },
 });
 const emit = defineEmits(["update:visible"]);
-
+const chatStore = useChatStore();
 const addFriendSend = async () => {
   const userInfo = await getUserInfo();
   const reData = {
@@ -77,6 +78,10 @@ const addFriendSend = async () => {
       chartType: 0,
     });
     cancle();
+    // 添加好友后再次判断是否是好友
+    setTimeout(() => {
+       chatStore.getIsFriendFn(props.userId);
+    }, 300);
   } else {
     ElMessage({
       type: "error",

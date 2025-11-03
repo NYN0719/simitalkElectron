@@ -720,16 +720,6 @@ const insertTextAtCaret = (text) => {
 };
 const sendContent = async (nowSession) => {
   let isFirend = true
-  if(!chatStore.isFriend&&nowSession.thirdType==0){
-    isFirend = false
-    // 滞后 插入本地消息
-    nextTick(()=>{
-      ipcRenderer.send("insertLocalMessage", {
-        messageType: LOCALMESSAGE.NOT_FRIEND,
-        sessionID: nowSession.thirdID,
-      });
-    })
-  }
   // 获取所有图片元素和文本内容
   eventBus.emit("scrollToBottom");
   const images = editor.value.getElementsByTagName("img");

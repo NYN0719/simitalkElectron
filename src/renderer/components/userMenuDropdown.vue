@@ -265,11 +265,11 @@ const handleDelete = async () => {
       if(res.resultCode == 200){
         createMessage(getI18nPath('operationSuccess'));
         chatStore.setLastSelectedThirdID(null);
-        
+        await chatStore.getIsFriendFn(props.userInfo.userId);
         // 触发删除联系人事件
         emit("deleteContact", props.userInfo.userId);
-        
-        if (confirm.checkboxValue) {
+        // 勾选不勾选都删除会话历史和会话，勾选应该删除本地的图片和视频文件，暂时不删除
+        // if (confirm.checkboxValue) {
           try {
             deleteSessionHistory({
               thirdID: props.userInfo.userId,
@@ -286,7 +286,7 @@ const handleDelete = async () => {
           } catch (error) {
             console.error("清理会话数据失败:", error);
           }
-        }
+        // }
         getBlacklistList()
         getFriendListAndGroupList()
       }
