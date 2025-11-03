@@ -1416,6 +1416,8 @@ export default {
           cancel: "Отмена",
           uploading: "Загрузка...",
           uploadFailed: "Не удалось загрузить",
+          collapse: "Свернуть",
+          expandMore: "Показать больше",
         },
       },
       composables: {

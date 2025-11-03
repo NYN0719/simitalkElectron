@@ -1421,6 +1421,8 @@ export default {
           cancel: "取消",
           uploading: "正在上传...",
           uploadFailed: "上传失败",
+          collapse: "收起",
+          expandMore: "展开更多",
         },
       },
       composables: {
