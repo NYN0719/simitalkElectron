@@ -82,7 +82,13 @@
             </div>
             <!-- 视频类型 -->
             <div v-else-if="item.type === 'video'" class="content">
-                <div v-if="item.localUrl || item.localVideoImage" class="video-wrapper" @click="openMediaViewer(item)">
+                <!-- 视频加载中 -->
+                <div v-if="videoLoadingSet.has(item.id)" class="video-loading">
+                    <div class="video-loading-spinner"></div>
+                    <div class="video-loading-text">{{ getI18nPath('videoLoading') }}</div>
+                </div>
+                <!-- 视频已加载 -->
+                <div v-else-if="item.localUrl || item.localVideoImage" class="video-wrapper" @click="openMediaViewer(item)">
                     <video
                         :src="`file://${item.localUrl}`"
                         class="preview-video"
@@ -203,6 +209,7 @@ const uploadingMask = ref(false);
 const showMediaViewer = ref(false);
 const currentMedia = ref({});
 const expandedMessages = ref(new Set()); // 存储展开的消息ID
+const videoLoadingSet = ref(new Set()); // 存储正在加载的视频ID
 const contextMenu = ref({
     show: false,
     x: 0,
@@ -573,10 +580,18 @@ const getWelcomeMessageList = async () => {
                 }
             }else if(item.messageType === 13){
                 item.localUrl = localMessageList.find(localItem=>localItem.id === item.id)?.localUrl;
-                if(!item.localUrl){
+                item.localVideoImage = localMessageList.find(localItem=>localItem.id === item.id)?.localVideoImage;
+                
+                // 如果视频或封面未下载，添加到加载状态
+                if(!item.localVideoImage || !item.localUrl){
+                    videoLoadingSet.value.add(item.id);
+                }
+                
+                if(!item.localVideoImage){
                     downloadFile(item.id,item.videoImageUrl,"localVideoImage");
+                }
+                if(!item.localUrl){
                     downloadFile(item.id,item.videoUrl);
-                    
                 }
             }
             
@@ -589,8 +604,17 @@ const downloadFile = async (id,url,key) => {
     const localUrl = await api.downloadPrivateFile(url);
     console.log("localUrl", localUrl);
     if(localUrl){
-        messageList.value.find(item=>item.id === id)[key || "localUrl"] = localUrl;
-        messageList.value = [...messageList.value];
+        const targetItem = messageList.value.find(item=>item.id === id);
+        if(targetItem){
+            targetItem[key || "localUrl"] = localUrl;
+            
+            // 检查视频类型的消息，如果视频和封面都已加载，移除加载状态
+            if(targetItem.type === 'video' && targetItem.localUrl && targetItem.localVideoImage){
+                videoLoadingSet.value.delete(id);
+            }
+            
+            messageList.value = [...messageList.value];
+        }
     }
 };
 
@@ -867,6 +891,31 @@ const copyText = async () => {
 
                 &:hover {
                     opacity: 0.8;
+                }
+            }
+
+            .video-loading {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: 200px;
+                background-color: #f5f5f5;
+                border-radius: 4px;
+                gap: 15px;
+
+                .video-loading-spinner {
+                    width: 40px;
+                    height: 40px;
+                    border: 3px solid rgba(64, 158, 255, 0.2);
+                    border-top-color: #409eff;
+                    border-radius: 50%;
+                    animation: spin 1s linear infinite;
+                }
+
+                .video-loading-text {
+                    font-size: 14px;
+                    color: #666;
                 }
             }
 

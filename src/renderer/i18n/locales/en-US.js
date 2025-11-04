@@ -1497,6 +1497,7 @@ export default {
           cancel: "Cancel",
           uploading: "Uploading...",
           uploadFailed: "Upload failed",
+          videoLoading: "Loading video...",
           collapse: "Collapse",
           expandMore: "Expand More",
           copy: "Copy",

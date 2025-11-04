@@ -1416,6 +1416,7 @@ export default {
           cancel: "Отмена",
           uploading: "Загрузка...",
           uploadFailed: "Не удалось загрузить",
+          videoLoading: "Загрузка видео...",
           collapse: "Свернуть",
           expandMore: "Показать больше",
           copy: "Копировать",

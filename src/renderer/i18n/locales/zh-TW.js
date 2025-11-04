@@ -1426,6 +1426,7 @@ export default {
           cancel: "取消",
           uploading: "正在上傳...",
           uploadFailed: "上傳失敗",
+          videoLoading: "視頻加載中...",
           collapse: "收起",
           expandMore: "展開更多",
           copy: "複製",
