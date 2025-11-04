@@ -5,7 +5,7 @@
         <img v-if="isHasAndExistLocalFile" :src="displayUrl" alt="" />
         <div v-else class="preview-placeholder">
           <el-icon size="32">
-            <Picture color="#000" />
+            <!-- <Picture color="#000" /> -->
           </el-icon>
           <!-- <img
             v-if="
