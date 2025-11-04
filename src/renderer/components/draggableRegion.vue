@@ -269,7 +269,7 @@ onBeforeUnmount(() => {
           :src="getIconUrl('chaticon-chat.png', 'chaticon.png', 1)"
           alt=""
           class="icon-nav"
-          @click="navInd === 1?jumpUnreadSession:toggleNav(1)"
+          @click="navInd === 1?jumpUnreadSession():toggleNav(1)"
         />
         <i class="unread" v-if="unreadNum > 0">{{
           unreadNum <= 99 ? unreadNum : "···"
