@@ -187,6 +187,10 @@ class WindowManager {
 
     // 窗口准备好时显示
     window.once("ready-to-show", () => {
+      window.setBounds({
+        width: windowOptions.width,
+        height: windowOptions.height,
+      });
       window.show();
     });
 
