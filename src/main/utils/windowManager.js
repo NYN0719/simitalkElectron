@@ -3,6 +3,7 @@ const path = require("path");
 const { join } = require("path");
 import { is } from "@electron-toolkit/utils";
 import { myWindow } from "../index";
+import os from "os";
 
 class WindowManager {
   constructor() {
@@ -77,7 +78,7 @@ class WindowManager {
         devTools: is.dev ? true : false,
         nodeIntegration: true,
         nodeIntegrationInWorker: true,
-        autoplayPolicy: 'no-user-gesture-required'
+        autoplayPolicy: 'no-user-gesture-required',
       },
       show: false,
       backgroundColor: "#ffffff",
@@ -116,10 +117,12 @@ class WindowManager {
       windowOptions.x = finalX;
       windowOptions.y = finalY;
     }
-    const primaryDisplay = screen.getPrimaryDisplay();
-    const scaleFactor = primaryDisplay.scaleFactor;
-    windowOptions.width = parseInt(windowOptions.width * scaleFactor);
-    windowOptions.height = parseInt(windowOptions.height * scaleFactor);
+    if(os.platform() !== 'darwin') {
+      const primaryDisplay = screen.getPrimaryDisplay();
+      const scaleFactor = primaryDisplay.scaleFactor;
+      windowOptions.width = parseInt(windowOptions.width * scaleFactor);
+      windowOptions.height = parseInt(windowOptions.height * scaleFactor);
+    }
 
 
     // 创建窗口
