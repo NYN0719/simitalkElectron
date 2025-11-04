@@ -86,6 +86,7 @@
                     <video
                         :src="`file://${item.localUrl}`"
                         class="preview-video"
+                        :poster="`file://${item.localVideoImage}`"
                     ></video>
                     <div class="video-play-icon">
                         <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -573,7 +574,9 @@ const getWelcomeMessageList = async () => {
             }else if(item.messageType === 13){
                 item.localUrl = localMessageList.find(localItem=>localItem.id === item.id)?.localUrl;
                 if(!item.localUrl){
+                    downloadFile(item.id,item.videoImageUrl,"localVideoImage");
                     downloadFile(item.id,item.videoUrl);
+                    
                 }
             }
             
@@ -582,11 +585,11 @@ const getWelcomeMessageList = async () => {
     }
 };
 
-const downloadFile = async (id,url) => {
+const downloadFile = async (id,url,key) => {
     const localUrl = await api.downloadPrivateFile(url);
     console.log("localUrl", localUrl);
     if(localUrl){
-        messageList.value.find(item=>item.id === id).localUrl = localUrl;
+        messageList.value.find(item=>item.id === id)[key || "localUrl"] = localUrl;
         messageList.value = [...messageList.value];
     }
 };
