@@ -397,7 +397,7 @@ const goDownload = (articleId = null) => {
     // URL 参数名为 communityId，但实际传递的是 articleId
     // 如果有文章 ID，则使用文章 ID；否则传空
     const paramValue = articleId || ''
-    const downloadUrl = `http://simitalk.top/appdownload?communityId=${paramValue}`
+    const downloadUrl = `https://simitalk.top/appdownload?communityId=${paramValue}`
     window.open(downloadUrl, '_blank')
     // if (isMobile()) {
         // window.location.href = downloadUrl
@@ -407,7 +407,7 @@ const goDownload = (articleId = null) => {
 }
 
 const goDownloadNoParam = () => {
-    const downloadUrl = `http://simitalk.top/appdownload`
+    const downloadUrl = `https://simitalk.top/appdownload`
     window.open(downloadUrl, '_blank')
     // if (isMobile()) {
         // window.location.href = downloadUrl

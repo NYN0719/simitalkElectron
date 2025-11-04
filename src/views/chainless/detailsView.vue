@@ -158,7 +158,7 @@ const detectDevice = () => {
 
 // 分享文章逻辑
 const handleShare = () => { 
-  window.open('http://simitalk.top/appdownload?communityId=' + detail.value?.articleId, '_blank')
+  window.open('https://simitalk.top/appdownload?communityId=' + detail.value?.articleId, '_blank')
   return
     if (isLoading.value || !detail.value) return
     isLoading.value = true
@@ -169,7 +169,7 @@ const handleShare = () => {
     if (!isMobile) {
         // PC端跳转到下载页面，携带文章ID
         const articleId = detail.value.articleId || ''
-        const downloadUrl = `http://simitalk.top/appdownload?communityId=${articleId}`
+        const downloadUrl = `https://simitalk.top/appdownload?communityId=${articleId}`
         isLoading.value = false
         window.open(downloadUrl, '_blank')
         return
@@ -190,7 +190,7 @@ const handleShare = () => {
         // 然后我们跳转到下载页面，携带文章ID
         setTimeout(() => {
             isLoading.value = false
-            const downloadUrl = `http://simitalk.top/appdownload?communityId=${communityId}`
+            const downloadUrl = `https://simitalk.top/appdownload?communityId=${communityId}`
             window.location.href = downloadUrl
         }, 2000)
         
@@ -207,7 +207,7 @@ const handleShare = () => {
     // 设置超时检测，如果App没有安装，跳转到下载页面并携带文章ID
     setTimeout(() => {
         isLoading.value = false
-        const downloadUrl = `http://simitalk.top/appdownload?communityId=${communityId}`
+        const downloadUrl = `https://simitalk.top/appdownload?communityId=${communityId}`
         window.location.href = downloadUrl
     }, 2000)
 }
@@ -331,7 +331,7 @@ function handleForward() {
 }
 
 const goDownload = (articleId) => {
-    const downloadUrl = `http://simitalk.top/appdownload?communityId=${articleId}`
+    const downloadUrl = `https://simitalk.top/appdownload?communityId=${articleId}`
     window.location.href = downloadUrl
 }
 </script>

@@ -192,7 +192,7 @@ async function fetchShareInfo(shareId) {
       if (contentType) {
         // 当contentType为none时，跳转到下载页面
         if (contentType === "none") {
-          window.location.href = 'http://simitalk.top/appdownload'
+          window.location.href = 'https://simitalk.top/appdownload'
           return;
         }
 
@@ -256,7 +256,7 @@ async function fetchShareInfo(shareId) {
         }
       } else {
         // 当contentType为none时，跳转到downView页面
-        window.open('http://simitalk.top/appdownload?communityId=' + urlId.value, '_blank')
+        window.open('https://simitalk.top/appdownload?communityId=' + urlId.value, '_blank')
         // 跳转前也触发系统弹窗（可按需保留/移除）
         setTimeout(() => {
           autoLaunchApp();
