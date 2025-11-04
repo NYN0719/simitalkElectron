@@ -215,6 +215,10 @@ const contentTextStyle = computed(() => {
       border = "0.5px solid #e7e7e7e";
     }
   }
+  if(chatItem.msgType === MESSAGE_TYPE.FILE){
+    padding = "16px";
+    background = "#fff";
+  }
   return {
     background: background,
     marginTop: marginTop,
