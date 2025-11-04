@@ -82,6 +82,7 @@ class WindowManager {
       },
       show: false,
       backgroundColor: "#ffffff",
+      maximizable: false,
       // 不设置父窗口，让子窗口在独立窗口中显示
       // parent: this.mainWindow || null,
     };
