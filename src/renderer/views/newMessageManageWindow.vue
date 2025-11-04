@@ -82,7 +82,7 @@
             </div>
             <!-- 视频类型 -->
             <div v-else-if="item.type === 'video'" class="content">
-                <div v-if="item.localUrl" class="video-wrapper" @click="openMediaViewer(item)">
+                <div v-if="item.localUrl || item.localVideoImage" class="video-wrapper" @click="openMediaViewer(item)">
                     <video
                         :src="`file://${item.localUrl}`"
                         class="preview-video"
