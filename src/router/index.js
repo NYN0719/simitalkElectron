@@ -54,7 +54,8 @@ const routes = [
         
         // 当contentType为none或API返回异常数据时，都跳转到外部下载页面
         if (contentType === 'none' || !contentType || !res?.data?.content) {
-          window.location.href = 'https://simitalk.top/appdownload'
+          // window.location.href = 'https://simitalk.top/appdownload'
+          window.open('https://simitalk.top/appdownload', '_blank')
           return
         }
         return next()

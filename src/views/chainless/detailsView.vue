@@ -158,7 +158,7 @@ const detectDevice = () => {
 
 // 分享文章逻辑
 const handleShare = () => { 
-  window.open('https://simitalk.top/appdownload?communityId=' + detail.value?.articleId, '_blank')
+  window.open(`https://simitalk.top/appdownload?communityId=${detail.value?.articleId}`, '_blank')
   return
     if (isLoading.value || !detail.value) return
     isLoading.value = true
@@ -332,7 +332,8 @@ function handleForward() {
 
 const goDownload = (articleId) => {
     const downloadUrl = `https://simitalk.top/appdownload?communityId=${articleId}`
-    window.location.href = downloadUrl
+    // window.location.href = downloadUrl
+    window.open(downloadUrl, '_blank')
 }
 </script>
 

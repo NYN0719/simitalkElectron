@@ -192,7 +192,8 @@ async function fetchShareInfo(shareId) {
       if (contentType) {
         // 当contentType为none时，跳转到下载页面
         if (contentType === "none") {
-          window.location.href = 'https://simitalk.top/appdownload'
+          // window.location.href = 'https://simitalk.top/appdownload'
+          window.open('https://simitalk.top/appdownload', '_blank')
           return;
         }
 
@@ -812,10 +813,12 @@ const handleDownload = () => {
 const handleManualDownload = () => {
   // 如果是帖子类型，跳转到下载页面并携带 communityId
   if (shareInfo.value?.contentType === "community" && currentCommunityId.value) {
-    window.location.href = `https://www.simitalk.top/appdownload/?communityId=${currentCommunityId.value}`;
+    // window.location.href = `https://www.simitalk.top/appdownload/?communityId=${currentCommunityId.value}`;
+    window.open(`https://www.simitalk.top/appdownload/?communityId=${currentCommunityId.value}`, '_blank');
   } else {
     // 如果不是帖子类型，跳转到下载页面不带参数
-    window.location.href = 'https://www.simitalk.top/appdownload';
+    // window.location.href = 'https://www.simitalk.top/appdownload';
+    window.open('https://www.simitalk.top/appdownload', '_blank');
   }
 };
 

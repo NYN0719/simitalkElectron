@@ -421,15 +421,6 @@ const goDownloadNoParam = () => {
 
 const showDownloadMenu = ref(false)
 
-const handleDownloadMenuClick = async (type) => {
-    showDownloadMenu.value = false
-    const links = getDownloadLinks()
-    if (type === 'ios') {
-        window.location.href = links.ios
-    } else {
-        window.location.href = links.android
-    }
-}
 
 const showDialog = ref(false)
 function handleShowDialog() {
