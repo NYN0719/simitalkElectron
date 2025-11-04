@@ -966,7 +966,7 @@ pre {
 .content-text-box {
   border-radius: 10px;
   box-sizing: border-box;
-  padding: 12px;
+  padding: 7px 12px;
   background-color: #fff;
   overflow: hidden;
   display: inline-block;
