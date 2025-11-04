@@ -2209,6 +2209,9 @@ function startVoiceCall(){
       background: transparent;
       font-size: calc(var(--global-font-size) * 0.9375);
       color: #191919;
+      &:focus {
+        outline: 1px solid#3d8af5;
+      }
     }
     .btn-group {
       display: flex;

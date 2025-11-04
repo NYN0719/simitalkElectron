@@ -373,7 +373,6 @@ onBeforeUnmount(() => {
         display: flex;
         gap: 12px;
         justify-content: center;
-        justify-content: space-between;
         padding: 0 20px;
     }
 }

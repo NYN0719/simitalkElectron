@@ -1,8 +1,9 @@
 <template>
   <el-dialog
     v-model="visible"
-    :title="getI18nPath('addMember')"
     width="800px"
+    :show-header="false"
+    :show-close="false"
     :before-close="handleClose"
     class="friend-select-dialog"
   >
@@ -27,15 +28,15 @@
           </template>
         </el-input>
       </div>
-          <div class="column-header">
+          <!-- <div class="column-header">
             <span class="column-title">{{ getI18nPath('allContacts') }}</span>
             <span class="friend-count">({{ filteredAvailableFriends.length }})</span>
-          </div>
+          </div> -->
           <div class="friends-list">
             <div class="list-container">
               <!-- 联系人分组显示 -->
               <div v-for="group in filteredGroupedFriends" :key="group.friendNickLetter" class="friend-group">
-                <div class="group-header">{{ group.friendNickLetter }}</div>
+                <!-- <div class="group-header">{{ group.friendNickLetter }}</div> -->
                 <div class="group-content">
                   <div
                     v-for="friend in group.data"
@@ -44,6 +45,9 @@
                     :class="{ selected: isSelected(friend.userId) }"
                     @click="addFriend(friend)"
                   >
+                    <div class="check-icon">
+                      <el-checkbox class="checkbox" :model-value="isSelected(friend.userId)" />
+                    </div>
                     <div class="friend-avatar">
                       <CommonAvatarImage
                         class="header"
@@ -54,10 +58,17 @@
                       />
                     </div>
                     <div class="friend-info">
-                      <div class="friend-name">{{ friend.markName || friend.userNick }}</div>
-                      <div class="friend-id">{{ friend.userName }}</div>
+                      <authBadge 
+                        :nickname="friend.userNick"
+                        :user-id="friend.userId"
+                        type="user"
+                        :border-radius="20"
+                        custom-padding="4px 8px"
+                        :search-keyword="searchKeyword"
+                        :icon-size="16"
+                      />
                     </div>
-                    <div class="friend-action">
+                    <!-- <div class="friend-action">
                       <el-button 
                         v-if="!isSelected(friend.userId)"
                         type="primary" 
@@ -68,7 +79,7 @@
                         {{ getI18nPath('add') }}
                       </el-button>
                       <span v-else class="added-text">{{ getI18nPath('added') }}</span>
-                    </div>
+                    </div> -->
                   </div>
                 </div>
               </div>
@@ -116,39 +127,45 @@
                   />
                 </div>
                 <div class="friend-info">
-                  <div class="friend-name">{{ friend.markName || friend.userNick }}</div>
-                  <div class="friend-id">{{ friend.userName }}</div>
+                  <authBadge 
+                    :nickname="friend.userNick"
+                    :user-id="friend.userId"
+                    type="user"
+                    :border-radius="20"
+                    custom-padding="4px 8px"
+                    :search-keyword="searchKeyword"
+                    :icon-size="16"
+                  />
                 </div>
                 <div class="friend-action">
-                  <el-button 
+                  <el-icon @click="removeFriend(friend)"><CircleClose /></el-icon>
+                  <!-- <el-button 
                     type="danger" 
                     size="small" 
                     plain
                     @click="removeFriend(friend)"
                   >
                     {{ getI18nPath('remove') }}
-                  </el-button>
+                  </el-button> -->
                 </div>
               </div>
             </div>
+          </div>
+
+          <div class="dialog-footer">
+            <el-button @click="handleClose">{{ getI18nPath('cancel') }}</el-button>
+            <el-button 
+              type="primary" 
+              @click="handleConfirm"
+              :disabled="selectedFriends.length === 0"
+            >
+              {{ getI18nPath('complete') }}({{ selectedFriends.length }})
+            </el-button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 底部按钮 -->
-    <template #footer>
-      <div class="dialog-footer">
-        <el-button @click="handleClose">{{ getI18nPath('cancel') }}</el-button>
-        <el-button 
-          type="primary" 
-          @click="handleConfirm"
-          :disabled="selectedFriends.length === 0"
-        >
-          {{ getI18nPath('complete') }}({{ selectedFriends.length }})
-        </el-button>
-      </div>
-    </template>
   </el-dialog>
 </template>
 
@@ -159,6 +176,7 @@ import { Search } from '@element-plus/icons-vue'
 import useI18nPath from '@/hook/useI18n'
 import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
+import authBadge from './authBadge.vue';
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__)
 
@@ -310,15 +328,33 @@ const handleConfirm = () => {
 }
 </script>
 
+<style lang="less">
+.friend-select-dialog{
+  padding: 0;
+
+  .el-dialog__header{
+    display: none;
+  }
+
+  .el-input__wrapper{
+    background: #eaeaea!important;
+  }
+
+}
+</style>
+
 <style scoped lang="less">
 .friend-select-dialog {
+  
   :deep(.el-dialog) {
     border-radius: 8px;
+    padding: 0;
   }
   
   :deep(.el-dialog__header) {
     padding: 20px 20px 0;
     border-bottom: 1px solid #f0f0f0;
+    display: none;
     
     .el-dialog__title {
       font-size: 16px;
@@ -339,18 +375,38 @@ const handleConfirm = () => {
   }
 }
 
+.checkbox {
+  :deep(.el-checkbox__inner) {
+    width: 20px;
+    height: 20px;
+    border-radius: 20px !important;
+    // 取消原本动画
+    transition: all 0s !important;
+    border: 1px solid #b0b0b0;
+    &::after {
+      // 取消原本动画
+      transition: all 0s !important;
+    }
+  }
+  :deep(.el-checkbox__input.is-indeterminate .el-checkbox__inner:before) {
+    top: 8px !important;
+  }
+}
+
 .dialog-content {
   display: flex;
   flex-direction: column;
   height: 400px;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 .search-section {
   padding: 15px 20px;
-  border-bottom: 1px solid #f0f0f0;
   
   .search-input {
     width: 100%;
+    background: #eaeaea;
   }
 }
 
@@ -372,6 +428,7 @@ const handleConfirm = () => {
 .left-column {
   flex: 1;
   border-right: 1px solid #f0f0f0;
+  background: #f7f7f7;
 }
 
 .right-column {
@@ -381,7 +438,6 @@ const handleConfirm = () => {
 
 .column-header {
   padding: 15px 20px;
-  border-bottom: 1px solid #f0f0f0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -413,27 +469,33 @@ const handleConfirm = () => {
 .friends-list {
   flex: 1;
   overflow: hidden;
+  padding-bottom: 20px;
   
   .list-container {
     height: 100%;
     overflow-y: auto;
     padding: 0 20px;
   }
+  
 }
 
 .selected-friends-list {
   flex: 1;
   overflow: hidden;
+  background: #fff;
   
   .selected-list-container {
     height: 100%;
     overflow-y: auto;
     padding: 0 10px;
   }
+  :deep{
+    .el-icon{cursor: pointer;}
+  }
 }
 
 .friend-group {
-  margin-bottom: 20px;
+  margin-bottom: 0px;
   
   .group-header {
     padding: 10px 0 8px;
@@ -451,15 +513,20 @@ const handleConfirm = () => {
   border-radius: 6px;
   transition: all 0.2s;
   
-  &:hover {
-    background-color: #f2f2f2;
-  }
+  // &:hover {
+  //   background-color: #f2f2f2;
+  // }
   
   &.selected {
-    background-color: #f2f2f2!important;
+    background-color: transparent!important;
   }
   
   .friend-avatar {
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .check-icon {
     margin-right: 12px;
     flex-shrink: 0;
   }
@@ -572,6 +639,8 @@ const handleConfirm = () => {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
+  padding: 20px 20px 20px 0;
+  background: #FFF;
   
   .el-button {
     min-width: 80px;

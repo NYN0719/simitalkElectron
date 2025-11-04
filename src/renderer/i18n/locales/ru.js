@@ -159,7 +159,7 @@ export default {
             selectedCount: "Выбрано",
             contacts: "контактов",
             clearSelection: "Очистить",
-            searchUserIdPlaceholder: "Поиск по имени пользователя и ID",
+            searchUserIdPlaceholder: "Поддержка поиска по заметкам, никнейму, ID",
             noMatchingContacts: "Нет подходящих контактов",
             complete: "Завершить",
             cancel: "Отмена",

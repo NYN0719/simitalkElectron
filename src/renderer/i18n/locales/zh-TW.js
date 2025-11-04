@@ -158,7 +158,7 @@ export default {
           selectedCount: "已選擇",
           contacts: "個聯系人",
           clearSelection: "清空",
-          searchUserIdPlaceholder: "搜索用戶名和ID",
+          searchUserIdPlaceholder: "支持備註、昵稱、ID搜索",
           noMatchingContacts: "暫無匹配的聯系人",
           complete: "完成",
           cancel: "取消",

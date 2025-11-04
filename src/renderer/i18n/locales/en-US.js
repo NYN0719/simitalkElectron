@@ -160,7 +160,7 @@ export default {
           selectedCount: "Selected",
           contacts: "contacts",
           clearSelection: "Clear",
-          searchUserIdPlaceholder: "Search username and ID",
+          searchUserIdPlaceholder: "Support search by remark、nickname、ID",
           noMatchingContacts: "No matching contacts",
           complete: "Complete",
           cancel: "Cancel",
