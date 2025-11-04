@@ -9,6 +9,7 @@ import SetupWindow from '@/views/SetupWindow.vue';
 import ChatMessagesPreview from '@/views/ChatMessagesPreview.vue';
 import TrayHover from '@/views/TrayHover.vue';
 import groupNameCard from '@/views/groupNameCard.vue';
+import SystemNoticeInfo from '@/views/systemNoticeInfo.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
 	{ path: '/login', name: 'login', component: Start, exact: true },
@@ -88,7 +89,7 @@ const routes = [
 	{
 		path: '/systemNoticeInfo',
 		name: 'SystemNoticeInfo',
-		component: () => import('@/views/systemNoticeInfo.vue'),
+		component: SystemNoticeInfo,
 		exact: true
 	},
 	{
