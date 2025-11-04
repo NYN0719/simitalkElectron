@@ -1502,6 +1502,7 @@ export default {
           expandMore: "Expand More",
           copy: "Copy",
           copySuccess: "Copy successful",
+          copyFailed: "Copy failed",
           noContentTips: "No auto reply content, add welcome message now!",
         },
       },

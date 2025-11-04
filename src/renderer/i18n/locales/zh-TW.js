@@ -1431,6 +1431,7 @@ export default {
           expandMore: "展開更多",
           copy: "複製",
           copySuccess: "複製成功",
+          copyFailed: "複製失敗",
           noContentTips: "暫無自動回復內容，快去添加歡迎語吧！",
         },
 
