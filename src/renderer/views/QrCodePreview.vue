@@ -46,9 +46,9 @@
       <div class="bottom-text">{{ getI18nPath('joinGroup') }}</div>
       <!-- 保存按钮 -->
       <div class="save-button-container" v-if="groupInfo.groupUserReport == 0">
-        <el-button type="text" @click="saveQrCode" class="save-button">
+        <el-link type="primary" :underline="false" @click="saveQrCode" class="save-button">
           {{ getI18nPath('saveImage') }}
-        </el-button>
+        </el-link>
       </div>
     </div>
 
