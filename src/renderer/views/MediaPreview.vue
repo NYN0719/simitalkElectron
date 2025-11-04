@@ -601,9 +601,11 @@ const initVideoPlayer = () => {
           "durationDisplay",
           "progressControl",
           "volumePanel",
-          "fullscreenToggle",
         ],
       },
+      userActions: {
+        doubleClick: false, // 值也可以是一个函数
+      }
     });
 
     //只统计系统公告数据
@@ -871,8 +873,6 @@ onMounted(async () => {
         position: relative;
         width: 100%;
         height: 100%;
-        max-width: 90%;
-        max-height: 90%;
         margin: auto;
         background: #fff;
 
