@@ -40,10 +40,8 @@ async function init(id,updateDataDialogVisible) {
           updateDataDialogVisible(true)
         }
       })
-      
-      if(import.meta.env.VITE_APP_TYPE !== "global"){
-        ipcRenderer.send('initSensitiveWords')
-      }
+      // 初始化敏感词数据库
+      ipcRenderer.send('initSensitiveWords')
     
       // 监听数据库初始化完成事件
       ipcRenderer.once('initDB-complete', (event, result) => {
