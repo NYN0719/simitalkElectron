@@ -2,7 +2,7 @@ import request from './request'
 import qs from 'qs';
 // 获取话题列表
 export function getTopicList(params) {
-  return request.post('/webApi/topicList', null, { params })
+  return request.post('/webApi/popularTitleInfo', null, { params })
 }
 
 // 获取帖子列表

@@ -34,6 +34,11 @@ const routes = [
     component: () => import('../views/chainless/communityList.vue')
   },
   {
+    path: '/overView',
+    name: 'overView',
+    component: () => import('../views/overView.vue')
+  },
+  {
     path: '/sharetarget',
     name: 'sharetarget',
     component: () => import('../views/shareToUser.vue'),

@@ -1,7 +1,6 @@
 // src/api/request.js
 import axios from 'axios'
 import CryptoJS from 'crypto-js'
-import { getApiConfig } from '@/config/api'
 
 // 创建 axios 实例
 const getBaseURL = () => {
@@ -20,9 +19,8 @@ const getBaseURL = () => {
 }
 
 const service = axios.create({
-  baseURL: process.env.VUE_APP_API_BASE_URL,
+  baseURL: getBaseURL(), // 使用 getBaseURL() 函数动态获取 baseURL
   timeout: 10000
-  // baseURL 可选，通常用代理
 })
 
 // 从请求参数中提取 userCode 的通用方法
