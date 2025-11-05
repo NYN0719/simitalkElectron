@@ -1,0 +1,157 @@
+<script setup>
+import { defineProps, defineEmits } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
+defineProps({
+    userHeadUrl: String,
+    userNick: String,
+    userName: String,
+    relativeTime: String,
+    authTypeInfo: Object
+})
+
+const emit = defineEmits(['userClick', 'follow', 'menu'])
+
+const handleUserClick = () => {
+    emit('userClick')
+}
+
+const handleFollow = () => {
+    emit('follow')
+}
+
+const handleMenu = () => {
+    emit('menu')
+}
+</script>
+
+<template>
+    <div class="card-header">
+        <div class="personal-info" @click="handleUserClick">
+            <img v-lazy="userHeadUrl" class="avatar-img" />
+            <div class="name-time">
+                <div class="mark" v-if="authTypeInfo"
+                    :style="{ borderColor: authTypeInfo.color }">
+                    <img v-lazy="authTypeInfo.iconUrl" class="mark-img" />
+                    <div class="name" :style="{ color: authTypeInfo.color }">
+                        {{ userNick }}
+                    </div>
+                </div>
+                <div class="name" v-else>
+                    {{ userNick }}
+                </div>
+                <div class="card-time">ID:{{ userName }}</div>
+                <div class="card-time">{{ relativeTime }}</div>
+            </div>
+        </div>
+        <div class="follow-info">
+            <div class="follow-btn" @click="handleFollow">
+                <span class="follow-text">{{ t('homeView.message.follow') }}</span>
+            </div>
+            <div class="card-menu-icon" @click="handleMenu">
+                <img src="@/assets/images/card-menu.png" class="card-menu-img" />
+            </div>
+        </div>
+    </div>
+</template>
+
+<style scoped>
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 95%;
+    margin-top: 10px;
+}
+
+.personal-info {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.name-time {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.mark {
+    display: flex;
+    align-items: center;
+    border: 1px solid #3D8AF5;
+    border-radius: 30px;
+    padding: 2px 4px;
+    width: fit-content;
+}
+
+.mark-img {
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+}
+
+.avatar-img {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+}
+
+.name {
+    color: #000;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "Helvetica Neue";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+}
+
+.card-time {
+    color: #6E6E6E;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "Helvetica Neue";
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+}
+
+.follow-info {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+}
+
+.follow-btn {
+    display: flex;
+    border-radius: 19px;
+    border: 1px solid #3D8AF5;
+    background: #3D8AF5;
+    padding: 5px 10px;
+    justify-content: center;
+    align-items: center;
+}
+
+.follow-text {
+    color: #FFF;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: Inter;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 500;
+}
+
+.card-menu-icon {
+    margin-top: 4px;
+}
+
+.card-menu-img {
+    width: 24px;
+    height: 24px;
+}
+</style>
+
