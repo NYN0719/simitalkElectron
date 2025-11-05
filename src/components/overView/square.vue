@@ -1,8 +1,11 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted ,nextTick} from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getTopicList, getCommunityListNew } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
+import { useRouter,useRoute} from 'vue-router'
+const router = useRouter()
+const route = useRoute()
 
 const { t } = useI18n()
 
@@ -189,19 +192,29 @@ const fetchCommunityList = async (isOfficial = false, isAppend = false) => {
             const communityList = Object.values(data)
             
             // 确保数据存在且为数组
-            const articles = communityList[3] || []
-            const newList = articles.map(mapArticleData)
+            const articles = communityList[3]
             
-            if (isAppend) {
-                // 追加数据
-                userInfo.value = [...userInfo.value, ...newList]
+            // 检查 articles 是否是有效的数组
+            if (articles && Array.isArray(articles) && articles.length >= 0) {
+                const newList = articles.map(mapArticleData)
+                
+                if (isAppend) {
+                    // 追加数据
+                    userInfo.value = [...userInfo.value, ...newList]
+                } else {
+                    // 替换数据
+                    userInfo.value = newList
+                }
+                
+                // 判断是否还有更多数据
+                hasMore.value = newList.length === pagesize.value
             } else {
-                // 替换数据
-                userInfo.value = newList
+                // 如果没有有效数据
+                if (!isAppend) {
+                    userInfo.value = []
+                }
+                hasMore.value = false
             }
-            
-            // 判断是否还有更多数据
-            hasMore.value = newList.length === pagesize.value
         } else {
             if (!isAppend) {
                 userInfo.value = []
@@ -262,11 +275,19 @@ const goDownload = (articleId) => {
     // 这里可以添加跳转逻辑
 }
 
-// 跳转到详情页
+// 跳转到帖子详情页面
 const goToDetails = (item) => {
-    console.log('跳转到详情页:', item.articleId)
-    // 这里可以添加跳转逻辑
+    // 立即滚动到顶部，确保用户看到滚动效果
+    window.scrollTo({
+        top: 0,
+        behavior: 'instant'
+    })
+    // 使用 nextTick 确保滚动完成后再跳转
+    nextTick(() => {
+        router.push({ name: 'articledetail', params: { id: item.articleId } })
+    })
 }
+
 
 // 组件挂载时获取数据
 onMounted(() => {
@@ -439,14 +460,14 @@ onUnmounted(() => {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 95%;
+    width: 100%;
 }
 
 .topic {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 100%;
+    width: 95%;
     gap: 10px;
     margin-top: 15px;
 }
@@ -481,7 +502,7 @@ onUnmounted(() => {
     text-align: center;
     font-feature-settings: 'liga' off, 'clig' off;
     font-family: "PingFang SC";
-    font-size: 20px;
+    font-size: 16px;
     font-style: normal;
     font-weight: 500;
     border-radius: 40px;
@@ -505,7 +526,7 @@ onUnmounted(() => {
     text-align: center;
     font-feature-settings: 'liga' off, 'clig' off;
     font-family: "PingFang SC";
-    font-size: 20px;
+    font-size: 16px;
     font-style: normal;
     font-weight: 500;
     border-radius: 40px;
@@ -541,6 +562,7 @@ onUnmounted(() => {
 }
 .square-content{
     width: 100%;
+    margin-top: 15px;
 }
 
 /* Card 样式 - 与 homeView 保持一致 */
@@ -960,7 +982,7 @@ onUnmounted(() => {
 
 .line {
     width: 100%;
-    height: 10px;
+    height: 5px;
     background-color: #F1F1F1;
 }
 

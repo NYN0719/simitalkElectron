@@ -226,11 +226,24 @@ const fetchData = async () => {
     if (articledetail) {
       articledetail.userHeadUrl = articledetail.userHeadUrl ? articledetail.userHeadUrl.replace(articledetail.userHeadUrl.split('/n')[0], BASE_OSS_URL) : articledetail.userHeadUrl;
       articledetail.groupHeadUrl = articledetail.groupHeadUrl ? articledetail.groupHeadUrl.replace(articledetail.groupHeadUrl.split('/n')[0], BASE_OSS_URL) : articledetail.groupHeadUrl;
-      articledetail.thumbnailImages = Array.isArray(articledetail.thumbnailImages)
-        ? articledetail.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img)
-        : [articledetail.thumbnailImages].filter(Boolean).map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img);
+      
+      // 处理 thumbnailImages，确保不为 null
+      if (articledetail.thumbnailImages) {
+        articledetail.thumbnailImages = Array.isArray(articledetail.thumbnailImages)
+          ? articledetail.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img)
+          : [articledetail.thumbnailImages].filter(Boolean).map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img);
+      } else {
+        articledetail.thumbnailImages = [];
+      }
+      
       detail.value = articledetail;
-      articledetail.images = articledetail.images.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img);
+      
+      // 处理 images，确保不为 null
+      if (articledetail.images && Array.isArray(articledetail.images)) {
+        articledetail.images = articledetail.images.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img);
+      } else {
+        articledetail.images = [];
+      }
       console.log('detail.value', detail.value);
     }else{
       detail.value = {};

@@ -301,10 +301,16 @@ const articleList = async (isOfficial = false, isAppend = false) => {
       communityList.value = Object.values(data)
       
       // 确保数据存在且为数组
-      const articles = communityList.value[3] || []
-      const newList = articles.map(mapArticleData)
+      const articles = communityList.value[3]
       
-      updateDataState(newList, isAppend)
+      // 检查 articles 是否是有效的数组
+      if (articles && Array.isArray(articles) && articles.length >= 0) {
+        const newList = articles.map(mapArticleData)
+        updateDataState(newList, isAppend)
+      } else {
+        // 如果没有有效数据，使用空数组
+        updateDataState([], isAppend)
+      }
     } else {
       resetData(isAppend)
     }

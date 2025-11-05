@@ -1,8 +1,18 @@
 <script setup>
+import { ref } from 'vue'
 import { useRouter,useRoute} from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import square from '@/components/overView/square.vue'
+import community from '@/components/overView/community.vue'
 const { t } = useI18n()
+
+// 当前选中的标签：'square' 或 'community'
+const activeTab = ref('square')
+
+// 切换标签
+const switchTab = (tab) => {
+    activeTab.value = tab
+}
 </script>
 
 <template>
@@ -37,10 +47,18 @@ const { t } = useI18n()
         <div class="content">
             <div class="header">
                 <div class="header-left">
-                    <div class="left-text">
+                    <div 
+                        class="left-text" 
+                        :class="{ active: activeTab === 'square' }"
+                        @click="switchTab('square')"
+                    >
                         广场
                     </div>
-                    <div class="left-text">
+                    <div 
+                        class="left-text"
+                        :class="{ active: activeTab === 'community' }"
+                        @click="switchTab('community')"
+                    >
                         社区
                     </div>
                 </div>
@@ -50,7 +68,8 @@ const { t } = useI18n()
                     </div>
                 </div>
             </div>
-            <square />
+            <square v-if="activeTab === 'square'" />
+            <community v-if="activeTab === 'community'" />
         </div>
     </div>
 </template>
@@ -75,6 +94,8 @@ const { t } = useI18n()
     margin: 0 auto;
     background-color: #fff;
     box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
+    position: relative;
+    z-index: 10;
 }
 .header-top-content {
     display: flex;
@@ -122,6 +143,7 @@ const { t } = useI18n()
     height: 100%;
     margin: 0 auto;
     background-color: #fff;
+    padding-top: 10px;
 }
 .header{
     display: flex;
@@ -135,16 +157,22 @@ const { t } = useI18n()
 .left-text{
     color: #000;
     font-family: "PingFang SC";
-    font-size: 24px;
+    font-size: 20px;
     font-style: normal;
     font-weight: 500;
     line-height: normal;
     letter-spacing: 0.23px;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.left-text.active{
+    color: #3D8AF5;
 }
 .right-text{
     color: #FFF;
     font-family: "PingFang SC";
-    font-size: 24px;
+    font-size: 20px;
     font-style: normal;
     font-weight: 500;
     line-height: normal;
