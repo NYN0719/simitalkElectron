@@ -56,6 +56,7 @@
       </div>
     </div>
   </el-dialog>
+  <AddFriendReqDialog v-model:visible="addFriendShow" :userId="id ? Number(id) : 0" />
 </template>
 
 <script setup>
@@ -67,6 +68,7 @@ import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
 import CryptoJS from "crypto-js";
+import AddFriendReqDialog from "@/components/addFriendReqDialog.vue";
 
 const { ipcRenderer } = window.electron;
 const chatStore = useChatStore();
@@ -84,6 +86,7 @@ const type = ref("group"); // 类型
 const id = ref(null); // 解密后的ID
 const objectInfo = ref({}); // 对象信息
 const isRequesting = ref(false); // 防止重复请求
+const addFriendShow = ref(false); // 添加好友弹窗显示状态
 
 // AES 解密函数 - 使用固定的 KEY 和 IV (AES/CBC/PKCS5Padding)
 const decryptWithFixedKey = (encryptedText) => {
@@ -291,24 +294,80 @@ const handleProtocolShowModal = async (event, data) => {
           }
           visible.value = false;
         } else {
-          visible.value = true;
-          // try {
-          //   // 获取用户信息
-          //   const userInfoRes = await useAsyncData("userUserInfo", {
-          //     userId: userId, // 使用解密后的 ID
-          //   });
-
-          //   if (userInfoRes?.resultCode == 200) {
-          //     objectInfo.value = userInfoRes?.content?.data;
-          //     visible.value = true;
-          //   } else {
-          //     visible.value = false;
-          //   }
-          // } catch (apiError) {
-          //   visible.value = false;
-          // } finally {
-          //   isRequesting.value = false;
-          // }
+          // 再次检查本地是否有这个好友
+          const localFriend = await window.api.getFriendByUserId(userId);
+          if (localFriend) {
+            // 如果本地有这个好友，检查左侧是否有这个会话
+            // 确保切换到聊天页面
+            chatStore.setNavInd(1);
+            // 查找会话列表中是否已有该会话
+            const targetSession = chatStore.sessionList.find((session) => {
+              return String(session.thirdID) === String(userId) && session.thirdType === 0;
+            });
+            if (targetSession) {
+              // 如果会话列表中存在，选中这个会话并显示聊天记录
+              await chatStore.changeNowSession({
+                thirdID: targetSession.thirdID,
+                chartType: targetSession.thirdType,
+                sessionPic: targetSession.sessionPic,
+                sessionName: targetSession.sessionName,
+              });
+              await nextTick();
+              const currentSessionId = chatStore.nowSession?.thirdID || "";
+              const targetId = userId;
+              if (
+                currentSessionId === targetId &&
+                (!chatStore.chatList || chatStore.chatList.length === 0)
+              ) {
+                await chatStore.getChaList({
+                  thirdID: userId,
+                  isFirst: true,
+                  latest: true,
+                });
+                await nextTick();
+              }
+            } else {
+              // 如果左侧没有这个会话，创建一个新会话
+              objectInfo.value = localFriend;
+              await chatStore.changeNowSession({
+                thirdID: userId,
+                chartType: 0,
+                sessionPic: localFriend?.userHeadUrl,
+                sessionName: localFriend?.userNick,
+              });
+              await nextTick();
+              const currentSessionId = chatStore.nowSession?.thirdID || "";
+              const targetId = userId;
+              if (
+                currentSessionId === targetId &&
+                (!chatStore.chatList || chatStore.chatList.length === 0)
+              ) {
+                await chatStore.getChaList({
+                  thirdID: userId,
+                  isFirst: true,
+                  latest: true,
+                });
+                await nextTick();
+              }
+            }
+            visible.value = false;
+          } else {
+            // 如果本地没有这个好友，显示添加好友弹窗
+            // 需要从服务器获取用户信息
+            try {
+              const userInfoRes = await useAsyncData("userUserInfo", {
+                userId: userId,
+              });
+              if (userInfoRes?.resultCode == 200) {
+                objectInfo.value = userInfoRes?.content?.data;
+                visible.value = true;
+              } else {
+                visible.value = false;
+              }
+            } catch (apiError) {
+              visible.value = false;
+            }
+          }
         }
       });
     }
@@ -352,6 +411,7 @@ const handleOpen = async () => {
   } 
   // 如果是用户，处理添加好友或打开聊天
   else if (type.value === 'user') {
+    
     visible.value = false;
     
     // 确保切换到聊天页面
@@ -375,12 +435,7 @@ const handleOpen = async () => {
         });
       }
     } else {
-      // 如果没找到会话，通知主进程导航到会话（会创建新会话）
-      ipcRenderer?.send("navigate-to-session", {
-        id: targetId,
-        type: "private",
-        name: "",
-      });
+      addFriendShow.value = true;
     }
   }
   

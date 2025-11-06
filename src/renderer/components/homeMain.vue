@@ -58,6 +58,7 @@ import {
 } from "@/common/utils/ipcRendererEvents.js";
 import { useOnline } from "@/store/store";
 import useTranslate from "@/hook/useTranslate";
+import AddFriendReqDialog from "@/components/addFriendReqDialog.vue";
 import { debounce } from "@/common/utils";
 
 const useOnlineStore = useOnline();
@@ -2164,6 +2165,7 @@ const handleAddFriend = () => {
       @open="handleProtocolOpen"
       @close="handleProtocolClose"
     />
+    <AddFriendReqDialog v-model:visible="addFriendShow" :userId="nowSession.thirdID" />
   </div>
 </template>
 <style scoped lang="less">
