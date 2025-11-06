@@ -39,6 +39,11 @@ const routes = [
     component: () => import('../views/overView.vue')
   },
   {
+    path: '/personal/:id',
+    name: 'personalCenter',
+    component: () => import('../views/personalCenter.vue')
+  },
+  {
     path: '/sharetarget',
     name: 'sharetarget',
     component: () => import('../views/shareToUser.vue'),
