@@ -95,5 +95,18 @@ export default {
       noMemberdata:'暫無成員數據',
       member:'成員',
     },
+    personalCenter:{
+      title:'個人中心',
+      dynamic:'動態',
+      likes:'獲讚',
+      fans:'粉絲',
+      follow:'追蹤',
+      following:'已追蹤',
+      createdCommunity:'Ta創建的社區',
+      members:'成員',
+      latestSort:'最新排序',
+      loadingMore:'加載更多...',
+      noData:'暫無動態'
+    },
   
 }

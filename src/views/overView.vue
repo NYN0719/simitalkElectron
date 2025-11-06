@@ -13,6 +13,8 @@ const activeTab = ref('square')
 const switchTab = (tab) => {
     activeTab.value = tab
 }
+const appSource = localStorage.getItem('appSource')
+
 </script>
 
 <template>

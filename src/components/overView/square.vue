@@ -92,6 +92,7 @@ const mapArticleData = (item) => ({
     groupHeadUrl: replaceOssUrl(item.groupHeadUrl),
     groupCurrenPersonNum: item.groupCurrenPersonNum,
     userName: item.userName,
+    userId: item.userId || item.userName, // 使用userId，如果没有则使用userName
     authTypeInfo: processAuthInfo(item.authTypeInfo)
 })
 
@@ -237,10 +238,34 @@ const handleScroll = () => {
     }
 }
 
-// 跳转到下载页
-const goDownload = (articleId) => {
-    console.log('跳转到下载页:', articleId)
-    // 这里可以添加跳转逻辑
+// 跳转到个人中心页面
+const goToPersonalCenter = (item) => {
+    console.log('点击用户信息，跳转到个人中心' ,item)
+    // TODO: 获取当前用户的userId
+    const userId = item.userId
+    if (!userId) {
+        console.warn('用户ID不存在')
+        return
+    }
+    window.scrollTo({
+        top: 0,
+        behavior: 'instant'
+    })
+    nextTick(() => {
+        router.push({ name: 'personalCenter', params: { id: userId } })
+    })
+}
+
+// 处理关注按钮
+const handleFollow = () => {
+    console.log('点击关注按钮')
+    // TODO: 调用关注API
+}
+
+// 处理菜单按钮
+const handleMenu = () => {
+    console.log('点击菜单按钮')
+    // TODO: 显示菜单选项
 }
 
 // 跳转到帖子详情页面
@@ -310,7 +335,9 @@ onUnmounted(() => {
                 :key="index"
                 :item="item"
                 :processTextWithLinks="processTextWithLinks"
-                @userClick="goDownload(item.articleId)"
+                @userClick="goToPersonalCenter"
+                @follow="handleFollow"
+                @menu="handleMenu"
                 @details="goToDetails(item)"
                 @action="goToDetails(item)"
             />

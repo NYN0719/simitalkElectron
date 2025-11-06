@@ -8,6 +8,7 @@ defineProps({
     userHeadUrl: String,
     userNick: String,
     userName: String,
+    userId: String,
     relativeTime: String,
     authTypeInfo: Object
 })
@@ -19,6 +20,7 @@ const handleUserClick = () => {
 }
 
 const handleFollow = () => {
+    console.log('handleFollow')
     emit('follow')
 }
 
@@ -28,8 +30,8 @@ const handleMenu = () => {
 </script>
 
 <template>
-    <div class="card-header">
-        <div class="personal-info" @click="handleUserClick">
+    <div class="card-header" @click="handleUserClick">
+        <div class="personal-info" >
             <img v-lazy="userHeadUrl" class="avatar-img" />
             <div class="name-time">
                 <div class="mark" v-if="authTypeInfo"
@@ -47,10 +49,10 @@ const handleMenu = () => {
             </div>
         </div>
         <div class="follow-info">
-            <div class="follow-btn" @click="handleFollow">
+            <div class="follow-btn" @click.stop="handleFollow">
                 <span class="follow-text">{{ t('homeView.message.follow') }}</span>
             </div>
-            <div class="card-menu-icon" @click="handleMenu">
+            <div class="card-menu-icon" @click.stop="handleMenu">
                 <img src="@/assets/images/card-menu.png" class="card-menu-img" />
             </div>
         </div>

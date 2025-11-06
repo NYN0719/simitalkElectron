@@ -95,5 +95,18 @@ export default {
       noMemberdata:'暂无成员数据',
       member:'成员',
     },
+    personalCenter:{
+      title:'个人中心',
+      dynamic:'动态',
+      likes:'获赞',
+      fans:'粉丝',
+      follow:'关注',
+      following:'已关注',
+      createdCommunity:'Ta创建的社区',
+      members:'成员',
+      latestSort:'最新排序',
+      loadingMore:'加载更多...',
+      noData:'暂无动态'
+    },
 
 }

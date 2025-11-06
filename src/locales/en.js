@@ -95,4 +95,17 @@ export default {
       noMemberdata:'No member data',
       member:'Member',
     },
+    personalCenter:{
+      title:'Personal Center',
+      dynamic:'Dynamic',
+      likes:'Likes',
+      fans:'Fans',
+      follow:'Follow',
+      following:'Following',
+      createdCommunity:'Created Communities',
+      members:'Members',
+      latestSort:'Latest',
+      loadingMore:'Loading more...',
+      noData:'No posts yet'
+    },
 }

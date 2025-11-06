@@ -4,15 +4,25 @@ import postUserCard from './postUserCard.vue'
 import postContent from './postContent.vue'
 import postActions from './postActions.vue'
 
-defineProps({
+const props = defineProps({
     item: Object,
     processTextWithLinks: Function
 })
 
-const emit = defineEmits(['userClick', 'details', 'action'])
+const emit = defineEmits(['userClick', 'details', 'action', 'follow', 'menu'])
 
 const handleUserClick = () => {
-    emit('userClick')
+    emit('userClick', props.item)
+}
+
+const handleFollow = () => {
+    // 关注按钮点击事件，不触发 userClick
+    emit('follow', props.item)
+}
+
+const handleMenu = () => {
+    // 菜单按钮点击事件，不触发 userClick
+    emit('menu', props.item)
 }
 
 const handleDetails = () => {
@@ -30,11 +40,12 @@ const handleAction = (type) => {
             :userHeadUrl="item.userHeadUrl"
             :userNick="item.userNick"
             :userName="item.userName"
+            :userId="item.userId"
             :relativeTime="item.relativeTime"
             :authTypeInfo="item.authTypeInfo"
             @userClick="handleUserClick"
-            @follow="handleUserClick"
-            @menu="handleUserClick"
+            @follow="handleFollow"
+            @menu="handleMenu"
         />
         <postContent
             :contentPreview="item.contentPreview"
