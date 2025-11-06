@@ -13,7 +13,16 @@ const communities = ref([
     {
         id: '1',
         name: 'SimiTalk官方群',
-        memberCount: 106,
+        avatar: 'https://via.placeholder.com/60'
+    },
+    {
+        id: '2',
+        name: '111111',
+        avatar: 'https://via.placeholder.com/60'
+    },
+     {
+        id: '3',
+        name: '222222',
         avatar: 'https://via.placeholder.com/60'
     }
 ])
@@ -24,6 +33,11 @@ onMounted(() => {
     // TODO: 从API获取用户创建的社区列表
     console.log('获取用户创建的社区')
 })
+
+const goToCommunity = (community) => {
+    console.log('goToCommunity', community)
+    // TODO: 跳转到社区页面
+}
 </script>
 
 <template>
@@ -36,14 +50,11 @@ onMounted(() => {
                 v-for="community in communities" 
                 :key="community.id"
                 class="community-item"
+                @click="goToCommunity(community)"
             >
                 <img v-lazy="community.avatar" class="community-avatar" />
                 <div class="community-info">
-                    <div class="community-name">{{ community.name }}</div>
-                    <div class="community-members">
-                        <img src="@/assets/images/people-list.png" class="member-icon" />
-                        <span class="member-count">{{ t('personalCenter.members') }} ({{ community.memberCount }})</span>
-                    </div>
+                    <div class="community-name" :title="community.name">{{ community.name }}</div>
                 </div>
             </div>
         </div>
@@ -57,7 +68,6 @@ onMounted(() => {
     width: 100%;
     padding: 16px;
     background-color: #FFFFFF;
-    border-top: 5px solid #F1F1F1;
 }
 
 .section-header {
@@ -77,24 +87,21 @@ onMounted(() => {
 
 .communities-list {
     display: flex;
-    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: wrap;
     gap: 12px;
 }
 
 .community-item {
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 12px;
     padding: 12px;
-    border-radius: 12px;
-    background: #F5F5F5;
     cursor: pointer;
     transition: background 0.3s;
 }
 
-.community-item:hover {
-    background: #EFEFEF;
-}
 
 .community-avatar {
     width: 60px;
@@ -114,29 +121,14 @@ onMounted(() => {
 
 .community-name {
     color: #1A1A1A;
-    font-family: "PingFang SC";
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 600;
-}
-
-.community-members {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.member-icon {
-    width: 16px;
-    height: 16px;
-}
-
-.member-count {
-    color: #6E6E6E;
-    font-family: "PingFang SC";
     font-size: 14px;
     font-style: normal;
-    font-weight: 400;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 60px;
 }
+
 </style>
 

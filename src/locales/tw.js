@@ -106,7 +106,8 @@ export default {
       members:'成員',
       latestSort:'最新排序',
       loadingMore:'加載更多...',
-      noData:'暫無動態'
+      noData:'暫無動態',
+      noSign:'暫無簽名',
     },
   
 }

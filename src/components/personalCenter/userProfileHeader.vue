@@ -9,7 +9,10 @@ defineProps({
     userNick: String,
     userName: String,
     authTypeInfo: Object,
-    isFollowed: Boolean
+    isFollowed: Boolean,
+    blogsCount: Number,
+    byLikeCount: Number,
+    fansCount: Number
 })
 
 const emit = defineEmits(['follow', 'menu'])
@@ -41,6 +44,20 @@ const handleMenu = () => {
                 </div>
             </div>
             <div class="username">ID: {{ userName }}</div>
+            <div class="statistics">
+                <div class="stat-item">
+                    <div class="stat-number">{{ blogsCount }}</div>
+                    <div class="stat-label">{{ t('personalCenter.dynamic') }}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ byLikeCount }}</div>
+                    <div class="stat-label">{{ t('personalCenter.likes') }}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ fansCount }}</div>
+                    <div class="stat-label">{{ t('personalCenter.fans') }}</div>
+                </div>
+            </div>
         </div>
         <div class="action-section">
             <button 
@@ -160,6 +177,33 @@ const handleMenu = () => {
 .menu-icon {
     width: 24px;
     height: 24px;
+}
+.statistics {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 40px;
+    width: 100%;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.stat-number {
+    color: #1A1A1A;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.stat-label {
+    color: #191919;
+    text-align: center;
+    font-size: 16px;
 }
 </style>
 

@@ -106,7 +106,10 @@ export default {
       members:'成员',
       latestSort:'最新排序',
       loadingMore:'加载更多...',
-      noData:'暂无动态'
+      noData:'暂无动态',
+      noSign:'暂无签名',
     },
-
+    utils:{
+      yesterday:'昨天',
+    },
 }

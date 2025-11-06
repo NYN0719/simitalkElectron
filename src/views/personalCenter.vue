@@ -3,26 +3,25 @@ import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
 import UserProfileHeader from '@/components/personalCenter/userProfileHeader.vue'
-import UserStatistics from '@/components/personalCenter/userStatistics.vue'
 import UserCommunities from '@/components/personalCenter/userCommunities.vue'
 import UserDynamics from '@/components/personalCenter/userDynamics.vue'
-
+import { getUserCenter } from '@/api/personalCenter'
 const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
 
 // 从路由参数获取用户ID
-const userId = ref(route.params.id || '')
-
+const userId = ref(route.params.id  || '')
+console.log('userId', route.query)
 // 模拟用户数据 - 实际应该从API获取
 const userInfo = ref({
-    userHeadUrl: 'https://via.placeholder.com/100',
-    userNick: 'SimiTalk',
-    userName: 'SimiTalk',
-    bio: '收集和解决在使用私米SimiTalk是遇到的问题',
-    dynamicCount: 5,
-    likeCount: 7,
-    followCount: 18,
+    userHeadUrl: '',
+    userNick: '',
+    userName: '',
+    userSign: '',
+    blogsCount: 0,
+    byLikeCount: 0,
+    fansCount: 0,
     isFollowed: false,
     authTypeInfo: null
 })
@@ -43,9 +42,18 @@ const handleMenu = () => {
     // TODO: 显示更多操作菜单
     console.log('打开菜单')
 }
-
+const getUserInfo = async () => {
+    const response = await getUserCenter({
+        userId: userId.value,
+    })
+    if(response.data.resultCode == 200) {
+        userInfo.value = response.data.content
+    }
+    console.log('response', response.data.content)
+}
 // 组件挂载时获取用户数据
 onMounted(() => {
+    getUserInfo()
     // TODO: 根据userId获取用户详细信息
     console.log('获取用户信息:', userId.value)
 })
@@ -69,20 +77,17 @@ onMounted(() => {
                 :userNick="userInfo.userNick"
                 :userName="userInfo.userName"
                 :authTypeInfo="userInfo.authTypeInfo"
-                :isFollowed="userInfo.isFollowed"
+                :isFollowed="userInfo.isAttention"
+                :blogsCount="userInfo.blogsCount"
+                :byLikeCount="userInfo.byLikeCount"
+                :fansCount="userInfo.fansCount"
                 @follow="handleFollow"
                 @menu="handleMenu"
             />
 
-            <UserStatistics
-                :dynamicCount="userInfo.dynamicCount"
-                :likeCount="userInfo.likeCount"
-                :followCount="userInfo.followCount"
-            />
-
             <!-- 用户简介 -->
-            <div class="user-bio" v-if="userInfo.bio">
-                {{ userInfo.bio }}
+            <div class="user-bio" >
+                {{ userInfo.userSign?userInfo.userSign:t('personalCenter.noSign') }}
             </div>
         </div>
 
