@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useRouter,useRoute} from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import square from '@/components/overView/square.vue'
-import community from '@/components/overView/community.vue'
+import allCommunity from '@/components/overView/allCommunity.vue'
 const { t } = useI18n()
 
 // 当前选中的标签：'square' 或 'community'
@@ -69,7 +69,7 @@ const switchTab = (tab) => {
                 </div>
             </div>
             <square v-if="activeTab === 'square'" />
-            <community v-if="activeTab === 'community'" />
+            <allCommunity v-if="activeTab === 'community'" />
         </div>
     </div>
 </template>
@@ -144,6 +144,8 @@ const switchTab = (tab) => {
     margin: 0 auto;
     background-color: #fff;
     padding-top: 10px;
+    position: relative;
+    z-index: 1;
 }
 .header{
     display: flex;
