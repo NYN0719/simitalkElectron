@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
 import { useRouter,useRoute} from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import BaseToast from '@/components/simiPublic/BaseToast.vue'
@@ -198,6 +198,20 @@ onUnmounted(() => {
     document.removeEventListener('click', () => {
         showDownloadMenu.value = false
     })
+})
+
+// 监听路由参数变化，当 communityId 改变时重新获取社区信息和文章列表
+watch(() => route.query.communityId, async (newCommunityId, oldCommunityId) => {
+    if (newCommunityId && newCommunityId !== oldCommunityId) {
+        console.log('社区ID变化，重新加载数据:', newCommunityId)
+        // 重置页码
+        page.value = 1
+        // 重新获取社区信息和文章列表
+        await Promise.all([
+            fetchCommunityInfo(),
+            articleList(false, false)
+        ])
+    }
 })
 
 // URL处理工具函数

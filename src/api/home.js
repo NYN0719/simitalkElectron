@@ -98,10 +98,10 @@ export function getCommunityListNew(data) {
 }
 
 // 获取社区信息
-export function getCommunityById() {
+export function getCommunityById(communityId = 1) {
   
   return request.post('/webApi/getCommunityById', 
-    qs.stringify({ id: 1 }), // 使用 qs.stringify 转换为表单格式，ID固定为1
+    qs.stringify({ id: communityId }), // 使用传入的 communityId，默认为1
     {
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded' // 表单格式
@@ -186,4 +186,17 @@ export function getCommunityUserList(params = {}){
       }
     }
   );
+}
+
+
+// 获取全部社区列表（GET 请求）
+export function getAllCommunityList(limit = 7) {
+  return request.get('/webApi/getHomeCommunityList', {
+    params: {
+      limit: limit
+    },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded'
+    }
+  });
 }
