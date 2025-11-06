@@ -30,7 +30,7 @@
       >
         群聊开启邀请确认，暂不支持扫码加入
       </div>
-      <div class="protocol-content-button" @click="joinGroup">
+      <div class="protocol-content-button" @click="handleOpen">
         <el-button
           type="primary"
           @click="handleOpen"
@@ -51,8 +51,8 @@
       <div class="protocol-content-subtitle" style="margin-bottom: 20px">
         ID：{{ objectInfo?.userName }}
       </div>
-      <div class="protocol-content-button" @click="addFriend">
-        <el-button type="primary"> 添加好友 </el-button>
+      <div class="protocol-content-button">
+        <el-button type="primary" @click="handleOpen"> 添加好友 </el-button>
       </div>
     </div>
   </el-dialog>
@@ -118,154 +118,9 @@ const decryptWithFixedKey = (encryptedText) => {
   }
 };
 
-// 解密并验证 ID
-const decryptAndValidateId = (encryptedId) => {
-  if (!encryptedId) return null;
-  
-  // 修复 URL 参数中可能被替换的空格（URL 会将 + 解码为空格）
-  const fixedId = String(encryptedId).replace(/ /g, "+");
-  
-  // 解密
-  const decryptedId = decryptWithFixedKey(fixedId);
-  
-  // 验证解密后的 ID 是否有效（应该是数字）
-  if (
-    !decryptedId ||
-    decryptedId === fixedId ||
-    !/^\d+$/.test(decryptedId)
-  ) {
-    return null;
-  }
-  
-  return String(decryptedId).trim();
-};
-
-// 打开会话并加载聊天记录
-const openSessionAndLoadChat = async (targetId, chartType, sessionInfo) => {
-  // 确保切换到聊天页面
-  if (chatStore.navInd !== 1) {
-    chatStore.setNavInd(1);
-  }
-  // 查找会话列表中是否已有该会话
-  const targetSession = chatStore.sessionList.find((session) => {
-    return String(session.thirdID) === String(targetId);
-  });
-  
-  if (targetSession) {
-    // 如果会话列表中存在，使用会话信息
-    await chatStore.changeNowSession({
-      thirdID: targetSession.thirdID,
-      chartType: targetSession.thirdType,
-      sessionPic: targetSession.sessionPic,
-      sessionName: targetSession.sessionName,
-    });
-  } else {
-    // 如果会话列表中不存在，创建新会话
-    await chatStore.changeNowSession({
-      thirdID: targetId,
-      chartType: chartType,
-      sessionPic: sessionInfo?.pic,
-      sessionName: sessionInfo?.name,
-    });
-  }
-  
-  // 等待 UI 更新
-  await nextTick();
-  
-  // 确保聊天记录已加载
-  const currentSessionId = String(chatStore.nowSession?.thirdID || "");
-  if (
-    currentSessionId === String(targetId) &&
-    (!chatStore.chatList || chatStore.chatList.length === 0)
-  ) {
-    await chatStore.getChaList({
-      thirdID: targetId,
-      isFirst: true,
-      latest: true,
-    });
-    await nextTick();
-  }
-};
-
-// 处理群聊协议
-const handleGroupChat = async (groupId, userInfo) => {
-  type.value = "group";
-  id.value = groupId;
-  
-  try {
-    // 获取群信息
-    const res = await useAsyncData("getH5ToGroupInfo", {
-      userId: userInfo.id,
-      groupId: groupId,
-    });
-    
-    if (res?.resultCode !== 200) {
-      visible.value = false;
-      return;
-    }
-    
-    objectInfo.value = res?.content;
-    
-    // 如果用户已在群中，直接打开会话
-    if (res?.content?.userGroupState === 0) {
-      await openSessionAndLoadChat(groupId, 1, {
-        pic: objectInfo.value?.groupHeadUrl,
-        name: objectInfo.value?.groupName,
-      });
-      visible.value = false;
-    } else {
-      // 不在群中，显示加入群聊弹框
-      visible.value = true;
-    }
-  } catch (error) {
-    console.error("获取群信息失败:", error);
-    visible.value = false;
-  }
-};
-
-// 处理用户聊天协议
-const handleUserChat = async (userId) => {
-  type.value = "user";
-  id.value = userId;
-  
-  try {
-    // 检查是否是好友
-    const isFriend = await window.api.getFriendByUserId(userId);
-    
-    if (isFriend) {
-      // 是好友，直接打开会话
-      await openSessionAndLoadChat(userId, 0, {
-        pic: objectInfo.value?.userHeadUrl,
-        name: objectInfo.value?.userNick,
-      });
-      visible.value = false;
-    } else {
-      // 不是好友，显示添加好友弹框
-      // 获取用户信息用于显示
-      try {
-        const userInfoRes = await useAsyncData("userUserInfo", {
-          userId: userId,
-        });
-        
-        if (userInfoRes?.resultCode === 200) {
-          objectInfo.value = userInfoRes?.content?.data;
-          visible.value = true;
-        } else {
-          visible.value = false;
-        }
-      } catch (apiError) {
-        console.error("获取用户信息失败:", apiError);
-        visible.value = false;
-      }
-    }
-  } catch (error) {
-    console.error("检查好友关系失败:", error);
-    visible.value = false;
-  }
-};
-
 // 处理协议显示遮罩层事件
 const handleProtocolShowModal = async (event, data) => {
+  console.log(data);
   // 防止重复请求
   if (isRequesting.value) {
     return;
@@ -286,43 +141,253 @@ const handleProtocolShowModal = async (event, data) => {
     const userInfo = await getUserInfo();
     // 处理群聊协议
     if (hasGroupChatId) {
-      const encryptedGroupId = data.groupChatId || data.groupId;
-      const groupId = decryptAndValidateId(encryptedGroupId);
-      
-      if (!groupId) {
+      let encryptedGroupId = String(data.groupChatId || data.groupId);
+
+      // 修复 URL 参数中可能被替换的空格（URL 会将 + 解码为空格）
+      encryptedGroupId = encryptedGroupId.replace(/ /g, "+");
+
+      // 解密 groupId
+      const decryptedGroupId = decryptWithFixedKey(encryptedGroupId);
+
+      // 验证解密后的 ID 是否有效（应该是数字）
+      if (
+        !decryptedGroupId ||
+        decryptedGroupId === encryptedGroupId ||
+        !/^\d+$/.test(decryptedGroupId)
+      ) {
         return;
       }
-      
-      await handleGroupChat(groupId, userInfo);
+
+      const groupId = String(decryptedGroupId).trim();
+
+      // 设置类型和ID，供 handleOpen 使用
+      type.value = "group";
+      id.value = groupId;
+
+      try {
+        // 获取群信息
+        const reData = {
+          userId: userInfo.id,
+          groupId: groupId, // 使用解密后的 ID
+        };
+        const res = await useAsyncData("getH5ToGroupInfo", reData);
+        console.log(res);
+        if (res?.resultCode == 200) {
+          objectInfo.value = res?.content;
+          if (res?.content?.userGroupState == 0) {
+            // 确保切换到聊天页面
+            chatStore.setNavInd(1);
+            // 查找会话列表中是否已有该群组
+            const targetSession = chatStore.sessionList.find((session) => {
+              return String(session.thirdID) === String(groupId);
+            });
+            if (targetSession) {
+              // 如果会话列表中存在，使用会话信息
+              await chatStore.changeNowSession({
+                thirdID: targetSession.thirdID,
+                chartType: targetSession.thirdType,
+                sessionPic: targetSession.sessionPic,
+                sessionName: targetSession.sessionName,
+              });
+            } else {
+              // 如果会话列表中不存在，创建新会话
+              await chatStore.changeNowSession({
+                thirdID: groupId,
+                chartType: 1,
+                sessionPic: objectInfo.value?.groupHeadUrl,
+                sessionName: objectInfo.value?.groupName,
+              });
+            }
+            await nextTick();
+            const currentSessionId = chatStore.nowSession?.thirdID || "";
+            const targetId = groupId;
+            if (
+              currentSessionId === targetId &&
+              (!chatStore.chatList || chatStore.chatList.length === 0)
+            ) {
+              await chatStore.getChaList({
+                thirdID: groupId,
+                isFirst: true,
+                latest: true,
+              });
+              await nextTick();
+            }
+
+            visible.value = false;
+          } else {
+            console.log("不在群显示弹框是否加入");
+            // 不在群显示弹框是否加入
+            visible.value = true;
+          }
+        } else {
+          visible.value = false;
+        }
+      } catch (apiError) {
+        visible.value = false;
+      } finally {
+        isRequesting.value = false;
+      }
     }
     // 处理用户聊天协议
     else if (hasChatId) {
-      const encryptedUserId = data.friendId || data.chatId || data.userId;
-      const userId = decryptAndValidateId(encryptedUserId);
-      
-      if (!userId) {
+      // 支持 friendId、chatId、userId 三种参数名
+      let encryptedUserId = String(data.friendId || data.chatId || data.userId);
+      // 修复 URL 参数中可能被替换的空格（URL 会将 + 解码为空格）
+      encryptedUserId = encryptedUserId.replace(/ /g, "+");
+
+      // 解密 userId
+      const decryptedUserId = decryptWithFixedKey(encryptedUserId);
+      // 验证解密后的 ID 是否有效（应该是数字）
+      if (
+        !decryptedUserId ||
+        decryptedUserId === encryptedUserId ||
+        !/^\d+$/.test(decryptedUserId)
+      ) {
         return;
       }
-      
-      await handleUserChat(userId);
+      const userId = String(decryptedUserId).trim();
+
+      // 设置类型和ID，供 handleOpen 使用
+      type.value = "user";
+      id.value = userId;
+      window.api.getFriendByUserId(userId).then(async (res) => {
+        if (res) {
+          // 确保切换到聊天页面
+          chatStore.setNavInd(1);
+          // 查找会话列表中是否已有该群组
+          const targetSession = chatStore.sessionList.find((session) => {
+            return String(session.thirdID) === String(userId);
+          });
+          if (targetSession) {
+            // 如果会话列表中存在，使用会话信息
+            await chatStore.changeNowSession({
+              thirdID: targetSession.thirdID,
+              chartType: targetSession.thirdType,
+              sessionPic: targetSession.sessionPic,
+              sessionName: targetSession.sessionName,
+            });
+          } else {
+            // 如果会话列表中不存在，创建新会话
+            await chatStore.changeNowSession({
+              thirdID: userId,
+              chartType: 0,
+              sessionPic: objectInfo.value?.userHeadUrl,
+              sessionName: objectInfo.value?.userNick,
+            });
+          }
+          await nextTick();
+          const currentSessionId = chatStore.nowSession?.thirdID || "";
+          const targetId = userId;
+          if (
+            currentSessionId === targetId &&
+            (!chatStore.chatList || chatStore.chatList.length === 0)
+          ) {
+            await chatStore.getChaList({
+              thirdID: userId,
+              isFirst: true,
+              latest: true,
+            });
+            await nextTick();
+          }
+          visible.value = false;
+        } else {
+          visible.value = true;
+          // try {
+          //   // 获取用户信息
+          //   const userInfoRes = await useAsyncData("userUserInfo", {
+          //     userId: userId, // 使用解密后的 ID
+          //   });
+
+          //   if (userInfoRes?.resultCode == 200) {
+          //     objectInfo.value = userInfoRes?.content?.data;
+          //     visible.value = true;
+          //   } else {
+          //     visible.value = false;
+          //   }
+          // } catch (apiError) {
+          //   visible.value = false;
+          // } finally {
+          //   isRequesting.value = false;
+          // }
+        }
+      });
     }
   } catch (error) {
-    console.error("处理协议调用失败:", error);
+    await nextTick();
     visible.value = false;
-  } finally {
     isRequesting.value = false;
   }
 };
 
-// 处理加入群聊按钮
+// 处理打开按钮（加入群聊或添加好友）
 const handleOpen = async () => {
-  const userInfo = await getUserInfo();
-  const res = await useAsyncData("joinToTheGroup", {
-    beInvitedUserId: userInfo.id,
-    groupId: id.value,
-    joinGroupType: 2,
+  if (!type.value || !id.value) {
+    return;
+  }
+
+  // 如果是群组，处理加入群聊
+  if (type.value === 'group') {
+    // 如果开启了邀请确认，不允许直接加入
+    if (objectInfo.value?.groupUserReport) {
+      return;
+    }
+    
+    const userInfo = await getUserInfo();
+    const res = await useAsyncData("joinToTheGroup", {
+      beInvitedUserId: userInfo.id,
+      groupId: id.value,
+      joinGroupType: 2,
+    });
+    
+    if (res?.resultCode == 200) {
+      visible.value = false;
+      // 加入成功后，切换到该群聊
+      await chatStore.changeNowSession({
+        thirdID: id.value,
+        chartType: 1,
+        sessionPic: objectInfo.value?.groupHeadUrl,
+        sessionName: objectInfo.value?.groupName,
+      });
+    }
+  } 
+  // 如果是用户，处理添加好友或打开聊天
+  else if (type.value === 'user') {
+    visible.value = false;
+    
+    // 确保切换到聊天页面
+    chatStore.setNavInd(1);
+    
+    const targetId = String(id.value);
+    
+    // 查找对应的会话
+    const targetSession = chatStore.sessionList.find((session) => {
+      return String(session.thirdID) === targetId && session.thirdType === 0;
+    });
+    
+    if (targetSession) {
+      // 如果找到会话，直接打开
+      if (chatStore.changeNowSession) {
+        await chatStore.changeNowSession({
+          thirdID: targetSession.thirdID,
+          chartType: targetSession.thirdType,
+          sessionPic: targetSession.sessionPic,
+          sessionName: targetSession.sessionName,
+        });
+      }
+    } else {
+      // 如果没找到会话，通知主进程导航到会话（会创建新会话）
+      ipcRenderer?.send("navigate-to-session", {
+        id: targetId,
+        type: "private",
+        name: "",
+      });
+    }
+  }
+  
+  emit("open", {
+    type: type.value,
+    id: id.value,
   });
-  console.log(res.resultCode);
 };
 
 // 处理关闭
@@ -410,4 +475,3 @@ onUnmounted(() => {
   }
 }
 </style>
-
