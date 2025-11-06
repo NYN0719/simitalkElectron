@@ -1,0 +1,98 @@
+<script setup>
+import { defineProps, defineEmits } from 'vue'
+
+defineProps({
+    likeCount: Number,
+    commentCount: Number,
+    forwardCount: Number,
+    browseCount: Number
+})
+
+const emit = defineEmits(['action'])
+
+// 卡片菜单数据数组
+const cardMenuItems = [
+    {
+        type: 'like',
+        icon: require('@/assets/images/nolike-icon.png'),
+        countKey: 'likeCount',
+        class: 'like'
+    },
+    {
+        type: 'comment',
+        icon: require('@/assets/images/comment-icon.png'),
+        countKey: 'commentCount',
+        class: 'comment'
+    },
+    {
+        type: 'forward',
+        icon: require('@/assets/images/forward-icon.png'),
+        countKey: 'forwardCount',
+        class: 'forward'
+    },
+    {
+        type: 'hot',
+        icon: require('@/assets/images/hot-icon.png'),
+        countKey: 'browseCount',
+        class: 'hot'
+    }
+]
+
+const handleAction = (type) => {
+    emit('action', type)
+}
+</script>
+
+<template>
+    <div class="card-menu">
+        <div 
+            v-for="menuItem in cardMenuItems" 
+            :key="menuItem.type" 
+            :class="[menuItem.class, 'menu-div']"
+            @click="handleAction(menuItem.type)"
+        >
+            <img :src="menuItem.icon" class="menu-icon" />
+            <span class="menu-text">{{ 
+                menuItem.countKey === 'likeCount' ? likeCount :
+                menuItem.countKey === 'commentCount' ? commentCount :
+                menuItem.countKey === 'forwardCount' ? forwardCount :
+                browseCount
+            }}</span>
+        </div>
+    </div>
+</template>
+
+<style scoped>
+.card-menu {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 95%;
+    padding: 10px 0px;
+}
+
+.menu-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.menu-div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+
+.menu-text {
+    color: #000;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: Inter;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+}
+</style>
+
