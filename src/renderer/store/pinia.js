@@ -610,27 +610,29 @@ export const useChatStore = defineStore("SimiTalk", () => {
       const userSessionSettiongs = await getState("userSessionSettiongs");
       let disturbSetting = false,
         isTop = false;
+        
       try {
         if (chartType == 0) {
           disturbSetting =
             userSessionSettiongs.disturbSetting.openDisturbFriends.includes(
-              thirdID
+              Number(thirdID)
             );
           isTop =
             userSessionSettiongs.topChatSetting.topChatFriends.includes(
-              thirdID
+              Number(thirdID)
             );
         } else {
           disturbSetting =
             userSessionSettiongs.disturbSetting.openDisturbGroups.includes(
-              thirdID
+              Number(thirdID)
             );
           isTop =
-            userSessionSettiongs.topChatSetting.topChatGroups.includes(thirdID);
+            userSessionSettiongs.topChatSetting.topChatGroups.includes(Number(thirdID));
         }
       } catch (e) {
         console.log(e);
       }
+      console.log('userSessionSettiongs', JSON.stringify(userSessionSettiongs),thirdID,chartType,isTop);
 
       sessionItem = {
         thirdID: thirdID,
