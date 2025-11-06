@@ -123,11 +123,10 @@ const decryptWithFixedKey = (encryptedText) => {
 
 // 处理协议显示遮罩层事件
 const handleProtocolShowModal = async (event, data) => {
-  console.log(data);
   // 防止重复请求
-  if (isRequesting.value) {
-    return;
-  }
+  // if (isRequesting.value) {
+  //   return;
+  // }
 
   // 检查是否包含 groupChatId 或 chatId
   const hasGroupChatId = data.groupChatId || data.groupId;
@@ -138,7 +137,7 @@ const handleProtocolShowModal = async (event, data) => {
     return;
   }
 
-  isRequesting.value = true;
+  // isRequesting.value = true;
 
   try {
     const userInfo = await getUserInfo();
@@ -255,42 +254,58 @@ const handleProtocolShowModal = async (event, data) => {
       id.value = userId;
       window.api.getFriendByUserId(userId).then(async (res) => {
         if (res) {
+          // 设置好友信息
+          objectInfo.value = res;
           // 确保切换到聊天页面
           chatStore.setNavInd(1);
-          // 查找会话列表中是否已有该群组
+          // 查找会话列表中是否已有该会话（私聊类型）
           const targetSession = chatStore.sessionList.find((session) => {
-            return String(session.thirdID) === String(userId);
+            return String(session.thirdID) === String(userId) && session.thirdType === 0;
           });
           if (targetSession) {
-            // 如果会话列表中存在，使用会话信息
+            // 如果会话列表中存在，选中这个会话并显示聊天记录
             await chatStore.changeNowSession({
               thirdID: targetSession.thirdID,
               chartType: targetSession.thirdType,
               sessionPic: targetSession.sessionPic,
               sessionName: targetSession.sessionName,
             });
+            await nextTick();
+            const currentSessionId = chatStore.nowSession?.thirdID || "";
+            const targetId = userId;
+            if (
+              currentSessionId === targetId &&
+              (!chatStore.chatList || chatStore.chatList.length === 0)
+            ) {
+              await chatStore.getChaList({
+                thirdID: userId,
+                isFirst: true,
+                latest: true,
+              });
+              await nextTick();
+            }
           } else {
-            // 如果会话列表中不存在，创建新会话
+            // 如果会话列表中不存在，创建一个新会话
             await chatStore.changeNowSession({
               thirdID: userId,
               chartType: 0,
-              sessionPic: objectInfo.value?.userHeadUrl,
-              sessionName: objectInfo.value?.userNick,
-            });
-          }
-          await nextTick();
-          const currentSessionId = chatStore.nowSession?.thirdID || "";
-          const targetId = userId;
-          if (
-            currentSessionId === targetId &&
-            (!chatStore.chatList || chatStore.chatList.length === 0)
-          ) {
-            await chatStore.getChaList({
-              thirdID: userId,
-              isFirst: true,
-              latest: true,
+              sessionPic: res?.userHeadUrl,
+              sessionName: res?.userNick,
             });
             await nextTick();
+            const currentSessionId = chatStore.nowSession?.thirdID || "";
+            const targetId = userId;
+            if (
+              currentSessionId === targetId &&
+              (!chatStore.chatList || chatStore.chatList.length === 0)
+            ) {
+              await chatStore.getChaList({
+                thirdID: userId,
+                isFirst: true,
+                latest: true,
+              });
+              await nextTick();
+            }
           }
           visible.value = false;
         } else {
