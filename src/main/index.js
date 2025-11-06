@@ -72,10 +72,17 @@ function handleProtocolCall(url) {
   
   try {
     const urlObj = new URL(url);
-    const action = urlObj.searchParams.get('action');
-    const params = Object.fromEntries(urlObj.searchParams);
-    
-    console.log('协议参数:', { action, params });
+    // 获取路径部分（对于 simitalk://chat?chatId=xxx，hostname 是 'chat'）
+    // 对于 simitalk://groupChat?groupChatId=xxx，hostname 是 'groupChat'
+    const pathname = urlObj.pathname || urlObj.hostname || '';
+    // 获取查询参数，并修复 base64 字符串中的空格（URL 会将 + 解码为空格）
+    const params = {};
+    for (const [key, value] of urlObj.searchParams) {
+      // 将空格替换回 + 号（base64 编码中 + 是有效字符）
+      params[key] = value.replace(/ /g, '+');
+    }
+    // 兼容旧的 action 参数方式，如果没有路径则使用 action 参数
+    const action = pathname || urlObj.searchParams.get('action');
     
     // 显示窗口
     if (myWindow) {
@@ -89,13 +96,19 @@ function handleProtocolCall(url) {
     // 根据不同的action执行不同的操作
     switch (action) {
       case 'chat':
-        // 打开聊天功能
-        const userId = params.userId;
-        const groupId = params.groupId;
-        if (userId) {
-          myWindow.webContents.send('protocol-open-chat', { userId, type: 'user' });
-        } else if (groupId) {
-          myWindow.webContents.send('protocol-open-chat', { groupId, type: 'group' });
+        const friendId = params.friendId;
+        if (friendId) {
+          // 发送显示遮罩层事件，而不是直接打开
+          myWindow.webContents.send('protocol-show-modal', { friendId, type: 'user' });
+        }
+        break;
+        
+      case 'groupChat':
+        // 处理 simitalk://groupChat?groupChatId=12312313
+        const groupChatId = params.groupChatId || params.groupId;
+        if (groupChatId) {
+          // 发送显示遮罩层事件，而不是直接打开
+          myWindow.webContents.send('protocol-show-modal', { groupChatId, groupId: groupChatId, type: 'group' });
         }
         break;
         

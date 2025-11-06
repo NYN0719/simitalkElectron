@@ -40,6 +40,7 @@ import SaveFileDialog from "@/components/SaveFileDialog.vue";
 import GroupUserList from "@/components/groupUserList.vue";
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import startGroupChat from "@/components/startGroupChat.vue";
+import protocolModal from "@/components/protocolModal.vue";
 
 const { ipcRenderer } = window.electron;
 import {
@@ -1247,13 +1248,64 @@ onMounted(async () => {
 
   // 监听协议调用事件
   ipcRenderer.on("protocol-open-chat", (event, data) => {
-    // 这里可以添加打开特定聊天的逻辑
-    if (data.type === "user" && data.userId) {
-      // 打开与特定用户的聊天
-      // 可以根据userId查找对应的会话并打开
-    } else if (data.type === "group" && data.groupId) {
-      // 打开与特定群组的聊天
-      // 可以根据groupId查找对应的会话并打开
+    console.log('收到协议打开聊天事件:', data);
+    
+    // 确保切换到聊天页面
+    chatStore.setNavInd(1);
+    
+    // 处理用户聊天: simitalk://chat?chatId=12312313
+    if (data.type === "user" && (data.chatId || data.userId)) {
+      const targetId = String(data.chatId || data.userId);
+      // 查找对应的会话
+      const targetSession = chatStore.sessionList.find(session => {
+        return String(session.thirdID) === targetId && session.thirdType === 0;
+      });
+      
+      if (targetSession) {
+        // 如果找到会话，直接打开
+        if (chatStore.changeNowSession) {
+          chatStore.changeNowSession({
+            thirdID: targetSession.thirdID,
+            chartType: targetSession.thirdType,
+            sessionPic: targetSession.sessionPic,
+            sessionName: targetSession.sessionName
+          });
+        }
+      } else {
+        // 如果没找到会话，通知主进程导航到会话（会创建新会话）
+        ipcRenderer?.send("navigate-to-session", { 
+          id: targetId, 
+          type: "private", 
+          name: "" 
+        });
+      }
+    } 
+    // 处理群聊: simitalk://groupChat?groupChatId=12312313
+    else if (data.type === "group" && (data.groupId || data.groupChatId)) {
+      const targetId = String(data.groupId || data.groupChatId);
+      // 查找对应的会话
+      const targetSession = chatStore.sessionList.find(session => {
+        return String(session.thirdID) === targetId && session.thirdType === 1;
+      });
+      
+      if (targetSession) {
+        // 如果找到会话，直接打开
+        if (chatStore.changeNowSession) {
+          chatStore.changeNowSession({
+            thirdID: targetSession.thirdID,
+            chartType: targetSession.thirdType,
+            sessionPic: targetSession.sessionPic,
+            sessionName: targetSession.sessionName
+          });
+        }
+      } else {
+        // 如果没找到会话，通知主进程导航到会话（会创建新会话）
+        ipcRenderer?.send("navigate-to-session", { 
+          id: targetId, 
+          type: "group", 
+          name: "" 
+        });
+      }
     }
   });
 
@@ -1466,6 +1518,20 @@ const handleBannerClick = (event) => {
 };
 // 处理创建群聊及添加好友事件
 const showAddMenu = ref(false);
+
+// 处理协议遮罩层打开按钮（现在由 protocolModal 组件内部处理，这里只保留事件监听）
+const handleProtocolOpen = (data) => {
+  // 协议遮罩层的打开逻辑已经移到 protocolModal 组件内部
+  // 这里只保留事件处理，用于后续可能的扩展
+  console.log('协议遮罩层打开:', data);
+};
+
+// 处理协议遮罩层关闭
+const handleProtocolClose = () => {
+  // 协议遮罩层的关闭逻辑已经移到 protocolModal 组件内部
+  console.log('协议遮罩层关闭');
+};
+
 // 直接发起群聊框
 const startGroupChatShow = ref(false);
 const toggleClick = () => {
@@ -2091,6 +2157,12 @@ const handleAddFriend = () => {
       :startGroupChatShow="startGroupChatShow"
       @update:startGroupChatShow="startGroupChatShow = $event"
       @changeNewSession="changeNewSession"
+    />
+    
+    <!-- 协议参数遮罩层（组件内部管理状态和逻辑） -->
+    <protocolModal
+      @open="handleProtocolOpen"
+      @close="handleProtocolClose"
     />
   </div>
 </template>

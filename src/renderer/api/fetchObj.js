@@ -559,5 +559,17 @@ export default {
     method: 'post',
     url: '/v1/user/setFriendAutoProcessStrategy',
     glbUrl: '/v1/user/setFriendAutoProcessStrategy'
+  },
+  // deepLink 打开app 请求群组信息
+  getH5ToGroupInfo: {
+    method: 'get',
+    url: '/v1/group/getH5ToGroupInfo',
+    glbUrl: '/v1/group/getH5ToGroupInfo'
+  },
+  // 获取群组信息
+  joinToTheGroup: {
+    method: 'post',
+    url: '/v1/group/toJoinGroup',
+    glbUrl: '/v1/group/joinToTheGroup'
   }
 };

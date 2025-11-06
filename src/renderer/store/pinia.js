@@ -670,7 +670,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
     setLastSelectedThirdID(thirdID);
     locateClientMsgId.value = locateMsgId;
     setTimeout(() => {
-      document.querySelector(`[data-session-id="${thirdID}"]`).scrollIntoView({behavior:"smooth",block:"center"});
+      const sessionElement = document.querySelector(`[data-session-id="${thirdID}"]`);
+      if (sessionElement) {
+        sessionElement.scrollIntoView({behavior:"smooth",block:"center"});
+      }
     }, 100);
   }
 

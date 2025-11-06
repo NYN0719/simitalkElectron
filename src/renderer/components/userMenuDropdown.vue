@@ -88,12 +88,12 @@ const dropdownStyle = computed(() => {
   if (isUserInfoCard) {
     // userInfoCard 中：从左侧对齐
     left = "0px";
+    //  检测isUserInfoCard的位置 + 自身宽度如果超出屏幕右侧，调整到屏幕左侧
+    if(isUserInfoCard.offsetLeft + isUserInfoCard.offsetWidth + 130 > window.innerWidth){
+      left = "-130px";
+    }
   } else {
     // friendList 中：向左偏移
-    left = "-130px";
-  }
-  //  检测isUserInfoCard的位置 + 自身宽度如果超出屏幕右侧，调整到屏幕左侧
-  if(isUserInfoCard.offsetLeft + isUserInfoCard.offsetWidth + 130 > window.innerWidth){
     left = "-130px";
   }
   return {
