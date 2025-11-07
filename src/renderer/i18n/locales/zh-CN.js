@@ -1055,6 +1055,12 @@ export default {
             autoReject: "自动拒绝",
           },
         },
+        protocolModal:{
+          groupCurrenPersonNum:'群成员',
+          groupDesc:'群聊开启邀请确认，暂不支持扫码加入',
+          joinGroup:'加入群聊',
+          addFriend:'添加好友'
+        }
       },
       hook: {
         useBlack: {

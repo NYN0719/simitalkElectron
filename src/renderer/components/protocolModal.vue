@@ -16,7 +16,8 @@
       </div>
 
       <div class="protocol-content-subtitle">
-        群成员（{{ objectInfo?.groupCurrenPersonNum }}）
+        {{ getI18nPath('groupCurrenPersonNum') }}
+        {{ objectInfo?.groupCurrenPersonNum }}）
       </div>
       <div
         class="protocol-content-introduction"
@@ -28,7 +29,7 @@
         class="protocol-content-groupUserReport"
         v-if="objectInfo?.groupUserReport"
       >
-        群聊开启邀请确认，暂不支持扫码加入
+        {{ getI18nPath('groupDesc') }}
       </div>
       <div class="protocol-content-button" @click="handleOpen">
         <el-button
@@ -36,7 +37,7 @@
           @click="handleOpen"
           :disabled="objectInfo?.groupUserReport"
         >
-          加入群聊
+          {{ getI18nPath('joinGroup') }}
         </el-button>
       </div>
     </div>
@@ -52,7 +53,7 @@
         ID：{{ objectInfo?.userName }}
       </div>
       <div class="protocol-content-button">
-        <el-button type="primary" @click="handleOpen"> 添加好友 </el-button>
+        <el-button type="primary" @click="handleOpen"> {{ getI18nPath('addFriend') }} </el-button>
       </div>
     </div>
   </el-dialog>
@@ -64,11 +65,14 @@ import { ref, computed, onMounted, onUnmounted, nextTick } from "vue";
 import { User } from "@element-plus/icons-vue";
 import { ElDialog, ElImage, ElIcon, ElButton } from "element-plus";
 import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
 import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
 import CryptoJS from "crypto-js";
 import AddFriendReqDialog from "@/components/addFriendReqDialog.vue";
+
 
 const { ipcRenderer } = window.electron;
 const chatStore = useChatStore();
@@ -76,9 +80,7 @@ const chatStore = useChatStore();
 const emit = defineEmits(["open", "close"]);
 
 // 安全地获取 i18n 路径
-const { getI18nPath } = useI18nPath(
-  "message.renderer.components.protocolModal"
-);
+
 
 // 内部状态管理
 const visible = ref(false); // 是否显示
