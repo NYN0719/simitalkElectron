@@ -161,7 +161,8 @@ const mapArticleData = (item) => ({
     userName: item.userName,
     userId: item.userId || item.userName,
     authTypeInfo: processAuthInfo(item.authTypeInfo),
-    communityName: item.communityName
+    communityName: item.communityName,
+    communityId: selectedCommunityId.value
 })
 
 // 识别和处理链接的工具函数
@@ -452,7 +453,7 @@ onMounted(() => {
 }
 .community-list{
     display: flex;
-    gap: 30px;
+    gap: 10px;
     flex: 1;
     overflow-x: auto;
     overflow-y: hidden;
@@ -489,8 +490,8 @@ onMounted(() => {
 
 /* 图片包裹容器 */
 .community-item-img-wrapper {
-    width: 80px;
-    height: 80px;
+    width: 60px;
+    height: 60px;
     position: relative;
     z-index: 1;
     border-radius: 10px;

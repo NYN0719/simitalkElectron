@@ -94,7 +94,8 @@ const mapArticleData = (item) => ({
     userName: item.userName,
     userId: item.userId || item.userName, // 使用userId，如果没有则使用userName
     authTypeInfo: processAuthInfo(item.authTypeInfo),
-    communityName: item.communityName
+    communityName: item.communityName,
+    communityId: item.communityId
 })
 
 // 识别和处理链接的工具函数

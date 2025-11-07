@@ -527,6 +527,18 @@ const goDownload = (item) => {
     // }
 }
 
+// 跳转到子社区页面
+const goToCommunity = (community) => {
+    if (community?.id) {
+        router.push({
+            name: 'homeView',
+            query: {
+                communityId: community.id
+            }
+        })
+    }
+}
+
 // 关注/取消关注
 const handleFollow = () => {
     // TODO: 调用API更新关注状态
@@ -598,7 +610,7 @@ const handleMenu = () => {
                     </div> -->
                 </div>
                 <div class="community-list">
-                    <div class="community-item" @click="goDownload(community)" v-for="(community, index) in myCommunityList" :key="community.id">
+                    <div class="community-item" @click="goToCommunity(community)" v-for="(community, index) in myCommunityList" :key="community.id">
                         <img v-lazy="community.headUrl" class="community-icon">
                         <div class="community-name">
                             {{ community.name }}
@@ -851,7 +863,7 @@ line-height: normal;
     margin-top: 10px;
     margin-bottom: 10px;
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     flex-wrap: nowrap;
     gap: 8px;
     overflow-x: auto;
@@ -878,7 +890,7 @@ line-height: normal;
 
 .community-icon {
     width: 60px;
-    height: 100%;
+    height: 60px;
     border-radius: 10px;
 }
 

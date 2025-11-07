@@ -990,7 +990,7 @@ const goDownload = (articleId) => {
   word-wrap: break-word;
   word-break: break-all;
   white-space: pre-wrap;
-  width: 80%;
+  width: 88%;
   margin: 0 auto;
 }
 .comment-like-icon {

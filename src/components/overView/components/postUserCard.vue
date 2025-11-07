@@ -1,17 +1,20 @@
 <script setup>
 import { defineProps, defineEmits } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 
 const { t } = useI18n()
+const router = useRouter()
 
-defineProps({
+const props = defineProps({
     userHeadUrl: String,
     userNick: String,
     userName: String,
     userId: String,
     relativeTime: String,
     authTypeInfo: Object,
-    communityName: String
+    communityName: String,
+    communityId: [String, Number]
 })
 
 const emit = defineEmits(['userClick', 'follow', 'menu'])
@@ -27,6 +30,19 @@ const handleFollow = () => {
 
 const handleMenu = () => {
     emit('menu')
+}
+
+// 跳转到子社区页面
+const goToCommunity = (event) => {
+    event.stopPropagation() // 阻止事件冒泡，避免触发 handleUserClick
+    if (props.communityId) {
+        router.push({
+            name: 'homeView',
+            query: {
+                communityId: props.communityId
+            }
+        })
+    }
 }
 </script>
 
@@ -47,7 +63,7 @@ const handleMenu = () => {
                 </div>
                 <div class="card-time">ID:{{ userName }}</div>
                 <div class="card-time">{{ relativeTime }}</div>
-                <div class="card-time" v-if="communityName">
+                <div class="card-community" v-if="communityName" @click.stop="goToCommunity">
                     <img src="@/assets/images/community-icon.png" class="community-img">
                     {{ communityName }}
                 </div>
@@ -127,6 +143,18 @@ const handleMenu = () => {
     display: flex;
     align-items: center;
     gap: 3px;
+}
+.card-community{
+    color: #3D8AF5;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "Helvetica Neue";
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
 }
 .community-img{
     width: 12px;
