@@ -148,10 +148,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
 
   async function getChaList(data) {
-    // console.log("getChaList", data);
     isGetChatListFinish.value = false
     const { thirdID, thirdType } = nowSession.value;
-    if (data.thirdID === thirdID) {
+    if (data.thirdID == thirdID) {
       const msgTime = data.msgTime ? data.msgTime : new Date().getTime();
       const params = {
         thirdID,
@@ -180,21 +179,20 @@ export const useChatStore = defineStore("SimiTalk", () => {
       }
       if(data.isFirst ){
         getUnReadInfo({...params,thirdType}).then((unreadInfo) => {
-          if(unreadInfo.thirdID === nowSession.value.thirdID){
+          if(unreadInfo.thirdID == nowSession.value.thirdID){
             updateUnreadInfo(unreadInfo);
           }
-
         });
       }
       
 
       if (list && list.length) {
         if (data.isFirst) {
-          if (data.thirdID === nowSession.value.thirdID) {
+          if (data.thirdID == nowSession.value.thirdID) {
             chatList.value = list;
           }
         } else {
-          if (data.thirdID === nowSession.value.thirdID) {
+          if (data.thirdID == nowSession.value.thirdID) {
             let merged = [];
             if (data.beforeOrAfter === "after") {
               merged = [...chatList.value, ...list];
