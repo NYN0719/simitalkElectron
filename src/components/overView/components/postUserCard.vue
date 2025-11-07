@@ -10,7 +10,8 @@ defineProps({
     userName: String,
     userId: String,
     relativeTime: String,
-    authTypeInfo: Object
+    authTypeInfo: Object,
+    communityName: String
 })
 
 const emit = defineEmits(['userClick', 'follow', 'menu'])
@@ -46,6 +47,10 @@ const handleMenu = () => {
                 </div>
                 <div class="card-time">ID:{{ userName }}</div>
                 <div class="card-time">{{ relativeTime }}</div>
+                <div class="card-time" v-if="communityName">
+                    <img src="@/assets/images/community-icon.png" class="community-img">
+                    {{ communityName }}
+                </div>
             </div>
         </div>
         <div class="follow-info">
@@ -119,6 +124,14 @@ const handleMenu = () => {
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+.community-img{
+    width: 12px;
+    height: 12px;
+   
 }
 
 .follow-info {

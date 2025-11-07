@@ -1,10 +1,11 @@
 <script setup>
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getUserInfo, getMyCommunity, getCommunityListNew } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
 import { isMobile } from '@/utils/isMobile'
+import { getUrlParam } from '@/utils/getUrlParam'
 
 
 const route = useRoute()
@@ -245,7 +246,9 @@ const goBack = () => {
 const fetchUserInfo = async () => {
   try {
     loading.value = true
-    const response = await getUserInfo()
+    // 从 URL 获取 communityId，如果没有则使用默认值 1
+    const communityId = getUrlParam('communityId') || route.query.communityId || 1
+    const response = await getUserInfo(communityId)
     if (response.data && response.data.resultCode === '200' && response.data.content) {
       const data = response.data.content
       userInfo.value = {
@@ -283,7 +286,9 @@ const fetchUserInfo = async () => {
 // 调用获取我的社区接口
 const fetchMyCommunity = async () => {
   try {
-    const response = await getMyCommunity()
+    // 从 URL 获取 communityId，如果没有则使用默认值 1
+    const communityId = getUrlParam('communityId') || route.query.communityId || 1
+    const response = await getMyCommunity(communityId)
     if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
       // 存储社区列表，提取 name 和 headUrl
       myCommunityList.value = response.data.content.data.list.map(item => ({
@@ -318,12 +323,15 @@ const fetchCommunityList = async (userId, isLoadMore = false) => {
   
   
   try {
+    // 从 URL 获取 communityId，如果没有则使用默认值 1
+    const communityId = getUrlParam('communityId') || route.query.communityId || 1
+    
     const params = {
       size: pageSize.value,   
       page: pageNum.value,
       authorId: userId,  // 使用userId作为authorId
       sortField: sortField.value,  // 添加排序字段
-      communityId: 1  // 固定传递 communityId: 1
+      communityId: communityId  // 使用动态的 communityId
     }
     const response = await getCommunityListNew(params)
     
@@ -408,6 +416,19 @@ onMounted(() => {
 // 页面卸载时移除监听器
 onUnmounted(() => {
   window.removeEventListener('scroll', throttledHandleScroll)
+})
+
+// 监听路由参数变化，当 communityId 改变时重新获取数据
+watch(() => route.query.communityId, async (newCommunityId, oldCommunityId) => {
+  if (newCommunityId && newCommunityId !== oldCommunityId) {
+    console.log('社区ID变化，重新加载社区主数据:', newCommunityId)
+    // 重置分页
+    pageNum.value = 1
+    dynamicList.value = []
+    // 重新获取用户信息和社区列表
+    await fetchUserInfo()
+    await fetchMyCommunity()
+  }
 })
 
 

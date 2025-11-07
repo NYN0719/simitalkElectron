@@ -1,10 +1,11 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getCommunityGroupList, communityRecommend, getCommunityUserList } from '@/api/home'
 import { isMobile } from '@/utils/isMobile'
 import { useI18n } from 'vue-i18n'
 import { BASE_OSS_URL } from '@/config'
+import CommunityListItem from '@/components/overView/components/CommunityListItem.vue'
 const { t } = useI18n()
 
 const route = useRoute()
@@ -67,7 +68,11 @@ const fetchGroupList = async (isLoadMore = false) => {
       groupList.value = []
     }
     
+    // 从 URL 获取 communityId
+    const communityId = route.query.communityId || 1
+    
     const params = {
+      id: communityId,
       pageNum: groupCurrentPage.value,
       pageSize: 20
     }
@@ -115,7 +120,11 @@ const fetchVipList = async (isLoadMore = false) => {
       vipList.value = []
     }
     
+    // 从 URL 获取 communityId
+    const communityId = route.query.communityId || 1
+    
     const params = {
+      communityId: communityId,
       page: vipCurrentPage.value,
       size: 20
     }
@@ -164,7 +173,11 @@ const fetchMemberList = async (isLoadMore = false) => {
       memberList.value = []
     }
     
+    // 从 URL 获取 communityId
+    const communityId = route.query.communityId || 1
+    
     const params = {
+      communityId: communityId,
       page: currentPage.value,
       size: 20
     }
@@ -284,6 +297,21 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
 })
+
+// 监听路由参数变化，当 communityId 改变时重新获取数据
+watch(() => route.query.communityId, async (newCommunityId, oldCommunityId) => {
+  if (newCommunityId && newCommunityId !== oldCommunityId) {
+    console.log('社区ID变化，重新加载列表数据:', newCommunityId)
+    // 根据类型重新请求对应接口
+    if (pageType.value === 'group') {
+      await fetchGroupList()
+    } else if (pageType.value === 'vip') {
+      await fetchVipList()
+    } else if (pageType.value === 'member') {
+      await fetchMemberList()
+    }
+  }
+})
 </script>
 
 <template>
@@ -299,58 +327,38 @@ onUnmounted(() => {
         </div>
         <div class="list">
             <!-- 群组类型显示 -->
-            <div class="item" v-if="pageType === 'group'" v-for="(group, index) in groupList" :key="group.id">
-                <div class="people-info" @click="goDownload">
-                    <img v-lazy="group.groupHeadUrl || '@/assets/images/Twitter.png'" class="avatar">
-                    <div class="name-cid">
-                        <div class="name">
-                            {{ group.groupName }}
-                        </div>
-                        <div class="cid" v-if="group.groupIntroduction">
-                            {{ group.groupIntroduction }}
-                        </div>
-                    </div>
-                </div>
-                <div class="follow" @click="goDownload">
-                    {{ t('communityGroup.join') }}
-                </div>
-            </div>
+            <CommunityListItem
+                v-if="pageType === 'group'"
+                v-for="group in groupList"
+                :key="group.id"
+                :item="group"
+                type="group"
+                @click-item="goDownload"
+                @click-action="goDownload"
+            />
             
             <!-- VIP类型显示 -->
-            <div class="item" v-else-if="pageType === 'vip'" v-for="(vip, index) in vipList" :key="vip.id">
-                <div class="people-info" @click="goDownload">
-                    <img v-lazy="vip.userHeadUrl || '@/assets/images/Twitter.png'" class="avatar">
-                    <div class="name-cid">
-                        <div class="name">
-                            {{ vip.userNick }}
-                        </div>
-                        <div class="cid">
-                            ID:{{ vip.cid }}
-                        </div>
-                    </div>
-                </div>
-                <div class="follow" @click="goDownload">
-                    {{ t('communityGroup.follow') }}
-                </div>
-            </div>
+            <CommunityListItem
+                v-else-if="pageType === 'vip'"
+                v-for="vip in vipList"
+                :key="vip.id"
+                :item="vip"
+                type="vip"
+                @click-item="goDownload"
+                @click-action="goDownload"
+            />
             
             <!-- 成员类型显示 -->
-            <div class="item" v-else-if="pageType === 'member'" v-for="(member, index) in memberList" :key="member.id">
-                <div class="people-info"  @click="goDownload">
-                    <img v-lazy="member.userHeadUrl || '@/assets/images/Twitter.png'" class="avatar">
-                    <div class="name-cid">
-                        <div class="name">
-                            {{ member.userNick }}
-                        </div>
-                        <div class="cid">
-                            ID:{{ member.cid }}
-                        </div>
-                    </div>
-                </div>
-                <div class="follow" @click="goDownload">
-                    {{ t('communityGroup.follow') }}
-                </div>
-            </div>         
+            <CommunityListItem
+                v-else-if="pageType === 'member'"
+                v-for="member in memberList"
+                :key="member.id"
+                :item="member"
+                type="member"
+                @click-item="goDownload"
+                @click-action="goDownload"
+            />
+            
             <!-- 加载状态显示 -->
             <div v-if="loading && (pageType === 'group' || pageType === 'vip' || pageType === 'member')" class="loading-item">
                 {{ t('communityGroup.loading') }}
@@ -455,62 +463,6 @@ onUnmounted(() => {
     margin: 0 auto;
     margin-top: 20px;
     gap: 15px;
-}
-.item{ 
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-}
-.avatar{
-    width: 48px;
-    height: 48px;
-    border-radius: 10px;
-}
-.people-info{
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 10px;
-    flex: 1;
-    min-width: 0;
-}
-.name{
-    color: #000;
-    font-family: "PingFang SC";
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: normal;
-    letter-spacing: 0.96px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 200px;
-}
-.cid{
-    color: #737373;
-    font-family: "PingFang SC";
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: normal;
-    letter-spacing: 0.8px;
-    margin-top: 2px;
-}
-.follow{
-    border-radius: 56px;
-    background: #3D8AF5;
-
-    color: #FFF;
-    font-family: "PingFang SC";
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: normal;
-    letter-spacing: 1.08px;
-    padding: 6px 12px;
-    cursor: pointer;
 }
 
 .loading-item, .empty-item, .loading-more-item, .no-more-item {

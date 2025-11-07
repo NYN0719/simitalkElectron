@@ -253,7 +253,8 @@ const mapArticleData = (item) => ({
   groupHeadUrl: replaceOssUrl(item.groupHeadUrl),
   groupCurrenPersonNum: item.groupCurrenPersonNum,
   userName: item.userName,
-  authTypeInfo: processAuthInfo(item.authTypeInfo)
+  authTypeInfo: processAuthInfo(item.authTypeInfo),
+  communityName: item.communityName
 })
 
 // 构建请求参数

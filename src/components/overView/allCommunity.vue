@@ -1,8 +1,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { getAllCommunityList, getTopicList } from '@/api/home'
+import { getAllCommunityList, getTopicList, getCommunityListNew } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
+import postCard from './components/postCard.vue'
 
 const router = useRouter()
 
@@ -12,6 +13,10 @@ const loading = ref(false)
 const selectedCommunityId = ref(null) // 当前选中的社区ID
 const topicList = ref([]) // 话题列表
 const topicLoading = ref(false) // 话题加载状态
+
+// 帖子列表相关的状态
+const postList = ref([]) // 帖子列表
+const postLoading = ref(false) // 帖子加载状态
 
 // 筛选器选项列表
 const filterItems = ref([
@@ -41,7 +46,63 @@ const handleFilterClick = (filterId) => {
         } else {
             console.warn('未选中任何社区')
         }
-    } else {
+    } 
+    // 如果点击的是"社区主"（id为3），跳转到 communityAdmin 页面
+    else if (filterId === 3) {
+        if (selectedCommunityId.value) {
+            router.push({
+                name: 'communityAdmin',
+                query: {
+                    communityId: selectedCommunityId.value
+                }
+            })
+        } else {
+            console.warn('未选中任何社区')
+        }
+    } 
+    // 如果点击的是"社区群组"（id为4），跳转到 communityList 页面，类型为 group
+    else if (filterId === 4) {
+        if (selectedCommunityId.value) {
+            router.push({
+                name: 'communityList',
+                params: { type: 'group' },
+                query: {
+                    communityId: selectedCommunityId.value
+                }
+            })
+        } else {
+            console.warn('未选中任何社区')
+        }
+    }
+    // 如果点击的是"社区大v"（id为5），跳转到 communityList 页面，类型为 vip
+    else if (filterId === 5) {
+        if (selectedCommunityId.value) {
+            router.push({
+                name: 'communityList',
+                params: { type: 'vip' },
+                query: {
+                    communityId: selectedCommunityId.value
+                }
+            })
+        } else {
+            console.warn('未选中任何社区')
+        }
+    }
+    // 如果点击的是"社区成员"（id为6），跳转到 communityList 页面，类型为 member
+    else if (filterId === 6) {
+        if (selectedCommunityId.value) {
+            router.push({
+                name: 'communityList',
+                params: { type: 'member' },
+                query: {
+                    communityId: selectedCommunityId.value
+                }
+            })
+        } else {
+            console.warn('未选中任何社区')
+        }
+    }
+    else {
         // TODO: 根据其他筛选器类型加载不同内容
         console.log('选中筛选器:', filterId)
     }
@@ -50,14 +111,73 @@ const handleFilterClick = (filterId) => {
 // 点击话题
 const handleTopicClick = (topicId) => {
     selectedTopicId.value = topicId
-    // TODO: 根据话题筛选内容
-    console.log('选中话题:', topicId)
+    // 重新加载帖子列表，根据选中的话题筛选
+    if (selectedCommunityId.value) {
+        fetchPostList(selectedCommunityId.value, topicId)
+    }
 }
 
 // 替换 OSS 地址
 const replaceOssUrl = (url) => {
     if (!url) return ''
     return url.replace(url.split('/n')[0], BASE_OSS_URL)
+}
+
+// 处理图片数组
+const processImages = (images) => {
+    if (!images) return []
+    return Array.isArray(images) 
+        ? images.map(replaceOssUrl)
+        : [images].filter(Boolean).map(replaceOssUrl)
+}
+
+// 处理认证信息
+const processAuthInfo = (authInfo) => {
+    if (!authInfo) return null
+    return {
+        authType: authInfo.authType,
+        color: authInfo.color,
+        iconUrl: replaceOssUrl(authInfo.iconUrl)
+    }
+}
+
+// 数据映射函数
+const mapArticleData = (item) => ({
+    userHeadUrl: replaceOssUrl(item.userHeadUrl),
+    userNick: item.userNick,
+    relativeTime: item.relativeTime,
+    contentPreview: item.contentPreview,
+    topics: item.topics,
+    thumbnailImages: processImages(item.thumbnailImages),
+    likeCount: item.likeCount,
+    commentCount: item.commentCount,
+    forwardCount: item.forwardCount,
+    browseCount: item.browseCount,
+    articleId: item.articleId,
+    content: item.content,
+    groupName: item.groupName,
+    groupHeadUrl: replaceOssUrl(item.groupHeadUrl),
+    groupCurrenPersonNum: item.groupCurrenPersonNum,
+    userName: item.userName,
+    userId: item.userId || item.userName,
+    authTypeInfo: processAuthInfo(item.authTypeInfo),
+    communityName: item.communityName
+})
+
+// 识别和处理链接的工具函数
+const processTextWithLinks = (text) => {
+    if (!text) return text
+    
+    const urlRegex = /(https?:\/\/[^\s]+|ftp:\/\/[^\s]+|www\.[^\s]+|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?)/g
+    
+    return text.replace(urlRegex, (url) => {
+        let fullUrl = url
+        if (!url.startsWith('http://') && !url.startsWith('https://') && !url.startsWith('ftp://')) {
+            fullUrl = 'https://' + url
+        }
+        
+        return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${url}</a>`
+    })
 }
 
 // 获取话题列表
@@ -99,11 +219,12 @@ const fetchCommunityList = async () => {
             }))
             console.log('社区列表数据:', communityList.value)
             
-            // 自动选择第一个社区并获取其话题
+            // 自动选择第一个社区并获取其话题和帖子
             if (communityList.value.length > 0) {
                 const firstCommunityId = communityList.value[0].id
                 selectedCommunityId.value = firstCommunityId
                 fetchTopicList(firstCommunityId)
+                fetchPostList(firstCommunityId, selectedTopicId.value)
             }
         }
     } catch (error) {
@@ -113,10 +234,88 @@ const fetchCommunityList = async () => {
     }
 }
 
+// 获取帖子列表
+const fetchPostList = async (communityId, topicId = null) => {
+    try {
+        postLoading.value = true
+        
+        const params = {
+            page: 1,
+            size: 20,
+            sortField: 1, // 1:最新,2:最热
+            communityId: communityId
+        }
+        
+        // 如果选中了话题，添加话题参数
+        if (topicId && topicId !== 'all') {
+            const selectedTopic = topicList.value.find(t => t.id === topicId)
+            if (selectedTopic && selectedTopic.name) {
+                params.topics = [selectedTopic.name]
+            }
+        }
+        
+        const response = await getCommunityListNew(params)
+        
+        if (response?.data?.content?.data) {
+            const data = response.data.content.data
+            const communityList = Object.values(data)
+            
+            // 确保数据存在且为数组
+            const articles = communityList[3]
+            
+            // 检查 articles 是否是有效的数组
+            if (articles && Array.isArray(articles) && articles.length >= 0) {
+                postList.value = articles.map(mapArticleData)
+            } else {
+                postList.value = []
+            }
+        } else {
+            postList.value = []
+        }
+    } catch (error) {
+        console.error('获取帖子列表失败:', error)
+        postList.value = []
+    } finally {
+        postLoading.value = false
+    }
+}
+
 // 点击社区项
 const handleCommunityClick = (communityId) => {
     selectedCommunityId.value = communityId
     fetchTopicList(communityId)
+    fetchPostList(communityId, selectedTopicId.value)
+}
+
+// 帖子卡片事件处理
+const goDownload = () => {
+    // TODO: 跳转到下载页面
+    console.log('跳转到下载页面')
+}
+
+const goToDetails = (item) => {
+    // TODO: 跳转到帖子详情
+    console.log('跳转到帖子详情:', item)
+}
+
+const handleFollow = (item) => {
+    // TODO: 关注用户
+    console.log('关注用户:', item)
+}
+
+const handleMenu = (item) => {
+    // TODO: 显示菜单
+    console.log('显示菜单:', item)
+}
+
+const handleAction = (item, type) => {
+    // TODO: 处理点赞、评论、转发等操作
+    console.log('操作类型:', type, '帖子:', item)
+}
+
+const goToPersonalCenter = (item) => {
+    // TODO: 跳转到个人中心
+    console.log('跳转到个人中心:', item)
 }
 
 onMounted(() => {
@@ -162,6 +361,14 @@ onMounted(() => {
                 {{ item.name }}
             </div>
         </div>
+        <div class="topic-fillter">
+                <div class="topic-all">
+                    社区话题
+                </div>
+                <div class="topic-img">
+                    <img src="@/assets/images/icon.png" class="topic-img">
+                </div>
+            </div>
         <div class="community-topic">
             <div class="topic-list">
                 <div 
@@ -183,6 +390,28 @@ onMounted(() => {
             </div>
             <div class="more-topic">
                 更多
+            </div>
+        </div>
+        <div class="community-card">
+            <div v-if="postLoading" class="loading-indicator">
+                <div class="loading-spinner"></div>
+                <span class="loading-text">加载中...</span>
+            </div>
+            <div v-else-if="postList.length > 0" class="post-list">
+                <postCard 
+                    v-for="(item, index) in postList" 
+                    :key="index"
+                    :item="item"
+                    :processTextWithLinks="processTextWithLinks"
+                    @userClick="goToPersonalCenter"
+                    @follow="handleFollow"
+                    @menu="handleMenu"
+                    @details="goToDetails(item)"
+                    @action="(type) => handleAction(item, type)"
+                />
+            </div>
+            <div v-else class="empty-state">
+                暂无帖子
             </div>
         </div>
     </div>
@@ -347,6 +576,25 @@ onMounted(() => {
     background: #3D8AF5;
     color: #FFFFFF;
 }
+.topic-fillter{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 95%;
+}
+.topic-img{
+    width: 20px;
+    height: 20px;
+}
+.topic-all{
+    color: #1A1A1A;
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "PingFang SC";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+}
 .community-topic {
     display: flex;
     justify-content: space-between;
@@ -431,6 +679,57 @@ onMounted(() => {
     flex-shrink: 0;
     white-space: nowrap;
     position: relative;
+}
+
+.community-card {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.post-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.loading-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    gap: 10px;
+}
+
+.loading-spinner {
+    width: 30px;
+    height: 30px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #3D8AF5;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+    color: #666;
+    font-size: 14px;
+}
+
+.empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: #999;
+    font-size: 16px;
 }
 </style>
 

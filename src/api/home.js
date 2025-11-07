@@ -111,9 +111,9 @@ export function getCommunityById(communityId = 1) {
 }
 
 //社区主个人中心
-export function getUserInfo() {
+export function getUserInfo(communityId = 1) {
   return request.post('/webApi/getUserInfo', 
-    qs.stringify({ id: 1 }),
+    qs.stringify({ id: communityId }),
     {
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded'
@@ -123,9 +123,9 @@ export function getUserInfo() {
 }
 
 //我的社区
-export function getMyCommunity() {
+export function getMyCommunity(communityId = 1) {
   return request.post('/webApi/getMyCommunity', 
-    qs.stringify({ id: 1 }),
+    qs.stringify({ id: communityId }),
     {
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded'
