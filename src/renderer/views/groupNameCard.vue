@@ -35,7 +35,7 @@
                         <!-- 实际群名片 -->
                         <img v-show="nameCardLoaded && nameCardUrl&&nameCardLoadSuccess" :src="nameCardUrl" :class="{ 'whiteMask': groupInfo.groupUserReport == 1 }" 
                             class="name-card-image" @load="onNameCardLoad" @error="onNameCardError" />
-                            <div v-if="!nameCardLoadSuccess" class="name-card-error">
+                            <div v-if="!nameCardLoadSuccess" class="name-card-error" @click="reloadNameCard">
                                 {{ getI18nPath('nameCardLoadError') }}
                             </div>
                             <p v-if="groupInfo.groupUserReport == 1" class="checkTips">{{ getI18nPath('checkTips') }}</p>
@@ -133,7 +133,6 @@ const nameCardLoadSuccess = ref(true)
 // 群名片加载错误处理
 const onNameCardError = (e) => {
     nameCardLoaded.value = true // 停止显示骨架屏
-    createMessage(getI18nPath('nameCardLoadError'))
     nameCardLoadSuccess.value = false
 }
 
@@ -201,6 +200,16 @@ const saveNameCard = async () => {
     }
 }
 
+// 重新加载群名片
+const reloadNameCard = () => {
+    nameCardLoadSuccess.value = true
+    nameCardLoaded.value = false
+    const qrcodeUrl = groupInfo.value.qrcodeUrl
+    nameCardUrl.value = ''
+    nextTick(() => {
+        nameCardUrl.value = qrcodeUrl
+    })
+}
 
 // 组件挂载
 onMounted(async () => {
@@ -394,6 +403,7 @@ onBeforeUnmount(() => {
     color: #181818;
     line-height: 1;
     user-select: text;
+    cursor: pointer;
 }
 @keyframes rotate {
     from {

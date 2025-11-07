@@ -1337,7 +1337,7 @@ export default {
           title: "名片",
           tips: "掃描二維碼加入群聊",
           userTips: "掃描二維碼添加好友",
-          nameCardLoadError: "名片載入失敗",
+          nameCardLoadError: "名片載入失敗，點擊重試",
           nameCardNotLoad: "名片未載入完成",
           saveSuccess: "儲存成功",
           saveFail: "儲存失敗",
