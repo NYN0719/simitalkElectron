@@ -13,3 +13,19 @@ export function getUserCenter(data) {
   );
 }
 
+//获取用户创建的社区
+export function getUserCommuntyList(data = {}) {
+  const params = {
+    page: 1,
+    size: 5,
+    ...data
+  }
+  return request.post('/webApi/getUserCommunityList', 
+    qs.stringify(params),
+    {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    }
+  );
+}

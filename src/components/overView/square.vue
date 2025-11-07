@@ -239,34 +239,39 @@ const handleScroll = () => {
     }
 }
 
-// 跳转到个人中心页面
+// 跳转到下载页面（与 homeView 保持一致）
+const goDownload = (articleId = null) => {
+    // URL 参数名为 communityId，但实际传递的是 articleId
+    // 如果有文章 ID，则使用文章 ID；否则传空
+    const paramValue = articleId || ''
+    const downloadUrl = `https://simitalk.top/appdownload?communityId=${paramValue}`
+    window.open(downloadUrl, '_blank')
+}
+
+// 跳转到个人中心页面 - 跳转到 communityAdmin 展示用户数据
 const goToPersonalCenter = (item) => {
-    console.log('点击用户信息，跳转到个人中心' ,item)
-    // TODO: 获取当前用户的userId
-    const userId = item.userId
+    const userId = item.userId || item.userName
     if (!userId) {
         console.warn('用户ID不存在')
         return
     }
-    window.scrollTo({
-        top: 0,
-        behavior: 'instant'
-    })
-    nextTick(() => {
-        router.push({ name: 'personalCenter', params: { id: userId } })
+    // 跳转到 communityAdmin 页面，传递 userId
+    router.push({
+        name: 'communityAdmin',
+        query: {
+            userId: userId
+        }
     })
 }
 
-// 处理关注按钮
-const handleFollow = () => {
-    console.log('点击关注按钮')
-    // TODO: 调用关注API
+// 处理关注按钮 - 改为跳转到下载页面（与 homeView 保持一致）
+const handleFollow = (item) => {
+    goDownload(item.articleId)
 }
 
-// 处理菜单按钮
-const handleMenu = () => {
-    console.log('点击菜单按钮')
-    // TODO: 显示菜单选项
+// 处理菜单按钮 - 改为跳转到下载页面（与 homeView 保持一致）
+const handleMenu = (item) => {
+    goDownload(item.articleId)
 }
 
 // 跳转到帖子详情页面

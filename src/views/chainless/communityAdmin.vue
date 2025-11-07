@@ -1,11 +1,14 @@
 <script setup>
-import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getUserInfo, getMyCommunity, getCommunityListNew } from '@/api/home'
+import { getUserCenter, getUserCommuntyList } from '@/api/personalCenter'
 import { BASE_OSS_URL } from '@/config'
 import { isMobile } from '@/utils/isMobile'
 import { getUrlParam } from '@/utils/getUrlParam'
+import UserProfileHeader from '@/components/personalCenter/userProfileHeader.vue'
+import UserDynamics from '@/components/personalCenter/userDynamics.vue'
 
 
 const route = useRoute()
@@ -62,8 +65,17 @@ const toastMessage = ref('')
 
 // 处理Toast显示
 const handleShowToast = (message) => {
+  // 保存当前滚动位置，防止显示 Toast 时触发滚动
+  const scrollY = window.scrollY || document.documentElement.scrollTop
+  
   toastMessage.value = message
   toastVisible.value = true
+  
+  // 使用 nextTick 确保 DOM 更新后再恢复滚动位置
+  nextTick(() => {
+    window.scrollTo(0, scrollY)
+  })
+  
   setTimeout(() => {
     toastVisible.value = false
   }, 2000)
@@ -107,18 +119,33 @@ const copyToClipboard = async (text, type) => {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text)
     } else {
-      // 降级方案
+      // 降级方案 - 防止触发滚动
       const textArea = document.createElement('textarea')
       textArea.value = text
+      // 设置样式，确保不可见且不会触发滚动
+      textArea.style.position = 'fixed'
+      textArea.style.left = '-9999px'
+      textArea.style.top = '0'
+      textArea.style.opacity = '0'
+      textArea.setAttribute('readonly', '')
       document.body.appendChild(textArea)
-      textArea.focus()
+      
+      // 保存当前滚动位置
+      const scrollY = window.scrollY || document.documentElement.scrollTop
+      
       textArea.select()
+      textArea.setSelectionRange(0, 99999) // 兼容移动设备
+      
       try {
         document.execCommand('copy')
       } catch (err) {
         console.error('复制失败:', err)
       }
+      
       document.body.removeChild(textArea)
+      
+      // 恢复滚动位置（防止 focus 导致的滚动）
+      window.scrollTo(0, scrollY)
     }
     handleShowToast(`${type}复制成功`)
   } catch (err) {
@@ -128,7 +155,9 @@ const copyToClipboard = async (text, type) => {
 }
 
 // 处理Facebook点击
-const handleFacebookClick = () => {
+const handleFacebookClick = (event) => {
+  event.preventDefault()
+  event.stopPropagation()
   if (userInfo.value?.facebook) {
     copyToClipboard(userInfo.value.facebook, 'Facebook')
   } else {
@@ -137,7 +166,9 @@ const handleFacebookClick = () => {
 }
 
 // 处理Twitter点击
-const handleTwitterClick = () => {
+const handleTwitterClick = (event) => {
+  event.preventDefault()
+  event.stopPropagation()
   if (userInfo.value?.twitter) {
     copyToClipboard(userInfo.value.twitter, 'Twitter')
   } else {
@@ -246,9 +277,23 @@ const goBack = () => {
 const fetchUserInfo = async () => {
   try {
     loading.value = true
-    // 从 URL 获取 communityId，如果没有则使用默认值 1
-    const communityId = getUrlParam('communityId') || route.query.communityId || 1
-    const response = await getUserInfo(communityId)
+    
+    // 优先检查是否有 userId 参数（用于从其他页面跳转过来查看用户信息）
+    const userId = getUrlParam('userId') || route.query.userId
+    
+    let response
+    
+    if (userId) {
+      // 如果有 userId，调用 getUserCenter 接口
+      console.log('使用 getUserCenter 接口，userId:', userId)
+      response = await getUserCenter({ userId: userId })
+    } else {
+      // 如果没有 userId，使用原来的逻辑（通过 communityId 获取社区主信息）
+      const communityId = getUrlParam('communityId') || route.query.communityId || 1
+      console.log('使用 getUserInfo 接口，communityId:', communityId)
+      response = await getUserInfo(communityId)
+    }
+    
     if (response.data && response.data.resultCode === '200' && response.data.content) {
       const data = response.data.content
       userInfo.value = {
@@ -286,6 +331,28 @@ const fetchUserInfo = async () => {
 // 调用获取我的社区接口
 const fetchMyCommunity = async () => {
   try {
+    // 如果是查看其他用户信息（有 userId 参数），调用 getUserCommuntyList 接口
+    const userId = getUrlParam('userId') || route.query.userId
+    if (userId) {
+      console.log('查看其他用户信息，调用 getUserCommuntyList 接口，userId:', userId)
+      const response = await getUserCommuntyList({ userId: userId })
+    if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
+      // 存储社区列表，提取 name 和 headUrl
+      myCommunityList.value = response.data.content.data.list.map(item => ({
+        id: item.id,
+        name: item.name,
+        headUrl: item.headUrl ? item.headUrl.replace(item.headUrl.split('/n')[0], BASE_OSS_URL) : item.headUrl,
+        introduction: item.introduction,
+        currentNum: item.currentNum,
+        communityType: item.communityType,
+        description: item.description
+      }))
+      } else {
+        myCommunityList.value = []
+      }
+      return
+    }
+    
     // 从 URL 获取 communityId，如果没有则使用默认值 1
     const communityId = getUrlParam('communityId') || route.query.communityId || 1
     const response = await getMyCommunity(communityId)
@@ -300,10 +367,12 @@ const fetchMyCommunity = async () => {
         communityType: item.communityType,
         description: item.description
       }))
-    
+    } else {
+      myCommunityList.value = []
     }
   } catch (error) {
-    console.error('获取我的社区信息失败:', error)
+    console.error('获取社区信息失败:', error)
+    myCommunityList.value = []
   }
 }
 
@@ -418,10 +487,23 @@ onUnmounted(() => {
   window.removeEventListener('scroll', throttledHandleScroll)
 })
 
-// 监听路由参数变化，当 communityId 改变时重新获取数据
+// 监听路由参数变化，当 communityId 或 userId 改变时重新获取数据
 watch(() => route.query.communityId, async (newCommunityId, oldCommunityId) => {
   if (newCommunityId && newCommunityId !== oldCommunityId) {
     console.log('社区ID变化，重新加载社区主数据:', newCommunityId)
+    // 重置分页
+    pageNum.value = 1
+    dynamicList.value = []
+    // 重新获取用户信息和社区列表
+    await fetchUserInfo()
+    await fetchMyCommunity()
+  }
+})
+
+// 监听 userId 参数变化
+watch(() => route.query.userId, async (newUserId, oldUserId) => {
+  if (newUserId && newUserId !== oldUserId) {
+    console.log('用户ID变化，重新加载用户数据:', newUserId)
     // 重置分页
     pageNum.value = 1
     dynamicList.value = []
@@ -444,6 +526,20 @@ const goDownload = (item) => {
     //     window.open('http://simitalk.top/appdownload/ios', '_blank');
     // }
 }
+
+// 关注/取消关注
+const handleFollow = () => {
+    // TODO: 调用API更新关注状态
+    console.log('点击关注按钮')
+    goDownload()
+}
+
+// 打开菜单
+const handleMenu = () => {
+    // TODO: 显示更多操作菜单
+    console.log('打开菜单')
+    goDownload()
+}
 </script>
 
 <template>
@@ -453,64 +549,28 @@ const goDownload = (item) => {
                 <img src="@/assets/images/back.png" class="back-img">
                 <div class="back-title">{{t('communityAdmin.title')}}</div>
             </div>
-            <div class="people-info">
-                <div class="header">
-                    <img v-lazy="userInfo?.userHeadUrl" class="avatar">
+            <!-- 用户信息卡片 -->
+            <div class="user-card">
+                <UserProfileHeader
+                    :userHeadUrl="userInfo?.userHeadUrl"
+                    :userNick="userInfo?.userNick"
+                    :userName="userInfo?.userName"
+                    :authTypeInfo="userInfo?.authTypeInfo"
+                    :isFollowed="userInfo?.isAttention"
+                    :blogsCount="userInfo?.blogsCount"
+                    :byLikeCount="userInfo?.byLikeCount"
+                    :fansCount="userInfo?.attentionCount"
+                    @follow="handleFollow"
+                    @menu="handleMenu"
+                />
+
+                <!-- 用户简介 -->
+                <div class="user-bio">
+                    {{ userInfo?.userSign ? userInfo.userSign : t('personalCenter.noSign') }}
                 </div>
-                <div class="name-comunity">
-                    <div class="name-cid">
-                        <div class="mark" v-if="userInfo?.authTypeInfo" :style="{ borderColor: userInfo.authTypeInfo.color }">
-                            <img v-lazy="userInfo.authTypeInfo.iconUrl" class="mark-img" />
-                            <div class="cid-name" :style="{ color: userInfo.authTypeInfo.color }">
-                                {{ userInfo?.userNick}}
-                            </div>
-                        </div>
-                        <div class="cid-name" v-else>
-                            {{ userInfo?.userNick}}
-                        </div>
-                        <div class="cid">
-                            ID:{{ userInfo?.userName }}
-                        </div>
-                    </div>
-                    <div class="community-info">
-                        <div class="info"  @click="goDownload()">
-                            <div class="number">
-                                {{ userInfo?.blogsCount }}
-                            </div>
-                            <div class="number-text">
-                                {{t('communityAdmin.Dynamic')}}
-                            </div>
-                        </div>
-                        <div class="info"  @click="goDownload()">
-                            <div class="number">
-                                {{ userInfo?.byLikeCount }}
-                            </div>
-                            <div class="number-text">
-                                {{t('communityAdmin.Like')}}
-                            </div>
-                        </div>
-                        <div class="info"  @click="goDownload()">
-                            <div class="number">
-                                {{ userInfo?.attentionCount }}
-                            </div>
-                            <div class="number-text">
-                                {{t('communityAdmin.Follow')}}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="sign">
-                {{ userInfo?.userSign }}
-            </div>
-            <div class="icon">
-                <img 
-                    v-if="userInfo?.facebook" 
-                    src="@/assets/images/Facebook.png" 
-                    class="social-icon" 
-                    @click="handleFacebookClick"
-                    :title="userInfo.facebook"
-                >
+                
+                <!-- 社交媒体图标 - 仅在有数据时显示 -->
+                <div class="icon" v-if="userInfo?.twitter || userInfo?.facebook">
                 <img 
                     v-if="userInfo?.twitter" 
                     src="@/assets/images/Twitter.png" 
@@ -518,9 +578,14 @@ const goDownload = (item) => {
                     @click="handleTwitterClick"
                     :title="userInfo.twitter"
                 >
-                <!-- <img src="@/assets/images/WhatsApp.png" class="social-icon">
-                <img src="@/assets/images/TelegramApp.png" class="social-icon">
-                <img src="@/assets/images/YouTube.png" class="social-icon"> -->
+                    <img 
+                        v-if="userInfo?.facebook" 
+                        src="@/assets/images/Facebook.png" 
+                        class="social-icon"
+                        @click="handleFacebookClick"
+                        :title="userInfo.facebook"
+                    >
+                </div>
             </div>
             <div class="my-community">
                 <div class="my-community-title">
@@ -541,161 +606,8 @@ const goDownload = (item) => {
                     </div>
                 </div>
             </div>
-            <div class="tab-content">
-                <div class="tab-left">
-                    {{t('communityAdmin.Dynamic')}}
-                </div>
-                <div class="time">
-                    <div class="time-text" @click="showFilter = !showFilter">{{ currentSortLabel }}</div>
-                    <img src="@/assets/images/down-arrow.png" class="down-arrow" />
-                </div>
-                <transition name="fade">
-                    <div v-if="showFilter" class="filter-mask" @click="showFilter = false">
-                        <div class="filter" v-if="showFilter">
-                            <div class="fileter-menu fileter-line"></div>
-                            <div 
-                            v-for="option in sortOptions" 
-                            :key="option.value" 
-                            class="filter-menu"
-                            :class="{active: sortField === option.value}"
-                            @click="handleSort(option)"
-                            >{{ option.label }}</div>
-                            <div class="cancel" @click="showFilter = false">{{t('homeView.message.cancel')}}</div>
-                        </div>
-                    </div>
-                </transition>
-            </div>
-            <div class="card" v-for="(item, index) in dynamicList" :key="index">
-                <div class="card-header">
-                    <div class="personal-info"  @click="goDownload(item)">
-                        <img v-lazy="item.userHeadUrl" class="avatar-img" />
-                        <div class="name-time">
-                            <div class="mark" v-if="item.authTypeInfo" :style="{ borderColor: item.authTypeInfo.color }">
-                                <img v-lazy="item.authTypeInfo.iconUrl" class="mark-img" />
-                                <div class="name" :style="{ color: item.authTypeInfo.color }">
-                                    {{ item.userNick }}
-                                </div>
-                            </div>
-                            <div class="name" v-else>
-                                {{ item.userNick }}
-                            </div>
-                            <div class="card-time">ID：{{ item.userName }}</div>
-                            <div class="card-time">{{ item.relativeTime }}</div>
-                        </div>
-                    </div>
-                    <div class="follow-info" @click="goDownload(item)">
-                        <div class="follow-btn" @click="handleShowDialog">
-                            <span class="follow-text">{{ t('homeView.message.follow') }}</span>
-                        </div>
-                        <div class="card-menu-icon" @click="handleShowDialog">
-                            <img src="@/assets/images/card-menu.png" class="card-menu-img" />
-                        </div>
-                    </div>
-                </div>
-                <div class="card-mark">
-                    <div class="mark-time">
-                       <img src="@/assets/images/communityMark.png" class="communityMark" />
-                       <div class="card-time">{{t('communityAdmin.chainlessCommunity')}}</div>
-                    </div>
-                </div>
-                <div class="card-text" @click="goToDetails(item)">
-                    <div class="card-text-content" v-html="processTextWithLinks(item.contentPreview)">
-                    </div>
-                    <span v-if="showMoreContent(item)" class="more-text" @click.stop="goToDetails(item)">
-                        ...More</span>
-                    <!-- <br> -->
-                    <div class="card-text-topic" v-for="(topic, idx) in item.topics" :key="idx">
-                        <div class="Newtopic">#</div>{{ topic }}
-                    </div>
-                </div>
-                <div class="card-img" v-if="item.thumbnailImages && item.thumbnailImages.length"
-                    @click="goToDetails(item)">
-                    <!-- 单张图片 -->
-                    <div v-if="item.thumbnailImages.length === 1" class="single-image">
-                        <img :src="item.thumbnailImages[0]" class="card-img-icon" />
-                    </div>
-
-                    <!-- 两张图片：左右平分 -->
-                    <div v-else-if="item.thumbnailImages.length === 2" class="two-images">
-                        <img :src="item.thumbnailImages[0]" class="two-img-item" />
-                        <img :src="item.thumbnailImages[1]" class="two-img-item" />
-                    </div>
-
-                    <!-- 三张图片：左边一张大图，右边两张小图上下排列 -->
-                    <div v-else-if="item.thumbnailImages.length === 3" class="three-images">
-                        <div class="three-left">
-                            <img :src="item.thumbnailImages[0]" class="three-left-img" />
-                        </div>
-                        <div class="three-right">
-                            <img :src="item.thumbnailImages[1]" class="three-right-img" />
-                            <img :src="item.thumbnailImages[2]" class="three-right-img" />
-                        </div>
-                    </div>
-
-                    <!-- 四张及以上图片：2x2网格，第四张显示剩余数量 -->
-                    <div v-else class="four-plus-images">
-                        <div class="grid-row">
-                            <img :src="item.thumbnailImages[0]" class="grid-img" />
-                            <img :src="item.thumbnailImages[1]" class="grid-img" />
-                        </div>
-                        <div class="grid-row">
-                            <img :src="item.thumbnailImages[2]" class="grid-img" />
-                            <div v-if="item.thumbnailImages.length > 4" class="grid-img more-images-overlay">
-                                <img :src="item.thumbnailImages[3]" class="grid-img-bg" />
-                                <div class="overlay-content">
-                                    <span class="more-count">+{{ item.thumbnailImages.length - 4 }}</span>
-                                </div>
-                            </div>
-                            <img v-else :src="item.thumbnailImages[3]" class="grid-img" />
-                        </div>
-                    </div>
-                </div>
-                <div class="card-group" v-if="item.groupHeadUrl && item.groupName && item.groupCurrenPersonNum"
-                    @click="handleShowToast(t('homeView.message.downAppTips'))">
-                    <div class="group-info">
-                        <div class="group-head">
-                            <img :src="item.groupHeadUrl" class="group-avatar" />
-                            <div class="group-name">
-                                <span>{{ item.groupName && item.groupName.length > 10 ? item.groupName.slice(0, 10) +
-                                    '...' : item.groupName }}</span>
-                                <img src="@/assets/images/group-icon.png" class="group1" />
-                            </div>
-                        </div>
-                        <div class="group-num">
-                            <span>{{ t('homeView.message.member') }}({{ item.groupCurrenPersonNum }})</span>
-                            <img src="@/assets/images/group-icon2.png" class="group2" />
-                        </div>
-                    </div>
-                </div>
-                <div class="card-menu">
-                    <div class="like menu-div" @click="goToDetails(item)">
-                        <img src="@/assets/images/nolike-icon.png" class="menu-icon" />
-                        <span class="menu-text">{{ item.likeCount }}</span>
-                    </div>
-                    <div class="comment menu-div" @click="goToDetails(item)">
-                        <img src="@/assets/images/comment-icon.png" class="menu-icon" />
-                        <span class="menu-text">{{ item.commentCount }}</span>
-                    </div>
-                    <div class="forward menu-div" @click="handleShowDialog">
-                        <img src="@/assets/images/forward-icon.png" class="menu-icon" />
-                        <span class="menu-text">{{ item.forwardCount }}</span>
-                    </div>
-                    <div class="hot menu-div" @click="goToDetails(item)">
-                        <img src="@/assets/images/hot-icon.png" class="menu-icon" />
-                        <span class="menu-text">{{ item.browseCount }}</span>
-                    </div>
-                </div>
-                <div class="line"></div>
-            </div>
-            
-            <!-- 触底加载指示器 -->
-            <div v-if="isLoadingMore" class="load-more-indicator">
-                <div class="loading-spinner"></div>
-                <span class="loading-text">{{ t('communityAdmin.loadingMore') }}</span>
-            </div>
-            <div v-else-if="!hasMore && dynamicList.length > 0" class="no-more-data">
-                {{ t('communityAdmin.nodata') }}
-            </div>
+            <!-- 用户动态列表 -->
+            <UserDynamics :userId="userInfo?.userId" />
         </div>
         
         <!-- 滚动按钮 -->
@@ -710,15 +622,18 @@ const goDownload = (item) => {
             </div>
         </transition>
         
-        <!-- Toast 消息 -->
+    </div>
+    
+    <!-- Toast 消息 - 使用 Teleport 传送到 body，确保相对于视口定位 -->
+    <Teleport to="body">
         <transition name="fade">
-            <div v-if="toastVisible" class="toast-mask">
-                <div class="toast-content">
+            <div v-if="toastVisible" class="toast-mask-global">
+                <div class="toast-content-global">
                     {{ toastMessage }}
                 </div>
             </div>
         </transition>
-    </div>
+    </Teleport>
 </template>
 
 <style scoped>
@@ -778,6 +693,28 @@ const goDownload = (item) => {
     border-radius: 10px;
 }
 
+/* 用户信息卡片样式 */
+.user-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 20px 16px;
+    background-color: #FFFFFF;
+}
+
+.user-bio {
+    width: 100%;
+    color: #1A1A1A;
+    font-family: "PingFang SC";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+    margin-top: 12px;
+}
+
+/* 保留旧样式以防其他地方使用 */
 .people-info {
     display: flex;
     align-items: center;
@@ -857,10 +794,10 @@ font-weight: 400;
 line-height: normal;
 }
 .icon {
-    width: 95%;
+    width: 100%;
     display: flex;
     gap: 10px;
-    margin: 0 auto;
+  
     margin-top: 15px;
 }
 
@@ -1065,31 +1002,6 @@ line-height: normal;
     justify-content: center;
     padding: 10px 0px;
     cursor: pointer;
-}
-
-/* Toast 样式 */
-.toast-mask {
-    position: fixed;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.01);
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.toast-content {
-    background: rgba(0, 0, 0, 0.8);
-    color: #fff;
-    border-radius: 12px;
-    padding: 18px 32px;
-    font-size: 16px;
-    font-family: "PingFang SC";
-    font-weight: 500;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 /* 触底加载指示器样式 */
@@ -1590,5 +1502,35 @@ line-height: normal;
 .top-btn-img {
     width: 24px;
     height: 24px;
+}
+</style>
+
+<!-- 全局样式 - Toast 样式，确保相对于视口定位 -->
+<style>
+.toast-mask-global {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.toast-content-global {
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    border-radius: 12px;
+    padding: 18px 32px;
+    font-size: 16px;
+    font-family: "PingFang SC";
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    white-space: nowrap;
+    pointer-events: auto;
+    max-width: 80vw;
 }
 </style>

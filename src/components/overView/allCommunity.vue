@@ -288,9 +288,14 @@ const handleCommunityClick = (communityId) => {
 }
 
 // 帖子卡片事件处理
-const goDownload = () => {
-    // TODO: 跳转到下载页面
-    console.log('跳转到下载页面')
+
+// 跳转到下载页面（与 homeView 保持一致）
+const goDownload = (articleId = null) => {
+    // URL 参数名为 communityId，但实际传递的是 articleId
+    // 如果有文章 ID，则使用文章 ID；否则传空
+    const paramValue = articleId || ''
+    const downloadUrl = `https://simitalk.top/appdownload?communityId=${paramValue}`
+    window.open(downloadUrl, '_blank')
 }
 
 const goToDetails = (item) => {
@@ -298,14 +303,14 @@ const goToDetails = (item) => {
     console.log('跳转到帖子详情:', item)
 }
 
+// 点击关注按钮 - 跳转到下载页面（与 homeView 保持一致）
 const handleFollow = (item) => {
-    // TODO: 关注用户
-    console.log('关注用户:', item)
+    goDownload(item.articleId)
 }
 
+// 点击菜单按钮 - 跳转到下载页面（与 homeView 保持一致）
 const handleMenu = (item) => {
-    // TODO: 显示菜单
-    console.log('显示菜单:', item)
+    goDownload(item.articleId)
 }
 
 const handleAction = (item, type) => {
@@ -313,9 +318,20 @@ const handleAction = (item, type) => {
     console.log('操作类型:', type, '帖子:', item)
 }
 
+// 点击用户信息 - 跳转到 communityAdmin 展示用户数据
 const goToPersonalCenter = (item) => {
-    // TODO: 跳转到个人中心
-    console.log('跳转到个人中心:', item)
+    const userId = item.userId || item.userName
+    if (!userId) {
+        console.warn('用户ID不存在')
+        return
+    }
+    // 跳转到 communityAdmin 页面，传递 userId
+    router.push({
+        name: 'communityAdmin',
+        query: {
+            userId: userId
+        }
+    })
 }
 
 onMounted(() => {
