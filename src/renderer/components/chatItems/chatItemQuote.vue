@@ -1213,6 +1213,9 @@ pre {
 /* 取消tooltip的动画 */
 .quote-tooltip {
   transition: none !important;
+  max-height: 200px;
+  overflow-x: hidden;
+  overflow-y: auto!important
 }
 /* 容器的隐藏时 隐藏tooltip */
 .quote-tooltip[data-popper-reference-hidden="true"] {
