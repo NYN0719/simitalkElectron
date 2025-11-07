@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     v-model="visible"
-    width="400px"
+    width="350px"
     :close-on-click-modal="false"
     :close-on-press-escape="true"
     @close="handleClose"
@@ -17,7 +17,7 @@
 
       <div class="protocol-content-subtitle">
         {{ getI18nPath('groupCurrenPersonNum') }}
-        {{ objectInfo?.groupCurrenPersonNum }}）
+        （{{ objectInfo?.groupCurrenPersonNum }}）
       </div>
       <div
         class="protocol-content-introduction"
@@ -361,6 +361,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding-bottom: 20px;
 
   .avatar-image {
     width: 100px;
@@ -378,7 +379,7 @@ onUnmounted(() => {
   .protocol-content-subtitle {
     font-size: 14px;
     color: #000;
-    margin-bottom: 10px;
+    margin-bottom: 20px;
     font-family: "PingFang SC";
   }
   .protocol-content-introduction {
@@ -387,7 +388,7 @@ onUnmounted(() => {
     margin-bottom: 20px;
     font-family: "PingFang SC";
     line-height: 1.5;
-    padding: 0 40px;
+    padding: 0 30px;
     max-height: 100px;
     overflow-y: auto;
   }
@@ -399,7 +400,7 @@ onUnmounted(() => {
   }
   .protocol-content-button {
     width: 125px;
-    margin-top: 30px;
+    // margin-top: 30px;
     height: 34px;
     border-radius: 4px;
     text-align: center;
