@@ -97,13 +97,36 @@ function handleProtocolCall(url) {
       myWindow.focus();
     }
     
+    // 发送协议消息到渲染进程的辅助函数
+    const sendProtocolMessage = (messageData) => {
+      if (!myWindow || myWindow.isDestroyed()) {
+        console.warn('窗口不存在或已销毁，无法发送协议消息');
+        return;
+      }
+      
+      // 检查 webContents 是否已准备好
+      if (myWindow.webContents.isLoading()) {
+        // 如果还在加载，等待加载完成
+        myWindow.webContents.once('did-finish-load', () => {
+          setTimeout(() => {
+            console.log('发送协议消息:', messageData);
+            myWindow.webContents.send('protocol-show-modal', messageData);
+          }, 300);
+        });
+      } else {
+        // 如果已加载完成，直接发送
+        console.log('发送协议消息:', messageData);
+        myWindow.webContents.send('protocol-show-modal', messageData);
+      }
+    };
+    
     // 根据不同的action执行不同的操作
     switch (action) {
       case 'chat':
         const friendId = params.friendId;
         if (friendId) {
           // 发送显示遮罩层事件，而不是直接打开
-          myWindow.webContents.send('protocol-show-modal', { friendId, type: 'user' });
+          sendProtocolMessage({ friendId, type: 'user' });
         }
         break;
         
@@ -112,7 +135,7 @@ function handleProtocolCall(url) {
         const groupChatId = params.groupChatId || params.groupId;
         if (groupChatId) {
           // 发送显示遮罩层事件，而不是直接打开
-          myWindow.webContents.send('protocol-show-modal', { groupChatId, groupId: groupChatId, type: 'group' });
+          sendProtocolMessage({ groupChatId, groupId: groupChatId, type: 'group' });
         }
         break;
         
@@ -602,22 +625,37 @@ function downloadTrayIcon() {
 // 程序单例模式
 const gotTheLock = app.requestSingleInstanceLock({ key: appId });
 
+// 提前注册协议处理事件（必须在 app.whenReady() 之前，以便在应用启动时就能捕获协议调用）
+const protocolName = 'simitalk';
+let pendingProtocolUrl = null; // 存储待处理的协议链接
+
+// 处理协议调用 (macOS) - 必须在 app.whenReady() 之前注册
+app.on('open-url', (event, url) => {
+  event.preventDefault();
+  console.log('收到协议调用 (macOS - open-url):', url);
+  pendingProtocolUrl = url; // 保存协议链接，等待窗口准备好后处理
+  
+  // 如果窗口已创建，立即处理
+  if (myWindow && !myWindow.isDestroyed()) {
+    if (myWindow.isVisible()) {
+      handleProtocolCall(url);
+      pendingProtocolUrl = null;
+    } else {
+      myWindow.once('ready-to-show', () => {
+        setTimeout(() => {
+          handleProtocolCall(url);
+          pendingProtocolUrl = null;
+        }, 500);
+      });
+    }
+  }
+  // 如果窗口还没创建，等待窗口创建后再处理（在 app.whenReady() 中处理）
+});
+
 if (!gotTheLock) {
   // 如果已经有同样的该程序正在运行，则不启动
   app.quit();
 } else {
-  // 如果检测到有同样的该程序正在试图启动...
-  app.on(
-    "second-instance",
-    (event, commandLine, workingDirectory, additionalData) => {
-      if (myWindow) {
-        // 如果该程序窗口处于最小化状态，则恢复窗口
-        if (myWindow.isMinimized()) myWindow.restore();
-        // 将该程序窗口置为当前聚焦态
-        myWindow.focus();
-      }
-    }
-  );
 
   app.whenReady().then(async () => {
     console.log("app when ready");
@@ -632,7 +670,6 @@ if (!gotTheLock) {
     electronApp.setAppUserModelId(appId);
 
     // 注册自定义协议
-    const protocolName = 'simitalk';
     if (process.defaultApp) {
       if (process.argv.length >= 2) {
         app.setAsDefaultProtocolClient(protocolName, process.execPath, [path.resolve(process.argv[1])]);
@@ -641,15 +678,8 @@ if (!gotTheLock) {
       app.setAsDefaultProtocolClient(protocolName);
     }
 
-    // 处理协议调用
-    app.on('open-url', (event, url) => {
-      console.log('收到协议调用:', url);
-      handleProtocolCall(url);
-    });
-
-    // Windows 处理协议调用
+    // Windows 处理协议调用（应用已运行时）
     app.on('second-instance', (event, commandLine, workingDirectory) => {
-      console.log('收到协议调用 (Windows):', commandLine);
       const url = commandLine.find(arg => arg.startsWith(`${protocolName}://`));
       if (url) {
         handleProtocolCall(url);
@@ -674,7 +704,26 @@ if (!gotTheLock) {
     // 初始化截图功能（不启动截图，只初始化）
     initScreenshotsOnly();
 
-    console.log("开始执行API和Socket检查");
+    // 检查启动参数中是否有协议链接（应用完全退出后通过协议链接启动）
+    const protocolUrl = process.argv.find(arg => arg && arg.startsWith(`${protocolName}://`));
+    
+    // 处理协议链接（优先使用 pendingProtocolUrl，然后是 process.argv 中的）
+    const urlToProcess = pendingProtocolUrl || protocolUrl;
+    
+    if (urlToProcess) {
+      // 等待窗口完全准备好后再处理协议
+      // 使用 ready-to-show 事件确保窗口已准备好
+      myWindow.once('ready-to-show', () => {
+        // 再等待一下确保渲染进程已完全加载并准备好接收消息
+        setTimeout(() => {
+          handleProtocolCall(urlToProcess);
+          pendingProtocolUrl = null; // 清除待处理的协议链接
+        }, 1000); // 增加延迟确保渲染进程已准备好
+      });
+    } else {
+      console.log('未在启动参数中找到协议链接');
+    }
+
     checkApi();
     checkSocket();
     // 删除旧文件的配置
