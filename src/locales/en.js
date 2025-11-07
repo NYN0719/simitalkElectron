@@ -106,6 +106,7 @@ export default {
       members:'Members',
       latestSort:'Latest',
       loadingMore:'Loading more...',
-      noData:'No posts yet'
+      noData:'No posts yet',
+      noSign:'No signature',
     },
 }
