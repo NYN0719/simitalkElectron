@@ -421,6 +421,7 @@ export default {
           youInvite: "You invited",
           invite: "invited",
           joinGroup: "joined the group chat",
+          iJoin: "I joined the group chat",
           youOut: "was kicked out of the group chat",
           userRevoke: "message revoked by {user}",
           muteUser: "You muted",

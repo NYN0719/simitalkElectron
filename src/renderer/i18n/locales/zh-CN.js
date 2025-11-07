@@ -414,6 +414,7 @@ export default {
           youInvite: "你邀请",
           invite: "邀请",
           joinGroup: "加入了群聊",
+          iJoin: "我加入了群聊",
           youOut: "被踢出了群聊",
           userRevoke: "该消息已被 {user} 撤回",
           muteUser: "您禁言了",

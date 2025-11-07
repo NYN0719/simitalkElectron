@@ -73,6 +73,8 @@ import { useChatStore } from "@/store/pinia";
 import CryptoJS from "crypto-js";
 import AddFriendReqDialog from "@/components/addFriendReqDialog.vue";
 import { getGroupList } from "@/common/utils/init";
+import {MESSAGE_TYPE} from "../constants/index";
+import { messageIdGenerator } from "@/common/utils/encrypt";
 
 
 const { ipcRenderer } = window.electron;
@@ -270,6 +272,31 @@ const handleOpen = async () => {
         sessionPic: objectInfo.value?.groupHeadUrl,
         sessionName: objectInfo.value?.groupName,
       });
+      // 发送加入群组的 socket 消息
+      const time = Date.now();
+      ipcRenderer.send("inviteUserIntoGroup", {
+        sendUserId: userInfo.id,
+        messageType: MESSAGE_TYPE.ADDGROUP,
+        messageBody: {
+          msgTime: time,
+          joinGroupMessage: {
+            beInviteUser: [{
+              userId: userInfo.id,
+              userGroupNick: userInfo.userNick
+            }],
+            inviteUser: {
+              userId: userInfo.id,
+              userGroupNick: userInfo.userNick
+            }
+          },
+          clientMessageId: messageIdGenerator()
+        },
+        groupId: id.value,
+        chartType: 1,
+        msgTime: time,
+        objectType: 1
+      });
+      
     }
   } 
   // 如果是用户，处理添加好友或打开聊天

@@ -299,12 +299,31 @@ function getAddGroupMsg(){
 
   // console.log('getAddGroupMsg: 最终数据', { inviteUser, beInviteUser });
 
+  // 如果邀请者和被邀请者是同一个人（自己加入的情况）
+  const isSelfJoin = inviteUser?.userId && beInviteUser.length === 1 && 
+                     inviteUser.userId === beInviteUser[0]?.userId;
+  
+  if(isSelfJoin){
+    // 如果是当前用户自己加入的，显示"我加入了群聊"
+    if(chatStore.userInfo.id === inviteUser.userId){
+      return getI18nPath('iJoin');
+    }
+    // 如果是其他用户自己加入的，显示"xxx加入了群聊"
+    const userNick = beInviteUser[0]?.userGroupNick || inviteUser?.userGroupNick || '用户';
+    return `"${userNick}"${getI18nPath('joinGroup')}`;
+  }
+
+  // 如果当前用户是邀请者
   if(chatStore.userInfo.id === inviteUser?.userId){
     return `${getI18nPath('youInvite')}"${beInviteUser.map(item=>item.userGroupNick).join('、')}"${getI18nPath('joinGroup')}`
   }
+  
+  // 如果没有邀请者信息
   if(!inviteUser||!inviteUser.userGroupNick){
     return `"${beInviteUser.map(item=>item.userGroupNick).join('、')}" ${getI18nPath('joinGroup')}`
   }
+  
+  // 正常情况：xxx邀请xxx加入群聊
   return `"${inviteUser.userGroupNick}"${getI18nPath('invite')}"${beInviteUser.map(item=>item.userGroupNick).join('、')}"${getI18nPath('joinGroup')}`
 }//群聊确认通过的相关代码
 
@@ -424,7 +443,7 @@ const addFriend = () => {
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.CHANGEDGROUPNAME" class="chat-item-revoke">
       <p>{{ getI18nPath('changedGroupName') }}</p>
     </div>
-    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.ADDGROUP" class="chat-item-revoke">
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.ADDGROUP " class="chat-item-revoke">
       <p>{{ getAddGroupMsg() }}</p>
     </div>
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.INFORMEXITGROUP || chatItem.msgType === MESSAGE_TYPE.EXITGROUP" class="chat-item-revoke">
