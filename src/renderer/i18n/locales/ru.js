@@ -1046,12 +1046,18 @@ export default {
               newFriendWelcomeDesc: "Приветственное содержание, отправляемое новым друзьям",
               manage: "Управление",
             },
-          newFriendSelect: {
-            requireApproval: "Требуется мое согласие",
-            autoAccept: "Автопринятие",
-            autoReject: "Автоотклонение",
+            newFriendSelect: {
+              requireApproval: "Требуется мое согласие",
+              autoAccept: "Автопринятие",
+              autoReject: "Автоотклонение",
+            },
           },
-          },
+          protocolModal:{
+            groupCurrenPersonNum:'Члены группы',
+            groupDesc:'Групповой разговор Открыть приглашение Подтвердить, пока не поддерживается подметание',
+            joinGroup:'Присоединяйтесь к групповому разговору',
+            addFriend:'Добавить друзей'
+          }
         },
         hook: {
           useBlack: {

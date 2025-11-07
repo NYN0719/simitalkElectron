@@ -1082,6 +1082,12 @@ export default {
             autoReject: "Auto reject",
           },
         },
+        protocolModal:{
+          groupCurrenPersonNum:'Group members',
+          groupDesc:'Group chat open invitation confirmation, scan code to join is currently not supported',
+          joinGroup:'Join group',
+          addFriend:'Add friend'
+        }
       },
       hook: {
         useBlack: {

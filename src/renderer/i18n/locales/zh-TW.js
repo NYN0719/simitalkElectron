@@ -1062,6 +1062,12 @@ export default {
           send: "發送",
           sended: "已發送",
         },
+        protocolModal:{
+          groupCurrenPersonNum:'群成員',
+          groupDesc:'群聊開啟邀請確認，暫不支援掃碼加入',
+          joinGroup:'加入群聊',
+          addFriend:'添加好友'
+        }
       },
       hook: {
         useBlack: {
