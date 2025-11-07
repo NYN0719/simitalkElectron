@@ -399,6 +399,7 @@ onUnmounted(() => {
   }
   .protocol-content-button {
     width: 125px;
+    margin-top: 30px;
     height: 34px;
     border-radius: 4px;
     text-align: center;
