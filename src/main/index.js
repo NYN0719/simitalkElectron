@@ -72,17 +72,21 @@ function handleProtocolCall(url) {
   
   try {
     const urlObj = new URL(url);
-    // 获取路径部分（对于 simitalk://chat?chatId=xxx，hostname 是 'chat'）
-    // 对于 simitalk://groupChat?groupChatId=xxx，hostname 是 'groupChat'
-    const pathname = urlObj.pathname || urlObj.hostname || '';
+    const pathname = urlObj.pathname && urlObj.pathname !== '/' ? urlObj.pathname : '';
+    // 优先使用 hostname，如果 hostname 为空则使用 pathname
+    const actionName = urlObj.hostname || pathname || '';
     // 获取查询参数，并修复 base64 字符串中的空格（URL 会将 + 解码为空格）
     const params = {};
     for (const [key, value] of urlObj.searchParams) {
       // 将空格替换回 + 号（base64 编码中 + 是有效字符）
-      params[key] = value.replace(/ /g, '+');
+      if (value) {
+        params[key] = value.replace(/ /g, '+');
+      } else {
+        params[key] = value;
+      }
     }
     // 兼容旧的 action 参数方式，如果没有路径则使用 action 参数
-    const action = pathname || urlObj.searchParams.get('action');
+    const action = actionName || urlObj.searchParams.get('action') || '';
     
     // 显示窗口
     if (myWindow) {
