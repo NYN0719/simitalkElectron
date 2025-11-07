@@ -284,7 +284,18 @@ export async function handleExitGroup(msg){
   }else if(typeof msg.messageBody.outGroupMessage.userIDs === "string"){
     userIDs = msg.messageBody.outGroupMessage.userIDs.split(",")
   }
-  GroupUserManager.deleteUserByGroupIdAndUserIds(msg.groupId, userIDs);
+  await GroupUserManager.deleteUserByGroupIdAndUserIds(msg.groupId, userIDs);
+  
+  // 删除成员后，获取最新的群成员列表并通知渲染进程
+  try {
+    const updatedGroupUserList = await GroupUserManager.getGroupAllUsersByGroupId(msg.groupId);
+    notifyRenderer("updateGroupUserInfo", {
+      thirdID: msg.groupId,
+      groupUserList: updatedGroupUserList
+    });
+  } catch (error) {
+    console.error('通知群成员更新失败:', error);
+  }
 }
 
 /**

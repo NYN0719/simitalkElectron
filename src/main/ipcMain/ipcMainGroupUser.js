@@ -137,9 +137,27 @@ ipcMain.on('replaceGroupUsers', async (event, {groupInfo,thirdID}) => {
         sessionPic: groupInfo.groupHeadUrl,
     })
     notifyRendererSession();
-    return groupUserManager.replaceGroupUsers(thirdID,saveData)
+    await groupUserManager.replaceGroupUsers(thirdID,saveData)
+    
+    // 通知渲染进程群成员列表已更新
+    if (myWindow && !myWindow.isDestroyed()) {
+        myWindow.webContents.send('updateGroupUserInfo', {
+            thirdID: thirdID,
+            groupUserList: saveData
+        });
+    }
 })
 ipcMain.handle('syncReplaceGroupUsers', async (event, {groupId,groupInfo}) => {
     const saveData = await handleGroupUserAllData({ groupInfo, thirdID: groupId });
-    return await groupUserManager.replaceGroupUsers(groupId,saveData)
+    await groupUserManager.replaceGroupUsers(groupId,saveData)
+    
+    // 通知渲染进程群成员列表已更新
+    if (myWindow && !myWindow.isDestroyed()) {
+        myWindow.webContents.send('updateGroupUserInfo', {
+            thirdID: groupId,
+            groupUserList: saveData
+        });
+    }
+    
+    return saveData;
 })

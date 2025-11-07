@@ -409,6 +409,29 @@ const handleAvatarUpdated = (event, payload) => {
   }
 };
 
+/**
+ * 群成员变化同步（拉人/踢人/设置管理员等）
+ * 监听主进程发送的 updateGroupUserInfo 事件
+ */
+const handleGroupUserInfoUpdated = (event, payload) => {
+  const data = payload || {};
+  const thirdID = data.thirdID;
+  const groupUserList = data.groupUserList;
+  
+  console.log('收到群成员更新事件:', {
+    thirdID,
+    currentGroupId: props.groupId,
+    match: Number(thirdID) === Number(props.groupId),
+    userCount: groupUserList?.length
+  });
+  
+  // 只更新当前群的成员列表（使用 Number 转换以处理类型不匹配的情况）
+  if (thirdID && Number(thirdID) === Number(props.groupId) && Array.isArray(groupUserList)) {
+    console.log('✅ 更新群成员列表:', groupUserList.length, '人');
+    chatStore.setGroupUsers(props.groupId, groupUserList);
+  }
+};
+
 // 监听“自己”的头像变化（Pinia 中的 userInfo）以同步到当前群成员列表
 watch(
   () => chatStore.userInfo?.userHeadUrl,
@@ -421,14 +444,20 @@ watch(
 );
 
 onMounted(() => {
-  try { ipcRenderer.on('user-avatar-updated', handleAvatarUpdated); } catch (_) {}
+  try { 
+    ipcRenderer.on('user-avatar-updated', handleAvatarUpdated);
+    ipcRenderer.on('updateGroupUserInfo', handleGroupUserInfoUpdated);
+  } catch (_) {}
   if (props.visible && (!chatStore.groupUsersByGroupId?.[String(props.groupId)] || chatStore.groupUsersByGroupId[String(props.groupId)].length === 0)) {
     getGroupMembers()
   }
 })
 
 onUnmounted(() => {
-  try { ipcRenderer.removeListener('user-avatar-updated', handleAvatarUpdated); } catch (_) {}
+  try { 
+    ipcRenderer.removeListener('user-avatar-updated', handleAvatarUpdated);
+    ipcRenderer.removeListener('updateGroupUserInfo', handleGroupUserInfoUpdated);
+  } catch (_) {}
 })
 </script>
 
