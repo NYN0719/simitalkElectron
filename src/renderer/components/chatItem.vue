@@ -885,6 +885,7 @@ const addFriend = () => {
     color: blue;
     text-decoration: underline;
     cursor: pointer;
+    word-break: break-all;
   }
   .message-link:hover {
     opacity: 0.8;
