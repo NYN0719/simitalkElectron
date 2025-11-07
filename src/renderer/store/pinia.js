@@ -108,7 +108,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
   async function setSessionList(list) {
     const sessionListMap = (await getUserState("sessionListMap")) || {};
-    const systemNoticeConfigState = await getState("systemNoticeConfig");
+    const systemNoticeConfigState = await getState("systemNoticeConfig")||{};
     
     list.forEach((ele,index) => {
       ele.disturbSetting = Number(ele.disturbSetting || 0);
@@ -141,7 +141,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
         ele.sessionName = systemNoticeConfigState[locale].name;
         ele.sessionPic = systemNoticeConfigState[locale].head_url;
         ele.iconUrl = systemNoticeConfigState[locale].iconUrl;
-        
       }
     });
     sessionList.value = list;
