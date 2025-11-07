@@ -472,6 +472,7 @@ const changeGroupSetting = async () => {
 };
 // 点击群聊天或私聊加号
 const addFriendShow = ref(false);
+const addFriendReqDialogShow = ref(false); // 添加好友请求对话框显示状态
 const mutualFriend = ref([]);
 const addFrientType = ref(0); // 0是群聊添加群成员 1踢群人员
 const addFriendClcik = async (val, num) => {
@@ -2165,7 +2166,7 @@ const handleAddFriend = () => {
       @open="handleProtocolOpen"
       @close="handleProtocolClose"
     />
-    <AddFriendReqDialog v-model:visible="addFriendShow" :userId="nowSession.thirdID" />
+    <AddFriendReqDialog v-model:visible="addFriendReqDialogShow" :userId="nowSession.thirdID" />
   </div>
 </template>
 <style scoped lang="less">
