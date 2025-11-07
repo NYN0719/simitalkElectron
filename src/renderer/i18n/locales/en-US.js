@@ -1407,7 +1407,7 @@ export default {
           title: "Name Card",
           tips: "Scan QR code to join group chat",
           userTips: "Scan QR code to add friend",
-          nameCardLoadError: "Name card failed to load",
+          nameCardLoadError: "Name card failed to load, click to retry",
           nameCardNotLoad: "Name card not loaded yet",
           saveSuccess: "Save successful",
           saveFail: "Save failed",

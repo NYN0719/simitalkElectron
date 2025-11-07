@@ -1331,7 +1331,7 @@ export default {
           title: "名片",
           tips: "扫描二维码加入群聊",
           userTips: "扫描二维码添加好友",
-          nameCardLoadError: "名片加载失败",
+          nameCardLoadError: "名片加载失败，点击重试",
           nameCardNotLoad: "名片未加载完成",
           saveSuccess: "保存成功",
           saveFail: "保存失败",
