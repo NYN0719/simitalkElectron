@@ -138,6 +138,7 @@ watch(()=>props.groupInfoWithUserList, async (newVal) => {
 },{
   immediate: true
 })
+
 defineExpose({
   getGroupInfo,
   getUserOrGroupInfo,
