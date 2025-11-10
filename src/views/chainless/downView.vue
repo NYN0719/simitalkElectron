@@ -369,12 +369,12 @@ const goBack = () => {
       router.go(-1)
     } else {
       // 如果没有历史记录，跳转到首页
-      router.push({ name: 'homeView' })
+      router.push({ name: 'home' })
     }
   } catch (error) {
     console.error('Error going back:', error)
     // 如果发生错误，跳转到首页
-    router.push({ name: 'homeView' })
+    router.push({ name: 'home' })
   }
 }
 

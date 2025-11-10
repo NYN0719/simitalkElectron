@@ -60,7 +60,7 @@ const goToCommunity = (community) => {
     console.log('goToCommunity', community)
     // 跳转到社区页面，传递社区ID
     router.push({
-        name: 'homeView',
+        name: 'home',
         query: {
             communityId: community.id
         }

@@ -4,10 +4,12 @@ import { getUserShareInfo } from '@/api/home'
 const routes = [
   {
     path: '/',
-    name: 'homeView',
-    component: () => import('../views/chainless/homeView.vue')
-  }
-  ,
+    name: 'home',
+    alias: ['/overView'],
+    component: () => import('../views/DynamicHome.vue'),
+    // 为了兼容现有代码，添加一个命名路由的重定向处理
+    // 当跳转到 homeView 时，实际会跳转到 home（主页）
+  },
   {
     path: '/appdownload',
     name: 'appdownload',
@@ -32,11 +34,6 @@ const routes = [
     path:'/communityList/:type?',
     name: 'communityList',
     component: () => import('../views/chainless/communityList.vue')
-  },
-  {
-    path: '/overView',
-    name: 'overView',
-    component: () => import('../views/overView.vue')
   },
   {
     path: '/personal/:id',
@@ -77,7 +74,7 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHistory('/h5/community/chainless'),
+  history: createWebHistory('/h5/community'),
   routes
 })
 

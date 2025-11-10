@@ -37,7 +37,7 @@ const goToCommunity = (event) => {
     event.stopPropagation() // 阻止事件冒泡，避免触发 handleUserClick
     if (props.communityId) {
         router.push({
-            name: 'homeView',
+            name: 'home',
             query: {
                 communityId: props.communityId
             }

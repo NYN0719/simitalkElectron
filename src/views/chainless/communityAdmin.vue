@@ -531,7 +531,7 @@ const goDownload = (item) => {
 const goToCommunity = (community) => {
     if (community?.id) {
         router.push({
-            name: 'homeView',
+            name: 'home',
             query: {
                 communityId: community.id
             }

@@ -133,7 +133,7 @@ function convertBytesToHuman(byteSize) {
 }
 
 function goBack() {
-  router.push({ name: "homeView" });
+  router.push({ name: "home" });
 }
 </script>
 

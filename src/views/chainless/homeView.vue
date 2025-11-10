@@ -348,7 +348,7 @@ const handleSort = (option) => {
 
 const handleScroll = () => {
     // 只在首页时处理滚动逻辑
-    if (route.name !== 'homeView') {
+    if (route.name !== 'home') {
         return
     }
     const scrollTop = window.scrollY || document.documentElement.scrollTop

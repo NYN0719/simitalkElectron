@@ -38,7 +38,7 @@ const handleFilterClick = (filterId) => {
     if (filterId === 2) {
         if (selectedCommunityId.value) {
             router.push({
-                name: 'homeView',
+                name: 'home',
                 query: {
                     communityId: selectedCommunityId.value
                 }
@@ -383,7 +383,7 @@ onMounted(() => {
                     社区话题
                 </div>
                 <div class="topic-img">
-                    <img src="@/assets/images/icon.png" class="topic-img">
+                    <img src="@/assets/images/new-sort.png" class="topic-img">
                 </div>
             </div>
         <div class="community-topic">

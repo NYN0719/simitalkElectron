@@ -6,11 +6,11 @@ const { ElementPlusResolver } = require('unplugin-vue-components/resolvers');
 module.exports = defineConfig({
   lintOnSave: false,
   transpileDependencies: true,
-  publicPath: "/h5/community/chainless",
+  publicPath: "/h5/community",
   devServer: {
     port: 8083,
     historyApiFallback: {
-      index: "/h5/community/chainless/index.html",
+      index: "/h5/community/index.html",
     },
     proxy: {
       "/api": {

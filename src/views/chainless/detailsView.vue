@@ -316,7 +316,7 @@ function formatTime(ts) {
 }
 
 function goBack() {
-  router.push({ name: "homeView" });
+  router.push({ name: "home" });
 }
 
 function handleShowToast(msg) {
