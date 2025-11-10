@@ -117,6 +117,15 @@ ipcMain.on('voice-call-status', async (event, data) => {
         voiceCall.isOnCall = data.isOnCall;
     }
 })
+
+ipcMain.on('voice-call-message', async (event, data) => {
+    if (!voiceCall) return;
+    voiceCall.sendMessage({
+        state: data.state,
+        time: data.time || 0,
+    });
+})
+
 powerMonitor.on('suspend', () => {
     if(voiceCall) {
         voiceCall.clearTimeoutTimer();

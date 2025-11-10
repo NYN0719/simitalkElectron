@@ -118,7 +118,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, getCurrentInstance } from 'vue';
 import { useRoute } from "vue-router";
 import AgoraRTC from "agora-rtc-sdk-ng"
 import { useAsyncData } from '@/api'
@@ -136,6 +136,9 @@ import rejectIcon from '@/assets/images/voice/reject.png'
 import acceptIcon from '@/assets/images/voice/accept.png'
 import ring from '@/assets/voice.mp3';
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import { createMessage } from "@/common/plugins/globalMessage";
+
+
 
 const {ipcRenderer} = window.electron
 const route = useRoute();
@@ -149,6 +152,7 @@ const isAccept = ref(false);
 const time = ref(0);
 const dialogVisible = ref(false);
 let timeInterval = null;
+let callId = route.query.callId || null;
 
 // 设备相关状态
 const microphoneDevices = ref([]);
@@ -228,7 +232,10 @@ async function getToken() {
 
 onMounted(async () => {
     await getDeviceList();
-    if(isSelf.value) getToken();
+    if(isSelf.value){
+        createChatRoom();
+        getToken();
+    }
 
     window.addEventListener('beforeunload', (event) => {
         console.log('渲染进程即将关闭',event);
@@ -272,6 +279,39 @@ onUnmounted(() => {
     }
     
 });
+
+async function createChatRoom(){
+    const res = await useAsyncData("createChatRoom", {
+        friendUserId: thirdID,
+        channelName: channel,
+        role: 1,
+    })
+    if(res){
+        if(res.resultCode == 200){
+            callId = res.content.callId;
+        }else if(res.resultCode == 12001){
+            createMessage("对方忙线中");
+            setTimeout(() => {
+                ipcRenderer.send("voice-call-stop",{
+                    time: time.value,
+                    isAccept: isAccept.value
+                })
+            },1000*3);
+            
+        }
+        if(res.resultCode == 12000){
+            createMessage("您已在通话中");
+            setTimeout(() => {
+                ipcRenderer.send("voice-call-stop",{
+                    time: time.value,
+                    isAccept: isAccept.value
+                })
+            },1000*3);
+        }
+    }else{
+        console.error("voice: creatChatRoom failed", res);
+    }
+}
 
 // 获取设备列表
 async function getDeviceList() {
@@ -389,6 +429,7 @@ async function startCall(){
         await rtc.client.subscribe(user, mediaType);
         console.log("voice: subscribe success");
         startCountTime();
+        startHeartBeat();
         isAccept.value = true;
         audio.pause();
         
@@ -506,6 +547,37 @@ function handleImageError(event) {
     console.error('头像加载失败:', event);
     // 可以设置默认头像
     event.target.src = '/path/to/default/avatar.png';
+}
+
+async function startHeartBeat(){
+    if(!isSelf.value){
+        await useAsyncData("joinChatRoom", {
+            friendUserId: thirdID,
+            callId,
+        })
+    }
+    
+    setInterval(async () => {
+        console.log("voice: heartBeat");
+        const res = await useAsyncData("heartBeat", {
+            callId,
+        })
+        if(res){
+            if(res.resultCode == 200){
+                console.log("voice: heartBeat success");
+            }else{
+                createMessage("通话异常");
+                setTimeout(() => {
+                    ipcRenderer.send("voice-call-stop",{
+                        time: time.value,
+                        isAccept: isAccept.value
+                    })
+                },1000*3);
+            }
+        }else{
+            console.error("voice: heartBeat failed", res);
+        }
+    }, 1000*4);
 }
 
 </script>

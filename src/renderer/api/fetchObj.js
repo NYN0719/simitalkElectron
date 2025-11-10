@@ -559,5 +559,20 @@ export default {
     method: 'post',
     url: '/v1/user/setFriendAutoProcessStrategy',
     glbUrl: '/v1/user/setFriendAutoProcessStrategy'
+  },
+  createChatRoom: {
+    method: 'post',
+    url: '/v1/voice/create',
+    glbUrl: '/v1/voice/create'
+  },
+  joinChatRoom: {
+    method: 'post',
+    url: '/v1/voice/join',
+    glbUrl: '/v1/voice/join'
+  },
+  heartBeat: {
+    method: 'post',
+    url: '/v1/voice/heartbeat',
+    glbUrl: '/v1/voice/heartbeat'
   }
 };
