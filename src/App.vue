@@ -15,9 +15,6 @@ export default {
     const { proxy } = getCurrentInstance();
     onMounted(() => {
       let lang = proxy.$getUrlParam('lang')
-      if( proxy.$getUrlParam('source')){
-        localStorage.setItem('appSource', proxy.$getUrlParam('source'))
-      }
       if (!lang) {
         lang = localStorage.getItem('lang') || 'zh'
       }

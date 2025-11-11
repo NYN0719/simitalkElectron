@@ -3,15 +3,11 @@ import { initOssBaseUrl } from './config'
 import App from './App.vue'
 import router from './router'
 import './assets/styles/reset.css'
-import axios from 'axios'
 import i18n from './i18n'
 import VueLazyLoad from 'vue3-lazyload'
 import { getUrlParam } from '@/utils/getUrlParam'
+import { checkElectronHasAuth, setSource } from '@/utils/entrance'
 
-// 配置axios默认值
-// axios.defaults.baseURL = 'http://192.168.1.251:8953'  // 直接使用目标服务器地址
-axios.defaults.headers.post['Content-Type'] = 'application/json'
-axios.defaults.timeout = 10000
 
 // 防止双击放大和触摸缩放
 document.addEventListener('DOMContentLoaded', function() {
@@ -64,7 +60,8 @@ initOssBaseUrl().finally(() => {
         // 其他警告正常输出
         console.warn(msg, trace)
     }
-    
+    setSource()
+    checkElectronHasAuth()
     app.mount('#app')
 })
 

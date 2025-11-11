@@ -1,5 +1,6 @@
 import request from './request'
 import qs from 'qs';
+import { useAsyncData } from './index'
 // 获取话题列表
 export function getTopicList(data) {
   return request.post('/webApi/popularTitleInfo', null, { params: data })
@@ -61,9 +62,10 @@ export function getDownloadUrl() {
 // 获取新版帖子列表
 export function getCommunityListNew(data) {
   
-  return request.post('/webApi/communityListNew', 
-    qs.stringify(data), // 使用 qs.stringify 转换为表单格式
-  );
+  // return request.post('/webApi/communityListNew', 
+  //   qs.stringify(data), // 使用 qs.stringify 转换为表单格式
+  // );
+  return useAsyncData('getCommunityListNew', data)
 }
 
 // 获取社区信息
