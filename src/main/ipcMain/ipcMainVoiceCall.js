@@ -128,6 +128,76 @@ ipcMain.on('voice-call-init-callId', async (event, data) => {
     });
 })
 
+/**
+ * 自己正在通话中(其它端)
+ */
+ipcMain.on('voice-call-on-call', async (event, data) => {
+    if (!voiceCall) return;
+    // voiceCall.isOnCall = data.isOnCall;
+    const content = JSON.stringify({ "callState": 4, "callTime": 0, "channelName": voiceCall.channel });
+    const msgData = {
+        clientMsgID: voiceCall.messageId,
+        serverMsgID: "",
+        senderID: voiceCall.thirdID,
+        msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
+        msgType: 131,
+        msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
+        msgTime: Date.now(),
+        //文本消息内容
+        msgContent: content
+    };
+    await ChatManager.insertChatData({ ...msgData, sessionID: voiceCall.thirdID, chatType: 0 })
+    pushDataChat({ msgData, thirdID: voiceCall.thirdID, isSelf: false })
+    // await setSession(message,1,true);
+    voiceCall.clearTimeoutTimer();
+    voiceCall.window.destroy();
+})
+
+ipcMain.on('voice-call-busy', async (event, data) => {
+    if (!voiceCall) return;
+    console.log("voice: voice-call-busy", data);
+    const { userInfo } = getState();
+    const content = JSON.stringify({ "callState": 4, "callTime": 0, "channelName": voiceCall.channel });
+    const socketMsg = {
+        sendUserId: userInfo.id,
+        clientTableId: userInfo.id,
+        friendUserId: voiceCall.thirdID,
+        messageType: 131,
+        messageBody: {
+            recordID: voiceCall.messageId,
+            friendId: voiceCall.thirdID,
+            callData: content,
+            msgTime: Date.now(),
+            messageId: voiceCall.messageId,
+            channelName: voiceCall.channel,
+            isNew: true,
+            messageDatetime: moment(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+        },
+        chartType: 0,
+        objectType: '1',
+    }
+    sendMsg(socketMsg);
+
+
+
+    const msgData = {
+        clientMsgID: voiceCall.messageId,
+        serverMsgID: "",
+        senderID: userInfo.id,
+        msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
+        msgType: 131,
+        msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
+        msgTime: Date.now(),
+        //文本消息内容
+        msgContent: content
+    };
+    await ChatManager.insertChatData({ ...msgData, sessionID: voiceCall.sendUserId, chatType: 0 })
+    pushDataChat({ msgData, thirdID: voiceCall.thirdID, isSelf: false })
+    // await setSession(message,1,true);
+    voiceCall.clearTimeoutTimer();
+    voiceCall.window.destroy();
+})
+
 powerMonitor.on('suspend', () => {
     if(voiceCall) {
         voiceCall.clearTimeoutTimer();
@@ -283,9 +353,9 @@ export async function handleVoiceCallMessage(message) {
         case 3:
         case 4:
             await delay(2000);
-            if(voiceCall && voiceCall.isOnCall && voiceCall.thirdID === message.clientTableId) {
+            // if(voiceCall && voiceCall.isOnCall && voiceCall.thirdID === message.clientTableId) {
                 break;
-            }
+            // }
         case 5:
         case 6:
         case 7:

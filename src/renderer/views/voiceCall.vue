@@ -237,6 +237,11 @@ async function getToken() {
 }
 
 onMounted(async () => {
+    ipcRenderer.send("voice-call-busy",{
+                    time: time.value,
+                    isAccept: isAccept.value
+                })
+                return;
     await getDeviceList();
     if(isSelf.value){
         await createChatRoom();
@@ -300,7 +305,7 @@ async function createChatRoom(){
         }else if(res.resultCode == 12001){
             createMessage("对方忙线中");
             setTimeout(() => {
-                ipcRenderer.send("voice-call-stop",{
+                ipcRenderer.send("voice-call-busy",{
                     time: time.value,
                     isAccept: isAccept.value
                 })
@@ -309,7 +314,7 @@ async function createChatRoom(){
         }else if(res.resultCode == 12000){
             createMessage("您已在通话中");
             setTimeout(() => {
-                ipcRenderer.send("voice-call-stop",{
+                ipcRenderer.send("voice-call-on-call",{
                     time: time.value,
                     isAccept: isAccept.value
                 })
