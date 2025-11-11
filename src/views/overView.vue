@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import square from '@/components/overView/square.vue'
 import allCommunity from '@/components/overView/allCommunity.vue'
 import HeaderTop from '@/components/common/HeaderTop.vue'
+import ScrollButtons from '@/components/common/ScrollButtons.vue'
 const { t } = useI18n()
 
 // 当前选中的标签：'square' 或 'community'
@@ -50,6 +51,9 @@ const appSource = localStorage.getItem('appSource')
             <square v-if="activeTab === 'square'" />
             <allCommunity v-if="activeTab === 'community'" />
         </div>
+        
+        <!-- 滚动按钮 -->
+        <ScrollButtons />
     </div>
 </template>
 

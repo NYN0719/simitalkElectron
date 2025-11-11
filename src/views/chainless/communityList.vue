@@ -6,6 +6,7 @@ import { isMobile } from '@/utils/isMobile'
 import { useI18n } from 'vue-i18n'
 import { BASE_OSS_URL } from '@/config'
 import CommunityListItem from '@/components/overView/components/CommunityListItem.vue'
+import ScrollButtons from '@/components/common/ScrollButtons.vue'
 const { t } = useI18n()
 
 const route = useRoute()
@@ -210,26 +211,12 @@ const fetchMemberList = async (isLoadMore = false) => {
   }
 }
 
-// 滚动按钮功能
-const showScrollButtons = ref(false)
-const showTopButton = ref(false)
-const showDownButton = ref(false)
 
 // 滚动加载更多
 const handleScroll = () => {
   const scrollTop = document.documentElement.scrollTop || document.body.scrollTop
   const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight
   const clientHeight = document.documentElement.clientHeight || window.innerHeight
-  
-  // 处理滚动按钮显示/隐藏
-  // TOP按钮：滚动超过60px时显示
-  showTopButton.value = scrollTop > 60
-  
-  // 向下按钮：在页面顶部显示，距离底部100px时隐藏
-  showDownButton.value = scrollTop + clientHeight < scrollHeight - 100
-  
-  // 只有当至少有一个按钮需要显示时才显示按钮组
-  showScrollButtons.value = showTopButton.value || showDownButton.value
   
   // 当滚动到距离底部100px时开始加载
   if (scrollTop + clientHeight >= scrollHeight - 100) {
@@ -244,24 +231,6 @@ const handleScroll = () => {
       fetchVipList(true)
     }
   }
-}
-
-// 回到顶部
-const scrollToTop = () => {
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
-  })
-}
-
-// 向下滚动一页
-const scrollDown = () => {
-  const windowHeight = window.innerHeight
-  const currentScroll = window.scrollY || document.documentElement.scrollTop
-  window.scrollTo({
-    top: currentScroll + windowHeight,
-    behavior: 'smooth'
-  })
 }
 
 // 返回上一页
@@ -286,11 +255,6 @@ onMounted(() => {
   
   // 为所有类型添加滚动监听
   window.addEventListener('scroll', handleScroll)
-  
-  // 初始化滚动按钮状态
-  setTimeout(() => {
-    handleScroll() // 使用现有的handleScroll函数来初始化按钮状态
-  }, 100) // 稍微延迟确保页面内容已加载
 })
 
 // 组件卸载时清理滚动监听
@@ -400,16 +364,7 @@ watch(() => route.query.communityId, async (newCommunityId, oldCommunityId) => {
     </div>
     
     <!-- 滚动按钮 -->
-    <transition name="fade">
-        <div v-if="showScrollButtons" class="scroll-buttons">
-            <div v-if="showTopButton" class="scroll-btn top-btn" @click="scrollToTop">
-                <img src="@/assets/images/upPage.png" class="top-btn-img">
-            </div>
-            <div v-if="showDownButton" class="scroll-btn down-btn" @click="scrollDown">
-                <img src="@/assets/images/nextPage.png" class="top-btn-img">
-            </div>
-        </div>
-    </transition>
+    <ScrollButtons />
 </div>
 </template>
 
@@ -487,49 +442,5 @@ watch(() => route.query.communityId, async (newCommunityId, oldCommunityId) => {
 
 .no-more-item {
     color: #ccc;
-}
-
-/* 滚动按钮样式 */
-.scroll-buttons {
-    position: fixed;
-    right: 20px;
-    bottom: 50px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    z-index: 999;
-}
-
-.scroll-btn {
-    width: 40px;
-    height: 40px;
-    background: #fff;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: #3D8AF5;
-    box-shadow: 0px 4px 12.3px rgba(0, 0, 0, 0.25);
-    transition: all 0.3s ease;
-}
-
-.scroll-btn:active {
-    transform: scale(0.95);
-}
-
-.fade-enter-active,
-.fade-leave-active {
-    transition: opacity 0.3s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-    opacity: 0;
-}
-
-.top-btn-img {
-    width: 24px;
-    height: 24px;
 }
 </style>

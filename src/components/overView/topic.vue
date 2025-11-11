@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { getTopicListNew } from '@/api/home'
+import ScrollButtons from '@/components/common/ScrollButtons.vue'
 
 const router = useRouter()
 
@@ -177,6 +178,7 @@ onUnmounted(() => {
                 <div v-if="!loading && topicList.length === 0" class="empty">暂无话题</div>
             </div>
         </div>
+        <ScrollButtons />
     </div>
 </div>
 </template>
@@ -184,7 +186,7 @@ onUnmounted(() => {
 <style scoped>
 .box {
     width: 100%;
-    height: 100%;
+    height: 100vh;
     overflow: auto;
     background: #F6F6F6;
 }
@@ -262,6 +264,7 @@ onUnmounted(() => {
     gap: 12px;
     margin-top: 20px;
     border-top: 1px solid #EDEDED;
+    height: 100%;
 }
 .topic-list{
     width: 95%;
