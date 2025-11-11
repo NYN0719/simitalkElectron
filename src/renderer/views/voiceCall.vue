@@ -239,7 +239,7 @@ async function getToken() {
 onMounted(async () => {
     await getDeviceList();
     if(isSelf.value){
-        createChatRoom();
+        await createChatRoom();
         getToken();
     }
 
@@ -295,8 +295,8 @@ async function createChatRoom(){
     if(res){
         console.log("voice: createChatRoom", JSON.stringify(res));
         if(res.resultCode == 200){
-            console.log("voice: createChatRoom success", res.content.callId);
             callId = res.content.callId;
+            startHeartBeat();
         }else if(res.resultCode == 12001){
             createMessage("对方忙线中");
             setTimeout(() => {
@@ -436,7 +436,9 @@ async function startCall(){
         await rtc.client.subscribe(user, mediaType);
         console.log("voice: subscribe success");
         startCountTime();
-        startHeartBeat();
+        if(!isSelf.value){
+            startHeartBeat();
+        }
         isAccept.value = true;
         audio.pause();
         
@@ -574,7 +576,7 @@ async function startHeartBeat(){
             if(res.resultCode == 200){
                 console.log("voice: heartBeat success");
             }else{
-                console.log("voice: heartBeat failed", res);
+                console.log("voice: heartBeat failed", JSON.stringify(res));
                 createMessage("通话异常");
                 setTimeout(() => {
                     ipcRenderer.send("voice-call-stop",{
@@ -584,7 +586,7 @@ async function startHeartBeat(){
                 },1000*3);
             }
         }else{
-            console.error("voice: heartBeat failed", res);
+            console.error("voice: heartBeat failed", JSON.stringify(res));
         }
     }, 1000*4);
 }
