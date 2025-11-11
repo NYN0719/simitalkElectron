@@ -1,21 +1,11 @@
-import request from './request'
-import qs from 'qs';
+import { useAsyncData } from './index'
 
 // 获取个人中心数据
 export function getUserCenter(data) {
-  return request.post('/webApi/getUserCenter', 
-    qs.stringify(data),
-  );
+  return useAsyncData('getUserCenter', data)
 }
 
 //获取用户创建的社区
 export function getUserCommuntyList(data = {}) {
-  const params = {
-    page: 1,
-    size: 5,
-    ...data
-  }
-  return request.post('/webApi/getUserCommunityList', 
-    qs.stringify(params),
-  );
+  return useAsyncData('getUserCommuntyList', data)
 }
