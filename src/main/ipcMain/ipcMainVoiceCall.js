@@ -427,7 +427,6 @@ class VoiceCall {
             chartType: 0,
             objectType: '1',
         }
-        console.log("voice: sendMessage", state,this.callId,);
         sendMsg(socketMsg);
     }
 
