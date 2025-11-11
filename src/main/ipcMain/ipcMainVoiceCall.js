@@ -120,6 +120,7 @@ ipcMain.on('voice-call-status', async (event, data) => {
 
 ipcMain.on('voice-call-init-callId', async (event, data) => {
     if (!voiceCall) return;
+    console.log("voice: voice-call-init-callId", data.callId);
     voiceCall.callId = data.callId;
     voiceCall.sendMessage({
         state: 1,
@@ -265,6 +266,7 @@ export async function handleVoiceCallMessage(message) {
             voiceCall.thirdID = message.sendUserId || message.clientTableId;
             voiceCall.messageId = message.messageBody.recordID;
             voiceCall.callId = message.messageBody.callId;
+            console.log("voice: before open", message.messageBody);
             // voiceCall.sendMessage();
             // voiceCall.addLocalData(callData);
             voiceCall.openVoiceWindow();
@@ -425,6 +427,7 @@ class VoiceCall {
             chartType: 0,
             objectType: '1',
         }
+        console.log("voice: sendMessage", state,this.callId,);
         sendMsg(socketMsg);
     }
 

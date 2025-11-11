@@ -153,6 +153,7 @@ const time = ref(0);
 const dialogVisible = ref(false);
 let timeInterval = null;
 let callId = route.query.callId || null;
+console.log("voice: callId", callId);
 
 // 设备相关状态
 const microphoneDevices = ref([]);
@@ -294,6 +295,7 @@ async function createChatRoom(){
     if(res){
         console.log("voice: createChatRoom", JSON.stringify(res));
         if(res.resultCode == 200){
+            console.log("voice: createChatRoom success", res.content.callId);
             callId = res.content.callId;
         }else if(res.resultCode == 12001){
             createMessage("对方忙线中");
