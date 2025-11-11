@@ -336,7 +336,6 @@ const fetchMyCommunity = async () => {
     // 如果是查看其他用户信息（有 userId 参数），调用 getUserCommuntyList 接口
     const userId = getUrlParam('userId') || route.query.userId
     if (userId) {
-      console.log('查看其他用户信息，调用 getUserCommuntyList 接口，userId:', userId)
       const response = await getUserCommuntyList({ userId: userId })
     if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
       // 存储社区列表，提取 name 和 headUrl

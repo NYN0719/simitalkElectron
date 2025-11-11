@@ -124,7 +124,7 @@ const goToTopicPage = () => {
 const fetchTopicList = async () => {
     try {
         topicLoading.value = true
-        const response = await getTopicList()
+        const response = await getTopicList({page: 1, limit: 7 })
 
         if (response.data?.content?.data) {
             const data = response.data.content.data

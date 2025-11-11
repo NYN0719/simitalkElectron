@@ -5,11 +5,6 @@ import qs from 'qs';
 export function getUserCenter(data) {
   return request.post('/webApi/getUserCenter', 
     qs.stringify(data),
-    {
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded'
-      }
-    }
   );
 }
 
@@ -22,10 +17,5 @@ export function getUserCommuntyList(data = {}) {
   }
   return request.post('/webApi/getUserCommunityList', 
     qs.stringify(params),
-    {
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded'
-      }
-    }
   );
 }
