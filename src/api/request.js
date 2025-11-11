@@ -38,7 +38,7 @@ service.interceptors.request.use(
     // 设置请求头
     config.headers["timestamp"] = timestamp
     config.headers["Authorization"] = Authorization
-    
+    config.headers["Content-Type"] = 'application/x-www-form-urlencoded'
     // 将 params 中的所有参数拼接到签名中
     let paramsString = ''
 
