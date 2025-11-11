@@ -20,7 +20,9 @@ const appSource = localStorage.getItem('appSource')
 
 <template>
     <div class="box">
-        <HeaderTop v-if="appSource == 5 || !appSource" />
+        <div v-if="appSource == 5 || !appSource" class="header-top-sticky">
+            <HeaderTop />
+        </div>
         <div class="content">
             <div class="header">
                 <div class="header-left">
@@ -56,10 +58,16 @@ const appSource = localStorage.getItem('appSource')
 .box{
    
     width: 100%;
-    height: 100%;
-    overflow: auto;
+    height: auto;
+    overflow: visible;
     background-color: #F3F4F6;
 
+}
+.header-top-sticky{
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fff;
 }
 .header-top {
     display: flex;
@@ -127,7 +135,12 @@ const appSource = localStorage.getItem('appSource')
 .header{
     display: flex;
     justify-content: space-between;
-    width: 95%;
+    width: 100%;
+    position: sticky;
+    top: 76px; /* HeaderTop 约 56px + 上下 10px padding */
+    background-color: #FFF;
+    z-index: 10;
+    padding: 10px;
 }
 .header-left{
     display: flex;

@@ -662,7 +662,6 @@ const switchSort = (sort) => {
 .box {
     width: 100%;
     height: 100%;
-    overflow: auto;
     background: #F6F6F6;
 }
 
@@ -670,16 +669,22 @@ const switchSort = (sort) => {
     max-width: 768px;
     background: #FFF;
     margin: 0 auto;
+    position: relative;
 }
 
 .back {
     cursor: pointer;
-    width: 95%;
-    margin: 0 auto;
+    width: 100%;
     height: 44px;
     /* padding-top: 44px; */
     display: flex;
     align-items: center;
+    position: sticky;
+    top: 0;
+    background: #FFFFFF;
+    z-index: 100;
+    padding: 10px 2.5%;
+    box-sizing: border-box;
 }
 
 .back-img {

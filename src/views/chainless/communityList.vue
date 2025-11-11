@@ -428,12 +428,17 @@ watch(() => route.query.communityId, async (newCommunityId, oldCommunityId) => {
     padding-bottom: 20px;
 }
 .back-title{
-    width: 95%;
-    margin: 0 auto;
+    width: 100%;
     height: 44px;
     display: flex;
     align-items: center;
     justify-content: flex-start;
+    position: sticky;
+    top: 0;
+    background: #FFFFFF;
+    z-index: 100;
+    padding: 10px 2.5%;
+    box-sizing: border-box;
 }
 .back{
     cursor: pointer;

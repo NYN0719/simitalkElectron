@@ -397,9 +397,14 @@ onUnmounted(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 95%;
+    width: 100%;
     gap: 10px;
     margin-top: 15px;
+    position: sticky;
+    top: 126px; /* HeaderTop (76px) + header (50px) */
+    background: #FFFFFF;
+    z-index: 9;
+    padding: 10px;
 }
 
 .topic-list {

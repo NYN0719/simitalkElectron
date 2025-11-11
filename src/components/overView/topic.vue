@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { getTopicList } from '@/api/home'
+import { getTopicListNew } from '@/api/home'
 
 const router = useRouter()
 
@@ -35,9 +35,9 @@ const fetchTopics = async (customPage = page.value, isAppend = false) => {
         } else {
             loading.value = true
         }
-        const res = await getTopicList({
+        const res = await getTopicListNew({
             page: customPage,
-            limit: pagesize.value
+            size: pagesize.value
         })
         const data = res?.data?.content?.data || []
         // 仅保留有名称的话题

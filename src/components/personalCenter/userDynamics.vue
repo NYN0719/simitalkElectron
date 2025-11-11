@@ -222,6 +222,10 @@ const goToDetails = (item) => {
   justify-content: space-between;
   align-items: center;
   padding: 16px;
+  position: sticky;
+  top: 44px;
+  background: #f1f1f1;
+  z-index: 99;
 }
 
 .header-title {
