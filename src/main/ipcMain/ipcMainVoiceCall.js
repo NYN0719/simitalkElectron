@@ -118,11 +118,12 @@ ipcMain.on('voice-call-status', async (event, data) => {
     }
 })
 
-ipcMain.on('voice-call-message', async (event, data) => {
+ipcMain.on('voice-call-start', async (event, data) => {
     if (!voiceCall) return;
+    voiceCall.callId = data.callId;
     voiceCall.sendMessage({
-        state: data.state,
-        time: data.time || 0,
+        state: 1,
+        time: 0,
     });
 })
 
@@ -135,7 +136,6 @@ powerMonitor.on('suspend', () => {
 
 let offlineTimeout;
 export async function handleOfflineMessage(message) {
-    return;
     console.log("voice:handleOfflineMessage", message);
     clearTimeout(offlineTimeout);
     const { userInfo } = getState();
@@ -146,7 +146,7 @@ export async function handleOfflineMessage(message) {
     voiceCall.channel = message.messageBody.channelName;
     voiceCall.thirdID = message.clientTableId;
     voiceCall.messageId = message.messageBody.recordID;
-
+    voiceCall.callId = message.messageBody.callId;
 
     console.log("process ", message)
 
@@ -179,7 +179,6 @@ export async function handleOfflineMessage(message) {
 }
 
 export async function handleVoiceCallMessage(message) {
-    return;
     console.log('Handling voice call message:', message);
     let callData = {};
     const { userInfo } = getState();
@@ -265,6 +264,7 @@ export async function handleVoiceCallMessage(message) {
             voiceCall.channel = message.messageBody.channelName;
             voiceCall.thirdID = message.sendUserId || message.clientTableId;
             voiceCall.messageId = message.messageBody.recordID;
+            voiceCall.callId = message.messageBody.callId;
             // voiceCall.sendMessage();
             // voiceCall.addLocalData(callData);
             voiceCall.openVoiceWindow();
@@ -322,7 +322,8 @@ class VoiceCall {
     window = null;
     timeoutTimer = null; // 超时计时器
     isOnCall = false; //是否正在通话中
-
+    callId = "";
+    
     constructor() {
         this.previewWindowOptions = {
             width: 360,
@@ -357,6 +358,7 @@ class VoiceCall {
                 channel: this.channel,
                 isSelf: this.isSelf,
                 userId: this.currentUser.id,
+                callId: this.callId,
             }
         );
         this.window.on('closed', () => {
@@ -418,6 +420,7 @@ class VoiceCall {
                 channelName: this.channel,
                 isNew: true,
                 messageDatetime: moment(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+                callId: this.callId,
             },
             chartType: 0,
             objectType: '1',

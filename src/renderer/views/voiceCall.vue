@@ -219,6 +219,9 @@ async function getToken() {
             rtc.client.renewToken(options.token);
         }else{
             startCall();
+            ipcRenderer.send("voice-call-start",{
+                callId: callId,
+            });
         }
         
     }else{
