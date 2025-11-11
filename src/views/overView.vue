@@ -4,6 +4,7 @@ import { useRouter,useRoute} from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import square from '@/components/overView/square.vue'
 import allCommunity from '@/components/overView/allCommunity.vue'
+import HeaderTop from '@/components/common/HeaderTop.vue'
 const { t } = useI18n()
 
 // 当前选中的标签：'square' 或 'community'
@@ -19,33 +20,7 @@ const appSource = localStorage.getItem('appSource')
 
 <template>
     <div class="box">
-        <div class="header-top" v-if="appSource == 5 || !appSource">
-            <div class="header-top-content">
-                <div class="header-top-left">
-                    <img src="@/assets/images/header-top-logo.png" class="logo-img">
-                </div>
-                <div class="header-top-right" @click="goDownloadNoParam">
-                    <img src="@/assets/images/header-down.png" class="msg-img">
-                    <span class="msg-text">
-                    {{t('headerTop.download')}}
-                    </span>
-                    <!-- <img
-                        src="@/assets/images/header-down-arrow.png"
-                        class="down-arrow-img"
-                        :style="{ transform: showDownloadMenu ? 'rotate(180deg)' : 'none', transition: 'transform 0.3s' }"
-                        /> -->
-                    <!-- <div v-if="showDownloadMenu" class="download-menu-card" @click.stop>
-                        <div class="download-menu-item" @click="goDownloadNoParam">
-                            <span>{{t('headerTop.ios')}}</span>
-                            <span class="arrow">&gt;</span>
-                        </div>
-                        <div class="download-menu-item" @click="goDownloadNoParam">
-                            <span>{{t('headerTop.android')}}</span>
-                        </div>
-                    </div> -->
-                </div>
-            </div>
-        </div>
+        <HeaderTop v-if="appSource == 5 || !appSource" />
         <div class="content">
             <div class="header">
                 <div class="header-left">

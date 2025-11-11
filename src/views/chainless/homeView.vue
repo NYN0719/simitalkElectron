@@ -544,33 +544,7 @@ const appSource = localStorage.getItem('appSource')
 
 <template>
     <div class="box">
-        <div class="header-top" v-if="appSource == 5 || !appSource">
-            <div class="header-top-content">
-                <div class="header-top-left">
-                    <img src="@/assets/images/header-top-logo.png" class="logo-img">
-                </div>
-                <div class="header-top-right" @click="goDownloadNoParam">
-                    <img src="@/assets/images/header-down.png" class="msg-img">
-                    <span class="msg-text">
-                    {{t('headerTop.download')}}
-                    </span>
-                    <!-- <img
-                        src="@/assets/images/header-down-arrow.png"
-                        class="down-arrow-img"
-                        :style="{ transform: showDownloadMenu ? 'rotate(180deg)' : 'none', transition: 'transform 0.3s' }"
-                        /> -->
-                    <!-- <div v-if="showDownloadMenu" class="download-menu-card" @click.stop>
-                        <div class="download-menu-item" @click="goDownloadNoParam">
-                            <span>{{t('headerTop.ios')}}</span>
-                            <span class="arrow">&gt;</span>
-                        </div>
-                        <div class="download-menu-item" @click="goDownloadNoParam">
-                            <span>{{t('headerTop.android')}}</span>
-                        </div>
-                    </div> -->
-                </div>
-            </div>
-        </div>
+        <HeaderTop v-if="appSource == 5 || !appSource" />
         <!-- <div class="header-down"  v-if="!getUrlParam('source')">
             <div class="header-down-text">
                 <span>{{t('headerTop.title')}}</span>
@@ -583,7 +557,10 @@ const appSource = localStorage.getItem('appSource')
             <div class="content">
                 <div class="community-header">
                     <div class="top">
-                        <img src="@/assets/images/NewCommunity.png" class="newTop">
+                        <div
+                            class="newTopBg"
+                            :style="{ backgroundImage: communityInfo?.headUrl ? `url(${communityInfo.headUrl})` : '' }"
+                        ></div>
                     </div>
                     <div class="center">
                         <div class="new-header">
@@ -2030,12 +2007,20 @@ const appSource = localStorage.getItem('appSource')
 }
 .top{
     width: 100%;
-    /* height: 300px; */
+    height: 300px;
 }
 .newTop {
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+.newTopBg{
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 .center {
