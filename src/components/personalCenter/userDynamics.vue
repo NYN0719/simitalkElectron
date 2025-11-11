@@ -1,10 +1,9 @@
 <script setup>
-import { ref, onMounted, onUnmounted, defineProps, computed } from "vue";
+import { ref, defineProps,computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import postContent from "@/components/overView/components/postContent.vue";
 import postActions from "@/components/overView/components/postActions.vue";
-import { getCommunityListNew } from "@/api/home";
 import { processTextWithLinks } from "@/utils";
 import { postTimeFormat } from "@/utils/formatTime";
 
@@ -12,18 +11,17 @@ const { t } = useI18n();
 const router = useRouter();
 
 const props = defineProps({
+  dynamicList: Array,
   userId: String,
 });
 
+const emit = defineEmits(['switchSort']);
 const activeSort = ref("latest"); // latest, hot
 const userPosts = ref([]);
 const loading = ref(false);
 const page = ref(1);
-const pagesize = ref(10);
 const hasMore = ref(true);
 const isLoadingMore = ref(false);
-let scrollTimer = null;
-const lastLoadTime = ref(0);
 
 // 排序菜单相关
 const showSortMenu = ref(false);
@@ -43,7 +41,8 @@ const switchSort = (sort) => {
   activeSort.value = sort;
   page.value = 1;
   hasMore.value = true;
-  fetchUserPosts(false);
+  emit('switchSort', sort);
+
 };
 
 // 显示排序菜单
@@ -59,7 +58,8 @@ const handleSortChange = (value) => {
   // 重新加载数据
   page.value = 1;
   hasMore.value = true;
-  fetchUserPosts(false);
+  emit('switchSort', sortField.value);
+
 };
 
 // 关闭排序菜单
@@ -73,68 +73,7 @@ const currentSortLabel = computed(() => {
   return option ? option.label : '最新';
 });
 
-// 获取用户动态列表
-const fetchUserPosts = async (isAppend = false) => {
-  if (loading.value) return;
 
-  try {
-    loading.value = true;
-    if (isAppend) isLoadingMore.value = true;
-
-    const params = {
-      page: page.value,
-      size: pagesize.value,
-      sortField: sortField.value
-    };
-
-    // 如果传入了 userId，添加到参数中
-    if (props.userId) {
-      params.userId = props.userId;
-    }
-
-    const response = await getCommunityListNew(params);
-
-    if (response?.data?.content?.data) {
-      const data = response.data.content.data;
-      console.log("data", data);
-      
-      // 尝试多种数据结构
-      let articles = [];
-      if (data.list && Array.isArray(data.list)) {
-        // 如果直接有 list 字段
-        articles = data.list;
-      } else if (typeof data === 'object') {
-        // 如果是对象，尝试获取数组
-        const communityList = Object.values(data);
-        if (communityList[3] && Array.isArray(communityList[3])) {
-          articles = communityList[3];
-        }
-      }
-      
-      if (isAppend) {
-        userPosts.value = [...userPosts.value, ...articles];
-      } else {
-        userPosts.value = articles;
-      }
-      
-      hasMore.value = articles.length === pagesize.value;
-    } else {
-      if (!isAppend) {
-        userPosts.value = [];
-      }
-      hasMore.value = false;
-    }
-  } catch (error) {
-    console.error("获取用户动态失败:", error);
-    if (!isAppend) {
-      userPosts.value = [];
-    }
-    hasMore.value = false;
-  } finally {
-    loading.value = false;
-    isLoadingMore.value = false;
-  }
-};
 
 // 节流函数
 const throttle = (func, delay) => {
@@ -147,31 +86,7 @@ const throttle = (func, delay) => {
   };
 };
 
-// 滚动事件处理
-const handleScroll = () => {
-  const scrollTop = window.scrollY || document.documentElement.scrollTop;
-  const windowHeight = window.innerHeight;
-  const docHeight = document.documentElement.scrollHeight;
 
-  if (
-    !loading.value &&
-    !isLoadingMore.value &&
-    hasMore.value &&
-    scrollTop + windowHeight >= docHeight - 100
-  ) {
-    if (Date.now() - lastLoadTime.value < 1500) {
-      return;
-    }
-    lastLoadTime.value = Date.now();
-
-    const nextPage = page.value + 1;
-    page.value = nextPage;
-
-    setTimeout(() => {
-      fetchUserPosts(true);
-    }, 100);
-  }
-};
 
 // 跳转到帖子详情
 const goToDetails = (item) => {
@@ -183,20 +98,6 @@ const goToDetails = (item) => {
   router.push({ name: "articledetail", params: { id: item.articleId } });
 };
 
-// 处理用户点击
-const handleUserClick = () => {
-  // 在个人中心页面，点击用户卡片不做任何操作
-  console.log("当前在个人中心页面");
-};
-
-onMounted(() => {
-  fetchUserPosts(false);
-  window.addEventListener("scroll", throttle(handleScroll, 16));
-});
-
-onUnmounted(() => {
-  window.removeEventListener("scroll", handleScroll);
-});
 </script>
 
 <template>
@@ -220,9 +121,10 @@ onUnmounted(() => {
 
     <div class="posts-list">
       <div
-        v-for="(item, index) in userPosts"
+        v-for="(item, index) in dynamicList"
         class="post-item"
         :key="index"
+        :ref="`postItem${index}`"
         @click="goToDetails(item)"
       >
         <div class="post-item-header">
@@ -240,17 +142,16 @@ onUnmounted(() => {
               {{ postTimeFormat(item.createTime) }}
             </span>
           </div>
-        <el-dropdown trigger="click">
-            <span class="operation" @click.stop>
-                <img src="@/assets/images/card-menu.png"  class="operation-icon" />
-            </span>
-            <template #dropdown>
-            <el-dropdown-menu>
-                <el-dropdown-item>举报</el-dropdown-item>
-            </el-dropdown-menu>
-            </template>
-        </el-dropdown>
-         
+          <el-dropdown trigger="click"  :persistent="false">
+              <span class="operation" @click.stop>
+                  <img src="@/assets/images/card-menu.png"  class="operation-icon" />
+              </span>
+              <template #dropdown>
+                <el-dropdown-menu>
+                    <el-dropdown-item>举报</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+          </el-dropdown>
         </div>
         <postContent
           :contentPreview="item.contentPreview"
