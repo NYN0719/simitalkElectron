@@ -11,6 +11,11 @@ const routes = [
     // 当跳转到 homeView 时，实际会跳转到 home（主页）
   },
   {
+    path: '/topic',
+    name: 'topic',
+    component: () => import('../components/overView/topic.vue')
+  },
+  {
     path: '/appdownload',
     name: 'appdownload',
     component: () => import('../views/chainless/downView.vue')

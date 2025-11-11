@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted ,nextTick} from 'vue'
+import { ref, onMounted, onUnmounted ,nextTick, watch} from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getTopicList, getCommunityListNew } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
@@ -15,6 +15,7 @@ const topicLoading = ref(false) // 话题列表加载状态
 const loading = ref(false) // 帖子列表加载状态
 const activeTab = ref('newest') // 默认选中"最新"
 const selectedTopicId = ref(null) // 选中的话题ID
+const externalTopicName = ref('') // 从路由带入的话题名
 const userInfo = ref([]) // 帖子列表数据
 const page = ref(1)
 const pagesize = ref(10)
@@ -114,6 +115,11 @@ const processTextWithLinks = (text) => {
     })
 }
 
+// 跳转到话题页面
+const goToTopicPage = () => {
+    router.push({ name: 'topic' })
+}
+
 // 获取话题列表
 const fetchTopicList = async () => {
     try {
@@ -153,6 +159,9 @@ const fetchCommunityList = async (isOfficial = false, isAppend = false) => {
             if (selectedTopic && selectedTopic.topicName) {
                 params.topics = [selectedTopic.topicName]
             }
+        } else if (externalTopicName.value) {
+            // 来自话题页的外部话题过滤
+            params.topics = [externalTopicName.value]
         }
 
         const response = await getCommunityListNew(params)
@@ -294,12 +303,27 @@ const throttledHandleScroll = throttle(handleScroll, 16)
 // 组件挂载时获取数据
 onMounted(() => {
     fetchTopicList()
+    // 首次根据路由topicName过滤
+    if (route?.query?.topicName) {
+        externalTopicName.value = String(route.query.topicName)
+    }
     fetchCommunityList(false, false)
     
     // 添加滚动监听 - 使用 16ms 节流
     window.addEventListener('scroll', throttledHandleScroll)
 })
 
+// 监听路由 query 的话题名变化，保持与话题页点击逻辑一致
+watch(() => route.query.topicName, (newVal) => {
+    if (typeof newVal === 'string' && newVal.trim()) {
+        externalTopicName.value = newVal
+    } else {
+        externalTopicName.value = ''
+    }
+    page.value = 1
+    hasMore.value = true
+    fetchCommunityList(false, false)
+})
 // 组件卸载时移除监听
 onUnmounted(() => {
     window.removeEventListener('scroll', throttledHandleScroll)
@@ -328,13 +352,13 @@ onUnmounted(() => {
                     v-for="topic in topicList" 
                     :key="topic.primaryId || topic._id" 
                     class="topic-item"
-                    :class="{ active: selectedTopicId === (topic.primaryId || topic._id) }"
+                    :class="{ active: selectedTopicId === (topic.primaryId || topic._id) || (!!externalTopicName && topic.topicName === externalTopicName) }"
                     @click="selectTopic(topic.primaryId || topic._id)"
                 >
                     {{ topic.topicName }}
                 </div>
             </div>
-            <div class="more-topic">
+            <div class="more-topic" @click="goToTopicPage">
                 更多
             </div>
         </div>
