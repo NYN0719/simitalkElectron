@@ -18,6 +18,10 @@ const topicLoading = ref(false) // 话题加载状态
 const postList = ref([]) // 帖子列表
 const postLoading = ref(false) // 帖子加载状态
 
+// 排序相关状态
+const showSortMenu = ref(false) // 控制排序菜单显示
+const sortField = ref(1) // 1:最热, 2:最新（默认最新）
+
 // 筛选器选项列表
 const filterItems = ref([
     { id: 1, name: '社区主页' },
@@ -185,7 +189,18 @@ const processTextWithLinks = (text) => {
 const fetchTopicList = async (communityId) => {
     try {
         topicLoading.value = true
-        const response = await getTopicList({ communityId })
+        const params = {
+            communityId,
+            page: 1,
+            limit: 7
+        }
+        
+        // 如果有选择排序方式，添加 sortFieId 参数
+        if (sortField.value) {
+            params.sortField = sortField.value
+        }
+        
+        const response = await getTopicList(params)
         
         if (response?.data?.content?.data) {
             const data = response.data.content.data
@@ -243,7 +258,7 @@ const fetchPostList = async (communityId, topicId = null) => {
         const params = {
             page: 1,
             size: 20,
-            sortField: 1, // 1:最新,2:最热
+            sortField: 2, // 固定为2（最新），不受话题排序影响
             communityId: communityId
         }
         
@@ -319,6 +334,30 @@ const handleAction = (item, type) => {
     console.log('操作类型:', type, '帖子:', item)
 }
 
+// 排序相关函数
+const handleSortClick = () => {
+    showSortMenu.value = true
+}
+
+const handleSortChange = (type) => {
+    if (type === 'hot') {
+        sortField.value = 1 // 最热
+    } else if (type === 'new') {
+        sortField.value = 2 // 最新
+    }
+    
+    showSortMenu.value = false
+    
+    // 只重新加载话题列表
+    if (selectedCommunityId.value) {
+        fetchTopicList(selectedCommunityId.value)
+    }
+}
+
+const closeSortMenu = () => {
+    showSortMenu.value = false
+}
+
 // 点击用户信息 - 跳转到 communityAdmin 展示用户数据
 const goToPersonalCenter = (item) => {
     const userId = item.userId || item.userName
@@ -382,7 +421,7 @@ onMounted(() => {
                 <div class="topic-all">
                     社区话题
                 </div>
-                <div class="topic-img">
+                <div class="topic-img" @click="handleSortClick">
                     <img src="@/assets/images/new-sort.png" class="topic-img">
                 </div>
             </div>
@@ -432,6 +471,25 @@ onMounted(() => {
             </div>
         </div>
     </div>
+
+    <!-- 底部排序菜单 -->
+    <transition name="fade">
+        <div v-if="showSortMenu" class="sort-menu-mask" @click="closeSortMenu">
+            <transition name="slide-up">
+                <div v-if="showSortMenu" class="sort-menu-content" @click.stop>
+                    <div class="sort-menu-item" @click="handleSortChange('hot')">
+                        最热
+                    </div>
+                    <div class="sort-menu-item" @click="handleSortChange('new')">
+                        最新
+                    </div>
+                    <div class="sort-menu-item sort-menu-cancel" @click="closeSortMenu">
+                        取消
+                    </div>
+                </div>
+            </transition>
+        </div>
+    </transition>
 </template>
 
 <style scoped>
@@ -747,6 +805,75 @@ onMounted(() => {
     padding: 60px 20px;
     color: #999;
     font-size: 16px;
+}
+
+/* 排序菜单样式 */
+.sort-menu-mask {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    display: flex;
+    align-items: flex-end;
+}
+
+.sort-menu-content {
+    width: 100%;
+    background-color: #fff;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.sort-menu-item {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #333;
+    cursor: pointer;
+  
+}
+
+.sort-menu-item:active {
+    background-color: #f5f5f5;
+}
+
+.sort-menu-cancel {
+    color: #666;
+    margin-top: 8px;
+    border-bottom: none;
+}
+
+/* 淡入淡出动画 */
+.fade-enter-active, .fade-leave-active {
+    transition: opacity 0.3s;
+}
+
+.fade-enter-from, .fade-leave-to {
+    opacity: 0;
+}
+
+/* 上滑动画 */
+.slide-up-enter-active, .slide-up-leave-active {
+    transition: transform 0.3s ease-out;
+}
+
+.slide-up-enter-from, .slide-up-leave-to {
+    transform: translateY(100%);
+}
+
+/* 为排序图标添加点击效果 */
+.topic-img {
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.topic-img:active {
+    opacity: 0.6;
 }
 </style>
 

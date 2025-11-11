@@ -1,8 +1,13 @@
 import request from './request'
 import qs from 'qs';
 // 获取话题列表
-export function getTopicList(params) {
-  return request.post('/webApi/popularTitleInfo', null, { params })
+export function getTopicList(params = {}) {
+  const defaultParams = {
+    page: 1,
+    limit: 7,
+    ...params
+  }
+  return request.post('/webApi/popularTitleInfo', null, { params: defaultParams })
 }
 
 // 获取帖子列表
@@ -195,6 +200,15 @@ export function getAllCommunityList(limit = 7) {
     params: {
       limit: limit
     },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded'
+    }
+  });
+}
+
+//获取所有认证相关信息
+export function getAuth() {
+  return request.get('/webApi/getAuth', {
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded'
     }

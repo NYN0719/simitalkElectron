@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, defineProps } from "vue";
+import { ref, onMounted, onUnmounted, defineProps, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import postContent from "@/components/overView/components/postContent.vue";
@@ -11,7 +11,7 @@ import { postTimeFormat } from "@/utils/formatTime";
 const { t } = useI18n();
 const router = useRouter();
 
-defineProps({
+const props = defineProps({
   userId: String,
 });
 
@@ -25,6 +25,19 @@ const isLoadingMore = ref(false);
 let scrollTimer = null;
 const lastLoadTime = ref(0);
 
+// 排序菜单相关
+const showSortMenu = ref(false);
+const sortField = ref(1); // 1:最新, 2:点赞, 3:评论, 4:收藏, 5:观看时长, 6:浏览量
+
+// 排序选项列表
+const sortOptions = [
+  { label: '最新', value: 1 },
+  { label: '点赞', value: 2 },
+  { label: '评论', value: 3 },
+  { label: '浏览量', value: 6 },
+  { label: '观看时长', value: 5 }
+];
+
 // 切换排序
 const switchSort = (sort) => {
   activeSort.value = sort;
@@ -32,6 +45,33 @@ const switchSort = (sort) => {
   hasMore.value = true;
   fetchUserPosts(false);
 };
+
+// 显示排序菜单
+const handleSortClick = () => {
+  showSortMenu.value = true;
+};
+
+// 选择排序方式
+const handleSortChange = (value) => {
+  sortField.value = value;
+  showSortMenu.value = false;
+  
+  // 重新加载数据
+  page.value = 1;
+  hasMore.value = true;
+  fetchUserPosts(false);
+};
+
+// 关闭排序菜单
+const closeSortMenu = () => {
+  showSortMenu.value = false;
+};
+
+// 获取当前排序文本
+const currentSortLabel = computed(() => {
+  const option = sortOptions.find(opt => opt.value === sortField.value);
+  return option ? option.label : '最新';
+});
 
 // 获取用户动态列表
 const fetchUserPosts = async (isAppend = false) => {
@@ -41,32 +81,49 @@ const fetchUserPosts = async (isAppend = false) => {
     loading.value = true;
     if (isAppend) isLoadingMore.value = true;
 
-    // TODO: 调用API获取用户动态
-    // const params = {
-    //     userId: userId,
-    //     page: page.value,
-    //     size: pagesize.value,
-    //     sortField: activeSort.value === 'latest' ? 1 : 2
-    // }
-    // const response = await getUserPosts(params)
-    const response = await getCommunityListNew();
+    const params = {
+      page: page.value,
+      size: pagesize.value,
+      sortField: sortField.value
+    };
 
-    if (response.data?.content?.data) {
+    // 如果传入了 userId，添加到参数中
+    if (props.userId) {
+      params.userId = props.userId;
+    }
+
+    const response = await getCommunityListNew(params);
+
+    if (response?.data?.content?.data) {
       const data = response.data.content.data;
       console.log("data", data);
-      // 过滤出有 topicName 的话题
-      userPosts.value = data.list;
+      
+      // 尝试多种数据结构
+      let articles = [];
+      if (data.list && Array.isArray(data.list)) {
+        // 如果直接有 list 字段
+        articles = data.list;
+      } else if (typeof data === 'object') {
+        // 如果是对象，尝试获取数组
+        const communityList = Object.values(data);
+        if (communityList[3] && Array.isArray(communityList[3])) {
+          articles = communityList[3];
+        }
+      }
+      
+      if (isAppend) {
+        userPosts.value = [...userPosts.value, ...articles];
+      } else {
+        userPosts.value = articles;
+      }
+      
+      hasMore.value = articles.length === pagesize.value;
+    } else {
+      if (!isAppend) {
+        userPosts.value = [];
+      }
+      hasMore.value = false;
     }
-    // 模拟数据
-    const mockData = [];
-
-    // if (isAppend) {
-    //     userPosts.value = [...userPosts.value, ...mockData]
-    // } else {
-    //     userPosts.value = mockData
-    // }
-
-    hasMore.value = mockData.length === pagesize.value;
   } catch (error) {
     console.error("获取用户动态失败:", error);
     if (!isAppend) {
@@ -149,12 +206,11 @@ onUnmounted(() => {
       <div class="sort-tabs">
         <div
           class="sort-tab"
-          :class="{ active: activeSort === 'latest' }"
-          @click="switchSort('latest')"
+          :class="{ active: true }"
+          @click="handleSortClick"
         >
-          {{ t("personalCenter.latestSort") }}
+          {{ currentSortLabel }}
           <img
-            v-if="activeSort === 'latest'"
             src="@/assets/images/new-sort.png"
             class="sort-icon"
           />
@@ -228,6 +284,28 @@ onUnmounted(() => {
       </div>
     </div>
   </div>
+
+  <!-- 底部排序菜单 -->
+  <transition name="fade">
+    <div v-if="showSortMenu" class="sort-menu-mask" @click="closeSortMenu">
+      <transition name="slide-up">
+        <div v-if="showSortMenu" class="sort-menu-content" @click.stop>
+          <div
+            v-for="option in sortOptions"
+            :key="option.value"
+            class="sort-menu-item"
+            :class="{ 'sort-menu-item-active': sortField === option.value }"
+            @click="handleSortChange(option.value)"
+          >
+            {{ option.label }}
+          </div>
+          <div class="sort-menu-item sort-menu-cancel" @click="closeSortMenu">
+            取消
+          </div>
+        </div>
+      </transition>
+    </div>
+  </transition>
 </template>
 
 <style scoped>
@@ -375,5 +453,86 @@ onUnmounted(() => {
 .operation-icon {
   width: 24px;
   height: 24px;
+}
+
+/* 排序菜单样式 */
+.sort-menu-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sort-menu-content {
+  width: 100%;
+  background-color: #fff;
+  border-radius: 20px 20px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.sort-menu-item {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: #333;
+  cursor: pointer;
+}
+
+.sort-menu-item:active {
+  background-color: #f5f5f5;
+}
+
+.sort-menu-item-active {
+  color: #3D8AF5;
+  font-weight: 500;
+}
+
+.sort-menu-cancel {
+  color: #666;
+  margin-top: 8px;
+  border-top: 8px solid #f0f0f0;
+}
+
+/* 淡入淡出动画 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* 上滑动画 */
+.slide-up-enter-active,
+.slide-up-leave-active {
+  transition: transform 0.3s ease-out;
+}
+
+.slide-up-enter-from,
+.slide-up-leave-to {
+  transform: translateY(100%);
+}
+
+/* 为排序图标添加点击效果 */
+.sort-icon {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.sort-tab {
+  cursor: pointer;
+}
+
+.sort-tab:active {
+  opacity: 0.6;
 }
 </style>
