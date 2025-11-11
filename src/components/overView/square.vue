@@ -147,7 +147,6 @@ const fetchCommunityList = async (isOfficial = false, isAppend = false) => {
             sortField: sortField.value,
             // communityId: communityId.value
         }
-        
         // 如果选中了话题，添加话题参数
         if (selectedTopicId.value) {
             const selectedTopic = topicList.value.find(t => (t.primaryId || t._id) === selectedTopicId.value)
@@ -252,6 +251,7 @@ const goDownload = (articleId = null) => {
 // 跳转到个人中心页面 - 跳转到 communityAdmin 展示用户数据
 const goToPersonalCenter = (item) => {
     const userId = item.userId || item.userName
+    const communityId = item.communityId
     if (!userId) {
         console.warn('用户ID不存在')
         return
@@ -260,7 +260,8 @@ const goToPersonalCenter = (item) => {
     router.push({
         name: 'communityAdmin',
         query: {
-            userId: userId
+            userId: userId,
+            communityId: communityId
         }
     })
 }
@@ -288,6 +289,7 @@ const goToDetails = (item) => {
     })
 }
 
+const throttledHandleScroll = throttle(handleScroll, 16)
 
 // 组件挂载时获取数据
 onMounted(() => {
@@ -295,12 +297,12 @@ onMounted(() => {
     fetchCommunityList(false, false)
     
     // 添加滚动监听 - 使用 16ms 节流
-    window.addEventListener('scroll', throttle(handleScroll, 16))
+    window.addEventListener('scroll', throttledHandleScroll)
 })
 
 // 组件卸载时移除监听
 onUnmounted(() => {
-    window.removeEventListener('scroll', handleScroll)
+    window.removeEventListener('scroll', throttledHandleScroll)
 })
 </script>
 

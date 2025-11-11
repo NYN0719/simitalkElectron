@@ -87,6 +87,7 @@ const goToCommunity = (event) => {
     justify-content: space-between;
     width: 95%;
     margin-top: 10px;
+    cursor: pointer;
 }
 
 .personal-info {

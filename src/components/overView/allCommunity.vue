@@ -322,6 +322,7 @@ const handleAction = (item, type) => {
 // 点击用户信息 - 跳转到 communityAdmin 展示用户数据
 const goToPersonalCenter = (item) => {
     const userId = item.userId || item.userName
+    const communityId = item.communityId
     if (!userId) {
         console.warn('用户ID不存在')
         return
@@ -330,7 +331,8 @@ const goToPersonalCenter = (item) => {
     router.push({
         name: 'communityAdmin',
         query: {
-            userId: userId
+            userId: userId,
+            communityId: communityId
         }
     })
 }

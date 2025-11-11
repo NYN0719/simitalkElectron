@@ -1,119 +1,33 @@
 <script setup>
-import { ref, onMounted, onUnmounted, defineProps } from "vue";
+import { ref, defineProps } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import postContent from "@/components/overView/components/postContent.vue";
 import postActions from "@/components/overView/components/postActions.vue";
-import { getCommunityListNew } from "@/api/home";
 import { processTextWithLinks } from "@/utils";
 import { postTimeFormat } from "@/utils/formatTime";
 
 const { t } = useI18n();
 const router = useRouter();
 
-defineProps({
-  userId: String,
+const props = defineProps({
+  dynamicList: Array,
 });
 
+const emit = defineEmits(['switchSort']);
 const activeSort = ref("latest"); // latest, hot
 const userPosts = ref([]);
 const loading = ref(false);
 const page = ref(1);
-const pagesize = ref(10);
 const hasMore = ref(true);
 const isLoadingMore = ref(false);
-let scrollTimer = null;
-const lastLoadTime = ref(0);
 
 // 切换排序
 const switchSort = (sort) => {
   activeSort.value = sort;
   page.value = 1;
   hasMore.value = true;
-  fetchUserPosts(false);
-};
-
-// 获取用户动态列表
-const fetchUserPosts = async (isAppend = false) => {
-  if (loading.value) return;
-
-  try {
-    loading.value = true;
-    if (isAppend) isLoadingMore.value = true;
-
-    // TODO: 调用API获取用户动态
-    // const params = {
-    //     userId: userId,
-    //     page: page.value,
-    //     size: pagesize.value,
-    //     sortField: activeSort.value === 'latest' ? 1 : 2
-    // }
-    // const response = await getUserPosts(params)
-    const response = await getCommunityListNew();
-
-    if (response.data?.content?.data) {
-      const data = response.data.content.data;
-      console.log("data", data);
-      // 过滤出有 topicName 的话题
-      userPosts.value = data.list;
-    }
-    // 模拟数据
-    const mockData = [];
-
-    // if (isAppend) {
-    //     userPosts.value = [...userPosts.value, ...mockData]
-    // } else {
-    //     userPosts.value = mockData
-    // }
-
-    hasMore.value = mockData.length === pagesize.value;
-  } catch (error) {
-    console.error("获取用户动态失败:", error);
-    if (!isAppend) {
-      userPosts.value = [];
-    }
-    hasMore.value = false;
-  } finally {
-    loading.value = false;
-    isLoadingMore.value = false;
-  }
-};
-
-// 节流函数
-const throttle = (func, delay) => {
-  return (...args) => {
-    if (scrollTimer) return;
-    scrollTimer = setTimeout(() => {
-      func.apply(this, args);
-      scrollTimer = null;
-    }, delay);
-  };
-};
-
-// 滚动事件处理
-const handleScroll = () => {
-  const scrollTop = window.scrollY || document.documentElement.scrollTop;
-  const windowHeight = window.innerHeight;
-  const docHeight = document.documentElement.scrollHeight;
-
-  if (
-    !loading.value &&
-    !isLoadingMore.value &&
-    hasMore.value &&
-    scrollTop + windowHeight >= docHeight - 100
-  ) {
-    if (Date.now() - lastLoadTime.value < 1500) {
-      return;
-    }
-    lastLoadTime.value = Date.now();
-
-    const nextPage = page.value + 1;
-    page.value = nextPage;
-
-    setTimeout(() => {
-      fetchUserPosts(true);
-    }, 100);
-  }
+  emit('switchSort', sort);
 };
 
 // 跳转到帖子详情
@@ -126,20 +40,6 @@ const goToDetails = (item) => {
   router.push({ name: "articledetail", params: { id: item.articleId } });
 };
 
-// 处理用户点击
-const handleUserClick = () => {
-  // 在个人中心页面，点击用户卡片不做任何操作
-  console.log("当前在个人中心页面");
-};
-
-onMounted(() => {
-  fetchUserPosts(false);
-  window.addEventListener("scroll", throttle(handleScroll, 16));
-});
-
-onUnmounted(() => {
-  window.removeEventListener("scroll", handleScroll);
-});
 </script>
 
 <template>
@@ -164,9 +64,10 @@ onUnmounted(() => {
 
     <div class="posts-list">
       <div
-        v-for="(item, index) in userPosts"
+        v-for="(item, index) in dynamicList"
         class="post-item"
         :key="index"
+        :ref="`postItem${index}`"
         @click="goToDetails(item)"
       >
         <div class="post-item-header">
@@ -184,17 +85,16 @@ onUnmounted(() => {
               {{ postTimeFormat(item.createTime) }}
             </span>
           </div>
-        <el-dropdown trigger="click">
-            <span class="operation" @click.stop>
-                <img src="@/assets/images/card-menu.png"  class="operation-icon" />
-            </span>
-            <template #dropdown>
-            <el-dropdown-menu>
-                <el-dropdown-item>举报</el-dropdown-item>
-            </el-dropdown-menu>
-            </template>
-        </el-dropdown>
-         
+          <el-dropdown trigger="click"  :persistent="false">
+              <span class="operation" @click.stop>
+                  <img src="@/assets/images/card-menu.png"  class="operation-icon" />
+              </span>
+              <template #dropdown>
+                <el-dropdown-menu>
+                    <el-dropdown-item>举报</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+          </el-dropdown>
         </div>
         <postContent
           :contentPreview="item.contentPreview"

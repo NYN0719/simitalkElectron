@@ -53,7 +53,9 @@ const currentSortLabel = computed(() => {
 const communityCount = computed(() => {
   return myCommunityList.value.length
 })
-
+const communityId = computed(() => {
+  return getUrlParam('communityId') || route.query.communityId || 1
+})
 // 处理弹窗显示
 const handleShowDialog = () => {
     // 显示弹窗逻辑
@@ -552,6 +554,15 @@ const handleMenu = () => {
     console.log('打开菜单')
     goDownload()
 }
+
+// 切换排序
+const switchSort = (sort) => {
+  sortField.value = sort;
+  pageNum.value = 1;
+  hasMore.value = true;
+  fetchCommunityList(userInfo.value.userId, false);
+};
+
 </script>
 
 <template>
@@ -619,7 +630,7 @@ const handleMenu = () => {
                 </div>
             </div>
             <!-- 用户动态列表 -->
-            <UserDynamics :userId="userInfo?.userId" />
+            <UserDynamics :dynamicList="dynamicList" @switchSort="switchSort" />
         </div>
         
         <!-- 滚动按钮 -->

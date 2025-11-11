@@ -54,6 +54,17 @@ initOssBaseUrl().finally(() => {
     })
     app.use(router)
     app.config.globalProperties.$getUrlParam = getUrlParam
+    
+    // 过滤 Element Plus 内部组件的 ref_key 警告
+    app.config.warnHandler = (msg, instance, trace) => {
+        // 忽略 Element Plus 内部组件的 ref_key 警告
+        if (msg && msg.includes('Extraneous non-props attributes (ref_key)')) {
+            return
+        }
+        // 其他警告正常输出
+        console.warn(msg, trace)
+    }
+    
     app.mount('#app')
 })
 
