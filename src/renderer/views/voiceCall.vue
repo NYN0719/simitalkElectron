@@ -237,11 +237,11 @@ async function getToken() {
 }
 
 onMounted(async () => {
-    ipcRenderer.send("voice-call-busy",{
-                    time: time.value,
-                    isAccept: isAccept.value
-                })
-                return;
+    // ipcRenderer.send("voice-call-busy",{
+    //     time: time.value,
+    //     isAccept: isAccept.value
+    // })
+    // return;
     await getDeviceList();
     if(isSelf.value){
         await createChatRoom();
