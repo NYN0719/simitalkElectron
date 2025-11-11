@@ -2,7 +2,7 @@
     <div class="container">
         <div class="bg">
             <img
-                :src="userAvatar"
+                :src="`file://${userAvatar}`"
                 class="bg-image"
                 alt=""
                 draggable="false"
@@ -607,9 +607,9 @@ async function startHeartBeat(){
 }
 .bg{
     img{
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
+        width: 100vw;
+        height: 100vh;
+        object-fit: fill;
     }
 }
 .dragArea{
