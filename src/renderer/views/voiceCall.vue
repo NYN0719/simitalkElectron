@@ -572,7 +572,7 @@ async function startHeartBeat(){
             if(res.resultCode == 200){
                 console.log("voice: heartBeat success");
             }else{
-                consonle.log("voice: heartBeat failed", res);
+                console.log("voice: heartBeat failed", res);
                 createMessage("通话异常");
                 setTimeout(() => {
                     ipcRenderer.send("voice-call-stop",{
