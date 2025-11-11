@@ -219,9 +219,11 @@ async function getToken() {
             rtc.client.renewToken(options.token);
         }else{
             startCall();
-            ipcRenderer.send("voice-call-start",{
-                callId: callId,
-            });
+            if(isSelf.value){
+                ipcRenderer.send("voice-call-init-callId",{
+                    callId: callId,
+                });
+            }
         }
         
     }else{
@@ -290,6 +292,7 @@ async function createChatRoom(){
         role: 1,
     })
     if(res){
+        console.log("voice: createChatRoom", JSON.stringify(res));
         if(res.resultCode == 200){
             callId = res.content.callId;
         }else if(res.resultCode == 12001){
@@ -301,8 +304,7 @@ async function createChatRoom(){
                 })
             },1000*3);
             
-        }
-        if(res.resultCode == 12000){
+        }else if(res.resultCode == 12000){
             createMessage("您已在通话中");
             setTimeout(() => {
                 ipcRenderer.send("voice-call-stop",{
@@ -561,14 +563,16 @@ async function startHeartBeat(){
     }
     
     setInterval(async () => {
-        console.log("voice: heartBeat");
+        
         const res = await useAsyncData("heartBeat", {
             callId,
         })
+        console.log("voice: heartBeat", callId,JSON.stringify(res));
         if(res){
             if(res.resultCode == 200){
                 console.log("voice: heartBeat success");
             }else{
+                consonle.log("voice: heartBeat failed", res);
                 createMessage("通话异常");
                 setTimeout(() => {
                     ipcRenderer.send("voice-call-stop",{

@@ -59,10 +59,10 @@ ipcMain.on('voice-call-start', async (event, data) => {
     voiceCall.channel = channel;
     voiceCall.thirdID = thirdID;
     voiceCall.messageId = messageIdGenerator();
-    voiceCall.sendMessage({
-        state: 1,
-        time: 0,
-    });
+    // voiceCall.sendMessage({
+    //     state: 1,
+    //     time: 0,
+    // });
     // voiceCall.addLocalData({"callState":1,"callTime":0,"channelName":channel});
     voiceCall.openVoiceWindow();
 
@@ -71,7 +71,7 @@ ipcMain.on('voice-call-start', async (event, data) => {
 });
 
 ipcMain.on('voice-call-stop', async (event, data) => {
-    console.log(data);
+    console.log('voice-call-stop',data);
     if (!voiceCall) return;
 
     // 清除超时计时器
@@ -118,7 +118,7 @@ ipcMain.on('voice-call-status', async (event, data) => {
     }
 })
 
-ipcMain.on('voice-call-start', async (event, data) => {
+ipcMain.on('voice-call-init-callId', async (event, data) => {
     if (!voiceCall) return;
     voiceCall.callId = data.callId;
     voiceCall.sendMessage({
