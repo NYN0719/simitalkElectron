@@ -98,5 +98,10 @@ export default {
       method: "post",
       url: "/webApi/getUserCommunityList",
       authUrl: "/webApi/getUserCommunityList"
+    },
+    getTopicListNew: {
+      method: "post",
+      url: "/webApi/topicList",
+      authUrl: "/webApi/topicList"
     }
   }

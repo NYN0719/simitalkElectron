@@ -4,6 +4,11 @@ export function getTopicList(data) {
   return useAsyncData('getTopicList', data)
 }
 
+//获取话题列表（统计广场+社区话题讨论量，topic.vue专用）
+export function getTopicListNew(data) {
+  return useAsyncData('getTopicListNew', data)
+}
+
 // 获取帖子列表
 export function getCommunityList(data) {
   return useAsyncData('getCommunityList', data)

@@ -9,6 +9,7 @@ import { isMobile } from '@/utils/isMobile'
 import { getUrlParam } from '@/utils/getUrlParam'
 import UserProfileHeader from '@/components/personalCenter/userProfileHeader.vue'
 import UserDynamics from '@/components/personalCenter/userDynamics.vue'
+import ScrollButtons from '@/components/common/ScrollButtons.vue'
 
 
 const route = useRoute()
@@ -203,19 +204,12 @@ const handleLinkClick = (event, url) => {
   window.open(url, '_blank', 'noopener,noreferrer')
 }
 
-// 滚动按钮功能
-const showScrollButtons = ref(false)
-const showTopButton = ref(false)
-const showDownButton = ref(false)
 
 // 触底加载函数
 const handleScroll = () => {
   const scrollTop = window.pageYOffset || document.documentElement.scrollTop
   const windowHeight = window.innerHeight
   const documentHeight = document.documentElement.scrollHeight
-  
-  // 处理滚动按钮显示/隐藏
-  handleScrollButtonsVisibility()
   
   // 距离底部100px时触发加载
   if (scrollTop + windowHeight >= documentHeight - 100) {
@@ -236,39 +230,6 @@ const handleScroll = () => {
   }
 }
 
-// 监听滚动显示/隐藏按钮
-const handleScrollButtonsVisibility = () => {
-  const scrollTop = window.scrollY || document.documentElement.scrollTop
-  const windowHeight = window.innerHeight
-  const docHeight = document.documentElement.scrollHeight
-  
-  // TOP按钮：滚动超过60px时显示
-  showTopButton.value = scrollTop > 60
-  
-  // 向下按钮：在页面顶部显示，距离底部100px时隐藏
-  showDownButton.value = scrollTop + windowHeight < docHeight - 100
-  
-  // 只有当至少有一个按钮需要显示时才显示按钮组
-  showScrollButtons.value = showTopButton.value || showDownButton.value
-}
-
-// 回到顶部
-const scrollToTop = () => {
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
-  })
-}
-
-// 向下滚动一页
-const scrollDown = () => {
-  const windowHeight = window.innerHeight
-  const currentScroll = window.scrollY || document.documentElement.scrollTop
-  window.scrollTo({
-    top: currentScroll + windowHeight,
-    behavior: 'smooth'
-  })
-}
 
 // 返回上一页
 const goBack = () => {
@@ -478,8 +439,6 @@ onMounted(() => {
   fetchMyCommunity()
   // 添加滚动监听
   window.addEventListener('scroll', throttledHandleScroll)
-  // 初始化滚动按钮状态
-  handleScrollButtonsVisibility()
   
 })
 
@@ -633,16 +592,7 @@ const switchSort = (sort) => {
         </div>
         
         <!-- 滚动按钮 -->
-        <transition name="fade">
-            <div v-if="showScrollButtons" class="scroll-buttons">
-                <div v-if="showTopButton" class="scroll-btn top-btn" @click="scrollToTop">
-                    <img src="@/assets/images/upPage.png" class="top-btn-img">
-                </div>
-                <div v-if="showDownButton" class="scroll-btn down-btn" @click="scrollDown">
-                    <img src="@/assets/images/nextPage.png" class="top-btn-img">
-                </div>
-            </div>
-        </transition>
+        <ScrollButtons />
         
     </div>
     
@@ -662,7 +612,6 @@ const switchSort = (sort) => {
 .box {
     width: 100%;
     height: 100%;
-    overflow: auto;
     background: #F6F6F6;
 }
 
@@ -670,16 +619,22 @@ const switchSort = (sort) => {
     max-width: 768px;
     background: #FFF;
     margin: 0 auto;
+    position: relative;
 }
 
 .back {
     cursor: pointer;
-    width: 95%;
-    margin: 0 auto;
+    width: 100%;
     height: 44px;
     /* padding-top: 44px; */
     display: flex;
     align-items: center;
+    position: sticky;
+    top: 0;
+    background: #FFFFFF;
+    z-index: 100;
+    padding: 10px 2.5%;
+    box-sizing: border-box;
 }
 
 .back-img {
@@ -1492,39 +1447,6 @@ line-height: normal;
     background-color: #F1F1F1;
 }
 
-/* 滚动按钮样式 */
-.scroll-buttons {
-    position: fixed;
-    right: 20px;
-    bottom: 50px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    z-index: 999;
-}
-
-.scroll-btn {
-    width: 40px;
-    height: 40px;
-    background: #fff;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: #3D8AF5;
-    box-shadow: 0px 4px 12.3px rgba(0, 0, 0, 0.25);
-    transition: all 0.3s ease;
-}
-
-.scroll-btn:active {
-    transform: scale(0.95);
-}
-
-.top-btn-img {
-    width: 24px;
-    height: 24px;
-}
 </style>
 
 <!-- 全局样式 - Toast 样式，确保相对于视口定位 -->

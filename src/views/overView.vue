@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import square from '@/components/overView/square.vue'
 import allCommunity from '@/components/overView/allCommunity.vue'
 import HeaderTop from '@/components/common/HeaderTop.vue'
+import ScrollButtons from '@/components/common/ScrollButtons.vue'
 const { t } = useI18n()
 
 // 当前选中的标签：'square' 或 'community'
@@ -20,7 +21,9 @@ const appSource = localStorage.getItem('appSource')
 
 <template>
     <div class="box">
-        <HeaderTop v-if="appSource == 5 || !appSource" />
+        <div v-if="appSource == 5 || !appSource" class="header-top-sticky">
+            <HeaderTop />
+        </div>
         <div class="content">
             <div class="header">
                 <div class="header-left">
@@ -48,6 +51,9 @@ const appSource = localStorage.getItem('appSource')
             <square v-if="activeTab === 'square'" />
             <allCommunity v-if="activeTab === 'community'" />
         </div>
+        
+        <!-- 滚动按钮 -->
+        <ScrollButtons />
     </div>
 </template>
 
@@ -56,10 +62,16 @@ const appSource = localStorage.getItem('appSource')
 .box{
    
     width: 100%;
-    height: 100%;
-    overflow: auto;
+    height: auto;
+    overflow: visible;
     background-color: #F3F4F6;
 
+}
+.header-top-sticky{
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fff;
 }
 .header-top {
     display: flex;
@@ -127,7 +139,12 @@ const appSource = localStorage.getItem('appSource')
 .header{
     display: flex;
     justify-content: space-between;
-    width: 95%;
+    width: 100%;
+    position: sticky;
+    top: 76px; /* HeaderTop 约 56px + 上下 10px padding */
+    background-color: #FFF;
+    z-index: 10;
+    padding: 10px;
 }
 .header-left{
     display: flex;
