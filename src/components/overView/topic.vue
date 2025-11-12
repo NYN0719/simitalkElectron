@@ -3,13 +3,13 @@ import { ref, onMounted, onUnmounted, computed } from "vue";
 import { useRouter } from "vue-router";
 import { getTopicListNew } from "@/api/home";
 import ScrollButtons from "@/components/common/ScrollButtons.vue";
+import  headerNav  from "@/components/common/headerNav.vue";
+import {Search, CloseBold} from "@element-plus/icons-vue";
 
 const router = useRouter();
 
 const searchQuery = ref("");
 const topicList = ref([]);
-
-
 
 const fetchTopics = async () => {
   try {
@@ -17,14 +17,11 @@ const fetchTopics = async () => {
       page: 1,
       size: 9999999,
     });
-    console.log(res)
     topicList.value = res?.data?.content?.data || [];
-    console.log(topicList.value)
   } catch (e) {
-   console.log( e )
-   topicList.value = [];
+    console.log(e);
+    topicList.value = [];
   } finally {
-    
   }
 };
 
@@ -47,23 +44,21 @@ const suggestList = computed(() => {
     .slice(0, 10);
 });
 
-
 const goHomeWithTopic = (name) => {
   router.push({ name: "home" });
   localStorage.setItem("topicName", name);
 };
 
-
-
 onMounted(async () => {
   await fetchTopics();
 });
-
-const topicTitle = ref(['话题'])
+// 左侧话题title
+const topicTitle = ref(["话题"]);
 </script>
 
 <template>
   <div class="box">
+    <headerNav title="话题列表" />
     <div class="content">
       <div class="search">
         <el-input
@@ -72,7 +67,7 @@ const topicTitle = ref(['话题'])
           :clear-icon="CloseBold"
           placeholder="搜索话题名称"
           :prefix-icon="Search"
-          style="height: 40px;"
+          style="height: 40px"
         />
       </div>
       <!-- 模糊匹配结果 -->
@@ -88,7 +83,12 @@ const topicTitle = ref(['话题'])
       </div>
       <div class="topic-wrapper" v-if="suggestList.length === 0">
         <div class="topic-left">
-          <div class="left-title" v-for="(item,index) in topicTitle" :key="item" :class="{active:index == 0}">
+          <div
+            class="left-title"
+            v-for="(item, index) in topicTitle"
+            :key="item"
+            :class="{ active: index == 0 }"
+          >
             {{ item }}
           </div>
         </div>
@@ -102,9 +102,7 @@ const topicTitle = ref(['话题'])
             <div class="topic-name">{{ topic.topicName }}</div>
             <div class="topic-count">{{ getDiscussionText(topic) }}</div>
           </div>
-          <div v-if="topicList.length === 0" class="empty">
-            暂无话题
-          </div>
+          <div v-if="topicList.length === 0" class="empty">暂无话题</div>
         </div>
       </div>
       <ScrollButtons />
@@ -136,7 +134,7 @@ const topicTitle = ref(['话题'])
   width: 100%;
   height: 60px;
   position: fixed;
-  top: 0;
+  top: 44px;
   left: 0;
   background: #fff;
   padding: 0 2%;
@@ -199,12 +197,12 @@ const topicTitle = ref(['话题'])
 }
 
 .topic-right {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    height: calc(100vh - 60px);
-    overflow-y: scroll;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: calc(100vh - 60px);
+  overflow-y: scroll;
 }
 .topic-item {
   display: flex;
