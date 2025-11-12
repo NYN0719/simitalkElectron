@@ -38,7 +38,7 @@ const fetchTopics = async (customPage = page.value, isAppend = false) => {
         }
         const res = await getTopicListNew({
             page: customPage,
-            size: pagesize.value
+            size: 9999999
         })
         const data = res?.data?.content?.data || []
         // 仅保留有名称的话题
@@ -86,7 +86,8 @@ const handleSelectSuggest = (name) => {
 }
 
 const goHomeWithTopic = (name) => {
-    router.push({ name: 'home', query: { topicName: name } })
+    router.push({ name: 'home' })
+    localStorage.setItem('topicName', name)
 }
 
 // 滚动节流

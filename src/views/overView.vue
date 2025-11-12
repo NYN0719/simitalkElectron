@@ -154,9 +154,11 @@ const headerTop = computed(() => {
     background-color: #FFF;
     z-index: 10;
     padding: 10px;
+
 }
 .header-left{
     display: flex;
+    align-items: center;
     gap: 10px;
 }
 .left-text{

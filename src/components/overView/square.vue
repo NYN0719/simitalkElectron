@@ -8,6 +8,9 @@ import postCard from './components/postCard.vue'
 const router = useRouter()
 const route = useRoute()
 
+// 话题列表容器的ref
+const topicListRef = ref(null)
+
 const { t } = useI18n()
 
 const topicList = ref([])
@@ -124,8 +127,7 @@ const goToTopicPage = () => {
 const fetchTopicList = async () => {
     try {
         topicLoading.value = true
-        const response = await getTopicList({page: 1, limit: 7 })
-
+        const response = await getTopicList({page: 1, limit:9999 })
         if (response.data?.content?.data) {
             const data = response.data.content.data
 
@@ -163,7 +165,6 @@ const fetchCommunityList = async (isOfficial = false, isAppend = false) => {
             // 来自话题页的外部话题过滤
             params.topics = [externalTopicName.value]
         }
-
         const response = await getCommunityListNew(params)
 
         if (response?.data?.content?.data) {
@@ -298,25 +299,89 @@ const goToDetails = (item) => {
     })
 }
 
+// 滚动话题到可视区
+const scrollTopicToView = (topicName) => {
+    if (!topicName || !topicListRef.value) return
+    
+    // 使用多次nextTick确保DOM完全渲染
+    nextTick(() => {
+        nextTick(() => {
+            // 找到对应的话题元素
+            const topicItems = topicListRef.value?.querySelectorAll('.topic-item')
+            if (!topicItems || topicItems.length === 0) return
+            
+            const targetTopic = Array.from(topicItems).find(item => {
+                return item.textContent.trim() === topicName
+            })
+            
+            if (targetTopic && topicListRef.value) {
+                const container = topicListRef.value
+                const containerRect = container.getBoundingClientRect()
+                const topicRect = targetTopic.getBoundingClientRect()
+                
+                // 计算需要滚动的距离
+                const scrollLeft = container.scrollLeft
+                const topicLeft = topicRect.left - containerRect.left + scrollLeft
+                const topicWidth = topicRect.width
+                const containerWidth = containerRect.width
+                
+                // 如果话题不在可视区域内，滚动到可视区
+                if (topicRect.left < containerRect.left || topicRect.right > containerRect.right) {
+                    // 滚动到话题中心位置
+                    const targetScrollLeft = topicLeft - (containerWidth / 2) + (topicWidth / 2)
+                    container.scrollTo({
+                        left: targetScrollLeft,
+                        behavior: 'smooth'
+                    })
+                }
+            }
+        })
+    })
+}
+
 const throttledHandleScroll = throttle(handleScroll, 16)
 
 // 组件挂载时获取数据
-onMounted(() => {
-    fetchTopicList()
+onMounted(async () => {
+    await fetchTopicList()
     // 首次根据路由topicName过滤
-    if (route?.query?.topicName) {
-        externalTopicName.value = String(route.query.topicName)
+    const topicName = localStorage.getItem('topicName')
+    if (topicName) {
+        externalTopicName.value = topicName
+        activeTab.value = null
+        // 清除URL中的topicName参数
+        if (route.query.topicName) {
+            const newQuery = { ...route.query }
+            delete newQuery.topicName
+            router.replace({ 
+                path: route.path, 
+                query: newQuery
+            })
+        }
+        // 等待话题列表渲染完成后滚动到可视区
+        await nextTick()
+        scrollTopicToView(topicName)
     }
     fetchCommunityList(false, false)
-    
+    localStorage.removeItem('topicName') //移除本地缓存的
     // 添加滚动监听 - 使用 16ms 节流
     window.addEventListener('scroll', throttledHandleScroll)
 })
 
 // 监听路由 query 的话题名变化，保持与话题页点击逻辑一致
-watch(() => route.query.topicName, (newVal) => {
+watch(() => route.query.topicName, async (newVal) => {
     if (typeof newVal === 'string' && newVal.trim()) {
         externalTopicName.value = newVal
+        // 赋值后清除URL中的topicName参数
+        const newQuery = { ...route.query }
+        delete newQuery.topicName
+        router.replace({ 
+            path: route.path, 
+            query: newQuery
+        })
+        // 等待话题列表渲染完成后滚动到可视区
+        await nextTick()
+        scrollTopicToView(newVal)
     } else {
         externalTopicName.value = ''
     }
@@ -337,7 +402,7 @@ const headerTop = computed(() => {
 <template>
     <div class="square">
         <div class="topic" :style="{ top: headerTop }">
-            <div class="topic-list">
+            <div class="topic-list" ref="topicListRef">
                 <div 
                     class="topic-text" 
                     :class="{ active: activeTab === 'newest' }"

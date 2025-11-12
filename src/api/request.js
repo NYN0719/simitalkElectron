@@ -47,7 +47,21 @@ service.interceptors.request.use(
       paramsString = sortedKeys.map(key => `${key}=${config.params[key]}`).join('&')
     } else if (config.data) {
       let dataObj = {}
-      if (typeof config.data === 'string') {
+      // 处理 URLSearchParams 对象
+      if (config.data instanceof URLSearchParams) {
+        for (const [key, value] of config.data) {
+          // 如果 key 已存在，说明是数组参数，需要合并
+          if (dataObj[key]) {
+            // 如果当前值不是数组，先转换为数组
+            if (!Array.isArray(dataObj[key])) {
+              dataObj[key] = [dataObj[key]]
+            }
+            dataObj[key].push(value)
+          } else {
+            dataObj[key] = value
+          }
+        }
+      } else if (typeof config.data === 'string') {
         try {
           // 先尝试解析 JSON 字符串格式
           dataObj = JSON.parse(config.data)
@@ -56,7 +70,14 @@ service.interceptors.request.use(
           try {
             const urlParams = new URLSearchParams(config.data)
             for (const [key, value] of urlParams) {
-              dataObj[key] = value
+              if (dataObj[key]) {
+                if (!Array.isArray(dataObj[key])) {
+                  dataObj[key] = [dataObj[key]]
+                }
+                dataObj[key].push(value)
+              } else {
+                dataObj[key] = value
+              }
             }
           } catch (e2) {
             console.error('解析 config.data 失败:', e2)
@@ -66,8 +87,21 @@ service.interceptors.request.use(
         dataObj = config.data
       }
       if (Object.keys(dataObj).length > 0) {
-        const sortedKeys = Object.keys(dataObj).sort()
-        paramsString = sortedKeys.map(key => `${key}=${dataObj[key]}`).join('&')
+        // 构建参数字符串数组，然后排序并拼接
+        const paramPairs = []
+        for (const key in dataObj) {
+          if (Array.isArray(dataObj[key])) {
+            // 数组参数：每个值都作为一个独立的 key=value 对
+            dataObj[key].forEach(val => {
+              paramPairs.push(`${key}=${val}`)
+            })
+          } else {
+            paramPairs.push(`${key}=${dataObj[key]}`)
+          }
+        }
+        // 按 key 排序，然后拼接
+        paramPairs.sort()
+        paramsString = paramPairs.join('&')
       }
     }
     // 根据paramsString是否有值来决定拼接方式

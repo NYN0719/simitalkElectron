@@ -10,7 +10,16 @@ async function resFetchParam(params, args) {
     function handleParams() {
         const formData = new FormData()
         for (let i in newArgs) {
-            formData.append(i, newArgs[i])
+            const value = newArgs[i]
+            // 处理数组参数：多次 append 同一个 key，后端会自动转换为数组
+            if (Array.isArray(value)) {
+                value.forEach(item => {
+                    formData.append(i, item)
+                })
+            } else if (value !== null && value !== undefined) {
+                // 非数组值直接添加
+                formData.append(i, value)
+            }
         }
         params.data = formData
     }
@@ -46,6 +55,23 @@ async function resFetchParam(params, args) {
  * @param {*} params 请求参数
  * @returns 返回Promise对象
  */
+// 处理数组参数：将数组转换为 URLSearchParams，避免 axios 自动添加 []
+function processArrayParamsForUrlEncoded(params) {
+    const urlParams = new URLSearchParams()
+    for (let key in params) {
+        const value = params[key]
+        if (Array.isArray(value)) {
+            // 对于数组，多次添加同一个 key，后端会自动转换为数组
+            value.forEach(item => {
+                urlParams.append(key, item)
+            })
+        } else if (value !== null && value !== undefined) {
+            urlParams.append(key, value)
+        }
+    }
+    return urlParams
+}
+
 const useAsyncData = (apiName, params) => {
     const fetchTarget = fetchObj[apiName]
     if (!fetchTarget) {
@@ -56,8 +82,21 @@ const useAsyncData = (apiName, params) => {
         const isAuth = getElectronToken()
         let req = isAuth ? requestAuth : request
         let realUrl = isAuth ? authUrl : url
-        const realParams = isAuth ? (await resFetchParam(Object.assign({}, fetchTarget), params)) : params
-        req = isAuth ? req({ ...realParams }) : req[method](realUrl, { ...realParams })
+        
+        if (isAuth) {
+            // 鉴权请求：使用 resFetchParam 处理
+            const realParams = await resFetchParam(Object.assign({}, fetchTarget), params)
+            req = req({ ...realParams })
+        } else {
+            // 非鉴权请求：处理数组参数
+            let requestData = params
+            if (method === 'post') {
+                // POST 请求：将数组参数转换为 URLSearchParams（因为 Content-Type 是 application/x-www-form-urlencoded）
+                requestData = processArrayParamsForUrlEncoded(params)
+            }
+            req = req[method](realUrl, requestData)
+        }
+        
         req.then(res => {
             resolve(res)
         }).catch(e => {
