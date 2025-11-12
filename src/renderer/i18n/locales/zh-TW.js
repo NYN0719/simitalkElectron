@@ -1490,9 +1490,6 @@ export default {
         "您的帳號已在其他設備登錄，如果不是您本人操作請修改密碼！",
       logoutWarnTitle: "警告",
       logoutWarnConfirm: "確定",
-      day: "天",
-      hour: "小時",
-      minute: "分鐘",
     },
   },
 };

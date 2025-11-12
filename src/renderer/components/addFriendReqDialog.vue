@@ -45,7 +45,7 @@ import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import { ElMessage } from "element-plus";
 import useI18nPath from "@/hook/useI18n";
 import { useChatStore } from "@/store/pinia";
-const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const greetWord = ref("");
 const notesWord = ref("");
 const props = defineProps({
@@ -83,7 +83,10 @@ const addFriendSend = async () => {
        chatStore.getIsFriendFn(props.userId);
     }, 300);
   } else {
-    createMessage(code2Translate(userAddFriendObj.resultCode,userAddFriendObj.resultDesc,userAddFriendObj.content.data));
+    ElMessage({
+      type: "error",
+      message: userAddFriendObj.resultDesc,
+    });
   }
 };
 const cancle = () => {

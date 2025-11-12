@@ -301,8 +301,7 @@ export default {
   // 获取用户信息
   getFriendInfo: {
     method: 'post',
-    url: '/v2/userfriend/friendInfo',
-    glbUrl: '/v2/friend/friendInfo'
+    url: '/v2/userfriend/friendInfo'
   },
   // 获取分组  和groupGroupInfo 接口返回内容一样，v2 做了兼容,返回值加了code，可以使用v2 
   getGroupInfo: {

@@ -1562,9 +1562,6 @@ export default {
         "Your account has been logged in on other devices, if you are not the person who logged in, please change your password!",
       logoutWarnTitle: "Warning",
       logoutWarnConfirm: "Confirm",
-      day: "Day",
-      hour: "Hour",
-      minute: "Minute",
     },
   },
 };

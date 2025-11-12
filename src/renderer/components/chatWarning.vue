@@ -36,7 +36,7 @@ const riskLevel = ref({});
 const groupUserPromptConfig = ref({});
 
 const getGroupUserPromptConfig = async () => {
-  const config = await getState("state.groupUserPromptConfig")||{}
+  const config = await getState("state.groupUserPromptConfig");
   groupUserPromptConfig.value = config;
 };
 
@@ -54,7 +54,7 @@ const getFriendInfo = async () => {
     sessionListMap[props.thirdID].riskLevel = riskLevel.value
     setUserState("sessionListMap",sessionListMap);
   } catch (error) {
-    getRiskLevelFromLocal()
+    getRiskLevelFromLocal
     console.error("Error fetching friend info:", error);
   }
 };
