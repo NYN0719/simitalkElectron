@@ -81,6 +81,8 @@ const previewImageUrl = ref('')
 const previewImageList = ref([])
 const currentPreviewIndex = ref(0)
 
+// 统一使用 el-image 自带预览，无需额外遮罩触发引用
+
 const openImagePreview = (imageUrl, event) => {
     event.stopPropagation()
     previewImageUrl.value = imageUrl
@@ -375,18 +377,18 @@ const goDownload = (articleId) => {
         </div>
       </div>
       <div class="card-mark">
-                    <div class="mark-time">
-                      <div class="mark-time">
-                        <img src="@/assets/images/communityMark.png" class="communityMark" />
-                        <div class="card-community">无链社区</div>
-                      </div>
-                      <div class="card-time">{{ formatTime(detail.createTime) }}</div>
-                    </div>
-                    <div class="card-right"  @click="goDownload(detail.articleId)">
-                      <div class="card-menu-icon">
-                        <img src="@/assets/images/card-menu.png" class="card-menu-img" />
-                      </div>
-                    </div>
+          <div class="mark-time">
+            <div class="mark-time">
+              <img src="@/assets/images/communityMark.png" class="communityMark" />
+              <div class="card-community">无链社区</div>
+            </div>
+            <div class="card-time">{{ formatTime(detail.createTime) }}</div>
+          </div>
+          <div class="card-right"  @click="goDownload(detail.articleId)">
+            <div class="card-menu-icon">
+              <img src="@/assets/images/card-menu.png" class="card-menu-img" />
+            </div>
+          </div>
         </div>
       <div class="card-text">
         <div class="card-text-content" v-html="detail?.content ? processTextWithLinks(detail.content) : ''"></div>
@@ -400,62 +402,28 @@ const goDownload = (articleId) => {
         </div>
       </div>
       <div class="card-img" v-if="detail.images && detail.images.length">
-            <!-- 单张图片 -->
-            <div v-if="detail.images.length === 1" class="single-image">
-                <img :src="detail.images[0]" class="card-img-icon" @click="openImagePreview(detail.images[0], $event)" />
-            </div>
-
-            <!-- 两张图片：左右平分 -->
-            <div v-else-if="detail.images.length === 2" class="two-images">
-                <img :src="detail.images[0]" class="two-img-item" @click="openImagePreview(detail.images[0], $event)" />
-                <img :src="detail.images[1]" class="two-img-item" @click="openImagePreview(detail.images[1], $event)" />
-            </div>
-
-            <!-- 三张图片：左边一张大图，右边两张小图上下排列 -->
-            <div v-else-if="detail.images.length === 3" class="three-images">
-                <div class="three-left">
-                    <img :src="detail.images[0]" class="three-left-img" @click="openImagePreview(detail.images[0], $event)" />
-                </div>
-                <div class="three-right">
-                    <img :src="detail.images[1]" class="three-right-img" @click="openImagePreview(detail.images[1], $event)" />
-                    <img :src="detail.images[2]" class="three-right-img" @click="openImagePreview(detail.images[2], $event)" />
-                </div>
-            </div>
-
-            <!-- 四张图片：2x2网格 -->
-            <div v-else-if="detail.images.length === 4" class="four-images">
-                <div class="grid-row">
-                    <img :src="detail.images[0]" class="grid-img" @click="openImagePreview(detail.images[0], $event)" />
-                    <img :src="detail.images[1]" class="grid-img" @click="openImagePreview(detail.images[1], $event)" />
-                </div>
-                <div class="grid-row">
-                    <img :src="detail.images[2]" class="grid-img" @click="openImagePreview(detail.images[2], $event)" />
-                    <img :src="detail.images[3]" class="grid-img" @click="openImagePreview(detail.images[3], $event)" />
-                </div>
-            </div>
-
-            <!-- 大于4张图片：上中下，每个部分都2张图 -->
-            <div v-else class="more-than-four-images">
-                <div class="image-row">
-                    <img :src="detail.images[0]" class="row-img" @click="openImagePreview(detail.images[0], $event)" />
-                    <img :src="detail.images[1]" class="row-img" @click="openImagePreview(detail.images[1], $event)" />
-                </div>
-                <div class="image-row">
-                    <img :src="detail.images[2]" class="row-img" @click="openImagePreview(detail.images[2], $event)" />
-                    <img :src="detail.images[3]" class="row-img" @click="openImagePreview(detail.images[3], $event)" />
-                </div>
-                <div class="image-row">
-                    <img :src="detail.images[4]" class="row-img" @click="openImagePreview(detail.images[4], $event)" />
-                    <div v-if="detail.images.length > 6" class="row-img more-images-overlay" @click="openImagePreview(detail.images[5], $event)">
-                        <img :src="detail.images[5]" class="row-img-bg" />
-                        <div class="overlay-content">
-                            <span class="more-count">+{{ detail.images.length - 6 }}</span>
-                        </div>
-                    </div>
-                    <img v-else-if="detail.images.length > 5" :src="detail.images[5]" class="row-img" @click="openImagePreview(detail.images[5], $event)" />
-                </div>
-            </div>
+        <div
+          class="image-grid"
+          :class="{
+            'count-1': detail.images.length === 1,
+            'count-2': detail.images.length === 2,
+            'count-3': detail.images.length === 3,
+            'count-4': detail.images.length === 4,
+            'count-auto': detail.images.length > 4
+          }"
+        >
+          <el-image
+            v-for="(src, idx) in detail.images"
+            :key="idx"
+            :src="src"
+            :preview-src-list="detail.images"
+            :initial-index="idx"
+            :preview-teleported="true"
+            fit="cover"
+            class="image-item image"
+          />
         </div>
+      </div>
               <!-- 群组信息 -->
       <div class="card-group" v-if="detail.groupHeadUrl && detail.groupName && detail.groupCurrenPersonNum"
           @click="goDownload" :class="{ 'loading': isLoading }">
@@ -818,14 +786,6 @@ const goDownload = (articleId) => {
   justify-content: center;
 }
 
-.card-img-icon {
-  width: 100%;
-  height: auto;
-  /* max-height: 551px; */
-  object-fit: cover;
-  /* border-radius: 8px; */
-}
-
 .card-menu {
   display: flex;
   justify-content: space-between;
@@ -860,52 +820,6 @@ const goDownload = (articleId) => {
   width: 105%;
   height: 10px;
   background-color: #f1f1f1;
-}
-
-.image-indicators {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 8px;
-  z-index: 10;
-  background: rgba(0, 0, 0, 0.3);
-  padding: 4px 8px;
-  border-radius: 12px;
-}
-
-.image-indicators span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
-  transition: all 0.3s ease;
-}
-
-.image-indicators span.active {
-  background: white;
-  transform: scale(1.2);
-}
-
-.image-container {
-  position: relative;
-  width: 100%;
-  height: 551px;
-  overflow: hidden;
-  touch-action: pan-y pinch-zoom;
-  cursor: grab;
-  display: flex;
-  justify-content: center;
-}
-
-.image-container:active {
-  cursor: grabbing;
-}
-
-.image-indicators span.active {
-  background: white;
-  transform: scale(1.2);
 }
 
 .comments-likes {
@@ -1170,159 +1084,105 @@ const goDownload = (articleId) => {
   cursor: pointer;
 }
 
-/* 单张图片样式 */
-.single-image {
+/* 统一的网格布局容器 */
+.image-grid {
+  display: grid;
+  gap: 2px;
   width: 100%;
 }
 
-.card-img-icon {
+.image-grid .image {
   width: 100%;
+  height: 100%;
+  min-height: 200px;
   object-fit: cover;
+}
+
+/* 1 张：占满并圆角（高度不强制，随图自适应但不低于 200px） */
+.image-grid.count-1 {
+  grid-template-columns: 1fr;
+}
+.image-grid.count-1 .image {
   border-radius: 8px;
-  height: 100%;
+  height: auto;
 }
 
-/* 两张图片样式：左右平分 */
-.two-images {
-  display: flex;
-  gap: 2px;
-  width: 100%;
+/* 2 张：左右平分，每张至少 200px 高 */
+.image-grid.count-2 {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 200px;
 }
-
-.two-img-item {
-  width: 50%;
-  object-fit: cover;
-}
-
-.two-img-item:first-child {
+.image-grid.count-2 .image-item:nth-child(1) {
   border-radius: 8px 0 0 8px;
+  overflow: hidden;
 }
-
-.two-img-item:last-child {
+.image-grid.count-2 .image-item:nth-child(2) {
   border-radius: 0 8px 8px 0;
-}
-
-/* 三张图片样式：左边大图，右边两张小图 */
-.three-images {
-  display: flex;
-  gap: 2px;
-  width: 100%;
-  height: 400px;
-}
-
-.three-left {
-  width: 50%;
-  height: 100%;
-}
-
-.three-left-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 8px 0 0 8px;
-}
-
-.three-right {
-  width: 50%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.three-right-img:first-child {
-  width: 100%;
-  height: calc(50% - 1px);
-  object-fit: cover;
-  border-radius: 0 8px 0 0;
-}
-
-.three-right-img:last-child {
-  width: 100%;
-  height: calc(50% - 1px);
-  object-fit: cover;
-  border-radius: 0 0 8px 0;
-}
-
-/* 四张图片样式：2x2网格 */
-.four-images {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-}
-
-/* 大于4张图片样式：上中下布局 */
-.more-than-four-images {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-}
-
-.image-row, .grid-row {
-  display: flex;
-  gap: 2px;
-  height: calc(33.33% - 2px);
-}
-
-.row-img, .grid-img {
-  width: 50%;
-  object-fit: cover;
-  height: 200px;
-}
-
-/* 网格和行图片的圆角 */
-.image-row:first-child .row-img:first-child,
-.grid-row:first-child .grid-img:first-child {
-  border-radius: 8px 0 0 0;
-}
-
-.image-row:first-child .row-img:last-child,
-.grid-row:first-child .grid-img:last-child {
-  border-radius: 0 8px 0 0;
-}
-
-.image-row:last-child .row-img:first-child,
-.grid-row:last-child .grid-img:first-child {
-  border-radius: 0 0 0 8px;
-}
-
-.image-row:last-child .row-img:last-child,
-.grid-row:last-child .grid-img:last-child {
-  border-radius: 0 0 8px 0;
-}
-
-.more-images-overlay {
-  position: relative;
   overflow: hidden;
 }
 
-.row-img-bg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/* 3 张：左 1 大，右 2 小上下（总高约 400px） */
+.image-grid.count-3 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  height: 400px;
 }
-
-.overlay-content {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.image-grid.count-3 .image-item:nth-child(1) {
+  grid-row: 1 / span 2;
+  grid-column: 1 / 2;
+  border-radius: 8px 0 0 8px;
+  overflow: hidden;
+}
+.image-grid.count-3 .image-item:nth-child(2) {
+  grid-row: 1 / 2;
+  grid-column: 2 / 3;
+  border-radius: 0 8px 0 0;
+  overflow: hidden;
+}
+.image-grid.count-3 .image-item:nth-child(3) {
+  grid-row: 2 / 3;
+  grid-column: 2 / 3;
   border-radius: 0 0 8px 0;
+  overflow: hidden;
 }
 
-.more-count {
-  color: #fff;
-  font-size: 24px;
-  font-weight: bold;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+/* 4 张：2x2（总高约 400px） */
+.image-grid.count-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  height: 400px;
 }
+.image-grid.count-4 .image-item:nth-child(1) {
+  border-radius: 8px 0 0 0;
+  overflow: hidden;
+}
+.image-grid.count-4 .image-item:nth-child(2) {
+  border-radius: 0 8px 0 0;
+  overflow: hidden;
+}
+.image-grid.count-4 .image-item:nth-child(3) {
+  border-radius: 0 0 0 8px;
+  overflow: hidden;
+}
+.image-grid.count-4 .image-item:nth-child(4) {
+  border-radius: 0 0 8px 0;
+  overflow: hidden;
+}
+
+/* 6+ 张：3 行 2 列（每行 200px），第 6 张为 +更多 遮罩 */
+.image-grid.count-auto {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 200px;
+}
+.image-grid.count-auto .image-item:nth-child(1) {
+  border-radius: 8px 0 0 0;
+  overflow: hidden;
+}
+.image-grid.count-auto .image-item:nth-child(2) {
+  border-radius: 0 8px 0 0;
+  overflow: hidden;
+}
+.image-grid.count-auto .image-item { overflow: hidden; }
 
 /* 图片预览样式 */
 .preview-mask {
