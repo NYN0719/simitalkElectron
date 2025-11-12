@@ -15,7 +15,8 @@ const sortField = ref(1); // 1:最新,2:最热
 const hasMore = ref(true); // 是否还有更多数据
 const isLoadingMore = ref(false); // 是否正在加载更多
 const lastLoadTime = ref(0); // 记录上次加载时间，防止重复请求
-let scrollTimer = null; // 滚动节流定时器
+const loadMoreTrigger = ref(null); // 触底探测元素
+let intersectionObserver = null;
 // 切换标签
 const activeTab = ref("newest"); // 默认选中"最新"
 const switchTab = (tab, id) => {
@@ -105,57 +106,74 @@ const fetchCommunityList = async (isOfficial = false, isAppend = false) => {
     const response = await getCommunityListNew(params);
     const dataList = response?.data?.content?.data?.list || [];
     const processedList = normalizeCommunityImages(dataList);
-    if (processedList.length > 0) {
-        communityDataList.value.push(...processedList);
+
+    if (isAppend) {
+      communityDataList.value = [
+        ...communityDataList.value,
+        ...processedList,
+      ];
+    } else {
+      communityDataList.value = processedList;
+    }
+
+    if (processedList.length < pagesize.value) {
+      hasMore.value = false;
+    } else {
+      hasMore.value = true;
     }
   } catch (error) {
+    console.error("获取帖子列表失败:", error);
+    if (isAppend) {
+      page.value = Math.max(1, page.value - 1);
+    } else {
+      communityDataList.value = [];
+    }
     hasMore.value = false;
   } finally {
     loading.value = false;
     isLoadingMore.value = false;
-  }
-};
-
-// 节流函数
-const throttle = (func, delay) => {
-  return (...args) => {
-    if (scrollTimer) return;
-    scrollTimer = setTimeout(() => {
-      func.apply(this, args);
-      scrollTimer = null;
-    }, delay);
-  };
-};
-
-// 滚动事件处理
-const handleScroll = () => {
-  const scrollTop = window.scrollY || document.documentElement.scrollTop;
-  const windowHeight = window.innerHeight;
-  const docHeight = document.documentElement.scrollHeight;
-
-  // 处理加载更多 - 添加更严格的防重复请求机制
-  if (
-    !loading.value &&
-    !isLoadingMore.value &&
-    hasMore.value &&
-    scrollTop + windowHeight >= docHeight - 100
-  ) {
-    // 防止快速连续触发
-    if (Date.now() - lastLoadTime.value < 1500) {
-      // 1.5秒内只允许触发一次
-      return;
-    }
     lastLoadTime.value = Date.now();
-
-    // 确保分页逻辑正确，避免重置到第一页
-    const nextPage = page.value + 1;
-    page.value = nextPage;
-
-    // 延迟一点时间再开始加载，让用户看到加载指示器
-    setTimeout(() => {
-      fetchCommunityList(false, true); // 用于加载更多数据
-    }, 100);
   }
+};
+
+const disconnectObserver = () => {
+  if (intersectionObserver) {
+    intersectionObserver.disconnect();
+    intersectionObserver = null;
+  }
+};
+
+const tryLoadMore = () => {
+  if (
+    loading.value ||
+    isLoadingMore.value ||
+    !hasMore.value ||
+    Date.now() - lastLoadTime.value < 600
+  ) {
+    return;
+  }
+  lastLoadTime.value = Date.now();
+  page.value += 1;
+  fetchCommunityList(false, true);
+};
+// 触底加载处理
+const initIntersectionObserver = () => {
+  disconnectObserver();
+  if (!loadMoreTrigger.value) return;
+  intersectionObserver = new IntersectionObserver(
+    (entries) => {
+      const entry = entries[0];
+      if (entry?.isIntersecting) {
+        tryLoadMore();
+      }
+    },
+    {
+      root: null,
+      rootMargin: "0px 0px 180px 0px",
+      threshold: 0,
+    }
+  );
+  intersectionObserver.observe(loadMoreTrigger.value);
 };
 
 // 跳转到下载页面（与 homeView 保持一致）
@@ -251,7 +269,6 @@ const scrollTopicToView = (topicName) => {
     });
   });
 };
-const throttledHandleScroll = throttle(handleScroll, 16);
 //  从话题页面选择话题后进入首页，将选中的话题滚动到可视区
 const scrollTopicFn = async () => {
   const topicName = localStorage.getItem("topicName");
@@ -268,13 +285,37 @@ const scrollTopicFn = async () => {
 onMounted(async () => {
   await fetchTopicList();
   await scrollTopicFn(); //
-  fetchCommunityList(false, false);
-  // 添加滚动监听 - 使用 16ms 节流
-  window.addEventListener("scroll", throttledHandleScroll);
+  await fetchCommunityList(false, false);
+  nextTick(() => {
+    if (hasMore.value) {
+      initIntersectionObserver();
+    }
+  });
 });
 // 组件卸载时移除监听
 onUnmounted(() => {
-  window.removeEventListener("scroll", throttledHandleScroll);
+  disconnectObserver();
+});
+
+watch(
+  () => loadMoreTrigger.value,
+  () => {
+    nextTick(() => {
+      if (hasMore.value) {
+        initIntersectionObserver();
+      }
+    });
+  }
+);
+
+watch(hasMore, (val) => {
+  if (val) {
+    nextTick(() => {
+      initIntersectionObserver();
+    });
+  } else {
+    disconnectObserver();
+  }
 });
 const appSource = localStorage.getItem("appSource");
 const headerTop = computed(() => {
@@ -326,6 +367,8 @@ const headerTop = computed(() => {
         @imagePreview="handleImagePreview"
       />
 
+      <div ref="loadMoreTrigger" class="load-more-trigger"></div>
+
       <!-- 触底加载指示器 -->
       <div v-if="isLoadingMore" class="load-more-indicator">
         <div class="loading-spinner"></div>
@@ -333,39 +376,6 @@ const headerTop = computed(() => {
       </div>
     </div>
   </div>
-
-  <!-- 图片预览弹窗 -->
-  <!-- <transition name="fade">
-        <div v-if="showImagePreview" class="preview-mask" @click.self="closeImagePreview">
-            <div class="preview-container" 
-                 @touchstart="handleTouchStart"
-                 @touchmove="handleTouchMove"
-                 @touchend="handleTouchEnd">
-                <img :src="previewImageUrl" class="preview-img" @click.stop />
-                
-                <button v-if="previewImageList.length > 1" 
-                        class="preview-nav preview-prev" 
-                        @click="switchImage('prev')"
-                        @touchstart.stop>
-                    ‹
-                </button>
-                <button v-if="previewImageList.length > 1" 
-                        class="preview-nav preview-next" 
-                        @click="switchImage('next')"
-                        @touchstart.stop>
-                    ›
-                </button>
-                <div v-if="previewImageList.length > 1" class="preview-indicators">
-                    <span v-for="(img, index) in previewImageList" 
-                          :key="index"
-                          :class="['indicator', { active: index === currentPreviewIndex }]"
-                          @click="currentPreviewIndex = index; previewImageUrl = img">
-                    </span>
-                </div>
-                <button class="preview-close" @click="closeImagePreview">×</button>
-            </div>
-        </div>
-    </transition> -->
 </template>
 
 <style scoped>
@@ -479,6 +489,11 @@ const headerTop = computed(() => {
 .square-content {
   width: 100%;
   margin-top: 15px;
+}
+
+.load-more-trigger {
+  width: 100%;
+  height: 1px;
 }
 
 /* 触底加载指示器 */
