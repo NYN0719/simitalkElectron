@@ -1,9 +1,9 @@
 <script setup>
-import { ref, onMounted, onUnmounted ,nextTick, watch,computed} from 'vue'
+import { ref, onMounted, onUnmounted, nextTick, watch ,computed} from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getTopicList, getCommunityListNew } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
-import { useRouter,useRoute} from 'vue-router'
 import postCard from './components/postCard.vue'
 const router = useRouter()
 const route = useRoute()
@@ -27,6 +27,41 @@ const hasMore = ref(true) // 是否还有更多数据
 const isLoadingMore = ref(false) // 是否正在加载更多
 const lastLoadTime = ref(0) // 记录上次加载时间，防止重复请求
 let scrollTimer = null // 滚动节流定时器
+
+// 图片预览相关
+const showImagePreview = ref(false)
+const previewImageUrl = ref('')
+const previewImageList = ref([])
+const currentPreviewIndex = ref(0)
+
+// 监听图片预览状态，控制 header-top-sticky、scroll-buttons 的显示和背景滚动
+watch(showImagePreview, (newVal) => {
+    const headerTop = document.querySelector('.header-top-sticky')
+    const scrollButtons = document.querySelector('.scroll-buttons')
+    
+    if (headerTop) {
+        if (newVal) {
+            headerTop.style.display = 'none'
+        } else {
+            headerTop.style.display = ''
+        }
+    }
+    
+    if (scrollButtons) {
+        if (newVal) {
+            scrollButtons.style.display = 'none'
+        } else {
+            scrollButtons.style.display = ''
+        }
+    }
+    
+    // 控制背景内容滚动
+    if (newVal) {
+        document.body.style.overflow = 'hidden'
+    } else {
+        document.body.style.overflow = ''
+    }
+})
 
 // 切换标签
 const switchTab = (tab) => {
@@ -86,6 +121,7 @@ const mapArticleData = (item) => ({
     contentPreview: item.contentPreview,
     topics: item.topics,
     thumbnailImages: processImages(item.thumbnailImages),
+    images: processImages(item.imagesPreview), // 添加原图字段映射
     likeCount: item.likeCount,
     commentCount: item.commentCount,
     forwardCount: item.forwardCount,
@@ -286,6 +322,72 @@ const handleMenu = (item) => {
     goDownload(item.articleId)
 }
 
+// 处理图片预览
+const handleImagePreview = ({ item, imageUrl }) => {
+    previewImageUrl.value = imageUrl
+    // 使用原图 images 进行预览，如果没有则使用缩略图
+    previewImageList.value = item.images || item.thumbnailImages || []
+    currentPreviewIndex.value = previewImageList.value.findIndex(img => img === imageUrl)
+    showImagePreview.value = true
+}
+
+// 关闭图片预览
+const closeImagePreview = () => {
+    showImagePreview.value = false
+    previewImageUrl.value = ''
+    previewImageList.value = []
+    currentPreviewIndex.value = 0
+}
+
+// 切换图片
+const switchImage = (direction) => {
+    if (previewImageList.value.length <= 1) return
+    
+    if (direction === 'next') {
+        currentPreviewIndex.value = (currentPreviewIndex.value + 1) % previewImageList.value.length
+    } else {
+        currentPreviewIndex.value = (currentPreviewIndex.value - 1 + previewImageList.value.length) % previewImageList.value.length
+    }
+    previewImageUrl.value = previewImageList.value[currentPreviewIndex.value]
+}
+
+// 触摸手势处理
+const touchStartX = ref(0)
+const touchStartY = ref(0)
+const isDragging = ref(false)
+
+const handleTouchStart = (event) => {
+    touchStartX.value = event.touches[0].clientX
+    touchStartY.value = event.touches[0].clientY
+    isDragging.value = false
+}
+
+const handleTouchMove = (event) => {
+    if (!isDragging.value) {
+        const deltaX = Math.abs(event.touches[0].clientX - touchStartX.value)
+        const deltaY = Math.abs(event.touches[0].clientY - touchStartY.value)
+        if (deltaX > deltaY && deltaX > 10) {
+            isDragging.value = true
+        }
+    }
+}
+
+const handleTouchEnd = (event) => {
+    if (isDragging.value) {
+        const deltaX = event.changedTouches[0].clientX - touchStartX.value
+        const threshold = 50 // 滑动阈值
+        
+        if (Math.abs(deltaX) > threshold) {
+            if (deltaX > 0) {
+                switchImage('prev')
+            } else {
+                switchImage('next')
+            }
+        }
+    }
+    isDragging.value = false
+}
+
 // 跳转到帖子详情页面
 const goToDetails = (item) => {
     // 立即滚动到顶部，确保用户看到滚动效果
@@ -442,6 +544,7 @@ const headerTop = computed(() => {
                 @menu="handleMenu"
                 @details="goToDetails(item)"
                 @action="goToDetails(item)"
+                @imagePreview="handleImagePreview"
             />
             
             <!-- 触底加载指示器 -->
@@ -451,6 +554,44 @@ const headerTop = computed(() => {
             </div>
         </div>
     </div>
+    
+    <!-- 图片预览弹窗 -->
+    <transition name="fade">
+        <div v-if="showImagePreview" class="preview-mask" @click.self="closeImagePreview">
+            <div class="preview-container" 
+                 @touchstart="handleTouchStart"
+                 @touchmove="handleTouchMove"
+                 @touchend="handleTouchEnd">
+                <img :src="previewImageUrl" class="preview-img" @click.stop />
+                
+                <!-- 左右切换按钮 -->
+                <button v-if="previewImageList.length > 1" 
+                        class="preview-nav preview-prev" 
+                        @click="switchImage('prev')"
+                        @touchstart.stop>
+                    ‹
+                </button>
+                <button v-if="previewImageList.length > 1" 
+                        class="preview-nav preview-next" 
+                        @click="switchImage('next')"
+                        @touchstart.stop>
+                    ›
+                </button>
+                
+                <!-- 图片指示器 -->
+                <div v-if="previewImageList.length > 1" class="preview-indicators">
+                    <span v-for="(img, index) in previewImageList" 
+                          :key="index"
+                          :class="['indicator', { active: index === currentPreviewIndex }]"
+                          @click="currentPreviewIndex = index; previewImageUrl = img">
+                    </span>
+                </div>
+                
+                <!-- 关闭按钮 -->
+                <button class="preview-close" @click="closeImagePreview">×</button>
+            </div>
+        </div>
+    </transition>
 </template>
 
 <style scoped>
@@ -593,5 +734,124 @@ const headerTop = computed(() => {
 .loading-text {
     color: #666;
     font-size: 14px;
+}
+
+/* 图片预览样式 */
+.preview-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    touch-action: none;
+    overflow: hidden;
+}
+
+.preview-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.preview-img {
+    max-width: 92vw;
+    max-height: 86vh;
+    object-fit: contain;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+    transition: transform 0.3s ease;
+}
+
+.preview-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 22px;
+    line-height: 36px;
+    text-align: center;
+    cursor: pointer;
+    z-index: 10001;
+}
+
+/* 左右切换按钮 */
+.preview-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: white;
+    font-size: 28px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+    transition: background 0.3s ease;
+    line-height: 1;
+}
+
+.preview-nav:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.preview-prev {
+    left: 20px;
+}
+
+.preview-next {
+    right: 20px;
+}
+
+/* 图片指示器 */
+.preview-indicators {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 10001;
+}
+
+.indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.indicator.active {
+    background: white;
+}
+
+.indicator:hover {
+    background: rgba(255, 255, 255, 0.7);
+}
+
+/* 过渡动画 */
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.2s;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
 }
 </style>

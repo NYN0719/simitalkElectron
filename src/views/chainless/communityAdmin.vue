@@ -382,6 +382,7 @@ const fetchCommunityList = async (userId, isLoadMore = false) => {
         contentPreview: item.contentPreview,
         topics: item.topics || [],
         thumbnailImages: item.thumbnailImages ? item.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img) : [],
+        images: item.imagesPreview ? item.imagesPreview.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img) : [], // 添加原图字段映射
         likeCount: item.likeCount || 0,
         commentCount: item.commentCount || 0,
         forwardCount: item.forwardCount || 0,
