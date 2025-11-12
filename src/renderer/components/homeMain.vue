@@ -1137,6 +1137,9 @@ const clearUnderNum = () => {
 };
 // 获取群消息后，重新检查群组未读消息的风险检查
 const getUserOrGroupInfo = async () => {
+  if (import.meta.env.VITE_APP_TYPE === "global") {
+    return;
+  }
   await chatWarningRef.value?.init();
   // 群组
   if (nowSession.value.thirdType === 1) {
