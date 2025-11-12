@@ -1,7 +1,7 @@
 import request from './request'
 import requestAuth, { getHeader } from './requestAuth'
 import { getElectronToken } from '../utils/entrance'
-import fetchObj from './fetchObj'
+import fetchObj, { authPrefix } from './fetchObj'
 
 async function resFetchParam(params, args) {
     let newArgs = Object.assign({}, args)
@@ -86,6 +86,10 @@ const useAsyncData = (apiName, params) => {
         if (isAuth) {
             // 鉴权请求：使用 resFetchParam 处理
             const realParams = await resFetchParam(Object.assign({}, fetchTarget), params)
+            // 非开发环境去掉 /authApi
+            if (process.env.NODE_ENV !== 'development' && realParams.url.includes(authPrefix)   ) {
+                realParams.url = realParams.url.replace(authPrefix, '')
+            }
             req = req({ ...realParams })
         } else {
             // 非鉴权请求：处理数组参数

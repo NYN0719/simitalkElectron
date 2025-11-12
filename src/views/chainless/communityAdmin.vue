@@ -582,7 +582,7 @@ const switchSort = (sort) => {
                 <div class="community-list">
                     <div class="community-item" @click="goToCommunity(community)" v-for="(community, index) in myCommunityList" :key="community.id">
                         <img v-lazy="community.headUrl" class="community-icon">
-                        <div class="community-name">
+                        <div class="community-name" :title="community.name">
                             {{ community.name }}
                         </div>
                     </div>
@@ -873,6 +873,7 @@ line-height: normal;
 
     text-overflow: ellipsis;
     width: 100%;
+    overflow: hidden;
 }
 
 .tab-content {

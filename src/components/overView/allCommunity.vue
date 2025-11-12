@@ -258,7 +258,7 @@ const fetchTopicList = async (communityId) => {
 const fetchCommunityList = async () => {
     try {
         loading.value = true
-        const response = await getAllCommunityList(7)
+        const response = await getAllCommunityList()
         
         if (response?.data?.content?.data?.list) {
             const list = response.data.content.data.list
