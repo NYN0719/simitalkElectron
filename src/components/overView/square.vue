@@ -28,9 +28,13 @@ const switchTab = (tab,id) => {
         sortField.value = 1 // 最新
     } else if (tab === 'hottest') {
         sortField.value = 2 // 最热
-    }else {
+        if (topicListRef.value) {
+            topicListRef.value.scrollTo({ left: 0, behavior: 'smooth' })
+        }
+    } else {
         sortField.value =  null
         selectedTopicId.value = id
+        scrollTopicToView(tab)
     }
     // 重置并重新加载数据
     page.value = 1
@@ -216,25 +220,11 @@ const scrollTopicToView = (topicName) => {
             })
             
             if (targetTopic && topicListRef.value) {
-                const container = topicListRef.value
-                const containerRect = container.getBoundingClientRect()
-                const topicRect = targetTopic.getBoundingClientRect()
-                
-                // 计算需要滚动的距离
-                const scrollLeft = container.scrollLeft
-                const topicLeft = topicRect.left - containerRect.left + scrollLeft
-                const topicWidth = topicRect.width
-                const containerWidth = containerRect.width
-                
-                // 如果话题不在可视区域内，滚动到可视区
-                if (topicRect.left < containerRect.left || topicRect.right > containerRect.right) {
-                    // 滚动到话题中心位置
-                    const targetScrollLeft = topicLeft - (containerWidth / 2) + (topicWidth / 2)
-                    container.scrollTo({
-                        left: targetScrollLeft,
-                        behavior: 'smooth'
-                    })
-                }
+                targetTopic.scrollIntoView({
+                    behavior: 'smooth',
+                    inline: 'center',
+                    block: 'nearest'
+                })
             }
         })
     })
