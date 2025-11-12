@@ -7,6 +7,7 @@ import { getUserCenter, getUserCommuntyList } from '@/api/personalCenter'
 import { BASE_OSS_URL } from '@/config'
 import { isMobile } from '@/utils/isMobile'
 import { getUrlParam } from '@/utils/getUrlParam'
+import { useAuthProvider } from '@/composables/useAuth'
 import UserProfileHeader from '@/components/personalCenter/userProfileHeader.vue'
 import UserDynamics from '@/components/personalCenter/userDynamics.vue'
 import ScrollButtons from '@/components/common/ScrollButtons.vue'
@@ -16,6 +17,9 @@ import headerNav from '@/components/common/headerNav.vue'
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+
+// 认证信息提供者
+const { authList, loading: authLoading, error: authError, fetchAuthList } = useAuthProvider()
 
 // 用户信息相关状态
 const userInfo = ref(null)
@@ -439,6 +443,7 @@ const throttledHandleScroll = throttle(handleScroll, 16)
 onMounted(() => {
   fetchUserInfo()
   fetchMyCommunity()
+  fetchAuthList() // 获取认证信息
   // 添加滚动监听
   window.addEventListener('scroll', throttledHandleScroll)
   
@@ -539,6 +544,7 @@ const switchSort = (sort) => {
                     :userHeadUrl="userInfo?.userHeadUrl"
                     :userNick="userInfo?.userNick"
                     :userName="userInfo?.userName"
+                    :userId="userInfo?.userId"
                     :authTypeInfo="userInfo?.authTypeInfo"
                     :isFollowed="userInfo?.isAttention"
                     :blogsCount="userInfo?.blogsCount"

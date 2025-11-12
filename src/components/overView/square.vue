@@ -5,6 +5,8 @@ import { useI18n } from "vue-i18n";
 import { getTopicList, getCommunityListNew } from "@/api/home";
 import {normalizeCommunityImages} from "@/utils/replaceOss";
 import postCard from "./components/postCard.vue";
+import { useAuthProvider } from "@/composables/useAuth";
+const { authList, loading: authLoading, error: authError, fetchAuthList } = useAuthProvider()
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
@@ -285,6 +287,7 @@ const scrollTopicFn = async () => {
 onMounted(async () => {
   await fetchTopicList();
   await scrollTopicFn(); //
+  fetchAuthList()
   await fetchCommunityList(false, false);
   nextTick(() => {
     if (hasMore.value) {

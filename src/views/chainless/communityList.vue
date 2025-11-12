@@ -5,9 +5,13 @@ import { getCommunityGroupList, communityRecommend, getCommunityUserList } from 
 import { isMobile } from '@/utils/isMobile'
 import { useI18n } from 'vue-i18n'
 import { BASE_OSS_URL } from '@/config'
+import { useAuthProvider } from '@/composables/useAuth'
 import CommunityListItem from '@/components/overView/components/CommunityListItem.vue'
 import ScrollButtons from '@/components/common/ScrollButtons.vue'
 const { t } = useI18n()
+
+// 认证信息提供者
+const { authList, loading: authLoading, error: authError, fetchAuthList } = useAuthProvider()
 
 const route = useRoute()
 const router = useRouter()
@@ -187,6 +191,7 @@ const fetchMemberList = async (isLoadMore = false) => {
     if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
       const newMembers = response.data.content.data.list.map(item => ({
         id: item.id,
+        userId: item.userId, // 添加 userId 字段用于认证匹配
         userNick: item.userNick,
         cid: item.cid,
         userHeadUrl: item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL),
@@ -239,10 +244,13 @@ const goBack = () => {
 }
 
 // 监听路由变化
-onMounted(() => {
+onMounted(async () => {
   if (route.params.type) {
     pageType.value = route.params.type
   }
+  
+  // 获取认证信息
+  await fetchAuthList()
   
   // 根据类型请求对应接口
   if (pageType.value === 'group') {

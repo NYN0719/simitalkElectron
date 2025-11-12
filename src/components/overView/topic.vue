@@ -3,7 +3,6 @@ import { ref, onMounted, onUnmounted, computed } from "vue";
 import { useRouter } from "vue-router";
 import { getTopicListNew } from "@/api/home";
 import ScrollButtons from "@/components/common/ScrollButtons.vue";
-import  headerNav  from "@/components/common/headerNav.vue";
 import {Search, CloseBold} from "@element-plus/icons-vue";
 
 const router = useRouter();
@@ -175,8 +174,7 @@ const goBack = () => {
   align-items: stretch;
   justify-content: flex-start;
   border-top: 1px solid #ededed;
-  height: 100%;
-  /* margin-top: 60px; */
+  margin-top: 60px;
 }
 .topic-list {
   width: 95%;
@@ -184,17 +182,12 @@ const goBack = () => {
 }
 .topic-left {
   width: fit-content;
-  /* padding: 0px 12px; */
   flex-shrink: 0;
   display: flex;
   justify-content: center;
   align-items: flex-start;
   background: #ededed;
   width: 100px;
-  margin-top: 50px;
-  /* position: fixed;
-  top: 60px;
-  left:0; */
 }
 .left-title {
   color: #1a1a1a;

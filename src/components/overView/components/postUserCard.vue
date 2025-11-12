@@ -2,6 +2,7 @@
 import { defineProps, defineEmits } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import AuthUserName from '@/components/common/AuthUserName.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -51,16 +52,11 @@ const goToCommunity = (event) => {
         <div class="personal-info" >
             <img v-lazy="userHeadUrl" class="avatar-img" />
             <div class="name-time">
-                <div class="mark" v-if="authTypeInfo"
-                    :style="{ borderColor: authTypeInfo.color }">
-                    <img v-lazy="authTypeInfo.iconUrl" class="mark-img" />
-                    <div class="name" :style="{ color: authTypeInfo.color }">
-                        {{ userNick }}
-                    </div>
-                </div>
-                <div class="name" v-else>
-                    {{ userNick }}
-                </div>
+                <AuthUserName 
+                    :userNick="userNick" 
+                    :userId="userId || userName"
+                    size="small"
+                />
                 <div class="card-time">ID:{{ userName }}</div>
                 <div class="card-time">{{ relativeTime }}</div>
                 <div class="card-community" v-if="communityName" @click.stop="goToCommunity">
@@ -104,20 +100,6 @@ const goToCommunity = (event) => {
     gap: 2px;
 }
 
-.mark {
-    display: flex;
-    align-items: center;
-    border: 1px solid #3D8AF5;
-    border-radius: 30px;
-    padding: 2px 4px;
-    width: fit-content;
-}
-
-.mark-img {
-    width: 18px;
-    height: 18px;
-    margin-right: 4px;
-}
 
 .avatar-img {
     width: 50px;
