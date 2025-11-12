@@ -7,7 +7,7 @@ const key = 'PRooC73BjLKokdQF'
 const getBaseURL = () => {
   // 直接检测当前域名
   const hostname = window.location.hostname
-  console.log('当前域名:', hostname)
+  // console.log('当前域名:', hostname)
   // 生产环境检测
   if (hostname === 'www.simitalk.top' || hostname === 'simitalk.top') {
     console.log('检测到生产环境，使用:', 'https://imadmin.simitalk.top/prod-api')

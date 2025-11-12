@@ -11,6 +11,7 @@ import { useAuthProvider } from '@/composables/useAuth'
 import UserProfileHeader from '@/components/personalCenter/userProfileHeader.vue'
 import UserDynamics from '@/components/personalCenter/userDynamics.vue'
 import ScrollButtons from '@/components/common/ScrollButtons.vue'
+import headerNav from '@/components/common/headerNav.vue'
 
 
 const route = useRoute()
@@ -532,6 +533,7 @@ const switchSort = (sort) => {
 <template>
     <div class="box">
         <div class="content">
+            <!-- <headerNav :title="t('communityAdmin.title')"/> -->
             <div class="back" @click="goBack">
                 <img src="@/assets/images/back.png" class="back-img">
                 <div class="back-title">{{t('communityAdmin.title')}}</div>
@@ -588,7 +590,7 @@ const switchSort = (sort) => {
                 <div class="community-list">
                     <div class="community-item" @click="goToCommunity(community)" v-for="(community, index) in myCommunityList" :key="community.id">
                         <img v-lazy="community.headUrl" class="community-icon">
-                        <div class="community-name">
+                        <div class="community-name" :title="community.name">
                             {{ community.name }}
                         </div>
                     </div>
