@@ -10,6 +10,7 @@ import { getUrlParam } from '@/utils/getUrlParam'
 import UserProfileHeader from '@/components/personalCenter/userProfileHeader.vue'
 import UserDynamics from '@/components/personalCenter/userDynamics.vue'
 import ScrollButtons from '@/components/common/ScrollButtons.vue'
+import headerNav from '@/components/common/headerNav.vue'
 
 
 const route = useRoute()
@@ -527,6 +528,7 @@ const switchSort = (sort) => {
 <template>
     <div class="box">
         <div class="content">
+            <!-- <headerNav :title="t('communityAdmin.title')"/> -->
             <div class="back" @click="goBack">
                 <img src="@/assets/images/back.png" class="back-img">
                 <div class="back-title">{{t('communityAdmin.title')}}</div>
