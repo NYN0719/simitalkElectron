@@ -245,6 +245,7 @@ onMounted(async () => {
     await getDeviceList();
     if(isSelf.value){
         await createChatRoom();
+        if(!callId) return;
         getToken();
     }
 
