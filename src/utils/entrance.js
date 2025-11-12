@@ -5,16 +5,16 @@ const getSource = () => {
 }
 const setSource = () => {
     const source = getUrlParam('source')
-    if(source){
+    if (source) {
         localStorage.setItem('appSource', source)
     }
     return null
 }
 const checkElectronHasAuth = () => {
     const source = getSource()
-    const token = getUrlParam('token')
+    const token = getUrlParam('token') || localStorage.getItem('token')
     // 客户端
-    if(source===SOURCE.INTERNATIONAL_SIMITALK_ELECTRON&&token){
+    if (source === SOURCE.INTERNATIONAL_SIMITALK_ELECTRON && token) {
         localStorage.setItem('token', token)
         return true
     }
