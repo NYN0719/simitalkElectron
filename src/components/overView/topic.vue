@@ -54,13 +54,17 @@ onMounted(async () => {
 });
 // 左侧话题title
 const topicTitle = ref(["话题"]);
+const goBack = () => {
+  router.go(-1);
+}
 </script>
 
 <template>
   <div class="box">
-    <headerNav title="话题列表" />
+    <!-- <headerNav title="话题列表" /> -->
     <div class="content">
       <div class="search">
+        <img src="@/assets/images/back.png" class="back-img" @click="goBack">
         <el-input
           v-model="searchQuery"
           clearable
@@ -127,6 +131,11 @@ const topicTitle = ref(["话题"]);
   z-index: 1;
   overflow-x: hidden;
 }
+.back-img {
+    width: 16px;
+    height: 16px;
+    margin-right: 10px;
+}
 .search {
   display: flex;
   align-items: center;
@@ -134,7 +143,8 @@ const topicTitle = ref(["话题"]);
   width: 100%;
   height: 60px;
   position: fixed;
-  top: 44px;
+  /* top: 44px; */
+  top: 0;
   left: 0;
   background: #fff;
   padding: 0 2%;
@@ -166,7 +176,7 @@ const topicTitle = ref(["话题"]);
   justify-content: flex-start;
   border-top: 1px solid #ededed;
   height: 100%;
-  margin-top: 60px;
+  /* margin-top: 60px; */
 }
 .topic-list {
   width: 95%;
@@ -181,6 +191,7 @@ const topicTitle = ref(["话题"]);
   align-items: flex-start;
   background: #ededed;
   width: 100px;
+  margin-top: 50px;
   /* position: fixed;
   top: 60px;
   left:0; */
