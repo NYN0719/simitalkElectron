@@ -132,6 +132,7 @@ ipcMain.on('voice-call-init-callId', async (event, data) => {
  * 自己正在通话中(其它端)
  */
 ipcMain.on('voice-call-on-call', async (event, data) => {
+    return;
     if (!voiceCall) return;
     // voiceCall.isOnCall = data.isOnCall;
     const content = JSON.stringify({ "callState": 4, "callTime": 0, "channelName": voiceCall.channel });
@@ -353,6 +354,21 @@ export async function handleVoiceCallMessage(message) {
         case 3:
         case 4:
             await delay(2000);
+            const msgData = {
+                clientMsgID: message.messageBody.recordID,
+                serverMsgID: "",
+                senderID: message.sendUserId,
+                msgBelong: message.sendUserId === userInfo.id ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
+                msgType: 131,
+                msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
+                msgTime: Date.now(),
+                //文本消息内容
+                msgContent: message.messageBody.callData
+            };
+            await ChatManager.insertChatData({ ...msgData, sessionID: message.sendUserId, chatType: 0 })
+            pushDataChat({ msgData, thirdID: message.sendUserId, isSelf: false })
+            await setSession(message,1,true);
+
             // if(voiceCall && voiceCall.isOnCall && voiceCall.thirdID === message.clientTableId) {
                 break;
             // }
