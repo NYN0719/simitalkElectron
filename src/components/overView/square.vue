@@ -7,136 +7,37 @@ import { BASE_OSS_URL } from '@/config'
 import postCard from './components/postCard.vue'
 const router = useRouter()
 const route = useRoute()
-
-// 话题列表容器的ref
-const topicListRef = ref(null)
-
 const { t } = useI18n()
 
-const topicList = ref([])
-const topicLoading = ref(false) // 话题列表加载状态
+
 const loading = ref(false) // 帖子列表加载状态
-const activeTab = ref('newest') // 默认选中"最新"
 const selectedTopicId = ref(null) // 选中的话题ID
-const externalTopicName = ref('') // 从路由带入的话题名
-const userInfo = ref([]) // 帖子列表数据
-const page = ref(1)
-const pagesize = ref(10)
 const sortField = ref(1) // 1:最新,2:最热
 const hasMore = ref(true) // 是否还有更多数据
 const isLoadingMore = ref(false) // 是否正在加载更多
 const lastLoadTime = ref(0) // 记录上次加载时间，防止重复请求
 let scrollTimer = null // 滚动节流定时器
-
-// 图片预览相关
-const showImagePreview = ref(false)
-const previewImageUrl = ref('')
-const previewImageList = ref([])
-const currentPreviewIndex = ref(0)
-
-// 监听图片预览状态，控制 header-top-sticky、scroll-buttons 的显示和背景滚动
-watch(showImagePreview, (newVal) => {
-    const headerTop = document.querySelector('.header-top-sticky')
-    const scrollButtons = document.querySelector('.scroll-buttons')
-    
-    if (headerTop) {
-        if (newVal) {
-            headerTop.style.display = 'none'
-        } else {
-            headerTop.style.display = ''
-        }
-    }
-    
-    if (scrollButtons) {
-        if (newVal) {
-            scrollButtons.style.display = 'none'
-        } else {
-            scrollButtons.style.display = ''
-        }
-    }
-    
-    // 控制背景内容滚动
-    if (newVal) {
-        document.body.style.overflow = 'hidden'
-    } else {
-        document.body.style.overflow = ''
-    }
-})
-
 // 切换标签
-const switchTab = (tab) => {
+const activeTab = ref('newest') // 默认选中"最新"
+const switchTab = (tab,id) => {
     activeTab.value = tab
     selectedTopicId.value = null // 切换标签时清除话题选中状态
-    
+    communityDataList.value = []
     // 根据标签切换排序字段
     if (tab === 'newest') {
         sortField.value = 1 // 最新
     } else if (tab === 'hottest') {
         sortField.value = 2 // 最热
+    }else {
+        sortField.value =  null
+        selectedTopicId.value = id
     }
-    
     // 重置并重新加载数据
     page.value = 1
     hasMore.value = true
     fetchCommunityList(false, false)
 }
 
-// 选择话题
-const selectTopic = (topicId) => {
-    selectedTopicId.value = topicId
-    activeTab.value = null // 选择话题时清除标签选中状态
-    
-    // 重置并重新加载数据
-    page.value = 1
-    hasMore.value = true
-    fetchCommunityList(false, false)
-}
-
-// URL处理工具函数
-const replaceOssUrl = (url) => url ? url.replace(url.split('/n')[0], BASE_OSS_URL) : url
-
-// 处理图片数组
-const processImages = (images) => {
-    if (!images) return []
-    return Array.isArray(images) 
-        ? images.map(replaceOssUrl)
-        : [images].filter(Boolean).map(replaceOssUrl)
-}
-
-// 处理认证信息
-const processAuthInfo = (authInfo) => {
-    if (!authInfo) return null
-    return {
-        authType: authInfo.authType,
-        color: authInfo.color,
-        iconUrl: replaceOssUrl(authInfo.iconUrl)
-    }
-}
-
-// 数据映射函数
-const mapArticleData = (item) => ({
-    userHeadUrl: replaceOssUrl(item.userHeadUrl),
-    userNick: item.userNick,
-    relativeTime: item.relativeTime,
-    contentPreview: item.contentPreview,
-    topics: item.topics,
-    thumbnailImages: processImages(item.thumbnailImages),
-    images: processImages(item.imagesPreview), // 添加原图字段映射
-    likeCount: item.likeCount,
-    commentCount: item.commentCount,
-    forwardCount: item.forwardCount,
-    browseCount: item.browseCount,
-    articleId: item.articleId,
-    content: item.content,
-    groupName: item.groupName,
-    groupHeadUrl: replaceOssUrl(item.groupHeadUrl),
-    groupCurrenPersonNum: item.groupCurrenPersonNum,
-    userName: item.userName,
-    userId: item.userId || item.userName, // 使用userId，如果没有则使用userName
-    authTypeInfo: processAuthInfo(item.authTypeInfo),
-    communityName: item.communityName,
-    communityId: item.communityId
-})
 
 // 识别和处理链接的工具函数
 const processTextWithLinks = (text) => {
@@ -160,13 +61,15 @@ const goToTopicPage = () => {
 }
 
 // 获取话题列表
+const topicListRef = ref(null) //话题列表容器的ref
+const topicList = ref([]) // 话题列表数据
+const topicLoading = ref(false) // 话题列表加载状态
 const fetchTopicList = async () => {
     try {
         topicLoading.value = true
         const response = await getTopicList({page: 1, limit:9999 })
         if (response.data?.content?.data) {
             const data = response.data.content.data
-
             // 过滤出有 topicName 的话题
             topicList.value = data.filter(topic => topic && topic.topicName)
         }
@@ -176,11 +79,12 @@ const fetchTopicList = async () => {
         topicLoading.value = false
     }
 }
-
 // 获取社区帖子列表
+const communityDataList = ref([]) // 帖子列表数据
+const page = ref(1)
+const pagesize = ref(10)
 const fetchCommunityList = async (isOfficial = false, isAppend = false) => {
     if (loading.value) return
-    
     try {
         loading.value = true
         if (isAppend) isLoadingMore.value = true
@@ -189,59 +93,18 @@ const fetchCommunityList = async (isOfficial = false, isAppend = false) => {
             page: page.value,
             size: pagesize.value,
             sortField: sortField.value,
-            // communityId: communityId.value
         }
-        // 如果选中了话题，添加话题参数
-        if (selectedTopicId.value) {
-            const selectedTopic = topicList.value.find(t => (t.primaryId || t._id) === selectedTopicId.value)
-            if (selectedTopic && selectedTopic.topicName) {
-                params.topics = [selectedTopic.topicName]
-            }
-        } else if (externalTopicName.value) {
-            // 来自话题页的外部话题过滤
-            params.topics = [externalTopicName.value]
+        if(activeTab.value == 'newest' || activeTab.value =='hottest'){
+            delete params.topics 
+        }else{
+            params.topics = [activeTab.value]
         }
         const response = await getCommunityListNew(params)
-
-        if (response?.data?.content?.data) {
-            const data = response.data.content.data
-            const communityList = Object.values(data)
-            
-            // 确保数据存在且为数组
-            const articles = communityList[3]
-            
-            // 检查 articles 是否是有效的数组
-            if (articles && Array.isArray(articles) && articles.length >= 0) {
-                const newList = articles.map(mapArticleData)
-                
-                if (isAppend) {
-                    // 追加数据
-                    userInfo.value = [...userInfo.value, ...newList]
-                } else {
-                    // 替换数据
-                    userInfo.value = newList
-                }
-                
-                // 判断是否还有更多数据
-                hasMore.value = newList.length === pagesize.value
-            } else {
-                // 如果没有有效数据
-                if (!isAppend) {
-                    userInfo.value = []
-                }
-                hasMore.value = false
-            }
-        } else {
-            if (!isAppend) {
-                userInfo.value = []
-            }
-            hasMore.value = false
-        }
+        const dataList = response?.data?.content?.data?.list
+        if (dataList && dataList.length > 0) {
+            communityDataList.value = [...communityDataList.value, ...dataList]
+        } 
     } catch (error) {
-        console.error('获取帖子列表失败:', error)
-        if (!isAppend) {
-            userInfo.value = []
-        }
         hasMore.value = false
     } finally {
         loading.value = false
@@ -322,71 +185,7 @@ const handleMenu = (item) => {
     goDownload(item.articleId)
 }
 
-// 处理图片预览
-const handleImagePreview = ({ item, imageUrl }) => {
-    previewImageUrl.value = imageUrl
-    // 使用原图 images 进行预览，如果没有则使用缩略图
-    previewImageList.value = item.images || item.thumbnailImages || []
-    currentPreviewIndex.value = previewImageList.value.findIndex(img => img === imageUrl)
-    showImagePreview.value = true
-}
 
-// 关闭图片预览
-const closeImagePreview = () => {
-    showImagePreview.value = false
-    previewImageUrl.value = ''
-    previewImageList.value = []
-    currentPreviewIndex.value = 0
-}
-
-// 切换图片
-const switchImage = (direction) => {
-    if (previewImageList.value.length <= 1) return
-    
-    if (direction === 'next') {
-        currentPreviewIndex.value = (currentPreviewIndex.value + 1) % previewImageList.value.length
-    } else {
-        currentPreviewIndex.value = (currentPreviewIndex.value - 1 + previewImageList.value.length) % previewImageList.value.length
-    }
-    previewImageUrl.value = previewImageList.value[currentPreviewIndex.value]
-}
-
-// 触摸手势处理
-const touchStartX = ref(0)
-const touchStartY = ref(0)
-const isDragging = ref(false)
-
-const handleTouchStart = (event) => {
-    touchStartX.value = event.touches[0].clientX
-    touchStartY.value = event.touches[0].clientY
-    isDragging.value = false
-}
-
-const handleTouchMove = (event) => {
-    if (!isDragging.value) {
-        const deltaX = Math.abs(event.touches[0].clientX - touchStartX.value)
-        const deltaY = Math.abs(event.touches[0].clientY - touchStartY.value)
-        if (deltaX > deltaY && deltaX > 10) {
-            isDragging.value = true
-        }
-    }
-}
-
-const handleTouchEnd = (event) => {
-    if (isDragging.value) {
-        const deltaX = event.changedTouches[0].clientX - touchStartX.value
-        const threshold = 50 // 滑动阈值
-        
-        if (Math.abs(deltaX) > threshold) {
-            if (deltaX > 0) {
-                switchImage('prev')
-            } else {
-                switchImage('next')
-            }
-        }
-    }
-    isDragging.value = false
-}
 
 // 跳转到帖子详情页面
 const goToDetails = (item) => {
@@ -440,56 +239,26 @@ const scrollTopicToView = (topicName) => {
         })
     })
 }
-
 const throttledHandleScroll = throttle(handleScroll, 16)
-
-// 组件挂载时获取数据
-onMounted(async () => {
-    await fetchTopicList()
-    // 首次根据路由topicName过滤
+//  从话题页面选择话题后进入首页，将选中的话题滚动到可视区
+const scrollTopicFn = async () => {
     const topicName = localStorage.getItem('topicName')
     if (topicName) {
-        externalTopicName.value = topicName
-        activeTab.value = null
-        // 清除URL中的topicName参数
-        if (route.query.topicName) {
-            const newQuery = { ...route.query }
-            delete newQuery.topicName
-            router.replace({ 
-                path: route.path, 
-                query: newQuery
-            })
-        }
+        activeTab.value = topicName
+        sortField.value = null
         // 等待话题列表渲染完成后滚动到可视区
         await nextTick()
         scrollTopicToView(topicName)
+        localStorage.removeItem('topicName') //移除本地缓存的
     }
+}
+// 组件挂载时获取数据
+onMounted(async () => {
+    await fetchTopicList()
+    await scrollTopicFn() //
     fetchCommunityList(false, false)
-    localStorage.removeItem('topicName') //移除本地缓存的
     // 添加滚动监听 - 使用 16ms 节流
     window.addEventListener('scroll', throttledHandleScroll)
-})
-
-// 监听路由 query 的话题名变化，保持与话题页点击逻辑一致
-watch(() => route.query.topicName, async (newVal) => {
-    if (typeof newVal === 'string' && newVal.trim()) {
-        externalTopicName.value = newVal
-        // 赋值后清除URL中的topicName参数
-        const newQuery = { ...route.query }
-        delete newQuery.topicName
-        router.replace({ 
-            path: route.path, 
-            query: newQuery
-        })
-        // 等待话题列表渲染完成后滚动到可视区
-        await nextTick()
-        scrollTopicToView(newVal)
-    } else {
-        externalTopicName.value = ''
-    }
-    page.value = 1
-    hasMore.value = true
-    fetchCommunityList(false, false)
 })
 // 组件卸载时移除监听
 onUnmounted(() => {
@@ -508,23 +277,23 @@ const headerTop = computed(() => {
                 <div 
                     class="topic-text" 
                     :class="{ active: activeTab === 'newest' }"
-                    @click="switchTab('newest')"
+                    @click="switchTab('newest',1)"
                 >
                     最新
                 </div>
                 <div 
                     class="topic-text" 
                     :class="{ active: activeTab === 'hottest' }"
-                    @click="switchTab('hottest')"
+                    @click="switchTab('hottest',2)"
                 >
                     最热
                 </div>
                 <div 
-                    v-for="topic in topicList" 
-                    :key="topic.primaryId || topic._id" 
+                    v-for="(topic,index) in topicList" 
+                    :key="index" 
                     class="topic-item"
-                    :class="{ active: selectedTopicId === (topic.primaryId || topic._id) || (!!externalTopicName && topic.topicName === externalTopicName) }"
-                    @click="selectTopic(topic.primaryId || topic._id)"
+                    :class="{ active: activeTab === topic.topicName }"
+                    @click="switchTab(topic.topicName,topic.primaryId || topic._id)"
                 >
                     {{ topic.topicName }}
                 </div>
@@ -535,7 +304,7 @@ const headerTop = computed(() => {
         </div>
         <div class="square-content">
             <postCard 
-                v-for="(item, index) in userInfo" 
+                v-for="(item, index) in communityDataList" 
                 :key="index"
                 :item="item"
                 :processTextWithLinks="processTextWithLinks"
@@ -556,7 +325,7 @@ const headerTop = computed(() => {
     </div>
     
     <!-- 图片预览弹窗 -->
-    <transition name="fade">
+    <!-- <transition name="fade">
         <div v-if="showImagePreview" class="preview-mask" @click.self="closeImagePreview">
             <div class="preview-container" 
                  @touchstart="handleTouchStart"
@@ -564,7 +333,6 @@ const headerTop = computed(() => {
                  @touchend="handleTouchEnd">
                 <img :src="previewImageUrl" class="preview-img" @click.stop />
                 
-                <!-- 左右切换按钮 -->
                 <button v-if="previewImageList.length > 1" 
                         class="preview-nav preview-prev" 
                         @click="switchImage('prev')"
@@ -577,8 +345,6 @@ const headerTop = computed(() => {
                         @touchstart.stop>
                     ›
                 </button>
-                
-                <!-- 图片指示器 -->
                 <div v-if="previewImageList.length > 1" class="preview-indicators">
                     <span v-for="(img, index) in previewImageList" 
                           :key="index"
@@ -586,12 +352,10 @@ const headerTop = computed(() => {
                           @click="currentPreviewIndex = index; previewImageUrl = img">
                     </span>
                 </div>
-                
-                <!-- 关闭按钮 -->
                 <button class="preview-close" @click="closeImagePreview">×</button>
             </div>
         </div>
-    </transition>
+    </transition> -->
 </template>
 
 <style scoped>
