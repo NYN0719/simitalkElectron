@@ -1512,6 +1512,9 @@ export default {
         "您的账号已在其他设备登录，如果不是您本人操作请修改密码！",
       logoutWarnTitle: "警告",
       logoutWarnConfirm: "确定",
+      day: "天",
+      hour: "小时",
+      minute: "分钟",
     },
   },
 };
