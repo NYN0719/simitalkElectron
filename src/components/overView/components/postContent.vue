@@ -12,7 +12,7 @@ const props = defineProps({
   groupCurrenPersonNum: Number,
   processTextWithLinks: Function,
 });
-    
+
  const emit = defineEmits(["click", "more", "imagePreview"]);
  
  // 用于“更多图片覆盖层”的预览触发
