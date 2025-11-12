@@ -341,4 +341,9 @@ export default {
     url: '/v1/config/pcConfig',
     glbUrl: '/v1/config/pcConfig',
   },
+  checkServiceStatus:{
+    method: 'get',
+    url: '/v1/basics/check',
+    glbUrl: '/v1/basics/check'
+  }
 };
