@@ -16,7 +16,7 @@ const { getNowSessionItem } = useNowSession();
 import { createMessage } from "@/common/plugins/globalMessage";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import editLabel from "@/components/editLabel.vue";
 import {
@@ -227,10 +227,6 @@ const addFriendSend = async () => {
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
     createMessage(getI18nPath("sended"));
-    // ElMessage({
-    //   type: "success",
-    //   message: "已发送",
-    // });
     sendMessage({
       messageType: 21,
       targetID: addfriendObj.value.userId,
@@ -239,10 +235,7 @@ const addFriendSend = async () => {
     sendMoudleType.value = false;
     cancle();
   } else {
-    ElMessage({
-      type: "error",
-      message: userAddFriendObj.resultDesc,
-    });
+    createMessage(code2Translate(userAddFriendObj.resultCode,userAddFriendObj.resultDesc,userAddFriendObj.content.data));
   }
 };
 function copyOrderNumber(val) {
