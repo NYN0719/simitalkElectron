@@ -351,8 +351,13 @@ const goDownload = (articleId = null) => {
 }
 
 const goToDetails = (item) => {
-    // TODO: 跳转到帖子详情
-    console.log('跳转到帖子详情:', item)
+    // 立即滚动到顶部，确保用户看到滚动效果
+    window.scrollTo({
+        top: 0,
+        behavior: 'instant'
+    })
+    // 跳转到帖子详情页面
+    router.push({ name: 'articledetail', params: { id: item.articleId } })
 }
 
 // 点击关注按钮 - 跳转到下载页面（与 homeView 保持一致）
@@ -567,7 +572,7 @@ onMounted(() => {
                     @userClick="goToPersonalCenter"
                     @follow="handleFollow"
                     @menu="handleMenu"
-                    @details="goToDetails(item)"
+                    @details="() => goToDetails(item)"
                     @action="(type) => handleAction(item, type)"
                     @imagePreview="handleImagePreview"
                 />
