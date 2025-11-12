@@ -230,13 +230,11 @@ const sessionGG = async (nowSession) => {
 const chatWarningRef = ref(null);
 const submitCreateChartSuccess = (nowSession) => {
   sessionGG(nowSession);
-  if (import.meta.env.VITE_APP_TYPE !== "global") {
-    // 操作群成员,再次检查群内白名单
-    chatWarningRef.value?.getGroupInfo();
-  }
+  // 操作群成员,再次检查群内白名单
+  chatWarningRef.value?.getGroupInfo();
 };
 const showChatWarning = computed(() => {
-  return import.meta.env.VITE_APP_TYPE !== "global";
+  return true
 });
 sessionGG(nowSession.value);
 const moredrawer = ref(false);
@@ -1137,14 +1135,11 @@ const clearUnderNum = () => {
 };
 // 获取群消息后，重新检查群组未读消息的风险检查
 const getUserOrGroupInfo = async () => {
-  if (import.meta.env.VITE_APP_TYPE === "global") {
-    return;
-  }
   await chatWarningRef.value?.init();
   // 群组
-  if (nowSession.value.thirdType === 1) {
-    reCheckGroupMsgRisk();
-  }
+  // if (nowSession.value.thirdType === 1) {
+  //   reCheckGroupMsgRisk();
+  // }
 };
 const sessionListRef = ref(null);
 // 重新检查群组未读消息的风险检查，因为点击会话后，才能取完群内是否有白名单用户，之前插入表中的消息没有机会检查，所以未读消息风险检查需要重新检查
