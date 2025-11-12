@@ -12,17 +12,17 @@ const setSource = () => {
 }
 const checkElectronHasAuth = () => {
     const source = getSource()
-    const auth = getUrlParam('auth')
+    const token = getUrlParam('token')
     // 客户端
-    if(source===SOURCE.INTERNATIONAL_SIMITALK_ELECTRON&&auth){
-        localStorage.setItem('auth', auth)
+    if(source===SOURCE.INTERNATIONAL_SIMITALK_ELECTRON&&token){
+        localStorage.setItem('token', token)
         return true
     }
-    localStorage.removeItem('auth')
+    localStorage.removeItem('token')
     return false
 }
-const getElectronAuth = () => {
-    return localStorage.getItem('auth')
+const getElectronToken = () => {
+    return localStorage.getItem('token')
 }
 
-export { setSource, getSource, checkElectronHasAuth, getElectronAuth }
+export { setSource, getSource, checkElectronHasAuth, getElectronToken }
