@@ -67,6 +67,7 @@ export default {
       },
       utils: {
         onCall: "On call",
+        notFriend: "The other party is not a friend",
         removeChat: "Withdrew a message",
         usRemoveMsg: "[You recalled a message]",
         otherRemoveMsg: "[The other party recalled a message]",
@@ -1130,6 +1131,9 @@ export default {
           endCall: "End call",
           closeWindowToEndCall: "Close window to end call",
           hangUp: "Hang up",
+          callError: "Call error",
+          otherBusy: "The other party is busy",
+          alreadyOnCall: "You are already on a call",
         },
         home: {
           home: {

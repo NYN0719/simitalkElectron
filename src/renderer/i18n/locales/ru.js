@@ -67,6 +67,7 @@ export default {
         },
         utils: {
           onCall: "Идет звонок",
+          notFriend: "Собеседник не является другом",
           noNetwork: "Текущая сеть недоступна, голосовой чат невозможен, проверьте настройки сети и попробуйте снова",
           removeChat:"Отозвал сообщение",
           usRemoveMsg: "[Вы отозвали сообщение]",
@@ -1096,6 +1097,9 @@ export default {
             endCall: "Завершить звонок",
             closeWindowToEndCall: "Закрытие окна завершит звонок",
             hangUp: "Повесить трубку",
+            callError: "Ошибка звонка",
+            otherBusy: "Абонент занят",
+            alreadyOnCall: "Вы уже на звонке",
           },
           home: {
             home: {

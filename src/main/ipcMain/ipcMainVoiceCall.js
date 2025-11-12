@@ -32,6 +32,11 @@ let voiceCall = null;
 
 // 监听预览请求
 ipcMain.on('voice-call-start', async (event, data) => {
+    const isFriend = await checkIsFriend(data.thirdID);
+    if(!isFriend){
+        myWindow.webContents.send('global-message', getI18nMainPath("utils.notFriend"));
+        return;
+    }
     if (voiceCall) {
         myWindow.webContents.send('global-message', getI18nMainPath("utils.onCall"));
         return;
@@ -570,4 +575,13 @@ async function isOnlineTest(id,channel) {
         role: 1,
     })
     return !!res;
+}
+
+async function checkIsFriend(thirdID){
+    const { userInfo } = getState();
+    const res = await useAsyncData("isFriend", {
+        userId: userInfo.id,
+        friendUserId: thirdID,
+    })
+    return res.resultCode == 0;
 }

@@ -304,7 +304,7 @@ async function createChatRoom(){
             callId = res.content.callId;
             startHeartBeat();
         }else if(res.resultCode == 12001){
-            createMessage("对方忙线中");
+            createMessage(getI18nPath('otherBusy'));
             setTimeout(() => {
                 ipcRenderer.send("voice-call-busy",{
                     time: time.value,
@@ -313,7 +313,7 @@ async function createChatRoom(){
             },1000*3);
             
         }else if(res.resultCode == 12000){
-            createMessage("您已在通话中");
+            createMessage(getI18nPath('alreadyOnCall'));
             setTimeout(() => {
                 ipcRenderer.send("voice-call-on-call",{
                     time: time.value,
@@ -583,7 +583,7 @@ async function startHeartBeat(){
                 console.log("voice: heartBeat success");
             }else{
                 console.log("voice: heartBeat failed", JSON.stringify(res));
-                createMessage("通话异常");
+                createMessage(getI18nPath('callError'));
                 setTimeout(() => {
                     ipcRenderer.send("voice-call-stop",{
                         time: time.value,

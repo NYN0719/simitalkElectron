@@ -66,6 +66,7 @@ export default {
       },
       utils: {
         onCall: "正在通話中",
+        notFriend: "對方不是好友",
         removeChat: "撤回了一條消息",
         usRemoveMsg: "[你撤回了一條消息]",
         otherRemoveMsg: "[對方撤回了一條消息]",
@@ -1106,6 +1107,9 @@ export default {
           endCall: "結束通話",
           closeWindowToEndCall: "關閉窗口將結束通話",
           hangUp: "掛斷",
+          callError: "通話異常",
+          otherBusy: "對方忙線中",
+          alreadyOnCall: "您已在通話中",
         },
         home: {
           home: {
