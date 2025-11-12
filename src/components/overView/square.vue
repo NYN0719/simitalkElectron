@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted ,nextTick, watch} from 'vue'
+import { ref, onMounted, onUnmounted ,nextTick, watch,computed} from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getTopicList, getCommunityListNew } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
@@ -328,11 +328,15 @@ watch(() => route.query.topicName, (newVal) => {
 onUnmounted(() => {
     window.removeEventListener('scroll', throttledHandleScroll)
 })
+const appSource = localStorage.getItem('appSource')
+const headerTop = computed(() => {
+    return appSource ? '58px' : '126px'
+})
 </script>
 
 <template>
     <div class="square">
-        <div class="topic">
+        <div class="topic" :style="{ top: headerTop }">
             <div class="topic-list">
                 <div 
                     class="topic-text" 
@@ -399,9 +403,7 @@ onUnmounted(() => {
     align-items: center;
     width: 100%;
     gap: 10px;
-    margin-top: 15px;
     position: sticky;
-    top: 126px; /* HeaderTop (76px) + header (50px) */
     background: #FFFFFF;
     z-index: 9;
     padding: 10px;

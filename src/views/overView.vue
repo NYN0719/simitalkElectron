@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter,useRoute} from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import square from '@/components/overView/square.vue'
@@ -17,6 +17,16 @@ const switchTab = (tab) => {
 }
 const appSource = localStorage.getItem('appSource')
 
+// 判断是否有appSource（存在且不是5）
+const hasAppSource = computed(() => {
+    return appSource && appSource && appSource !== ''
+})
+
+// 根据appSource动态设置header的top值
+const headerTop = computed(() => {
+    return hasAppSource.value ? '0' : '76px'
+})
+
 </script>
 
 <template>
@@ -25,7 +35,7 @@ const appSource = localStorage.getItem('appSource')
             <HeaderTop />
         </div>
         <div class="content">
-            <div class="header">
+            <div class="header" :style="{ top: headerTop }">
                 <div class="header-left">
                     <div 
                         class="left-text" 
@@ -132,7 +142,7 @@ const appSource = localStorage.getItem('appSource')
     height: 100%;
     margin: 0 auto;
     background-color: #fff;
-    padding-top: 10px;
+    /* padding-top: 10px; */
     position: relative;
     z-index: 1;
 }
@@ -141,7 +151,6 @@ const appSource = localStorage.getItem('appSource')
     justify-content: space-between;
     width: 100%;
     position: sticky;
-    top: 76px; /* HeaderTop 约 56px + 上下 10px padding */
     background-color: #FFF;
     z-index: 10;
     padding: 10px;
