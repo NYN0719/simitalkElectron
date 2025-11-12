@@ -3,9 +3,14 @@ import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { getAllCommunityList, getTopicList, getCommunityListNew } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
+import { useAuthProvider } from '@/composables/useAuth'
+import AuthUserName from '@/components/common/AuthUserName.vue'
 import postCard from './components/postCard.vue'
 
 const router = useRouter()
+
+// 认证信息提供者
+const { authList, loading: authLoading, error: authError, fetchAuthList } = useAuthProvider()
 
 // 社区相关的状态和逻辑
 const communityList = ref([])
@@ -486,6 +491,7 @@ const goToPersonalCenter = (item) => {
 
 onMounted(() => {
     fetchCommunityList()
+    fetchAuthList() // 获取认证信息
 })
 </script>
 
@@ -508,7 +514,12 @@ onMounted(() => {
                         >
                     </div>
                     <div class="community-item-text">
-                        {{ community.name }}
+                        <AuthUserName 
+                            :userNick="community.name" 
+                            :userId="community.id"
+                            :authType="'community'"
+                            size="small"
+                        />
                     </div>
                 </div>
             </div>
@@ -729,7 +740,7 @@ onMounted(() => {
 }
 
 .community-item.active .community-item-text {
-    color: #3D8AF5;
+    /* color: #3D8AF5; */
     position: relative;
     z-index: 1;
 }

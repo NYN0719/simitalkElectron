@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getTopicList, getCommunityListNew } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
+import { useAuthProvider } from '@/composables/useAuth'
 import postCard from './components/postCard.vue'
 const router = useRouter()
 const route = useRoute()
@@ -12,6 +13,9 @@ const route = useRoute()
 const topicListRef = ref(null)
 
 const { t } = useI18n()
+
+// 认证信息提供者
+const { authList, loading: authLoading, error: authError, fetchAuthList } = useAuthProvider()
 
 const topicList = ref([])
 const topicLoading = ref(false) // 话题列表加载状态
@@ -445,7 +449,10 @@ const throttledHandleScroll = throttle(handleScroll, 16)
 
 // 组件挂载时获取数据
 onMounted(async () => {
-    await fetchTopicList()
+    await Promise.all([
+        fetchTopicList(),
+        fetchAuthList() // 获取认证信息
+    ])
     // 首次根据路由topicName过滤
     const topicName = localStorage.getItem('topicName')
     if (topicName) {

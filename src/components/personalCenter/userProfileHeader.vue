@@ -1,13 +1,15 @@
 <script setup>
 import { defineProps, defineEmits } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AuthUserName from '@/components/common/AuthUserName.vue'
 
 const { t } = useI18n()
 
-defineProps({
+const props = defineProps({
     userHeadUrl: String,
     userNick: String,
     userName: String,
+    userId: [String, Number], // 添加 userId prop
     authTypeInfo: Object,
     isFollowed: Boolean,
     blogsCount: Number,
@@ -33,15 +35,10 @@ const handleMenu = () => {
         </div>
         <div class="info-section">
             <div class="name-row">
-                <div class="mark" v-if="authTypeInfo" :style="{ borderColor: authTypeInfo.color }">
-                    <img v-lazy="authTypeInfo.iconUrl" class="mark-img" />
-                    <div class="name" :style="{ color: authTypeInfo.color }">
-                        {{ userNick }}
-                    </div>
-                </div>
-                <div class="name" v-else>
-                    {{ userNick }}
-                </div>
+                <AuthUserName 
+                    :userNick="props.userNick" 
+                    :userId="props.userId || props.userName" 
+                />
             </div>
             <div class="username">ID: {{ userName }}</div>
             <div class="statistics">
@@ -107,20 +104,6 @@ const handleMenu = () => {
     align-items: center;
 }
 
-.mark {
-    display: flex;
-    align-items: center;
-    border: 1px solid #3D8AF5;
-    border-radius: 30px;
-    padding: 2px 8px;
-    width: fit-content;
-}
-
-.mark-img {
-    width: 18px;
-    height: 18px;
-    margin-right: 4px;
-}
 
 .name {
     color: #1A1A1A;

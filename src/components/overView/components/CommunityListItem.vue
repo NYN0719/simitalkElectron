@@ -1,6 +1,7 @@
 <script setup>
 import { defineProps, defineEmits } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AuthUserName from '@/components/common/AuthUserName.vue'
 
 const { t } = useI18n()
 
@@ -61,6 +62,7 @@ const handleClickItem = () => {
 const handleClickAction = () => {
   emit('click-action', props.item)
 }
+
 </script>
 
 <template>
@@ -72,7 +74,25 @@ const handleClickAction = () => {
         alt="avatar"
       >
       <div class="name-cid">
-        <div class="name">
+        <!-- 成员类型使用认证用户名组件 -->
+        <div v-if="type === 'member'" class="name-wrapper">
+          <AuthUserName 
+            :userNick="getName()" 
+            :userId="item.userId"
+            size="small"
+          />
+        </div>
+        <!-- 群组类型使用认证用户名组件 -->
+        <div v-else-if="type === 'group'" class="name-wrapper">
+          <AuthUserName 
+            :userNick="getName()" 
+            :userId="item.id"
+            :authType="'group'"
+            size="small"
+          />
+        </div>
+        <!-- VIP类型使用普通名称 -->
+        <div v-else class="name">
           {{ getName() }}
         </div>
         <div class="cid" v-if="getSubtitle()">
@@ -129,6 +149,11 @@ const handleClickAction = () => {
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 200px;
+}
+
+.name-wrapper {
+  max-width: 200px;
+  overflow: hidden;
 }
 
 .cid{

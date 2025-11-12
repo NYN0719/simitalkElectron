@@ -9,10 +9,15 @@ import { isMobile } from '@/utils/isMobile'
 import AppDialog from '@/components/simiPublic/AppDialog.vue'
 import { fetchDownloadInfo, getDownloadLinks } from '@/utils/downloadManager'
 import { getUrlParam } from '@/utils/getUrlParam'
+import { useAuthProvider } from '@/composables/useAuth'
 import ScrollButtons from '@/components/common/ScrollButtons.vue'
 import postCard from '@/components/overView/components/postCard.vue'
 import { processTextWithLinks } from '@/utils'
 const { t } = useI18n()
+
+// 认证信息提供者
+const { authList, loading: authLoading, error: authError, fetchAuthList } = useAuthProvider()
+
 const communityList = ref([]) // 添加communityList响应式变量
 const loading = ref(true)
 const loading1 = ref(true)
@@ -203,7 +208,8 @@ onMounted(async () => {
     
     await Promise.all([
         articleList(false),
-        fetchCommunityInfo()
+        fetchCommunityInfo(),
+        fetchAuthList() // 获取认证信息
     ])
     window.addEventListener('scroll', throttle(handleScroll, 16))
     document.addEventListener('click', () => {
@@ -2058,7 +2064,7 @@ const appSource = localStorage.getItem('appSource')
     line-height: normal;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 5px;
 }
 .people-num{
