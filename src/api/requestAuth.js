@@ -1,13 +1,13 @@
 // src/api/request.js
 import axios from 'axios'
 import CryptoJS from 'crypto-js'
+const key = 'PRooC73BjLKokdQF'
 
 // 创建 axios 实例
 const getBaseURL = () => {
   // 直接检测当前域名
   const hostname = window.location.hostname
   console.log('当前域名:', hostname)
-  
   // 生产环境检测
   if (hostname === 'www.simitalk.top' || hostname === 'simitalk.top') {
     console.log('检测到生产环境，使用:', 'https://imadmin.simitalk.top/prod-api')
@@ -22,71 +22,47 @@ const service = axios.create({
   baseURL: getBaseURL(), // 使用 getBaseURL() 函数动态获取 baseURL
   timeout: 10000
 })
+function generateSignature(params, token, timestamp) {
+  // 移除值为空的参数
+  const filteredParams = Object.keys(params)
+    .filter(k => params[k] !== null && params[k] !== undefined && params[k] !== '')
+    .reduce((acc, key) => {
+      acc[key] = params[key]
+      return acc
+    }, {})
 
-// 从请求参数中提取 userCode 的通用方法
-
-// 请求拦截器
-service.interceptors.request.use(
-  config => {
-    // 生成时间戳和签名
-    const timestamp = Date.now()
-    const tsString = timestamp.toString()
-    // 固定值+时间戳后面6位
-    const signatureBase = "zQLKydNXx6bcBF8b" + tsString.slice(-6)
-    const Authorization = CryptoJS.MD5(signatureBase).toString()
-    
-    // 设置请求头
-    config.headers["timestamp"] = timestamp
-    config.headers["Authorization"] = Authorization
-    
-    // 将 params 中的所有参数拼接到签名中
-    let paramsString = ''
-
-    if (config.params && Object.keys(config.params).length > 0) {
-      const sortedKeys = Object.keys(config.params).sort()
-      paramsString = sortedKeys.map(key => `${key}=${config.params[key]}`).join('&')
-    } else if (config.data) {
-      let dataObj = {}
-      if (typeof config.data === 'string') {
-        try {
-          // 先尝试解析 JSON 字符串格式
-          dataObj = JSON.parse(config.data)
-        } catch (e) {
-          // 如果不是 JSON 格式，尝试解析为 URL 编码格式
-          try {
-            const urlParams = new URLSearchParams(config.data)
-            for (const [key, value] of urlParams) {
-              dataObj[key] = value
-            }
-          } catch (e2) {
-            console.error('解析 config.data 失败:', e2)
-          }
-        }
-      } else if (typeof config.data === 'object') {
-        dataObj = config.data
-      }
-      if (Object.keys(dataObj).length > 0) {
-        const sortedKeys = Object.keys(dataObj).sort()
-        paramsString = sortedKeys.map(key => `${key}=${dataObj[key]}`).join('&')
-      }
-    }
-    // 根据paramsString是否有值来决定拼接方式
-    let signatureBaseString
-    if (paramsString) {
-      signatureBaseString = `${paramsString}&${Authorization}&${tsString}&rFLvZ42CjpvjZ2sV`
-    } else {
-      signatureBaseString = `${Authorization}&${tsString}&rFLvZ42CjpvjZ2sV`
-    }
-    const signature = CryptoJS.MD5(signatureBaseString).toString()
-    
-    config.headers["signature"] = signature
-    
-    return config
-  },
-  error => {
-    return Promise.reject(error)
+  // 参数按照字母顺序排序
+  const sortedParams = Object.keys(filteredParams)
+    .sort()
+    .reduce((acc, key) => {
+      acc[key] = params[key]
+      return acc
+    }, {})
+  // 构建参数字符串
+  let paramString = ''
+  for (const key in sortedParams) {
+    paramString += `${key}=${sortedParams[key]}&`
   }
-)
+
+  if (token) {
+    paramString += `${token}&`
+  }
+  paramString += `${timestamp}&${key}`
+  return CryptoJS.MD5(paramString).toString()
+}
+export const getHeader = (args) => {
+	const timestamp = new Date().getTime()
+  const token = localStorage.getItem('token')
+	let Authorization = `Bearer ${token}`||''
+	const headers = {
+		timestamp,
+		signature: generateSignature(args, Authorization, timestamp),
+		Authorization,
+	}
+  headers['App-Version'] = '1.0.7'
+  headers['App-Type'] = 'pc'
+	return headers
+}
 
 // 响应拦截器
 service.interceptors.response.use(
