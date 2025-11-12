@@ -56,103 +56,44 @@ const handleMore = () => {
       </div>
     </div>
     <div class="card-img" v-if="thumbnailImages && thumbnailImages.length">
-      <!-- 单张图片 -->
-      <div v-if="thumbnailImages.length === 1" class="single-image">
-        <el-image
-          :src="thumbnailImages[0]"
-          :preview-src-list="images"
-          class="card-img-icon"
-        />
-      </div>
-      <!-- 两张图片：左右平分 -->
-      <div v-else-if="thumbnailImages.length === 2" class="two-images">
-        <el-image
-          :src="thumbnailImages[0]"
-          :preview-src-list="images"
-          class="two-img-item"
-          :initial-index="0"
-        />
-        <el-image
-          :src="thumbnailImages[1]"
-          :preview-src-list="images"
-          :initial-index="1"
-          class="two-img-item"
-        />
-      </div>
-
-      <!-- 三张图片：左边一张大图，右边两张小图上下排列 -->
-      <div v-else-if="thumbnailImages.length === 3" class="three-images">
-        <div class="three-left">
-          <el-image
-            :src="thumbnailImages[0]"
-            :preview-src-list="images"
-            class="three-left-img"
-            :initial-index="0"
-          />
-        </div>
-        <div class="three-right">
-          <el-image
-            :src="thumbnailImages[1]"
-            :preview-src-list="images"
-            class="three-right-img"
-            :initial-index="1"
-          />
-          <el-image
-            :src="thumbnailImages[2]"
-            :preview-src-list="images"
-            class="three-right-img"
-            :initial-index="2"
-          />
-        </div>
-      </div>
-
-      <!-- 四张及以上图片：2x2网格，第四张显示剩余数量 -->
-      <div v-else class="four-plus-images">
-        <div class="grid-row">
-          <el-image
-            :src="thumbnailImages[0]"
-            :preview-src-list="images"
-            class="grid-img"
-            :initial-index="0"
-          />
-          <el-image
-            :src="thumbnailImages[1]"
-            :preview-src-list="images"
-            class="grid-img"
-            :initial-index="1"
-          />
-        </div>
-        <div class="grid-row">
-          <el-image
-            :src="thumbnailImages[2]"
-            :preview-src-list="images"
-            class="grid-img"
-            :initial-index="2"
-          />
+      <div
+        class="image-grid"
+        :class="{
+          'count-1': thumbnailImages.length === 1,
+          'count-2': thumbnailImages.length === 2,
+          'count-3': thumbnailImages.length === 3,
+          'count-4plus': thumbnailImages.length > 3
+        }"
+      >
+        <template v-for="(src, idx) in thumbnailImages.slice(0, 4)" :key="idx">
+          <!-- 第四张且还有更多：显示遮罩并触发 overlay 预览 -->
           <div
-            v-if="thumbnailImages.length > 4"
-            class="grid-img more-images-overlay"
+            v-if="idx === 3 && thumbnailImages.length > 4"
+            class="image-item more-images-overlay"
             @click="openOverlayPreview"
           >
             <el-image
               ref="overlayImageRef"
-              :src="thumbnailImages[3]"
+              :src="src"
               :preview-src-list="images"
-              class="grid-img-bg"
-              :initial-index="3"
+              class="image"
+              :initial-index="idx"
+              :preview-teleported="true"
             />
             <div class="overlay-content">
               <span class="more-count">+{{ thumbnailImages.length - 4 }}</span>
             </div>
           </div>
+          <!-- 常规图片单元 -->
           <el-image
             v-else
-            :src="thumbnailImages[3]"
+            :src="src"
             :preview-src-list="images"
-            class="grid-img"
-            :initial-index="3"
+            class="image-item image"
+            :initial-index="idx"
+            :preview-teleported="true"
           />
-        </div>
+        </template>
       </div>
     </div>
     <div
@@ -249,6 +190,123 @@ const handleMore = () => {
   max-height: 400px;
   min-height: 200px;
   cursor: pointer;
+}
+
+/* 统一的网格布局容器 */
+.image-grid {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+}
+
+/* 1 张：占满并圆角 */
+.image-grid.count-1 {
+  grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
+  max-height: 400px;
+}
+.image-grid.count-1 .image {
+  width: 100%;
+  height: auto;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* 2 张：左右平分 */
+.image-grid.count-2 {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 200px;
+}
+.image-grid.count-2 .image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.image-grid.count-2 .image-item:nth-child(1) {
+  border-radius: 8px 0 0 8px;
+  overflow: hidden;
+}
+.image-grid.count-2 .image-item:nth-child(2) {
+  border-radius: 0 8px 8px 0;
+  overflow: hidden;
+}
+
+/* 3 张：左 1 大，右 2 小上下 */
+.image-grid.count-3 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  height: 400px;
+}
+.image-grid.count-3 .image-item:nth-child(1) {
+  grid-row: 1 / span 2;
+  grid-column: 1 / 2;
+  border-radius: 8px 0 0 8px;
+  overflow: hidden;
+}
+.image-grid.count-3 .image-item:nth-child(2) {
+  grid-row: 1 / 2;
+  grid-column: 2 / 3;
+  border-radius: 0 8px 0 0;
+  overflow: hidden;
+}
+.image-grid.count-3 .image-item:nth-child(3) {
+  grid-row: 2 / 3;
+  grid-column: 2 / 3;
+  border-radius: 0 0 8px 0;
+  overflow: hidden;
+}
+.image-grid.count-3 .image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 4 张及以上：2x2 */
+.image-grid.count-4plus {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  height: 400px;
+}
+.image-grid.count-4plus .image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.image-grid.count-4plus .image-item:nth-child(1) {
+  border-radius: 8px 0 0 0;
+  overflow: hidden;
+}
+.image-grid.count-4plus .image-item:nth-child(2) {
+  border-radius: 0 8px 0 0;
+  overflow: hidden;
+}
+.image-grid.count-4plus .image-item:nth-child(3) {
+  border-radius: 0 0 0 8px;
+  overflow: hidden;
+}
+.image-grid.count-4plus .image-item:nth-child(4) {
+  border-radius: 0 0 8px 0;
+  overflow: hidden;
+}
+
+/* 覆盖层（用于 4+ 的第 4 张） */
+.image-item.more-images-overlay {
+  position: relative;
+  overflow: hidden;
+}
+.image-item .overlay-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
 }
 
 /* 单张图片样式 */
@@ -471,3 +529,4 @@ const handleMore = () => {
   font-family: inherit;
 }
 </style>
+
