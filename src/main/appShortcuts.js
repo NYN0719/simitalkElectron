@@ -4,6 +4,7 @@ import { getState } from "./ele-store";
 import { notifyRenderer } from "./ipcMain/ipcMainEvents";
 import Screenshots from "electron-screenshots";
 import { platform } from "os";
+import { registerScreenshotInstance, unregisterScreenshotInstance } from "./screenshots";
 
 class AppShortcutsManager {
   constructor() {
@@ -141,6 +142,9 @@ class AppShortcutsManager {
     try {
       // 直接创建Screenshots实例，使用与IPC相同的方式
       const screenshotInstance = new Screenshots();
+      
+      // 注册到全局管理器，以便 ESC 键可以取消
+      registerScreenshotInstance(screenshotInstance);
 
       // 设置一次性事件监听器
       screenshotInstance.once("ok", (e, buffer, bounds) => {
@@ -158,6 +162,7 @@ class AppShortcutsManager {
           // 确保清理截图实例
           try {
             screenshotInstance.removeAllListeners();
+            unregisterScreenshotInstance();
           } catch (cleanupError) {
             console.error(
               "Error cleaning up screenshot instance:",
@@ -171,6 +176,7 @@ class AppShortcutsManager {
         // 确保清理截图实例
         try {
           screenshotInstance.removeAllListeners();
+          unregisterScreenshotInstance();
         } catch (cleanupError) {
           console.error("Error cleaning up screenshot instance:", cleanupError);
         }
