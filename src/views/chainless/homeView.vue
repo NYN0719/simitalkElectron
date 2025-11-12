@@ -10,6 +10,8 @@ import AppDialog from '@/components/simiPublic/AppDialog.vue'
 import { fetchDownloadInfo, getDownloadLinks } from '@/utils/downloadManager'
 import { getUrlParam } from '@/utils/getUrlParam'
 import ScrollButtons from '@/components/common/ScrollButtons.vue'
+import postCard from '@/components/overView/components/postCard.vue'
+import { processTextWithLinks } from '@/utils'
 const { t } = useI18n()
 const communityList = ref([]) // 添加communityList响应式变量
 const loading = ref(true)
@@ -20,6 +22,41 @@ const hasMore = ref(true)
 const lastLoadTime = ref(0) // 记录上次加载时间，防止重复请求
 const isLoadingMore = ref(false) // 防止重复加载更多数据
 const isInitialLoading = ref(true) // 区分初始加载和触底加载
+
+// 图片预览相关
+const showImagePreview = ref(false)
+const previewImageUrl = ref('')
+const previewImageList = ref([])
+const currentPreviewIndex = ref(0)
+
+// 监听图片预览状态，控制 header-top-sticky、scroll-buttons 的显示和背景滚动
+watch(showImagePreview, (newVal) => {
+    const headerTop = document.querySelector('.header-top-sticky')
+    const scrollButtons = document.querySelector('.scroll-buttons')
+    
+    if (headerTop) {
+        if (newVal) {
+            headerTop.style.display = 'none'
+        } else {
+            headerTop.style.display = ''
+        }
+    }
+    
+    if (scrollButtons) {
+        if (newVal) {
+            scrollButtons.style.display = 'none'
+        } else {
+            scrollButtons.style.display = ''
+        }
+    }
+    
+    // 控制背景内容滚动
+    if (newVal) {
+        document.body.style.overflow = 'hidden'
+    } else {
+        document.body.style.overflow = ''
+    }
+})
 const router = useRouter()
 const route = useRoute()
 const currentSortLabel = computed(() => {
@@ -244,6 +281,7 @@ const mapArticleData = (item) => ({
   contentPreview: item.contentPreview,
   topics: item.topics,
   thumbnailImages: processImages(item.thumbnailImages),
+  images: processImages(item.imagesPreview), // 添加原图字段映射
   likeCount: item.likeCount,
   commentCount: item.commentCount,
   forwardCount: item.forwardCount,
@@ -391,6 +429,92 @@ const goToDetails = (item) => {
     })
 }
 
+// 处理图片预览 - 从 postCard 组件传来
+const handleImagePreview = ({ item, imageUrl }) => {
+    previewImageUrl.value = imageUrl
+    // 使用原图 images 进行预览，如果没有则使用缩略图
+    previewImageList.value = item.images || item.thumbnailImages || []
+    currentPreviewIndex.value = previewImageList.value.findIndex(img => img === imageUrl)
+    showImagePreview.value = true
+}
+
+// 处理用户点击
+const handleUserClick = (item) => {
+    goDownload(item.articleId)
+}
+
+// 处理关注按钮
+const handleFollow = (item) => {
+    goDownload(item.articleId)
+}
+
+// 处理菜单按钮
+const handleMenu = (item) => {
+    goDownload(item.articleId)
+}
+
+// 处理操作按钮点击
+const handleAction = (item, type) => {
+    goToDetails(item)
+}
+
+// 关闭图片预览
+const closeImagePreview = () => {
+    showImagePreview.value = false
+    previewImageUrl.value = ''
+    previewImageList.value = []
+    currentPreviewIndex.value = 0
+}
+
+// 切换图片
+const switchImage = (direction) => {
+    if (previewImageList.value.length <= 1) return
+    
+    if (direction === 'next') {
+        currentPreviewIndex.value = (currentPreviewIndex.value + 1) % previewImageList.value.length
+    } else {
+        currentPreviewIndex.value = (currentPreviewIndex.value - 1 + previewImageList.value.length) % previewImageList.value.length
+    }
+    previewImageUrl.value = previewImageList.value[currentPreviewIndex.value]
+}
+
+// 触摸手势处理
+const touchStartX = ref(0)
+const touchStartY = ref(0)
+const isDragging = ref(false)
+
+const handleTouchStart = (event) => {
+    touchStartX.value = event.touches[0].clientX
+    touchStartY.value = event.touches[0].clientY
+    isDragging.value = false
+}
+
+const handleTouchMove = (event) => {
+    if (!isDragging.value) {
+        const deltaX = Math.abs(event.touches[0].clientX - touchStartX.value)
+        const deltaY = Math.abs(event.touches[0].clientY - touchStartY.value)
+        if (deltaX > deltaY && deltaX > 10) {
+            isDragging.value = true
+        }
+    }
+}
+
+const handleTouchEnd = (event) => {
+    if (isDragging.value) {
+        const deltaX = event.changedTouches[0].clientX - touchStartX.value
+        const threshold = 50 // 滑动阈值
+        
+        if (Math.abs(deltaX) > threshold) {
+            if (deltaX > 0) {
+                switchImage('prev')
+            } else {
+                switchImage('next')
+            }
+        }
+    }
+    isDragging.value = false
+}
+
 // 统一的社区导航方法
 const handleCommunityClick = (type) => {
     if (type === 'admin') {
@@ -447,25 +571,6 @@ const showDownloadMenu = ref(false)
 const showDialog = ref(false)
 function handleShowDialog() {
     showDialog.value = true
-}
-
-// 链接识别和处理 - 支持 http(s):// 和 www. 开头的链接
-const linkRegex = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/g
-
-// 处理文本中的链接
-const processTextWithLinks = (text) => {
-  if (!text) return text
-  
-  return text.replace(linkRegex, (url) => {
-    // 移除末尾的标点符号
-    const cleanUrl = url.replace(/[.,;!?]+$/, '')
-    const punctuation = url.slice(cleanUrl.length)
-    
-    // 如果是 www. 开头的链接，添加 https:// 前缀
-    const fullUrl = cleanUrl.startsWith('www.') ? `https://${cleanUrl}` : cleanUrl
-    
-    return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-link" onclick="event.stopPropagation()">${cleanUrl}</a>${punctuation}`
-  })
 }
 
 
@@ -608,121 +713,18 @@ const appSource = localStorage.getItem('appSource')
                     </div>
                 </template>
                 <template v-else>
-                    <div class="card-over">
-                        <div class="card" v-for="(item, index) in userInfo" :key="index">
-                            <div class="card-header">
-                                <div class="personal-info"  @click="goDownload(item.articleId)">
-                                    <img v-lazy="item.userHeadUrl" class="avatar-img" />
-                                    <div class="name-time">
-                                            <div class="mark" v-if="item.authTypeInfo" :style="{ borderColor: item.authTypeInfo.color }">
-                                            <img v-lazy="item.authTypeInfo.iconUrl" class="mark-img" />
-                                            <div class="name" :style="{ color: item.authTypeInfo.color }">
-                                                {{ item.userNick }}
-                                            </div>
-                                        </div>
-                                        <div class="name" v-else>
-                                            {{ item.userNick }}
-                                        </div>
-                                        <div class="card-time">ID:{{item.userName}}</div>
-                                        <div class="card-time">{{ item.relativeTime}}</div>
-                                    </div>
-                                </div>
-                                <div class="follow-info">
-                                    <div class="follow-btn"  @click="goDownload(item.articleId)">
-                                        <span class="follow-text">{{ t('homeView.message.follow') }}</span>
-                                    </div>
-                                    <div class="card-menu-icon"  @click="goDownload(item.articleId)">
-                                        <img src="@/assets/images/card-menu.png" class="card-menu-img" />
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card-text" @click="goToDetails(item)">
-                                <div class="card-text-content" v-html="processTextWithLinks(item.contentPreview)">
-                                </div>
-                                <span v-if="showMoreContent(item)" class="more-text" @click.stop="goToDetails(item)">
-                                    ...More</span>
-                                <!-- <br> -->
-                                <div class="card-text-topic" v-for="(topic, idx) in item.topics" :key="idx">
-                                    <div class="Newtopic">#</div>{{ topic }}
-                                </div>
-                            </div>
-                            <div class="card-img" v-if="item.thumbnailImages && item.thumbnailImages.length"
-                                @click="goToDetails(item)">
-                                <!-- 单张图片 -->
-                                <div v-if="item.thumbnailImages.length === 1" class="single-image">
-                                    <img v-lazy="item.thumbnailImages[0]" class="card-img-icon" />
-                                </div>
-
-                                <!-- 两张图片：左右平分 -->
-                                <div v-else-if="item.thumbnailImages.length === 2" class="two-images">
-                                    <img v-lazy="item.thumbnailImages[0]" class="two-img-item" />
-                                    <img v-lazy="item.thumbnailImages[1]" class="two-img-item" />
-                                </div>
-
-                                <!-- 三张图片：左边一张大图，右边两张小图上下排列 -->
-                                <div v-else-if="item.thumbnailImages.length === 3" class="three-images">
-                                    <div class="three-left">
-                                        <img v-lazy="item.thumbnailImages[0]" class="three-left-img" />
-                                    </div>
-                                    <div class="three-right">
-                                        <img v-lazy="item.thumbnailImages[1]" class="three-right-img" />
-                                        <img v-lazy="item.thumbnailImages[2]" class="three-right-img" />
-                                    </div>
-                                </div>
-
-                                <!-- 四张及以上图片：2x2网格，第四张显示剩余数量 -->
-                                <div v-else class="four-plus-images">
-                                    <div class="grid-row">
-                                        <img v-lazy="item.thumbnailImages[0]" class="grid-img" />
-                                        <img v-lazy="item.thumbnailImages[1]" class="grid-img" />
-                                    </div>
-                                    <div class="grid-row">
-                                        <img v-lazy="item.thumbnailImages[2]" class="grid-img" />
-                                        <div v-if="item.thumbnailImages.length > 4" class="grid-img more-images-overlay">
-                                            <img v-lazy="item.thumbnailImages[3]" class="grid-img-bg" />
-                                            <div class="overlay-content">
-                                                <span class="more-count">+{{ item.thumbnailImages.length - 4 }}</span>
-                                            </div>
-                                        </div>
-                                        <img v-else v-lazy="item.thumbnailImages[3]" class="grid-img" />
-                                    </div>
-                                </div>
-                            </div>
-                            <div 
-                                class="card-group" 
-                                v-if="item.groupHeadUrl && item.groupName && item.groupCurrenPersonNum"
-                                @click="goToDetails(item)"
-                            >
-                                <div class="group-info">
-                                    <div class="group-head">
-                                        <img v-lazy="item.groupHeadUrl" class="group-avatar" />
-                                        <div class="group-name">
-                                            <span>{{ item.groupName && item.groupName.length > 10 ? item.groupName.slice(0,
-                                                10) + '...' : item.groupName }}</span>
-                                            <img src="@/assets/images/group-icon.png" class="group1" />
-                                        </div>
-                                    </div>
-                                    <div class="group-num">
-                                        <span>{{ t('homeView.message.member') }}({{ item.groupCurrenPersonNum }})</span>
-                                        <img src="@/assets/images/group-icon2.png" class="group2" />
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card-menu">
-                                <div 
-                                    v-for="menuItem in cardMenuItems" 
-                                    :key="menuItem.type"
-                                    :class="[menuItem.class, 'menu-div']" 
-                                    @click="goToDetails(item)"
-                                >
-                                    <img :src="menuItem.icon" class="menu-icon" />
-                                    <span class="menu-text">{{ item[menuItem.countKey] }}</span>
-                                </div>
-                            </div>
-                            <div class="line">
-                            </div>
-                        </div>
-                    </div>
+                    <postCard 
+                        v-for="(item, index) in userInfo" 
+                        :key="index"
+                        :item="item"
+                        :processTextWithLinks="processTextWithLinks"
+                        @userClick="handleUserClick"
+                        @follow="handleFollow"
+                        @menu="handleMenu"
+                        @details="goToDetails(item)"
+                        @action="(type) => handleAction(item, type)"
+                        @imagePreview="handleImagePreview"
+                    />
                     
                     <!-- 触底加载指示器 -->
                     <div v-if="isLoadingMore" class="load-more-indicator">
@@ -743,6 +745,44 @@ const appSource = localStorage.getItem('appSource')
     <AppDialog v-model="showDialog" :title="t('AppDialog.title')" :desc="t('AppDialog.desc')"
         :btnText="t('AppDialog.btnText')" />
     <BaseToast v-model="showToast" :message="toastMsg" />
+    
+    <!-- 图片预览弹窗 -->
+    <transition name="fade">
+        <div v-if="showImagePreview" class="preview-mask" @click.self="closeImagePreview">
+            <div class="preview-container" 
+                 @touchstart="handleTouchStart"
+                 @touchmove="handleTouchMove"
+                 @touchend="handleTouchEnd">
+                <img :src="previewImageUrl" class="preview-img" @click.stop />
+                
+                <!-- 左右切换按钮 -->
+                <button v-if="previewImageList.length > 1" 
+                        class="preview-nav preview-prev" 
+                        @click="switchImage('prev')"
+                        @touchstart.stop>
+                    ‹
+                </button>
+                <button v-if="previewImageList.length > 1" 
+                        class="preview-nav preview-next" 
+                        @click="switchImage('next')"
+                        @touchstart.stop>
+                    ›
+                </button>
+                
+                <!-- 图片指示器 -->
+                <div v-if="previewImageList.length > 1" class="preview-indicators">
+                    <span v-for="(img, index) in previewImageList" 
+                          :key="index"
+                          :class="['indicator', { active: index === currentPreviewIndex }]"
+                          @click="currentPreviewIndex = index; previewImageUrl = img">
+                    </span>
+                </div>
+                
+                <!-- 关闭按钮 -->
+                <button class="preview-close" @click="closeImagePreview">×</button>
+            </div>
+        </div>
+    </transition>
 </template>
 
 <style scoped>
@@ -2268,5 +2308,124 @@ const appSource = localStorage.getItem('appSource')
 @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
+}
+
+/* 图片预览样式 */
+.preview-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    touch-action: none;
+    overflow: hidden;
+}
+
+.preview-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.preview-img {
+    max-width: 92vw;
+    max-height: 86vh;
+    object-fit: contain;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+    transition: transform 0.3s ease;
+}
+
+.preview-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 22px;
+    line-height: 36px;
+    text-align: center;
+    cursor: pointer;
+    z-index: 10001;
+}
+
+/* 左右切换按钮 */
+.preview-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: white;
+    font-size: 28px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+    transition: background 0.3s ease;
+    line-height: 1;
+}
+
+.preview-nav:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.preview-prev {
+    left: 20px;
+}
+
+.preview-next {
+    right: 20px;
+}
+
+/* 图片指示器 */
+.preview-indicators {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 10001;
+}
+
+.indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.indicator.active {
+    background: white;
+}
+
+.indicator:hover {
+    background: rgba(255, 255, 255, 0.7);
+}
+
+/* 过渡动画 */
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.2s;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
 }
 </style>

@@ -1,18 +1,27 @@
 <script setup>
 import { defineProps, defineEmits } from 'vue'
 
-defineProps({
+const props = defineProps({
     contentPreview: String,
     content: String,
     topics: Array,
     thumbnailImages: Array,
+    images: Array, // 原图数组
     groupHeadUrl: String,
     groupName: String,
     groupCurrenPersonNum: Number,
     processTextWithLinks: Function
 })
 
-const emit = defineEmits(['click', 'more'])
+const emit = defineEmits(['click', 'more', 'imagePreview'])
+
+// 处理图片点击预览 - 传递原图URL
+const handleImageClick = (index, event) => {
+    event.stopPropagation() // 阻止事件冒泡
+    // 优先使用原图，如果没有则使用缩略图
+    const imageUrl = (props.images && props.images[index]) || (props.thumbnailImages && props.thumbnailImages[index])
+    emit('imagePreview', imageUrl)
+}
 
 // 判断是否显示更多内容
 const showMoreContent = (content) => {
@@ -39,45 +48,44 @@ const handleMore = () => {
                 <div class="Newtopic">#</div>{{ topic }}
             </div>
         </div>
-        <div class="card-img" v-if="thumbnailImages && thumbnailImages.length"
-            @click="handleClick">
+        <div class="card-img" v-if="thumbnailImages && thumbnailImages.length">
             <!-- 单张图片 -->
             <div v-if="thumbnailImages.length === 1" class="single-image">
-                <img v-lazy="thumbnailImages[0]" class="card-img-icon" />
+                <img v-lazy="thumbnailImages[0]" class="card-img-icon" @click="handleImageClick(0, $event)" />
             </div>
 
             <!-- 两张图片：左右平分 -->
             <div v-else-if="thumbnailImages.length === 2" class="two-images">
-                <img v-lazy="thumbnailImages[0]" class="two-img-item" />
-                <img v-lazy="thumbnailImages[1]" class="two-img-item" />
+                <img v-lazy="thumbnailImages[0]" class="two-img-item" @click="handleImageClick(0, $event)" />
+                <img v-lazy="thumbnailImages[1]" class="two-img-item" @click="handleImageClick(1, $event)" />
             </div>
 
             <!-- 三张图片：左边一张大图，右边两张小图上下排列 -->
             <div v-else-if="thumbnailImages.length === 3" class="three-images">
                 <div class="three-left">
-                    <img v-lazy="thumbnailImages[0]" class="three-left-img" />
+                    <img v-lazy="thumbnailImages[0]" class="three-left-img" @click="handleImageClick(0, $event)" />
                 </div>
                 <div class="three-right">
-                    <img v-lazy="thumbnailImages[1]" class="three-right-img" />
-                    <img v-lazy="thumbnailImages[2]" class="three-right-img" />
+                    <img v-lazy="thumbnailImages[1]" class="three-right-img" @click="handleImageClick(1, $event)" />
+                    <img v-lazy="thumbnailImages[2]" class="three-right-img" @click="handleImageClick(2, $event)" />
                 </div>
             </div>
 
             <!-- 四张及以上图片：2x2网格，第四张显示剩余数量 -->
             <div v-else class="four-plus-images">
                 <div class="grid-row">
-                    <img v-lazy="thumbnailImages[0]" class="grid-img" />
-                    <img v-lazy="thumbnailImages[1]" class="grid-img" />
+                    <img v-lazy="thumbnailImages[0]" class="grid-img" @click="handleImageClick(0, $event)" />
+                    <img v-lazy="thumbnailImages[1]" class="grid-img" @click="handleImageClick(1, $event)" />
                 </div>
                 <div class="grid-row">
-                    <img v-lazy="thumbnailImages[2]" class="grid-img" />
-                    <div v-if="thumbnailImages.length > 4" class="grid-img more-images-overlay">
+                    <img v-lazy="thumbnailImages[2]" class="grid-img" @click="handleImageClick(2, $event)" />
+                    <div v-if="thumbnailImages.length > 4" class="grid-img more-images-overlay" @click="handleImageClick(3, $event)">
                         <img v-lazy="thumbnailImages[3]" class="grid-img-bg" />
                         <div class="overlay-content">
                             <span class="more-count">+{{ thumbnailImages.length - 4 }}</span>
                         </div>
                     </div>
-                    <img v-else v-lazy="thumbnailImages[3]" class="grid-img" />
+                    <img v-else v-lazy="thumbnailImages[3]" class="grid-img" @click="handleImageClick(3, $event)" />
                 </div>
             </div>
         </div>

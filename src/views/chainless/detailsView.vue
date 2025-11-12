@@ -84,6 +84,7 @@ const currentPreviewIndex = ref(0)
 const openImagePreview = (imageUrl, event) => {
     event.stopPropagation()
     previewImageUrl.value = imageUrl
+    // 使用原图 images 进行预览
     previewImageList.value = detail.value?.images || []
     currentPreviewIndex.value = previewImageList.value.findIndex(img => img === imageUrl)
     showImagePreview.value = true
