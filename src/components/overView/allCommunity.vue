@@ -646,7 +646,7 @@ onMounted(() => {
 
 .community-content {
     width: 95%;
-    margin-top: 20px;
+    /* margin-top: 20px; */
     display: flex;
     align-items: center;
     gap: 10px;

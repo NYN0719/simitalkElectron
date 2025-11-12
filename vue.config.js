@@ -26,6 +26,10 @@ module.exports = defineConfig({
         changeOrigin: true, // 允许跨域
         logLevel: "debug", // 添加调试日志
       },
+      "/v1":{
+        target: "http://111.193.48.174:16001/", // 后端服务器地址
+        changeOrigin: true, // 允许跨域
+      },
     },
   },
   configureWebpack: {

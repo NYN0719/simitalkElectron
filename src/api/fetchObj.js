@@ -2,7 +2,7 @@ export default {
   getTopicList: {
       method: "post",
       url: "/webApi/popularTitleInfo",
-      authUrl: "/webApi/popularTitleInfo"
+      authUrl: "/v1/shequ/popularTitleInfo"
     },
     getCommunityList: {
       method: "post",
