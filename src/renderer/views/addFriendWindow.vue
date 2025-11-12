@@ -274,7 +274,7 @@ const addFriendSend = async () => {
   } else if(userAddFriendObj.resultCode === "ER624"){
     ElMessage.error(getI18nPath("notAcceptFriendReq"));
   }else {
-    ElMessage.error(userAddFriendObj.resultDesc);
+    createMessage(code2Translate(userAddFriendObj.resultCode,userAddFriendObj.resultDesc,userAddFriendObj.content.data))
   }
 };
 </script>

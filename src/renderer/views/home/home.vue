@@ -56,9 +56,9 @@ watch(
   }
 );
 
-if (import.meta.env.VITE_APP_TYPE !== "global") {
+// if (import.meta.env.VITE_APP_TYPE !== "global") {
   whiteListStore.init();
-}
+// }
 
 // 初始化应用内快捷键
 const { reloadShortcuts } = useGlobalAppShortcuts();
