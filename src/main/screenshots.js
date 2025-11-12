@@ -5,8 +5,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 import moment from 'moment'
 let screenshots = null;
-let screenshotInstance = null;
-let escShortcutRegistered = false;
 
 // 初始化截图功能（简化版本）
 function initScreenshots() {
@@ -30,17 +28,6 @@ function doScreenShot() {
         console.log('Error cleaning up old instance:', e.message);
       }
       screenshots = null;
-    }
-    
-    // 清理 screenshotInstance（如果存在）
-    if (screenshotInstance) {
-      try {
-        screenshotInstance.endCapture();
-        screenshotInstance.removeAllListeners();
-      } catch (e) {
-        console.log('Error cleaning up screenshotInstance:', e.message);
-      }
-      screenshotInstance = null;
     }
     
     // 创建全新的实例
@@ -89,19 +76,16 @@ function setupScreenshotEvents() {
       console.error("Error processing screenshot:", error);
     }
     
-    // 截图完成后清理实例和 ESC 快捷键
-    cleanupScreenshot();
+    // 截图完成后清理实例
+    screenshots = null;
   });
 
   // 使用一次性取消事件监听器
   screenshots.once("cancel", () => {
     
-    // 取消后清理实例和 ESC 快捷键
-    cleanupScreenshot();
+    // 取消后清理实例
+    screenshots = null;
   });
-  
-  // 注册 ESC 键全局快捷键来取消截图
-  registerEscShortcut();
   // screenshots.on("cancel", (e) => {
   //   // 执行了preventDefault
   //   // 点击取消不会关闭截图窗口
@@ -119,24 +103,15 @@ function setupScreenshotEvents() {
   // });
 
 }
+let screenshotInstance = null;
 // 注册IPC处理器
 ipcMain.handle('screenshots', async (event, data) => {
   try {
     if(screenshotInstance){
       screenshotInstance.removeAllListeners();
-      try {
-        screenshotInstance.endCapture();
-      } catch (e) {
-        // 忽略错误
-      }
-      screenshotInstance = null;
     }
     // 直接在这里创建和使用Screenshots实例
     screenshotInstance = new Screenshots();
-    
-    // 注册到全局管理器，以便 ESC 键可以取消
-    registerScreenshotInstance(screenshotInstance);
-    
     // 设置一次性事件监听器
     screenshotInstance.once("ok", (e, buffer, bounds) => {
       
@@ -150,16 +125,11 @@ ipcMain.handle('screenshots', async (event, data) => {
         notifyRenderer("screenshots-result", data);
       } catch (error) {
         console.error("Error processing screenshot via IPC:", error);
-      } finally {
-        // 清理实例和 ESC 快捷键
-        cleanupScreenshotInstance();
       }
     });
 
     screenshotInstance.once("cancel", () => {
       console.log("Screenshot cancelled via IPC");
-      // 清理实例和 ESC 快捷键
-      cleanupScreenshotInstance();
     });
     
     // 启动截图
@@ -172,86 +142,6 @@ ipcMain.handle('screenshots', async (event, data) => {
   }
 });
 
-// 注册 ESC 键全局快捷键来取消截图
-function registerEscShortcut() {
-  if (escShortcutRegistered) {
-    return; // 已经注册过了，避免重复注册
-  }
-  
-  try {
-    const success = globalShortcut.register('Escape', () => {
-      // 取消当前活动的截图实例
-      cancelActiveScreenshot();
-    });
-    
-    if (success) {
-      escShortcutRegistered = true;
-      console.log('ESC shortcut registered for screenshot cancellation');
-    } else {
-      console.warn('Failed to register ESC shortcut');
-    }
-  } catch (error) {
-    console.error('Error registering ESC shortcut:', error);
-  }
-}
-
-// 取消 ESC 快捷键注册
-function unregisterEscShortcut() {
-  if (!escShortcutRegistered) {
-    return;
-  }
-  
-  try {
-    globalShortcut.unregister('Escape');
-    escShortcutRegistered = false;
-    console.log('ESC shortcut unregistered');
-  } catch (error) {
-    console.error('Error unregistering ESC shortcut:', error);
-  }
-}
-
-// 取消当前活动的截图
-function cancelActiveScreenshot() {
-  try {
-    // 取消 screenshots 实例
-    if (screenshots) {
-      try {
-        screenshots.endCapture();
-      } catch (e) {
-        console.log('Error ending capture for screenshots:', e.message);
-      }
-      screenshots = null;
-    }
-    
-    // 取消 screenshotInstance 实例
-    if (screenshotInstance) {
-      try {
-        screenshotInstance.endCapture();
-      } catch (e) {
-        console.log('Error ending capture for screenshotInstance:', e.message);
-      }
-      screenshotInstance = null;
-    }
-    
-    // 取消 ESC 快捷键注册
-    unregisterEscShortcut();
-  } catch (error) {
-    console.error('Error canceling active screenshot:', error);
-  }
-}
-
-// 清理 screenshots 实例
-function cleanupScreenshot() {
-  screenshots = null;
-  unregisterEscShortcut();
-}
-
-// 清理 screenshotInstance 实例
-function cleanupScreenshotInstance() {
-  screenshotInstance = null;
-  unregisterEscShortcut();
-}
-
 // 不在这里初始化，而是在需要时初始化
 
 // 重置截图实例
@@ -261,11 +151,6 @@ function resetScreenshots() {
       screenshots.removeAllListeners();
       screenshots = null;
     }
-    if (screenshotInstance) {
-      screenshotInstance.removeAllListeners();
-      screenshotInstance = null;
-    }
-    unregisterEscShortcut();
   } catch (error) {
     console.error('Error resetting screenshots:', error);
   }
@@ -286,16 +171,5 @@ function initScreenshotsOnly() {
   }
 }
 
-// 导出函数供其他模块使用
-function registerScreenshotInstance(instance) {
-  screenshotInstance = instance;
-  registerEscShortcut();
-}
-
-function unregisterScreenshotInstance() {
-  screenshotInstance = null;
-  unregisterEscShortcut();
-}
-
-export { doScreenShot, initScreenshotsOnly, registerScreenshotInstance, unregisterScreenshotInstance, cancelActiveScreenshot }
+export { doScreenShot, initScreenshotsOnly }
 
