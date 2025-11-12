@@ -84,8 +84,8 @@ export function getCommunityUserList(params = {}){
 }
 
 // 获取全部社区列表（GET 请求）
-export function getAllCommunityList(limit = 7) {
-  return useAsyncData('getAllCommunityList', { limit })
+export function getAllCommunityList() {
+  return useAsyncData('getAllCommunityList')
 }
 
 //获取所有认证相关信息

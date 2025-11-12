@@ -1,8 +1,11 @@
+// 鉴权接口前缀，因为代理和路由冲突（community），单独增加前缀，所有的authUrl都要加
+export const authPrefix = "/authApi"
+
 export default {
   getTopicList: {
       method: "post",
       url: "/webApi/popularTitleInfo",
-      authUrl: "/v1/shequ/popularTitleInfo"
+      authUrl: `${authPrefix}/v1/shequ/popularTitleInfo`
     },
     getCommunityList: {
       method: "post",
@@ -12,7 +15,7 @@ export default {
     getCommunityListNew: {
       method: "post",
       url: "/webApi/communityListNew",
-      authUrl: "/webApi/communityListNew"
+      authUrl: `${authPrefix}/v1/shequ/set`
     },
     getRecommendList: {
       method: "post",
@@ -82,7 +85,7 @@ export default {
     getAllCommunityList: {
       method: "get",
       url: "/webApi/getHomeCommunityList",
-      authUrl: "/webApi/getHomeCommunityList"
+      authUrl: "/community/getCommunityList"
     },
     getAuth: {
       method: "get",
@@ -92,12 +95,13 @@ export default {
     getUserCenter: {
       method: "post",
       url: "/webApi/getUserCenter",
-      authUrl: "/webApi/getUserCenter"
+      authUrl: `${authPrefix}/v1/user/home`
     },
+    // 鉴权method 为get, 待服务端处理
     getUserCommuntyList: {
       method: "post",
       url: "/webApi/getUserCommunityList",
-      authUrl: "/webApi/getUserCommunityList"
+      authUrl: `${authPrefix}/community/getMyCommunity`
     },
     getTopicListNew: {
       method: "post",
