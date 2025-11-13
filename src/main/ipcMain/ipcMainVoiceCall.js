@@ -377,8 +377,12 @@ export async function handleVoiceCallMessage(message) {
             // if(voiceCall && voiceCall.isOnCall && voiceCall.thirdID === message.clientTableId) {
                 break;
             // }
-        case 3:
+        
         case 5:
+            if(voiceCall.thirdID != message.sendUserId){
+                break;
+            }
+        case 3:
         case 6:
         case 7:
         case 8:
