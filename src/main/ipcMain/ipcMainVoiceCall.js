@@ -140,20 +140,20 @@ ipcMain.on('voice-call-init-callId', async (event, data) => {
 ipcMain.on('voice-call-on-call', async (event, data) => {
     if (!voiceCall) return;
     // voiceCall.isOnCall = data.isOnCall;
-    const content = JSON.stringify({ "callState": 4, "callTime": 0, "channelName": voiceCall.channel });
-    const msgData = {
-        clientMsgID: voiceCall.messageId,
-        serverMsgID: "",
-        senderID: voiceCall.thirdID,
-        msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
-        msgType: 131,
-        msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
-        msgTime: Date.now(),
-        //文本消息内容
-        msgContent: content
-    };
-    await ChatManager.insertChatData({ ...msgData, sessionID: voiceCall.thirdID, chatType: 0 })
-    pushDataChat({ msgData, thirdID: voiceCall.thirdID, isSelf: false })
+    // const content = JSON.stringify({ "callState": 4, "callTime": 0, "channelName": voiceCall.channel });
+    // const msgData = {
+    //     clientMsgID: voiceCall.messageId,
+    //     serverMsgID: "",
+    //     senderID: voiceCall.thirdID,
+    //     msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
+    //     msgType: 131,
+    //     msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
+    //     msgTime: Date.now(),
+    //     //文本消息内容
+    //     msgContent: content
+    // };
+    // await ChatManager.insertChatData({ ...msgData, sessionID: voiceCall.thirdID, chatType: 0 })
+    // pushDataChat({ msgData, thirdID: voiceCall.thirdID, isSelf: false })
     // await setSession(message,1,true);
     voiceCall.clearTimeoutTimer();
     voiceCall.window.destroy();
