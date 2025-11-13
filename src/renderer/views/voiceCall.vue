@@ -443,9 +443,7 @@ async function startCall(){
         await rtc.client.subscribe(user, mediaType);
         console.log("voice: subscribe success");
         startCountTime();
-        if(!isSelf.value){
-            startHeartBeat();
-        }
+        
         isAccept.value = true;
         audio.pause();
         
@@ -501,6 +499,9 @@ async function startCall(){
     rtc.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack(microphoneConfig);
     await rtc.client.publish([rtc.localAudioTrack]);
     console.log("voice: publish success!");
+    if(!isSelf.value){
+        startHeartBeat();
+    }
 
     //rtc.localAudioTrack.close();
     //await rtc.client.leave();
