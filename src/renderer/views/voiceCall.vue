@@ -585,7 +585,7 @@ async function startHeartBeat(){
             if(res.resultCode == 200){
                 console.log("voice: heartBeat success");
             }else{
-                console.log("voice: heartBeat failed", JSON.stringify(res));
+                console.log("voice: heartBeat", JSON.stringify(res));
                 createMessage(getI18nPath('callError'));
                 setTimeout(() => {
                     ipcRenderer.send("voice-call-stop",{

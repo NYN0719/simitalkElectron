@@ -90,6 +90,7 @@ ipcMain.on('voice-call-stop', async (event, data) => {
             isNew: false
         });
         voiceCall.window.destroy();
+        
         return;
     }
     if (data.time && data.time > 0) {
@@ -347,6 +348,8 @@ export async function handleVoiceCallMessage(message) {
             // voiceCall.addLocalData(callData);
             voiceCall.openVoiceWindow();
             voiceCall.startTimeoutTimer({isSendMsg: false});
+            voiceCall.originMessage = message;
+            
             break;
         case 2:
             // 对方接听,不采取操作，清除超时计时器
