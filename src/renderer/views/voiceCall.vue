@@ -345,7 +345,8 @@ async function getDeviceList() {
             const defaultSpeaker = devices.find(device => device.deviceId === 'default' && device.kind === 'audiooutput');
             currentSpeakerId.value = speakerDevices.value.find(device => defaultSpeaker.label.includes(device.label)).deviceId;
         }
-
+        switchSpeaker(currentSpeakerId.value);
+        switchMicrophone(currentMicrophoneId.value);
         
         
         console.log('麦克风设备:', microphoneDevices.value);
