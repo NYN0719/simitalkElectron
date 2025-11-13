@@ -1138,7 +1138,7 @@ export default {
           endCall: "End call",
           closeWindowToEndCall: "Close window to end call",
           hangUp: "Hang up",
-          callError: "Call error",
+          callError: "Call interrupted",
           otherBusy: "The other party is busy",
           alreadyOnCall: "You are already on a call",
         },

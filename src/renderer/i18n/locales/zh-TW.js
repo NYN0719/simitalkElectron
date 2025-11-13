@@ -1114,7 +1114,7 @@ export default {
           endCall: "結束通話",
           closeWindowToEndCall: "關閉窗口將結束通話",
           hangUp: "掛斷",
-          callError: "通話異常",
+          callError: "通話中斷",
           otherBusy: "對方忙線中",
           alreadyOnCall: "您已在通話中",
         },

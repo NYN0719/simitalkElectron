@@ -1104,7 +1104,7 @@ export default {
             endCall: "Завершить звонок",
             closeWindowToEndCall: "Закрытие окна завершит звонок",
             hangUp: "Повесить трубку",
-            callError: "Ошибка звонка",
+            callError: "Звонок прерван",
             otherBusy: "Абонент занят",
             alreadyOnCall: "Вы уже на звонке",
           },
