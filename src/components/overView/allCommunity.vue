@@ -68,7 +68,7 @@ const filterItems = ref([
     { id: 2, name: '社区概览' },
     { id: 3, name: '社区主' },
     { id: 4, name: '社区群组' },
-    { id: 5, name: '社区大v' },
+    { id: 5, name: '社区大V' },
     { id: 6, name: '社区成员' }
 ])
 const selectedFilterId = ref(1) // 默认选中第一个筛选器
