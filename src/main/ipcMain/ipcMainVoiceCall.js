@@ -346,7 +346,7 @@ export async function handleVoiceCallMessage(message) {
             // voiceCall.sendMessage();
             // voiceCall.addLocalData(callData);
             voiceCall.openVoiceWindow();
-
+            voiceCall.startTimeoutTimer({isSendMsg: false});
             break;
         case 2:
             // 对方接听,不采取操作，清除超时计时器
@@ -461,11 +461,12 @@ class VoiceCall {
     }
 
     // 启动60秒超时计时器
-    startTimeoutTimer() {
+    startTimeoutTimer({isSendMsg = true} = {}) {
+        console.log('debug: startTimeoutTimer', this.callId);
         this.clearTimeoutTimer(); // 清除之前的计时器
 
         this.timeoutTimer = setTimeout(() => {
-            console.log('通话超时，自动挂断');
+            console.log('debug: 通话超时，自动挂断', this.callId);
 
             // 更新本地数据状态为超时未接听
             this.updateLocalData({
@@ -473,12 +474,14 @@ class VoiceCall {
                 callTime: 0
             });
 
-            // 发送超时消息
-            this.sendMessage({
-                state: 6,
-                time: 0,
-                isNew: false
-            });
+            if(isSendMsg){
+                // 发送超时消息
+                this.sendMessage({
+                    state: 6,
+                    time: 0,
+                    isNew: false
+                });
+            }
 
             // 关闭窗口
             if (this.window && !this.window.isDestroyed()) {
