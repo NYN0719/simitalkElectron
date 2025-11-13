@@ -620,7 +620,7 @@ const switchSort = (sort) => {
 <style scoped>
 .box {
     width: 100%;
-    height: 100%;
+    height: 100vh;
     background: #F6F6F6;
 }
 

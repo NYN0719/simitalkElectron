@@ -523,10 +523,20 @@ const handleTouchEnd = (event) => {
 
 // 统一的社区导航方法
 const handleCommunityClick = (type) => {
+    // 获取当前社区ID
+    const currentCommunityId = getUrlParam('communityId') || communityInfo.value?.id 
+    
     if (type === 'admin') {
-        router.push({ name: 'communityAdmin' })
+        router.push({ 
+            name: 'communityAdmin',
+            query: { communityId: currentCommunityId }
+        })
     } else {
-        router.push({ name: 'communityList', params: { type } })
+        router.push({ 
+            name: 'communityList', 
+            params: { type },
+            query: { communityId: currentCommunityId }
+        })
     }
 }
 
