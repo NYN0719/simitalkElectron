@@ -1,14 +1,13 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getAllCommunityList, getTopicList, getCommunityListNew } from '@/api/home'
-import { BASE_OSS_URL } from '@/config'
 import { useAuthProvider } from '@/composables/useAuth'
 import AuthUserName from '@/components/common/AuthUserName.vue'
 import postCard from './components/postCard.vue'
-
+import { replaceOssInList } from '@/utils/replaceOss'
 const router = useRouter()
-
+import {processTextWithLinks} from '@/utils/index'
 // 认证信息提供者
 const { authList, loading: authLoading, error: authError, fetchAuthList } = useAuthProvider()
 
@@ -20,48 +19,12 @@ const topicList = ref([]) // 话题列表
 const topicLoading = ref(false) // 话题加载状态
 
 // 帖子列表相关的状态
-const postList = ref([]) // 帖子列表
+const communityDataList = ref([]) // 帖子列表
 const postLoading = ref(false) // 帖子加载状态
 
 // 排序相关状态
 const showSortMenu = ref(false) // 控制排序菜单显示
 const sortField = ref(1) // 1:最热, 2:最新（默认最新）
-
-// 图片预览相关
-const showImagePreview = ref(false)
-const previewImageUrl = ref('')
-const previewImageList = ref([])
-const currentPreviewIndex = ref(0)
-
-// 监听图片预览状态，控制 header-top-sticky、scroll-buttons 的显示和背景滚动
-watch(showImagePreview, (newVal) => {
-    const headerTop = document.querySelector('.header-top-sticky')
-    const scrollButtons = document.querySelector('.scroll-buttons')
-    
-    if (headerTop) {
-        if (newVal) {
-            headerTop.style.display = 'none'
-        } else {
-            headerTop.style.display = ''
-        }
-    }
-    
-    if (scrollButtons) {
-        if (newVal) {
-            scrollButtons.style.display = 'none'
-        } else {
-            scrollButtons.style.display = ''
-        }
-    }
-    
-    // 控制背景内容滚动
-    if (newVal) {
-        document.body.style.overflow = 'hidden'
-    } else {
-        document.body.style.overflow = ''
-    }
-})
-
 // 筛选器选项列表
 const filterItems = ref([
     { id: 1, name: '社区主页' },
@@ -77,153 +40,33 @@ const selectedTopicId = ref('all') // 默认选中"全部"
 // 点击筛选器
 const handleFilterClick = (filterId) => {
     selectedFilterId.value = filterId
-    
-    // 如果点击的是"社区概览"（id为2），跳转到 homeView 并传递社区ID
-    if (filterId === 2) {
-        if (selectedCommunityId.value) {
-            router.push({
-                name: 'home',
-                query: {
-                    communityId: selectedCommunityId.value
-                }
-            })
-        } else {
-            console.warn('未选中任何社区')
-        }
-    } 
-    // 如果点击的是"社区主"（id为3），跳转到 communityAdmin 页面
-    else if (filterId === 3) {
-        if (selectedCommunityId.value) {
-            router.push({
-                name: 'communityAdmin',
-                query: {
-                    communityId: selectedCommunityId.value
-                }
-            })
-        } else {
-            console.warn('未选中任何社区')
-        }
-    } 
-    // 如果点击的是"社区群组"（id为4），跳转到 communityList 页面，类型为 group
-    else if (filterId === 4) {
-        if (selectedCommunityId.value) {
-            router.push({
-                name: 'communityList',
-                params: { type: 'group' },
-                query: {
-                    communityId: selectedCommunityId.value
-                }
-            })
-        } else {
-            console.warn('未选中任何社区')
-        }
+    if (!selectedCommunityId.value) {
+        return
     }
-    // 如果点击的是"社区大v"（id为5），跳转到 communityList 页面，类型为 vip
-    else if (filterId === 5) {
-        if (selectedCommunityId.value) {
-            router.push({
-                name: 'communityList',
-                params: { type: 'vip' },
-                query: {
-                    communityId: selectedCommunityId.value
-                }
-            })
-        } else {
-            console.warn('未选中任何社区')
-        }
+    const routeMap = {
+        2: { name: 'home' },
+        3: { name: 'communityAdmin' },
+        4: { name: 'communityList', params: { type: 'group' } },
+        5: { name: 'communityList', params: { type: 'vip' } },
+        6: { name: 'communityList', params: { type: 'member' } }
     }
-    // 如果点击的是"社区成员"（id为6），跳转到 communityList 页面，类型为 member
-    else if (filterId === 6) {
-        if (selectedCommunityId.value) {
-            router.push({
-                name: 'communityList',
-                params: { type: 'member' },
-                query: {
-                    communityId: selectedCommunityId.value
-                }
-            })
-        } else {
-            console.warn('未选中任何社区')
-        }
-    }
-    else {
-        // TODO: 根据其他筛选器类型加载不同内容
+    const route = routeMap[filterId]
+    if (route) {
+        router.push({
+            ...route,
+            query: { communityId: selectedCommunityId.value }
+        })
+    } else {
         console.log('选中筛选器:', filterId)
     }
 }
-
 // 点击话题
 const handleTopicClick = (topicId) => {
     selectedTopicId.value = topicId
     // 重新加载帖子列表，根据选中的话题筛选
     if (selectedCommunityId.value) {
-        fetchPostList(selectedCommunityId.value, topicId)
+        fetchcommunityDataList(selectedCommunityId.value, topicId)
     }
-}
-
-// 替换 OSS 地址
-const replaceOssUrl = (url) => {
-    if (!url) return ''
-    return url.replace(url.split('/n')[0], BASE_OSS_URL)
-}
-
-// 处理图片数组
-const processImages = (images) => {
-    if (!images) return []
-    return Array.isArray(images) 
-        ? images.map(replaceOssUrl)
-        : [images].filter(Boolean).map(replaceOssUrl)
-}
-
-// 处理认证信息
-const processAuthInfo = (authInfo) => {
-    if (!authInfo) return null
-    return {
-        authType: authInfo.authType,
-        color: authInfo.color,
-        iconUrl: replaceOssUrl(authInfo.iconUrl)
-    }
-}
-
-// 数据映射函数
-const mapArticleData = (item) => ({
-    userHeadUrl: replaceOssUrl(item.userHeadUrl),
-    userNick: item.userNick,
-    relativeTime: item.relativeTime,
-    contentPreview: item.contentPreview,
-    topics: item.topics,
-    thumbnailImages: processImages(item.thumbnailImages),
-    images: processImages(item.imagesPreview), // 添加原图字段映射
-    likeCount: item.likeCount,
-    commentCount: item.commentCount,
-    forwardCount: item.forwardCount,
-    browseCount: item.browseCount,
-    articleId: item.articleId,
-    content: item.content,
-    groupName: item.groupName,
-    groupHeadUrl: replaceOssUrl(item.groupHeadUrl),
-    groupCurrenPersonNum: item.groupCurrenPersonNum,
-    userName: item.userName,
-    userId: item.userId || item.userName,
-    authTypeInfo: processAuthInfo(item.authTypeInfo),
-    communityName: item.communityName,
-    communityId: selectedCommunityId.value
-})
-
-// 识别和处理链接的工具函数
-const processTextWithLinks = (text) => {
-    if (!text) return text
-    
-    const urlRegex = /(https?:\/\/[^\s]+|ftp:\/\/[^\s]+|www\.[^\s]+|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?)/g
-    
-    return text.replace(urlRegex, (url) => {
-        let fullUrl = url
-        if (!url.startsWith('http://') && !url.startsWith('https://') && !url.startsWith('ftp://')) {
-            fullUrl = 'https://' + url
-        }
-        
-        return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${url}</a>`
-    })
 }
 
 // 获取话题列表
@@ -232,17 +75,12 @@ const fetchTopicList = async (communityId) => {
         topicLoading.value = true
         const params = {
             communityId,
-            page: 1,
-            limit: 7
         }
-        
         // 如果有选择排序方式，添加 sortFieId 参数
         if (sortField.value) {
             params.sortField = sortField.value
         }
-        
         const response = await getTopicList(params)
-        
         if (response?.data?.content?.data) {
             const data = response.data.content.data
             // 过滤出有效的话题数据
@@ -264,24 +102,17 @@ const fetchCommunityList = async () => {
     try {
         loading.value = true
         const response = await getAllCommunityList()
-        
         if (response?.data?.content?.data?.list) {
-            const list = response.data.content.data.list
-            // 处理 OSS 地址
-            communityList.value = list.map(item => ({
-                ...item,
-                headUrl: replaceOssUrl(item.headUrl),
-                id: item.id,
-                name: item.name
-            }))
-            console.log('社区列表数据:', communityList.value)
-            
+            let list = response.data.content.data.list || []
+            list = replaceOssInList(list, ["headUrl"])
+            communityList.value = [...list,...communityList.value]
+
             // 自动选择第一个社区并获取其话题和帖子
             if (communityList.value.length > 0) {
                 const firstCommunityId = communityList.value[0].id
                 selectedCommunityId.value = firstCommunityId
                 fetchTopicList(firstCommunityId)
-                fetchPostList(firstCommunityId, selectedTopicId.value)
+                fetchcommunityDataList(firstCommunityId, selectedTopicId.value)
             }
         }
     } catch (error) {
@@ -290,15 +121,15 @@ const fetchCommunityList = async () => {
         loading.value = false
     }
 }
-
 // 获取帖子列表
-const fetchPostList = async (communityId, topicId = null) => {
+const pageCommunity = ref(1) // 当前页码
+const sizeCommunity = ref(10) // 每页大小
+const fetchcommunityDataList = async (communityId, topicId = null) => {
     try {
         postLoading.value = true
-        
         const params = {
-            page: 1,
-            size: 20,
+            page: pageCommunity.value,
+            size:  sizeCommunity.value,
             sortField: 2, // 固定为2（最新），不受话题排序影响
             communityId: communityId
         }
@@ -310,28 +141,19 @@ const fetchPostList = async (communityId, topicId = null) => {
                 params.topics = [selectedTopic.name]
             }
         }
-        
         const response = await getCommunityListNew(params)
-        
         if (response?.data?.content?.data) {
-            const data = response.data.content.data
-            const communityList = Object.values(data)
-            
-            // 确保数据存在且为数组
-            const articles = communityList[3]
-            
-            // 检查 articles 是否是有效的数组
-            if (articles && Array.isArray(articles) && articles.length >= 0) {
-                postList.value = articles.map(mapArticleData)
-            } else {
-                postList.value = []
+            let dataList = response?.data?.content?.data?.list;
+            dataList = replaceOssInList(dataList, ["images", "userHeadUrl",'thumbnailImages']);
+            if (dataList && dataList.length > 0) {
+                communityDataList.value = [...communityDataList.value, ...dataList];
             }
         } else {
-            postList.value = []
+            communityDataList.value = []
         }
     } catch (error) {
         console.error('获取帖子列表失败:', error)
-        postList.value = []
+        communityDataList.value = []
     } finally {
         postLoading.value = false
     }
@@ -341,15 +163,13 @@ const fetchPostList = async (communityId, topicId = null) => {
 const handleCommunityClick = (communityId) => {
     selectedCommunityId.value = communityId
     fetchTopicList(communityId)
-    fetchPostList(communityId, selectedTopicId.value)
+    fetchcommunityDataList(communityId, selectedTopicId.value)
 }
 
 // 帖子卡片事件处理
 
 // 跳转到下载页面（与 homeView 保持一致）
 const goDownload = (articleId = null) => {
-    // URL 参数名为 communityId，但实际传递的是 articleId
-    // 如果有文章 ID，则使用文章 ID；否则传空
     const paramValue = articleId || ''
     const downloadUrl = `https://simitalk.top/appdownload?communityId=${paramValue}`
     window.open(downloadUrl, '_blank')
@@ -375,77 +195,7 @@ const handleMenu = (item) => {
     goDownload(item.articleId)
 }
 
-// 处理操作按钮点击
-const handleAction = (item, type) => {
-    console.log('Action:', type, item)
-    // 这里可以添加具体的操作逻辑
-}
 
-// 处理图片预览
-const handleImagePreview = ({ item, imageUrl }) => {
-    previewImageUrl.value = imageUrl
-    // 使用原图 images 进行预览，如果没有则使用缩略图
-    previewImageList.value = item.images || item.thumbnailImages || []
-    currentPreviewIndex.value = previewImageList.value.findIndex(img => img === imageUrl)
-    showImagePreview.value = true
-}
-
-// 关闭图片预览
-const closeImagePreview = () => {
-    showImagePreview.value = false
-    previewImageUrl.value = ''
-    previewImageList.value = []
-    currentPreviewIndex.value = 0
-}
-
-// 切换图片
-const switchImage = (direction) => {
-    if (previewImageList.value.length <= 1) return
-    
-    if (direction === 'next') {
-        currentPreviewIndex.value = (currentPreviewIndex.value + 1) % previewImageList.value.length
-    } else {
-        currentPreviewIndex.value = (currentPreviewIndex.value - 1 + previewImageList.value.length) % previewImageList.value.length
-    }
-    previewImageUrl.value = previewImageList.value[currentPreviewIndex.value]
-}
-
-// 触摸手势处理
-const touchStartX = ref(0)
-const touchStartY = ref(0)
-const isDragging = ref(false)
-
-const handleTouchStart = (event) => {
-    touchStartX.value = event.touches[0].clientX
-    touchStartY.value = event.touches[0].clientY
-    isDragging.value = false
-}
-
-const handleTouchMove = (event) => {
-    if (!isDragging.value) {
-        const deltaX = Math.abs(event.touches[0].clientX - touchStartX.value)
-        const deltaY = Math.abs(event.touches[0].clientY - touchStartY.value)
-        if (deltaX > deltaY && deltaX > 10) {
-            isDragging.value = true
-        }
-    }
-}
-
-const handleTouchEnd = (event) => {
-    if (isDragging.value) {
-        const deltaX = event.changedTouches[0].clientX - touchStartX.value
-        const threshold = 50 // 滑动阈值
-        
-        if (Math.abs(deltaX) > threshold) {
-            if (deltaX > 0) {
-                switchImage('prev')
-            } else {
-                switchImage('next')
-            }
-        }
-    }
-    isDragging.value = false
-}
 
 // 排序相关函数
 const handleSortClick = () => {
@@ -574,9 +324,9 @@ onMounted(() => {
                 <div class="loading-spinner"></div>
                 <span class="loading-text">加载中...</span>
             </div>
-            <div v-else-if="postList.length > 0" class="post-list">
+            <div v-else-if="communityDataList.length > 0" class="post-list">
                 <postCard 
-                    v-for="(item, index) in postList" 
+                    v-for="(item, index) in communityDataList" 
                     :key="index"
                     :item="item"
                     :processTextWithLinks="processTextWithLinks"
@@ -610,44 +360,6 @@ onMounted(() => {
                     </div>
                 </div>
             </transition>
-        </div>
-    </transition>
-    
-    <!-- 图片预览弹窗 -->
-    <transition name="fade">
-        <div v-if="showImagePreview" class="preview-mask" @click.self="closeImagePreview">
-            <div class="preview-container" 
-                 @touchstart="handleTouchStart"
-                 @touchmove="handleTouchMove"
-                 @touchend="handleTouchEnd">
-                <img :src="previewImageUrl" class="preview-img" @click.stop />
-                
-                <!-- 左右切换按钮 -->
-                <button v-if="previewImageList.length > 1" 
-                        class="preview-nav preview-prev" 
-                        @click="switchImage('prev')"
-                        @touchstart.stop>
-                    ‹
-                </button>
-                <button v-if="previewImageList.length > 1" 
-                        class="preview-nav preview-next" 
-                        @click="switchImage('next')"
-                        @touchstart.stop>
-                    ›
-                </button>
-                
-                <!-- 图片指示器 -->
-                <div v-if="previewImageList.length > 1" class="preview-indicators">
-                    <span v-for="(img, index) in previewImageList" 
-                          :key="index"
-                          :class="['indicator', { active: index === currentPreviewIndex }]"
-                          @click="currentPreviewIndex = index; previewImageUrl = img">
-                    </span>
-                </div>
-                
-                <!-- 关闭按钮 -->
-                <button class="preview-close" @click="closeImagePreview">×</button>
-            </div>
         </div>
     </transition>
 </template>
