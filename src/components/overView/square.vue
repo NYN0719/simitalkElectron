@@ -5,6 +5,9 @@ import { useI18n } from 'vue-i18n'
 import { getTopicList, getCommunityListNew } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
 import postCard from './components/postCard.vue'
+import useAction from '@/useHooks/useAction.js'
+const { handleActionFollow } = useAction()
+
 const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
@@ -181,7 +184,8 @@ const goToPersonalCenter = (item) => {
 
 // 处理关注按钮 - 改为跳转到下载页面（与 homeView 保持一致）
 const handleFollow = (item) => {
-    goDownload(item.articleId)
+    console.log('点击关注按钮',item)
+    handleActionFollow({communityId:item.communityId,userId:item.userId})
 }
 
 // 处理菜单按钮 - 改为跳转到下载页面（与 homeView 保持一致）

@@ -14,7 +14,8 @@ import ScrollButtons from '@/components/common/ScrollButtons.vue'
 import postCard from '@/components/overView/components/postCard.vue'
 import { processTextWithLinks } from '@/utils'
 const { t } = useI18n()
-
+import useAction from '@/useHooks/useAction.js'
+const { handleActionFollow } = useAction()
 // 认证信息提供者
 const { authList, loading: authLoading, error: authError, fetchAuthList } = useAuthProvider()
 
@@ -451,7 +452,9 @@ const handleUserClick = (item) => {
 
 // 处理关注按钮
 const handleFollow = (item) => {
-    goDownload(item.articleId)
+    console.log('点击关注按钮',item)
+    // 缺少userId
+    handleActionFollow({communityId:item.articleId,userId:item.userId})
 }
 
 // 处理菜单按钮
