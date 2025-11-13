@@ -66,6 +66,7 @@ export default {
       },
       utils: {
         onCall: "正在通话中",
+        notFriend: "对方不是好友",
         noNetwork: "当前网络不可用，无法语音聊天，检查网络设置后再试",
         removeChat: "撤回了一条消息",
         usRemoveMsg: "[你撤回了一条消息]",
@@ -1106,6 +1107,9 @@ export default {
           endCall: "结束通话",
           closeWindowToEndCall: "关闭窗口将结束通话",
           hangUp: "挂断",
+          callError: "通话异常",
+          otherBusy: "对方忙线中",
+          alreadyOnCall: "您已在通话中",
         },
         home: {
           home: {

@@ -72,9 +72,9 @@ async function resFetchParam(params, args) {
     return params
 }
 
-export function useAsyncData(type, args) {
+export function useAsyncData(type, args, baseURL) {
     return new Promise(async (resolve, reject) => {
-        const url = getState('', 'apiIp')
+        const url = baseURL || getState('', 'apiIp')
         const resFetch = await resFetchParam(Object.assign({}, fetchObj[type]), args)
         $axios({ ...resFetch, baseURL: url })
             .then(res => {

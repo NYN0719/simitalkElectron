@@ -571,5 +571,20 @@ export default {
     method: 'post',
     url: '/v1/group/toJoinGroup',
     glbUrl: '/v1/group/joinToTheGroup'
+  },
+  createChatRoom: {
+    method: 'post',
+    url: '/v1/voice/create',
+    glbUrl: '/v1/voice/create'
+  },
+  joinChatRoom: {
+    method: 'post',
+    url: '/v1/voice/join',
+    glbUrl: '/v1/voice/join'
+  },
+  heartBeat: {
+    method: 'post',
+    url: '/v1/voice/heartbeat',
+    glbUrl: '/v1/voice/heartbeat'
   }
 };

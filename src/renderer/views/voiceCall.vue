@@ -2,7 +2,7 @@
     <div class="container">
         <div class="bg">
             <img
-                :src="userAvatar"
+                :src="`file://${userAvatar}`"
                 class="bg-image"
                 alt=""
                 draggable="false"
@@ -118,7 +118,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, getCurrentInstance } from 'vue';
 import { useRoute } from "vue-router";
 import AgoraRTC from "agora-rtc-sdk-ng"
 import { useAsyncData } from '@/api'
@@ -136,6 +136,9 @@ import rejectIcon from '@/assets/images/voice/reject.png'
 import acceptIcon from '@/assets/images/voice/accept.png'
 import ring from '@/assets/voice.mp3';
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import { createMessage } from "@/common/plugins/globalMessage";
+
+
 
 const {ipcRenderer} = window.electron
 const route = useRoute();
@@ -149,6 +152,8 @@ const isAccept = ref(false);
 const time = ref(0);
 const dialogVisible = ref(false);
 let timeInterval = null;
+let callId = route.query.callId || null;
+console.log("voice: callId", callId);
 
 // 设备相关状态
 const microphoneDevices = ref([]);
@@ -215,6 +220,11 @@ async function getToken() {
             rtc.client.renewToken(options.token);
         }else{
             startCall();
+            if(isSelf.value){
+                ipcRenderer.send("voice-call-init-callId",{
+                    callId: callId,
+                });
+            }
         }
         
     }else{
@@ -227,8 +237,17 @@ async function getToken() {
 }
 
 onMounted(async () => {
+    // ipcRenderer.send("voice-call-busy",{
+    //     time: time.value,
+    //     isAccept: isAccept.value
+    // })
+    // return;
     await getDeviceList();
-    if(isSelf.value) getToken();
+    if(isSelf.value){
+        await createChatRoom();
+        if(!callId) return;
+        getToken();
+    }
 
     window.addEventListener('beforeunload', (event) => {
         console.log('渲染进程即将关闭',event);
@@ -272,6 +291,40 @@ onUnmounted(() => {
     }
     
 });
+
+async function createChatRoom(){
+    const res = await useAsyncData("createChatRoom", {
+        friendUserId: thirdID,
+        channelName: channel,
+        role: 1,
+    })
+    if(res){
+        console.log("voice: createChatRoom", JSON.stringify(res));
+        if(res.resultCode == 200){
+            callId = res.content.callId;
+            startHeartBeat();
+        }else if(res.resultCode == 12001){
+            createMessage(getI18nPath('otherBusy'));
+            setTimeout(() => {
+                ipcRenderer.send("voice-call-busy",{
+                    time: time.value,
+                    isAccept: isAccept.value
+                })
+            },1000*3);
+            
+        }else if(res.resultCode == 12000){
+            createMessage(getI18nPath('alreadyOnCall'));
+            setTimeout(() => {
+                ipcRenderer.send("voice-call-on-call",{
+                    time: time.value,
+                    isAccept: isAccept.value
+                })
+            },1000*3);
+        }
+    }else{
+        console.error("voice: creatChatRoom failed", res);
+    }
+}
 
 // 获取设备列表
 async function getDeviceList() {
@@ -389,6 +442,9 @@ async function startCall(){
         await rtc.client.subscribe(user, mediaType);
         console.log("voice: subscribe success");
         startCountTime();
+        if(!isSelf.value){
+            startHeartBeat();
+        }
         isAccept.value = true;
         audio.pause();
         
@@ -508,6 +564,39 @@ function handleImageError(event) {
     event.target.src = '/path/to/default/avatar.png';
 }
 
+async function startHeartBeat(){
+    if(!isSelf.value){
+        await useAsyncData("joinChatRoom", {
+            friendUserId: thirdID,
+            callId,
+        })
+    }
+    
+    setInterval(async () => {
+        
+        const res = await useAsyncData("heartBeat", {
+            callId,
+        })
+        console.log("voice: heartBeat", callId,JSON.stringify(res));
+        if(res){
+            if(res.resultCode == 200){
+                console.log("voice: heartBeat success");
+            }else{
+                console.log("voice: heartBeat failed", JSON.stringify(res));
+                createMessage(getI18nPath('callError'));
+                setTimeout(() => {
+                    ipcRenderer.send("voice-call-stop",{
+                        time: time.value,
+                        isAccept: isAccept.value
+                    })
+                },1000*3);
+            }
+        }else{
+            console.error("voice: heartBeat failed", JSON.stringify(res));
+        }
+    }, 1000*4);
+}
+
 </script>
 
 <style scoped lang="less">
@@ -519,9 +608,9 @@ function handleImageError(event) {
 }
 .bg{
     img{
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
+        width: 100vw;
+        height: 100vh;
+        object-fit: fill;
     }
 }
 .dragArea{

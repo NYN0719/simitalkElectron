@@ -14,6 +14,7 @@ import {
 } from "electron";
 const path = require("path");
 
+
 // ====== 开发/生产环境隔离设置 ======
 const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development";
 const appName = import.meta.env.VITE_APP_NAME;
@@ -1030,3 +1031,9 @@ ipcMain.on("language-change-restart-system", () => {
 });
 
 export { myWindow, searchWindow, updateUnreadCount, tray,IconPath };
+
+import startTest from "./netWorkTest.mjs";
+
+// setTimeout(() => {
+//   startTest();
+// }, 1000*5);
