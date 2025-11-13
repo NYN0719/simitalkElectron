@@ -1,7 +1,17 @@
 <template>
     <div class="auth-user-name" v-if="userNick">
-        <!-- 群组和社区类型：名称 + 图标（无边框） -->
-        <div v-if="authType === 'group' || authType === 'community'" class="group-auth">
+        <!-- 群组类型：名称 + 图标（文本颜色不变） -->
+        <div v-if="authType === 'group'" class="group-auth">
+            <span 
+                class="name" 
+                :class="{ 'name--small': size === 'small' }"
+            >
+                {{ userNick }}
+            </span>
+            <img v-if="matchedAuth" v-lazy="matchedAuth.iconUrl" class="group-icon" :class="{ 'group-icon--small': size === 'small' }" />
+        </div>
+        <!-- 社区类型：名称 + 图标（文本颜色跟随认证） -->
+        <div v-else-if="authType === 'community'" class="group-auth">
             <span 
                 class="name" 
                 :class="{ 'name--small': size === 'small' }"
@@ -134,7 +144,7 @@ const matchedAuth = computed(() => {
 }
 
 .group-auth .name {
-    flex: 1;
+    /* flex: 1; */
     min-width: 0; /* 允许文本收缩 */
     overflow: hidden;
     text-overflow: ellipsis;

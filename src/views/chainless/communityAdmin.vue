@@ -579,7 +579,7 @@ const switchSort = (sort) => {
                     >
                 </div>
             </div>
-            <div class="my-community">
+            <div class="my-community" v-if="myCommunityList && myCommunityList.length > 0">
                 <div class="my-community-title">
                     <div class="title">
                         {{t('communityAdmin.create')}}
@@ -622,7 +622,7 @@ const switchSort = (sort) => {
 <style scoped>
 .box {
     width: 100%;
-    height: 100%;
+    height: 100vh;
     background: #F6F6F6;
 }
 
