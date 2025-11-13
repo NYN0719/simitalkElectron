@@ -234,7 +234,8 @@ export async function handleOfflineMessage(message) {
     }
 
     if (callData.callState == 1) {
-        if (message.userBody.userId === userInfo.id) {
+        const isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
+        if (isSelf) {
             return;
         }
         voiceCall.openVoiceWindow();
