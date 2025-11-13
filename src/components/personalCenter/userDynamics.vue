@@ -297,7 +297,7 @@ const handleTouchEnd = (event) => {
       </div>
 
       <!-- 暂无数据 -->
-      <div v-if="!loading && userPosts.length === 0" class="no-data">
+      <div v-if="!loading && (!dynamicList || dynamicList.length === 0)" class="no-data">
         {{ t("personalCenter.noData") }}
       </div>
     </div>
