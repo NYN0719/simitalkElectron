@@ -137,7 +137,6 @@ ipcMain.on('voice-call-init-callId', async (event, data) => {
  * 自己正在通话中(其它端)
  */
 ipcMain.on('voice-call-on-call', async (event, data) => {
-    return;
     if (!voiceCall) return;
     // voiceCall.isOnCall = data.isOnCall;
     const content = JSON.stringify({ "callState": 4, "callTime": 0, "channelName": voiceCall.channel });
