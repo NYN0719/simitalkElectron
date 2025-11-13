@@ -131,7 +131,12 @@ export default {
             fs.writeFileSync(this.filePath, JSON.stringify(list, null, 2));
         } else {
             const fileData = fs.readFileSync(this.filePath, "utf-8");
-            list = JSON.parse(fileData);
+            try{
+                list = JSON.parse(fileData);
+            }catch(e){
+                console.error('Error parsing JSON:', e);
+                list = [];
+            }
             list.push(data);
             fs.writeFileSync(this.filePath, JSON.stringify(list, null, 2));
         }
