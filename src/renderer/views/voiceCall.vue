@@ -571,7 +571,7 @@ async function startHeartBeat(){
             callId,
         })
     }
-    
+    let errorCount = 0;
     setInterval(async () => {
         
         const res = await useAsyncData("heartBeat", {
@@ -579,6 +579,7 @@ async function startHeartBeat(){
         })
         console.log("voice: heartBeat", callId,JSON.stringify(res));
         if(res){
+            errorCount = 0;
             if(res.resultCode == 200){
                 console.log("voice: heartBeat success");
             }else{
@@ -593,6 +594,13 @@ async function startHeartBeat(){
             }
         }else{
             console.error("voice: heartBeat failed", JSON.stringify(res));
+            errorCount+=1;
+            if(errorCount>=3){
+                ipcRenderer.send("voice-call-stop",{
+                    time: time.value,
+                    isAccept: isAccept.value
+                })
+            }
         }
     }, 1000*4);
 }
