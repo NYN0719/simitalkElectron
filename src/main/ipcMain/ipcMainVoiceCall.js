@@ -356,7 +356,7 @@ export async function handleVoiceCallMessage(message) {
                 voiceCall.isOnCall = true;
             }
             break;
-        case 3:
+        
         case 4:
             await delay(2000);
             const msgData = {
@@ -377,6 +377,7 @@ export async function handleVoiceCallMessage(message) {
             // if(voiceCall && voiceCall.isOnCall && voiceCall.thirdID === message.clientTableId) {
                 break;
             // }
+        case 3:
         case 5:
         case 6:
         case 7:
