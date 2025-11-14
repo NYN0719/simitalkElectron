@@ -10,17 +10,13 @@ export function getTopicListNew(data) {
   return useAsyncData('getTopicListNew', data)
 }
 
-// 获取帖子列表
-export function getCommunityList(data) {
-  return useAsyncData('getCommunityList', data)
-}
 
-// 获取推荐用户
-export function getRecommendList(params) {
-  return useAsyncData('getRecommendList', params)
-}
+// 获取推荐用户，// 旧版大V 用户推荐，已注释，不确定后续是否使用
+// export function getRecommendList(params) {
+//   return useAsyncData('getRecommendList', params)
+// }
 
-// 获取帖子详情
+// 获取帖子详情---分享需要，todo 确认分享页面是否使用communityInfoNew
 export function getCommunityInfo(articleId) {
   return useAsyncData('getCommunityInfo', { articleId })
 }
