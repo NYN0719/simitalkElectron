@@ -6,9 +6,25 @@ const routes = [
     path: '/',
     name: 'home',
     alias: ['/overView'],
-    component: () => import('../views/DynamicHome.vue'),
+    component: () => import('../views/overView.vue'),
     // 为了兼容现有代码，添加一个命名路由的重定向处理
     // 当跳转到 homeView 时，实际会跳转到 home（主页）
+  },
+  // 兼容无链社区的homeView
+  {
+    path: '/chainless',
+    name: 'chainless',
+    redirect: (to) => {
+      return {
+        path: '/communityHome',
+        query: { communityId: '1', ...to.query }
+      }
+    }
+  },
+  {
+    path: '/communityHome',
+    name: 'communityHome',
+    component: () => import('../views/communityHome/homeView.vue')
   },
   {
     path: '/topic',
@@ -18,12 +34,12 @@ const routes = [
   {
     path: '/appdownload',
     name: 'appdownload',
-    component: () => import('../views/chainless/downView.vue')
+    component: () => import('../views/communityHome/downView.vue')
   },
   {
     path: '/articledetail/:id',
     name: 'articledetail',
-    component: () => import('../views/chainless/detailsView.vue')
+    component: () => import('../views/communityHome/detailsView.vue')
   },
   {
     path: '/sharePreview',
@@ -33,12 +49,12 @@ const routes = [
   {
     path:'/communityAdmin',
     name: 'communityAdmin',
-    component: () => import('../views/chainless/communityAdmin.vue')
+    component: () => import('../views/communityHome/communityAdmin.vue')
   },
   {
     path:'/communityList/:type?',
     name: 'communityList',
-    component: () => import('../views/chainless/communityList.vue')
+    component: () => import('../views/communityHome/communityList.vue')
   },
   {
     path: '/sharetarget',
