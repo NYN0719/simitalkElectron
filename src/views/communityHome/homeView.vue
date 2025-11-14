@@ -396,7 +396,7 @@ const handleUserClick = (item) => {
 <template>
     <div class="box">
         <HeaderTop v-if="appSource == 5 || !appSource" />
-        <headerNav v-if="appSource !=4 && appSource !=5"/>
+        <headerNav v-if="['2','3','6'].includes(appSource)"/>
 
         <!-- <div class="header-down"  v-if="!getUrlParam('source')">
             <div class="header-down-text">
