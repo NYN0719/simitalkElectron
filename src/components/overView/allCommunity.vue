@@ -184,11 +184,6 @@ const handleCommunityClick = (communityId) => {
     fetchcommunityDataList(communityId, selectedTopicId.value, false)
 }
 
-// 帖子操作
-const goDownload = (articleId = '') => {
-    window.open(`https://simitalk.top/appdownload${articleId ? `?communityId=${articleId}` : ''}`, '_blank')
-}
-
 const goToDetails = (item) => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     router.push({ name: 'articledetail', params: { id: item.articleId } })
@@ -205,7 +200,6 @@ const handleMenu = (item) => {
 
 // 排序
 const handleSortClick = () => showSortMenu.value = true
-const closeSortMenu = () => showSortMenu.value = false
 
 const handleSortChange = (type) => {
     sortField.value = type === 'hot' ? 1 : 2
@@ -357,17 +351,6 @@ onUnmounted(() => {
     </div>
 
     <!-- 排序菜单 -->
-    <!-- <transition name="fade">
-        <div v-if="showSortMenu" class="sort-menu-mask" @click="closeSortMenu">
-            <transition name="slide-up">
-                <div v-if="showSortMenu" class="sort-menu-content" @click.stop>
-                    <div class="sort-menu-item" @click="handleSortChange('hot')">最热</div>
-                    <div class="sort-menu-item" @click="handleSortChange('new')">最新</div>
-                    <div class="sort-menu-item sort-menu-cancel" @click="closeSortMenu">取消</div>
-                </div>
-            </transition>
-        </div>
-    </transition> -->
     <bottomMenu
         v-model:visible="showSortMenu"
         :menuOptions="sortOptions"

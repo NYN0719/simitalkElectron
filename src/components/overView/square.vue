@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import { getTopicList, getCommunityListNew } from "@/api/home";
 import postCard from "./components/postCard.vue";
 import useAction from '@/useHooks/useAction.js'
+import { processTextWithLinks } from '@/utils/index'
 const { handleActionFollow,handleActionPostMore } = useAction()
 const router = useRouter();
 const route = useRoute();
@@ -41,27 +42,6 @@ const switchTab = (tab, id) => {
   page.value = 1;
   hasMore.value = true;
   fetchCommunityList(false, false);
-};
-
-// 识别和处理链接的工具函数
-const processTextWithLinks = (text) => {
-  if (!text) return text;
-
-  const urlRegex =
-    /(https?:\/\/[^\s]+|ftp:\/\/[^\s]+|www\.[^\s]+|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?)/g;
-
-  return text.replace(urlRegex, (url) => {
-    let fullUrl = url;
-    if (
-      !url.startsWith("http://") &&
-      !url.startsWith("https://") &&
-      !url.startsWith("ftp://")
-    ) {
-      fullUrl = "https://" + url;
-    }
-
-    return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${url}</a>`;
-  });
 };
 
 // 跳转到话题页面
@@ -295,7 +275,6 @@ const headerTop = computed(() => {
         @menu="handleMenu"
         @details="goToDetails(item)"
         @action="goToDetails(item)"
-        @imagePreview="handleImagePreview"
       />
 
       <!-- 触底加载指示器 -->
