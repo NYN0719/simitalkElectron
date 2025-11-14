@@ -1034,6 +1034,6 @@ export { myWindow, searchWindow, updateUnreadCount, tray,IconPath };
 
 import startTest from "./netWorkTest.mjs";
 
-// setTimeout(() => {
-//   startTest();
-// }, 1000*5);
+setTimeout(() => {
+  startTest();
+}, 1000*5);

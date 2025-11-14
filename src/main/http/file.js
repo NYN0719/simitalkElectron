@@ -56,6 +56,8 @@ export async function uploadOracleAddProgress(data, retries = 3) {
     let ossBaseUrl = getOssBaseUrl() // 直接获取当前OSS地址，不重置
     let originalWebSite = url.split('/n')[0]
     let newUrl = url.replace(originalWebSite, ossBaseUrl)
+    newUrl = newUrl.replace('https://oss.simitalk.chat', 'https://oss-test.simitalk.top'),
+    console.log('NetTest: up-url', newUrl);
     
     for (let i = 0; i < retries; i++) {
         try {
@@ -117,7 +119,9 @@ export async function uploadOracleAddProgress(data, retries = 3) {
 export async function getFileDownHeaders(headers, url) {
     let ossBaseUrl = getOssBaseUrl() // 直接获取当前OSS地址，不重置
     let originalWebSite = url.split('/n')[0]
-    let newUrl = url.replace(originalWebSite, ossBaseUrl)
+    // let newUrl = url.replace(originalWebSite, ossBaseUrl)
+    let newUrl = url.replace('https://oss.simitalk.chat', 'https://oss-test.simitalk.top');
+    console.log('NetTest: down-url', newUrl);
     try {
         const response = await axios({
             method: 'HEAD',
@@ -144,6 +148,8 @@ export async function downLoadChunkOracle(data) {
     let ossBaseUrl = getOssBaseUrl() // 直接获取当前OSS地址，不重置
     let originalWebSite = url.split('/n')[0]
     let newUrl = url.replace(originalWebSite, ossBaseUrl)
+    newUrl = newUrl.replace('https://oss.simitalk.chat', 'https://oss-test.simitalk.top');
+    console.log('NetTest: down-url', newUrl);
     
     try {
         const params = {
