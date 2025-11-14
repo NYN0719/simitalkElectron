@@ -601,7 +601,8 @@ async function startHeartBeat(){
             if(errorCount>=3){
                 ipcRenderer.send("voice-call-stop",{
                     time: time.value,
-                    isAccept: isAccept.value
+                    isAccept: isAccept.value,
+                    state: 7
                 })
             }
         }
