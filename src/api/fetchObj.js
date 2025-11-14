@@ -4,42 +4,46 @@ export const authPrefix = "/authApi"
 export default {
   getTopicList: {
     method: "post",
-    url: "/webApi/popularTitleInfo",
+    url: "/openApi/community/popularTitleInfo",
     authUrl: `${authPrefix}/v1/shequ/popularTitleInfo`
   },
-  getCommunityList: {
-    method: "post",
-    url: "/webApi/communityList",
-    authUrl: "/webApi/communityList"
-  },
+  // getCommunityList: {
+  //   method: "post",
+  //   url: "/webApi/communityList",
+  //   authUrl: "/webApi/communityList"
+  // },
   getCommunityListNew: {
     method: "post",
-    url: "/webApi/communityListNew",
+    url: "/openApi/community/communityList",
     authUrl: `${authPrefix}/v1/shequ/set`
   },
-  getRecommendList: {
-    method: "post",
-    url: "/webApi/recommend",
-    authUrl: "/webApi/recommend"
-  },
-  getCommunityInfo: {
+
+  // 旧版大V 用户推荐，已注释，不确定后续是否使用
+  // getRecommendList: { 
+  //   method: "post",
+  //   url: "/webApi/recommend",
+  //   authUrl: "/webApi/recommend"
+  // },
+
+  //分享页面中使用的该接口
+  getCommunityInfo: { 
     method: "post",
     url: "/webApi/communityInfo",
     authUrl: "/webApi/communityInfo"
   },
   getCommentList: {
     method: "post",
-    url: "/webApi/commentList",
+    url: "/openApi/community/commentList",
     authUrl: "/webApi/commentList"
   },
   getLikeUserList: {
     method: "post",
-    url: "/webApi/getLikeUserList",
+    url: "/openApi/community/getLikeUserList",
     authUrl: "/webApi/getLikeUserList"
   },
   getCommunityInfoNew: {
     method: "post",
-    url: "/webApi/communityInfoNew",
+    url: "/openApi/community/communityInfo",
     authUrl: "/webApi/communityInfoNew"
   },
   getUserShareInfo: {
@@ -52,60 +56,60 @@ export default {
     url: "/webApi/getOfficialWebsiteDownloadInfo",
     authUrl: "/webApi/getOfficialWebsiteDownloadInfo"
   },
-  getCommunityById: {
-    method: "post",
-    url: "/webApi/getCommunityById",
+  getCommunityById: { //查看社区信息
+    method: "get",
+    url: "/openApi/community/getCommunityById",
     authUrl: "/webApi/getCommunityById"
   },
   getUserInfo: {
     method: "post",
-    url: "/webApi/getUserInfo",
+    url: "/openApi/user/getUserCenter",
     authUrl: "/webApi/getUserInfo"
   },
   getMyCommunity: {
     method: "post",
-    url: "/webApi/getMyCommunity",
+    url: "/openApi/community/getMyCommunity",
     authUrl: "/webApi/getMyCommunity"
   },
   getCommunityGroupList: {
-    method: "post",
-    url: "/webApi/getCommunityGroupList",
+    method: "get",
+    url: "/openApi/community/getCommunityGroupList",
     authUrl: "/webApi/getCommunityGroupList"
   },
   communityRecommend: {
-    method: "post",
-    url: "/webApi/communityRecommend",
+    method: "get",
+    url: "/openApi/community/getCommunityBigVPage",
     authUrl: "/webApi/communityRecommend"
   },
   getCommunityUserList: {
     method: "post",
-    url: "/webApi/getCommunityUserList",
+    url: "/openApi/community/getCommunityUserPage",
     authUrl: "/webApi/getCommunityUserList"
   },
   getAllCommunityList: {
     method: "get",
-    url: "/webApi/getHomeCommunityList",
+    url: "/openApi/community/getCommunityList",
     authUrl: "/community/getCommunityList"
   },
   getAuth: {
     method: "get",
-    url: "/webApi/getAuth",
+    url: "/openApi/config/getAuth",
     authUrl: "/webApi/getAuth"
   },
   getUserCenter: {
     method: "post",
-    url: "/webApi/getUserCenter",
+    url: "/openApi/user/getUserCenter",
     authUrl: `${authPrefix}/v1/user/home`
   },
   // 鉴权method 为get, 待服务端处理
   getUserCommuntyList: {
-    method: "post",
-    url: "/webApi/getUserCommunityList",
+    method: "get",
+    url: "/openApi/community/getMyCommunity",
     authUrl: `${authPrefix}/community/getMyCommunity`
   },
   getTopicListNew: {
     method: "post",
-    url: "/webApi/topicList",
+    url: "/openApi/community/topicList",
     authUrl: "/webApi/topicList"
   }
 }

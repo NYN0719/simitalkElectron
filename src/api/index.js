@@ -93,12 +93,16 @@ const useAsyncData = (apiName, params) => {
             req = req({ ...realParams })
         } else {
             // 非鉴权请求：处理数组参数
-            let requestData = params
             if (method === 'post') {
                 // POST 请求：将数组参数转换为 URLSearchParams（因为 Content-Type 是 application/x-www-form-urlencoded）
-                requestData = processArrayParamsForUrlEncoded(params)
+                const requestData = processArrayParamsForUrlEncoded(params)
+                req = req[method](realUrl, requestData)
+            } else if (method === 'get') {
+                // GET 请求：参数作为查询参数传递
+                req = req[method](realUrl, { params })
+            } else {
+                req = req[method](realUrl, params)
             }
-            req = req[method](realUrl, requestData)
         }
         
         req.then(res => {

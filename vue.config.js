@@ -14,15 +14,15 @@ module.exports = defineConfig({
     },
     proxy: {
       "/api": {
-        target: "http://192.168.1.21:16010/stage-api/", // 后端服务器地址
+        target: "http://192.168.1.21:16001/stage-api/", // 后端服务器地址
         changeOrigin: true, // 允许跨域
         pathRewrite: {
           "^/api": "",
         },
         logLevel: "debug", // 添加调试日志
       },
-      "/webApi": {
-        target: "http://192.168.1.21:16010/stage-api/", // 后端服务器地址
+      "/openApi": {
+        target: "http://192.168.1.21:16001/", // 后端服务器地址
         changeOrigin: true, // 允许跨域
         logLevel: "debug", // 添加调试日志
       },
