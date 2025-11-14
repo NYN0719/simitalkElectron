@@ -18,7 +18,19 @@ export default function useAction() {
         const downloadUrl = url || `https://simitalk.top/appdownload`
         window.open(downloadUrl, '_blank')
     }
-    
+    const showLoginDialog = () => {
+        showDialog({
+            message: '游客模式不支持此类操作，请登录后在进行操作',
+            confirmText: '登录',
+            cancelText: '取消',
+            onConfirm: () => {
+                resolve()
+            },
+            onCancel: () => {
+                reject()
+            }
+        })
+    }
     const handleActionFollow = async ({communityId,userId}) => {
         switch (source) {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
@@ -29,7 +41,7 @@ export default function useAction() {
                 break
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST:
                 // 弹框提示用户登录
-                ElMessage.warning('请先登录')
+                showLoginDialog()
                 break
             default:
                 const downloadUrl = `https://simitalk.top/appdownload?communityId=${communityId}`
@@ -74,12 +86,30 @@ export default function useAction() {
                 break
         }
     }
+    // 帖子菜单 更多操作
+    const handleActionPostMore = async (callback) => {
+        switch (source) {
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
+                if (token) {
+                    // 调用回调函数,传入的是更多按钮的逻辑方法
+                    callback && callback()
+                }
+                break
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST:
+                showLoginDialog()
+                break
+            default:
+                goDownload()
+                break
+        }
+    }
 
     return {
         handleActionFollow,
         handleActionUnfollow,
         handleActionLike,
         handleActionUnlike,
-        handleActionPublish
+        handleActionPublish,
+        handleActionPostMore
     }
 }
