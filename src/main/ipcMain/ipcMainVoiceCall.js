@@ -78,7 +78,9 @@ ipcMain.on('voice-call-start', async (event, data) => {
 ipcMain.on('voice-call-stop', async (event, data) => {
     console.log('voice-call-stop',data);
     if (!voiceCall) return;
-
+    if(voiceCall.originMessage){
+        await setSession(voiceCall.originMessage,1,true);
+    }
     // 清除超时计时器
     voiceCall.clearTimeoutTimer();
 
