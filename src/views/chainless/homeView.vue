@@ -70,17 +70,6 @@ const formatMemberCount = (count) => {
     return num.toString()
 }
 
-// const processLinks = (text) => { //用全局的，一会替换
-//     if (!text) return text  
-//     const urlRegex = /(https?:\/\/[^\s]+|ftp:\/\/[^\s]+|www\.[^\s]+|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?)/g
-//     return text.replace(urlRegex, (url) => {
-//         let fullUrl = url
-//         if (!url.startsWith('http://') && !url.startsWith('https://') && !url.startsWith('ftp://')) {
-//             fullUrl = 'https://' + url
-//         }
-//         return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${url}</a>`
-//     })
-// }
 
 const processIntroduction = (introduction) => {
     if (!introduction) return { 
@@ -377,7 +366,7 @@ const handleScroll = () => {
     // 触底加载更多逻辑
     const isNearBottom = scrollTop + windowHeight >= docHeight - 100
     const canLoadMore = !isLoadingPosts.value && !isLoadingMore.value && hasMore.value
-    const notTooFrequent = Date.now() - lastLoadTime.value >= 1500 // 防止1.5秒内重复触发
+    const notTooFrequent = Date.now() - lastLoadTime.value >= 150 // 防止1.5秒内重复触发
     
     if (isNearBottom && canLoadMore && notTooFrequent) {
         lastLoadTime.value = Date.now()
@@ -1771,6 +1760,8 @@ const handleScroll = () => {
 
 .community-info {
     margin-left: 10px;
+    flex: 1;
+    min-width: 0;
 }
 
 .community-name {
@@ -1780,6 +1771,10 @@ const handleScroll = () => {
     font-style: normal;
     font-weight: 500;
     line-height: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
 }
 
 .people-info {

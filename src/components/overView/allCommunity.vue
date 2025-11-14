@@ -98,7 +98,7 @@ const fetchTopicList = async (communityId) => {
 const fetchCommunityList = async () => {
     try {
         loading.value = true
-        
+
         const response = await getAllCommunityList()
         if (response?.data?.content?.data?.list) {
             let list = response.data.content.data.list || []
@@ -234,6 +234,16 @@ const sortOptions = [
     { label: '最热', value: 'hot' },
     { label: '最新', value: 'new' }
 ]
+// 话题更多
+const goTopicPage = ()=>{
+    router.push({
+        name: 'topic',
+        query: {
+            communityId: selectedCommunityId.value
+        }
+    })
+}
+
 onMounted(() => {
     fetchCommunityList()
     fetchAuthList()
@@ -273,7 +283,7 @@ onUnmounted(() => {
                     </div>
                 </div>
             </div>
-            <div class="more-community">更多</div>
+            <div class="more-community" >更多</div>
         </div>
 
         <div class="community-fillter">
@@ -314,7 +324,7 @@ onUnmounted(() => {
                     {{ topic.name }}
                 </div>
             </div>
-            <div class="more-topic">更多</div>
+            <div class="more-topic" @click="goTopicPage()">更多</div>
         </div>
 
         <div class="community-card">
