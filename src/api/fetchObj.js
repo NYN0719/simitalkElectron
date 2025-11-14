@@ -67,7 +67,7 @@ export default {
     authUrl: "/webApi/getUserInfo"
   },
   getMyCommunity: {
-    method: "post",
+    method: "get",
     url: "/openApi/community/getMyCommunity",
     authUrl: "/webApi/getMyCommunity"
   },

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from "vue";
+import { ref, onMounted, onUnmounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { getCommunityInfoNew, getCommentList, getLikeUserList } from "@/api/home";
@@ -17,6 +17,12 @@ const activeTab = ref("comment"); // 新增，默认展示评论
 const showToast = ref(false);
 const toastMsg = ref("");
 const likeUsers = ref([]); // 点赞用户列表
+
+// 点赞用户分页相关状态
+const likeUsersPage = ref(1);
+const likeUsersSize = ref(20);
+const likeUsersHasMore = ref(true);
+const isLoadingLikeUsers = ref(false);
 
 const showDialog = ref(false);
 function handleShowDialog() {
@@ -218,6 +224,13 @@ const handleShare = () => {
 onMounted(async () => {
   await fetchData();
   await getComments();
+  // 添加滚动监听
+  window.addEventListener('scroll', handleLikeUsersScroll);
+});
+
+// 组件卸载时移除滚动监听
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleLikeUsersScroll);
 });
 // 获取详情数据
 const fetchData = async () => {
@@ -283,19 +296,45 @@ const getComments = async () => {
 /**
 * 获取点赞用户列表
 */
-const getLikeUsers = async () => {
-  if (!detail.value?.articleId) return;
+const getLikeUsers = async (isLoadMore = false) => {
+  if (!detail.value?.articleId || isLoadingLikeUsers.value) return;
+  
   try {
-    const response = await getLikeUserList(detail.value.articleId);
+    isLoadingLikeUsers.value = true;
+    
+    // 如果不是加载更多，重置分页状态
+    if (!isLoadMore) {
+      likeUsersPage.value = 1;
+      likeUsersHasMore.value = true;
+      likeUsers.value = [];
+    }
+    
+    const response = await getLikeUserList(detail.value.articleId, likeUsersPage.value, likeUsersSize.value);
     const list = response.data?.content?.data?.list || [];
-    likeUsers.value = list.map((item) => ({
+    
+    const newLikeUsers = list.map((item) => ({
       userHeaderUrl: item.userHeaderUrl ? item.userHeaderUrl.replace(item.userHeaderUrl.split('/n')[0], BASE_OSS_URL) : item.userHeaderUrl,
       likeTime: item.likeTime,
       userNick: item.userNick,
     }));
+    
+    // 根据是否为加载更多来决定数据合并方式
+    if (isLoadMore) {
+      likeUsers.value = [...likeUsers.value, ...newLikeUsers];
+    } else {
+      likeUsers.value = newLikeUsers;
+    }
+    
+    // 判断是否还有更多数据
+    likeUsersHasMore.value = newLikeUsers.length >= likeUsersSize.value;
+    
   } catch (e) {
     console.error("获取点赞用户失败", e);
-    likeUsers.value = [];
+    if (!isLoadMore) {
+      likeUsers.value = [];
+    }
+  } finally {
+    isLoadingLikeUsers.value = false;
   }
 };
 
@@ -305,6 +344,23 @@ watch(activeTab, (val) => {
     getLikeUsers();
   }
 });
+
+// 触底加载更多点赞用户
+const handleLikeUsersScroll = () => {
+  if (activeTab.value !== 'like' || !likeUsersHasMore.value || isLoadingLikeUsers.value) {
+    return;
+  }
+  
+  const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+  const windowHeight = window.innerHeight;
+  const documentHeight = document.documentElement.scrollHeight;
+  
+  // 距离底部100px时触发加载
+  if (scrollTop + windowHeight >= documentHeight - 100) {
+    likeUsersPage.value++;
+    getLikeUsers(true);
+  }
+};
 
 // 时间戳格式化函数
 function formatTime(ts) {
@@ -528,7 +584,19 @@ const goDownload = (articleId) => {
             </div>
           </div>
         </template>
-        <div v-else class="empty-state">
+        
+        <!-- 加载更多指示器 -->
+        <div v-if="isLoadingLikeUsers && likeUsers.length > 0" class="loading-more">
+          <div class="loading-spinner"></div>
+          <span class="loading-text">加载更多...</span>
+        </div>
+        
+        <!-- 没有更多数据提示 -->
+        <div v-else-if="!likeUsersHasMore && likeUsers.length > 0" class="no-more-data">
+          没有更多了
+        </div>
+        
+        <div v-else-if="!isLoadingLikeUsers && likeUsers.length === 0" class="empty-state">
           <div class="empty-icon">
             <img src="@/assets/images/nolike-icon.png" alt="no likes" />
           </div>
@@ -1016,6 +1084,38 @@ const goDownload = (articleId) => {
 .empty-text {
   font-size: 14px;
   color: #999;
+}
+
+/* 加载更多样式 */
+.loading-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #666;
+  font-size: 14px;
+}
+
+.loading-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #3D8AF5;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.no-more-data {
+  text-align: center;
+  padding: 20px;
+  color: #999;
+  font-size: 14px;
 }
 
 

@@ -44,6 +44,10 @@ const handleFilterClick = (filterId) => {
     selectedFilterId.value = filterId
     if (!selectedCommunityId.value) return
     
+    // 获取当前选中社区的信息
+    const selectedCommunity = communityList.value.find(c => c.id == selectedCommunityId.value)
+    const userId = selectedCommunity?.userId
+    
     const routeMap = {
         2: { name: 'communityHome' },
         3: { name: 'communityAdmin' },
@@ -54,9 +58,16 @@ const handleFilterClick = (filterId) => {
     
     const route = routeMap[filterId]
     if (route) {
+        const query = { communityId: selectedCommunityId.value }
+        
+        // 如果跳转到 communityAdmin 且有 userId，则携带 userId
+        if (filterId === 3 && userId) {
+            query.userId = userId
+        }
+        
         router.push({
             ...route,
-            query: { communityId: selectedCommunityId.value }
+            query
         })
     } else {
         console.log('选中筛选器:', filterId)

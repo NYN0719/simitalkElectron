@@ -317,7 +317,7 @@ const fetchMyCommunity = async () => {
     }
     
     // 从 URL 获取 communityId，如果没有则使用默认值 1
-    const communityId = getUrlParam('communityId') || route.query.communityId || 1
+    const communityId = getUrlParam('communityId')
     const response = await getMyCommunity(communityId)
     if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
       // 存储社区列表，提取 name 和 headUrl

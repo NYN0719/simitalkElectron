@@ -27,8 +27,8 @@ export function getCommentList(articleId) {
 }
 
 // 获取点赞用户列表
-export function getLikeUserList(articleId) {
-  return useAsyncData('getLikeUserList', { articleId })
+export function getLikeUserList(articleId, page = 1, size = 20) {
+  return useAsyncData('getLikeUserList', { articleId, page, size })
 } 
 
 // 获取新版文章详情
@@ -56,13 +56,13 @@ export function getCommunityById(id) {
 }
 
 //社区主个人中心
-export function getUserInfo(id) {
-  return useAsyncData('getUserInfo', { id })
+export function getUserInfo(userId) {
+  return useAsyncData('getUserInfo', { userId })
 }
 
 //我的社区
-export function getMyCommunity(id) {
-  return useAsyncData('getMyCommunity', { id })
+export function getMyCommunity(userId) {
+  return useAsyncData('getMyCommunity', { userId })
 }
 
 //社区群组
