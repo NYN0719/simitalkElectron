@@ -110,11 +110,11 @@ const fetchCommunityInfo = async () => {
 // 社区导航处理
 const handleCommunityClick = (type) => {
     const currentCommunityId = getUrlParam('communityId') || communityInfo.value?.id 
-    
+    const currentUserId = communityInfo.value?.userId    
     if (type === 'admin') {
         router.push({ 
             name: 'communityAdmin',
-            query: { communityId: currentCommunityId }
+            query: { userId: currentUserId }
         })
     } else {
         router.push({ 

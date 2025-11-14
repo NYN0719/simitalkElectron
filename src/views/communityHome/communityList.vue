@@ -128,9 +128,9 @@ const fetchVipList = async (isLoadMore = false) => {
     const communityId =  getUrlParam("communityId");
 
     const params = {
-      communityId: communityId,
-      page: vipCurrentPage.value,
-      size: 20,
+      id: communityId,
+      pageNum: vipCurrentPage.value,
+      pageSize: 20,
     };
     const response = await communityRecommend(params);
 
@@ -175,9 +175,9 @@ const fetchMemberList = async (isLoadMore = false) => {
     const communityId = getUrlParam('communityId');
 
     const params = {
-      communityId: communityId,
-      page: currentPage.value,
-      size: 20,
+      id: communityId,
+      pageNum: currentPage.value,
+      pageSize: 20,
     };
     const response = await getCommunityUserList(params);
 

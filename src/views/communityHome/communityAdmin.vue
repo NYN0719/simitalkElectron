@@ -3,9 +3,8 @@ import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getUserInfo, getMyCommunity, getCommunityListNew } from '@/api/home'
-import { getUserCenter, getUserCommuntyList } from '@/api/personalCenter'
+import { getUserCenter } from '@/api/personalCenter'
 import { BASE_OSS_URL } from '@/config'
-import { isMobile } from '@/utils/isMobile'
 import { getUrlParam } from '@/utils/getUrlParam'
 import { useAuthProvider } from '@/composables/useAuth'
 import UserProfileHeader from '@/components/personalCenter/userProfileHeader.vue'
@@ -295,30 +294,11 @@ const fetchUserInfo = async () => {
 // 调用获取我的社区接口
 const fetchMyCommunity = async () => {
   try {
-    // 如果是查看其他用户信息（有 userId 参数），调用 getUserCommuntyList 接口
+    // 获取 userId 参数，如果有则传递给 getMyCommunity 接口
     const userId = getUrlParam('userId') || route.query.userId
-    if (userId) {
-      const response = await getUserCommuntyList({ userId: userId })
-    if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
-      // 存储社区列表，提取 name 和 headUrl
-      myCommunityList.value = response.data.content.data.list.map(item => ({
-        id: item.id,
-        name: item.name,
-        headUrl: item.headUrl ? item.headUrl.replace(item.headUrl.split('/n')[0], BASE_OSS_URL) : item.headUrl,
-        introduction: item.introduction,
-        currentNum: item.currentNum,
-        communityType: item.communityType,
-        description: item.description
-      }))
-      } else {
-        myCommunityList.value = []
-      }
-      return
-    }
     
-    // 从 URL 获取 communityId，如果没有则使用默认值 1
-    const communityId = getUrlParam('communityId') || route.query.communityId || 1
-    const response = await getMyCommunity(communityId)
+    // 使用 userId 调用 getMyCommunity 接口
+    const response = await getMyCommunity(userId)
     if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
       // 存储社区列表，提取 name 和 headUrl
       myCommunityList.value = response.data.content.data.list.map(item => ({
