@@ -97,7 +97,7 @@ const fetchTopicList = async (communityId) => {
 const fetchCommunityList = async () => {
     try {
         loading.value = true
-        
+
         const response = await getAllCommunityList()
         if (response?.data?.content?.data?.list) {
             let list = response.data.content.data.list || []
@@ -223,6 +223,15 @@ const goToPersonalCenter = (item) => {
         }
     })
 }
+// 话题更多
+const goTopicPage = ()=>{
+    router.push({
+        name: 'topic',
+        query: {
+            communityId: selectedCommunityId.value
+        }
+    })
+}
 
 onMounted(() => {
     fetchCommunityList()
@@ -263,7 +272,7 @@ onUnmounted(() => {
                     </div>
                 </div>
             </div>
-            <div class="more-community">更多</div>
+            <div class="more-community" >更多</div>
         </div>
 
         <div class="community-fillter">
@@ -304,7 +313,7 @@ onUnmounted(() => {
                     {{ topic.name }}
                 </div>
             </div>
-            <div class="more-topic">更多</div>
+            <div class="more-topic" @click="goTopicPage()">更多</div>
         </div>
 
         <div class="community-card">
