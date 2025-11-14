@@ -439,7 +439,8 @@ function createFileMessage(item, userInfo) {
       fileType: getFileType(item.fileName),
       localUrl: item.localUrl,
       fileURL: item.oriFileUrl,
-      isUpload: false
+      isUpload: false,
+      fileState: item.localUrl ? 1 : 0,
     })
   }]
 }
@@ -512,6 +513,7 @@ function createVideoMessage(item, userInfo) {
       videoImageHeight: item.height || 1920,
       videoImageWidth: item.width || 1080,
       isUpload: false,
+      fileState: item.localUrl ? 1 : 0,
     })
   }]
 }
