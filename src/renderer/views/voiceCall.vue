@@ -469,10 +469,10 @@ async function startCall(){
 
     rtc.client.on("user-left",(user,reason)=>{
         console.log("voice: user-left",reason);
-        ipcRenderer.send("voice-call-stop",{
-            time: time.value,
-            isAccept: isAccept.value
-        })
+        // ipcRenderer.send("voice-call-stop",{
+        //     time: time.value,
+        //     isAccept: isAccept.value
+        // })
     })
 
     rtc.client.on("connection-state-change",(newState, oldState,reason)=>{
