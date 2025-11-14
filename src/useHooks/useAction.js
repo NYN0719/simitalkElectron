@@ -14,8 +14,11 @@ export default function useAction() {
     const token = getElectronToken()
     const source = getSource()
 
-    const goDownload = (url = null) => {
-        const downloadUrl = url || `https://simitalk.top/appdownload`
+    const goDownload = (communityId = null) => {
+        let downloadUrl = 'https://simitalk.top/appdownload'
+        if(communityId){
+            downloadUrl += `?communityId=${communityId}`
+        }
         window.open(downloadUrl, '_blank')
     }
     const showLoginDialog = () => {
@@ -24,10 +27,8 @@ export default function useAction() {
             confirmText: '登录',
             cancelText: '取消',
             onConfirm: () => {
-                resolve()
             },
             onCancel: () => {
-                reject()
             }
         })
     }
@@ -44,8 +45,7 @@ export default function useAction() {
                 showLoginDialog()
                 break
             default:
-                const downloadUrl = `https://simitalk.top/appdownload?communityId=${communityId}`
-                window.open(downloadUrl, '_blank')
+                goDownload(communityId)
                 break
         }
     }
@@ -87,7 +87,7 @@ export default function useAction() {
         }
     }
     // 帖子菜单 更多操作
-    const handleActionPostMore = async (callback) => {
+    const handleActionPostMore = async (communityId,callback) => {
         switch (source) {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
                 if (token) {
@@ -99,7 +99,7 @@ export default function useAction() {
                 showLoginDialog()
                 break
             default:
-                goDownload()
+                goDownload(communityId)
                 break
         }
     }

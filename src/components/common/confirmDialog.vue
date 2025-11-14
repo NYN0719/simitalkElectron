@@ -26,7 +26,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, watch, onUnmounted } from 'vue'
 
 const props = defineProps({
   visible: {
@@ -58,6 +58,38 @@ const dialogVisible = computed({
   set: (val) => emit('update:visible', val)
 })
 
+// 禁止/恢复背景滚动
+const toggleBodyScroll = (disable) => {
+  if (disable) {
+    // 记录当前滚动位置
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop
+    document.body.style.position = 'fixed'
+    document.body.style.top = `-${scrollTop}px`
+    document.body.style.width = '100%'
+    document.body.style.overflow = 'hidden'
+  } else {
+    // 恢复滚动位置
+    const scrollTop = Math.abs(parseInt(document.body.style.top || '0'))
+    document.body.style.position = ''
+    document.body.style.top = ''
+    document.body.style.width = ''
+    document.body.style.overflow = ''
+    window.scrollTo(0, scrollTop)
+  }
+}
+
+// 监听对话框显示状态
+watch(() => props.visible, (newVal) => {
+  toggleBodyScroll(newVal)
+},{
+    immediate:true
+})
+
+// 组件卸载时恢复滚动
+onUnmounted(() => {
+  toggleBodyScroll(false)
+})
+
 const handleConfirm = () => {
   emit('confirm')
   emit('update:visible', false)
@@ -67,6 +99,7 @@ const handleCancel = () => {
   emit('cancel')
   emit('update:visible', false)
 }
+
 </script>
 
 <style scoped>

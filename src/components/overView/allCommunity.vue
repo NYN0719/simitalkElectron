@@ -7,7 +7,8 @@ import AuthUserName from '@/components/common/AuthUserName.vue'
 import postCard from './components/postCard.vue'
 import { replaceOssInList } from '@/utils/replaceOss'
 import { processTextWithLinks } from '@/utils/index'
-
+import useAction from '@/useHooks/useAction'
+const { handleActionFollow,handleActionPostMore } = useAction()
 const router = useRouter()
 const { fetchAuthList } = useAuthProvider()
 
@@ -193,8 +194,14 @@ const goToDetails = (item) => {
     router.push({ name: 'articledetail', params: { id: item.articleId } })
 }
 
-const handleFollow = (item) => goDownload(item.articleId)
-const handleMenu = (item) => goDownload(item.articleId)
+const handleFollow = (item) => {
+    handleActionFollow({communityId:item.articleId,userId:item.userId})
+}
+const handleMenu = (item) => {
+    handleActionPostMore(item.articleId,()=>{
+        console.log('更多操作');
+    })
+}
 
 // 排序
 const handleSortClick = () => showSortMenu.value = true
@@ -223,7 +230,10 @@ const goToPersonalCenter = (item) => {
         }
     })
 }
-
+const sortOptions = [
+    { label: '最热', value: 'hot' },
+    { label: '最新', value: 'new' }
+]
 onMounted(() => {
     fetchCommunityList()
     fetchAuthList()
@@ -337,7 +347,7 @@ onUnmounted(() => {
     </div>
 
     <!-- 排序菜单 -->
-    <transition name="fade">
+    <!-- <transition name="fade">
         <div v-if="showSortMenu" class="sort-menu-mask" @click="closeSortMenu">
             <transition name="slide-up">
                 <div v-if="showSortMenu" class="sort-menu-content" @click.stop>
@@ -347,7 +357,13 @@ onUnmounted(() => {
                 </div>
             </transition>
         </div>
-    </transition>
+    </transition> -->
+    <bottomMenu
+        v-model:visible="showSortMenu"
+        :menuOptions="sortOptions"
+        :activeValue="sortField"
+        @select="handleSortChange"
+    />
 </template>
 
 <style scoped>
