@@ -70,17 +70,17 @@ const formatMemberCount = (count) => {
     return num.toString()
 }
 
-const processLinks = (text) => {
-    if (!text) return text
-    const urlRegex = /(https?:\/\/[^\s]+|ftp:\/\/[^\s]+|www\.[^\s]+|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?)/g
-    return text.replace(urlRegex, (url) => {
-        let fullUrl = url
-        if (!url.startsWith('http://') && !url.startsWith('https://') && !url.startsWith('ftp://')) {
-            fullUrl = 'https://' + url
-        }
-        return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${url}</a>`
-    })
-}
+// const processLinks = (text) => { //用全局的，一会替换
+//     if (!text) return text  
+//     const urlRegex = /(https?:\/\/[^\s]+|ftp:\/\/[^\s]+|www\.[^\s]+|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?)/g
+//     return text.replace(urlRegex, (url) => {
+//         let fullUrl = url
+//         if (!url.startsWith('http://') && !url.startsWith('https://') && !url.startsWith('ftp://')) {
+//             fullUrl = 'https://' + url
+//         }
+//         return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${url}</a>`
+//     })
+// }
 
 const processIntroduction = (introduction) => {
     if (!introduction) return { 
@@ -89,8 +89,8 @@ const processIntroduction = (introduction) => {
         needShowMore: false 
     }
     const needShowMore = introduction.length > 40
-    const fullText = processLinks(introduction)
-    const shortText = processLinks(needShowMore ? introduction.substring(0, 40) : introduction)
+    const fullText = processTextWithLinks(introduction)
+    const shortText = processTextWithLinks(needShowMore ? introduction.substring(0, 40) : introduction)
     return { fullText, shortText, needShowMore }
 }
 
@@ -284,33 +284,7 @@ const articleList = async (isOfficial = false, isAppend = false) => {
 }
 
 
-const lastLoadTime = ref(0) // 记录上次加载时间，防止重复请求
 
-// 处理首页滚动事件（吸顶效果 + 触底加载）
-const handleScroll = () => {
-    // 只在首页时处理滚动逻辑
-    if (route.name !== 'home') {
-        return
-    }
-    
-    const scrollTop = window.scrollY || document.documentElement.scrollTop
-    const windowHeight = window.innerHeight
-    const docHeight = document.documentElement.scrollHeight
-    
-    // 处理吸顶效果
-    handleStickyEffect()
-    
-    // 触底加载更多逻辑
-    const isNearBottom = scrollTop + windowHeight >= docHeight - 100
-    const canLoadMore = !isLoadingPosts.value && !isLoadingMore.value && hasMore.value
-    const notTooFrequent = Date.now() - lastLoadTime.value >= 1500 // 防止1.5秒内重复触发
-    
-    if (isNearBottom && canLoadMore && notTooFrequent) {
-        lastLoadTime.value = Date.now()
-        page.value += 1 // 递增页码
-        articleList(false, true) // 加载更多数据
-    }
-}
 
 // 跳转到帖子详情页面
 const goToDetails = (item) => {
@@ -325,37 +299,7 @@ const goToDetails = (item) => {
     })
 }
 
-
-// 通用下载处理函数
-const handleDownloadAction = (item) => {
-    if (!item?.articleId) {
-        console.warn('缺少文章ID，无法执行下载操作')
-        return
-    }
-    goDownload(item.articleId)
-}
-
-// 处理用户点击（头像/昵称）
-const handleUserClick = handleDownloadAction
-
-// 处理关注按钮
-const handleFollow = handleDownloadAction
-
-// 处理菜单按钮
-const handleMenu = handleDownloadAction
-
-// 处理操作按钮点击（跳转详情）
-const handleAction = (item, type) => {
-    if (!item?.articleId) {
-        console.warn('缺少文章ID，无法跳转详情')
-        return
-    }
-    goToDetails(item)
-}
-
-
-
-// 处理链接点击
+// 处理社区介绍中的链接点击
 const handleLinkClick = (event) => {
     if (event.target.tagName === 'A') {
         event.preventDefault()
@@ -363,20 +307,7 @@ const handleLinkClick = (event) => {
         window.open(url, '_blank', 'noopener,noreferrer')
     }
 }
-// 下载
-const goDownload = (articleId = null) => {
-    
-    // URL 参数名为 communityId，但实际传递的是 articleId
-    // 如果有文章 ID，则使用文章 ID；否则传空
-    const paramValue = articleId || ''
-    const downloadUrl = `https://simitalk.top/appdownload?communityId=${paramValue}`
-    window.open(downloadUrl, '_blank')
-    // if (isMobile()) {
-        // window.location.href = downloadUrl
-    // } else {
-    //     window.open(downloadUrl, '_blank')
-    // }
-}
+
 
 const goDownloadNoParam = () => { //source为空时的展示下载提示
     const downloadUrl = `https://simitalk.top/appdownload`
@@ -426,6 +357,33 @@ const handleStickyEffect = () => {
       isSticky.value = shouldStick
     }
   }
+}
+const lastLoadTime = ref(0) // 记录上次加载时间，防止重复请求
+
+// 处理首页滚动事件（吸顶效果 + 触底加载）
+const handleScroll = () => {
+    // 只在首页时处理滚动逻辑
+    if (route.name !== 'home') {
+        return
+    }
+    
+    const scrollTop = window.scrollY || document.documentElement.scrollTop
+    const windowHeight = window.innerHeight
+    const docHeight = document.documentElement.scrollHeight
+    
+    // 处理吸顶效果
+    handleStickyEffect()
+    
+    // 触底加载更多逻辑
+    const isNearBottom = scrollTop + windowHeight >= docHeight - 100
+    const canLoadMore = !isLoadingPosts.value && !isLoadingMore.value && hasMore.value
+    const notTooFrequent = Date.now() - lastLoadTime.value >= 1500 // 防止1.5秒内重复触发
+    
+    if (isNearBottom && canLoadMore && notTooFrequent) {
+        lastLoadTime.value = Date.now()
+        page.value += 1 // 递增页码
+        articleList(false, true) // 加载更多数据
+    }
 }
 
 </script>
@@ -539,7 +497,6 @@ const handleStickyEffect = () => {
                         @menu="handleMenu"
                         @details="goToDetails(item)"
                         @action="(type) => handleAction(item, type)"
-                        @imagePreview="handleImagePreview"
                     />
                     
                     <!-- 触底加载指示器 -->
