@@ -9,7 +9,6 @@ import ScrollButtons from '@/components/common/ScrollButtons.vue'
 import LoginDialog from '@/components/common/LoginDialog.vue'
 import useAction from '@/useHooks/useAction.js'
 const { handleActionPublish } = useAction()
-const { t } = useI18n()
 
 // 当前选中的标签：'square' 或 'community'
 // 从 localStorage 恢复上次的选择，默认为 'square'
@@ -38,10 +37,11 @@ const headerTop = computed(() => {
 
 // 处理发布按钮点击
 const handlePublishClick = () => {
-    handleActionPublish()
+    const id = activeTab.value === 'community' 
+        ? localStorage.getItem('selectedCommunityId') 
+        : null
+    handleActionPublish(activeTab.value, id)
 }
-
-
 </script>
 
 <template>
