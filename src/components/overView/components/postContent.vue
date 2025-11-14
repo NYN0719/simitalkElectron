@@ -17,10 +17,7 @@ const props = defineProps({
  
  // 用于“更多图片覆盖层”的预览触发
  const overlayImageRef = ref(null)
- const openOverlayPreview = (event) => {
-   event?.stopPropagation?.()
-   overlayImageRef.value?.showViewer?.()
- }
+
 
 // 判断是否显示更多内容
 const showMoreContent = (content) => {
@@ -70,7 +67,7 @@ const handleMore = () => {
           <div
             v-if="idx === 3 && thumbnailImages.length > 4"
             class="image-item more-images-overlay"
-            @click="openOverlayPreview"
+            @click.stop
           >
             <el-image
               ref="overlayImageRef"
