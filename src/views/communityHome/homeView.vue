@@ -16,14 +16,14 @@ import { processTextWithLinks } from '@/utils'
 // 组件导入
 import ScrollButtons from '@/components/common/ScrollButtons.vue'
 import postCard from '@/components/overView/components/postCard.vue'
-
+import headerNav from '@/components/common/headerNav.vue'
 // 基础配置
 const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const appSource = localStorage.getItem('appSource')
 import useAction from '@/useHooks/useAction.js'
-const { handleActionFollow } = useAction()
+const { handleActionFollow,handleActionPostMore } = useAction()
 
 // ==================== 2. 社区信息相关 ====================
 // 社区导航配置（静态数据）
@@ -70,17 +70,6 @@ const formatMemberCount = (count) => {
     return num.toString()
 }
 
-// const processLinks = (text) => { //用全局的，一会替换
-//     if (!text) return text  
-//     const urlRegex = /(https?:\/\/[^\s]+|ftp:\/\/[^\s]+|www\.[^\s]+|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?)/g
-//     return text.replace(urlRegex, (url) => {
-//         let fullUrl = url
-//         if (!url.startsWith('http://') && !url.startsWith('https://') && !url.startsWith('ftp://')) {
-//             fullUrl = 'https://' + url
-//         }
-//         return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${url}</a>`
-//     })
-// }
 
 const processIntroduction = (introduction) => {
     if (!introduction) return { 
@@ -377,7 +366,7 @@ const handleScroll = () => {
     // 触底加载更多逻辑
     const isNearBottom = scrollTop + windowHeight >= docHeight - 100
     const canLoadMore = !isLoadingPosts.value && !isLoadingMore.value && hasMore.value
-    const notTooFrequent = Date.now() - lastLoadTime.value >= 1500 // 防止1.5秒内重复触发
+    const notTooFrequent = Date.now() - lastLoadTime.value >= 150 // 防止1.5秒内重复触发
     
     if (isNearBottom && canLoadMore && notTooFrequent) {
         lastLoadTime.value = Date.now()
@@ -385,12 +374,30 @@ const handleScroll = () => {
         articleList(false, true) // 加载更多数据
     }
 }
-
+const handleFollow = (item) => {
+    handleActionFollow({communityId:item.communityId,userId:item.userId})
+}
+const handleMenu = (item) => {
+    handleActionPostMore(item.articleId,()=>{
+        console.log('更多操作');
+    })
+}
+const handleUserClick = (item) => {
+   router.push({
+        name: 'communityAdmin',
+        query: {
+            userId: item.userId,
+            communityId: item.communityId
+        }
+   })
+}
 </script>
 
 <template>
     <div class="box">
         <HeaderTop v-if="appSource == 5 || !appSource" />
+        <headerNav v-if="appSource !=4 && appSource !=5"/>
+
         <!-- <div class="header-down"  v-if="!getUrlParam('source')">
             <div class="header-down-text">
                 <span>{{t('headerTop.title')}}</span>
@@ -522,8 +529,8 @@ const handleScroll = () => {
 .box {
     width: 100%;
     height: 100%;
-    overflow: auto;
     background-color: #F3F4F6;
+    position: relative;
 }
 
 .down-box {

@@ -237,11 +237,6 @@ const handleScroll = () => {
 }
 
 
-// 返回上一页
-const goBack = () => {
-    router.go(-1)
-}
-
 // 调用获取用户信息接口
 const fetchUserInfo = async () => {
   try {
@@ -535,11 +530,7 @@ const switchSort = (sort) => {
 <template>
     <div class="box">
         <div class="content">
-            <!-- <headerNav :title="t('communityAdmin.title')"/> -->
-            <div class="back" @click="goBack">
-                <img src="@/assets/images/back.png" class="back-img">
-                <div class="back-title">{{t('communityAdmin.title')}}</div>
-            </div>
+            <headerNav :title="t('communityAdmin.title')"/>
             <!-- 用户信息卡片 -->
             <div class="user-card">
                 <UserProfileHeader
@@ -633,35 +624,6 @@ const switchSort = (sort) => {
     position: relative;
 }
 
-.back {
-    cursor: pointer;
-    width: 100%;
-    height: 44px;
-    /* padding-top: 44px; */
-    display: flex;
-    align-items: center;
-    position: sticky;
-    top: 0;
-    background: #FFFFFF;
-    z-index: 100;
-    padding: 10px 2.5%;
-    box-sizing: border-box;
-}
-
-.back-img {
-    width: 14px;
-    height: 14px;
-    margin-right: 5px;
-}
-.back-title{    
-    color: #000;
-    font-family: "PingFang SC";
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: normal;
-    letter-spacing: 0.96px;
-}
 .header {
     width: 100px;
     height: 100px;

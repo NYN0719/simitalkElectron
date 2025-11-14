@@ -11,10 +11,6 @@ const props = defineProps({
 
 const emit = defineEmits(['userClick', 'details', 'action', 'follow', 'menu', 'imagePreview'])
 
-const handleImagePreview = (imageUrl) => {
-    emit('imagePreview', { item: props.item, imageUrl })
-}
-
 const handleUserClick = () => {
     emit('userClick', props.item)
 }
@@ -65,7 +61,6 @@ const handleAction = (type) => {
             :processTextWithLinks="processTextWithLinks"
             @click="handleDetails"
             @more="handleDetails"
-            @imagePreview="handleImagePreview"
         />
         <postActions
             :likeCount="item.likeCount"

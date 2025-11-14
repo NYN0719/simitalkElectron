@@ -4,8 +4,11 @@ import { useRouter } from "vue-router";
 import { getTopicListNew } from "@/api/home";
 import ScrollButtons from "@/components/common/ScrollButtons.vue";
 import {Search, CloseBold} from "@element-plus/icons-vue";
+import { getUrlParam } from '@/utils/getUrlParam'
+
 
 const router = useRouter();
+const route = useRouter();
 
 const searchQuery = ref("");
 const topicList = ref([]);
@@ -15,8 +18,11 @@ const fetchTopics = async () => {
     const res = await getTopicListNew({
       page: 1,
       size: 9999999,
+      communityId:getUrlParam('communityId')
     });
-    topicList.value = res?.data?.content?.data || [];
+    let arrList = res?.data?.content?.data || [];
+    topicList.value  = arrList
+    .sort((a, b) => b.articleCount - a.articleCount)
   } catch (e) {
     console.log(e);
     topicList.value = [];
@@ -73,8 +79,8 @@ const goBack = () => {
           style="height: 40px"
         />
       </div>
-      <!-- 模糊匹配结果 -->
-      <div v-if="suggestList.length > 0" class="suggest-panel">
+      <!-- 搜索结果 -->
+      <div v-if="searchQuery.trim()" class="suggest-panel">
         <div
           v-for="(item, i) in suggestList"
           :key="i"
@@ -83,8 +89,10 @@ const goBack = () => {
         >
           {{ item.topicName }}
         </div>
+        <div v-if="suggestList.length === 0" class="empty">未找到相关话题</div>
       </div>
-      <div class="topic-wrapper" v-if="suggestList.length === 0">
+      <!-- 全部话题列表 -->
+      <div class="topic-wrapper" v-else>
         <div class="topic-left">
           <div
             class="left-title"
@@ -117,7 +125,7 @@ const goBack = () => {
 .box {
   width: 100%;
   height: 100vh;
-  background: #f6f6f6;
+  background: #fff;
   overflow: hidden;
 }
 .content {
@@ -228,6 +236,10 @@ const goBack = () => {
   color: #b5b5b5;
   padding: 24px 0;
   text-align: center;
+  height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* 加载更多样式 */

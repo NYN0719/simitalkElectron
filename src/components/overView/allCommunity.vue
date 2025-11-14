@@ -7,7 +7,8 @@ import AuthUserName from '@/components/common/AuthUserName.vue'
 import postCard from './components/postCard.vue'
 import { replaceOssInList } from '@/utils/replaceOss'
 import { processTextWithLinks } from '@/utils/index'
-
+import useAction from '@/useHooks/useAction'
+const { handleActionFollow,handleActionPostMore } = useAction()
 const router = useRouter()
 const { fetchAuthList } = useAuthProvider()
 
@@ -44,7 +45,7 @@ const handleFilterClick = (filterId) => {
     if (!selectedCommunityId.value) return
     
     const routeMap = {
-        2: { name: 'home' },
+        2: { name: 'communityHome' },
         3: { name: 'communityAdmin' },
         4: { name: 'communityList', params: { type: 'group' } },
         5: { name: 'communityList', params: { type: 'vip' } },
@@ -97,17 +98,20 @@ const fetchTopicList = async (communityId) => {
 const fetchCommunityList = async () => {
     try {
         loading.value = true
-        
+
         const response = await getAllCommunityList()
         if (response?.data?.content?.data?.list) {
             let list = response.data.content.data.list || []
             communityList.value = replaceOssInList(list, ["headUrl"])
             
             if (communityList.value.length > 0) {
-                const firstCommunityId = communityList.value[0].id
-                selectedCommunityId.value = firstCommunityId
-                fetchTopicList(firstCommunityId)
-                fetchcommunityDataList(firstCommunityId, selectedTopicId.value, false)
+                // 尝试恢复上次选中的社区
+                const savedCommunityId = localStorage.getItem('selectedCommunityId')
+                const communityExists = savedCommunityId && communityList.value.some(c => c.id == savedCommunityId)
+                const targetCommunityId = communityExists ? savedCommunityId : communityList.value[0].id
+                selectedCommunityId.value = targetCommunityId
+                fetchTopicList(targetCommunityId)
+                fetchcommunityDataList(targetCommunityId, selectedTopicId.value, false)
             }
         }
     } catch (error) {
@@ -178,14 +182,11 @@ const handleScroll = () => {
 // 点击社区项
 const handleCommunityClick = (communityId) => {
     selectedCommunityId.value = communityId
+    // 保存选中的社区ID
+    localStorage.setItem('selectedCommunityId', communityId)
     pageCommunity.value = 1
     fetchTopicList(communityId)
     fetchcommunityDataList(communityId, selectedTopicId.value, false)
-}
-
-// 帖子操作
-const goDownload = (articleId = '') => {
-    window.open(`https://simitalk.top/appdownload${articleId ? `?communityId=${articleId}` : ''}`, '_blank')
 }
 
 const goToDetails = (item) => {
@@ -193,12 +194,17 @@ const goToDetails = (item) => {
     router.push({ name: 'articledetail', params: { id: item.articleId } })
 }
 
-const handleFollow = (item) => goDownload(item.articleId)
-const handleMenu = (item) => goDownload(item.articleId)
+const handleFollow = (item) => {
+    handleActionFollow({communityId:item.articleId,userId:item.userId})
+}
+const handleMenu = (item) => {
+    handleActionPostMore(item.articleId,()=>{
+        console.log('更多操作');
+    })
+}
 
 // 排序
 const handleSortClick = () => showSortMenu.value = true
-const closeSortMenu = () => showSortMenu.value = false
 
 const handleSortChange = (type) => {
     sortField.value = type === 'hot' ? 1 : 2
@@ -223,6 +229,19 @@ const goToPersonalCenter = (item) => {
         }
     })
 }
+const sortOptions = [
+    { label: '最热', value: 'hot' },
+    { label: '最新', value: 'new' }
+]
+// 话题更多
+const goTopicPage = ()=>{
+    router.push({
+        name: 'topic',
+        query: {
+            communityId: selectedCommunityId.value
+        }
+    })
+}
 
 onMounted(() => {
     fetchCommunityList()
@@ -243,7 +262,7 @@ onUnmounted(() => {
                     v-for="community in communityList" 
                     :key="community.id"
                     class="community-item"
-                    :class="{ 'active': selectedCommunityId === community.id }"
+                    :class="{ 'active': selectedCommunityId == community.id }"
                     @click="handleCommunityClick(community.id)"
                 >
                     <div class="community-item-img-wrapper">
@@ -263,7 +282,7 @@ onUnmounted(() => {
                     </div>
                 </div>
             </div>
-            <div class="more-community">更多</div>
+            <div class="more-community" >更多</div>
         </div>
 
         <div class="community-fillter">
@@ -304,7 +323,7 @@ onUnmounted(() => {
                     {{ topic.name }}
                 </div>
             </div>
-            <div class="more-topic">更多</div>
+            <div class="more-topic" @click="goTopicPage()">更多</div>
         </div>
 
         <div class="community-card">
@@ -337,17 +356,12 @@ onUnmounted(() => {
     </div>
 
     <!-- 排序菜单 -->
-    <transition name="fade">
-        <div v-if="showSortMenu" class="sort-menu-mask" @click="closeSortMenu">
-            <transition name="slide-up">
-                <div v-if="showSortMenu" class="sort-menu-content" @click.stop>
-                    <div class="sort-menu-item" @click="handleSortChange('hot')">最热</div>
-                    <div class="sort-menu-item" @click="handleSortChange('new')">最新</div>
-                    <div class="sort-menu-item sort-menu-cancel" @click="closeSortMenu">取消</div>
-                </div>
-            </transition>
-        </div>
-    </transition>
+    <bottomMenu
+        v-model:visible="showSortMenu"
+        :menuOptions="sortOptions"
+        :activeValue="sortField"
+        @select="handleSortChange"
+    />
 </template>
 
 <style scoped>

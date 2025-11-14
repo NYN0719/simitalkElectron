@@ -1,5 +1,5 @@
 <script setup>
-import { defineProps, defineEmits } from 'vue';
+import { defineProps, defineEmits, watch } from 'vue';
 
 const props = defineProps({
   // 控制菜单显示
@@ -27,6 +27,17 @@ const props = defineProps({
 
 const emit = defineEmits(['update:visible', 'select', 'cancel']);
 
+// 监听弹框显示状态，控制页面滚动
+watch(() => props.visible, (newVal) => {
+  if (newVal) {
+    // 弹框显示时，禁止页面滚动
+    document.body.style.overflow = 'hidden';
+  } else {
+    // 弹框隐藏时，恢复页面滚动
+    document.body.style.overflow = '';
+  }
+});
+
 // 关闭菜单
 const closeMenu = () => {
   emit('update:visible', false);
@@ -41,27 +52,29 @@ const handleSelect = (option) => {
 </script>
 
 <template>
-  <!-- 底部菜单 -->
-  <transition name="fade">
-    <div v-if="visible" class="bottom-menu-mask" @click="closeMenu">
-      <transition name="slide-up">
-        <div v-if="visible" class="bottom-menu-content" @click.stop>
-          <div
-            v-for="option in menuOptions"
-            :key="option.value"
-            class="bottom-menu-item"
-            :class="{ 'bottom-menu-item-active': activeValue === option.value }"
-            @click="handleSelect(option)"
-          >
-            {{ option.label }}
+  <!-- 底部菜单 - 使用 Teleport 将菜单传送到 body 元素 -->
+  <Teleport to="body">
+    <transition name="fade">
+      <div v-if="visible" class="bottom-menu-mask" @click="closeMenu">
+        <transition name="slide-up">
+          <div v-if="visible" class="bottom-menu-content" @click.stop>
+            <div
+              v-for="option in menuOptions"
+              :key="option.value"
+              class="bottom-menu-item"
+              :class="{ 'bottom-menu-item-active': activeValue === option.value }"
+              @click="handleSelect(option)"
+            >
+              {{ option.label }}
+            </div>
+            <div class="bottom-menu-item bottom-menu-cancel" @click="closeMenu">
+              {{ cancelText }}
+            </div>
           </div>
-          <div class="bottom-menu-item bottom-menu-cancel" @click="closeMenu">
-            {{ cancelText }}
-          </div>
-        </div>
-      </transition>
-    </div>
-  </transition>
+        </transition>
+      </div>
+    </transition>
+  </Teleport>
 </template>
 
 <style scoped>

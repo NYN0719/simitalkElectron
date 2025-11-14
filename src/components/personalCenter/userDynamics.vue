@@ -107,7 +107,7 @@ const goToDetails = (item) => {
 // 帖子菜单
 const handlePostMore = (item) => {
   currentPost.value = item;
-  handleActionPostMore(() => {
+  handleActionPostMore(item.articleId,() => {
     showPostMenu.value = true;
   });
 };

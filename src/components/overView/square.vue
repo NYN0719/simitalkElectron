@@ -5,7 +5,8 @@ import { useI18n } from "vue-i18n";
 import { getTopicList, getCommunityListNew } from "@/api/home";
 import postCard from "./components/postCard.vue";
 import useAction from '@/useHooks/useAction.js'
-const { handleActionFollow } = useAction()
+import { processTextWithLinks } from '@/utils/index'
+const { handleActionFollow,handleActionPostMore } = useAction()
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
@@ -41,27 +42,6 @@ const switchTab = (tab, id) => {
   page.value = 1;
   hasMore.value = true;
   fetchCommunityList(false, false);
-};
-
-// 识别和处理链接的工具函数
-const processTextWithLinks = (text) => {
-  if (!text) return text;
-
-  const urlRegex =
-    /(https?:\/\/[^\s]+|ftp:\/\/[^\s]+|www\.[^\s]+|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?)/g;
-
-  return text.replace(urlRegex, (url) => {
-    let fullUrl = url;
-    if (
-      !url.startsWith("http://") &&
-      !url.startsWith("https://") &&
-      !url.startsWith("ftp://")
-    ) {
-      fullUrl = "https://" + url;
-    }
-
-    return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${url}</a>`;
-  });
 };
 
 // 跳转到话题页面
@@ -176,13 +156,15 @@ const goToPersonalCenter = (item) => {
 
 // 处理关注按钮 - 改为跳转到下载页面（与 homeView 保持一致）
 const handleFollow = (item) => {
-    console.log('点击关注按钮',item)
     handleActionFollow({communityId:item.communityId,userId:item.userId})
 }
 
 // 处理菜单按钮 - 改为跳转到下载页面（与 homeView 保持一致）
 const handleMenu = (item) => {
-  goDownload(item.articleId);
+  // goDownload(item.articleId);
+  handleActionPostMore(item.articleId,()=>{
+    console.log('更多操作');
+  })
 };
 
 // 跳转到帖子详情页面
@@ -293,7 +275,6 @@ const headerTop = computed(() => {
         @menu="handleMenu"
         @details="goToDetails(item)"
         @action="goToDetails(item)"
-        @imagePreview="handleImagePreview"
       />
 
       <!-- 触底加载指示器 -->

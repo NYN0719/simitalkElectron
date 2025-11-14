@@ -25,7 +25,6 @@ const handleUserClick = () => {
 }
 
 const handleFollow = () => {
-    console.log('handleFollow')
     emit('follow')
 }
 
