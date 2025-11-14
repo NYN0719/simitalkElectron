@@ -590,7 +590,8 @@ async function startHeartBeat(){
                 setTimeout(() => {
                     ipcRenderer.send("voice-call-stop",{
                         time: time.value,
-                        isAccept: isAccept.value
+                        isAccept: isAccept.value,
+                        state: 7
                     })
                 },1000*3);
             }

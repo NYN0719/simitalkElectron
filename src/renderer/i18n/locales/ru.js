@@ -186,7 +186,7 @@ export default {
               voiceStatus4: 'Занято',
               voiceStatus5: 'Отменен',
               voiceStatus6: 'Нет ответа',
-              voiceStatus7: 'Звонок прерван',
+              voiceStatus7: 'Звонок прерван: {time}',
               voiceStatus8: `Длительность звонка: {time}`,
               voiceStatus9: `Длительность звонка: {time}`,
               voiceStatus10: 'Уже принят на другом устройстве',

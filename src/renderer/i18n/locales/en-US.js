@@ -187,7 +187,7 @@ export default {
             voiceStatus4: "Busy",
             voiceStatus5: "Cancelled",
             voiceStatus6: "Not answered",
-            voiceStatus7: "Call interrupted",
+            voiceStatus7: "Call interrupted: {time}",
             voiceStatus8: "Call duration: {time}",
             voiceStatus9: "Call duration: {time}",
             voiceStatus10: "Answered on another device",

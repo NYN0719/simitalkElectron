@@ -105,9 +105,9 @@ ipcMain.on('voice-call-stop', async (event, data) => {
             return;
         }
         if (data.time && data.time > 0) {
-            voiceCall.updateLocalData({ callState: 8, callTime: data.time });
+            voiceCall.updateLocalData({ callState: data.state || 8, callTime: data.time });
             voiceCall.sendMessage({
-                state: 8,
+                state: data.state || 8,
                 time: data.time,
                 isNew: false
             });
