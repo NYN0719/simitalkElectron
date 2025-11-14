@@ -17,7 +17,7 @@ const fetchTopics = async () => {
   try {
     const res = await getTopicListNew({
       page: 1,
-      size: 9999999,
+      limit: 9999999,
       communityId:getUrlParam('communityId')
     });
     let arrList = res?.data?.content?.data || [];

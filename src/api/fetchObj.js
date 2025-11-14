@@ -82,7 +82,7 @@ export default {
     authUrl: "/webApi/communityRecommend"
   },
   getCommunityUserList: {
-    method: "post",
+    method: "get",
     url: "/openApi/community/getCommunityUserPage",
     authUrl: "/webApi/getCommunityUserList"
   },
@@ -101,12 +101,8 @@ export default {
     url: "/openApi/user/getUserCenter",
     authUrl: `${authPrefix}/v1/user/home`
   },
-  // 鉴权method 为get, 待服务端处理
-  getUserCommuntyList: {
-    method: "get",
-    url: "/openApi/community/getMyCommunity",
-    authUrl: `${authPrefix}/community/getMyCommunity`
-  },
+
+
   getTopicListNew: {
     method: "post",
     url: "/openApi/community/topicList",
