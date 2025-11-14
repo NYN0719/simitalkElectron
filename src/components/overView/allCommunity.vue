@@ -105,10 +105,13 @@ const fetchCommunityList = async () => {
             communityList.value = replaceOssInList(list, ["headUrl"])
             
             if (communityList.value.length > 0) {
-                const firstCommunityId = communityList.value[0].id
-                selectedCommunityId.value = firstCommunityId
-                fetchTopicList(firstCommunityId)
-                fetchcommunityDataList(firstCommunityId, selectedTopicId.value, false)
+                // 尝试恢复上次选中的社区
+                const savedCommunityId = localStorage.getItem('selectedCommunityId')
+                const communityExists = savedCommunityId && communityList.value.some(c => c.id == savedCommunityId)
+                const targetCommunityId = communityExists ? savedCommunityId : communityList.value[0].id
+                selectedCommunityId.value = targetCommunityId
+                fetchTopicList(targetCommunityId)
+                fetchcommunityDataList(targetCommunityId, selectedTopicId.value, false)
             }
         }
     } catch (error) {
@@ -179,6 +182,8 @@ const handleScroll = () => {
 // 点击社区项
 const handleCommunityClick = (communityId) => {
     selectedCommunityId.value = communityId
+    // 保存选中的社区ID
+    localStorage.setItem('selectedCommunityId', communityId)
     pageCommunity.value = 1
     fetchTopicList(communityId)
     fetchcommunityDataList(communityId, selectedTopicId.value, false)
@@ -257,7 +262,7 @@ onUnmounted(() => {
                     v-for="community in communityList" 
                     :key="community.id"
                     class="community-item"
-                    :class="{ 'active': selectedCommunityId === community.id }"
+                    :class="{ 'active': selectedCommunityId == community.id }"
                     @click="handleCommunityClick(community.id)"
                 >
                     <div class="community-item-img-wrapper">

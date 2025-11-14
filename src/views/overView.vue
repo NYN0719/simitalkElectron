@@ -12,11 +12,17 @@ const { handleActionPublish } = useAction()
 const { t } = useI18n()
 
 // 当前选中的标签：'square' 或 'community'
-const activeTab = ref('square')
+// 从 localStorage 恢复上次的选择，默认为 'square'
+const activeTab = ref(localStorage.getItem('overViewActiveTab') || 'square')
 
 // 切换标签
 const switchTab = (tab) => {
     activeTab.value = tab
+    // 保存到 localStorage
+    localStorage.setItem('overViewActiveTab', tab)
+    if (tab === 'community') {
+        localStorage.removeItem('selectedCommunityId')
+    }
 }
 const appSource = localStorage.getItem('appSource')
 

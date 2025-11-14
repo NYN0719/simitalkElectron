@@ -1,454 +1,511 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { getCommunityGroupList, communityRecommend, getCommunityUserList } from '@/api/home'
-import { isMobile } from '@/utils/isMobile'
-import { useI18n } from 'vue-i18n'
-import { BASE_OSS_URL } from '@/config'
-import { useAuthProvider } from '@/composables/useAuth'
-import CommunityListItem from '@/components/overView/components/CommunityListItem.vue'
-import ScrollButtons from '@/components/common/ScrollButtons.vue'
-const { t } = useI18n()
+import { ref, computed, onMounted, onUnmounted, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import {
+  getCommunityGroupList,
+  communityRecommend,
+  getCommunityUserList,
+} from "@/api/home";
+import { useI18n } from "vue-i18n";
+import { BASE_OSS_URL } from "@/config";
+import { useAuthProvider } from "@/composables/useAuth";
+import CommunityListItem from "@/components/overView/components/CommunityListItem.vue";
+import ScrollButtons from "@/components/common/ScrollButtons.vue";
+const { t } = useI18n();
+import { replaceOssInList } from "@/utils/replaceOss";
+import { getUrlParam } from "@/utils/getUrlParam";
 
 // 认证信息提供者
-const { authList, loading: authLoading, error: authError, fetchAuthList } = useAuthProvider()
+const {
+  authList,
+  loading: authLoading,
+  error: authError,
+  fetchAuthList,
+} = useAuthProvider();
 
-const route = useRoute()
-const router = useRouter()
+const route = useRoute();
+const router = useRouter();
 const goDownload = () => {
-    // if (isMobile()) {
-    //     router.push('/appdownload')
-    // } else {
-    //     window.open('http://simitalk.top/appdownload/ios', '_blank');
-    // }
-    window.open('https://simitalk.top/appdownload', '_blank');
-}
+  window.open("https://simitalk.top/appdownload", "_blank");
+};
 // 根据路由参数确定页面类型
-const pageType = ref(route.params.type || 'member')
+const pageType = ref(route.params.type || "member");
 
 // 群组数据存储
-const groupList = ref([])
+const groupList = ref([]);
 // VIP数据存储
-const vipList = ref([])
+const vipList = ref([]);
 // 成员数据存储
-const memberList = ref([])
-const loading = ref(false)
+const memberList = ref([]);
+const loading = ref(false);
 // 分页相关状态
-const currentPage = ref(1)
-const hasNextPage = ref(false)
-const isLoadingMore = ref(false)
+const currentPage = ref(1);
+const hasNextPage = ref(false);
+const isLoadingMore = ref(false);
 
 // 群组分页状态
-const groupCurrentPage = ref(1)
-const groupHasNextPage = ref(false)
-const isLoadingMoreGroups = ref(false)
+const groupCurrentPage = ref(1);
+const groupHasNextPage = ref(false);
+const isLoadingMoreGroups = ref(false);
 
 // VIP分页状态
-const vipCurrentPage = ref(1)
-const vipHasNextPage = ref(false)
-const isLoadingMoreVips = ref(false)
+const vipCurrentPage = ref(1);
+const vipHasNextPage = ref(false);
+const isLoadingMoreVips = ref(false);
 
 // 根据页面类型显示不同的标题
 const pageTitle = computed(() => {
   switch (pageType.value) {
-    case 'member':
-      return t('communityGroup.member')
-    case 'group':
-      return t('communityGroup.title')
-    case 'vip':
-      return t('communityGroup.vipTitle')
+    case "member":
+      return t("communityGroup.member");
+    case "group":
+      return t("communityGroup.title");
+    case "vip":
+      return t("communityGroup.vipTitle");
     default:
-      return '社区成员'
+      return "社区成员";
   }
-})
+});
 
 // 获取社区群组列表
 const fetchGroupList = async (isLoadMore = false) => {
   try {
     if (isLoadMore) {
-      isLoadingMoreGroups.value = true
+      isLoadingMoreGroups.value = true;
     } else {
-      loading.value = true
-      groupCurrentPage.value = 1
-      groupList.value = []
+      loading.value = true;
+      groupCurrentPage.value = 1;
+      groupList.value = [];
     }
-    
+
     // 从 URL 获取 communityId
-    const communityId = route.query.communityId || 1
-    
+    const communityId = getUrlParam("communityId");
+
     const params = {
       id: communityId,
       pageNum: groupCurrentPage.value,
-      pageSize: 20
-    }
-    const response = await getCommunityGroupList(params)
-    
-    if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
-      const newGroups = response.data.content.data.list.map(item => ({
-        id: item.id,
-        groupName: item.groupName,
-        groupHeadUrl: item.groupHeadUrl.replace(item.groupHeadUrl.split('/n')[0], BASE_OSS_URL),
-        groupIntroduction: item.groupIntroduction,
-        groupPk: item.groupPk,
-        authType: item.authType,
-        userGroupState: item.userGroupState,
-        groupState: item.groupState
-      }))
-      
+      pageSize: 20,
+    };
+    const response = await getCommunityGroupList(params);
+
+    if (
+      response.data &&
+      response.data.resultCode === "200" &&
+      response.data.content?.data?.list
+    ) {
+      let arrList = response.data.content?.data?.list;
+      groupList.value = replaceOssInList(arrList, ["groupHeadUrl"]);
       if (isLoadMore) {
-        groupList.value = [...groupList.value, ...newGroups]
+        groupList.value = [...groupList.value, ...arrList];
       } else {
-        groupList.value = newGroups
+        groupList.value = newGroups;
       }
-      
+
       // 更新分页状态
-      const pageInfo = response.data.content.data
-      groupHasNextPage.value = pageInfo.hasNextPage
-      
+      const pageInfo = response.data.content.data;
+      groupHasNextPage.value = pageInfo.hasNextPage;
     }
   } catch (error) {
-    console.error('获取社区群组列表失败:', error)
+    console.error("获取社区群组列表失败:", error);
   } finally {
-    loading.value = false
-    isLoadingMoreGroups.value = false
+    loading.value = false;
+    isLoadingMoreGroups.value = false;
   }
-}
+};
 
 // 获取社区大V列表
 const fetchVipList = async (isLoadMore = false) => {
   try {
     if (isLoadMore) {
-      isLoadingMoreVips.value = true
+      isLoadingMoreVips.value = true;
     } else {
-      loading.value = true
-      vipCurrentPage.value = 1
-      vipList.value = []
+      loading.value = true;
+      vipCurrentPage.value = 1;
+      vipList.value = [];
     }
-    
+
     // 从 URL 获取 communityId
-    const communityId = route.query.communityId || 1
-    
+    const communityId =  getUrlParam("communityId");
+
     const params = {
       communityId: communityId,
       page: vipCurrentPage.value,
-      size: 20
-    }
-    const response = await communityRecommend(params)
-    
-    if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
-      const newVips = response.data.content.data.list.map(item => ({
-        id: item.id || item.userId,
-        userNick: item.userNick,
-        cid: item.cid,
-        userHeadUrl: item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL),
-        userSign: item.userSign,
-        fansCount: item.fansCount,
-        attentionCount: item.attentionCount,
-        blogsCount: item.blogsCount
-      }))
-      
+      size: 20,
+    };
+    const response = await communityRecommend(params);
+
+    if (
+      response.data &&
+      response.data.resultCode == "200" &&
+      response.data.content?.data?.list
+    ) {
+      let arrList = response.data.content?.data?.list;
+      vipList.value = replaceOssInList(arrList, ["groupHeadUrl"]);
+
       if (isLoadMore) {
-        vipList.value = [...vipList.value, ...newVips]
+        vipList.value = [...vipList.value, ...arrList];
       } else {
-        vipList.value = newVips
+        vipList.value = newVips;
       }
-      
+
       // 更新分页状态
-      const pageInfo = response.data.content.data
-      vipHasNextPage.value = pageInfo.hasNextPage
-      
-    
+      const pageInfo = response.data.content.data;
+      vipHasNextPage.value = pageInfo.hasNextPage;
     }
   } catch (error) {
-    console.error('获取社区大V列表失败:', error)
+    console.error("获取社区大V列表失败:", error);
   } finally {
-    loading.value = false
-    isLoadingMoreVips.value = false
+    loading.value = false;
+    isLoadingMoreVips.value = false;
   }
-}
+};
 
 // 获取社区成员列表
 const fetchMemberList = async (isLoadMore = false) => {
   try {
     if (isLoadMore) {
-      isLoadingMore.value = true
+      isLoadingMore.value = true;
     } else {
-      loading.value = true
-      currentPage.value = 1
-      memberList.value = []
+      loading.value = true;
+      currentPage.value = 1;
+      memberList.value = [];
     }
-    
+
     // 从 URL 获取 communityId
-    const communityId = route.query.communityId || 1
-    
+    const communityId = getUrlParam('communityId');
+
     const params = {
       communityId: communityId,
       page: currentPage.value,
-      size: 20
-    }
-    const response = await getCommunityUserList(params)
-    
-    if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
-      const newMembers = response.data.content.data.list.map(item => ({
-        id: item.id,
-        userId: item.userId, // 添加 userId 字段用于认证匹配
-        userNick: item.userNick,
-        cid: item.cid,
-        userHeadUrl: item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL),
-      }))
-      
+      size: 20,
+    };
+    const response = await getCommunityUserList(params);
+
+    if (
+      response.data &&
+      response.data.resultCode === "200" &&
+      response.data.content?.data?.list
+    ) {
+       let arrList = response.data.content?.data?.list;
+        memberList.value = replaceOssInList(arrList, ["userHeadUrl"]);
       if (isLoadMore) {
-        memberList.value = [...memberList.value, ...newMembers]
+        memberList.value = [...memberList.value, ...arrList];
       } else {
-        memberList.value = newMembers
+        memberList.value = newMembers;
       }
-      
+
       // 更新分页状态
-      const pageInfo = response.data.content.data
-      hasNextPage.value = pageInfo.hasNextPage
-      
+      const pageInfo = response.data.content.data;
+      hasNextPage.value = pageInfo.hasNextPage;
     }
   } catch (error) {
-    console.error('获取社区成员列表失败:', error)
+    console.error("获取社区成员列表失败:", error);
   } finally {
-    loading.value = false
-    isLoadingMore.value = false
+    loading.value = false;
+    isLoadingMore.value = false;
   }
-}
-
+};
 
 // 滚动加载更多
 const handleScroll = () => {
-  const scrollTop = document.documentElement.scrollTop || document.body.scrollTop
-  const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight
-  const clientHeight = document.documentElement.clientHeight || window.innerHeight
-  
+  const scrollTop =
+    document.documentElement.scrollTop || document.body.scrollTop;
+  const scrollHeight =
+    document.documentElement.scrollHeight || document.body.scrollHeight;
+  const clientHeight =
+    document.documentElement.clientHeight || window.innerHeight;
+
   // 当滚动到距离底部100px时开始加载
   if (scrollTop + clientHeight >= scrollHeight - 100) {
-    if (pageType.value === 'member' && !isLoadingMore.value && hasNextPage.value) {
-      currentPage.value += 1
-      fetchMemberList(true)
-    } else if (pageType.value === 'group' && !isLoadingMoreGroups.value && groupHasNextPage.value) {
-      groupCurrentPage.value += 1
-      fetchGroupList(true)
-    } else if (pageType.value === 'vip' && !isLoadingMoreVips.value && vipHasNextPage.value) {
-      vipCurrentPage.value += 1
-      fetchVipList(true)
+    if (
+      pageType.value === "member" &&
+      !isLoadingMore.value &&
+      hasNextPage.value
+    ) {
+      currentPage.value += 1;
+      fetchMemberList(true);
+    } else if (
+      pageType.value === "group" &&
+      !isLoadingMoreGroups.value &&
+      groupHasNextPage.value
+    ) {
+      groupCurrentPage.value += 1;
+      fetchGroupList(true);
+    } else if (
+      pageType.value === "vip" &&
+      !isLoadingMoreVips.value &&
+      vipHasNextPage.value
+    ) {
+      vipCurrentPage.value += 1;
+      fetchVipList(true);
     }
   }
-}
+};
 
 // 返回上一页
 const goBack = () => {
-  router.go(-1)
-}
+  router.go(-1);
+};
 
 // 监听路由变化
 onMounted(async () => {
   if (route.params.type) {
-    pageType.value = route.params.type
+    pageType.value = route.params.type;
   }
-  
+
   // 获取认证信息
-  await fetchAuthList()
-  
+  await fetchAuthList();
+
   // 根据类型请求对应接口
-  if (pageType.value === 'group') {
-    fetchGroupList()
-  } else if (pageType.value === 'vip') {
-    fetchVipList()
-  } else if (pageType.value === 'member') {
-    fetchMemberList()
+  if (pageType.value === "group") {
+    fetchGroupList();
+  } else if (pageType.value === "vip") {
+    fetchVipList();
+  } else if (pageType.value === "member") {
+    fetchMemberList();
   }
-  
+
   // 为所有类型添加滚动监听
-  window.addEventListener('scroll', handleScroll)
-})
+  window.addEventListener("scroll", handleScroll);
+});
 
 // 组件卸载时清理滚动监听
 onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll)
-})
+  window.removeEventListener("scroll", handleScroll);
+});
 
 // 监听路由参数变化，当 communityId 改变时重新获取数据
-watch(() => route.query.communityId, async (newCommunityId, oldCommunityId) => {
-  if (newCommunityId && newCommunityId !== oldCommunityId) {
-    console.log('社区ID变化，重新加载列表数据:', newCommunityId)
-    // 根据类型重新请求对应接口
-    if (pageType.value === 'group') {
-      await fetchGroupList()
-    } else if (pageType.value === 'vip') {
-      await fetchVipList()
-    } else if (pageType.value === 'member') {
-      await fetchMemberList()
+watch(
+  () => route.query.communityId,
+  async (newCommunityId, oldCommunityId) => {
+    if (newCommunityId && newCommunityId !== oldCommunityId) {
+      console.log("社区ID变化，重新加载列表数据:", newCommunityId);
+      // 根据类型重新请求对应接口
+      if (pageType.value === "group") {
+        await fetchGroupList();
+      } else if (pageType.value === "vip") {
+        await fetchVipList();
+      } else if (pageType.value === "member") {
+        await fetchMemberList();
+      }
     }
   }
-})
+);
 </script>
 
 <template>
-<div class="box">
+  <div class="box">
     <div class="content">
-        <div class="back-title">
-          
-                <img src="@/assets/images/back.png" class="back-img" @click="goBack">
+      <div class="back-title">
+        <img src="@/assets/images/back.png" class="back-img" @click="goBack" />
 
-            <div class="title">
-                {{ pageTitle }}
-            </div>
+        <div class="title">
+          {{ pageTitle }}
         </div>
-        <div class="list">
-            <!-- 群组类型显示 -->
-            <CommunityListItem
-                v-if="pageType === 'group'"
-                v-for="group in groupList"
-                :key="group.id"
-                :item="group"
-                type="group"
-                @click-item="goDownload"
-                @click-action="goDownload"
-            />
-            
-            <!-- VIP类型显示 -->
-            <CommunityListItem
-                v-else-if="pageType === 'vip'"
-                v-for="vip in vipList"
-                :key="vip.id"
-                :item="vip"
-                type="vip"
-                @click-item="goDownload"
-                @click-action="goDownload"
-            />
-            
-            <!-- 成员类型显示 -->
-            <CommunityListItem
-                v-else-if="pageType === 'member'"
-                v-for="member in memberList"
-                :key="member.id"
-                :item="member"
-                type="member"
-                @click-item="goDownload"
-                @click-action="goDownload"
-            />
-            
-            <!-- 加载状态显示 -->
-            <div v-if="loading && (pageType === 'group' || pageType === 'vip' || pageType === 'member')" class="loading-item">
-                {{ t('communityGroup.loading') }}
-            </div>
-            
-            <!-- 无数据时显示 -->
-            <div v-if="!loading && pageType === 'group' && groupList.length === 0" class="empty-item">
-              {{ t('communityGroup.empty') }}
-            </div>
-            <div v-if="!loading && pageType === 'vip' && vipList.length === 0" class="empty-item">
-                {{t('communityGroup.noVipdata')}}
-            </div>
-            <div v-if="!loading && pageType === 'member' && memberList.length === 0" class="empty-item">
-               {{ t('communityGroup.noMemberdata') }}
-            </div>
-            
-            <!-- 加载更多提示 -->
-            <div v-if="pageType === 'member' && isLoadingMore" class="loading-more-item">
-                {{ t('communityGroup.loadingMore') }}
-            </div>
-            <div v-if="pageType === 'group' && isLoadingMoreGroups" class="loading-more-item">
-               {{ t('communityGroup.loadingMore') }}
-            </div>
-            <div v-if="pageType === 'vip' && isLoadingMoreVips" class="loading-more-item">
-                {{ t('communityGroup.loadingMore') }}
-            </div>
-            
-            <!-- 没有更多数据提示 -->
-            <div v-if="pageType === 'member' && !loading && !hasNextPage && memberList.length > 0" class="no-more-item">
-              {{ t('communityGroup.nodata') }}
-            </div>
-            <div v-if="pageType === 'group' && !loading && !groupHasNextPage && groupList.length > 0" class="no-more-item">
-              {{ t('communityGroup.nodata') }}
-            </div>
-            <div v-if="pageType === 'vip' && !loading && !vipHasNextPage && vipList.length > 0" class="no-more-item">
-              {{ t('communityGroup.nodata') }}
-            </div>
+      </div>
+      <div class="list">
+        <!-- 群组类型显示 -->
+        <CommunityListItem
+          v-if="pageType === 'group'"
+          v-for="group in groupList"
+          :key="group.id"
+          :item="group"
+          type="group"
+          @click-item="goDownload"
+          @click-action="goDownload"
+        />
+
+        <!-- VIP类型显示 -->
+        <CommunityListItem
+          v-else-if="pageType === 'vip'"
+          v-for="vip in vipList"
+          :key="vip.id"
+          :item="vip"
+          type="vip"
+          @click-item="goDownload"
+          @click-action="goDownload"
+        />
+
+        <!-- 成员类型显示 -->
+        <CommunityListItem
+          v-else-if="pageType === 'member'"
+          v-for="member in memberList"
+          :key="member.id"
+          :item="member"
+          type="member"
+          @click-item="goDownload"
+          @click-action="goDownload"
+        />
+
+        <!-- 加载状态显示 -->
+        <div
+          v-if="
+            loading &&
+            (pageType === 'group' ||
+              pageType === 'vip' ||
+              pageType === 'member')
+          "
+          class="loading-item"
+        >
+          {{ t("communityGroup.loading") }}
         </div>
+
+        <!-- 无数据时显示 -->
+        <div
+          v-if="!loading && pageType === 'group' && groupList.length === 0"
+          class="empty-item"
+        >
+          {{ t("communityGroup.empty") }}
+        </div>
+        <div
+          v-if="!loading && pageType === 'vip' && vipList.length === 0"
+          class="empty-item"
+        >
+          {{ t("communityGroup.noVipdata") }}
+        </div>
+        <div
+          v-if="!loading && pageType === 'member' && memberList.length === 0"
+          class="empty-item"
+        >
+          {{ t("communityGroup.noMemberdata") }}
+        </div>
+
+        <!-- 加载更多提示 -->
+        <div
+          v-if="pageType === 'member' && isLoadingMore"
+          class="loading-more-item"
+        >
+          {{ t("communityGroup.loadingMore") }}
+        </div>
+        <div
+          v-if="pageType === 'group' && isLoadingMoreGroups"
+          class="loading-more-item"
+        >
+          {{ t("communityGroup.loadingMore") }}
+        </div>
+        <div
+          v-if="pageType === 'vip' && isLoadingMoreVips"
+          class="loading-more-item"
+        >
+          {{ t("communityGroup.loadingMore") }}
+        </div>
+
+        <!-- 没有更多数据提示 -->
+        <div
+          v-if="
+            pageType === 'member' &&
+            !loading &&
+            !hasNextPage &&
+            memberList.length > 0
+          "
+          class="no-more-item"
+        >
+          {{ t("communityGroup.nodata") }}
+        </div>
+        <div
+          v-if="
+            pageType === 'group' &&
+            !loading &&
+            !groupHasNextPage &&
+            groupList.length > 0
+          "
+          class="no-more-item"
+        >
+          {{ t("communityGroup.nodata") }}
+        </div>
+        <div
+          v-if="
+            pageType === 'vip' &&
+            !loading &&
+            !vipHasNextPage &&
+            vipList.length > 0
+          "
+          class="no-more-item"
+        >
+          {{ t("communityGroup.nodata") }}
+        </div>
+      </div>
     </div>
-    
+
     <!-- 滚动按钮 -->
     <ScrollButtons />
-</div>
+  </div>
 </template>
 
 <style scoped>
-
-.box{
-    width: 100%;
-    min-height: 100vh;
-    background: #F6F6F6;
+.box {
+  width: 100%;
+  min-height: 100vh;
+  background: #f6f6f6;
 }
-.content{
-    max-width: 768px;
-    background: #FFF;
-    margin: 0 auto;
-    min-height: 100vh;
-    padding-bottom: 20px;
+.content {
+  max-width: 768px;
+  background: #fff;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: 20px;
 }
-.back-title{
-    width: 100%;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    position: sticky;
-    top: 0;
-    background: #FFFFFF;
-    z-index: 100;
-    padding: 10px 2.5%;
-    box-sizing: border-box;
+.back-title {
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  position: sticky;
+  top: 0;
+  background: #ffffff;
+  z-index: 100;
+  padding: 10px 2.5%;
+  box-sizing: border-box;
 }
-.back{
-    cursor: pointer;
-}
-
-.back-img{
-    width: 14px;
-    height: 14px;
-    margin-right: 5px;
-}
-.title{
-    color: #000;
-    font-family: "PingFang SC";
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: normal;
-    letter-spacing: 0.96px;
-   
-}
-.list{
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    justify-content: center;
-    width: 95%;
-    margin: 0 auto;
-    margin-top: 20px;
-    gap: 15px;
+.back {
+  cursor: pointer;
 }
 
-.loading-item, .empty-item, .loading-more-item, .no-more-item {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    padding: 20px;
-    color: #999;
-    font-family: "PingFang SC";
-    font-size: 14px;
+.back-img {
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+}
+.title {
+  color: #000;
+  font-family: "PingFang SC";
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  letter-spacing: 0.96px;
+}
+.list {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  width: 95%;
+  margin: 0 auto;
+  margin-top: 20px;
+  gap: 15px;
+}
+
+.loading-item,
+.empty-item,
+.loading-more-item,
+.no-more-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 20px;
+  color: #999;
+  font-family: "PingFang SC";
+  font-size: 14px;
 }
 
 .loading-more-item {
-    color: #3D8AF5;
+  color: #3d8af5;
 }
 
 .no-more-item {
-    color: #ccc;
+  color: #ccc;
 }
 </style>
