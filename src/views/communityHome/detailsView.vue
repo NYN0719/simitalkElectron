@@ -3,10 +3,10 @@ import { ref, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { getCommunityInfoNew, getCommentList, getLikeUserList } from "@/api/home";
-import { BASE_OSS_URL } from "@/config";
-import { isMobile } from '@/utils/isMobile'
 import AppDialog from "@/components/simiPublic/AppDialog.vue";
-import { getDownloadLinks } from '@/utils/downloadManager'
+import { replaceOssInList,replaceOssInObject } from "@/utils/replaceOss";
+import { formatTime } from "@/utils/formatTime";
+import {processTextWithLinks} from "@/utils/index";
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -19,200 +19,11 @@ const toastMsg = ref("");
 const likeUsers = ref([]); // 点赞用户列表
 
 const showDialog = ref(false);
-function handleShowDialog() {
-  showDialog.value = true;
-}
 
-// 链接识别和处理 - 支持 http(s):// 和 www. 开头的链接
-const linkRegex = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/g
-
-// 处理文本中的链接
-const processTextWithLinks = (text) => {
-  if (!text || typeof text !== 'string') return ''
-  
-  try {
-    // 移除所有可能导致问题的字符，包括Vue模板语法
-    let cleanText = text
-      .replace(/\{\{[^}]*\}\}/g, '') // 移除Vue插值语法
-      .replace(/\{[^}]*\}/g, '') // 移除其他大括号内容
-      .replace(/[<>]/g, '') // 移除尖括号
-      .trim()
-    
-    if (!cleanText) return ''
-    
-    // 转义HTML特殊字符
-    let processedText = cleanText
-      .replace(/&/g, '&amp;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#x27;')
-    
-    // 处理链接
-    return processedText.replace(linkRegex, (url) => {
-      try {
-        const cleanUrl = url.replace(/[.,;!?]+$/, '')
-        const punctuation = url.slice(cleanUrl.length)
-        
-        const fullUrl = cleanUrl.startsWith('www.') ? `https://${cleanUrl}` : cleanUrl
-        
-        // 验证URL格式
-        try {
-          new URL(fullUrl)
-        } catch {
-          return url // 如果不是有效URL，返回原文本
-        }
-        
-        const safeUrl = encodeURI(fullUrl)
-        const safeDisplayUrl = cleanUrl
-        
-        return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${safeDisplayUrl}</a>${punctuation}`
-      } catch {
-        return url
-      }
-    })
-  } catch (error) {
-    console.error('链接处理出错:', error)
-    return text.replace(/[<>&"'{}]/g, '')
-  }
-}
-
-// 图片预览相关
-const showImagePreview = ref(false)
-const previewImageUrl = ref('')
-const previewImageList = ref([])
-const currentPreviewIndex = ref(0)
-
-// 统一使用 el-image 自带预览，无需额外遮罩触发引用
-
-const openImagePreview = (imageUrl, event) => {
-    event.stopPropagation()
-    previewImageUrl.value = imageUrl
-    // 使用原图 images 进行预览
-    previewImageList.value = detail.value?.images || []
-    currentPreviewIndex.value = previewImageList.value.findIndex(img => img === imageUrl)
-    showImagePreview.value = true
-}
-
-const closeImagePreview = () => {
-    showImagePreview.value = false
-    previewImageUrl.value = ''
-    previewImageList.value = []
-    currentPreviewIndex.value = 0
-}
-
-// 切换图片
-const switchImage = (direction) => {
-    if (previewImageList.value.length <= 1) return
-    
-    if (direction === 'next') {
-        currentPreviewIndex.value = (currentPreviewIndex.value + 1) % previewImageList.value.length
-    } else {
-        currentPreviewIndex.value = (currentPreviewIndex.value - 1 + previewImageList.value.length) % previewImageList.value.length
-    }
-    previewImageUrl.value = previewImageList.value[currentPreviewIndex.value]
-}
-
-// 触摸手势处理
-const touchStartX = ref(0)
-const touchStartY = ref(0)
-const isDragging = ref(false)
-
-const handleTouchStart = (event) => {
-    touchStartX.value = event.touches[0].clientX
-    touchStartY.value = event.touches[0].clientY
-    isDragging.value = false
-}
-
-const handleTouchMove = (event) => {
-    if (!isDragging.value) {
-        const deltaX = Math.abs(event.touches[0].clientX - touchStartX.value)
-        const deltaY = Math.abs(event.touches[0].clientY - touchStartY.value)
-        if (deltaX > deltaY && deltaX > 10) {
-            isDragging.value = true
-        }
-    }
-}
-
-const handleTouchEnd = (event) => {
-    if (isDragging.value) {
-        const deltaX = event.changedTouches[0].clientX - touchStartX.value
-        const threshold = 50 // 滑动阈值
-        
-        if (Math.abs(deltaX) > threshold) {
-            if (deltaX > 0) {
-                switchImage('prev')
-            } else {
-                switchImage('next')
-            }
-        }
-    }
-    isDragging.value = false
-}
-
-// 添加分享相关的变量和函数
-const isLoading = ref(false)
-
-// 设备类型检测
-const detectDevice = () => {
-    const ua = navigator.userAgent.toLowerCase()
-    if (/iphone|ipad|ipod/.test(ua)) return "ios"
-    if (/android/.test(ua)) return "android"
-    return "other"
-}
 
 // 分享文章逻辑
 const handleShare = () => { 
   window.open(`https://simitalk.top/appdownload?communityId=${detail.value?.articleId}`, '_blank')
-  return
-    if (isLoading.value || !detail.value) return
-    isLoading.value = true
-    
-    const device = detectDevice()
-    const isMobile = device === "ios" || device === "android"
-    
-    if (!isMobile) {
-        // PC端跳转到下载页面，携带文章ID
-        const articleId = detail.value.articleId || ''
-        const downloadUrl = `https://simitalk.top/appdownload?communityId=${articleId}`
-        isLoading.value = false
-        window.open(downloadUrl, '_blank')
-        return
-    }
-    
-    // 构造App内的文章链接 - 使用communityId作为文章ID
-    const communityId = detail.value.articleId
-    let scheme
-    
-    if (device === "ios") {
-        // iOS设备：直接尝试打开App
-        const appScheme = `simi://community?communityId=${communityId}`
-        
-        // 直接使用window.location.href，这是iOS上最可靠的方法
-        window.location.href = appScheme
-        
-        // 设置一个较短的超时，如果App没有安装，用户会看到错误提示
-        // 然后我们跳转到下载页面，携带文章ID
-        setTimeout(() => {
-            isLoading.value = false
-            const downloadUrl = `https://simitalk.top/appdownload?communityId=${communityId}`
-            window.location.href = downloadUrl
-        }, 2000)
-        
-        return
-    }
-    
-    // Android设备：直接尝试打开App
-    const appScheme = `simi://community?communityId=${communityId}`
-    console.log('尝试打开Android App:', appScheme)
-    
-    // 直接使用window.location.href
-    window.location.href = appScheme
-    
-    // 设置超时检测，如果App没有安装，跳转到下载页面并携带文章ID
-    setTimeout(() => {
-        isLoading.value = false
-        const downloadUrl = `https://simitalk.top/appdownload?communityId=${communityId}`
-        window.location.href = downloadUrl
-    }, 2000)
 }
 
 onMounted(async () => {
@@ -225,32 +36,8 @@ const fetchData = async () => {
   try {
     const articleId = route.params.id;
     const response = await getCommunityInfoNew(articleId);
-   const articledetail = response.data?.content?.data;
-    if (articledetail) {
-      articledetail.userHeadUrl = articledetail.userHeadUrl ? articledetail.userHeadUrl.replace(articledetail.userHeadUrl.split('/n')[0], BASE_OSS_URL) : articledetail.userHeadUrl;
-      articledetail.groupHeadUrl = articledetail.groupHeadUrl ? articledetail.groupHeadUrl.replace(articledetail.groupHeadUrl.split('/n')[0], BASE_OSS_URL) : articledetail.groupHeadUrl;
-      
-      // 处理 thumbnailImages，确保不为 null
-      if (articledetail.thumbnailImages) {
-        articledetail.thumbnailImages = Array.isArray(articledetail.thumbnailImages)
-          ? articledetail.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img)
-          : [articledetail.thumbnailImages].filter(Boolean).map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img);
-      } else {
-        articledetail.thumbnailImages = [];
-      }
-      
-      detail.value = articledetail;
-      
-      // 处理 images，确保不为 null
-      if (articledetail.images && Array.isArray(articledetail.images)) {
-        articledetail.images = articledetail.images.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img);
-      } else {
-        articledetail.images = [];
-      }
-      console.log('detail.value', detail.value);
-    }else{
-      detail.value = {};
-    }
+    let articledetail = response.data?.content?.data;
+    detail.value=replaceOssInObject(articledetail,['userHeadUrl','groupHeadUrl','thumbnailImages','images'])
   } catch (e) {
     console.error(e);
     loading.value = false;
@@ -266,14 +53,8 @@ const getComments = async () => {
   if (!detail.value?.articleId) return;
   try {
     const response = await getCommentList(detail.value.articleId);
-    const list = response.data?.content?.data?.list || [];
-    comments.value = list.map((item) => ({
-      userHeadUrl: item.userHeadUrl ? item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL) : item.userHeadUrl,
-      createTime: formatTime(item.createTime),
-      userNick: item.userNick,
-      content: item.content,
-      likeCount: item.likeCount,
-    }));
+    let list = response.data?.content?.data?.list || [];
+    comments.value = replaceOssInList(list,['userHeadUrl'])
   } catch (e) {
     console.error("获取评论失败", e);
     comments.value = [];
@@ -287,12 +68,8 @@ const getLikeUsers = async () => {
   if (!detail.value?.articleId) return;
   try {
     const response = await getLikeUserList(detail.value.articleId);
-    const list = response.data?.content?.data?.list || [];
-    likeUsers.value = list.map((item) => ({
-      userHeaderUrl: item.userHeaderUrl ? item.userHeaderUrl.replace(item.userHeaderUrl.split('/n')[0], BASE_OSS_URL) : item.userHeaderUrl,
-      likeTime: item.likeTime,
-      userNick: item.userNick,
-    }));
+    let list = response.data?.content?.data?.list || [];
+    likeUsers.value = replaceOssInList(list,['userHeaderUrl'])
   } catch (e) {
     console.error("获取点赞用户失败", e);
     likeUsers.value = [];
@@ -306,17 +83,6 @@ watch(activeTab, (val) => {
   }
 });
 
-// 时间戳格式化函数
-function formatTime(ts) {
-  if (!ts) return "";
-  const date = new Date(ts);
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  const h = String(date.getHours()).padStart(2, "0");
-  const min = String(date.getMinutes()).padStart(2, "0");
-  return `${y}-${m}-${d} ${h}:${min}`;
-}
 
 function goBack() {
   router.push({ name: "home" });
@@ -327,24 +93,6 @@ function handleShowToast(msg) {
   showToast.value = true;
 }
 
-function handleForward() {
-  // 构造当前详情页链接
-  const url = window.location.origin + "/articledetail/" + detail.value.articleId;
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(url).then(() => {
-      handleShowToast(t("homeView.message.shareTips"));
-    });
-  } else {
-    // 兼容旧浏览器
-    const input = document.createElement("input");
-    input.value = url;
-    document.body.appendChild(input);
-    input.select();
-    document.execCommand("copy");
-    document.body.removeChild(input);
-    handleShowToast(t("homeView.message.shareTips"));
-  }
-}
 
 const goDownload = (articleId) => {
     const downloadUrl = `https://simitalk.top/appdownload?communityId=${articleId}`
@@ -490,7 +238,7 @@ const goDownload = (articleId) => {
                   <span>{{ comment.userNick }}</span>
                 </div>
                 <div class="comment-time">
-                  <span>{{ comment.createTime }}</span>
+                  <span>{{ formatTime(comment.createTime) }}</span>
                 </div>
               </div>
             </div>
@@ -537,44 +285,6 @@ const goDownload = (articleId) => {
       </div>
     </div>
   </div>
-  
-  <!-- 图片预览弹窗 -->
-  <transition name="fade">
-      <div v-if="showImagePreview" class="preview-mask" @click.self="closeImagePreview">
-          <div class="preview-container" 
-               @touchstart="handleTouchStart"
-               @touchmove="handleTouchMove"
-               @touchend="handleTouchEnd">
-              <img :src="previewImageUrl" class="preview-img" @click.stop />
-              
-              <!-- 左右切换按钮 -->
-              <button v-if="previewImageList.length > 1" 
-                      class="preview-nav preview-prev" 
-                      @click="switchImage('prev')"
-                      @touchstart.stop>
-                  ‹
-              </button>
-              <button v-if="previewImageList.length > 1" 
-                      class="preview-nav preview-next" 
-                      @click="switchImage('next')"
-                      @touchstart.stop>
-                  ›
-              </button>
-              
-              <!-- 图片指示器 -->
-              <div v-if="previewImageList.length > 1" class="preview-indicators">
-                  <span v-for="(img, index) in previewImageList" 
-                        :key="index"
-                        :class="['indicator', { active: index === currentPreviewIndex }]"
-                        @click="currentPreviewIndex = index; previewImageUrl = img">
-                  </span>
-              </div>
-              
-              <!-- 关闭按钮 -->
-              <button class="preview-close" @click="closeImagePreview">×</button>
-          </div>
-      </div>
-  </transition>
   
   <AppDialog
     v-model="showDialog"
