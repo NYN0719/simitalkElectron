@@ -18,8 +18,6 @@ const selectedTopicId = ref(null); // 选中的话题ID
 const sortField = ref(1); // 1:最新,2:最热
 const hasMore = ref(true); // 是否还有更多数据
 const isLoadingMore = ref(false); // 是否正在加载更多
-const lastLoadTime = ref(0); // 记录上次加载时间，防止重复请求
-let scrollTimer = null; // 滚动节流定时器
 // 切换标签
 const activeTab = ref("newest"); // 默认选中"最新"
 const switchTab = (tab, id) => {
@@ -96,43 +94,45 @@ const page = ref(1);
 const pagesize = ref(10);
 const fetchCommunityList = async (isOfficial = false, isAppend = false) => {
   if (loading.value) return;
+  
   try {
-    loading.value = true;
-    if (isAppend) isLoadingMore.value = true;
+    if (isAppend) {
+      isLoadingMore.value = true;
+    } else {
+      loading.value = true;
+      page.value = 1;
+      communityDataList.value = [];
+    }
 
     const params = {
       page: page.value,
       size: pagesize.value,
       sortField: sortField.value,
     };
+    
     if (activeTab.value == "newest" || activeTab.value == "hottest") {
       delete params.topics;
     } else {
       params.topics = [activeTab.value];
     }
+    
     const response = await getCommunityListNew(params);
-    let dataList = response?.data?.content?.data?.list;
-    dataList = replaceOssInList(dataList, ["images", "userHeadUrl",'thumbnailImages']);
-    if (dataList && dataList.length > 0) {
+    let dataList = response?.data?.content?.data?.list || [];
+    dataList = replaceOssInList(dataList, ["images", "userHeadUrl", 'thumbnailImages']);
+    
+    if (dataList.length > 0) {
       communityDataList.value = [...communityDataList.value, ...dataList];
+      hasMore.value = dataList.length === pagesize.value;
+    } else {
+      hasMore.value = false;
     }
   } catch (error) {
+    console.error('获取帖子列表失败:', error);
     hasMore.value = false;
   } finally {
     loading.value = false;
     isLoadingMore.value = false;
   }
-};
-
-// 节流函数
-const throttle = (func, delay) => {
-  return (...args) => {
-    if (scrollTimer) return;
-    scrollTimer = setTimeout(() => {
-      func.apply(this, args);
-      scrollTimer = null;
-    }, delay);
-  };
 };
 
 // 滚动事件处理
@@ -141,28 +141,9 @@ const handleScroll = () => {
   const windowHeight = window.innerHeight;
   const docHeight = document.documentElement.scrollHeight;
 
-  // 处理加载更多 - 添加更严格的防重复请求机制
-  if (
-    !loading.value &&
-    !isLoadingMore.value &&
-    hasMore.value &&
-    scrollTop + windowHeight >= docHeight - 100
-  ) {
-    // 防止快速连续触发
-    if (Date.now() - lastLoadTime.value < 1500) {
-      // 1.5秒内只允许触发一次
-      return;
-    }
-    lastLoadTime.value = Date.now();
-
-    // 确保分页逻辑正确，避免重置到第一页
-    const nextPage = page.value + 1;
-    page.value = nextPage;
-
-    // 延迟一点时间再开始加载，让用户看到加载指示器
-    setTimeout(() => {
-      fetchCommunityList(false, true); // 用于加载更多数据
-    }, 100);
+  if (!loading.value && !isLoadingMore.value && hasMore.value && scrollTop + windowHeight >= docHeight - 100) {
+    page.value++;
+    fetchCommunityList(false, true);
   }
 };
 
@@ -242,7 +223,6 @@ const scrollTopicToView = (topicName) => {
     });
   });
 };
-const throttledHandleScroll = throttle(handleScroll, 16);
 //  从话题页面选择话题后进入首页，将选中的话题滚动到可视区
 const scrollTopicFn = async () => {
   const topicName = localStorage.getItem("topicName");
@@ -258,14 +238,13 @@ const scrollTopicFn = async () => {
 // 组件挂载时获取数据
 onMounted(async () => {
   await fetchTopicList();
-  await scrollTopicFn(); //
+  await scrollTopicFn();
   fetchCommunityList(false, false);
-  // 添加滚动监听 - 使用 16ms 节流
-  window.addEventListener("scroll", throttledHandleScroll);
+  window.addEventListener("scroll", handleScroll);
 });
 // 组件卸载时移除监听
 onUnmounted(() => {
-  window.removeEventListener("scroll", throttledHandleScroll);
+  window.removeEventListener("scroll", handleScroll);
 });
 const appSource = localStorage.getItem("appSource");
 const headerTop = computed(() => {
@@ -321,6 +300,9 @@ const headerTop = computed(() => {
       <div v-if="isLoadingMore" class="load-more-indicator">
         <div class="loading-spinner"></div>
         <span class="loading-text">加载更多...</span>
+      </div>
+      <div v-else-if="!hasMore && communityDataList.length > 0" class="no-more-text">
+        没有更多了
       </div>
     </div>
     <div class="communityemptyList" v-else>
@@ -471,6 +453,13 @@ const headerTop = computed(() => {
 
 .loading-text {
   color: #666;
+  font-size: 14px;
+}
+
+.no-more-text {
+  text-align: center;
+  padding: 20px;
+  color: #999;
   font-size: 14px;
 }
 
