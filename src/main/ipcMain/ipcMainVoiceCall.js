@@ -78,30 +78,42 @@ ipcMain.on('voice-call-start', async (event, data) => {
 ipcMain.on('voice-call-stop', async (event, data) => {
     console.log('voice-call-stop',data);
     if (!voiceCall) return;
-    if(voiceCall.originMessage){
-        await setSession(voiceCall.originMessage,1,true);
-    }
-    // 清除超时计时器
-    voiceCall.clearTimeoutTimer();
+    try{
+        if(voiceCall.originMessage){
+            let msg = voiceCall.originMessage;
+            setTimeout(async () => {
+                const result = await setSession(msg,1,true);
+                if(result.type == 1){
+                    console.log("voice: voice-call-stop setSession success");
+                }else{
+                    console.log("voice: voice-call-stop setSession failed");
+                }
+            }, 200);
+        }
+        // 清除超时计时器
+        voiceCall.clearTimeoutTimer();
 
-    if (!data.isAccept) {
-        voiceCall.updateLocalData({ callState: voiceCall.isSelf ? 5 : 3, callTime: 0 });;
-        voiceCall.sendMessage({
-            state: voiceCall.isSelf ? 5 : 3,
-            time: 0,
-            isNew: false
-        });
-        voiceCall.window.destroy();
-        
-        return;
-    }
-    if (data.time && data.time > 0) {
-        voiceCall.updateLocalData({ callState: 8, callTime: data.time });
-        voiceCall.sendMessage({
-            state: 8,
-            time: data.time,
-            isNew: false
-        });
+        if (!data.isAccept) {
+            voiceCall.updateLocalData({ callState: voiceCall.isSelf ? 5 : 3, callTime: 0 });;
+            voiceCall.sendMessage({
+                state: voiceCall.isSelf ? 5 : 3,
+                time: 0,
+                isNew: false
+            });
+            voiceCall.window.destroy();
+            
+            return;
+        }
+        if (data.time && data.time > 0) {
+            voiceCall.updateLocalData({ callState: 8, callTime: data.time });
+            voiceCall.sendMessage({
+                state: 8,
+                time: data.time,
+                isNew: false
+            });
+        }
+    }catch(e){
+        console.error('voice-call-stop error', e);
     }
     voiceCall.window.destroy();
 })
@@ -530,6 +542,9 @@ class VoiceCall {
             },
             chartType: 0,
             objectType: '1',
+        }
+        if(this.isSelf && state == 1){
+            this.originMessage = socketMsg;
         }
         sendMsg(socketMsg);
     }
