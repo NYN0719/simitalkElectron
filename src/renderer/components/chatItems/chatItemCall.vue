@@ -78,7 +78,7 @@ function getRenderText(data){
       }
       return msg;
     case 7:
-        msg = getI18nPath(`voiceStatus${obj.callState}`);
+        msg = getI18nPath(`voiceStatus${obj.callState}`,{time: formatTime(obj.callTime)});
         return msg;
     default:
       return getI18nPath(`voiceStatus${obj.callState}`, {
