@@ -1,7 +1,7 @@
 <template>
   <div class="header-nav">
     <div class="back-btn" @click="goBack">
-      <el-icon><ArrowLeftBold /></el-icon>
+      <img src="@/assets/images/back.png" class="back-img">
     </div>
     <div class="title">{{ title }}</div>
   </div>
@@ -17,11 +17,19 @@ const props = defineProps({
     type: String,
     default: "",
   },
+  routeName: {
+    type: String,
+    default: "",
+  },
 });
 
 const router = useRouter();
 
 const goBack = () => {
+  if(props.routeName){
+    router.push({ name: props.routeName });
+    return;
+  }
   if (window.history.length > 1) {
     router.back();
   } else {
@@ -36,37 +44,38 @@ const goBack = () => {
   display: flex;
   height: 44px;
   align-items: center;
-  
-  padding: 0 12px;
+  padding: 0 18px;
   background: #ffffff;
   border-bottom: 1px solid #f0f0f0;
   box-sizing: border-box;
+  /* 吸顶 */
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
 }
 
-
-.back-btn:active {
-  opacity: 0.7;
-}
-
-.icon {
-  width: 22px;
-  height: 22px;
+.back-img {
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+  cursor: pointer;
 }
 
 .title {
   flex: 1;
   text-align: left;
   color: #1a1a1a;
-  font-weight: 600;
   font-size: 18px;
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  color: #000;
+  font-weight: 500;
+  letter-spacing: 0.96px;
 }
 
-.spacer {
-  width: 36px; /* 与返回按钮等宽，用于视觉居中标题 */
-  height: 36px;
-}
+
 </style>

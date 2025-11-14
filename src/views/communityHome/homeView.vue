@@ -16,14 +16,14 @@ import { processTextWithLinks } from '@/utils'
 // 组件导入
 import ScrollButtons from '@/components/common/ScrollButtons.vue'
 import postCard from '@/components/overView/components/postCard.vue'
-
+import headerNav from '@/components/common/headerNav.vue'
 // 基础配置
 const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const appSource = localStorage.getItem('appSource')
 import useAction from '@/useHooks/useAction.js'
-const { handleActionFollow } = useAction()
+const { handleActionFollow,handleActionPostMore } = useAction()
 
 // ==================== 2. 社区信息相关 ====================
 // 社区导航配置（静态数据）
@@ -374,12 +374,30 @@ const handleScroll = () => {
         articleList(false, true) // 加载更多数据
     }
 }
-
+const handleFollow = (item) => {
+    handleActionFollow({communityId:item.communityId,userId:item.userId})
+}
+const handleMenu = (item) => {
+    handleActionPostMore(item.articleId,()=>{
+        console.log('更多操作');
+    })
+}
+const handleUserClick = (item) => {
+   router.push({
+        name: 'communityAdmin',
+        query: {
+            userId: item.userId,
+            communityId: item.communityId
+        }
+   })
+}
 </script>
 
 <template>
     <div class="box">
         <HeaderTop v-if="appSource == 5 || !appSource" />
+        <headerNav v-if="appSource !=4 && appSource !=5"/>
+
         <!-- <div class="header-down"  v-if="!getUrlParam('source')">
             <div class="header-down-text">
                 <span>{{t('headerTop.title')}}</span>
@@ -511,8 +529,8 @@ const handleScroll = () => {
 .box {
     width: 100%;
     height: 100%;
-    overflow: auto;
     background-color: #F3F4F6;
+    position: relative;
 }
 
 .down-box {

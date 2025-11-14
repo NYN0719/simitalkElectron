@@ -45,7 +45,7 @@ const handleFilterClick = (filterId) => {
     if (!selectedCommunityId.value) return
     
     const routeMap = {
-        2: { name: 'home' },
+        2: { name: 'communityHome' },
         3: { name: 'communityAdmin' },
         4: { name: 'communityList', params: { type: 'group' } },
         5: { name: 'communityList', params: { type: 'vip' } },

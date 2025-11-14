@@ -1,6 +1,7 @@
 // src/api/request.js
 import axios from 'axios'
 import CryptoJS from 'crypto-js'
+//未鉴权的
 
 // 创建 axios 实例
 const getBaseURL = () => {
@@ -32,8 +33,9 @@ service.interceptors.request.use(
     const timestamp = Date.now()
     const tsString = timestamp.toString()
     // 固定值+时间戳后面6位
-    const signatureBase = "zQLKydNXx6bcBF8b" + tsString.slice(-6)
+    const signatureBase = "sozL9D9XqNXG47sO" + tsString.slice(-6)
     const Authorization = CryptoJS.MD5(signatureBase).toString()
+    const key = 'nj1JegZ9Re0RkPFe'
     
     // 设置请求头
     config.headers["timestamp"] = timestamp
@@ -107,9 +109,9 @@ service.interceptors.request.use(
     // 根据paramsString是否有值来决定拼接方式
     let signatureBaseString
     if (paramsString) {
-      signatureBaseString = `${paramsString}&${Authorization}&${tsString}&rFLvZ42CjpvjZ2sV`
+      signatureBaseString = `${paramsString}&${Authorization}&${tsString}&${key}`
     } else {
-      signatureBaseString = `${Authorization}&${tsString}&rFLvZ42CjpvjZ2sV`
+      signatureBaseString = `${Authorization}&${tsString}&${key}`
     }
     const signature = CryptoJS.MD5(signatureBaseString).toString()
     
