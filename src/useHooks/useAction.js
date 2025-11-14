@@ -2,6 +2,8 @@ import { getElectronToken } from '../utils/entrance'
 import { getSource } from '../utils/entrance'
 import { SOURCE } from '@/constants'
 import { showDialog } from '@/utils/confirmDialog'
+import { useRouter} from 'vue-router'
+
 
 
 /**
@@ -13,6 +15,7 @@ import { showDialog } from '@/utils/confirmDialog'
 export default function useAction() {
     const token = getElectronToken()
     const source = getSource()
+    const router = useRouter() 
 
     const goDownload = (communityId = null) => {
         let downloadUrl = 'https://simitalk.top/appdownload'
@@ -59,11 +62,19 @@ export default function useAction() {
         return 'unlike'
     }
     // 发布
-    const handleActionPublish = async () => {
+    const handleActionPublish = async (type,id) => {
         switch (source) {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
                 if (token) {
                     // 跳转发布页面
+                    const query = { type }
+                    if (id) {
+                        query.communityId = id
+                    }
+                    router.push({
+                        name: 'releaseArticle',
+                        query
+                    })
                 }
                 break
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST:

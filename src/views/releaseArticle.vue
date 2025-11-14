@@ -59,12 +59,12 @@ const removeImage = (index) => {
   selectedImages.value.splice(index, 1)
 }
 
-// 拖拽开始
+// 拖拽开始（PC端）
 const handleDragStart = (index) => {
   draggedIndex.value = index
 }
 
-// 拖拽进入
+// 拖拽进入（PC端）
 const handleDragEnter = (index) => {
   if (draggedIndex.value === null || draggedIndex.value === index) return
   
@@ -74,8 +74,47 @@ const handleDragEnter = (index) => {
   draggedIndex.value = index
 }
 
-// 拖拽结束
+// 拖拽结束（PC端）
 const handleDragEnd = () => {
+  draggedIndex.value = null
+}
+
+// 触摸开始（移动端）
+const touchStartX = ref(0)
+const touchStartY = ref(0)
+const touchStartIndex = ref(null)
+
+const handleTouchStart = (index, event) => {
+  touchStartIndex.value = index
+  draggedIndex.value = index
+  touchStartX.value = event.touches[0].clientX
+  touchStartY.value = event.touches[0].clientY
+}
+
+// 触摸移动（移动端）
+const handleTouchMove = (event) => {
+  if (touchStartIndex.value === null) return
+  
+  event.preventDefault()
+  const touch = event.touches[0]
+  const element = document.elementFromPoint(touch.clientX, touch.clientY)
+  
+  if (element && element.closest('.image-preview-item')) {
+    const items = Array.from(document.querySelectorAll('.image-preview-item'))
+    const targetIndex = items.indexOf(element.closest('.image-preview-item'))
+    
+    if (targetIndex !== -1 && targetIndex !== draggedIndex.value) {
+      const draggedItem = selectedImages.value[draggedIndex.value]
+      selectedImages.value.splice(draggedIndex.value, 1)
+      selectedImages.value.splice(targetIndex, 0, draggedItem)
+      draggedIndex.value = targetIndex
+    }
+  }
+}
+
+// 触摸结束（移动端）
+const handleTouchEnd = () => {
+  touchStartIndex.value = null
   draggedIndex.value = null
 }
 
@@ -154,11 +193,15 @@ onMounted(() => {
           v-for="(image, index) in selectedImages"
           :key="index"
           class="image-preview-item"
+          :class="{ 'dragging': draggedIndex === index }"
           draggable="true"
           @dragstart="handleDragStart(index)"
           @dragenter="handleDragEnter(index)"
           @dragend="handleDragEnd"
           @dragover.prevent
+          @touchstart="handleTouchStart(index, $event)"
+          @touchmove="handleTouchMove"
+          @touchend="handleTouchEnd"
         >
           <img :src="image" class="preview-img" />
           <div class="delete-icon" @click.stop="removeImage(index)">×</div>
@@ -212,11 +255,6 @@ onMounted(() => {
             }"
             @click="handleSelectTopic(topic)"
           >
-            <!-- <img 
-              v-if="topic.isCreate" 
-              src="@/assets/images/add-icon.png" 
-              class="topic-add-icon" 
-            /> -->
             <span>{{ topic.name }}</span>
           </div>
         </div>
@@ -428,14 +466,16 @@ onMounted(() => {
 .image-preview-area {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
   margin-bottom: 16px;
 }
 
 .image-preview-item {
   position: relative;
-  width: 120px;
-  height: 120px;
+  width: calc((100% - 16px) / 3);
+  max-width: 140px;
+  max-height:140px ;
+  aspect-ratio: 1;
   border-radius: 8px;
   overflow: hidden;
   border: 2px solid transparent;
@@ -451,6 +491,12 @@ onMounted(() => {
 .image-preview-item:active {
   opacity: 0.7;
   cursor: grabbing;
+}
+
+.image-preview-item.dragging {
+  opacity: 0.5;
+  transform: scale(1.05);
+  z-index: 10;
 }
 
 .preview-img {
@@ -481,8 +527,8 @@ onMounted(() => {
 }
 
 .add-more-image {
-  width: 120px;
-  height: 120px;
+  width: calc((100% - 16px) / 3);
+  aspect-ratio: 1;
   border: 2px dashed #d0d0d0;
   border-radius: 8px;
   display: flex;

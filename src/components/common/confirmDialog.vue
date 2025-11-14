@@ -167,7 +167,7 @@ const handleCancel = () => {
 .confirm-dialog {
   border-radius: 20px !important;
   /* 最大500px 60% */
-  width: 60% !important;
+  width: 70% !important;
   max-width: 500px !important;
 }
 </style>

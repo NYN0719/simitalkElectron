@@ -10,12 +10,42 @@ const setSource = () => {
     }
     return null
 }
-const checkElectronHasAuth = () => {
+const checkElectronHasAuth = (router) => {
     const source = getSource()
-    const token = getUrlParam('token') || localStorage.getItem('token')
+    const tokenFromUrl = getUrlParam('token')
+    const tokenFromStorage = localStorage.getItem('token')
+    const token = tokenFromUrl || tokenFromStorage
+    
     // 客户端
     if (source === SOURCE.INTERNATIONAL_SIMITALK_ELECTRON && token) {
         localStorage.setItem('token', token)
+        
+        // 如果 token 来自 URL，则从 URL 中移除
+        if (tokenFromUrl && router) {
+            try {
+                
+                // 使用 Vue Router 的方式移除 token 参数
+                const currentRoute = router.currentRoute.value
+                const query = { ...currentRoute.query }
+                delete query.token
+                // 使用 router.replace 更新 URL
+                router.replace({
+                    path: currentRoute.path,
+                    query: query,
+                    hash: currentRoute.hash
+                }).then(() => {
+                    console.log('URL 更新完成')
+                }).catch(err => {
+                    // 忽略导航重复错误
+                    if (err.name !== 'NavigationDuplicated') {
+                        console.error('移除 token 参数失败:', err)
+                    }
+                })
+            } catch (error) {
+                console.error('移除 token 参数失败:', error)
+            }
+        }
+        
         return true
     }
     localStorage.removeItem('token')

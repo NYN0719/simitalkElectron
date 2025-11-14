@@ -62,6 +62,12 @@ initOssBaseUrl().finally(() => {
     }
     setSource()
     checkElectronHasAuth()
+    
+    // 在 router ready 后移除 token
+    router.isReady().then(() => {
+        checkElectronHasAuth(router)
+    })
+    
     app.mount('#app')
 })
 
