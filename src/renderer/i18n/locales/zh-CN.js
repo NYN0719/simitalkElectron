@@ -185,7 +185,7 @@ export default {
             voiceStatus4: "忙线中",
             voiceStatus5: "已取消",
             voiceStatus6: "未应答",
-            voiceStatus7: `通话时长: {time}`,
+            voiceStatus7: "通话中断",
             voiceStatus8: `通话时长: {time}`,
             voiceStatus9: `通话时长: {time}`,
             voiceStatus10: "已在其它设备接听",
