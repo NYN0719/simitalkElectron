@@ -70,6 +70,11 @@ const routes = [
         return next()
       }
     }
+  },
+  {
+    path:'/releaseArticle',
+    name: 'releaseArticle',
+    component: () => import('../views/releaseArticle.vue')
   }
 ]
 
