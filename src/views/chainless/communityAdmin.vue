@@ -12,7 +12,8 @@ import UserProfileHeader from '@/components/personalCenter/userProfileHeader.vue
 import UserDynamics from '@/components/personalCenter/userDynamics.vue'
 import ScrollButtons from '@/components/common/ScrollButtons.vue'
 import headerNav from '@/components/common/headerNav.vue'
-
+import useAction from '@/useHooks/useAction.js'
+const { handleActionFollow } = useAction()  
 
 const route = useRoute()
 const router = useRouter()
@@ -507,10 +508,11 @@ const goToCommunity = (community) => {
 }
 
 // 关注/取消关注
-const handleFollow = () => {
+const handleFollow = (item) => {
     // TODO: 调用API更新关注状态
-    console.log('点击关注按钮')
-    goDownload()
+    console.log('点击关注按钮',item)
+    // goDownload()
+    handleActionFollow({communityId:communityId.value,userId:userInfo.value.userId})
 }
 
 // 打开菜单

@@ -3,8 +3,9 @@ import { ref, onMounted, onUnmounted, nextTick, watch, computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { getTopicList, getCommunityListNew } from "@/api/home";
-import { BASE_OSS_URL } from "@/config";
 import postCard from "./components/postCard.vue";
+import useAction from '@/useHooks/useAction.js'
+const { handleActionFollow } = useAction()
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
@@ -194,8 +195,9 @@ const goToPersonalCenter = (item) => {
 
 // 处理关注按钮 - 改为跳转到下载页面（与 homeView 保持一致）
 const handleFollow = (item) => {
-  goDownload(item.articleId);
-};
+    console.log('点击关注按钮',item)
+    handleActionFollow({communityId:item.communityId,userId:item.userId})
+}
 
 // 处理菜单按钮 - 改为跳转到下载页面（与 homeView 保持一致）
 const handleMenu = (item) => {
@@ -301,7 +303,7 @@ const headerTop = computed(() => {
       </div>
       <div class="more-topic" @click="goToTopicPage">更多</div>
     </div>
-    <div class="square-content">
+    <div class="square-content" v-if="communityDataList.length>0">
       <postCard
         v-for="(item, index) in communityDataList"
         :key="index"
@@ -321,40 +323,10 @@ const headerTop = computed(() => {
         <span class="loading-text">加载更多...</span>
       </div>
     </div>
+    <div class="communityemptyList" v-else>
+        <div class="empty-content">暂无更多数据</div>
+    </div>
   </div>
-
-  <!-- 图片预览弹窗 -->
-  <!-- <transition name="fade">
-        <div v-if="showImagePreview" class="preview-mask" @click.self="closeImagePreview">
-            <div class="preview-container" 
-                 @touchstart="handleTouchStart"
-                 @touchmove="handleTouchMove"
-                 @touchend="handleTouchEnd">
-                <img :src="previewImageUrl" class="preview-img" @click.stop />
-                
-                <button v-if="previewImageList.length > 1" 
-                        class="preview-nav preview-prev" 
-                        @click="switchImage('prev')"
-                        @touchstart.stop>
-                    ‹
-                </button>
-                <button v-if="previewImageList.length > 1" 
-                        class="preview-nav preview-next" 
-                        @click="switchImage('next')"
-                        @touchstart.stop>
-                    ›
-                </button>
-                <div v-if="previewImageList.length > 1" class="preview-indicators">
-                    <span v-for="(img, index) in previewImageList" 
-                          :key="index"
-                          :class="['indicator', { active: index === currentPreviewIndex }]"
-                          @click="currentPreviewIndex = index; previewImageUrl = img">
-                    </span>
-                </div>
-                <button class="preview-close" @click="closeImagePreview">×</button>
-            </div>
-        </div>
-    </transition> -->
 </template>
 
 <style scoped>
@@ -620,4 +592,11 @@ const headerTop = computed(() => {
 .fade-leave-to {
   opacity: 0;
 }
+.communityemptyList{
+    height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.empty-content{color: #000;}
 </style>

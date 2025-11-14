@@ -7,13 +7,12 @@ import allCommunity from '@/components/overView/allCommunity.vue'
 import HeaderTop from '@/components/common/HeaderTop.vue'
 import ScrollButtons from '@/components/common/ScrollButtons.vue'
 import LoginDialog from '@/components/common/LoginDialog.vue'
+import useAction from '@/useHooks/useAction.js'
+const { handleActionPublish } = useAction()
 const { t } = useI18n()
 
 // 当前选中的标签：'square' 或 'community'
 const activeTab = ref('square')
-
-// 登录弹窗控制
-const showLoginDialog = ref(false)
 
 // 切换标签
 const switchTab = (tab) => {
@@ -33,19 +32,9 @@ const headerTop = computed(() => {
 
 // 处理发布按钮点击
 const handlePublishClick = () => {
-    showLoginDialog.value = true
+    handleActionPublish()
 }
 
-// 处理登录确认
-const handleLoginConfirm = () => {
-    console.log('用户点击登录')
-    // 这里可以添加登录逻辑
-}
-
-// 处理登录取消
-const handleLoginCancel = () => {
-    console.log('用户取消登录')
-}
 
 </script>
 
@@ -85,15 +74,6 @@ const handleLoginCancel = () => {
         <!-- 滚动按钮 -->
         <ScrollButtons />
         
-        <!-- 登录弹窗 -->
-        <LoginDialog 
-            v-model:visible="showLoginDialog"
-            message="游客模式不支持此类操作，请登录后在进行操作"
-            confirm-text="登录"
-            cancel-text="取消"
-            @confirm="handleLoginConfirm"
-            @cancel="handleLoginCancel"
-        />
     </div>
 </template>
 

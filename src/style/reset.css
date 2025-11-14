@@ -158,6 +158,7 @@ textarea {
 html {
   /* 预留滚动条空间，防止滚动条出现/消失时导致布局抖动 */
   scrollbar-gutter: stable;
+  min-width: 400px;
 }
 
 html,

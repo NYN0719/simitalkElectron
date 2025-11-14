@@ -22,6 +22,8 @@ const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const appSource = localStorage.getItem('appSource')
+import useAction from '@/useHooks/useAction.js'
+const { handleActionFollow } = useAction()
 
 // ==================== 2. 社区信息相关 ====================
 // 社区导航配置（静态数据）
