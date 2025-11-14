@@ -1771,6 +1771,8 @@ const handleScroll = () => {
 
 .community-info {
     margin-left: 10px;
+    flex: 1;
+    min-width: 0;
 }
 
 .community-name {
@@ -1780,6 +1782,10 @@ const handleScroll = () => {
     font-style: normal;
     font-weight: 500;
     line-height: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
 }
 
 .people-info {
