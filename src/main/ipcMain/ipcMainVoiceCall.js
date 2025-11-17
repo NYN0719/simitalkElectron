@@ -1,4 +1,4 @@
-import {ipcMain, app, systemPreferences, powerMonitor} from 'electron';
+import {ipcMain, app, systemPreferences, powerMonitor, BrowserWindow} from 'electron';
 import windowManager from '../utils/windowManager';
 import { getState } from "../ele-store";
 import { sendMsg } from "../socket/index.js";
@@ -100,7 +100,9 @@ ipcMain.on('voice-call-stop', async (event, data) => {
                 time: 0,
                 isNew: false
             });
-            voiceCall.window.destroy();
+            const senderWindow = BrowserWindow.fromWebContents(event.sender);
+            senderWindow.destroy();
+            // voiceCall.window.destroy();
             
             return;
         }
@@ -115,7 +117,8 @@ ipcMain.on('voice-call-stop', async (event, data) => {
     }catch(e){
         console.error('voice-call-stop error', e);
     }
-    voiceCall.window.destroy();
+    const senderWindow = BrowserWindow.fromWebContents(event.sender);
+    senderWindow.destroy();
 })
 
 ipcMain.on('voice-call-accept', async (event, data) => {
