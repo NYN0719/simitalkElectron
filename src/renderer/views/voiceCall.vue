@@ -55,7 +55,7 @@
                         </div>
                     </el-popover>
                 </div>
-                <div @click="cancelCall">
+                <div @click="cancelCall({force: true})">
                     <div class="icon">
                         <img :src="rejectIcon" >
                     </div>
@@ -109,7 +109,7 @@
                 <div class="d1">{{getI18nPath('endCall')}}</div>
                 <div class="d2">{{getI18nPath('closeWindowToEndCall')}}</div>
                 <div class="buttons" slot="footer">
-                    <el-button type="primary" @click="cancelCall">{{getI18nPath('endCall')}}</el-button>
+                    <el-button type="primary" @click="cancelCall({force: true})">{{getI18nPath('endCall')}}</el-button>
                     <el-button  type="text" @click="dialogVisible = false">{{getI18nPath('cancel')}}</el-button>
                 </div>
             </div>
@@ -515,7 +515,7 @@ function acceptCall(){
     startCountTime();
 }
 
-async function cancelCall(){
+async function cancelCall({force = false} = {}){
     console.trace("voice: cancelCall");
     if (timeInterval) {
         clearInterval(timeInterval);
@@ -539,7 +539,8 @@ async function cancelCall(){
     
     ipcRenderer.send("voice-call-stop",{
         time: time.value,
-        isAccept: isAccept.value
+        isAccept: isAccept.value,
+        forceSendMsg: force
     })
 }
 

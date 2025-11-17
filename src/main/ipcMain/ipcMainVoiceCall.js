@@ -104,7 +104,7 @@ ipcMain.on('voice-call-stop', async (event, data) => {
             
             return;
         }
-        if (data.time && data.time > 0) {
+        if (data.time && data.time > 0 && !data.forceSendMsg) {
             voiceCall.updateLocalData({ callState: data.state || 8, callTime: data.time });
             voiceCall.sendMessage({
                 state: data.state || 8,
@@ -390,6 +390,11 @@ export async function handleVoiceCallMessage(message) {
             await ChatManager.insertChatData({ ...msgData, sessionID: message.sendUserId, chatType: 0 })
             pushDataChat({ msgData, thirdID: message.sendUserId, isSelf: false })
             await setSession(message,1,true);
+            if(voiceCall && voiceCall.thirdID === message.sendUserId){
+                voiceCall.clearTimeoutTimer();
+                voiceCall.window && voiceCall.window.destroy();
+                voiceCall = null;
+            }
 
             // if(voiceCall && voiceCall.isOnCall && voiceCall.thirdID === message.clientTableId) {
                 break;
