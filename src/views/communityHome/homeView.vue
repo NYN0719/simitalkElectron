@@ -1725,6 +1725,9 @@ const handleUserClick = (item) => {
     cursor: pointer;
 }
 
+.filter-menu { 
+    cursor: pointer;
+}
 .filter-menu.active {
     color: #3D8AF5;
     font-weight: bold;
@@ -1919,6 +1922,7 @@ const handleUserClick = (item) => {
     font-weight: 400;
     line-height: normal;
     white-space: nowrap;
+    cursor: pointer;
 }
 
 .card-top {

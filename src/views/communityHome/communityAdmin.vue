@@ -11,6 +11,7 @@ import UserProfileHeader from '@/components/personalCenter/userProfileHeader.vue
 import UserDynamics from '@/components/personalCenter/userDynamics.vue'
 import ScrollButtons from '@/components/common/ScrollButtons.vue'
 import headerNav from '@/components/common/headerNav.vue'
+import AuthUserName from '@/components/common/AuthUserName.vue'
 import useAction from '@/useHooks/useAction.js'
 const { handleActionFollow } = useAction()  
 
@@ -563,8 +564,13 @@ const switchSort = (sort) => {
                 <div class="community-list">
                     <div class="community-item" @click="goToCommunity(community)" v-for="(community, index) in myCommunityList" :key="community.id">
                         <img v-lazy="community.headUrl" class="community-icon">
-                        <div class="community-name" :title="community.name">
-                            {{ community.name }}
+                        <div class="community-name-wrapper">
+                            <AuthUserName 
+                                :userNick="community.name" 
+                                :userId="community.id"
+                                :authType="'community'"
+                                size="small"
+                            />
                         </div>
                     </div>
                 </div>
@@ -604,26 +610,6 @@ const switchSort = (sort) => {
     position: relative;
 }
 
-.header {
-    width: 100px;
-    height: 100px;
-    margin-right: 20px;
-}
-.cid{
-    color: #999;
-    font-family: Roboto;
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: normal;
-}
-.avatar {
-    width: 100%;
-    height: 100%;
-    border-radius: 10px;
-}
-
-/* 用户信息卡片样式 */
 .user-card {
     display: flex;
     flex-direction: column;
@@ -632,7 +618,6 @@ const switchSort = (sort) => {
     padding: 20px 16px;
     background-color: #FFFFFF;
 }
-
 .user-bio {
     width: 100%;
     color: #1A1A1A;
@@ -645,84 +630,7 @@ const switchSort = (sort) => {
 }
 
 /* 保留旧样式以防其他地方使用 */
-.people-info {
-    display: flex;
-    align-items: center;
-    width: 95%;
-    margin: 0 auto;
-    padding-top: 15px;
-}
-.mark{
-    display: flex;
-    align-items: center;
-    border: 1px solid #3D8AF5;
-    border-radius: 30px;
-    padding: 2px 4px;
-    width: fit-content;
-}
 
-.mark-img{
-    width: 18px;
-    height: 18px;
-    margin-right: 4px;
-}
-
-/* 卡片中的认证标识样式调整 */
-.name-time .mark {
-    padding: 1px 3px;
-    border-radius: 20px;
-}
-
-.name-time .mark-img {
-    width: 14px;
-    height: 14px;
-    margin-right: 3px;
-}
-
-.cid-name{
-    color: #000;
-    font-family: Roboto;
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: normal;
-}
-.sign {
-    width: 95%;
-    margin: 0 auto;
-    margin-top: 20px;
-}
-
-.community-info {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 10px;
-    gap: 40px;
-}
-.info{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-.number{
-    color: #000;
-    text-align: center;
-    font-family: Roboto;
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: normal;
-}
-.number-text{
-    color: #000;
-font-family: Roboto;
-font-size: 14px;
-font-style: normal;
-font-weight: 400;
-line-height: normal;
-}
 .icon {
     width: 100%;
     display: flex;
@@ -763,18 +671,6 @@ line-height: normal;
     font-style: normal;
     font-weight: 500;
 }
-.see-more{
-    color: #838993;
-font-family: "PingFang SC";
-font-size: 16px;
-font-style: normal;
-font-weight: 400;
-line-height: normal;
-}
-.right-img{
-    width: 12px;
-    height: 12px;
-}
 .community-list {
     width: 100%;
     margin: 0 auto;
@@ -804,6 +700,7 @@ line-height: normal;
     min-width: 80px;
     max-width: 80px;
     white-space: nowrap;
+    cursor: pointer;
 }
 
 .community-icon {
@@ -812,327 +709,34 @@ line-height: normal;
     border-radius: 10px;
 }
 
-.community-name {
-    color: #000;
+.community-name-wrapper {
     text-align: center;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "Helvetica Neue";
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
     margin-top: 5px;
-    white-space: nowrap;
-
-    text-overflow: ellipsis;
     width: 100%;
     overflow: hidden;
 }
 
-.tab-content {
-    display: flex;
+.community-name-wrapper .auth-user-name {
     width: 100%;
-    margin: 0 auto;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px;
-    background: #F1F1F1;
-}
-
-.tab-left {
-    color: #000;
-    text-align: center;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "Helvetica Neue";
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 21.154px;
-}
-
-.time {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    cursor: pointer;
-}
-
-.time-text {
-    color: #000;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "Helvetica Neue";
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 21.154px;
-}
-
-.down-arrow {
-    width: 11px;
-    height: 6px;
-}
-
-.filter-mask {
-    position: fixed;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.05);
-    z-index: 1000;
-    display: flex;
-    align-items: flex-end;
     justify-content: center;
 }
 
-.filter {
-    width: 100vw;
-    background: #fff;
-    border-radius: 30px 30px 0 0;
-    box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.08);
-    padding: 10px 0 24px 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    animation: none;
-    max-width: 768px;
-    margin: 0 auto;
-    gap: 25px;
+.community-name-wrapper .group-auth {
+    justify-content: center;
 }
 
-.fileter-line {
-    background-color: #6E6E6E;
-    width: 9%;
-    height: 4px;
-    border-radius: 10px;
-}
-
-.filter-menu {
+.community-name-wrapper .name {
     color: #000;
     font-feature-settings: 'liga' off, 'clig' off;
     font-family: "Helvetica Neue";
-    font-size: 16px;
+    font-size: 14px;
     font-style: normal;
     font-weight: 400;
-    padding: 15px 0;
-    cursor: pointer;
-    width: 85%;
-    text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
 }
 
-.filter-menu.active {
-    color: #3D8AF5;
-    font-weight: bold;
-}
-
-.cancel {
-    display: flex;
-    background-color: #EDEDED;
-    border-radius: 20px;
-    width: 85%;
-    align-items: center;
-    justify-content: center;
-    padding: 10px 0px;
-    cursor: pointer;
-}
-
-/* 触底加载指示器样式 */
-.load-more-indicator {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 20px;
-    color: #666;
-    font-size: 14px;
-}
-
-.loading-spinner {
-    width: 16px;
-    height: 16px;
-    border: 2px solid #f3f3f3;
-    border-top: 2px solid #007bff;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-.no-more-data {
-    text-align: center;
-    padding: 20px;
-    color: #999;
-    font-size: 14px;
-}
-
-.fade-enter-active,
-.fade-leave-active {
-    transition: opacity 0.3s;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-    opacity: 0;
-}
-
-/* 进入和离开动画 */
-.slide-up-enter-active,
-.slide-up-leave-active {
-    transition: transform 0.3s cubic-bezier(.25, .8, .25, 1), opacity 0.3s;
-}
-
-.slide-up-enter-from,
-.slide-up-leave-to {
-    transform: translateY(100%);
-    opacity: 0;
-}
-
-.slide-up-enter-to,
-.slide-up-leave-from {
-    transform: translateY(0);
-    opacity: 1;
-}
-
-/* Card 相关样式 - 与 homeView.vue 保持一致 */
-.card {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 95%;
-    margin: 0 auto;
-}
-
-.card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    margin-top: 10px;
-}
-
-.personal-info {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.name-time {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 2px;
-}
-
-.avatar-img {
-    width: 50px;
-    height: 50px;
-    border-radius: 10px;
-}
-
-.name {
-    color: #000;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "Helvetica Neue";
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 700;
-}
-
-.card-time {
-    color: #6E6E6E;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "Helvetica Neue";
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 400;
-}
-
-.follow-info {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 5px;
-}
-
-.follow-btn {
-    display: flex;
-    border-radius: 19px;
-    border: 1px solid #3D8AF5;
-    background: #3D8AF5;
-    padding: 5px 10px;
-    justify-content: center;
-    align-items: center;
-}
-
-.follow-text {
-    color: #FFF;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: Inter;
-    font-size: 15px;
-    font-style: normal;
-    font-weight: 500;
-}
-.card-mark{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    margin-top: 8px;
-}
-.mark-time{
-    display: flex;
-    align-items: center;
-    margin-right: 2px;
-}
-.communityMark{
-    width: 12px;
-    height: 12px;
-}
-.card-menu-icon {
-    margin-top: 4px;
-}
-
-.card-menu-img {
-    width: 24px;
-    height: 24px;
-}
-
-.card-text {
-    /* display: flex; */
-    justify-content: flex-start;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    width: 100%;
-    margin-top: 10px;
-}
-
-.card-text-content {
-    color: #1A1A1A;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: Helvetica;
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 20px;
-    /* 137.5% */
-    word-break: break-word;
-    /* 或者 break-all，不含空格的字符串也可断行 */
-    overflow-wrap: anywhere;
-    /* 更激进的断行，现代浏览器支持更好 */
-    box-sizing: border-box;
-    /* 避免未来加内边距时的视觉超宽 */
-    max-width: 100%;
-    /* 进一步限制 */
-}
-
-.more-text {
-    color: #3D8AF5;
-    cursor: pointer;
-}
 
 .text-link {
     color: #3D8AF5;
@@ -1141,258 +745,6 @@ line-height: normal;
     word-break: break-all;
     font-size: inherit;
     font-family: inherit;
-}
-
-.card-text-topic {
-    color: #3D8AF5;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: Helvetica;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    margin-top: 5px;
-    border-radius: 47px;
-    border: 1px solid rgba(61, 138, 245, 0.30);
-    width: fit-content;
-    padding: 6px;
-    display: flex;
-    align-items: center;
-}
-
-.Newtopic {
-    color: #fff;
-    background-color: #3D8AF5;
-    border-radius: 50%;
-    width: fit-content;
-    padding: 2px 6px;
-    font-size: 14px;
-    margin-right: 2px;
-}
-
-.card-img {
-    display: flex;
-    margin-top: 20px;
-    width: 100%;
-    max-height: 400px;
-    min-height: 400px;
-    cursor: pointer;
-}
-
-/* 单张图片样式 */
-.single-image {
-    width: 100%;
-}
-
-.card-img-icon {
-    width: 100%;
-    object-fit: cover;
-    border-radius: 8px;
-    height: 100%;
-}
-
-/* 两张图片样式：左右平分 */
-.two-images {
-    display: flex;
-    gap: 2px;
-    width: 100%;
-}
-
-.two-img-item {
-    width: 50%;
-    object-fit: cover;
-}
-
-.two-img-item:first-child {
-    border-radius: 8px 0 0 8px;
-}
-
-.two-img-item:last-child {
-    border-radius: 0 8px 8px 0;
-}
-
-/* 三张图片样式：左边一张大图，右边两张小图上下排列 */
-.three-images {
-    display: flex;
-    gap: 2px;
-    width: 100%;
-    height: 400px;
-}
-
-.three-left {
-    width: 50%;
-}
-
-.three-left-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 8px 0 0 8px;
-}
-
-.three-right {
-    width: 50%;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.three-right-img {
-    height: 50%;
-    width: 100%;
-    object-fit: cover;
-}
-
-.three-right-img:first-child {
-    border-radius: 0 8px 0 0;
-}
-
-.three-right-img:last-child {
-    border-radius: 0 0 8px 0;
-}
-
-/* 四张及以上图片样式：2x2网格 */
-.four-plus-images {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    width: 100%;
-}
-
-.grid-row {
-    display: flex;
-    gap: 2px;
-    height: 50%;
-}
-
-.grid-img {
-    width: 50%;
-    object-fit: cover;
-}
-
-.grid-row:first-child .grid-img:first-child {
-    border-radius: 8px 0 0 0;
-}
-
-.grid-row:first-child .grid-img:last-child {
-    border-radius: 0 8px 0 0;
-}
-
-.grid-row:last-child .grid-img:first-child {
-    border-radius: 0 0 0 8px;
-}
-
-.grid-row:last-child .grid-img:last-child {
-    border-radius: 0 0 8px 0;
-}
-
-.more-images-overlay {
-    position: relative;
-    width: 50%;
-}
-
-.grid-img-bg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 0 0 8px 0;
-}
-
-.overlay-content {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0 0 8px 0;
-}
-
-.more-count {
-    color: #fff;
-    font-size: 24px;
-    font-weight: bold;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-}
-
-.card-group {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    background-color: #F1F1F1;
-    width: 100%;
-    margin-top: 8px;
-    border-radius: 8px;
-}
-
-.group-info {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background-color: #F1F1F1;
-    margin-left: 10px;
-    width: 95%;
-    padding: 5px 0px;
-}
-
-.group-head {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-}
-
-.group-name {
-    display: flex;
-    align-items: center;
-}
-
-.group-avatar {
-    width: 37px;
-    height: 37px;
-    border-radius: 10px;
-}
-
-.group-name {
-    margin-left: 10px;
-}
-
-.group-num {
-    display: flex;
-    align-items: center;
-}
-
-.group1, .group2 {
-    width: 16px;
-    height: 16px;
-}
-
-.card-menu {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    padding: 10px 0px;
-}
-
-.menu-div {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    cursor: pointer;
-    padding: 5px;
-}
-
-.menu-icon {
-    width: 24px;
-    height: 24px;
-}
-
-.menu-text {
-    font-size: 14px;
-    color: #000;
-    font-weight: 500;
 }
 
 .line {
@@ -1430,5 +782,13 @@ line-height: normal;
     white-space: nowrap;
     pointer-events: auto;
     max-width: 80vw;
+}
+</style>
+
+<style>
+/* 全局样式 - 确保认证组件样式正确显示 */
+.search-highlight {
+    color: #3d8af5 !important;
+    font-weight: 500 !important;
 }
 </style>

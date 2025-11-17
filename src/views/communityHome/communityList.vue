@@ -649,6 +649,7 @@ watch(
   width: 14px;
   height: 14px;
   margin-right: 5px;
+  cursor: pointer;
 }
 .title {
   color: #000;

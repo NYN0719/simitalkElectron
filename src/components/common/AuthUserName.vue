@@ -191,7 +191,7 @@ const useHtml = computed(() => {
 }
 
 .group-auth .name {
-    /* flex: 1; */
+    flex: 1;
     min-width: 0; /* 允许文本收缩 */
     overflow: hidden;
     text-overflow: ellipsis;
