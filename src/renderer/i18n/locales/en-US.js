@@ -280,6 +280,18 @@ export default {
             saveFailed: "Save failed",
             downOpen: "Please download first then open",
           },
+          contextMenuPreview: {
+            copy: "Copy",
+            save: "Save as",
+            forward: "Forward",
+            copySuccess: "Copy successful",
+            copyFailed: "Copy failed",
+            downSave: "Please download first then save",
+            saveSuccess: "Save successful",
+            saveFailed: "Save failed",
+            forwardTips: "Please download first then forward",
+            forwardMessageTooLong: "Forward message too long, please re-select!",
+          },
           fileHebingMsg: {
             noFile: "File does not exist, please re-download",
           },
