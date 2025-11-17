@@ -56,6 +56,7 @@ import './ipcMain/ipcMainAddressBook';
 import './ipcMain/ipcMainAnnouncement';
 import './ipcMain/ipcMainFriendNotice';
 import './ipcMain/ipcMainReport';
+import './ipcMain/ipcMainThirdParty'; // 导入第三方内容IPC处理器
 import { registerMediaHandlers } from "./mediaManager";
 import { registerHotkeyIpcHandlers } from "./ipcMain/ipcMainHotKey.js";
 import "./appShortcuts.js"; // 导入应用内快捷键管理器

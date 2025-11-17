@@ -1171,6 +1171,12 @@ export default {
             loginPwd: "密码登录",
             back: "返回上一页",
             noFixPhone: "当前手机号无法修改",
+            community: "社区",
+            guestMode: "游客模式",
+            communityOpenError: "打开社区失败",
+            adminModule: "管理模块",
+            adminModuleError: "打开管理模块失败",
+            authRequired: "请先登录",
           },
         },
         searchWindow: {

@@ -1206,6 +1206,12 @@ export default {
             loginPwd: "Login",
             back: "Back",
             noFixPhone: "Current phone number cannot be changed.",
+            community: "Community",
+            guestMode: "Guest Mode",
+            communityOpenError: "Failed to open community",
+            adminModule: "Admin Module",
+            adminModuleError: "Failed to open admin module",
+            authRequired: "Please login first",
           },
         },
         searchWindow: {

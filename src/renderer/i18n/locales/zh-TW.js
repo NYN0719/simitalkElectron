@@ -1177,7 +1177,13 @@ export default {
             pwdNotMatch:'密碼不一致',
             loginPwd:'密碼登入',
              back:'回上一頁',
-            noFixPhone:'目前手機號無法修改'
+            noFixPhone:'目前手機號無法修改',
+            community: "社區",
+            guestMode: "遊客模式",
+            communityOpenError: "打開社區失敗",
+            adminModule: "管理模組",
+            adminModuleError: "打開管理模組失敗",
+            authRequired: "請先登錄"
           },
         },
         searchWindow: {
