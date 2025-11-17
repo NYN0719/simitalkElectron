@@ -1497,6 +1497,11 @@ watch(
       getGroupLogFromLocal();
       getGroupInfoWithUserList();
       sessionGG(newVal);
+      
+      // 会话切换时清空待发送的文件队列，防止文件发送到错误的会话
+      if (oldVal && oldVal !== newVal) {
+        changFileValue.value = [];
+      }
     }
   },
   {
