@@ -569,10 +569,11 @@ function handleImageError(event) {
 
 async function startHeartBeat(){
     if(!isSelf.value){
-        await useAsyncData("joinChatRoom", {
+        const res = await useAsyncData("joinChatRoom", {
             friendUserId: thirdID,
             callId,
         })
+        console.log("voice: joinChatRoom", JSON.stringify(res));
     }
     let errorCount = 0;
     setInterval(async () => {
