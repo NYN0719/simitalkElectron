@@ -93,7 +93,7 @@ export default {
       follow:'關注',
       noVipdata:'暫無大V數據',
       noMemberdata:'暫無成員數據',
-      member:'成員',
+      member:'社区成員',
     },
     personalCenter:{
       title:'個人中心',

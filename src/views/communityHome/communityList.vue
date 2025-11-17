@@ -28,6 +28,11 @@ const router = useRouter();
 const goDownload = () => {
   window.open("https://simitalk.top/appdownload", "_blank");
 };
+
+// 切换管理员折叠状态
+const toggleAdminCollapse = () => {
+  isAdminCollapsed.value = !isAdminCollapsed.value;
+};
 // 根据路由参数确定页面类型
 const pageType = ref(route.params.type || "member");
 
@@ -42,7 +47,6 @@ const loading = ref(false);
 const currentPage = ref(1);
 const hasNextPage = ref(false);
 const isLoadingMore = ref(false);
-
 // 群组分页状态
 const groupCurrentPage = ref(1);
 const groupHasNextPage = ref(false);
@@ -52,6 +56,21 @@ const isLoadingMoreGroups = ref(false);
 const vipCurrentPage = ref(1);
 const vipHasNextPage = ref(false);
 const isLoadingMoreVips = ref(false);
+
+// 管理员折叠状态
+const isAdminCollapsed = ref(false);
+
+// 搜索相关状态
+const searchKeyword = ref("");
+const originalMemberList = ref([]);
+let searchTimer = null;
+
+// 高亮文本处理函数
+const highlightText = (text, keyword) => {
+  if (!keyword || !text) return text;
+  const regex = new RegExp(`(${keyword})`, 'gi');
+  return text.replace(regex, '<span class="search-highlight">$1</span>');
+};
 
 // 根据页面类型显示不同的标题
 const pageTitle = computed(() => {
@@ -65,6 +84,79 @@ const pageTitle = computed(() => {
     default:
       return "社区成员";
   }
+});
+
+// 预处理成员列表，标记每个成员是否需要显示标题（性能优化）
+const processedMemberList = computed(() => {
+  let filteredList = memberList.value;
+  
+  // 如果有搜索关键词，进行过滤和高亮处理
+  if (searchKeyword.value.trim()) {
+    const keyword = searchKeyword.value.trim();
+    const keywordLower = keyword.toLowerCase();
+    
+    filteredList = memberList.value.filter(member => {
+      const userNick = (member.userNick || '').toLowerCase();
+      const cid = (member.cid || '').toString().toLowerCase();
+      
+      return userNick.includes(keywordLower) || 
+             cid.includes(keywordLower);
+    }).map(member => ({
+      ...member,
+      highlightedNick: highlightText(member.userNick || '', keyword),
+      highlightedCid: highlightText((member.cid || '').toString(), keyword)
+    }));
+  }
+  
+  const result = [];
+  let hasMasterTitle = false;
+  let hasDeputyTitle = false;
+  let hasMemberTitle = false;
+  
+  for (const member of filteredList) {
+    const processedMember = { ...member };
+    
+    // 判断是否需要显示标题
+    if (member.isMaster === 1 && !hasMasterTitle) {
+      processedMember.showMasterTitle = true;
+      hasMasterTitle = true;
+    }
+    
+    if (member.isDeputyMaster === 1 && !hasDeputyTitle) {
+      processedMember.showDeputyTitle = true;
+      hasDeputyTitle = true;
+    }
+    
+    if (member.isMaster === 0 && member.isDeputyMaster === 0 && !hasMemberTitle) {
+      processedMember.showMemberTitle = true;
+      hasMemberTitle = true;
+    }
+    
+    result.push(processedMember);
+  }
+  
+  return result;
+});
+
+// 预处理群组列表，支持搜索和高亮
+const processedGroupList = computed(() => {
+  let filteredList = groupList.value;
+  
+  // 如果有搜索关键词，进行过滤和高亮处理
+  if (searchKeyword.value.trim()) {
+    const keyword = searchKeyword.value.trim();
+    const keywordLower = keyword.toLowerCase();
+    
+    filteredList = groupList.value.filter(group => {
+      const groupName = (group.groupName || '').toLowerCase();
+      return groupName.includes(keywordLower);
+    }).map(group => ({
+      ...group,
+      highlightedGroupName: highlightText(group.groupName || '', keyword)
+    }));
+  }
+  
+  return filteredList;
 });
 
 // 获取社区群组列表
@@ -187,11 +279,24 @@ const fetchMemberList = async (isLoadMore = false) => {
       response.data.content?.data?.list
     ) {
        let arrList = response.data.content?.data?.list;
-        memberList.value = replaceOssInList(arrList, ["userHeadUrl"]);
+       arrList = replaceOssInList(arrList, ["userHeadUrl"]);
+      
+      // 获取统计数据
+      const contentData = response.data.content;
+      const masterNum = contentData.masterNum || 0;
+      const normalUserNum = contentData.normalUserNum || 0;
+      
+      // 将统计数据添加到每个成员对象中（用于显示）
+      arrList = arrList.map(member => ({
+        ...member,
+        masterNum,
+        normalUserNum
+      }));
+      
       if (isLoadMore) {
         memberList.value = [...memberList.value, ...arrList];
       } else {
-        memberList.value = newMembers;
+        memberList.value = arrList;
       }
 
       // 更新分页状态
@@ -247,6 +352,32 @@ const goBack = () => {
   router.go(-1);
 };
 
+// 搜索相关方法
+const onSearchInput = () => {
+  // 防抖处理，避免频繁搜索
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+  }
+  
+  searchTimer = setTimeout(() => {
+    // 搜索逻辑已在 processedMemberList 和 processedGroupList 计算属性中处理
+  }, 300);
+};
+
+const onSearchEnter = () => {
+  // 回车时立即搜索
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+  }
+};
+
+const clearSearch = () => {
+  searchKeyword.value = '';
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+  }
+};
+
 // 监听路由变化
 onMounted(async () => {
   if (route.params.type) {
@@ -269,9 +400,12 @@ onMounted(async () => {
   window.addEventListener("scroll", handleScroll);
 });
 
-// 组件卸载时清理滚动监听
+// 组件卸载时清理滚动监听和搜索定时器
 onUnmounted(() => {
   window.removeEventListener("scroll", handleScroll);
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+  }
 });
 
 // 监听路由参数变化，当 communityId 改变时重新获取数据
@@ -279,7 +413,6 @@ watch(
   () => route.query.communityId,
   async (newCommunityId, oldCommunityId) => {
     if (newCommunityId && newCommunityId !== oldCommunityId) {
-      console.log("社区ID变化，重新加载列表数据:", newCommunityId);
       // 根据类型重新请求对应接口
       if (pageType.value === "group") {
         await fetchGroupList();
@@ -303,17 +436,54 @@ watch(
           {{ pageTitle }}
         </div>
       </div>
+      <div class="search" v-if="pageType === 'member' || pageType === 'group'">
+        <div class="search-container">
+          <div class="search-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21 21L16.514 16.506L21 21ZM19 10.5C19 15.194 15.194 19 10.5 19C5.806 19 2 15.194 2 10.5C2 5.806 5.806 2 10.5 2C15.194 2 19 5.806 19 10.5Z" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <input 
+            type="text" 
+            :placeholder="pageType === 'group' ? '搜索群名称' : '搜索用户昵称或ID'" 
+            v-model="searchKeyword"
+            @input="onSearchInput"
+            @keyup.enter="onSearchEnter"
+            class="search-input"
+          >
+          <div 
+            v-if="searchKeyword" 
+            class="clear-icon" 
+            @click="clearSearch"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 6L6 18M6 6L18 18" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
       <div class="list">
         <!-- 群组类型显示 -->
-        <CommunityListItem
-          v-if="pageType === 'group'"
-          v-for="group in groupList"
-          :key="group.id"
-          :item="group"
-          type="group"
-          @click-item="goDownload"
-          @click-action="goDownload"
-        />
+        <template v-if="pageType === 'group'">
+          <!-- 搜索结果为空提示 -->
+          <div 
+            v-if="searchKeyword.trim() && processedGroupList.length === 0 && !loading" 
+            class="search-empty"
+          >
+            <div class="search-empty-icon">🔍</div>
+            <div class="search-empty-text">未找到相关群组</div>
+            <div class="search-empty-tip">请尝试其他关键词</div>
+          </div>
+          
+          <CommunityListItem
+            v-for="group in processedGroupList"
+            :key="group.id"
+            :item="group"
+            type="group"
+            @click-item="goDownload"
+            @click-action="goDownload"
+          />
+        </template>
 
         <!-- VIP类型显示 -->
         <CommunityListItem
@@ -327,15 +497,28 @@ watch(
         />
 
         <!-- 成员类型显示 -->
-        <CommunityListItem
-          v-else-if="pageType === 'member'"
-          v-for="member in memberList"
-          :key="member.id"
-          :item="member"
-          type="member"
-          @click-item="goDownload"
-          @click-action="goDownload"
-        />
+        <template v-else-if="pageType === 'member'">
+          <!-- 搜索结果为空提示 -->
+          <div 
+            v-if="searchKeyword.trim() && processedMemberList.length === 0 && !loading" 
+            class="search-empty"
+          >
+            <div class="search-empty-icon">🔍</div>
+            <div class="search-empty-text">未找到相关用户</div>
+            <div class="search-empty-tip">请尝试其他关键词</div>
+          </div>
+          
+          <CommunityListItem
+            v-for="member in processedMemberList"
+            :key="member.id"
+            :item="member"
+            :isAdminCollapsed="isAdminCollapsed"
+            :onToggleAdminCollapse="toggleAdminCollapse"
+            type="member"
+            @click-item="goDownload"
+            @click-action="goDownload"
+          />
+        </template>
 
         <!-- 加载状态显示 -->
         <div
@@ -481,10 +664,10 @@ watch(
   align-items: center;
   flex-direction: column;
   justify-content: center;
-  width: 95%;
+  width: 100%;
   margin: 0 auto;
   margin-top: 20px;
-  gap: 15px;
+
 }
 
 .loading-item,
@@ -507,5 +690,93 @@ watch(
 
 .no-more-item {
   color: #ccc;
+}
+
+/* 搜索框样式 */
+.search {
+  padding: 0 2.5%;
+  margin-bottom: 10px;
+}
+
+.search-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #f5f5f5;
+  border-radius: 10px;
+  padding: 8px 16px;
+  margin-top: 10px;
+}
+
+.search-icon {
+  display: flex;
+  align-items: center;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+  color: #333;
+  font-family: "PingFang SC";
+}
+
+.search-input::placeholder {
+  color: #999;
+  font-size: 14px;
+}
+
+.clear-icon {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 2px;
+  margin-left: 8px;
+  flex-shrink: 0;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.clear-icon:hover {
+  opacity: 1;
+}
+
+/* 搜索结果为空样式 */
+.search-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: #999;
+  font-family: "PingFang SC";
+}
+
+.search-empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.6;
+}
+
+.search-empty-text {
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 8px;
+  color: #666;
+}
+
+.search-empty-tip {
+  font-size: 14px;
+  color: #999;
+}
+
+/* 搜索高亮样式 */
+.search-highlight {
+  color: #3d8af5;
+  font-weight: 500;
 }
 </style>

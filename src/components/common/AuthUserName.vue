@@ -5,8 +5,15 @@
             <span 
                 class="name" 
                 :class="{ 'name--small': size === 'small' }"
+                v-if="useHtml"
+                v-html="displayName"
+            ></span>
+            <span 
+                class="name" 
+                :class="{ 'name--small': size === 'small' }"
+                v-else
             >
-                {{ userNick }}
+                {{ displayName }}
             </span>
             <img v-if="matchedAuth" v-lazy="matchedAuth.iconUrl" class="group-icon" :class="{ 'group-icon--small': size === 'small' }" />
         </div>
@@ -16,8 +23,16 @@
                 class="name" 
                 :class="{ 'name--small': size === 'small' }"
                 :style="matchedAuth ? { color: matchedAuth.color } : {}"
+                v-if="useHtml"
+                v-html="displayName"
+            ></span>
+            <span 
+                class="name" 
+                :class="{ 'name--small': size === 'small' }"
+                :style="matchedAuth ? { color: matchedAuth.color } : {}"
+                v-else
             >
-                {{ userNick }}
+                {{ displayName }}
             </span>
             <img v-if="matchedAuth" v-lazy="matchedAuth.iconUrl" class="group-icon" :class="{ 'group-icon--small': size === 'small' }" />
         </div>
@@ -25,12 +40,30 @@
         <div v-else>
             <div class="mark" v-if="matchedAuth" :class="{ 'mark--small': size === 'small' }" :style="{ borderColor: matchedAuth.color }">
                 <img v-lazy="matchedAuth.iconUrl" class="mark-img" :class="{ 'mark-img--small': size === 'small' }" />
-                <div class="name" :class="{ 'name--small': size === 'small' }" :style="{ color: matchedAuth.color }">
-                    {{ userNick }}
+                <div 
+                    class="name" 
+                    :class="{ 'name--small': size === 'small' }" 
+                    :style="{ color: matchedAuth.color }"
+                    v-if="useHtml"
+                    v-html="displayName"
+                ></div>
+                <div 
+                    class="name" 
+                    :class="{ 'name--small': size === 'small' }" 
+                    :style="{ color: matchedAuth.color }"
+                    v-else
+                >
+                    {{ displayName }}
                 </div>
             </div>
+            <div 
+                class="name" 
+                :class="{ 'name--small': size === 'small' }" 
+                v-else-if="useHtml"
+                v-html="displayName"
+            ></div>
             <div class="name" :class="{ 'name--small': size === 'small' }" v-else>
-                {{ userNick }}
+                {{ displayName }}
             </div>
         </div>
     </div>
@@ -58,6 +91,10 @@ const props = defineProps({
         type: String,
         default: 'user', // 'user' | 'group' | 'community'
         validator: (value) => ['user', 'group', 'community'].includes(value)
+    },
+    highlightedNick: {
+        type: String,
+        default: ''
     }
 })
 
@@ -78,6 +115,16 @@ const matchedAuth = computed(() => {
     } else {
         return getAuthByUserId(authList.value, props.userId)
     }
+})
+
+// 显示的用户名（优先使用高亮版本）
+const displayName = computed(() => {
+    return props.highlightedNick || props.userNick
+})
+
+// 是否使用HTML渲染
+const useHtml = computed(() => {
+    return !!props.highlightedNick
 })
 </script>
 
@@ -161,5 +208,13 @@ const matchedAuth = computed(() => {
 .group-icon--small {
     width: 16px;
     height: 16px;
+}
+</style>
+
+<style>
+/* 全局高亮样式 - 不使用scoped，确保在AuthUserName组件中生效 */
+.search-highlight {
+    color: #3d8af5 !important;
+    font-weight: 500 !important;
 }
 </style>

@@ -93,7 +93,7 @@ export default {
       follow:'Follow',
       noVipdata:'No influencer data',
       noMemberdata:'No member data',
-      member:'Member',
+      member:'Community Member',
     },
     personalCenter:{
       title:'Personal Center',

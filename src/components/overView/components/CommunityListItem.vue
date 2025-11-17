@@ -1,5 +1,5 @@
 <script setup>
-import { defineProps, defineEmits } from 'vue'
+import { defineProps, defineEmits, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AuthUserName from '@/components/common/AuthUserName.vue'
 
@@ -15,7 +15,15 @@ const props = defineProps({
     type: String, // 'group', 'vip', 'member'
     required: true,
     validator: (value) => ['group', 'vip', 'member'].includes(value)
-  }
+  },
+  isAdminCollapsed: {
+    type: Boolean,
+    default: false
+  },
+  onToggleAdminCollapse: {
+    type: Function,
+    default: () => {}
+  },
 })
 
 // 定义emits
@@ -63,45 +71,78 @@ const handleClickAction = () => {
   emit('click-action', props.item)
 }
 
+
 </script>
 
 <template>
   <div class="item">
-    <div class="people-info" @click="handleClickItem">
-      <img 
-        v-lazy="getAvatar() || '@/assets/images/Twitter.png'" 
-        class="avatar"
-        alt="avatar"
-      >
-      <div class="name-cid">
-        <!-- 成员类型使用认证用户名组件 -->
-        <div v-if="type === 'member'" class="name-wrapper">
-          <AuthUserName 
-            :userNick="getName()" 
-            :userId="item.userId"
-            size="small"
-          />
-        </div>
-        <!-- 群组类型使用认证用户名组件 -->
-        <div v-else-if="type === 'group'" class="name-wrapper">
-          <AuthUserName 
-            :userNick="getName()" 
-            :userId="item.id"
-            :authType="'group'"
-            size="small"
-          />
-        </div>
-        <!-- VIP类型使用普通名称 -->
-        <div v-else class="name">
-          {{ getName() }}
-        </div>
-        <div class="cid" v-if="getSubtitle()">
-          {{ getSubtitle() }}
-        </div>
+    <!-- 标题部分 -->
+    <div 
+      class="title" 
+      v-if="item.showMasterTitle"
+    >
+      社区主
+    </div>
+    <div 
+      class="title" 
+      v-if="item.showDeputyTitle"
+    >
+      社区管理员（{{ item.masterNum }}）
+      <div class="toggle" @click="onToggleAdminCollapse">
+          {{ isAdminCollapsed ? '展开' : '收起' }}
       </div>
     </div>
-    <div class="follow" @click="handleClickAction">
-      {{ getActionText() }}
+    <div 
+      class="title" 
+      v-if="item.showMemberTitle"
+    >
+      社区成员（{{ item.normalUserNum }}）
+    </div>
+    
+    <!-- 成员内容部分 - 管理员在收起状态下不显示内容 -->
+    <div 
+      class="people-fllow" 
+      v-show="item.isDeputyMaster !== 1 || !isAdminCollapsed"
+    >
+      <div class="people-info" @click="handleClickItem">
+        <img 
+          v-lazy="getAvatar() || '@/assets/images/Twitter.png'" 
+          class="avatar"
+          alt="avatar"
+        >
+        <div class="name-cid">
+          <!-- 成员类型使用认证用户名组件 -->
+          <div v-if="type === 'member'" class="name-wrapper">
+            <AuthUserName 
+              :userNick="getName()" 
+              :userId="item.userId"
+              :highlightedNick="item.highlightedNick"
+              size="small"
+            />
+          </div>
+          <!-- 群组类型使用认证用户名组件 -->
+          <div v-else-if="type === 'group'" class="name-wrapper">
+            <AuthUserName 
+              :userNick="getName()" 
+              :userId="item.id"
+              :highlightedNick="item.highlightedGroupName"
+              :authType="'group'"
+              size="small"
+            />
+          </div>
+          <!-- VIP类型使用普通名称 -->
+          <div v-else class="name">
+            {{ getName() }}
+          </div>
+          <div class="cid" v-if="getSubtitle()">
+            <span v-if="item.highlightedCid" v-html="item.highlightedCid"></span>
+            <span v-else>{{ getSubtitle() }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="follow" v-if="type === 'member' && item.isMaster !== 1" @click="handleClickAction">
+        {{ getActionText() }}
+      </div>
     </div>
   </div>
 </template>
@@ -109,25 +150,57 @@ const handleClickAction = () => {
 <style scoped>
 .item{ 
   display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  padding: 10px 18px 10px 18px;
+  background: #F4F4F4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.toggle {
+  font-size: 14px;
+  font-weight: 400;
+  color: #666;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.toggle:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: #333;
+}
+
+.people-fllow{
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
+  width: 95%;
+  margin: 0 auto ;
+}
+.people-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  gap: 10px;
+  cursor: pointer;
 }
 
 .avatar{
   width: 48px;
   height: 48px;
   border-radius: 10px;
-}
-
-.people-info{
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-  cursor: pointer;
 }
 
 .name-cid {
@@ -184,6 +257,14 @@ const handleClickAction = () => {
 
 .follow:active {
   opacity: 0.8;
+}
+</style>
+
+<style>
+/* 全局高亮样式 - 确保在CommunityListItem组件中生效 */
+.search-highlight {
+    color: #3d8af5 !important;
+    font-weight: 500 !important;
 }
 </style>
 
