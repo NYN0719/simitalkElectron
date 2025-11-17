@@ -376,11 +376,12 @@ export async function handleVoiceCallMessage(message) {
         
         case 4:
             await delay(2000);
+            const isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
             const msgData = {
                 clientMsgID: message.messageBody.recordID,
                 serverMsgID: "",
-                senderID: message.sendUserId,
-                msgBelong: message.sendUserId === userInfo.id ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
+                senderID: isSelf?userInfo.id:message.sendUserId,
+                msgBelong: isSelf ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
                 msgType: 131,
                 msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
                 msgTime: Date.now(),
