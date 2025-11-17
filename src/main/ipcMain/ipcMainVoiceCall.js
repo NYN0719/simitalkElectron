@@ -1,4 +1,4 @@
-import {ipcMain, app, systemPreferences, powerMonitor} from 'electron';
+import {ipcMain, app, systemPreferences, powerMonitor, BrowserWindow} from 'electron';
 import windowManager from '../utils/windowManager';
 import { getState } from "../ele-store";
 import { sendMsg } from "../socket/index.js";
@@ -100,11 +100,13 @@ ipcMain.on('voice-call-stop', async (event, data) => {
                 time: 0,
                 isNew: false
             });
-            voiceCall.window.destroy();
+            const senderWindow = BrowserWindow.fromWebContents(event.sender);
+            senderWindow.destroy();
+            // voiceCall.window.destroy();
             
             return;
         }
-        if (data.time && data.time > 0) {
+        if ((data.time && data.time > 0) || data.forceSendMsg) {
             voiceCall.updateLocalData({ callState: data.state || 8, callTime: data.time });
             voiceCall.sendMessage({
                 state: data.state || 8,
@@ -115,7 +117,8 @@ ipcMain.on('voice-call-stop', async (event, data) => {
     }catch(e){
         console.error('voice-call-stop error', e);
     }
-    voiceCall.window.destroy();
+    const senderWindow = BrowserWindow.fromWebContents(event.sender);
+    senderWindow.destroy();
 })
 
 ipcMain.on('voice-call-accept', async (event, data) => {
@@ -376,11 +379,12 @@ export async function handleVoiceCallMessage(message) {
         
         case 4:
             await delay(2000);
+            const isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
             const msgData = {
                 clientMsgID: message.messageBody.recordID,
                 serverMsgID: "",
-                senderID: message.sendUserId,
-                msgBelong: message.sendUserId === userInfo.id ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
+                senderID: isSelf?userInfo.id:message.sendUserId,
+                msgBelong: isSelf ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
                 msgType: 131,
                 msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
                 msgTime: Date.now(),
@@ -390,6 +394,11 @@ export async function handleVoiceCallMessage(message) {
             await ChatManager.insertChatData({ ...msgData, sessionID: message.sendUserId, chatType: 0 })
             pushDataChat({ msgData, thirdID: message.sendUserId, isSelf: false })
             await setSession(message,1,true);
+            if(voiceCall && voiceCall.thirdID === message.sendUserId){
+                voiceCall.clearTimeoutTimer();
+                voiceCall.window && voiceCall.window.destroy();
+                voiceCall = null;
+            }
 
             // if(voiceCall && voiceCall.isOnCall && voiceCall.thirdID === message.clientTableId) {
                 break;
