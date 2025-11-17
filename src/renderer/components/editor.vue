@@ -82,8 +82,13 @@ watch(
     if(props.groupDetail?.userWordsState == 1||!props.groupDetail?.groupType){
       return
     }
-    file.value = newValue;
-    sendFileVisible.value = true;
+    // 只有当有实际文件数据时才打开发送窗口，避免清空时触发
+    // changFileValue 可能是数组或对象，需要检查是否有实际内容
+    const hasFiles = Array.isArray(newValue) ? newValue.length > 0 : (newValue && Object.keys(newValue).length > 0);
+    if (hasFiles) {
+      file.value = newValue;
+      sendFileVisible.value = true;
+    }
     // 在这里处理 changFileValue 变化的逻辑
   },
   { deep: true } // 如果需要深度监听对象的变化
