@@ -189,6 +189,7 @@ export default {
             voiceStatus8: `通话时长: {time}`,
             voiceStatus9: `通话时长: {time}`,
             voiceStatus10: "已在其它设备接听",
+            voiceStatus11: "已在其它设备拒绝",
             other: "对方",
             noNetwork: "当前网络不可用，无法语音聊天，检查网络设置后再试",
           },

@@ -191,6 +191,7 @@ export default {
             voiceStatus8: "Call duration: {time}",
             voiceStatus9: "Call duration: {time}",
             voiceStatus10: "Answered on another device",
+            voiceStatus11: "Rejected on another device",
             other: "The other",
             noNetwork:
               "Current network is unavailable, cannot voice chat, please check network settings and try again",

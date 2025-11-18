@@ -25,6 +25,7 @@ import { delay } from "../utils.js";
  * 8:接听后对方挂断
  * 9:接听后自己挂断
  * 10: 其它端接听通话
+ * 11：已在其它设备拒绝
  */
 
 app.allowRendererProcessReuse = false;
@@ -233,14 +234,14 @@ export async function handleOfflineMessage(message) {
     console.log("voice:handleOfflineMessage", message);
     clearTimeout(offlineTimeout);
     const { userInfo } = getState();
-    let voiceCall = new VoiceCall();
+    let offlineCall = new VoiceCall();
 
-    voiceCall.isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
-    voiceCall.currentUser = userInfo;
-    voiceCall.channel = message.messageBody.channelName;
-    voiceCall.thirdID = message.clientTableId;
-    voiceCall.messageId = message.messageBody.recordID;
-    voiceCall.callId = message.messageBody.callId;
+    offlineCall.isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
+    offlineCall.currentUser = userInfo;
+    offlineCall.channel = message.messageBody.channelName;
+    offlineCall.thirdID = message.clientTableId;
+    offlineCall.messageId = message.messageBody.recordID;
+    offlineCall.callId = message.messageBody.callId;
 
     console.log("process ", message)
 
@@ -253,10 +254,11 @@ export async function handleOfflineMessage(message) {
 
     if (callData.callState == 1) {
         const isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
-        if (isSelf) {
+        if (isSelf || voiceCall) {
             return;
         }
-        voiceCall.openVoiceWindow();
+        offlineCall.openVoiceWindow();
+        voiceCall = offlineCall;
     } else if (callData.callState > 2) {
         const oldData = await ChatManager.getChatDataByClientMsgID(message.messageBody.recordID);
         if(oldData && oldData.msgContent){
@@ -267,9 +269,9 @@ export async function handleOfflineMessage(message) {
                 return;
             }
         }
-        await voiceCall.updateLocalData(callData);
-        voiceCall.window && voiceCall.window.destroy();
-        voiceCall = null
+        await offlineCall.updateLocalData(callData);
+        offlineCall.window && offlineCall.window.destroy();
+        offlineCall = null
     }
 }
 
@@ -414,6 +416,7 @@ export async function handleVoiceCallMessage(message) {
         case 8:
         case 9:
         case 10:
+        case 11:
             if (voiceCall) {
                 if(voiceCall.thirdID == message.sendUserId){
                     voiceCall.clearTimeoutTimer();
