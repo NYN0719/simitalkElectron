@@ -276,6 +276,18 @@ export default {
             saveFailed: "保存失败",
             downOpen: "请下载后在打开",
           },
+          contextMenuPreview: {
+            copy: "复制",
+            save: "另存为",
+            forward: "转发",
+            copySuccess: "复制成功",
+            copyFailed: "复制失败",
+            downSave: "请下载后在另存",
+            saveSuccess: "保存成功",
+            saveFailed: "保存失败",
+            forwardTips: "请下载后在转发",
+            forwardMessageTooLong: "转发消息过长，请重新选择！",
+          },
           fileHebingMsg: {
             noFile: "文件不存在,请重新下载",
           },
