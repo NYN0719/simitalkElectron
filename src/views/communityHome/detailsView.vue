@@ -7,6 +7,7 @@ import AppDialog from "@/components/simiPublic/AppDialog.vue";
 import { replaceOssInList,replaceOssInObject } from "@/utils/replaceOss";
 import { formatTime } from "@/utils/formatTime";
 import {processTextWithLinks} from "@/utils/index";
+import postActions from '@/components/overView/components/postActions.vue';
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -182,7 +183,7 @@ const goDownload = (articleId) => {
       </div>
               <!-- 群组信息 -->
       <div class="card-group" v-if="detail.groupHeadUrl && detail.groupName && detail.groupCurrenPersonNum"
-          @click="goDownload" :class="{ 'loading': isLoading }">
+          @click="goDownload">
           <div class="group-info">
               <div class="group-head">
                   <img :src="detail.groupHeadUrl" class="group-avatar" />
@@ -197,24 +198,14 @@ const goDownload = (articleId) => {
               </div>
           </div>
       </div>
-      <div class="card-menu">
-        <div class="like menu-div" @click="handleShare" :class="{ 'loading': isLoading }">
-          <img src="@/assets/images/nolike-icon.png" class="menu-icon" />
-          <span class="menu-text">{{ detail.likeCount }}</span>
-        </div>
-        <div class="comment menu-div" @click="handleShare" :class="{ 'loading': isLoading }">
-          <img src="@/assets/images/comment-icon.png" class="menu-icon" />
-          <span class="menu-text">{{ detail.commentCount }}</span>
-        </div>
-        <div class="forward menu-div" @click="handleShare" :class="{ 'loading': isLoading }">
-          <img src="@/assets/images/forward-icon.png" class="menu-icon" />
-          <span class="menu-text">{{ detail.forwardCount }}</span>
-        </div>
-        <div class="hot menu-div" @click="handleShare" :class="{ 'loading': isLoading }">
-          <img src="@/assets/images/hot-icon.png" class="menu-icon" />
-          <span class="menu-text">{{ detail.browseCount }}</span>
-        </div>
-      </div>
+      <postActions
+        :likeCount="detail.likeCount"
+        :commentCount="detail.commentCount"
+        :forwardCount="detail.forwardCount"
+        :browseCount="detail.browseCount"
+        :shareCount="detail.shareCount"
+        @action="handleShare"
+      />
       <div class="line"></div>
       <!-- 评论/点赞Tab切换 -->
       <div class="comments-likes">
@@ -511,39 +502,9 @@ const goDownload = (articleId) => {
   display: flex;
   margin-top: 20px;
   width: 105%;
-  display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.card-menu {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  padding: 10px 0px;
-}
-
-.menu-icon {
-  width: 24px;
-  height: 24px;
-}
-
-.menu-div {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-}
-
-.menu-text {
-  color: #000;
-  font-feature-settings: "liga" off, "clig" off;
-  font-family: Inter;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: normal;
+  cursor: pointer;
 }
 
 .line {
@@ -839,12 +800,6 @@ const goDownload = (articleId) => {
 }
 
 /* 图片布局样式 */
-.card-img {
-  display: flex;
-  margin-top: 20px;
-  width: 100%;
-  cursor: pointer;
-}
 
 /* 统一的网格布局容器 */
 .image-grid {
@@ -945,116 +900,6 @@ const goDownload = (articleId) => {
   overflow: hidden;
 }
 .image-grid.count-auto .image-item { overflow: hidden; }
-
-/* 图片预览样式 */
-.preview-mask {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.85);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    touch-action: none; /* 禁止触摸操作 */
-    overflow: hidden; /* 禁止滚动 */
-
-
-}
-
-.preview-container {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.preview-img {
-    max-width: 92vw;
-    max-height: 86vh;
-    object-fit: contain;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
-    transition: transform 0.3s ease;
-}
-
-.preview-close {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(255, 255, 255, 0.15);
-    color: #fff;
-    font-size: 22px;
-    line-height: 36px;
-    text-align: center;
-    cursor: pointer;
-    z-index: 10001;
-}
-
-/* 左右切换按钮 */
-.preview-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    background: rgba(255, 255, 255, 0.15);
-    border: none;
-    color: white;
-    font-size: 28px;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10001;
-    transition: background 0.3s ease;
-    line-height: 1;
-}
-
-.preview-nav:hover {
-    background: rgba(255, 255, 255, 0.25);
-}
-
-.preview-prev {
-    left: 20px;
-}
-
-.preview-next {
-    right: 20px;
-}
-
-/* 图片指示器 */
-.preview-indicators {
-    position: absolute;
-    bottom: 30px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 8px;
-    z-index: 10001;
-}
-
-.indicator {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.4);
-    cursor: pointer;
-    transition: background 0.3s ease;
-}
-
-.indicator.active {
-    background: white;
-}
-
-.indicator:hover {
-    background: rgba(255, 255, 255, 0.7);
-}
 
 /* 过渡动画 */
 .fade-enter-active,

@@ -5,7 +5,8 @@ defineProps({
     likeCount: Number,
     commentCount: Number,
     forwardCount: Number,
-    browseCount: Number
+    browseCount: Number,
+    shareCount: Number
 })
 
 const emit = defineEmits(['action'])
@@ -29,6 +30,12 @@ const cardMenuItems = [
         icon: require('@/assets/images/forward-icon.png'),
         countKey: 'forwardCount',
         class: 'forward'
+    },
+    {
+        type: 'share',
+        icon: require('@/assets/images/share-icon.png'),
+        countKey: 'shareCount',
+        class: 'share'
     },
     {
         type: 'hot',
@@ -55,6 +62,7 @@ const handleAction = (type) => {
             <span class="menu-text">{{ 
                 menuItem.countKey === 'likeCount' ? likeCount :
                 menuItem.countKey === 'commentCount' ? commentCount :
+                menuItem.countKey === 'shareCount' ? shareCount :
                 menuItem.countKey === 'forwardCount' ? forwardCount :
                 browseCount
             }}</span>

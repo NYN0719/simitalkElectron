@@ -67,6 +67,7 @@ const handleAction = (type) => {
             :commentCount="item.commentCount"
             :forwardCount="item.forwardCount"
             :browseCount="item.browseCount"
+            :shareCount="item.shareCount"
             @action="handleAction"
         />
         <div class="line"></div>
