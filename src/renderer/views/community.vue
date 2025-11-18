@@ -34,12 +34,14 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
+import { getState } from "@/store";
+
+const ipcRenderer = window.electron?.ipcRenderer;
 
 const route = useRoute();
 const communityIframe = ref(null);
 const loading = ref(true);
 const error = ref(null);
-const showToolbar = ref(false); // 可以根据需要显示/隐藏工具栏
 const iframeUrl = ref('');
 
 // iframe 加载完成
@@ -79,20 +81,30 @@ const handleIframeMessage = (event) => {
     }
   }
 };
-
+const hasToken = ref(true);
 onMounted(async () => {
-  console.log('route', route);
+  const token = await getState('state.token');
+  hasToken.value = !!token;
   // 从路由查询参数获取第三方 URL
   // thirdPartyWindowManager 已经构建好完整的 URL 并通过查询参数传递
   if (route.query.url) {
     iframeUrl.value = route.query.url;
   } else {
     // 如果没有提供 URL，使用默认值（这种情况不应该发生，但作为后备方案）
-    console.warn('未提供社区页面 URL，使用默认值');
     const baseUrl = import.meta.env.VITE_THIRD_PARTY_BASE_URL 
     iframeUrl.value = baseUrl;
   }
-
+  ipcRenderer.on('update-window-url', async(_,query)=>{
+    const url = decodeURIComponent(query).split('url=')[1]
+    const token = await getState('state.token');
+    // 重新加载iframe
+    if(hasToken.value !== !!token){
+      iframeUrl.value = url;
+      retryLoad()
+    }
+    hasToken.value = !!token;
+  });
+   
   // 监听 iframe 中通过 window.parent.postMessage 发送的消息
   window.addEventListener('message', handleIframeMessage);
 });
@@ -101,8 +113,8 @@ onBeforeUnmount(() => {
   // 清理工作
   loading.value = false;
   error.value = null;
-
   window.removeEventListener('message', handleIframeMessage);
+  ipcRenderer.removeAllListeners('update-window-url')
 });
 </script>
 

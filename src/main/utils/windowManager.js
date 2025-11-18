@@ -1,4 +1,4 @@
-const { BrowserWindow, screen } = require("electron");
+const { BrowserWindow, screen, shell } = require("electron");
 const path = require("path");
 const { join } = require("path");
 import { is } from "@electron-toolkit/utils";
@@ -56,8 +56,11 @@ class WindowManager {
       if (!existingWindow.isDestroyed()) {
         // 重置窗口大小
         existingWindow.setSize(options.width, options.height);
-       
+       if (customUrl) {
+        existingWindow.webContents.send("update-window-url", customUrl);
+       } else {
         existingWindow.webContents.send("update-window-url", queryString);
+       }
 
         // 处理最小化状态
         if (existingWindow.isMinimized()) {
@@ -139,6 +142,15 @@ class WindowManager {
 
     // 创建窗口
     const window = new BrowserWindow(windowOptions);
+
+    // 拦截窗口内的 window.open 调用，改为用系统默认浏览器打开
+    // 适用于所有通过 windowManager 创建的子窗口（包括社区、管理后台等）
+    window.webContents.setWindowOpenHandler((details) => {
+      if (details?.url) {
+        shell.openExternal(details.url);
+      }
+      return { action: "deny" };
+    });
 
     // 禁用默认的缩放快捷键，让我们的快捷键系统处理
     // 但是跳过设置窗口，因为设置窗口有自己的缩放处理逻辑
