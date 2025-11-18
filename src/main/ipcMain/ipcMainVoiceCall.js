@@ -386,10 +386,11 @@ export async function handleVoiceCallMessage(message) {
         case 4:
             await delay(2000);
             const isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
+            const thirdID = message.messageBody.channelName.split("-")[1];
             const msgData = {
                 clientMsgID: message.messageBody.recordID,
                 serverMsgID: "",
-                senderID: isSelf?userInfo.id:message.sendUserId,
+                senderID: isSelf?userInfo.id:message.clientTableId,
                 msgBelong: isSelf ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
                 msgType: 131,
                 msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
@@ -397,10 +398,10 @@ export async function handleVoiceCallMessage(message) {
                 //文本消息内容
                 msgContent: message.messageBody.callData
             };
-            await ChatManager.insertChatData({ ...msgData, sessionID: message.sendUserId, chatType: 0 })
-            pushDataChat({ msgData, thirdID: message.sendUserId, isSelf: false })
+            await ChatManager.insertChatData({ ...msgData, sessionID: thirdID, chatType: 0 })
+            pushDataChat({ msgData, thirdID: message.clientTableId, isSelf: false })
             await setSession(message,1,true);
-            if(voiceCall && voiceCall.thirdID === message.sendUserId){
+            if(voiceCall && (voiceCall.thirdID === thirdID || voiceCall.thirdID === message.sendUserId)){
                 voiceCall.clearTimeoutTimer();
                 voiceCall.window && voiceCall.window.destroy();
                 voiceCall = null;
@@ -411,7 +412,7 @@ export async function handleVoiceCallMessage(message) {
             // }
         
         case 5:
-            if(voiceCall.thirdID != message.sendUserId){
+            if(voiceCall && voiceCall.thirdID != message.sendUserId){
                 break;
             }
         case 3:
@@ -422,7 +423,7 @@ export async function handleVoiceCallMessage(message) {
         case 10:
         case 11:
             if (voiceCall) {
-                if(voiceCall.thirdID == message.sendUserId || callData.callState == 11){
+                if(voiceCall.thirdID == message.sendUserId || callData.callState == 11 || callData.callState == 10){
                     voiceCall.clearTimeoutTimer();
                     voiceCall.updateLocalData(callData);
                     voiceCall.window && voiceCall.window.destroy();
