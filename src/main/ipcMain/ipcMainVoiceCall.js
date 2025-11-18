@@ -399,7 +399,7 @@ export async function handleVoiceCallMessage(message) {
                 msgContent: message.messageBody.callData
             };
             await ChatManager.insertChatData({ ...msgData, sessionID: thirdID, chatType: 0 })
-            pushDataChat({ msgData, thirdID: thirdID, isSelf: false })
+            pushDataChat({ msgData, thirdID: message.clientTableId, isSelf: false })
             await setSession(message,1,true);
             if(voiceCall && (voiceCall.thirdID === thirdID || voiceCall.thirdID === message.sendUserId)){
                 voiceCall.clearTimeoutTimer();
