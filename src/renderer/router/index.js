@@ -10,6 +10,7 @@ import ChatMessagesPreview from '@/views/ChatMessagesPreview.vue';
 import TrayHover from '@/views/TrayHover.vue';
 import groupNameCard from '@/views/groupNameCard.vue';
 import SystemNoticeInfo from '@/views/systemNoticeInfo.vue';
+import Community from '@/views/community.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
 	{ path: '/login', name: 'login', component: Start, exact: true },
@@ -117,6 +118,13 @@ const routes = [
 		path: '/newMessageManage',
 		name: 'NewMessageManage',
 		component: () => import('@/views/newMessageManageWindow.vue'),
+		exact: true
+	},
+	// 社区页面路由
+	{
+		path: '/community',
+		name: 'Community',
+		component: Community,
 		exact: true
 	},
 ]

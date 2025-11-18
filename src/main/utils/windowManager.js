@@ -27,17 +27,28 @@ class WindowManager {
    * @param {Object} query - URL查询参数
    * @returns {BrowserWindow} 返回创建的窗口实例
    */
-  createWindow(name, options = {}, routePath = "", query = {}) {
-    const queryString = Object.keys(query)
-      .map((key) => `${key}=${encodeURIComponent(query[key])}`)
-      .join("&");
+  createWindow(name, options = {}, routePath = "", query = {}, customUrl = "") {
+    const hasQuery = query && Object.keys(query).length > 0;
+    const queryString = hasQuery
+      ? Object.keys(query)
+          .map((key) => `${key}=${encodeURIComponent(query[key])}`)
+          .join("&")
+      : "";
 
-    let url = `${process.env["ELECTRON_RENDERER_URL"]}/#/${routePath}?${queryString}`;
+    let url = `${process.env["ELECTRON_RENDERER_URL"]}/#/${routePath}${
+      hasQuery ? `?${queryString}` : ""
+    }`;
     // 构建完整URL
-    if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
-      url = `${process.env["ELECTRON_RENDERER_URL"]}/#/${routePath}?${queryString}`;
+    if (customUrl) {
+      url = customUrl;
+    } else if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
+      url = `${process.env["ELECTRON_RENDERER_URL"]}/#/${routePath}${
+        hasQuery ? `?${queryString}` : ""
+      }`;
     } else {
-      url = `file://${path.join(__dirname, "../renderer/index.html")}#/${routePath}?${queryString}`;
+      url = `file://${path.join(__dirname, "../renderer/index.html")}#/${routePath}${
+        hasQuery ? `?${queryString}` : ""
+      }`;
     }
     // 如果窗口已存在，激活并返回
     if (this.windows.has(name)) {
@@ -46,7 +57,11 @@ class WindowManager {
         // 重置窗口大小
         existingWindow.setSize(options.width, options.height);
         // 设置新的url
-        existingWindow.webContents.send("update-window-url", queryString);
+        if (customUrl) {
+          existingWindow.loadURL(customUrl);
+        } else {
+          existingWindow.webContents.send("update-window-url", queryString);
+        }
 
         // 处理最小化状态
         if (existingWindow.isMinimized()) {

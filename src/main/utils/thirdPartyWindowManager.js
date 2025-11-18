@@ -1,9 +1,8 @@
-const { BrowserWindow, screen } = require("electron");
 const path = require("path");
 const { join } = require("path");
 import { is } from "@electron-toolkit/utils";
-import { myWindow } from "../index";
 import { getState } from "../ele-store";
+import windowManager from "./windowManager";
 
 // 窗口配置
 const WINDOW_CONFIGS = {
@@ -39,70 +38,13 @@ const WINDOW_CONFIGS = {
   }
 };
 
-// 计算侧边栏位置（社区窗口）
-function calculateSidebarPosition(mainWindow, width, height) {
-  if (!mainWindow || mainWindow.isDestroyed()) {
-    // 如果没有主窗口，屏幕右侧居中
-    const primaryDisplay = screen.getPrimaryDisplay();
-    const { width: screenWidth, height: screenHeight } = primaryDisplay.workAreaSize;
-    return {
-      x: screenWidth - width,
-      y: (screenHeight - height) / 2
-    };
-  }
-  
-  // 基于主窗口计算右侧位置
-  const mainBounds = mainWindow.getBounds();
-  const mainDisplay = screen.getDisplayNearestPoint({
-    x: mainBounds.x + mainBounds.width / 2,
-    y: mainBounds.y + mainBounds.height / 2
-  });
-  
-  const { width: screenWidth, height: screenHeight } = mainDisplay.workAreaSize;
-  const screenX = mainDisplay.workArea.x;
-  const screenY = mainDisplay.workArea.y;
-  
-  return {
-    x: screenX + screenWidth - width - 20, // 右侧，留20px边距
-    y: screenY + (screenHeight - height) / 2 // 垂直居中
-  };
-}
-
-// 计算管理模块位置（居中显示）
-function calculateAdminPosition(mainWindow, width, height) {
-  if (!mainWindow || mainWindow.isDestroyed()) {
-    // 屏幕居中
-    const primaryDisplay = screen.getPrimaryDisplay();
-    const { width: screenWidth, height: screenHeight } = primaryDisplay.workAreaSize;
-    return {
-      x: (screenWidth - width) / 2,
-      y: (screenHeight - height) / 2
-    };
-  }
-  
-  // 基于主窗口居中
-  const mainBounds = mainWindow.getBounds();
-  const centerX = mainBounds.x + mainBounds.width / 2;
-  const centerY = mainBounds.y + mainBounds.height / 2;
-  
-  return {
-    x: centerX - width / 2,
-    y: centerY - height / 2
-  };
-}
+const WINDOW_KEYS = {
+  community: "third-party-community",
+  admin: "third-party-admin",
+};
 
 class ThirdPartyWindowManager {
-  constructor() {
-    this.windows = new Map(); // 存储窗口实例: 'community' | 'admin'
-    this.mainWindow = myWindow;
-  }
-  
-  /**
-   * 设置主窗口引用
-   */
-  setMainWindow(mainWindow) {
-    this.mainWindow = mainWindow;
-  }
+  constructor() {}
   
   /**
    * 检查用户是否已登录
@@ -131,62 +73,19 @@ class ThirdPartyWindowManager {
    * @returns {BrowserWindow}
    */
   async createCommunityWindow(options = {}) {
-    const windowKey = 'community';
-    
-    // 检查窗口是否已存在
-    if (this.windows.has(windowKey)) {
-      const existingWindow = this.windows.get(windowKey);
-      if (!existingWindow.isDestroyed()) {
-        this.focusWindow(existingWindow);
-        return existingWindow;
-      }
-    }
-    
-    // 获取配置
-    const config = this.getWindowConfig(windowKey);
-    
-    // 计算窗口位置
-    const position = this.calculateCommunityPosition(config.width, config.height);
-    
-    // 合并窗口配置
-    const windowOptions = {
-      ...config,
-      x: position.x,
-      y: position.y,
-      show: false,
-      autoHideMenuBar: true,
-      frame: true,
-    };
-    
-    // 创建窗口
-    const window = new BrowserWindow(windowOptions);
-    
-    // 根据登录状态构建URL
+    const windowKey = WINDOW_KEYS.community;
+    const windowOptions = this.getWindowOptions("community");
+
     const mode = await this.getCommunityMode();
     const url = await this.buildCommunityUrl(mode, options);
-    
-    // 加载URL
-    window.loadURL(url);
-    
-    // 窗口准备好时显示
-    window.once('ready-to-show', () => {
-      window.show();
-    });
-    
-    // 窗口关闭事件
-    window.on('closed', () => {
-      this.windows.delete(windowKey);
-    });
-    
-    // 开发环境打开开发者工具
-    if (is.dev) {
-      window.webContents.openDevTools();
-    }
-    
-    // 存储窗口实例
-    this.windows.set(windowKey, window);
-    
-    return window;
+
+    return windowManager.createWindow(
+      windowKey,
+      windowOptions,
+      "",
+      {},
+      url
+    );
   }
   
   /**
@@ -194,8 +93,8 @@ class ThirdPartyWindowManager {
    * @param {Object} options - 额外选项
    */
   async updateCommunityWindowMode(options = {}) {
-    const windowKey = 'community';
-    const window = this.windows.get(windowKey);
+    const windowKey = WINDOW_KEYS.community;
+    const window = windowManager.getWindow(windowKey);
     
     if (!window || window.isDestroyed()) {
       // 窗口不存在，不需要更新
@@ -205,21 +104,9 @@ class ThirdPartyWindowManager {
     // 获取新的模式
     const mode = await this.getCommunityMode();
     
-    // 构建新的URL
     const newUrl = await this.buildCommunityUrl(mode, options);
-    
-    // 获取当前URL
-    const currentUrl = window.webContents.getURL();
-    
-    // 如果URL已经是对应的模式，不需要更新
-    if (currentUrl.includes(`source=${mode}`)) {
-      return;
-    }
-    
-    // 更新窗口URL
-    window.loadURL(newUrl);
-    
-    console.log(`社区窗口模式已更新: ${mode}`);
+
+    windowManager.createWindow(windowKey, this.getWindowOptions("community"), "", {}, newUrl);
   }
   
   /**
@@ -228,61 +115,11 @@ class ThirdPartyWindowManager {
    * @returns {BrowserWindow}
    */
   async createAdminWindow(options = {}) {
-    const windowKey = 'admin';
-    
-    // 检查窗口是否已存在
-    if (this.windows.has(windowKey)) {
-      const existingWindow = this.windows.get(windowKey);
-      if (!existingWindow.isDestroyed()) {
-        this.focusWindow(existingWindow);
-        return existingWindow;
-      }
-    }
-    
-    // 获取配置
-    const config = this.getWindowConfig(windowKey);
-    
-    // 计算窗口位置
-    const position = this.calculateAdminPosition(config.width, config.height);
-    
-    // 合并窗口配置
-    const windowOptions = {
-      ...config,
-      x: position.x,
-      y: position.y,
-      show: false,
-      autoHideMenuBar: true,
-      frame: true,
-    };
-    
-    // 创建窗口
-    const window = new BrowserWindow(windowOptions);
-    
-    // 构建URL
+    const windowKey = WINDOW_KEYS.admin;
+    const windowOptions = this.getWindowOptions("admin");
     const url = await this.buildAdminUrl(options);
-    
-    // 加载URL
-    window.loadURL(url);
-    
-    // 窗口准备好时显示
-    window.once('ready-to-show', () => {
-      window.show();
-    });
-    
-    // 窗口关闭事件
-    window.on('closed', () => {
-      this.windows.delete(windowKey);
-    });
-    
-    // 开发环境打开开发者工具
-    if (is.dev) {
-      window.webContents.openDevTools();
-    }
-    
-    // 存储窗口实例
-    this.windows.set(windowKey, window);
-    
-    return window;
+
+    return windowManager.createWindow(windowKey, windowOptions, "", {}, url);
   }
   
   /**
@@ -291,31 +128,26 @@ class ThirdPartyWindowManager {
   getWindowConfig(windowKey) {
     return WINDOW_CONFIGS[windowKey] || WINDOW_CONFIGS.community;
   }
-  
-  /**
-   * 计算社区窗口位置
-   */
-  calculateCommunityPosition(width, height) {
-    return calculateSidebarPosition(this.mainWindow, width, height);
+
+  getWindowOptions(windowKey) {
+    const config = this.getWindowConfig(windowKey);
+    return {
+      ...config,
+      show: false,
+      autoHideMenuBar: true,
+      frame: true,
+    };
   }
   
   /**
-   * 计算管理模块窗口位置
+   * 构建第三方社区URL（用于iframe）
    */
-  calculateAdminPosition(width, height) {
-    return calculateAdminPosition(this.mainWindow, width, height);
-  }
-  
-  /**
-   * 构建社区窗口URL
-   */
-  async buildCommunityUrl(mode, options = {}) {
+  async buildThirdPartyUrl(mode, options = {}) {
     // 基础URL，使用固定格式
-    let baseUrl = import.meta.env.VITE_THIRD_PARTY_BASE_URL || 'http://localhost:8083/h5/community/';
-    
+    let baseUrl = import.meta.env.VITE_THIRD_PARTY_BASE_URL
     // 根据模式设置source参数
-    // guest模式对应source=6（游客模式），normal模式对应source=7（正常模式）
-    const sourceValue = mode === 'normal' ? '7' : '6';
+    // guest模式对应source=6（游客模式），normal模式对应source=2（正常模式）
+    const sourceValue = mode === 'normal' ? '2' : '6';
     
     // 解析URL，如果已经包含source参数，则替换它
     try {
@@ -361,6 +193,34 @@ class ThirdPartyWindowManager {
       const separator = baseUrl.includes('?') ? '&' : '?';
       return `${baseUrl}${separator}${params.toString()}`;
     }
+  }
+
+  /**
+   * 构建社区窗口URL（本地路由）
+   */
+  async buildCommunityUrl(mode, options = {}) {
+    // 先构建第三方URL
+    const thirdPartyUrl = await this.buildThirdPartyUrl(mode, options);
+    // 构建查询参数
+    const queryParams = new URLSearchParams();
+    queryParams.append('url', thirdPartyUrl);
+    queryParams.append('mode', mode);
+    
+    if (options.language) {
+      queryParams.append('lang', options.language);
+    }
+    
+    const queryString = queryParams.toString();
+    console.warn('queryString', queryString);
+    // 构建本地路由URL
+    let localUrl;
+    if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
+      localUrl = `${process.env["ELECTRON_RENDERER_URL"]}/#/community?${queryString}`;
+    } else {
+      localUrl = `file://${path.join(__dirname, "../renderer/index.html")}#/community?${queryString}`;
+    }
+    
+    return localUrl;
   }
   
   /**
@@ -415,7 +275,11 @@ class ThirdPartyWindowManager {
   /**
    * 聚焦窗口
    */
-  focusWindow(window) {
+  focusWindow(windowName) {
+    const window = windowManager.getWindow(windowName);
+    if (!window || window.isDestroyed()) {
+      return;
+    }
     if (window.isMinimized()) {
       window.restore();
     }
@@ -426,7 +290,8 @@ class ThirdPartyWindowManager {
    * 关闭窗口
    */
   closeWindow(windowKey) {
-    const window = this.windows.get(windowKey);
+    const windowName = WINDOW_KEYS[windowKey] || windowKey;
+    const window = windowManager.getWindow(windowName);
     if (window && !window.isDestroyed()) {
       window.close();
     }
@@ -436,12 +301,12 @@ class ThirdPartyWindowManager {
    * 关闭所有窗口
    */
   closeAllWindows() {
-    for (const window of this.windows.values()) {
-      if (!window.isDestroyed()) {
+    Object.values(WINDOW_KEYS).forEach((windowName) => {
+      const window = windowManager.getWindow(windowName);
+      if (window && !window.isDestroyed()) {
         window.close();
       }
-    }
-    this.windows.clear();
+    });
   }
 }
 
