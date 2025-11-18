@@ -78,7 +78,11 @@ ipcMain.on('voice-call-start', async (event, data) => {
 
 ipcMain.on('voice-call-stop', async (event, data) => {
     console.log('voice-call-stop',data);
-    if (!voiceCall) return;
+    if (!voiceCall){
+        const senderWindow = BrowserWindow.fromWebContents(event.sender);
+        senderWindow.destroy();
+        return;
+    }
     try{
         if(voiceCall.originMessage){
             let msg = voiceCall.originMessage;
