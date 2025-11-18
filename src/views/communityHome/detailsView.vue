@@ -136,9 +136,9 @@ const goDownload = (articleId) => {
           <div class="mark-time">
             <div class="mark-time">
               <img src="@/assets/images/communityMark.png" class="communityMark" />
-              <div class="card-community">无链社区</div>
+              <div class="card-community">{{detail.communityName}}</div>
             </div>
-            <div class="card-time">{{ formatTime(detail.createTime) }}</div>
+            <div class="card-time">{{ formatTime(detail.createTime, 'MM-DD') }}</div>
           </div>
           <div class="card-right"  @click="goDownload(detail.articleId)">
             <div class="card-menu-icon">
@@ -246,7 +246,7 @@ const goDownload = (articleId) => {
                   <span>{{ comment.userNick }}</span>
                 </div>
                 <div class="comment-time">
-                  <span>{{ formatTime(comment.createTime) }}</span>
+                  <span>{{ formatTime(comment.createTime, 'MM-DD HH:mm') }}</span>
                 </div>
               </div>
             </div>

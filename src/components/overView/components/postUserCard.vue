@@ -128,7 +128,6 @@ const goToCommunity = (event) => {
 }
 .card-community{
     color: #3D8AF5;
-    font-feature-settings: 'liga' off, 'clig' off;
     font-family: "Helvetica Neue";
     font-size: 12px;
     font-style: normal;

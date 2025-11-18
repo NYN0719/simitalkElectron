@@ -16,7 +16,13 @@ export const formatTime = (time, format = 'YYYY-MM-DD HH:mm:ss') => {
     hour = hour.toString().padStart(2, '0')
     minute = minute.toString().padStart(2, '0')
     second = second.toString().padStart(2, '0')
-    return format.replace('YYYY', year.toString()).replace('MM', month).replace('DD', day).replace('HH', hour).replace('mm', minute).replace('ss', second)
+    return format
+        .replace('YYYY', year.toString())
+        .replace('MM', month)
+        .replace('DD', day)
+        .replace('HH', hour)
+        .replace('mm', minute)
+        .replace('ss', second)
 }
 
 
