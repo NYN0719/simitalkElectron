@@ -423,7 +423,7 @@ export async function handleVoiceCallMessage(message) {
         case 10:
         case 11:
             if (voiceCall) {
-                if(voiceCall.thirdID == message.sendUserId || callData.callState == 11){
+                if(voiceCall.thirdID == message.sendUserId || callData.callState == 11 || callData.callState == 10){
                     voiceCall.clearTimeoutTimer();
                     voiceCall.updateLocalData(callData);
                     voiceCall.window && voiceCall.window.destroy();
