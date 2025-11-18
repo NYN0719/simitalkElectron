@@ -1,7 +1,7 @@
 // src/api/request.js
 import axios from 'axios'
 import CryptoJS from 'crypto-js'
-const key = 'sozL9D9XqNXG47sO' //apikey
+const key = 'PRooC73BjLKokdQF' //apikey
 
 // 创建 axios 实例
 const getBaseURL = () => {

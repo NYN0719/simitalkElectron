@@ -61,20 +61,9 @@ const dialogVisible = computed({
 // 禁止/恢复背景滚动
 const toggleBodyScroll = (disable) => {
   if (disable) {
-    // 记录当前滚动位置
-    const scrollTop = window.pageYOffset || document.documentElement.scrollTop
-    document.body.style.position = 'fixed'
-    document.body.style.top = `-${scrollTop}px`
-    document.body.style.width = '100%'
     document.body.style.overflow = 'hidden'
   } else {
-    // 恢复滚动位置
-    const scrollTop = Math.abs(parseInt(document.body.style.top || '0'))
-    document.body.style.position = ''
-    document.body.style.top = ''
-    document.body.style.width = ''
-    document.body.style.overflow = ''
-    window.scrollTo(0, scrollTop)
+    document.body.style.overflow = '';
   }
 }
 
@@ -82,7 +71,7 @@ const toggleBodyScroll = (disable) => {
 watch(() => props.visible, (newVal) => {
   toggleBodyScroll(newVal)
 },{
-    immediate:true
+    immediate:true,
 })
 
 // 组件卸载时恢复滚动
