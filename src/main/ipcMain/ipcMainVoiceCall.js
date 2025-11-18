@@ -415,9 +415,12 @@ export async function handleVoiceCallMessage(message) {
         case 9:
         case 10:
             if (voiceCall) {
-                voiceCall.clearTimeoutTimer();
-                voiceCall.updateLocalData(callData);
-                voiceCall.window && voiceCall.window.destroy();
+                if(voiceCall.thirdID == message.sendUserId){
+                    voiceCall.clearTimeoutTimer();
+                    voiceCall.updateLocalData(callData);
+                    voiceCall.window && voiceCall.window.destroy();
+                }
+                
             } else {
                 // 兼容同步移动端消息
                 voiceCall = new VoiceCall();
