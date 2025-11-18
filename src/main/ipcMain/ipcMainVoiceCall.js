@@ -426,6 +426,7 @@ export async function handleVoiceCallMessage(message) {
                     voiceCall.clearTimeoutTimer();
                     voiceCall.updateLocalData(callData);
                     voiceCall.window && voiceCall.window.destroy();
+                    voiceCall = null;
                 }
                 
             } else {
@@ -437,8 +438,9 @@ export async function handleVoiceCallMessage(message) {
                 voiceCall.thirdID = message.clientTableId;
                 voiceCall.messageId = message.messageBody.recordID;
                 await voiceCall.updateLocalData(callData);
+                voiceCall = null;
             }
-            voiceCall = null;
+            
             await setSession(message);
             break;
     }
