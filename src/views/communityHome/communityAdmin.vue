@@ -3,7 +3,6 @@ import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getUserInfo, getMyCommunity, getCommunityListNew } from '@/api/home'
-import { getUserCenter } from '@/api/personalCenter'
 import { BASE_OSS_URL } from '@/config'
 import { getUrlParam } from '@/utils/getUrlParam'
 import { useAuthProvider } from '@/composables/useAuth'
@@ -39,34 +38,13 @@ const lastLoadTime = ref(0) // 记录上次加载时间，防止重复请求
 const requestId = ref(0) // 请求ID，用于跟踪请求
 
 // 筛选相关状态
-const showFilter = ref(false)
 const sortField = ref(1) // 1:最新,2:点赞,3:评论,4:收藏,5:观看时长,6:浏览量
-const sortOptions = [
-    { label: t('homeView.message.new'), value: 1 },
-    { label: t('homeView.message.like'), value: 2 },
-    { label: t('homeView.message.comment'), value: 3 },
-    { label: t('homeView.message.collect'), value: 4 },
-    { label: t('homeView.message.watch'), value: 5 },
-    { label: t('homeView.message.views'), value: 6 },
-]
 
-// 计算当前排序标签
-const currentSortLabel = computed(() => {
-    const found = sortOptions.find(opt => opt.value === sortField.value)
-    return found ? found.label : ''
-})
 
-// 计算社区数量
-const communityCount = computed(() => {
-  return myCommunityList.value.length
-})
 const communityId = computed(() => {
-  return getUrlParam('communityId') || route.query.communityId || 1
-})
-// 处理弹窗显示
-const handleShowDialog = () => {
-    // 显示弹窗逻辑
-}
+  return getUrlParam('communityId') || route.query.communityId }
+)
+
 
 // Toast 相关状态
 const toastVisible = ref(false)
@@ -90,37 +68,7 @@ const handleShowToast = (message) => {
   }, 2000)
 }
 
-// 跳转到详情页
-const goToDetails = (item) => {
-    // 传递帖子id
-    router.push({ name: 'articledetail', params: { id: item.articleId } })
-}
 
-// 判断是否显示更多内容
-const showMoreContent = (item) => {
-  return item.contentPreview && item.content && item.contentPreview.length < item.content.length
-}
-
-// 处理排序
-const handleSort = (option) => {
-    sortField.value = option.value
-    showFilter.value = false
-    
-    // 重置分页状态
-    pageNum.value = 1
-    hasMore.value = true
-    dynamicList.value = []
-    
-    console.log('排序切换，重置分页到第一页')
-    
-    // 滚动到顶部
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-    
-    // 重新获取数据
-    if (userInfo.value?.userId) {
-        fetchCommunityList(userInfo.value.userId, false)
-    }
-}
 
 // 复制到剪贴板功能
 const copyToClipboard = async (text, type) => {
@@ -185,30 +133,6 @@ const handleTwitterClick = (event) => {
   }
 }
 
-// 链接识别和处理 - 支持 http(s):// 和 www. 开头的链接
-const linkRegex = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/g
-
-// 处理文本中的链接
-const processTextWithLinks = (text) => {
-  if (!text) return text
-  
-  return text.replace(linkRegex, (url) => {
-    // 移除末尾的标点符号
-    const cleanUrl = url.replace(/[.,;!?]+$/, '')
-    const punctuation = url.slice(cleanUrl.length)
-    
-    // 如果是 www. 开头的链接，添加 https:// 前缀
-    const fullUrl = cleanUrl.startsWith('www.') ? `https://${cleanUrl}` : cleanUrl
-    
-    return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-link" onclick="event.stopPropagation()">${cleanUrl}</a>${punctuation}`
-  })
-}
-
-// 处理链接点击
-const handleLinkClick = (event, url) => {
-  event.stopPropagation()
-  window.open(url, '_blank', 'noopener,noreferrer')
-}
 
 
 // 触底加载函数
@@ -248,37 +172,18 @@ const fetchUserInfo = async () => {
     let response
     
     if (userId) {
-      // 如果有 userId，调用 getUserCenter 接口
-      console.log('使用 getUserCenter 接口，userId:', userId)
-      response = await getUserCenter({ userId: userId })
+      // 如果有 userId，调用 getUserInfo 接口
+      response = await getUserInfo(userId)
     } else {
       // 如果没有 userId，使用原来的逻辑（通过 communityId 获取社区主信息）
       const communityId = getUrlParam('communityId') || route.query.communityId || 1
-      console.log('使用 getUserInfo 接口，communityId:', communityId)
+     
       response = await getUserInfo(communityId)
     }
     
     if (response.data && response.data.resultCode === '200' && response.data.content) {
-      const data = response.data.content
-      userInfo.value = {
-        byLikeCount: data.byLikeCount || 0,
-        attentionCount: data.attentionCount || 0,
-        fansCount: data.fansCount || 0,
-        userName: data.userName || '',
-        userHeadUrl: data.userHeadUrl ? data.userHeadUrl.replace(data.userHeadUrl.split('/n')[0], BASE_OSS_URL) : data.userHeadUrl,
-        userNick: data.userNick || '',
-        userSign: data.userSign || '',
-        facebook: data.facebook || '',
-        twitter: data.twitter || '',
-        blogsCount: data.blogsCount || 0,
-        userId: data.userId || '',
-        // 存储 authTypeInfo 信息
-        authTypeInfo: data.authTypeInfo ? {
-          authType: data.authTypeInfo.authType,
-          color: data.authTypeInfo.color,
-          iconUrl: data.authTypeInfo.iconUrl ? data.authTypeInfo.iconUrl.replace(data.authTypeInfo.iconUrl.split('/n')[0], BASE_OSS_URL) : data.authTypeInfo.iconUrl
-        } : null
-      }
+      // 直接使用接口返回的数据
+      userInfo.value = response.data.content
       
       // 获取用户信息成功后，调用社区列表接口
       if (userInfo.value.userId) {
@@ -301,16 +206,8 @@ const fetchMyCommunity = async () => {
     // 使用 userId 调用 getMyCommunity 接口
     const response = await getMyCommunity(userId)
     if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
-      // 存储社区列表，提取 name 和 headUrl
-      myCommunityList.value = response.data.content.data.list.map(item => ({
-        id: item.id,
-        name: item.name,
-        headUrl: item.headUrl ? item.headUrl.replace(item.headUrl.split('/n')[0], BASE_OSS_URL) : item.headUrl,
-        introduction: item.introduction,
-        currentNum: item.currentNum,
-        communityType: item.communityType,
-        description: item.description
-      }))
+      // 直接使用接口返回的社区列表数据
+      myCommunityList.value = response.data.content.data.list
     } else {
       myCommunityList.value = []
     }
@@ -337,7 +234,7 @@ const fetchCommunityList = async (userId, isLoadMore = false) => {
   
   try {
     // 从 URL 获取 communityId，如果没有则使用默认值 1
-    const communityId = getUrlParam('communityId') || route.query.communityId || 1
+    const communityId = getUrlParam('communityId') || route.query.communityId 
     
     const params = {
       size: pageSize.value,   
@@ -355,32 +252,8 @@ const fetchCommunityList = async (userId, isLoadMore = false) => {
     }
     
     if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
-      const newList = response.data.content.data.list.map(item => ({
-        articleId: item.articleId,
-        userHeadUrl: item.userHeadUrl ? item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL) : item.userHeadUrl,
-        userNick: item.userNick,
-        userName: item.userName,
-        content: item.content,
-        contentPreview: item.contentPreview,
-        topics: item.topics || [],
-        thumbnailImages: item.thumbnailImages ? item.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img) : [],
-        images: item.imagesPreview ? item.imagesPreview.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img) : [], // 添加原图字段映射
-        likeCount: item.likeCount || 0,
-        commentCount: item.commentCount || 0,
-        forwardCount: item.forwardCount || 0,
-        browseCount: item.browseCount || 0,
-        createTime: item.createTime,
-        relativeTime: item.relativeTime,
-        groupHeadUrl: item.groupHeadUrl ? item.groupHeadUrl.replace(item.groupHeadUrl.split('/n')[0], BASE_OSS_URL) : item.groupHeadUrl,
-        groupName: item.groupName,
-        groupCurrenPersonNum: item.groupCurrenPersonNum,
-        // 存储 authTypeInfo 信息
-        authTypeInfo: item.authTypeInfo ? {
-          authType: item.authTypeInfo.authType,
-          color: item.authTypeInfo.color,
-          iconUrl: item.authTypeInfo.iconUrl ? item.authTypeInfo.iconUrl.replace(item.authTypeInfo.iconUrl.split('/n')[0], BASE_OSS_URL) : item.authTypeInfo.iconUrl
-        } : null
-      }))
+      // 直接使用接口返回的数据
+      const newList = response.data.content.data.list
       
       // 根据是否为加载更多来决定数据合并方式
       if (isLoadMore) {

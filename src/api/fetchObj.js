@@ -2,6 +2,7 @@
 export const authPrefix = "/authApi"
 
 export default {
+  //获取话题列表
   getTopicList: {
     method: "post",
     url: "/openApi/community/popularTitleInfo",
@@ -12,6 +13,8 @@ export default {
   //   url: "/webApi/communityList",
   //   authUrl: "/webApi/communityList"
   // },
+
+  //获取新版帖子列表
   getCommunityListNew: {
     method: "post",
     url: "/openApi/community/communityList",
@@ -26,86 +29,112 @@ export default {
   // },
 
   //分享页面中使用的该接口
-  getCommunityInfo: { 
+  getShareCommunityInfo: { 
     method: "post",
     url: "/webApi/communityInfo",
     authUrl: "/webApi/communityInfo"
   },
+
+  //获取评论列表
   getCommentList: {
     method: "post",
     url: "/openApi/community/commentList",
-    authUrl: "/webApi/commentList"
+    authUrl: `${authPrefix}/v1/shequ/discussSet`
   },
+
+  //获取点赞列表
   getLikeUserList: {
     method: "post",
     url: "/openApi/community/getLikeUserList",
-    authUrl: "/webApi/getLikeUserList"
+    authUrl: `${authPrefix}/v1/shequ/upvoterSet`
   },
+
+  // 社区获取新版文章详情
   getCommunityInfoNew: {
     method: "post",
     url: "/openApi/community/communityInfo",
-    authUrl: "/webApi/communityInfoNew"
+    authUrl: `${authPrefix}/v1/shequ/info`
   },
+
+  //获取分享数据
   getUserShareInfo: {
     method: "post",
     url: "/webApi/getUserShareInfo",
     authUrl: "/webApi/getUserShareInfo"
   },
+
+  //下载链接
   getDownloadUrl: {
     method: "post",
     url: "/webApi/getOfficialWebsiteDownloadInfo",
     authUrl: "/webApi/getOfficialWebsiteDownloadInfo"
   },
-  getCommunityById: { //查看社区信息
+
+  //查看社区信息
+  getCommunityById: { 
     method: "get",
     url: "/openApi/community/getCommunityById",
-    authUrl: "/webApi/getCommunityById"
+    authUrl: `${authPrefix}/community/getCommunityById`
   },
+
+  //社区 获取用户信息
   getUserInfo: {
     method: "post",
     url: "/openApi/user/getUserCenter",
-    authUrl: "/webApi/getUserInfo"
+    authUrl:`${authPrefix}/v1/user/home`
   },
+
+  //我创建的社区
   getMyCommunity: {
     method: "get",
     url: "/openApi/community/getMyCommunity",
-    authUrl: "/webApi/getMyCommunity"
+    authUrl: `${authPrefix}/community/getMyCommunity`
   },
+
+  //社区群
   getCommunityGroupList: {
     method: "get",
     url: "/openApi/community/getCommunityGroupList",
-    authUrl: "/webApi/getCommunityGroupList"
+    authUrl: `${authPrefix}/community/getCommunityGroupList`
   },
+
+  //社区大V
   communityRecommend: {
     method: "get",
     url: "/openApi/community/getCommunityBigVPage",
-    authUrl: "/webApi/communityRecommend"
+    authUrl: `${authPrefix}/community/getCommunityBigVPage`
   },
+
+  //社区成员列表
   getCommunityUserList: {
     method: "get",
     url: "/openApi/community/getCommunityUserPage",
-    authUrl: "/webApi/getCommunityUserList"
+    authUrl: `${authPrefix}/community/getCommunityUserPage`
   },
+
+  //获取所有社区列表
   getAllCommunityList: {
     method: "get",
     url: "/openApi/community/getCommunityList",
-    authUrl: "/community/getCommunityList"
+    authUrl: `${authPrefix}/community/getCommunityList`
   },
+
+  //获取认证信息
   getAuth: {
     method: "get",
     url: "/openApi/config/getAuth",
-    authUrl: "/webApi/getAuth"
-  },
-  getUserCenter: {
-    method: "post",
-    url: "/openApi/user/getUserCenter",
-    authUrl: `${authPrefix}/v1/user/home`
+    authUrl: `${authPrefix}/v1/user/getAuth`
   },
 
+  // getUserCenter: {
+  //   method: "post",
+  //   url: "/openApi/user/getUserCenter",
+  //   authUrl: `${authPrefix}/v1/user/home`
+  // },
 
   getTopicListNew: {
     method: "post",
     url: "/openApi/community/topicList",
-    authUrl: "/webApi/topicList"
+    authUrl: `${authPrefix}/v1/shequ/topicList`
   }
 }

@@ -17,8 +17,8 @@ export function getTopicListNew(data) {
 // }
 
 // 获取帖子详情---分享需要，todo 确认分享页面是否使用communityInfoNew
-export function getCommunityInfo(articleId) {
-  return useAsyncData('getCommunityInfo', { articleId })
+export function getShareCommunityInfo(articleId) {
+  return useAsyncData('getShareCommunityInfo', { articleId })
 }
 
 // 获取评论列表
@@ -31,7 +31,7 @@ export function getLikeUserList(articleId, page = 1, size = 20) {
   return useAsyncData('getLikeUserList', { articleId, page, size })
 } 
 
-// 获取新版文章详情
+// 社区获取新版文章详情
 export function getCommunityInfoNew(articleId) {
   return useAsyncData('getCommunityInfoNew', { articleId })
 }
