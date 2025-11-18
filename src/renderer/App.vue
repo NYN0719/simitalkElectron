@@ -193,8 +193,6 @@ const handleRequestPiniaData = (event, data) => {
   const { dataPath, requestId, senderId } = data;
   try {
     const result = getPiniaDataByPath(dataPath);
-    console.log(999,result)
-
     // 通过主进程转发给预览窗口
     ipcRenderer.send("response-pinia-data", {
       result:JSON.parse(JSON.stringify(result)),

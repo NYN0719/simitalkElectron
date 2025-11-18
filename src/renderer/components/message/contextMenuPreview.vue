@@ -210,15 +210,15 @@ const convertMessageToForwardFormat = async (msg) => {
         localUrl: fileData.localUrl || "",
         fileURL: fileData.fileURL || fileData.fileUrl || "",
         isUpload: false,
-        fileState: fileData.fileState || (fileData.localUrl ? 1 : 0),
+        fileState: fileData.localUrl ? 1 : 0,
       });
       break;
     case MESSAGE_TYPE.VIDEO: // 视频
       let videoData = {};
       try {
-        videoData = msg.msgContentJson || JSON.parse(msg.msgContent || '{}');
+        videoData = msg.msgContentJson || JSON.parse(msg.msgContent);
       } catch (e) {
-        videoData = msg.Video || {};
+        videoData = msg.Video || msg
       }
       forwardMsg.localUrl = videoData.localUrl || "";
       forwardMsg.msgContent = JSON.stringify({
@@ -227,13 +227,13 @@ const convertMessageToForwardFormat = async (msg) => {
         fileSuffix: videoData.fileSuffix || msg.fileSuffix || "",
         fileType: videoData.fileType || msg.fileType || "",
         videoImageLocalUrl: videoData.videoImageLocalUrl || msg.videoImageLocalUrl || "",
+        videoImageUrl: videoData.videoImageUrl || videoData.videoImage || msg.videoImageUrl || "",
         localUrl: videoData.localUrl || "",
-        fileURL: videoData.fileURL || videoData.fileUrl || "",
-        videoImageUrl: videoData.videoImageUrl || msg.videoImageUrl || "",
-        videoImageHeight: videoData.videoImageHeight || msg.videoImageHeight || 1920,
+        fileURL: videoData.fileURL || videoData.fileUrl || videoData.video || "",
+        videoImageHeight: videoData.videoImageHeight  || msg.videoImageHeight || 1920,
         videoImageWidth: videoData.videoImageWidth || msg.videoImageWidth || 1080,
         isUpload: false,
-        fileState: videoData.fileState || (videoData.localUrl ? 1 : 0),
+        fileState: videoData.localUrl ? 1 : 0,
       });
       break;
     case MESSAGE_TYPE.OUTLINK: // 外链
@@ -434,7 +434,6 @@ defineExpose({
 const sessionListData = ref([]);
 onMounted(async () => {
   const sessionList = await getMainPiniaData('sessionList');
-  console.log(11111,sessionList)
   sessionListData.value = sessionList;
 })
 
