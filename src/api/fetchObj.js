@@ -89,7 +89,7 @@ export default {
   getAllCommunityList: {
     method: "get",
     url: "/openApi/community/getCommunityList",
-    authUrl: "/community/getCommunityList"
+    authUrl: `${authPrefix}/community/getCommunityList`
   },
   getAuth: {
     method: "get",
