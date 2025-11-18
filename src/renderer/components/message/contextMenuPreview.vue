@@ -210,7 +210,7 @@ const convertMessageToForwardFormat = async (msg) => {
         localUrl: fileData.localUrl || "",
         fileURL: fileData.fileURL || fileData.fileUrl || "",
         isUpload: false,
-        fileState: fileData.fileState || (fileData.localUrl ? 1 : 0),
+        fileState: fileData.localUrl ? 1 : 0,
       });
       break;
     case MESSAGE_TYPE.VIDEO: // 视频
@@ -233,7 +233,7 @@ const convertMessageToForwardFormat = async (msg) => {
         videoImageHeight: videoData.videoImageHeight  || msg.videoImageHeight || 1920,
         videoImageWidth: videoData.videoImageWidth || msg.videoImageWidth || 1080,
         isUpload: false,
-        fileState: videoData.fileState || (videoData.localUrl ? 1 : 0),
+        fileState: videoData.localUrl ? 1 : 0,
       });
       break;
     case MESSAGE_TYPE.OUTLINK: // 外链
