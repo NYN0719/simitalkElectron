@@ -38,13 +38,37 @@ app.use(router)
 app.use(createPinia())
 app.mount('#app')
 
-// 应用启动后初始化用户认证数据
-console.log('🔧 应用已挂载，开始初始化用户认证数据...')
-userAuthUtil.init().then(() => {
-  console.log('✅ 用户认证数据初始化完成')
-}).catch(error => {
-  console.error('❌ 用户认证数据初始化失败:', error)
-})
+const shouldInitUserAuth = (() => {
+  try {
+    const hash = window.location.hash || ''
+    if (!hash.startsWith('#/community')) {
+      return true
+    }
+    const queryIndex = hash.indexOf('?')
+    if (queryIndex === -1) {
+      return true
+    }
+    const queryString = hash.substring(queryIndex + 1)
+    const params = new URLSearchParams(queryString)
+    const mode = params.get('mode')
+    return mode !== 'guest'
+  } catch (error) {
+    console.warn('解析路由模式失败，默认初始化用户认证数据:', error)
+    return true
+  }
+})()
+
+if (shouldInitUserAuth) {
+  // 应用启动后初始化用户认证数据
+  console.log('🔧 应用已挂载，开始初始化用户认证数据...')
+  userAuthUtil.init().then(() => {
+    console.log('✅ 用户认证数据初始化完成')
+  }).catch(error => {
+    console.error('❌ 用户认证数据初始化失败:', error)
+  })
+} else {
+  console.log('🕶️ 游客模式窗口，跳过用户认证数据初始化')
+}
 
 // 设置标题
 if (import.meta.env.VITE_APP_TYPE === 'global') {

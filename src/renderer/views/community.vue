@@ -1,8 +1,6 @@
 <template>
   <div class="community-window">
-    <!-- 顶部工具栏（如果需要） -->
-    <div class="toolbar" v-if="showToolbar"></div>
-
+    <div class="toolbar"></div>
     <!-- iframe 容器 -->
     <div class="iframe-container">
       <iframe
@@ -67,6 +65,21 @@ const retryLoad = () => {
   }
 };
 
+// 处理来自 iframe 的消息
+const handleIframeMessage = (event) => {
+  // 这里只根据约定的 data 判断；如需更安全，可结合 event.origin 校验域名
+  if (event?.data === 'openLoginWindow') {
+    const ipcRenderer = window.electron?.ipcRenderer;
+    if (ipcRenderer) {
+      // 通知主进程聚焦主窗口
+      ipcRenderer.send('focus-main-window');
+    } else if (window.electronAPI?.focusWindow) {
+      // 兜底：直接通过预加载暴露的 API 聚焦窗口
+      window.electronAPI.focusWindow();
+    }
+  }
+};
+
 onMounted(async () => {
   console.log('route', route);
   // 从路由查询参数获取第三方 URL
@@ -79,12 +92,17 @@ onMounted(async () => {
     const baseUrl = import.meta.env.VITE_THIRD_PARTY_BASE_URL 
     iframeUrl.value = baseUrl;
   }
+
+  // 监听 iframe 中通过 window.parent.postMessage 发送的消息
+  window.addEventListener('message', handleIframeMessage);
 });
 
 onBeforeUnmount(() => {
   // 清理工作
   loading.value = false;
   error.value = null;
+
+  window.removeEventListener('message', handleIframeMessage);
 });
 </script>
 
@@ -100,11 +118,11 @@ onBeforeUnmount(() => {
 
   .toolbar {
     width: 100%;
-    height: 40px;
+    height: 30px;
     display: flex;
     align-items: center;
     -webkit-app-region: drag;
-    background: #fff;
+    background: transparent;
     border-bottom: 1px solid #e6e6e6;
     z-index: 10;
   }

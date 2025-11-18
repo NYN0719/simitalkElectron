@@ -56,6 +56,11 @@ const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
 });
 const toggleNav = (ind) => {
+  if(ind == 4){
+    // 打开社区窗口
+    ipcRenderer.invoke('open-community-window');
+    return;
+  }
   chatStore.setNavInd(ind);
   chatStore.getChaList({ thirdID: nowSession.value.thirdID, isFirst: true });
   chatStore.clearUnreadInfo(nowSession.value.thirdID);
@@ -289,6 +294,14 @@ onBeforeUnmount(() => {
           alt=""
           class="icon-nav"
           @click="navInd === 3?'':toggleNav(3)"
+        />
+      </li>
+      <li>
+        <img
+          :src="getIconUrl('shequ.png', 'shequ.png', 4)"
+          alt=""
+          class="icon-nav"
+          @click="navInd === 4?'':toggleNav(4)"
         />
       </li>
     </ul>

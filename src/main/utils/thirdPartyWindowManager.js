@@ -12,14 +12,6 @@ const WINDOW_CONFIGS = {
     minWidth: 500,
     minHeight: 600,
     title: '社区',
-    webPreferences: {
-      preload: join(__dirname, "../preload/index.js"),
-      sandbox: false,
-      webSecurity: true,
-      devTools: is.dev ? true : false,
-      nodeIntegration: false,
-      contextIsolation: true,
-    }
   },
   admin: {
     width: 1400,
@@ -27,14 +19,6 @@ const WINDOW_CONFIGS = {
     minWidth: 1200,
     minHeight: 700,
     title: '管理模块',
-    webPreferences: {
-      preload: join(__dirname, "../preload/index.js"),
-      sandbox: false,
-      webSecurity: true,
-      devTools: is.dev ? true : false,
-      nodeIntegration: false,
-      contextIsolation: true,
-    }
   }
 };
 
@@ -78,7 +62,6 @@ class ThirdPartyWindowManager {
 
     const mode = await this.getCommunityMode();
     const url = await this.buildCommunityUrl(mode, options);
-
     return windowManager.createWindow(
       windowKey,
       windowOptions,
@@ -135,7 +118,14 @@ class ThirdPartyWindowManager {
       ...config,
       show: false,
       autoHideMenuBar: true,
-      frame: true,
+      titleBarStyle: 'hidden',
+      titleBarOverlay: process.platform !== "darwin" ? {
+        color: "#00000000",
+        height: 30
+      } : {
+        color: "transparent",
+      },
+      fullscreenable: false,
     };
   }
   

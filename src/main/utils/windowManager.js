@@ -56,12 +56,8 @@ class WindowManager {
       if (!existingWindow.isDestroyed()) {
         // 重置窗口大小
         existingWindow.setSize(options.width, options.height);
-        // 设置新的url
-        if (customUrl) {
-          existingWindow.loadURL(customUrl);
-        } else {
-          existingWindow.webContents.send("update-window-url", queryString);
-        }
+       
+        existingWindow.webContents.send("update-window-url", queryString);
 
         // 处理最小化状态
         if (existingWindow.isMinimized()) {
