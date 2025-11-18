@@ -214,7 +214,7 @@ ipcMain.on('voice-call-busy', async (event, data) => {
         //文本消息内容
         msgContent: content
     };
-    await ChatManager.insertChatData({ ...msgData, sessionID: voiceCall.sendUserId, chatType: 0 })
+    await ChatManager.insertChatData({ ...msgData, sessionID: voiceCall.thirdID, chatType: 0 })
     pushDataChat({ msgData, thirdID: voiceCall.thirdID, isSelf: false })
     // await setSession(message,1,true);
     voiceCall.clearTimeoutTimer();
