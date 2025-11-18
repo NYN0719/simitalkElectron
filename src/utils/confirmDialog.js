@@ -45,6 +45,7 @@ export const showDialog = (options = {}) => {
       if (options.onCancel) {
         options.onCancel()
       }
+      document.body.style.overflow = 'auto';
       cleanup()
       resolve({ confirmed: false })
     }
