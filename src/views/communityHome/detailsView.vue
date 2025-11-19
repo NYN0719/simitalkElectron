@@ -39,6 +39,9 @@ const handleFollow = () => {
         const item = { 
             userId: detail.value.userId || detail.value.userName, 
             follower: detail.value.follower,
+            // 详情页有articleId，游客模式下会弹窗提示登录
+            articleId: detail.value.articleId,
+            communityId: detail.value.communityId,
             // 添加更新回调
             updateState: (newState) => {
                 detail.value.follower = newState

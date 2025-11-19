@@ -40,6 +40,9 @@ const handleFollow = () => {
     const item = { 
         userId: props.userId || props.userName, 
         follower: localFollowed.value,
+        // userProfileHeader通常在个人中心页面，没有articleId，会弹窗提示登录
+        articleId: null,
+        communityId: null,
         // 添加更新回调
         updateState: (newState) => {
             localFollowed.value = newState

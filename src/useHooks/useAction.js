@@ -32,7 +32,11 @@ export default function useAction() {
         try {
             const response = isUnfollow 
                 ? await handleActionUnfollow({followerId: item.userId})
-                : await handleActionFollow({followerId: item.userId})
+                : await handleActionFollow({
+                    followerId: item.userId,
+                    communityId: item.communityId,
+                    articleId: item.articleId
+                })
             
             // 判断返回状态码是否为200
             if (response?.data?.resultCode === '200') {
@@ -93,9 +97,9 @@ export default function useAction() {
             }
         })
     }
-    const handleActionFollow = async ({followerId}) => {
+    const handleActionFollow = async ({followerId, communityId, articleId}) => {
         switch (source) {
-            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON: //来源pc登录版
                 if (token) {
                     try {
                         // 调用关注用户API
@@ -109,9 +113,43 @@ export default function useAction() {
                     }
                 }
                 break
-            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST:
-                // 弹框提示用户登录
-                showLoginDialog()
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST: //游客模式，外部点击进入详情页，详情页点击提示登录
+                // 根据当前页面决定不同的行为
+                const currentRoute = router.currentRoute.value
+                
+                if (currentRoute.name === 'articledetail' || currentRoute.name === 'communityAdmin') {
+                    // 详情页或communityAdmin页：弹窗提示登录
+                    showLoginDialog()
+                } else {
+                    // 非详情页：跳转到详情页
+                    if (articleId) {
+                        router.push({ name: 'articledetail', params: { id: articleId } })
+                    } else {
+                        // 如果没有articleId，则弹窗提示登录
+                        showLoginDialog()
+                    }
+                }
+                break
+            case SOURCE.FOREIGN_WEBSITE: //海外官网 来源，进入详情页，再次点击则拉起落地页
+            case SOURCE.CHAINLESS_APP: //无链路app来源，进入详情页，再次点击则拉起落地页
+            case SOURCE.CHAINLESS_WEBSITE: //无链官网来源，进入详情页，再次点击则拉起落地页
+            case SOURCE.INTERNATIONAL_SIMITALK_APP: //国际版app来源，进入详情页，再次点击则拉起落地页
+                // 根据当前页面决定不同的行为
+                const currentRouteForDownload = router.currentRoute.value
+                
+                if (currentRouteForDownload.name === 'articledetail' || currentRouteForDownload.name === 'communityAdmin') {
+                    // 详情页或communityAdmin页：执行下载，详情页时携带articleId
+                    const downloadParam = currentRouteForDownload.name === 'articledetail' ? articleId : communityId
+                    goDownload(downloadParam)
+                } else {
+                    // 非详情页：跳转到详情页
+                    if (articleId) {
+                        router.push({ name: 'articledetail', params: { id: articleId } })
+                    } else {
+                        // 如果没有articleId，则执行下载
+                        goDownload(communityId)
+                    }
+                }
                 break
             default:
                 goDownload(communityId)
