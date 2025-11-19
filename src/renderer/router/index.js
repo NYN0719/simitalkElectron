@@ -11,6 +11,7 @@ import TrayHover from '@/views/TrayHover.vue';
 import groupNameCard from '@/views/groupNameCard.vue';
 import SystemNoticeInfo from '@/views/systemNoticeInfo.vue';
 import Community from '@/views/community.vue';
+import CommunityManage from '@/views/communityManage.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
 	{ path: '/login', name: 'login', component: Start, exact: true },
@@ -125,6 +126,12 @@ const routes = [
 		path: '/community',
 		name: 'Community',
 		component: Community,
+		exact: true
+	},
+	{
+		path: '/communityManage',
+		name: 'CommunityManage',
+		component: CommunityManage,
 		exact: true
 	},
 ]

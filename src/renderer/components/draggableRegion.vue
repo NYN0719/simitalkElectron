@@ -95,6 +95,19 @@ ipcRenderer.on('getGroupList', () => {
   getGroupList()
 })
 
+const openCommunityManagement = async () => {
+  try {
+    const result = await ipcRenderer.invoke('open-community-window', {
+      module: 'admin',
+    });
+    if (!result?.success) {
+      throw new Error(result?.error || 'failed to open community management');
+    }
+  } catch (error) {
+    console.error('打开社区管理失败:', error);
+  }
+};
+
 const friendReqNum = computed(() => {
   return ref(chatStore.friendRequestNum).value;
 });
@@ -305,6 +318,10 @@ onBeforeUnmount(() => {
         />
       </li>
     </ul>
+    <!-- 社区管理 -->
+     <div class="community-management" @click="openCommunityManagement">
+        <img src="../assets/images/community-management.png" alt="">
+     </div>
     <div class="img-menu" ref="menu">
       <img
         src="../assets/images/svg/menu.svg"
@@ -401,6 +418,20 @@ onBeforeUnmount(() => {
         line-height: 16px;
         transform: translate(50%, -50%);
       }
+    }
+  }
+  .community-management {
+    position: absolute;
+    bottom: 80px;
+    z-index: 2;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    app-region: no-drag;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
   }
   .img-menu {

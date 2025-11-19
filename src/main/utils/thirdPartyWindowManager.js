@@ -1,5 +1,4 @@
 const path = require("path");
-const { join } = require("path");
 import { is } from "@electron-toolkit/utils";
 import { getState } from "../ele-store";
 import windowManager from "./windowManager";
@@ -100,7 +99,7 @@ class ThirdPartyWindowManager {
   async createAdminWindow(options = {}) {
     const windowKey = WINDOW_KEYS.admin;
     const windowOptions = this.getWindowOptions("admin");
-    const url = await this.buildAdminUrl(options);
+    const url = await this.buildAdminUrl('normal', options);
 
     return windowManager.createWindow(windowKey, windowOptions, "", {}, url);
   }
@@ -135,6 +134,9 @@ class ThirdPartyWindowManager {
   async buildThirdPartyUrl(mode, options = {}) {
     // 基础URL，使用固定格式
     let baseUrl = import.meta.env.VITE_THIRD_PARTY_BASE_URL
+    if(options.module === 'admin'){
+      baseUrl+='admin'
+    }
     // 根据模式设置source参数
     // guest模式对应source=6（游客模式），normal模式对应source=2（正常模式）
     const sourceValue = mode === 'normal' ? '2' : '6';
@@ -143,9 +145,10 @@ class ThirdPartyWindowManager {
     try {
       const urlObj = new URL(baseUrl);
       urlObj.searchParams.set('source', sourceValue);
-      
+      let lang = "zh_CN";
       if (mode === 'normal') {
         const global = await getState();
+        lang = global.language ?? "zh_CN";
         if (global && global.token) {
           urlObj.searchParams.set('token', global.token);
         }
@@ -153,12 +156,7 @@ class ThirdPartyWindowManager {
           urlObj.searchParams.set('userId', global.userInfo.id);
         }
       }
-      
-      if (options.language) {
-        urlObj.searchParams.set('lang', options.language);
-      }
-      
-      // 返回完整URL
+      urlObj.searchParams.set('lang', lang);
       return urlObj.toString();
     } catch (error) {
       // 如果URL解析失败，使用原始逻辑
@@ -189,77 +187,41 @@ class ThirdPartyWindowManager {
    * 构建社区窗口URL（本地路由）
    */
   async buildCommunityUrl(mode, options = {}) {
+    const route = "community"
     // 先构建第三方URL
     const thirdPartyUrl = await this.buildThirdPartyUrl(mode, options);
     // 构建查询参数
     const queryParams = new URLSearchParams();
     queryParams.append('url', thirdPartyUrl);
-    queryParams.append('mode', mode);
-    
-    if (options.language) {
-      queryParams.append('lang', options.language);
-    }
-    
     const queryString = queryParams.toString();
-    console.warn('queryString', queryString);
     // 构建本地路由URL
     let localUrl;
     if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
-      localUrl = `${process.env["ELECTRON_RENDERER_URL"]}/#/community?${queryString}`;
+      localUrl = `${process.env["ELECTRON_RENDERER_URL"]}/#/${route}?${queryString}`;
     } else {
-      localUrl = `file://${path.join(__dirname, "../renderer/index.html")}#/community?${queryString}`;
+      localUrl = `file://${path.join(__dirname, "../renderer/index.html")}#/${route}?${queryString}`;
     }
-    
     return localUrl;
   }
   
   /**
    * 构建管理模块URL
    */
-  async buildAdminUrl(options = {}) {
+  async buildAdminUrl(mode,options = {}) {
+    const route = "communityManage"
     // 基础URL，使用固定格式
-    let baseUrl = import.meta.env.VITE_THIRD_PARTY_BASE_URL || 'http://localhost:8083/h5/community/';
-    
-    // 管理模块使用source=8
-    try {
-      const urlObj = new URL(baseUrl);
-      urlObj.searchParams.set('source', '8');
-      
-      const global = await getState();
-      if (global && global.token) {
-        urlObj.searchParams.set('token', global.token);
-      }
-      if (global && global.userInfo && global.userInfo.id) {
-        urlObj.searchParams.set('userId', global.userInfo.id);
-      }
-      
-      if (options.language) {
-        urlObj.searchParams.set('lang', options.language);
-      }
-      
-      // 返回完整URL
-      return urlObj.toString();
-    } catch (error) {
-      // 如果URL解析失败，使用原始逻辑
-      console.warn('URL解析失败，使用默认逻辑:', error);
-      const params = new URLSearchParams();
-      params.append('source', '8');
-      
-      const global = await getState();
-      if (global && global.token) {
-        params.append('token', global.token);
-      }
-      if (global && global.userInfo && global.userInfo.id) {
-        params.append('userId', global.userInfo.id);
-      }
-      
-      if (options.language) {
-        params.append('lang', options.language);
-      }
-      
-      const separator = baseUrl.includes('?') ? '&' : '?';
-      return `${baseUrl}${separator}${params.toString()}`;
+    const thirdPartyUrl = await this.buildThirdPartyUrl(mode, options);
+    const queryParams = new URLSearchParams();
+    queryParams.append('url', thirdPartyUrl);
+    const queryString = queryParams.toString();
+    let localUrl;
+    if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
+      localUrl = `${process.env["ELECTRON_RENDERER_URL"]}/#/${route}?${queryString}`;
+    } else {
+      localUrl = `file://${path.join(__dirname, "../renderer/index.html")}#/${route}?${queryString}`;
     }
+    console.log('localUrl', localUrl);
+    return localUrl;
   }
   
   /**

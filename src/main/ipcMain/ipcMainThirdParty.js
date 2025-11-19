@@ -8,7 +8,13 @@ import { getState } from '../ele-store';
 ipcMain.handle('open-community-window', async (event, options = {}) => {
   try {
     // 创建社区窗口（窗口管理器会根据登录状态自动选择模式）
-    const window = await thirdPartyWindowManager.createCommunityWindow(options);
+    const module = options.module || 'community';
+    let window;
+    if (module === 'admin') {
+      window = await thirdPartyWindowManager.createAdminWindow(options);
+    } else if(module === 'community') {
+      window = await thirdPartyWindowManager.createCommunityWindow(options);
+    }
     
     return {
       success: true,
