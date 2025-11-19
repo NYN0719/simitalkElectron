@@ -1,4 +1,4 @@
-import {ipcMain, app, systemPreferences, powerMonitor, BrowserWindow} from 'electron';
+import { ipcMain, app, systemPreferences, powerMonitor, BrowserWindow } from 'electron';
 import windowManager from '../utils/windowManager';
 import { getState } from "../ele-store";
 import { sendMsg } from "../socket/index.js";
@@ -34,7 +34,7 @@ let voiceCall = null;
 // 监听预览请求
 ipcMain.on('voice-call-start', async (event, data) => {
     const isFriend = await checkIsFriend(data.thirdID);
-    if(!isFriend){
+    if (!isFriend) {
         myWindow.webContents.send('global-message', getI18nMainPath("utils.notFriend"));
         return;
     }
@@ -42,20 +42,20 @@ ipcMain.on('voice-call-start', async (event, data) => {
         myWindow.webContents.send('global-message', getI18nMainPath("utils.onCall"));
         return;
     };
-    
+
     const { userInfo } = getState();
     const { thirdID } = data;
 
     const channel = `${import.meta.env.VITE_ENVIRMENT_NAME === "development" ? `simiTest` : `simi`}${userInfo.id}-${thirdID}`;
 
-    const isOnline = await isOnlineTest(userInfo.id,channel);
-    if(!isOnline){
+    const isOnline = await isOnlineTest(userInfo.id, channel);
+    if (!isOnline) {
         myWindow.webContents.send('global-message', getI18nMainPath("utils.noNetwork"));
         return;
     }
     try {
         await systemPreferences.askForMediaAccess('microphone')
-    }catch(e){
+    } catch (e) {
         console.error('请求权限错误', e);
     }
 
@@ -77,20 +77,20 @@ ipcMain.on('voice-call-start', async (event, data) => {
 });
 
 ipcMain.on('voice-call-stop', async (event, data) => {
-    console.log('voice-call-stop',data);
-    if (!voiceCall){
+    console.log('voice-call-stop', data);
+    if (!voiceCall) {
         const senderWindow = BrowserWindow.fromWebContents(event.sender);
         senderWindow.destroy();
         return;
     }
-    try{
-        if(voiceCall.originMessage){
+    try {
+        if (voiceCall.originMessage) {
             let msg = voiceCall.originMessage;
             setTimeout(async () => {
-                const result = await setSession(msg,1,true);
-                if(result.type == 1){
+                const result = await setSession(msg, 1, true);
+                if (result.type == 1) {
                     console.log("voice: voice-call-stop setSession success");
-                }else{
+                } else {
                     console.log("voice: voice-call-stop setSession failed");
                 }
             }, 200);
@@ -108,7 +108,7 @@ ipcMain.on('voice-call-stop', async (event, data) => {
             const senderWindow = BrowserWindow.fromWebContents(event.sender);
             senderWindow.destroy();
             // voiceCall.window.destroy();
-            
+
             return;
         }
         if ((data.time && data.time > 0) || data.forceSendMsg) {
@@ -119,7 +119,7 @@ ipcMain.on('voice-call-stop', async (event, data) => {
                 isNew: false
             });
         }
-    }catch(e){
+    } catch (e) {
         console.error('voice-call-stop error', e);
     }
     const senderWindow = BrowserWindow.fromWebContents(event.sender);
@@ -141,7 +141,7 @@ ipcMain.on('voice-call-accept', async (event, data) => {
 });
 
 ipcMain.on('voice-call-status', async (event, data) => {
-    if(data.isOnCall && voiceCall){
+    if (data.isOnCall && voiceCall) {
         voiceCall.isOnCall = data.isOnCall;
     }
 })
@@ -227,7 +227,7 @@ ipcMain.on('voice-call-busy', async (event, data) => {
 })
 
 powerMonitor.on('suspend', () => {
-    if(voiceCall) {
+    if (voiceCall) {
         voiceCall.clearTimeoutTimer();
         voiceCall.window.destroy();
     }
@@ -265,9 +265,9 @@ export async function handleOfflineMessage(message) {
         voiceCall = offlineCall;
     } else if (callData.callState > 2) {
         const oldData = await ChatManager.getChatDataByClientMsgID(message.messageBody.recordID);
-        if(oldData && oldData.msgContent){
+        if (oldData && oldData.msgContent) {
             const d = JSON.parse(oldData.msgContent);
-            if(d.callState && d.callState > callData.callState){
+            if (d.callState && d.callState > callData.callState) {
                 // 旧数据的通话状态大于新数据的通话状态，忽略新数据
                 console.log('offline old voice status skip', callData.callState, d.callState);
                 return;
@@ -292,9 +292,9 @@ export async function handleVoiceCallMessage(message) {
 
 
     const oldData = await ChatManager.getChatDataByClientMsgID(message.messageBody.recordID);
-    if(oldData && oldData.msgContent){
+    if (oldData && oldData.msgContent) {
         const d = JSON.parse(oldData.msgContent);
-        if(d.callState && d.callState > callData.callState){
+        if (d.callState && d.callState > callData.callState) {
             // 旧数据的通话状态大于新数据的通话状态，忽略新数据
             console.log('old voice status skip', callData.callState, d.callState);
             return;
@@ -344,18 +344,18 @@ export async function handleVoiceCallMessage(message) {
                 };
                 await ChatManager.insertChatData({ ...msgData, sessionID: message.sendUserId, chatType: 0 })
                 pushDataChat({ msgData, thirdID: message.sendUserId, isSelf: false })
-                await setSession(message,1,true);
+                await setSession(message, 1, true);
                 return;
             }
 
             const isSelfMsg = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
-            if(isSelfMsg){
+            if (isSelfMsg) {
                 return;
             }
 
             try {
                 await systemPreferences.askForMediaAccess('microphone')
-            }catch(e){
+            } catch (e) {
                 console.error('请求权限错误', e);
             }
 
@@ -370,9 +370,9 @@ export async function handleVoiceCallMessage(message) {
             // voiceCall.sendMessage();
             // voiceCall.addLocalData(callData);
             voiceCall.openVoiceWindow();
-            voiceCall.startTimeoutTimer({isSendMsg: false});
+            voiceCall.startTimeoutTimer({ isSendMsg: false });
             voiceCall.originMessage = message;
-            
+
             break;
         case 2:
             // 对方接听,不采取操作，清除超时计时器
@@ -382,15 +382,15 @@ export async function handleVoiceCallMessage(message) {
                 voiceCall.isOnCall = true;
             }
             break;
-        
+
         case 4:
             await delay(2000);
             const isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
-            const thirdID = message.messageBody.channelName.split("-")[1];
+            const thirdID = message.clientTableId;
             const msgData = {
                 clientMsgID: message.messageBody.recordID,
                 serverMsgID: "",
-                senderID: isSelf?userInfo.id:message.clientTableId,
+                senderID: isSelf ? userInfo.id : message.clientTableId,
                 msgBelong: isSelf ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
                 msgType: 131,
                 msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
@@ -400,19 +400,19 @@ export async function handleVoiceCallMessage(message) {
             };
             await ChatManager.insertChatData({ ...msgData, sessionID: thirdID, chatType: 0 })
             pushDataChat({ msgData, thirdID: message.clientTableId, isSelf: false })
-            await setSession(message,1,true);
-            if(voiceCall && (voiceCall.thirdID === thirdID || voiceCall.thirdID === message.sendUserId)){
+            await setSession(message, 1, true);
+            if (voiceCall && (voiceCall.thirdID === thirdID || voiceCall.thirdID === message.sendUserId)) {
                 voiceCall.clearTimeoutTimer();
                 voiceCall.window && voiceCall.window.destroy();
                 voiceCall = null;
             }
 
             // if(voiceCall && voiceCall.isOnCall && voiceCall.thirdID === message.clientTableId) {
-                break;
-            // }
-        
+            break;
+        // }
+
         case 5:
-            if(voiceCall && voiceCall.thirdID != message.sendUserId){
+            if (voiceCall && voiceCall.thirdID != message.sendUserId) {
                 break;
             }
         case 3:
@@ -423,13 +423,13 @@ export async function handleVoiceCallMessage(message) {
         case 10:
         case 11:
             if (voiceCall) {
-                if(voiceCall.thirdID == message.sendUserId || callData.callState == 11 || callData.callState == 10){
+                if (voiceCall.thirdID == message.sendUserId || callData.callState == 11 || callData.callState == 10) {
                     voiceCall.clearTimeoutTimer();
                     voiceCall.updateLocalData(callData);
                     voiceCall.window && voiceCall.window.destroy();
                     voiceCall = null;
                 }
-                
+
             } else {
                 // 兼容同步移动端消息
                 voiceCall = new VoiceCall();
@@ -441,7 +441,7 @@ export async function handleVoiceCallMessage(message) {
                 await voiceCall.updateLocalData(callData);
                 voiceCall = null;
             }
-            
+
             await setSession(message);
             break;
     }
@@ -460,13 +460,13 @@ class VoiceCall {
     timeoutTimer = null; // 超时计时器
     isOnCall = false; //是否正在通话中
     callId = "";
-    
+
     constructor() {
         this.previewWindowOptions = {
             width: 360,
             height: 640,
-            x: myWindow.getBounds().x+400,
-            y: myWindow.getBounds().y+100,
+            x: myWindow.getBounds().x + 400,
+            y: myWindow.getBounds().y + 100,
             backgroundColor: '#f7f7f7',
             frame: true,
             autoHideMenuBar: true,
@@ -505,7 +505,7 @@ class VoiceCall {
     }
 
     // 启动60秒超时计时器
-    startTimeoutTimer({isSendMsg = true} = {}) {
+    startTimeoutTimer({ isSendMsg = true } = {}) {
         console.log('debug: startTimeoutTimer', this.callId);
         this.clearTimeoutTimer(); // 清除之前的计时器
 
@@ -518,7 +518,7 @@ class VoiceCall {
                 callTime: 0
             });
 
-            if(isSendMsg){
+            if (isSendMsg) {
                 // 发送超时消息
                 this.sendMessage({
                     state: 6,
@@ -565,7 +565,7 @@ class VoiceCall {
             chartType: 0,
             objectType: '1',
         }
-        if(this.isSelf && state == 1){
+        if (this.isSelf && state == 1) {
             this.originMessage = socketMsg;
         }
         sendMsg(socketMsg);
@@ -618,7 +618,7 @@ function messageIdGenerator() {
     })
 }
 
-async function isOnlineTest(id,channel) {
+async function isOnlineTest(id, channel) {
     const res = await useAsyncData("voiceToken", {
         uid: id,
         channelName: channel,
@@ -627,7 +627,7 @@ async function isOnlineTest(id,channel) {
     return !!res;
 }
 
-async function checkIsFriend(thirdID){
+async function checkIsFriend(thirdID) {
     const { userInfo } = getState();
     const res = await useAsyncData("isFriend", {
         userId: userInfo.id,
