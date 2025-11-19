@@ -290,7 +290,7 @@ async function modifyGroupItem(item, nowSession,userInfo) {
         }
       }
       if (parsedContent) {
-        Object.assign(item, parsedContent);
+        Object.assign(item, {...parsedContent, ...item});
       }
     } catch (error) {
       console.log("JSON parse error for item:", item, error);
