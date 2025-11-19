@@ -45,6 +45,7 @@ const handleAction = (type) => {
             :authTypeInfo="item.authTypeInfo"
             :communityName="item.communityName"
             :communityId="item.communityId"
+            :follower="item.follower" 
             @userClick="handleUserClick"
             @follow="handleFollow"
             @menu="handleMenu"

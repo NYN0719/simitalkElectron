@@ -6,7 +6,17 @@ import { getTopicList, getCommunityListNew } from "@/api/home";
 import postCard from "./components/postCard.vue";
 import useAction from '@/useHooks/useAction.js'
 import { processTextWithLinks } from '@/utils/index'
-const { handleActionFollow,handleActionPostMore } = useAction()
+import confirmDialog from '@/components/common/confirmDialog.vue'
+const { 
+    handleActionFollow, 
+    handleActionUnfollow, 
+    handleActionPostMore,
+    // 关注管理相关
+    showConfirmDialog,
+    handleFollowClick,
+    handleConfirmUnfollow,
+    handleCancelUnfollow
+} = useAction()
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
@@ -154,10 +164,8 @@ const goToPersonalCenter = (item) => {
   });
 };
 
-// 处理关注按钮 - 改为跳转到下载页面（与 homeView 保持一致）
-const handleFollow = (item) => {
-    handleActionFollow({communityId:item.communityId,userId:item.userId})
-}
+// 处理关注按钮（使用useAction中的统一逻辑）
+const handleFollow = handleFollowClick
 
 // 处理菜单按钮 - 改为跳转到下载页面（与 homeView 保持一致）
 const handleMenu = (item) => {
@@ -290,6 +298,16 @@ const headerTop = computed(() => {
         <div class="empty-content">暂无更多数据</div>
     </div>
   </div>
+
+  <!-- 取消关注确认弹窗 -->
+  <confirmDialog
+    v-model:visible="showConfirmDialog"
+    message="确定要取消关注吗？"
+    confirm-text="确定"
+    cancel-text="取消"
+    @confirm="handleConfirmUnfollow"
+    @cancel="handleCancelUnfollow"
+  />
 </template>
 
 <style scoped>

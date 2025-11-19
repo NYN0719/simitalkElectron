@@ -8,6 +8,8 @@ import { replaceOssInList,replaceOssInObject } from "@/utils/replaceOss";
 import { formatTime } from "@/utils/formatTime";
 import {processTextWithLinks} from "@/utils/index";
 import postActions from '@/components/overView/components/postActions.vue';
+import useAction from '@/useHooks/useAction';
+import confirmDialog from '@/components/common/confirmDialog.vue';
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -23,6 +25,28 @@ const isLoadingLikeUsers = ref(false);
 
 const showDialog = ref(false);
 
+// 使用统一的关注管理
+const { 
+    showConfirmDialog,
+    handleFollowClick,
+    handleConfirmUnfollow,
+    handleCancelUnfollow
+} = useAction()
+
+// 处理关注按钮点击
+const handleFollow = () => {
+    if (detail.value) {
+        const item = { 
+            userId: detail.value.userId || detail.value.userName, 
+            follower: detail.value.follower,
+            // 添加更新回调
+            updateState: (newState) => {
+                detail.value.follower = newState
+            }
+        }
+        handleFollowClick(item)
+    }
+}
 
 // 分享文章逻辑
 const handleShare = () => { 
@@ -127,10 +151,13 @@ const goDownload = (articleId) => {
             <span class="card-time">ID:{{ detail.userName }}</span>
           </div>
         </div>
-        <div class="follow-info" @click="goDownload(detail.articleId)">
-          <div class="follow-btn">
-            <span class="follow-text">{{ t("homeView.message.follow") }}</span>
+        <div class="follow-info">
+          <div class="follow-btn" :class="{ 'followed': detail.follower }" @click="handleFollow">
+            <span class="follow-text" v-if="detail.follower === false">{{ t("homeView.message.follow") }}</span>
+            <span class="follow-text" v-if="detail.follower === true">已关注</span>
           </div>
+          <!-- <img src="@/assets/images/go-chat.png" class="go-chat-img"> 需要判断是否好友展示--> 
+           <!-- <img src="@/assets/images/add-friend.png"  class="go-chat-img">需要判断是否好友才展示-->
         </div>
       </div>
       <div class="card-mark">
@@ -303,6 +330,16 @@ const goDownload = (articleId) => {
     :desc="$t('AppDialog.desc')"
     :btnText="$t('AppDialog.btnText')"
   />
+
+  <!-- 取消关注确认弹窗 -->
+  <confirmDialog
+    v-model:visible="showConfirmDialog"
+    message="确定要取消关注吗？"
+    confirm-text="确定"
+    cancel-text="取消"
+    @confirm="handleConfirmUnfollow"
+    @cancel="handleCancelUnfollow"
+  />
 </template>
 
 <style scoped>
@@ -402,7 +439,16 @@ const goDownload = (articleId) => {
   justify-content: center;
   align-items: center;
 }
+/* 已关注状态的样式 */
+.follow-btn.followed {
+   
+    border: 1px solid #EBEBEB;
+    background: #EBEBEB;
+}
 
+.follow-btn.followed .follow-text {
+   color: #9E9E9E;
+}
 .follow-text {
   color: #fff;
   font-feature-settings: "liga" off, "clig" off;
@@ -410,6 +456,10 @@ const goDownload = (articleId) => {
   font-size: 15px;
   font-style: normal;
   font-weight: 500;
+}
+.go-chat-img{
+  width: 28px;
+  height: 24px;
 }
 
 .card-menu-img {

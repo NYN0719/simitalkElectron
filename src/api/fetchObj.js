@@ -136,5 +136,26 @@ export default {
     method: "post",
     url: "/openApi/community/topicList",
     authUrl: `${authPrefix}/v1/shequ/topicList`
+  },
+
+  // 鉴权状态下 判断是否为好友
+  getIsFriend: {
+    method: 'get',
+    url: '/v1/user/isFriend',
+    authUrl: `${authPrefix}/v1/user/checkFriend`
+  },
+
+  //鉴权状态下 关注用户
+  followUser: {
+    method: 'post',
+    url: '/v1/user/followUser', //非鉴权不需要关注，应该用不到这个链接
+    authUrl: `${authPrefix}/v1/user/addAttention`
+  },
+
+  //鉴权状态下 取消关注用户
+  unFollowUser: {
+    method: 'post',
+    url: '/v1/user/unFollowUser',
+    authUrl: `${authPrefix}/v1/user/removeAttention`
   }
 }

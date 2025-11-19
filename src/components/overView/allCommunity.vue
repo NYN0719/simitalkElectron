@@ -8,7 +8,17 @@ import postCard from './components/postCard.vue'
 import { replaceOssInList } from '@/utils/replaceOss'
 import { processTextWithLinks } from '@/utils/index'
 import useAction from '@/useHooks/useAction'
-const { handleActionFollow,handleActionPostMore } = useAction()
+import confirmDialog from '@/components/common/confirmDialog.vue'
+const { 
+    handleActionFollow, 
+    handleActionUnfollow, 
+    handleActionPostMore,
+    // 关注管理相关
+    showConfirmDialog,
+    handleFollowClick,
+    handleConfirmUnfollow,
+    handleCancelUnfollow
+} = useAction()
 const router = useRouter()
 const { fetchAuthList } = useAuthProvider()
 
@@ -205,9 +215,8 @@ const goToDetails = (item) => {
     router.push({ name: 'articledetail', params: { id: item.articleId } })
 }
 
-const handleFollow = (item) => {
-    handleActionFollow({communityId:item.articleId,userId:item.userId})
-}
+// 处理关注按钮（使用useAction中的统一逻辑）
+const handleFollow = handleFollowClick
 const handleMenu = (item) => {
     handleActionPostMore(item.articleId,()=>{
         console.log('更多操作');
@@ -372,6 +381,16 @@ onUnmounted(() => {
         :menuOptions="sortOptions"
         :activeValue="sortField"
         @select="handleSortChange"
+    />
+
+    <!-- 取消关注确认弹窗 -->
+    <confirmDialog
+        v-model:visible="showConfirmDialog"
+        message="确定要取消关注吗？"
+        confirm-text="确定"
+        cancel-text="取消"
+        @confirm="handleConfirmUnfollow"
+        @cancel="handleCancelUnfollow"
     />
 </template>
 

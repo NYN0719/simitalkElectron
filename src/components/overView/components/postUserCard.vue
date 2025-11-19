@@ -15,7 +15,11 @@ const props = defineProps({
     relativeTime: String,
     authTypeInfo: Object,
     communityName: String,
-    communityId: [String, Number]
+    communityId: [String, Number],
+    follower: {
+        type: Boolean,
+        default: false
+    }
 })
 
 const emit = defineEmits(['userClick', 'follow', 'menu'])
@@ -65,8 +69,11 @@ const goToCommunity = (event) => {
             </div>
         </div>
         <div class="follow-info">
-            <div class="follow-btn" @click.stop="handleFollow">
-                <span class="follow-text">{{ t('homeView.message.follow') }}</span>
+            <div class="follow-btn" :class="{ 'followed': follower }" @click.stop="handleFollow">
+                <span class="follow-text" v-if="follower===false">
+                    {{ t('homeView.message.follow') }}
+                </span>
+                <span class="follow-text" v-if="follower===true">已关注</span>
             </div>
             <div class="card-menu-icon" @click.stop="handleMenu">
                 <img src="@/assets/images/card-menu.png" class="card-menu-img" />
@@ -158,6 +165,18 @@ const goToCommunity = (event) => {
     padding: 5px 10px;
     justify-content: center;
     align-items: center;
+    transition: all 0.3s ease;
+}
+
+/* 已关注状态的样式 */
+.follow-btn.followed {
+   
+    border: 1px solid #EBEBEB;
+    background: #EBEBEB;
+}
+
+.follow-btn.followed .follow-text {
+   color: #9E9E9E;
 }
 
 .follow-text {

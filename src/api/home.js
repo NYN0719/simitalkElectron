@@ -89,3 +89,18 @@ export function getAllCommunityList() {
 export function getAuth() {
   return useAsyncData('getAuth')
 }
+
+//判断是否为好友
+export function getIsFriend(data = {}) {
+  return useAsyncData('getIsFriend', data)
+}
+
+//鉴权下 关注用户
+export function followUser(followUserId) {
+  return useAsyncData('followUser', { followUserId })
+}
+
+// 鉴权下 取消关注用户
+export function unFollowUser(followUserId) {
+  return useAsyncData('unFollowUser', { followUserId })
+}

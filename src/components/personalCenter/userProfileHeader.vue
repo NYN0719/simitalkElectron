@@ -1,7 +1,9 @@
 <script setup>
-import { defineProps, defineEmits } from 'vue'
+import { defineProps, defineEmits, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AuthUserName from '@/components/common/AuthUserName.vue'
+import useAction from '@/useHooks/useAction'
+import confirmDialog from '@/components/common/confirmDialog.vue'
 
 const { t } = useI18n()
 
@@ -17,10 +19,34 @@ const props = defineProps({
     fansCount: Number
 })
 
-const emit = defineEmits(['follow', 'menu'])
+const emit = defineEmits(['menu', 'followSuccess'])
 
+// 使用统一的关注管理
+const { 
+    showConfirmDialog,
+    handleFollowClick,
+    handleConfirmUnfollow,
+    handleCancelUnfollow
+} = useAction()
+
+// 本地关注状态
+const localFollowed = ref(props.isFollowed)
+
+// 监听props变化
+watch(() => props.isFollowed, (val) => localFollowed.value = val)
+
+// 处理关注按钮点击
 const handleFollow = () => {
-    emit('follow')
+    const item = { 
+        userId: props.userId || props.userName, 
+        follower: localFollowed.value,
+        // 添加更新回调
+        updateState: (newState) => {
+            localFollowed.value = newState
+            emit('followSuccess', newState)
+        }
+    }
+    handleFollowClick(item)
 }
 
 const handleMenu = () => {
@@ -59,16 +85,26 @@ const handleMenu = () => {
         <div class="action-section">
             <button 
                 class="follow-btn" 
-                :class="{ followed: isFollowed }"
+                :class="{ followed: localFollowed }"
                 @click="handleFollow"
             >
-                {{ isFollowed ? t('personalCenter.following') : t('personalCenter.follow') }}
+                {{ localFollowed ? t('personalCenter.following') : t('personalCenter.follow') }}
             </button>
             <div class="menu-btn" @click="handleMenu">
                 <img src="@/assets/images/card-menu.png" class="menu-icon" />
             </div>
         </div>
     </div>
+
+    <!-- 取消关注确认弹窗 -->
+    <confirmDialog
+        v-model:visible="showConfirmDialog"
+        message="确定要取消关注吗？"
+        confirm-text="确定"
+        cancel-text="取消"
+        @confirm="handleConfirmUnfollow"
+        @cancel="handleCancelUnfollow"
+    />
 </template>
 
 <style scoped>
@@ -146,8 +182,9 @@ const handleMenu = () => {
 }
 
 .follow-btn.followed {
-    background: #FFFFFF;
-    color: #3D8AF5;
+    background: #EBEBEB;
+    color: #9E9E9E;
+    border: 1px solid #EBEBEB;
 }
 
 .menu-btn {
