@@ -13,6 +13,7 @@ const { t } = useI18n()
 const content = ref('')
 const textareaRef = ref(null)
 const selectedImages = ref([])
+const fileList = ref([])
 const draggedIndex = ref(null)
 const selectedCommunity = ref(null)
 const selectedGroup = ref(null) // 选中的群组
@@ -61,55 +62,47 @@ const handlePublish = () => {
   localStorage.removeItem('releaseFormData')
 }
 
-// 添加图片
-const fileInputRef = ref(null)
-
-const handleAddImage = () => {
-  // 创建文件选择器
-  const input = document.createElement('input')
-  input.type = 'file'
-  input.accept = 'image/*'
-  input.multiple = true
-  
-  input.onchange = async (e) => {
-    const files = Array.from(e.target.files)
-    if (files.length === 0) return
-    
-    // 限制最多9张
-    const remainingSlots = 9 - selectedImages.value.length
-    const filesToUpload = files.slice(0, remainingSlots)
-    
-    for (const file of filesToUpload) {
-      await uploadImage(file)
-    }
+// 处理文件选择变化（el-upload 的 onChange 事件）
+const handleFileChange = async (file, fileList) => {
+  // 限制最多6张
+  if (selectedImages.value.length >= 6) {
+    console.log('最多只能上传6张图片')
+    return
   }
   
-  input.click()
+  // 获取原始文件对象
+  const rawFile = file.raw
+  if (!rawFile) return
+  
+  await uploadImage(rawFile)
 }
 
 // 上传图片
 const uploadImage = async (file) => {
   try {
+    console.log('开始上传图片:', file.name, '大小:', file.size)
+    // 获取文件路径（优先使用 file.path，如果没有则使用临时 URL）
+    const filePath = file.path || URL.createObjectURL(file)
     
-    // 调用接口获取上传凭证
-    const response = await createPublicFileAuth({
-      fileName: file.name,
-      contentLength: file.size
+    // 调用原生 API 上传文件
+    const result = await window.api.uploadFile({
+      filePath: filePath,      // 本地文件路径
+      fileName: file.name      // 文件名
     })
-    
-    // 这里需要根据接口返回的数据进行实际上传
-    // 通常会返回一个上传 URL 和图片访问 URL
-    if (response?.data?.resultCode == '200') {
-      const imageUrl = response.data.content?.url || response.data.content?.imageUrl
-      if (imageUrl) {
-        selectedImages.value.push(imageUrl)
-      }
+    console.log('上传结果:', result)
+    // 上传成功后添加到图片列表
+    if (result && result.length > 0) {
+      selectedImages.value.push(result[0])
+      console.log('图片添加成功:', result[0])
+    }
+    // 如果使用了临时 URL，释放它
+    if (!file.path) {
+      URL.revokeObjectURL(filePath)
     }
   } catch (error) {
     console.error('上传图片失败:', error)
   }
 }
-
 // 删除图片
 const removeImage = (index) => {
   selectedImages.value.splice(index, 1)
@@ -354,31 +347,43 @@ onMounted(() => {
       ></textarea>
 
       <!-- 图片预览区域 -->
-      <div v-if="selectedImages.length > 0" class="image-preview-area">
-        <div
-          v-for="(image, index) in selectedImages"
-          :key="index"
-          class="image-preview-item"
-          :class="{ 'dragging': draggedIndex === index }"
-          draggable="true"
-          @dragstart="handleDragStart(index)"
-          @dragenter="handleDragEnter(index)"
-          @dragend="handleDragEnd"
-          @dragover.prevent
-          @touchstart="handleTouchStart(index, $event)"
-          @touchmove="handleTouchMove"
-          @touchend="handleTouchEnd"
-        >
-          <img :src="image" class="preview-img" />
-          <div class="delete-icon" @click.stop="removeImage(index)">
-            <el-icon><Close /></el-icon>
+      <el-upload
+        v-model:file-list="fileList"
+        :action="''"
+        :auto-upload="false"
+        :on-change="handleFileChange"
+        :show-file-list="false"
+        accept="image/*"
+        multiple
+        :limit="6"
+        class="upload-container"
+      >
+        <div v-if="selectedImages.length > 0" class="image-preview-area">
+          <div
+            v-for="(image, index) in selectedImages"
+            :key="index"
+            class="image-preview-item"
+            :class="{ 'dragging': draggedIndex === index }"
+            draggable="true"
+            @dragstart="handleDragStart(index)"
+            @dragenter="handleDragEnter(index)"
+            @dragend="handleDragEnd"
+            @dragover.prevent
+            @touchstart="handleTouchStart(index, $event)"
+            @touchmove="handleTouchMove"
+            @touchend="handleTouchEnd"
+          >
+            <img :src="image" class="preview-img" />
+            <div class="delete-icon" @click.stop="removeImage(index)">
+              <el-icon><Close /></el-icon>
+            </div>
+          </div>
+          <!-- 添加更多图片按钮 -->
+          <div v-if="selectedImages.length < 6" class="add-more-image">
+            <span class="add-icon">+</span>
           </div>
         </div>
-        <!-- 添加更多图片按钮 -->
-        <div v-if="selectedImages.length < 6" class="add-more-image" @click="handleAddImage">
-          <span class="add-icon">+</span>
-        </div>
-      </div>
+      </el-upload>
 
       <!-- 已选群组显示 -->
       <div v-if="selectedGroup" class="selected-group-card" :style="{marginBottom:selectedTopic.primaryId?'20px':'20px'}">
@@ -395,10 +400,21 @@ onMounted(() => {
 
       <!-- 功能按钮 -->
       <div class="action-buttons" >
-        <button class="action-btn" @click="handleAddImage" v-if="selectedImages.length == 0" :style="{marginBottom:selectedImages.length>0?'0':'20px'}">
-          <img src="@/assets/images/releaseImgIcon.png" class="btn-icon" />
-          添加图片
-        </button>
+        <el-upload
+          v-if="selectedImages.length == 0"
+          :action="''"
+          :auto-upload="false"
+          :on-change="handleFileChange"
+          :show-file-list="false"
+          accept="image/*"
+          multiple
+          :limit="6"
+        >
+          <button class="action-btn" :style="{marginBottom:selectedImages.length>0?'0':'20px'}">
+            <img src="@/assets/images/releaseImgIcon.png" class="btn-icon" />
+            添加图片
+          </button>
+        </el-upload>
         <button v-if="!selectedGroup" class="action-btn" @click="handleAddGroup" :style="{marginBottom:selectedGroup?'0':'20px'}">
           <img src="@/assets/images/releaseGrounp.png" class="btn-icon" />
           添加群组
@@ -545,7 +561,7 @@ onMounted(() => {
 
 .content-input {
   width: 100%;
-  min-height: 150px;
+  min-height: 100px;
   height: auto;
   border: none;
   outline: none;
@@ -793,6 +809,22 @@ onMounted(() => {
 .add-icon {
   font-size: 48px;
   color: #d0d0d0;
+}
+
+/* 隐藏 el-upload 的默认样式 */
+.upload-container :deep(.el-upload) {
+  width: 100%;
+  display: block;
+}
+
+.upload-container :deep(.el-upload-dragger) {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.action-buttons :deep(.el-upload) {
+  display: inline-block;
 }
 
 /* 已选群组卡片 */
