@@ -12,7 +12,13 @@ import ScrollButtons from '@/components/common/ScrollButtons.vue'
 import headerNav from '@/components/common/headerNav.vue'
 import AuthUserName from '@/components/common/AuthUserName.vue'
 import useAction from '@/useHooks/useAction.js'
-const { handleFollowClick } = useAction()  
+const { 
+    handleFollowClick,
+    // 分享相关功能（通过UserDynamics组件处理）
+    handleActionShare,
+    showShareDialog,
+    currentShareId
+} = useAction()  
 
 const route = useRoute()
 const router = useRouter()

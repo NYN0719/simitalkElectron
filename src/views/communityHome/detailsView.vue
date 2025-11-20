@@ -10,6 +10,7 @@ import {processTextWithLinks} from "@/utils/index";
 import postActions from '@/components/overView/components/postActions.vue';
 import useAction from '@/useHooks/useAction';
 import confirmDialog from '@/components/common/confirmDialog.vue';
+import shareDialog from '@/components/common/shareDialog.vue';
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -25,13 +26,18 @@ const isLoadingLikeUsers = ref(false);
 
 const showDialog = ref(false);
 
+
 // 使用统一的关注管理和点赞管理
 const { 
     showConfirmDialog,
     handleFollowClick,
     handleConfirmUnfollow,
     handleCancelUnfollow,
-    handleLikeAction
+    handleLikeAction,
+    handleActionShare, // 分享
+    // 分享弹窗相关
+    showShareDialog,
+    currentShareId
 } = useAction()
 
 // 处理关注按钮点击
@@ -65,8 +71,10 @@ const handleAction = async (actionType) => {
       activeTab.value = 'comment'
       break
     case 'share':
-      // 分享文章逻辑
-      window.open(`https://simitalk.top/appdownload?communityId=${detail.value?.articleId}`, '_blank')
+      // 处理分享逻辑
+      if (detail.value) {
+        await handleActionShare(detail.value)
+      }
       break
     case 'forward':
       // 处理转发逻辑
@@ -366,6 +374,12 @@ const goDownload = (articleId) => {
     cancel-text="取消"
     @confirm="handleConfirmUnfollow"
     @cancel="handleCancelUnfollow"
+  />
+  
+  <!-- 分享弹窗 -->
+  <shareDialog 
+    v-model:visible="showShareDialog"
+    :article-id="currentShareId"
   />
 </template>
 

@@ -18,6 +18,7 @@ import ScrollButtons from '@/components/common/ScrollButtons.vue'
 import postCard from '@/components/overView/components/postCard.vue'
 import headerNav from '@/components/common/headerNav.vue'
 import confirmDialog from '@/components/common/confirmDialog.vue'
+import shareDialog from '@/components/common/shareDialog.vue'
 // 基础配置
 const { t } = useI18n()
 const router = useRouter()
@@ -28,10 +29,14 @@ const {
     handleFollowClick, 
     handleActionPostMore, 
     handleLikeAction,
+    handleActionShare, // 分享
     // 关注管理相关
     showConfirmDialog,
     handleConfirmUnfollow,
-    handleCancelUnfollow
+    handleCancelUnfollow,
+    // 分享弹窗相关
+    showShareDialog,
+    currentShareId
 } = useAction()
 
 // ==================== 2. 社区信息相关 ====================
@@ -424,6 +429,7 @@ const handleAction = async (item, actionType) => {
       break
     case 'share':
       // 处理分享逻辑
+      await handleActionShare(item)
       break
     case 'forward':
       // 处理转发逻辑
@@ -571,6 +577,12 @@ const handleAction = async (item, actionType) => {
             cancel-text="取消"
             @confirm="handleConfirmUnfollow"
             @cancel="handleCancelUnfollow"
+        />
+        
+        <!-- 分享弹窗 -->
+        <shareDialog 
+            v-model:visible="showShareDialog"
+            :article-id="currentShareId"
         />
     <!-- filepath: /Users/cuiqinglong/Desktop/Simi_PC/community-h5/src/views/homeView.vue -->
     
