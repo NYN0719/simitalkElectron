@@ -12,7 +12,7 @@ import ScrollButtons from '@/components/common/ScrollButtons.vue'
 import headerNav from '@/components/common/headerNav.vue'
 import AuthUserName from '@/components/common/AuthUserName.vue'
 import useAction from '@/useHooks/useAction.js'
-const { handleActionFollow } = useAction()  
+const { handleFollowClick } = useAction()  
 
 const route = useRoute()
 const router = useRouter()
@@ -361,7 +361,7 @@ const handleFollow = (item) => {
     // TODO: 调用API更新关注状态
     console.log('点击关注按钮',item)
     // goDownload()
-    handleActionFollow({communityId:communityId.value,userId:userInfo.value.userId})
+    handleFollowClick({communityId:communityId.value,userId:userInfo.value.userId})
 }
 
 // 打开菜单

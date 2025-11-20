@@ -3,7 +3,7 @@ import { getSource } from '../utils/entrance'
 import { SOURCE } from '@/constants'
 import { showDialog } from '@/utils/confirmDialog'
 import { useRouter} from 'vue-router'
-import { followUser, unFollowUser } from '@/api/home'
+import { followUser, unFollowUser, postActions } from '@/api/home'
 import { getUrlParam } from '@/utils/getUrlParam'
 import { ref } from 'vue'
 
@@ -30,9 +30,9 @@ export default function useAction() {
     // 统一的关注/取消关注操作
     const executeFollowAction = async (item, isUnfollow) => {
         try {
-            const response = isUnfollow 
-                ? await handleActionUnfollow({followerId: item.userId})
-                : await handleActionFollow({
+            const response = isUnfollow
+                ? await _handleActionUnfollow({followerId: item.userId})
+                : await _handleActionFollow({
                     followerId: item.userId,
                     communityId: item.communityId,
                     articleId: item.articleId
@@ -49,6 +49,25 @@ export default function useAction() {
             }
         } catch (error) {
             console.error(`${isUnfollow ? '取消关注' : '关注'}失败:`, error)
+        }
+    }
+
+    // 处理点赞操作的统一逻辑
+    const handleLikeAction = async (item) => {
+        if (item.like) {
+            // 已点赞，执行取消点赞
+            const response = await _handleActionUnlike(item)
+            if (response?.data?.resultCode === '200') {
+                item.like = false
+                item.likeCount = Math.max(0, item.likeCount - 1)
+            }
+        } else {
+            // 未点赞，执行点赞
+            const response = await _handleActionLike(item)
+            if (response?.data?.resultCode === '200') {
+                item.like = true
+                item.likeCount = item.likeCount + 1
+            }
         }
     }
 
@@ -97,7 +116,8 @@ export default function useAction() {
             }
         })
     }
-    const handleActionFollow = async ({followerId, communityId, articleId}) => {
+    // 内部函数：关注 API 调用
+    const _handleActionFollow = async ({followerId, communityId, articleId}) => {
         switch (source) {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON: //来源pc登录版
                 if (token) {
@@ -156,7 +176,8 @@ export default function useAction() {
                 break
         }
     }
-    const handleActionUnfollow = async ({followerId}) => {
+    // 内部函数：取消关注 API 调用
+    const _handleActionUnfollow = async ({followerId}) => {
         switch (source) {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
                 if (token) {
@@ -181,11 +202,38 @@ export default function useAction() {
                 break
         }
     }
-    const handleActionLike = async (data) => {
-        return 'like'
+    // 内部函数：点赞 API 调用
+    const _handleActionLike = async (data) => {
+        switch (source) {
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
+                if (token) {
+                    try{
+                        const response = await postActions('like', data.articleId, 'article')
+                        return response
+                    }catch(error){
+                        console.error('点赞失败:', error)
+                        throw error
+                    }
+                }
+                break
+        }
     }
-    const handleActionUnlike = async (data) => {
-        return 'unlike'
+    
+    // 内部函数：取消点赞 API 调用
+    const _handleActionUnlike = async (data) => {
+        switch (source) {
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
+                if (token) {
+                    try{
+                        const response = await postActions('cancelLike', data.articleId, 'article')
+                        return response
+                    }catch(error){
+                        console.error('取消点赞失败:', error)
+                        throw error
+                    }
+                }
+                break
+        }
     }
     // 发布
     const handleActionPublish = async (type,id) => {
@@ -230,17 +278,14 @@ export default function useAction() {
     }
 
     return {
-        handleActionFollow,
-        handleActionUnfollow,
-        handleActionLike,
-        handleActionUnlike,
-        handleActionPublish,
+        handleLikeAction, // 点赞/取消点赞（统一处理）
+        handleActionPublish, // 发布
         handleActionPostMore,
         getCurrentUserId,
         // 关注管理相关
         showConfirmDialog,
         currentUnfollowItem,
-        handleFollowClick,
+        handleFollowClick, // 关注/取消关注（统一处理）
         handleConfirmUnfollow,
         handleCancelUnfollow
     }

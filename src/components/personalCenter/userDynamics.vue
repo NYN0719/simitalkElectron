@@ -11,7 +11,10 @@ import useAction from "@/useHooks/useAction";
 const { t } = useI18n();
 const router = useRouter();
 
-const { handleActionPostMore } = useAction();
+const { 
+    handleActionPostMore, 
+    handleLikeAction
+} = useAction();
 
 const props = defineProps({
   dynamicList: Array,
@@ -104,6 +107,27 @@ const goToDetails = (item) => {
   router.push({ name: "articledetail", params: { id: item.articleId } });
 };
 
+// 处理帖子操作（点赞、评论、分享等）
+const handleAction = async (item, actionType) => {
+  switch (actionType) {
+    case 'like':
+      await handleLikeAction(item)
+      break
+    case 'comment':
+      // 跳转到详情页的评论区
+      goToDetails(item)
+      break
+    case 'share':
+      // 处理分享逻辑
+      break
+    case 'forward':
+      // 处理转发逻辑
+      break
+    default:
+      // 未知操作
+  }
+};
+
 // 帖子菜单
 const handlePostMore = (item) => {
   currentPost.value = item;
@@ -186,7 +210,8 @@ const handlePostMenuSelect = (value) => {
           :commentCount="item.commentCount"
           :forwardCount="item.forwardCount"
           :browseCount="item.browseCount"
-          @action="goToDetails(item)"
+          :like="item.like"
+          @action="(type) => handleAction(item, type)"
         />
       </div>
 

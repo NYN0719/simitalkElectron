@@ -104,3 +104,14 @@ export function followUser(followUserId) {
 export function unFollowUser(followUserId) {
   return useAsyncData('unFollowUser', { followUserId })
 }
+
+// 鉴权下 帖子操作
+// opeartionType:like canceLike,setAsTop cancelSetAsTop,deletePost,deleteComment
+// type:article（文章）,comment（评论）,message(转发)
+export function postActions(operationType, operationId, type) {
+  const params = { operationType, operationId }
+  if (type) {
+    params.type = type
+  }
+  return useAsyncData('postAction', params)
+}

@@ -9,15 +9,14 @@ import { replaceOssInList } from '@/utils/replaceOss'
 import { processTextWithLinks } from '@/utils/index'
 import useAction from '@/useHooks/useAction'
 import confirmDialog from '@/components/common/confirmDialog.vue'
-const { 
-    handleActionFollow, 
-    handleActionUnfollow, 
+const {  
     handleActionPostMore,
+    handleLikeAction, // 点赞
+    handleFollowClick, // 关注
     // 关注管理相关
     showConfirmDialog,
-    handleFollowClick,
-    handleConfirmUnfollow,
-    handleCancelUnfollow
+    handleConfirmUnfollow, // 取消关注二次确认需要
+    handleCancelUnfollow  // 取消关注二次确认需要
 } = useAction()
 const router = useRouter()
 const { fetchAuthList } = useAuthProvider()
@@ -217,6 +216,31 @@ const goToDetails = (item) => {
 
 // 处理关注按钮（使用useAction中的统一逻辑）
 const handleFollow = handleFollowClick
+
+// 处理帖子操作（点赞、评论、分享等）
+const handleAction = async (item, actionType) => {
+  switch (actionType) {
+    case 'like':
+      await handleLikeAction(item)
+      break
+    case 'comment':
+      // 跳转到详情页的评论区
+      goToDetails(item)
+      break
+    case 'share':
+      // 处理分享逻辑
+      break
+    case 'forward':
+      // 处理转发逻辑
+      break
+    case 'hot':
+      // 处理热度逻辑
+      break
+    default:
+      // 未知操作
+  }
+}
+
 const handleMenu = (item) => {
     handleActionPostMore(item.articleId,()=>{
         console.log('更多操作');
@@ -361,6 +385,7 @@ onUnmounted(() => {
                     @follow="handleFollow"
                     @menu="handleMenu"
                     @details="() => goToDetails(item)"
+                    @action="(actionType) => handleAction(item, actionType)"
                 />
                 <!-- 触底加载指示器 -->
                 <div v-if="isLoadingMore" class="load-more-indicator">

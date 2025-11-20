@@ -157,5 +157,12 @@ export default {
     method: 'post',
     url: '/v1/user/unFollowUser',
     authUrl: `${authPrefix}/v1/user/removeAttention`
-  }
+  },
+
+  //鉴权下 帖子操作
+  postAction: {
+    method: 'post',
+    url: '/v1/shequ/postAction',
+    authUrl: `${authPrefix}/v1/shequ/operate`
+  },
 }
