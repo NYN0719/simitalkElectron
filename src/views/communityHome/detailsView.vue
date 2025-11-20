@@ -25,12 +25,13 @@ const isLoadingLikeUsers = ref(false);
 
 const showDialog = ref(false);
 
-// 使用统一的关注管理
+// 使用统一的关注管理和点赞管理
 const { 
     showConfirmDialog,
     handleFollowClick,
     handleConfirmUnfollow,
-    handleCancelUnfollow
+    handleCancelUnfollow,
+    handleLikeAction
 } = useAction()
 
 // 处理关注按钮点击
@@ -51,10 +52,32 @@ const handleFollow = () => {
     }
 }
 
-// 分享文章逻辑
-const handleShare = () => { 
-  window.open(`https://simitalk.top/appdownload?communityId=${detail.value?.articleId}`, '_blank')
+// 处理帖子操作（点赞、评论、分享等）
+const handleAction = async (actionType) => {
+  switch (actionType) {
+    case 'like':
+      if (detail.value) {
+        await handleLikeAction(detail.value)
+      }
+      break
+    case 'comment':
+      // 切换到评论tab
+      activeTab.value = 'comment'
+      break
+    case 'share':
+      // 分享文章逻辑
+      window.open(`https://simitalk.top/appdownload?communityId=${detail.value?.articleId}`, '_blank')
+      break
+    case 'forward':
+      // 处理转发逻辑
+      break
+    default:
+      // 未知操作
+  }
 }
+
+// 保持向后兼容
+const handleShare = () => handleAction('share')
 
 onMounted(async () => {
   await fetchData();
@@ -234,7 +257,8 @@ const goDownload = (articleId) => {
         :forwardCount="detail.forwardCount"
         :browseCount="detail.browseCount"
         :shareCount="detail.shareCount"
-        @action="handleShare"
+        :like="detail.like"
+        @action="handleAction"
       />
       <div class="line"></div>
       <!-- 评论/点赞Tab切换 -->

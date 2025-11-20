@@ -179,6 +179,11 @@ export default {
     method: 'get',
     url: "/community/getJoinCommunity",
     authUrl: `${authPrefix}/community/getJoinCommunity`
-  }
-  
+  },
+  //鉴权下 帖子操作
+  postAction: {
+    method: 'post',
+    url: '/v1/shequ/postAction',
+    authUrl: `${authPrefix}/v1/shequ/operate`
+  },
 }

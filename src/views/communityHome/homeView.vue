@@ -17,13 +17,22 @@ import { processTextWithLinks } from '@/utils'
 import ScrollButtons from '@/components/common/ScrollButtons.vue'
 import postCard from '@/components/overView/components/postCard.vue'
 import headerNav from '@/components/common/headerNav.vue'
+import confirmDialog from '@/components/common/confirmDialog.vue'
 // 基础配置
 const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const appSource = localStorage.getItem('appSource')
 import useAction from '@/useHooks/useAction.js'
-const { handleActionFollow,handleActionPostMore } = useAction()
+const { 
+    handleFollowClick, 
+    handleActionPostMore, 
+    handleLikeAction,
+    // 关注管理相关
+    showConfirmDialog,
+    handleConfirmUnfollow,
+    handleCancelUnfollow
+} = useAction()
 
 // ==================== 2. 社区信息相关 ====================
 // 社区导航配置（静态数据）
@@ -375,7 +384,18 @@ const handleScroll = () => {
     }
 }
 const handleFollow = (item) => {
-    handleActionFollow({communityId:item.communityId,userId:item.userId})
+    // 构造完整的item对象，与其他组件保持一致
+    const followItem = {
+        userId: item.userId,
+        follower: item.follower,
+        communityId: item.communityId,
+        articleId: item.articleId,
+        // 添加更新回调，直接更新原item的状态
+        updateState: (newState) => {
+            item.follower = newState
+        }
+    }
+    handleFollowClick(followItem)
 }
 const handleMenu = (item) => {
     handleActionPostMore(item.articleId,()=>{
@@ -390,6 +410,27 @@ const handleUserClick = (item) => {
             communityId: item.communityId
         }
    })
+}
+
+// 处理帖子操作（点赞、评论、分享等）
+const handleAction = async (item, actionType) => {
+  switch (actionType) {
+    case 'like':
+      await handleLikeAction(item)
+      break
+    case 'comment':
+      // 跳转到详情页的评论区
+      goToDetails(item)
+      break
+    case 'share':
+      // 处理分享逻辑
+      break
+    case 'forward':
+      // 处理转发逻辑
+      break
+    default:
+      // 未知操作
+  }
 }
 </script>
 
@@ -521,6 +562,16 @@ const handleUserClick = (item) => {
         
         <!-- 滚动按钮 -->
         <ScrollButtons />
+        
+        <!-- 取消关注确认弹窗 -->
+        <confirmDialog
+            v-model:visible="showConfirmDialog"
+            message="确定要取消关注吗？"
+            confirm-text="确定"
+            cancel-text="取消"
+            @confirm="handleConfirmUnfollow"
+            @cancel="handleCancelUnfollow"
+        />
     <!-- filepath: /Users/cuiqinglong/Desktop/Simi_PC/community-h5/src/views/homeView.vue -->
     
 </template>
