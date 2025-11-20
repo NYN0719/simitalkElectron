@@ -67,20 +67,6 @@ const retryLoad = () => {
   }
 };
 
-// 处理来自 iframe 的消息
-const handleIframeMessage = (event) => {
-  // 这里只根据约定的 data 判断；如需更安全，可结合 event.origin 校验域名
-  if (event?.data === 'openLoginWindow') {
-    const ipcRenderer = window.electron?.ipcRenderer;
-    if (ipcRenderer) {
-      // 通知主进程聚焦主窗口
-      ipcRenderer.send('focus-main-window');
-    } else if (window.electronAPI?.focusWindow) {
-      // 兜底：直接通过预加载暴露的 API 聚焦窗口
-      window.electronAPI.focusWindow();
-    }
-  }
-};
 const hasToken = ref(true);
 onMounted(async () => {
   const token = await getState('state.token');
@@ -104,16 +90,12 @@ onMounted(async () => {
     }
     hasToken.value = !!token;
   });
-   
-  // 监听 iframe 中通过 window.parent.postMessage 发送的消息
-  window.addEventListener('message', handleIframeMessage);
 });
 
 onBeforeUnmount(() => {
   // 清理工作
   loading.value = false;
   error.value = null;
-  window.removeEventListener('message', handleIframeMessage);
   ipcRenderer.removeAllListeners('update-window-url')
 });
 </script>

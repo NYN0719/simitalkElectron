@@ -50,8 +50,11 @@ const shouldInitUserAuth = (() => {
     }
     const queryString = hash.substring(queryIndex + 1)
     const params = new URLSearchParams(queryString)
-    const mode = params.get('mode')
-    return mode !== 'guest'
+    // url 是第三方的地址
+    const url = params.get('url')
+    const urlObj = router.resolve(url)
+    const source = urlObj.query.source
+    return source !== '6'
   } catch (error) {
     console.warn('解析路由模式失败，默认初始化用户认证数据:', error)
     return true

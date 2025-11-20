@@ -3,6 +3,7 @@ import { electronAPI } from '@electron-toolkit/preload'
 import path from "path";
 import fs from 'fs';
 import './statistics';
+import './thirdParty';
 // Custom APIs for renderer
 // 自定义的主进程方法API
 const api = {

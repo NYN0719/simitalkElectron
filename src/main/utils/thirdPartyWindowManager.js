@@ -140,7 +140,6 @@ class ThirdPartyWindowManager {
     // 根据模式设置source参数
     // guest模式对应source=6（游客模式），normal模式对应source=2（正常模式）
     const sourceValue = mode === 'normal' ? '2' : '6';
-    
     // 解析URL，如果已经包含source参数，则替换它
     try {
       const urlObj = new URL(baseUrl);
@@ -201,6 +200,7 @@ class ThirdPartyWindowManager {
     } else {
       localUrl = `file://${path.join(__dirname, "../renderer/index.html")}#/${route}?${queryString}`;
     }
+    console.log('localUrl', localUrl)
     return localUrl;
   }
   
@@ -220,7 +220,6 @@ class ThirdPartyWindowManager {
     } else {
       localUrl = `file://${path.join(__dirname, "../renderer/index.html")}#/${route}?${queryString}`;
     }
-    console.log('localUrl', localUrl);
     return localUrl;
   }
   

@@ -92,3 +92,12 @@ ipcMain.handle('close-third-party-window', async (event, { windowKey }) => {
   }
 });
 
+ipcMain.handle('get-token', async (event) => {
+  const token = await getState('state.token');
+  return token?.token || '';
+});
+
+ipcMain.handle('get-user-info', async (event) => {
+  const userInfo = await getState('state.userInfo');
+  return userInfo?.userInfo || {};
+});
