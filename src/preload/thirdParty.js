@@ -9,6 +9,14 @@ const thirdPartyAPI = {
   },
   focusMainWindow: () => {
     ipcRenderer.send('focus-main-window')
+  },
+  uploadFile: (data) => {
+    return ipcRenderer.invoke('start-common-upload-file', {
+      uploadId: data.uploadId||Date.now(),
+      filePath: data.filePath,
+      fileName: data.fileName,
+      chunkSize: data.chunkSize||5 * 1024 * 1024,
+    });
   }
 }
 
