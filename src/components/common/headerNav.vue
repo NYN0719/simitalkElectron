@@ -42,7 +42,7 @@ const goBack = () => {
 <style scoped>
 .header-nav {
   display: flex;
-  height: 44px;
+  height: 54px;
   align-items: center;
   padding: 0 18px;
   background: #ffffff;
@@ -57,8 +57,8 @@ const goBack = () => {
 }
 
 .back-img {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   margin-right: 5px;
   cursor: pointer;
 }

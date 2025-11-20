@@ -96,6 +96,16 @@ const routes = [
     path:'/releaseArticle',
     name: 'releaseArticle',
     component: () => import('../views/releaseArticle.vue')
+  },
+  {
+    path:'/grounpList',
+    name: 'grounpList',
+    component: () => import('../views/grounpList.vue')
+  },
+  {
+    path:'/communityList',
+    name: 'communityList',
+    component: () => import('../views/communityList.vue')
   }
 ]
 
