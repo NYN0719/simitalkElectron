@@ -1,4 +1,4 @@
-import { getElectronToken } from '../utils/entrance'
+import { getSimiClientToken } from '../utils/entrance'
 import { getSource } from '../utils/entrance'
 import { SOURCE } from '@/constants'
 import { showDialog } from '@/utils/confirmDialog'
@@ -14,7 +14,7 @@ import { ref } from 'vue'
  * @returns 
  */
 export default function useAction() {
-    const token = getElectronToken()
+    const token = getSimiClientToken()
     const source = getSource()
     const router = useRouter()
     
@@ -91,7 +91,7 @@ export default function useAction() {
             cancelText: '取消',
             onConfirm: () => {
                 // postMessage通信 通过parent 吊起登录窗口
-                window.parent.postMessage('openLoginWindow', '*')
+                window.api.focusMainWindow?.()
             },
             onCancel: () => {
             }

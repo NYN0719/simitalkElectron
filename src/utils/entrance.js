@@ -1,15 +1,10 @@
 import { SOURCE } from '@/constants'
 import { getUrlParam } from './getUrlParam'
+
 const getSource = () => {
     return localStorage.getItem('appSource')
 }
-const setSource = () => {
-    const source = getUrlParam('source')
-    if (source) {
-        localStorage.setItem('appSource', source)
-    }
-    return null
-}
+
 const checkElectronHasAuth = (router) => {
     const source = getSource()
     const tokenFromUrl = getUrlParam('token')
@@ -50,13 +45,27 @@ const checkElectronHasAuth = (router) => {
     localStorage.removeItem('token')
     return false
 }
-const getElectronToken = () => {
+const getSimiClientToken = () => {
     return localStorage.getItem('token')
 }
 
+const initUrlParamsToLocal = ()=>{
+    const source = getUrlParam('source')
+    source && localStorage.setItem('appSource', source)
+
+    const userId = getUrlParam('userId')
+    userId && localStorage.setItem('userId', userId)
+
+    const token = getUrlParam('token')
+    token && localStorage.setItem('token', token)
+
+    const simiClientLang = getUrlParam('lang')
+    simiClientLang && localStorage.setItem('simiClientLang', simiClientLang)
+
+}
 // 将parent的api挂载到window上
 const setWindowApi = () => {
-    window.api = window.parent.api || {}
+    window.api = window.parent?.thirdPartyAPI || {}
 }
 
-export { setSource, getSource, checkElectronHasAuth, getElectronToken, setWindowApi }
+export { initUrlParamsToLocal, getSource, checkElectronHasAuth, getSimiClientToken, setWindowApi }
