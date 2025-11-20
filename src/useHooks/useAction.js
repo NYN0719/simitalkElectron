@@ -151,7 +151,7 @@ export default function useAction() {
                 }
                 break
             case SOURCE.FOREIGN_WEBSITE: //海外官网 来源，进入详情页，再次点击则拉起落地页
-            case SOURCE.CHAINLESS_APP: //无链路app来源，进入详情页，再次点击则拉起落地页
+            case SOURCE.CHAINLESS_APP: //无链app来源，进入详情页，再次点击则拉起落地页
             case SOURCE.CHAINLESS_WEBSITE: //无链官网来源，进入详情页，再次点击则拉起落地页
             case SOURCE.INTERNATIONAL_SIMITALK_APP: //国际版app来源，进入详情页，再次点击则拉起落地页
                 // 根据当前页面决定不同的行为
@@ -205,7 +205,7 @@ export default function useAction() {
     // 内部函数：点赞 API 调用
     const _handleActionLike = async (data) => {
         switch (source) {
-            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON: //pc登录模式，正常点赞/取消点赞
                 if (token) {
                     try{
                         const response = await postActions('like', data.articleId, 'article')
@@ -213,6 +213,40 @@ export default function useAction() {
                     }catch(error){
                         console.error('点赞失败:', error)
                         throw error
+                    }
+                }
+                break
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST: //PC 游客模式 进入详情页后唤起登录弹窗
+                {
+                    const currentRoute = router.currentRoute.value
+                    if (currentRoute.name === 'articledetail') {
+                        // 在详情页时弹窗提示登录
+                        showLoginDialog()
+                    } else {
+                        // 在外部（列表页）时跳转到详情页
+                        if (data.articleId) {
+                            router.push({ name: 'articledetail', params: { id: data.articleId } })
+                        } else {
+                            showLoginDialog()
+                        }
+                    }
+                }
+                break
+            case SOURCE.FOREIGN_WEBSITE://官网来源，进入详情页后再次互动拉起落地页
+            case SOURCE.CHAINLESS_APP: //无链app来源，进入详情页后再次互动拉起落地页
+            case SOURCE.CHAINLESS_WEBSITE: //无链官网来源，进入详情页后再次互动拉起落地页
+                {
+                    const currentRoute = router.currentRoute.value
+                    if (currentRoute.name === 'articledetail') {
+                        // 在详情页时跳转到下载落地页
+                        goDownload(data.communityId || data.articleId)
+                    } else {
+                        // 在外部（列表页）时跳转到详情页
+                        if (data.articleId) {
+                            router.push({ name: 'articledetail', params: { id: data.articleId } })
+                        } else {
+                            goDownload(data.communityId)
+                        }
                     }
                 }
                 break
@@ -238,7 +272,7 @@ export default function useAction() {
     // 发布
     const handleActionPublish = async (type,id) => {
         switch (source) {
-            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON: //PC登录
                 if (token) {
                     // 跳转发布页面
                     const query = { type }
@@ -251,7 +285,7 @@ export default function useAction() {
                     })
                 }
                 break
-            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST:
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST: //PC 游客模式
                  showLoginDialog()
                 break
             default:
