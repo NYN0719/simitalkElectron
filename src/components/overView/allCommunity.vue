@@ -9,14 +9,19 @@ import { replaceOssInList } from '@/utils/replaceOss'
 import { processTextWithLinks } from '@/utils/index'
 import useAction from '@/useHooks/useAction'
 import confirmDialog from '@/components/common/confirmDialog.vue'
+import shareDialog from '@/components/common/shareDialog.vue'
 const {  
     handleActionPostMore,
     handleLikeAction, // 点赞
     handleFollowClick, // 关注
+    handleActionShare, // 分享
     // 关注管理相关
     showConfirmDialog,
     handleConfirmUnfollow, // 取消关注二次确认需要
-    handleCancelUnfollow  // 取消关注二次确认需要
+    handleCancelUnfollow,  // 取消关注二次确认需要
+    // 分享弹窗相关
+    showShareDialog,
+    currentShareId
 } = useAction()
 const router = useRouter()
 const { fetchAuthList } = useAuthProvider()
@@ -229,6 +234,7 @@ const handleAction = async (item, actionType) => {
       break
     case 'share':
       // 处理分享逻辑
+      await handleActionShare(item)
       break
     case 'forward':
       // 处理转发逻辑
@@ -416,6 +422,12 @@ onUnmounted(() => {
         cancel-text="取消"
         @confirm="handleConfirmUnfollow"
         @cancel="handleCancelUnfollow"
+    />
+    
+    <!-- 分享弹窗 -->
+    <shareDialog 
+        v-model:visible="showShareDialog"
+        :article-id="currentShareId"
     />
 </template>
 

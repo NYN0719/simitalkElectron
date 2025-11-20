@@ -26,6 +26,10 @@ export default function useAction() {
     // 关注管理相关状态
     const showConfirmDialog = ref(false)
     const currentUnfollowItem = ref(null)
+    
+    // 分享弹窗相关状态
+    const showShareDialog = ref(false)
+    const currentShareId = ref('')
 
     // 统一的关注/取消关注操作
     const executeFollowAction = async (item, isUnfollow) => {
@@ -310,17 +314,47 @@ export default function useAction() {
                 break
         }
     }
+    // 分享
+    const handleActionShare = async (data) => {
+        switch (source) {
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON: //PC登录
+                if (token) {
+                    // PC登录模式下展示分享弹窗
+                    currentShareId.value = data.articleId || data.communityId
+                    showShareDialog.value = true
+                }
+                break
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST: //PC游客模式
+                showLoginDialog()
+                break
+            default: 
+                // 检查当前是否已经在详情页
+                const currentRoute = router.currentRoute.value
+                if (currentRoute.path.includes('/details/')) {
+                    // 已经在详情页，直接下载
+                    goDownload(data.communityId || data.articleId)
+                } else {
+                    // 不在详情页，跳转到详情页
+                    router.push(`/details/${data.articleId || data.communityId}`)
+                }
+                break
+        }
+    }
 
     return {
         handleLikeAction, // 点赞/取消点赞（统一处理）
         handleActionPublish, // 发布
         handleActionPostMore,
+        handleActionShare, // 分享
         getCurrentUserId,
         // 关注管理相关
         showConfirmDialog,
         currentUnfollowItem,
         handleFollowClick, // 关注/取消关注（统一处理）
         handleConfirmUnfollow,
-        handleCancelUnfollow
+        handleCancelUnfollow,
+        // 分享弹窗相关
+        showShareDialog,
+        currentShareId
     }
 }

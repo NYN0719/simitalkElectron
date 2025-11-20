@@ -5,6 +5,7 @@ import { useRouter } from "vue-router";
 import postContent from "@/components/overView/components/postContent.vue";
 import postActions from "@/components/overView/components/postActions.vue";
 import bottomMenu from "@/components/common/bottomMenu.vue";
+import shareDialog from "@/components/common/shareDialog.vue";
 import { processTextWithLinks } from "@/utils";
 import { postTimeFormat } from "@/utils/formatTime";
 import useAction from "@/useHooks/useAction";
@@ -13,7 +14,11 @@ const router = useRouter();
 
 const { 
     handleActionPostMore, 
-    handleLikeAction
+    handleLikeAction,
+    handleActionShare, // 分享
+    // 分享弹窗相关
+    showShareDialog,
+    currentShareId
 } = useAction();
 
 const props = defineProps({
@@ -119,6 +124,7 @@ const handleAction = async (item, actionType) => {
       break
     case 'share':
       // 处理分享逻辑
+      await handleActionShare(item)
       break
     case 'forward':
       // 处理转发逻辑
@@ -241,6 +247,12 @@ const handlePostMenuSelect = (value) => {
     v-model:visible="showPostMenu"
     :menuOptions="postMenuOptions"
     @select="handlePostMenuSelect"
+  />
+  
+  <!-- 分享弹窗 -->
+  <shareDialog 
+    v-model:visible="showShareDialog"
+    :article-id="currentShareId"
   />
 </template>
 
