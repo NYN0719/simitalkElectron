@@ -1,6 +1,6 @@
 import request from './request'
 import requestAuth, { getHeader } from './requestAuth'
-import { getElectronToken } from '../utils/entrance'
+import { getSimiClientToken } from '../utils/entrance'
 import fetchObj, { authPrefix } from './fetchObj'
 
 async function resFetchParam(params, args) {
@@ -37,7 +37,7 @@ async function resFetchParam(params, args) {
         }
         params.url = params.url + queryString
     }
-    const isAuth = getElectronToken()
+    const isAuth = getSimiClientToken()
     if (isAuth) {
         params.url = (params.authUrl || params.url)
     }
@@ -79,7 +79,7 @@ const useAsyncData = (apiName, params) => {
     }
     const { method, url, authUrl } = fetchTarget
     return new Promise(async (resolve, reject) => {
-        const isAuth = getElectronToken()
+        const isAuth = getSimiClientToken()
         let req = isAuth ? requestAuth : request
         let realUrl = isAuth ? authUrl : url
         

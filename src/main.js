@@ -6,8 +6,9 @@ import './style/index.css'
 import i18n from './i18n'
 import VueLazyLoad from 'vue3-lazyload'
 import { getUrlParam } from '@/utils/getUrlParam'
-import { checkElectronHasAuth, setSource } from '@/utils/entrance'
-
+import { initUrlParamsToLocal, checkElectronHasAuth, setWindowApi } from '@/utils/entrance'
+import 'element-plus/dist/index.css'
+setWindowApi()
 
 // 防止双击放大和触摸缩放
 document.addEventListener('DOMContentLoaded', function() {
@@ -39,7 +40,6 @@ document.addEventListener('DOMContentLoaded', function() {
         event.preventDefault();
     });
 });
-
 // 在应用挂载前等待地址初始化，确保渲染前就已替换
 initOssBaseUrl().finally(() => {
     const app = createApp(App)
@@ -60,9 +60,9 @@ initOssBaseUrl().finally(() => {
         // 其他警告正常输出
         console.warn(msg, trace)
     }
-    setSource()
-    checkElectronHasAuth()
     
+    initUrlParamsToLocal()
+    checkElectronHasAuth()
     // 在 router ready 后移除 token
     router.isReady().then(() => {
         checkElectronHasAuth(router)

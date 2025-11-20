@@ -1,15 +1,10 @@
 import { SOURCE } from '@/constants'
 import { getUrlParam } from './getUrlParam'
+
 const getSource = () => {
     return localStorage.getItem('appSource')
 }
-const setSource = () => {
-    const source = getUrlParam('source')
-    if (source) {
-        localStorage.setItem('appSource', source)
-    }
-    return null
-}
+
 const checkElectronHasAuth = (router) => {
     const source = getSource()
     const tokenFromUrl = getUrlParam('token')
@@ -23,7 +18,6 @@ const checkElectronHasAuth = (router) => {
         // 如果 token 来自 URL，则从 URL 中移除
         if (tokenFromUrl && router) {
             try {
-                
                 // 使用 Vue Router 的方式移除 token 参数
                 const currentRoute = router.currentRoute.value
                 const query = { ...currentRoute.query }
@@ -51,8 +45,27 @@ const checkElectronHasAuth = (router) => {
     localStorage.removeItem('token')
     return false
 }
-const getElectronToken = () => {
+const getSimiClientToken = () => {
     return localStorage.getItem('token')
 }
 
-export { setSource, getSource, checkElectronHasAuth, getElectronToken }
+const initUrlParamsToLocal = ()=>{
+    const source = getUrlParam('source')
+    source && localStorage.setItem('appSource', source)
+
+    const userId = getUrlParam('userId')
+    userId && localStorage.setItem('userId', userId)
+
+    const token = getUrlParam('token')
+    token && localStorage.setItem('token', token)
+
+    const simiClientLang = getUrlParam('lang')
+    simiClientLang && localStorage.setItem('simiClientLang', simiClientLang)
+
+}
+// 将parent的api挂载到window上
+const setWindowApi = () => {
+    window.api = window.parent?.thirdPartyAPI || {}
+}
+
+export { initUrlParamsToLocal, getSource, checkElectronHasAuth, getSimiClientToken, setWindowApi }

@@ -57,6 +57,11 @@ const routes = [
     component: () => import('../views/communityHome/communityList.vue')
   },
   {
+    path: '/admin',
+    name: 'admin',
+    component: () => import('../views/communityManage/communityManage.vue')
+  },
+  {
     path: '/sharetarget',
     name: 'sharetarget',
     component: () => import('../views/shareToUser.vue'),
