@@ -23,7 +23,6 @@ const checkElectronHasAuth = (router) => {
         // 如果 token 来自 URL，则从 URL 中移除
         if (tokenFromUrl && router) {
             try {
-                
                 // 使用 Vue Router 的方式移除 token 参数
                 const currentRoute = router.currentRoute.value
                 const query = { ...currentRoute.query }
@@ -55,4 +54,9 @@ const getElectronToken = () => {
     return localStorage.getItem('token')
 }
 
-export { setSource, getSource, checkElectronHasAuth, getElectronToken }
+// 将parent的api挂载到window上
+const setWindowApi = () => {
+    window.api = window.parent.api || {}
+}
+
+export { setSource, getSource, checkElectronHasAuth, getElectronToken, setWindowApi }

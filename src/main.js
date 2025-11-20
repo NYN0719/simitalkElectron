@@ -6,7 +6,8 @@ import './style/index.css'
 import i18n from './i18n'
 import VueLazyLoad from 'vue3-lazyload'
 import { getUrlParam } from '@/utils/getUrlParam'
-import { checkElectronHasAuth, setSource } from '@/utils/entrance'
+import { checkElectronHasAuth, setSource, setWindowApi } from '@/utils/entrance'
+import 'element-plus/dist/index.css'
 
 
 // 防止双击放大和触摸缩放
@@ -60,9 +61,9 @@ initOssBaseUrl().finally(() => {
         // 其他警告正常输出
         console.warn(msg, trace)
     }
+    setWindowApi()
     setSource()
     checkElectronHasAuth()
-    
     // 在 router ready 后移除 token
     router.isReady().then(() => {
         checkElectronHasAuth(router)
