@@ -50,7 +50,13 @@
                                 :class="['device-item', { active: currentMicrophoneId === device.deviceId }]"
                                 @click="switchMicrophone(device.deviceId)"
                             >
-                                {{ device.label || `${getI18nPath('mic')} ${device.deviceId.slice(-4)}` }}
+                                {{ formatDeviceLabel(device.label) || `${getI18nPath('mic')} ${device.deviceId.slice(-4)}` }}
+                            </div>
+                            <div 
+                                class="device-item microphone-toggle"
+                                @click="toggleMicrophoneMute"
+                            >
+                                {{ isMicrophoneMuted ? getI18nPath('turnOnMicrophone') : getI18nPath('turnOffMicrophone') }}
                             </div>
                         </div>
                     </el-popover>
@@ -92,7 +98,13 @@
                                 :class="['device-item', { active: currentSpeakerId === device.deviceId }]"
                                 @click="switchSpeaker(device.deviceId)"
                             >
-                                {{ device.label || `${getI18nPath('speaker')} ${device.deviceId.slice(-4)}` }}
+                                {{ formatDeviceLabel(device.label) || `${getI18nPath('speaker')} ${device.deviceId.slice(-4)}` }}
+                            </div>
+                            <div 
+                                class="device-item speaker-toggle"
+                                @click="toggleSpeakerMute"
+                            >
+                                {{ isSpeakerMuted ? getI18nPath('turnOnSpeaker') : getI18nPath('turnOffSpeaker') }}
                             </div>
                         </div>
                     </el-popover>
@@ -335,12 +347,14 @@ async function createChatRoom(){
 // 获取设备列表
 async function getDeviceList() {
     try {
-        const devices = await AgoraRTC.getDevices();
+        let devices = await AgoraRTC.getDevices();
+        devices = devices.filter(device => !device.label.endsWith('(Virtual)'));
     
         // 过滤麦克风设备
         microphoneDevices.value = devices.filter(device => device.kind === 'audioinput' && device.deviceId !== 'default');
         // 过滤扬声器设备
         speakerDevices.value = devices.filter(device => device.kind === 'audiooutput' && device.deviceId !== 'default');
+        
         
         // 设置默认设备
         if (microphoneDevices.value.length > 0) {
@@ -435,6 +449,10 @@ async function toggleSpeakerMute() {
     } catch (error) {
         console.error('切换扬声器静音状态失败:', error);
     }
+}
+
+function formatDeviceLabel(label) {
+    return label.replace(/\([^)]*\)/g, '');
 }
 
 

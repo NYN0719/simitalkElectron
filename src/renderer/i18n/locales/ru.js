@@ -1104,8 +1104,12 @@ export default {
           voiceCall:{
             speakerOn: "Динамик включен",
             speakerOff: "Динамик выключен",
+            turnOnSpeaker: "Включить динамик",
+            turnOffSpeaker: "Выключить динамик",
             microphoneOn: "Микрофон включен",
             microphoneOff: "Микрофон выключен",
+            turnOnMicrophone: "Включить микрофон",
+            turnOffMicrophone: "Выключить микрофон",
             mic: "Микрофон",
             selectMicrophoneDevice: "Выбрать устройство микрофона",
             speaker: "Динамик",

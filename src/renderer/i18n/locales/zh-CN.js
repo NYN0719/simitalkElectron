@@ -1107,8 +1107,12 @@ export default {
         voiceCall: {
           speakerOn: "扬声器已开",
           speakerOff: "扬声器已关",
+          turnOnSpeaker: "开启扬声器",
+          turnOffSpeaker: "关闭扬声器",
           microphoneOn: "麦克风已开",
           microphoneOff: "麦克风已关",
+          turnOnMicrophone: "开启麦克风",
+          turnOffMicrophone: "关闭麦克风",
           mic: "麦克风",
           selectMicrophoneDevice: "选择麦克风设备",
           speaker: "扬声器",

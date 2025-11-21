@@ -1138,8 +1138,12 @@ export default {
         voiceCall: {
           speakerOn: "Speaker on",
           speakerOff: "Speaker off",
+          turnOnSpeaker: "Turn on speaker",
+          turnOffSpeaker: "Turn off speaker",
           microphoneOn: "Microphone on",
           microphoneOff: "Microphone off",
+          turnOnMicrophone: "Turn on microphone",
+          turnOffMicrophone: "Turn off microphone",
           mic: "Mic",
           selectMicrophoneDevice: "Select microphone device",
           speaker: "Speaker",
