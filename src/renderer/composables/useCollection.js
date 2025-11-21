@@ -475,7 +475,8 @@ function createOldCompatibleMessage(item, userInfo) {
       fileType: getFileType(item.fileName),
       localUrl: item.localUrl,
       fileURL: fileUrl,
-      isUpload: false
+      isUpload: false,
+      fileState: item.localUrl ? 1 : 0,
     })
   }]
 }
