@@ -2,33 +2,47 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { uploadCommunityImage, getTopicListNew } from '@/api/home'
+import { Close, ArrowRight } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const { t } = useI18n()
+
 
 // 表单数据
 const content = ref('')
 const textareaRef = ref(null)
 const selectedImages = ref([])
+const fileList = ref([])
 const draggedIndex = ref(null)
 const selectedCommunity = ref(null)
-const selectedGroup = ref(null)
-const selectedTopics = ref([])
-const visibleRange = ref('public')
+const selectedGroup = ref(null) // 选中的群组
+const selectedTopic = ref({
+  articleCount:null,
+  topicName:null
+}) // 选中的话题（只能选一个）
+const visibleRange = ref('all') // 可见范围：all, self, friends, fans
+const visibleRangeDrawer = ref(false) // 可见范围抽屉
 const allowComment = ref(true)
 
-// 话题列表（示例数据）
-const topicList = ref([
-  { id: 1, name: '创建话题', isCreate: true },
-  { id: 2, name: '麻辣烫' },
-  { id: 3, name: '麻辣烫' },
-  { id: 4, name: '麻辣烫' },
-  { id: 5, name: '麻辣烫' },
-  { id: 6, name: '麻辣烫' }
-])
+// 可见范围选项
+const visibleRangeOptions = [
+  { value: '99', label: '全部可见' },
+  { value: '0', label: '仅自己可见' },
+  { value: '1', label: '仅好友可见' },
+  { value: '2', label: '仅好友粉丝可见' }
+]
+
+// 获取当前可见范围的文本
+const getVisibleRangeLabel = () => {
+  const option = visibleRangeOptions.find(opt => opt.value === visibleRange.value)
+  return option ? option.label : '全部可见'
+}
 
 // 返回
 const goBack = () => {
+  // 返回时清除表单数据
+  localStorage.removeItem('releaseFormData')
   router.go(-1)
 }
 
@@ -39,21 +53,54 @@ const handlePublish = () => {
     images: selectedImages.value,
     community: selectedCommunity.value,
     group: selectedGroup.value,
-    topics: selectedTopics.value,
+    topic: selectedTopic.value,
     visibleRange: visibleRange.value,
     allowComment: allowComment.value
   })
+  
+  // 发布成功后清除表单数据
+  localStorage.removeItem('releaseFormData')
 }
 
-// 添加图片
-const handleAddImage = () => {
-  // 模拟添加图片（实际应该打开文件选择器）
-  const demoImage = 'https://via.placeholder.com/150'
-  if (selectedImages.value.length < 9) {
-    selectedImages.value.push(demoImage)
+// 处理文件选择变化（el-upload 的 onChange 事件）
+const handleFileChange = async (file, fileList) => {
+  // 限制最多6张
+  if (selectedImages.value.length >= 6) {
+    console.log('最多只能上传6张图片')
+    return
+  }
+  
+  // 获取原始文件对象
+  const rawFile = file.raw
+  if (!rawFile) return
+  
+  await uploadImage(rawFile)
+}
+
+// 上传图片
+const uploadImage = async (file) => {
+  try {
+    // 获取文件路径（优先使用 file.path，如果没有则使用临时 URL）
+    const filePath = file.path || URL.createObjectURL(file)
+    
+    // 调用原生 API 上传文件
+    const result = await window.api.uploadImage({
+      filePath: filePath,      // 本地文件路径
+      fileName: file.name      // 文件名
+    })
+    console.log('上传结果:', result)
+    // 上传成功后添加到图片列表
+    if (result.uploadUrl) {
+      selectedImages.value.push(result.uploadUrl)
+    }
+    // 如果使用了临时 URL，释放它
+    if (!file.path) {
+      URL.revokeObjectURL(filePath)
+    }
+  } catch (error) {
+    console.error('上传图片失败:', error)
   }
 }
-
 // 删除图片
 const removeImage = (index) => {
   selectedImages.value.splice(index, 1)
@@ -118,29 +165,58 @@ const handleTouchEnd = () => {
   draggedIndex.value = null
 }
 
+// 保存表单数据到 localStorage
+const saveFormData = () => {
+  const formData = {
+    content: content.value,
+    selectedImages: selectedImages.value,
+    selectedGroup: selectedGroup.value,
+    selectedCommunity: selectedCommunity.value,
+    selectedTopic: selectedTopic.value,
+    visibleRange: visibleRange.value,
+    allowComment: allowComment.value
+  }
+  localStorage.setItem('releaseFormData', JSON.stringify(formData))
+}
+
 // 添加群组
 const handleAddGroup = () => {
-  console.log('添加群组')
+  saveFormData()
+  router.push('/grounpList?from=release')
+}
+
+// 移除已选群组
+const removeSelectedGroup = () => {
+  selectedGroup.value = null
 }
 
 // 选择社区
 const handleSelectCommunity = () => {
-  console.log('选择社区')
+  saveFormData()
+  router.push('/communityList?from=release')
 }
 
-// 选择话题
+// 获取选中社区的名称
+const getSelectedCommunityName = () => {
+  return selectedCommunity.value ? selectedCommunity.value.name : '去绑定'
+}
+
+// 选择话题（只能选一个）
 const handleSelectTopic = (topic) => {
-  if (topic.isCreate) {
-    console.log('创建话题')
-    return
+  selectedTopic.value.primaryId = topic.primaryId
+  selectedTopic.value.topicName = topic.topicName
+}
+// 清除话题
+const clearTopic = () => {
+  selectedTopic.value = {
+    articleCount:null,
+    topicName:null
   }
-  
-  const index = selectedTopics.value.indexOf(topic.id)
-  if (index > -1) {
-    selectedTopics.value.splice(index, 1)
-  } else {
-    selectedTopics.value.push(topic.id)
-  }
+}
+
+// 获取选中话题的名称
+const getSelectedTopicName = () => {
+  return selectedTopic.value ? selectedTopic.value.topicName : '话题'
 }
 
 // 查看更多话题
@@ -148,9 +224,20 @@ const handleMoreTopics = () => {
   console.log('查看更多话题')
 }
 
-// 设置可见范围
+// 打开可见范围抽屉
 const handleVisibleRange = () => {
-  console.log('设置可见范围')
+  visibleRangeDrawer.value = true
+}
+
+// 选择可见范围
+const selectVisibleRange = (value) => {
+  visibleRange.value = value
+  visibleRangeDrawer.value = false
+}
+
+// 取消选择
+const cancelVisibleRange = () => {
+  visibleRangeDrawer.value = false
 }
 
 // 自适应高度
@@ -162,8 +249,78 @@ const autoResize = () => {
   }
 }
 
+// 获取话题列表
+const topicList = ref([])
+const fetchTopics = async () => {
+  try {
+    const res = await getTopicListNew({
+      page: 1,
+      limit: 9,
+    });
+    let arrList = res?.data?.content?.data || [];
+    topicList.value  = arrList
+    .sort((a, b) => b.articleCount - a.articleCount)
+  } catch (e) {
+    console.log(e);
+    topicList.value = [];
+  } finally {
+  }
+};
 onMounted(() => {
   autoResize()
+  fetchTopics()
+  
+  // 恢复表单数据
+  const formData = localStorage.getItem('releaseFormData')
+  if (formData) {
+    try {
+      const data = JSON.parse(formData)
+      content.value = data.content || ''
+      selectedImages.value = data.selectedImages || []
+      selectedGroup.value = data.selectedGroup || null
+      selectedCommunity.value = data.selectedCommunity || null
+      selectedTopic.value = data.selectedTopic || { articleCount: null, topicName: null }
+      visibleRange.value = data.visibleRange || 'all'
+      allowComment.value = data.allowComment !== undefined ? data.allowComment : true
+      
+      // 恢复后需要重新调整文本框高度
+      setTimeout(() => {
+        autoResize()
+      }, 100)
+    } catch (error) {
+      console.error('恢复表单数据失败:', error)
+    }
+  }
+  
+  // 从 localStorage 中获取选中的群组（从群组列表返回）
+  const groupData = localStorage.getItem('selectedGroup')
+  if (groupData) {
+    try {
+      selectedGroup.value = JSON.parse(groupData)
+      // 读取后立即删除
+      localStorage.removeItem('selectedGroup')
+      // 更新表单数据
+      saveFormData()
+    } catch (error) {
+      console.error('解析群组数据失败:', error)
+      localStorage.removeItem('selectedGroup')
+    }
+  }
+  
+  // 从 localStorage 中获取选中的社区（从社区列表返回）
+  const communityData = localStorage.getItem('selectedCommunity')
+  if (communityData) {
+    try {
+      selectedCommunity.value = JSON.parse(communityData)
+      // 读取后立即删除
+      localStorage.removeItem('selectedCommunity')
+      // 更新表单数据
+      saveFormData()
+    } catch (error) {
+      console.error('解析社区数据失败:', error)
+      localStorage.removeItem('selectedCommunity')
+    }
+  }
 })
 </script>
 
@@ -188,86 +345,97 @@ onMounted(() => {
       ></textarea>
 
       <!-- 图片预览区域 -->
-      <div v-if="selectedImages.length > 0" class="image-preview-area">
-        <div
-          v-for="(image, index) in selectedImages"
-          :key="index"
-          class="image-preview-item"
-          :class="{ 'dragging': draggedIndex === index }"
-          draggable="true"
-          @dragstart="handleDragStart(index)"
-          @dragenter="handleDragEnter(index)"
-          @dragend="handleDragEnd"
-          @dragover.prevent
-          @touchstart="handleTouchStart(index, $event)"
-          @touchmove="handleTouchMove"
-          @touchend="handleTouchEnd"
-        >
-          <img :src="image" class="preview-img" />
-          <div class="delete-icon" @click.stop="removeImage(index)">×</div>
+      <el-upload
+        v-model:file-list="fileList"
+        :action="''"
+        :auto-upload="false"
+        :on-change="handleFileChange"
+        :show-file-list="false"
+        accept="image/*"
+        multiple
+        :limit="6"
+        class="upload-container"
+      >
+        <div v-if="selectedImages.length > 0" class="image-preview-area">
+          <div
+            v-for="(image, index) in selectedImages"
+            :key="index"
+            class="image-preview-item"
+            :class="{ 'dragging': draggedIndex === index }"
+            draggable="true"
+            @dragstart="handleDragStart(index)"
+            @dragenter="handleDragEnter(index)"
+            @dragend="handleDragEnd"
+            @dragover.prevent
+            @touchstart="handleTouchStart(index, $event)"
+            @touchmove="handleTouchMove"
+            @touchend="handleTouchEnd"
+          >
+            <img :src="image" class="preview-img" />
+            <div class="delete-icon" @click.stop="removeImage(index)">
+              <el-icon><Close /></el-icon>
+            </div>
+          </div>
+          <!-- 添加更多图片按钮 -->
+          <div v-if="selectedImages.length < 6" class="add-more-image">
+            <span class="add-icon">+</span>
+          </div>
         </div>
-        <!-- 添加更多图片按钮 -->
-        <div v-if="selectedImages.length < 6" class="add-more-image" @click="handleAddImage">
-          <span class="add-icon">+</span>
+      </el-upload>
+
+      <!-- 已选群组显示 -->
+      <div v-if="selectedGroup" class="selected-group-card" :style="{marginBottom:selectedTopic.primaryId?'20px':'20px'}">
+        <div class="group-card-content">
+          <img :src="selectedGroup.groupHeadUrl" class="group-avatar" />
+          <div class="group-info">
+            <div class="group-name">{{ selectedGroup.groupName }}</div>
+          </div>
+        </div>
+        <div class="remove-group-icon" @click="removeSelectedGroup">
+          <el-icon><Close /></el-icon>
         </div>
       </div>
 
       <!-- 功能按钮 -->
-      <div class="action-buttons">
-        <button class="action-btn" @click="handleAddImage" v-if="selectedImages.length == 0">
-          <img src="@/assets/images/releaseImgIcon.png" class="btn-icon" />
-          添加图片
-        </button>
-        <button class="action-btn" @click="handleAddGroup">
+      <div class="action-buttons" >
+        <el-upload
+          v-if="selectedImages.length == 0"
+          :action="''"
+          :auto-upload="false"
+          :on-change="handleFileChange"
+          :show-file-list="false"
+          accept="image/*"
+          multiple
+          :limit="6"
+        >
+          <button class="action-btn" :style="{marginBottom:selectedImages.length>0?'0':'20px'}">
+            <img src="@/assets/images/releaseImgIcon.png" class="btn-icon" />
+            添加图片
+          </button>
+        </el-upload>
+        <button v-if="!selectedGroup" class="action-btn" @click="handleAddGroup" :style="{marginBottom:selectedGroup?'0':'20px'}">
           <img src="@/assets/images/releaseGrounp.png" class="btn-icon" />
           添加群组
         </button>
       </div>
 
       <!-- 话题标签 -->
-      <div class="topic-tag">
-        <!-- <img src="@/assets/images/topic-icon.png" class="topic-icon" /> -->
-        <span class="topic-text">话题</span>
+      <div class="topic-tag" :class="{ 'has-topic': selectedTopic }" v-if="selectedTopic.primaryId" >
+        <span class="topic-text">{{ getSelectedTopicName() }}</span>
+        <span class="clear-topic-icon" @click="clearTopic">
+          <el-icon><Close /></el-icon>
+        </span>
       </div>
 
       <!-- 绑定社区 -->
       <div class="section">
         <div class="section-header">
           <span class="section-title">绑定社区</span>
-          <span class="section-action" @click="handleSelectCommunity">去绑定 ></span>
+          <span class="section-action" @click="handleSelectCommunity">
+            {{ getSelectedCommunityName() }} <el-icon><ArrowRight /></el-icon>
+          </span>
         </div>
       </div>
-
-      <!-- 选择话题 -->
-      <div class="section">
-        <div class="section-header">
-          <span class="section-title">选择话题</span>
-          <span class="section-more" @click="handleMoreTopics">更多</span>
-        </div>
-        <div class="topic-list">
-          <div
-            v-for="topic in topicList"
-            :key="topic.id"
-            class="topic-item"
-            :class="{ 
-              'topic-create': topic.isCreate,
-              'topic-selected': selectedTopics.includes(topic.id)
-            }"
-            @click="handleSelectTopic(topic)"
-          >
-            <span>{{ topic.name }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 可见范围 -->
-      <div class="section">
-        <div class="section-header">
-          <span class="section-title">可见范围</span>
-          <span class="section-action" @click="handleVisibleRange">公开 ></span>
-        </div>
-      </div>
-
       <!-- 同步到广场 -->
       <div class="section">
         <div class="section-header">
@@ -275,7 +443,68 @@ onMounted(() => {
           <el-switch v-model="allowComment" />
         </div>
       </div>
+        <!-- 可见范围 -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">可见范围</span>
+          <span class="section-action" @click="handleVisibleRange">{{ getVisibleRangeLabel() }} <el-icon><ArrowRight /></el-icon></span>
+        </div>
+      </div>
+      <!-- 选择话题 -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">选择话题</span>
+          <span class="section-more" @click="handleMoreTopics">更多</span>
+        </div>
+        <div class="topic-list">
+          <div class="topic-item topic-create" style="border:#3d8af5 1px solid;">
+            <span style="font-weight: 500;">+创建话题</span>
+          </div>
+          <div
+            v-for="topic in topicList"
+            :key="topic.primaryId"
+            class="topic-item"
+            @click="handleSelectTopic(topic)"
+          >
+            <span>{{ topic.topicName }}</span>
+          </div>
+        </div>
+      </div>
+
+    
     </div>
+
+    <!-- 可见范围抽屉 -->
+    <el-drawer
+      v-model="visibleRangeDrawer"
+      direction="btt"
+      :show-close="false"
+      :size="'auto'"
+      class="visible-range-drawer"
+    >
+      <div class="drawer-content">
+        <div 
+          v-for="option in visibleRangeOptions" 
+          :key="option.value"
+          class="range-option"
+          :class="{ 'active': visibleRange === option.value }"
+          @click="selectVisibleRange(option.value)"
+        >
+          {{ option.label }}
+        </div>
+        <div class="range-cancel" @click="cancelVisibleRange">
+          取消
+        </div>
+      </div>
+    </el-drawer>
+    <!-- 图片预览器 -->
+    <el-image-viewer
+      v-if="showImageViewer"
+      :url-list="selectedImages.map(img => img.url)"
+      :initial-index="currentImageIndex"
+      @close="closeImageViewer"
+      :hide-on-click-modal="true"
+    />
   </div>
 </template>
 
@@ -338,7 +567,7 @@ onMounted(() => {
 
 .content-input {
   width: 100%;
-  min-height: 150px;
+  min-height: 100px;
   height: auto;
   border: none;
   outline: none;
@@ -356,7 +585,7 @@ onMounted(() => {
 .action-buttons {
   display: flex;
   gap: 12px;
-  margin-bottom: 16px;
+  /* margin-bottom: 20px; */
 }
 
 .action-btn {
@@ -386,6 +615,12 @@ onMounted(() => {
   border-radius: 20px;
   width: fit-content;
   margin-bottom: 24px;
+  transition: all 0.3s;
+}
+
+.topic-tag.has-topic {
+  background: #fff;
+  border: solid 1px #3d8af5;
 }
 
 .topic-icon {
@@ -394,8 +629,32 @@ onMounted(() => {
 }
 
 .topic-text {
-  font-size: 14px;
+  font-size: 16px;
   color: #3d8af5;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.clear-topic-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #3d8af5;
+  font-size: 14px;
+  margin-left: 4px;
+}
+
+.clear-topic-icon:hover {
+  color: #2d7ae5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clearTopic{
+  margin-left: 10px;
 }
 
 .section {
@@ -412,13 +671,21 @@ onMounted(() => {
 .section-title {
   font-size: 16px;
   font-weight: 500;
-  color: #1a1a1a;
+  color: #000;
 }
 
 .section-action {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   font-size: 14px;
   color: #3d8af5;
   cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.section-action .el-icon {
+  font-size: 14px;
 }
 
 .section-more {
@@ -439,16 +706,16 @@ onMounted(() => {
   gap: 4px;
   padding: 8px 16px;
   border-radius: 20px;
-  background: #f5f5f5;
+  border: solid 1px #000;
   font-size: 14px;
-  color: #1a1a1a;
+  color: #000;
   cursor: pointer;
   transition: all 0.3s;
 }
 
 .topic-create {
   background: #fff;
-  border: 1px solid #3d8af5;
+  /* border: 1px solid #3d8af5; */
   color: #3d8af5;
 }
 
@@ -464,17 +731,15 @@ onMounted(() => {
 
 /* 图片预览区域 */
 .image-preview-area {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   margin-bottom: 16px;
 }
 
 .image-preview-item {
   position: relative;
-  width: calc((100% - 16px) / 3);
-  max-width: 140px;
-  max-height:140px ;
+  width: 100%;
   aspect-ratio: 1;
   border-radius: 8px;
   overflow: hidden;
@@ -517,7 +782,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 16px;
   cursor: pointer;
   line-height: 1;
 }
@@ -526,8 +791,12 @@ onMounted(() => {
   background: rgba(0, 0, 0, 0.8);
 }
 
+.delete-icon .el-icon {
+  font-size: 16px;
+}
+
 .add-more-image {
-  width: calc((100% - 16px) / 3);
+  width: 100%;
   aspect-ratio: 1;
   border: 2px dashed #d0d0d0;
   border-radius: 8px;
@@ -547,4 +816,176 @@ onMounted(() => {
   font-size: 48px;
   color: #d0d0d0;
 }
+
+/* 隐藏 el-upload 的默认样式 */
+.upload-container :deep(.el-upload) {
+  width: 100%;
+  display: block;
+}
+
+.upload-container :deep(.el-upload-dragger) {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.action-buttons :deep(.el-upload) {
+  display: inline-block;
+}
+
+/* 已选群组卡片 */
+.selected-group-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  /* padding: 12px; */
+  /* background: #f5f5f5; */
+  border-radius: 8px;
+  /* margin-bottom: 20px; */
+}
+
+.group-card-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.group-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.group-info {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.group-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: #1a1a1a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #999;
+}
+
+.group-code {
+  color: #666;
+}
+
+.group-members {
+  color: #999;
+}
+
+.remove-group-icon {
+  /* width: 28px;
+  height: 28px;
+  background: rgba(0, 0, 0, 0.1); */
+  color: #000;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+
+.remove-group-icon:hover {
+  background: rgba(0, 0, 0, 0.2);
+  color: #333;
+}
+
+.remove-group-icon .el-icon {
+  font-size: 18px;
+}
+
+/* 可见范围抽屉 */
+.visible-range-drawer :deep(.el-drawer) {
+  border-radius: 16px 16px 0 0;
+  background: #f5f5f5;
+}
+
+.visible-range-drawer :deep(.el-drawer__body) {
+  padding: 0;
+  background: #f5f5f5;
+}
+
+.drawer-content {
+  padding: 0;
+  background: #f5f5f5;
+}
+
+/* 拖拽指示条 */
+.drawer-handle {
+  width: 36px;
+  height: 4px;
+  background: #d0d0d0;
+  border-radius: 2px;
+  margin: 12px auto 16px;
+}
+
+.range-option {
+  padding: 18px 20px;
+  font-size: 17px;
+  color: #1a1a1a;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.3s;
+  background: #fff;
+}
+
+.range-option:first-of-type {
+  border-radius: 12px 12px 0 0;
+}
+
+.range-option:last-of-type {
+  border-radius: 0 0 12px 12px;
+  margin-bottom: 0;
+}
+
+.range-option:hover {
+  background: #f8f8f8;
+}
+
+.range-option.active {
+  color: #3d8af5;
+  font-weight: 500;
+}
+
+.range-cancel {
+  padding: 18px 20px;
+  font-size: 17px;
+  color: #1a1a1a;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 18px;
+
+}
+
+.range-cancel:hover {
+  background: #f8f8f8;
+}
+:deep(.el-drawer__header){
+  display: none;
+}
 </style>
+

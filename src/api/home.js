@@ -104,6 +104,18 @@ export function followUser(followUserId) {
 export function unFollowUser(followUserId) {
   return useAsyncData('unFollowUser', { followUserId })
 }
+//发布--图片上传
+export function createPublicFileAuth(data) {
+  return useAsyncData('createPublicFileAuth', data)
+}
+// 获取好友列表
+export function getFrounpList(params = {}) {
+  return useAsyncData('getFrounpList', params)
+}
+// 获取加入的社区列表
+export function getJoinCommunity(params) {
+  return useAsyncData('getJoinCommunity', params)
+}
 
 // 鉴权下 帖子操作
 // opeartionType:like canceLike,setAsTop cancelSetAsTop,deletePost,deleteComment

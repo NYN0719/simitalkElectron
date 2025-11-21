@@ -159,6 +159,27 @@ export default {
     authUrl: `${authPrefix}/v1/user/removeAttention`
   },
 
+  // 发布页--上传图片
+  createPublicFileAuth:{
+    method: 'post',
+    url: '/v1/upload/createCommunityFileAuth',
+    authUrl: `${authPrefix}/v1/upload/createCommunityFileAuth`
+  },
+  createPublicVideoAuth:{
+    method: 'post',
+    url: '/v1/upload/createCommunityVideoAuth',
+    authUrl: `${authPrefix}/v1/upload/createCommunityVideoAuth`
+  },
+  getFrounpList:{
+    method: 'get',
+    url: "/v1/group/groupSet",
+    authUrl: `${authPrefix}/v1/group/groupSet`
+  },
+  getJoinCommunity:{
+    method: 'get',
+    url: "/community/getJoinCommunity",
+    authUrl: `${authPrefix}/community/getJoinCommunity`
+  },
   //鉴权下 帖子操作
   postAction: {
     method: 'post',
