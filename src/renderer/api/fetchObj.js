@@ -245,6 +245,12 @@ export default {
     url: '/v1/upload/uploadPrivateChatFile',
     glbUrl: '/v1/upload/transmitFileOfPrivate',
   },
+  //上传文件
+  createCommunityFileAuth: {
+    method: "post",
+    url: '/v1/upload/createCommunityFileAuth',
+    glbUrl: '/v1/upload/createCommunityFileAuth',
+  },
 
   // 创建上传文件签名, 获取上传地址,进行上传
   createUploadChatFileAuthenticationInfo: {

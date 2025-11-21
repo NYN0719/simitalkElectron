@@ -17,6 +17,14 @@ const thirdPartyAPI = {
       fileName: data.fileName,
       chunkSize: data.chunkSize||5 * 1024 * 1024,
     });
+  },
+  uploadImage: (data) => {
+    return ipcRenderer.invoke('upload-image-for-h5', {
+      uploadId: data.uploadId||Date.now(),
+      filePath: data.filePath,
+      fileName: data.fileName,
+      chunkSize: data.chunkSize||5 * 1024 * 1024,
+    });
   }
 }
 
