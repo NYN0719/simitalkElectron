@@ -188,9 +188,15 @@ let options = {
 
 
 const formatedTime = computed(() => {
-    const minutes = Math.floor(time.value / 60);
+    const hours = Math.floor(time.value / 3600);
+    const minutes = Math.floor((time.value % 3600) / 60);
     const seconds = time.value % 60;
-    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    
+    if (hours > 0) {
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    } else {
+        return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
 });
 
 const path = api.getAvatarPath(`user-${thirdID}`, '');
