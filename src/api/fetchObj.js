@@ -165,4 +165,10 @@ export default {
     url: '/v1/shequ/postAction',
     authUrl: `${authPrefix}/v1/shequ/operate`
   },
+  //鉴权下 分享计数增加
+  shareCount: {
+    method: 'post',
+    url: '/v1/shequ/shareCount',
+    authUrl: `${authPrefix}/v1/shequ/shareIncr`
+  },
 }

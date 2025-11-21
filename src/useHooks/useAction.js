@@ -3,7 +3,7 @@ import { getSource } from '../utils/entrance'
 import { SOURCE } from '@/constants'
 import { showDialog } from '@/utils/confirmDialog'
 import { useRouter} from 'vue-router'
-import { followUser, unFollowUser, postActions } from '@/api/home'
+import { followUser, unFollowUser, postActions, shareCount } from '@/api/home'
 import { getUrlParam } from '@/utils/getUrlParam'
 import { ref } from 'vue'
 
@@ -316,6 +316,19 @@ export default function useAction() {
     }
     // 分享
     const handleActionShare = async (data) => {
+        // 先调用分享计数+1 API
+        try {
+            await shareCount(data.articleId || data.communityId)
+            console.log('分享计数+1成功')
+            
+            // 更新本地分享计数显示
+            if (data.shareCount !== undefined) {
+                data.shareCount = (data.shareCount || 0) + 1
+            }
+        } catch (error) {
+            console.error('分享计数+1失败:', error)
+        }
+
         switch (source) {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON: //PC登录
                 if (token) {

@@ -115,3 +115,9 @@ export function postActions(operationType, operationId, type) {
   }
   return useAsyncData('postAction', params)
 }
+
+
+//鉴权下 分享计数增加
+export function shareCount(articleId) {
+  return useAsyncData('shareCount', { articleId })
+}

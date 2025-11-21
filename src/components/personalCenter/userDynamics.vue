@@ -112,6 +112,22 @@ const goToDetails = (item) => {
   router.push({ name: "articledetail", params: { id: item.articleId } });
 };
 
+// 跳转到社区主页
+const goToCommunity = (item) => {
+  const communityId = item.communityId;
+  
+  if (communityId) {
+    router.push({ 
+      name: "communityHome", 
+      query: { 
+        communityId: communityId 
+      } 
+    });
+  } else {
+    console.warn('未找到communityId，无法跳转到社区主页');
+  }
+};
+
 // 处理帖子操作（点赞、评论、分享等）
 const handleAction = async (item, actionType) => {
   switch (actionType) {
@@ -186,7 +202,7 @@ const handlePostMenuSelect = (value) => {
                 src="@/assets/images/community-mark.png"
                 class="community-icon"
               />
-              <span class="community-name">
+              <span class="community-name" @click.stop="goToCommunity(item)">
                 {{ item.communityName }}
               </span>
             </template>
@@ -217,6 +233,7 @@ const handlePostMenuSelect = (value) => {
           :forwardCount="item.forwardCount"
           :browseCount="item.browseCount"
           :like="item.like"
+          :shareCount="item.shareCount"
           @action="(type) => handleAction(item, type)"
         />
       </div>
@@ -335,6 +352,10 @@ const handlePostMenuSelect = (value) => {
   padding: 10px;
   line-height: 1.2;
 }
+.post-item-header-left{
+  display: flex;
+  align-items: center;
+}
 
 .community-icon {
   width: 12px;
@@ -346,6 +367,12 @@ const handlePostMenuSelect = (value) => {
   font-size: 14px;
   margin: 0 4px;
   vertical-align: middle;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.community-name:hover {
+  opacity: 0.8;
 }
 
 .time {
