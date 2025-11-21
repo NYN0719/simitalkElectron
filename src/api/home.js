@@ -133,3 +133,10 @@ export function postActions(operationType, operationId, type) {
 export function shareCount(articleId) {
   return useAsyncData('shareCount', { articleId })
 }
+
+// 鉴权下 评论接口
+//commentType：评论类型（文章：article，评论：comment）
+//commentContent：评论内容
+export function comment(articleId, commentType, commentContent) {
+  return useAsyncData('comment', { articleId, commentType, commentContent })
+}

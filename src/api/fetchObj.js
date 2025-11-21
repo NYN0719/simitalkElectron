@@ -192,4 +192,11 @@ export default {
     url: '/v1/shequ/shareCount',
     authUrl: `${authPrefix}/v1/shequ/shareIncr`
   },
+  
+  // 鉴权下 评论接口
+  comment: {
+    method: 'post',
+    url: '/v1/shequ/comment',
+    authUrl: `${authPrefix}/v1/shequ/discussNew`
+  },
 }
