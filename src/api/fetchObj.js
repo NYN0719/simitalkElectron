@@ -186,4 +186,10 @@ export default {
     url: '/v1/shequ/postAction',
     authUrl: `${authPrefix}/v1/shequ/operate`
   },
+  // 社区发布
+  publishCommunity:{
+    method: 'post',
+    url: '/v1/shequ/publishCommunity',
+    authUrl: `${authPrefix}/v1/shequ/publishCommunity`
+  }
 }

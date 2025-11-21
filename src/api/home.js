@@ -127,3 +127,7 @@ export function postActions(operationType, operationId, type) {
   }
   return useAsyncData('postAction', params)
 }
+// 获取加入的社区列表
+export function publishCommunity(params) {
+  return useAsyncData('publishCommunity', params)
+}
