@@ -425,6 +425,7 @@ onMounted(() => {
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
+          max-width: calc(100vw - 600px);
         }
         
         .create-time {
