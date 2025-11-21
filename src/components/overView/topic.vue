@@ -49,11 +49,18 @@ const suggestList = computed(() => {
     .slice(0, 10);
 });
 
-const goHomeWithTopic = (name) => {
-  router.push({ name: "home" });
-  localStorage.setItem("topicName", name);
+const goHomeWithTopic = (item) => {
+  localStorage.setItem("topicNameObj", JSON.stringify(item));
+  getUrlRoute();
 };
-
+// 获取来源
+function getUrlRoute(){
+  if(getUrlParam('from') == 'release'){
+      router.push({ name: "releaseArticle" });
+  }else {
+      router.push({ name: "home" });
+  }
+}
 onMounted(async () => {
   await fetchTopics();
 });
@@ -108,7 +115,7 @@ const goBack = () => {
             v-for="(topic, idx) in topicList"
             :key="idx"
             class="topic-item"
-            @click="goHomeWithTopic(topic.topicName)"
+            @click="goHomeWithTopic(topic)"
           >
             <div class="topic-name">{{ topic.topicName }}</div>
             <div class="topic-count">{{ getDiscussionText(topic) }}</div>

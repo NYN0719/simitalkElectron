@@ -102,12 +102,9 @@ const isExpanded = computed(() => (key) => expandedState.value[key] !== false)
   border-right: 1px solid #f1f1f5;
   background: #EDEDED;
   box-sizing: border-box;
-  height: 100%;
-  padding-top: 40px;
-}
-
-.menu-section + .menu-section {
-  margin-top: 6px;
+  height: 100vh;
+  padding-top: 20px;
+  overflow: auto;
 }
 
 .menu-item,
@@ -124,7 +121,6 @@ const isExpanded = computed(() => (key) => expandedState.value[key] !== false)
   align-items: center;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
-  font-weight: 500;
 }
 
 .menu-item:hover,
@@ -135,7 +131,7 @@ const isExpanded = computed(() => (key) => expandedState.value[key] !== false)
 .menu-item--active,
 .submenu__item--active {
   background: #DEDEDE;
-  font-weight: 600;
+  font-weight: 500;
   color: #1f2129;
 }
 
@@ -153,7 +149,6 @@ const isExpanded = computed(() => (key) => expandedState.value[key] !== false)
   margin-top: 4px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
 }
 
 .submenu__item {

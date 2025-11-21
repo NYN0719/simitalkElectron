@@ -158,6 +158,11 @@ export default {
     url: '/v1/user/unFollowUser',
     authUrl: `${authPrefix}/v1/user/removeAttention`
   },
+  // 我管理的社区
+  getMyManagenmentCommunity: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/getCommunityPage`
+  },
 
   // 发布页--上传图片
   createPublicFileAuth:{
@@ -185,6 +190,12 @@ export default {
     method: 'post',
     url: '/v1/shequ/postAction',
     authUrl: `${authPrefix}/v1/shequ/operate`
+  },
+  // 社区发布
+  publishCommunity:{
+    method: 'post',
+    url: '/v1/shequ/publishCommunity',
+    authUrl: `${authPrefix}/v1/shequ/publishCommunity`
   },
   //鉴权下 分享计数增加
   shareCount: {

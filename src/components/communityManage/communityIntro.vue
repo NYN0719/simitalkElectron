@@ -1,28 +1,40 @@
 <script setup>
-import { computed } from 'vue'
-
+import { computed, ref, watch } from 'vue'
+import { useAsyncData } from '@/api'
 const props = defineProps({
-  communityData: {
-    type: Object,
-    default: () => ({
-      avatar: '',
-      name: '',
-      description: '',
-      siteLogo: '',
-      website: '',
-      status: 'draft'
-    })
+  communityId: {
+    type: [String, Number],
+    default: null
   }
 })
 
 const statusOptions = {
-  draft: '草稿',
-  published: '已发布'
+  0: '草稿',
+  1: '已发布'
 }
 
 const statusLabel = computed(() => {
-  return statusOptions[props.communityData?.status] || '草稿'
+  return statusOptions[communityData.value?.status] || '草稿'
 })
+
+const communityData = ref({})
+const getCommunityInfo = async () => {
+  const { data } = await useAsyncData('getCommunityById', {
+    id: props.communityId
+  })
+  if(data.resultCode == '200'){
+    communityData.value = data.content.data
+  }
+}
+watch(() => props.communityId, (value) => {
+  if(value){
+    getCommunityInfo()
+  }
+},{
+  immediate: true
+})
+
+
 </script>
 
 <template>
@@ -33,7 +45,7 @@ const statusLabel = computed(() => {
         <label class="intro-item__label">社区头像</label>
         <div class="intro-item__content">
           <div class="image-display">
-            <img v-if="communityData.avatar" :src="communityData.avatar" alt="avatar" />
+            <img v-if="communityData.headUrl" :src="communityData.headUrl" alt="avatar" />
             <div v-else class="image-placeholder">暂无头像</div>
           </div>
         </div>
@@ -59,7 +71,7 @@ const statusLabel = computed(() => {
         <label class="intro-item__label">官网图标</label>
         <div class="intro-item__content">
           <div class="image-display">
-            <img v-if="communityData.siteLogo" :src="communityData.siteLogo" alt="logo" />
+            <img v-if="communityData.officialWebsiteIcon" :src="communityData.officialWebsiteIcon" alt="logo" />
             <div v-else class="image-placeholder">暂无图标</div>
           </div>
         </div>
@@ -70,8 +82,8 @@ const statusLabel = computed(() => {
         <div class="intro-item__content">
           <div class="text-display">
             <a
-              v-if="communityData.website"
-              :href="communityData.website"
+              v-if="communityData.officialWebsiteUrl"
+              :href="communityData.officialWebsiteUrl"
               target="_blank"
               rel="noopener noreferrer"
               class="link-display"
@@ -87,7 +99,7 @@ const statusLabel = computed(() => {
         <label class="intro-item__label">状态管理</label>
         <div class="intro-item__content">
           <div class="text-display">
-            <span class="status-badge" :class="`status-badge--${communityData.status}`">
+            <span class="status-badge" :class="`status-badge--${communityData.officialWebsiteSwitch}`">
               {{ statusLabel }}
             </span>
           </div>

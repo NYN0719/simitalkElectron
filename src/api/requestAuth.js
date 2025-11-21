@@ -23,9 +23,20 @@ const service = axios.create({
   timeout: 10000
 })
 function generateSignature(params, token, timestamp) {
-  // 移除值为空的参数
+  // 移除值为空的参数（包括 null、undefined、空字符串、空数组）
   const filteredParams = Object.keys(params)
-    .filter(k => params[k] !== null && params[k] !== undefined && params[k] !== '')
+    .filter(k => {
+      const value = params[k]
+      // 过滤掉 null、undefined、空字符串
+      if (value === null || value === undefined || value === '') {
+        return false
+      }
+      // 过滤掉空数组
+      if (Array.isArray(value) && value.length === 0) {
+        return false
+      }
+      return true
+    })
     .reduce((acc, key) => {
       acc[key] = params[key]
       return acc
@@ -35,13 +46,22 @@ function generateSignature(params, token, timestamp) {
   const sortedParams = Object.keys(filteredParams)
     .sort()
     .reduce((acc, key) => {
-      acc[key] = params[key]
+      acc[key] = filteredParams[key]
       return acc
     }, {})
+  
   // 构建参数字符串
   let paramString = ''
   for (const key in sortedParams) {
-    paramString += `${key}=${sortedParams[key]}&`
+    const value = sortedParams[key]
+    // 处理数组：多次添加同一个 key
+    if (Array.isArray(value)) {
+      value.forEach(item => {
+        paramString += `${key}=${item}&`
+      })
+    } else {
+      paramString += `${key}=${value}&`
+    }
   }
 
   if (token) {
@@ -59,11 +79,11 @@ export const getHeader = (args) => {
 		signature: generateSignature(args, Authorization, timestamp),
 		Authorization,
 	}
+  console.log(headers['signature'],'111')
   headers['App-Version'] = '1.0.7'
   headers['App-Type'] = 'pc'
 	return headers
 }
-
 // 响应拦截器
 service.interceptors.response.use(
   response => {

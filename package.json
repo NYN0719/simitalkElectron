@@ -14,7 +14,7 @@
     "axios": "1.10.0",
     "core-js": "^3.8.3",
     "crypto-js": "4.2.0",
-    "element-plus": "2.11.7",
+    "element-plus": "2.11.8",
     "less-loader": "12.3.0",
     "swiper": "11.2.10",
     "vue": "3.2.13",

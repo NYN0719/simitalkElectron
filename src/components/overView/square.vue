@@ -74,7 +74,7 @@ const fetchTopicList = async () => {
     if (response.data?.content?.data) {
       const data = response.data.content.data;
       // 过滤出有 topicName 的话题
-      topicList.value = data.filter((topic) => topic && topic.topicName);
+      topicList.value = data.filter((topic) => topic && topic.topicName).sort((a, b) => b.articleCount - a.articleCount);
     }
   } catch (error) {
     console.error("获取话题列表失败:", error);
@@ -244,14 +244,14 @@ const scrollTopicToView = (topicName) => {
 };
 //  从话题页面选择话题后进入首页，将选中的话题滚动到可视区
 const scrollTopicFn = async () => {
-  const topicName = localStorage.getItem("topicName");
-  if (topicName) {
-    activeTab.value = topicName;
+  const topicNameObj = JSON.parse(localStorage.getItem('topicNameObj'));
+  if (topicNameObj) {
+    activeTab.value = topicNameObj.topicName;
     sortField.value = null;
     // 等待话题列表渲染完成后滚动到可视区
     await nextTick();
-    scrollTopicToView(topicName);
-    localStorage.removeItem("topicName"); //移除本地缓存的
+    scrollTopicToView(topicNameObj.topicName);
+    localStorage.removeItem("topicNameObj"); //移除本地缓存的
   }
 };
 // 组件挂载时获取数据
