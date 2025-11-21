@@ -10,6 +10,7 @@ import {processTextWithLinks} from "@/utils/index";
 import postActions from '@/components/overView/components/postActions.vue';
 import useAction from '@/useHooks/useAction';
 import confirmDialog from '@/components/common/confirmDialog.vue';
+import shareDialog from '@/components/common/shareDialog.vue';
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -25,12 +26,18 @@ const isLoadingLikeUsers = ref(false);
 
 const showDialog = ref(false);
 
-// 使用统一的关注管理
+
+// 使用统一的关注管理和点赞管理
 const { 
     showConfirmDialog,
     handleFollowClick,
     handleConfirmUnfollow,
-    handleCancelUnfollow
+    handleCancelUnfollow,
+    handleLikeAction,
+    handleActionShare, // 分享
+    // 分享弹窗相关
+    showShareDialog,
+    currentShareId
 } = useAction()
 
 // 处理关注按钮点击
@@ -51,10 +58,34 @@ const handleFollow = () => {
     }
 }
 
-// 分享文章逻辑
-const handleShare = () => { 
-  window.open(`https://simitalk.top/appdownload?communityId=${detail.value?.articleId}`, '_blank')
+// 处理帖子操作（点赞、评论、分享等）
+const handleAction = async (actionType) => {
+  switch (actionType) {
+    case 'like':
+      if (detail.value) {
+        await handleLikeAction(detail.value)
+      }
+      break
+    case 'comment':
+      // 切换到评论tab
+      activeTab.value = 'comment'
+      break
+    case 'share':
+      // 处理分享逻辑
+      if (detail.value) {
+        await handleActionShare(detail.value)
+      }
+      break
+    case 'forward':
+      // 处理转发逻辑
+      break
+    default:
+      // 未知操作
+  }
 }
+
+// 保持向后兼容
+const handleShare = () => handleAction('share')
 
 onMounted(async () => {
   await fetchData();
@@ -135,6 +166,18 @@ const goDownload = (articleId) => {
     // window.location.href = downloadUrl
     window.open(downloadUrl, '_blank')
 }
+
+// 跳转到社区主页
+const goToCommunity = () => {
+  if (detail.value?.communityId) {
+    router.push({ 
+      name: "communityHome", 
+      query: { 
+        communityId: detail.value.communityId 
+      } 
+    });
+  }
+}
 </script>
 
 <template>
@@ -167,7 +210,7 @@ const goDownload = (articleId) => {
           <div class="mark-time">
             <div class="mark-time">
               <img src="@/assets/images/communityMark.png" class="communityMark" />
-              <div class="card-community">{{detail.communityName}}</div>
+              <div class="card-community" @click.stop="goToCommunity">{{detail.communityName}}</div>
             </div>
             <div class="card-time">{{ formatTime(detail.createTime, 'MM-DD') }}</div>
           </div>
@@ -234,7 +277,8 @@ const goDownload = (articleId) => {
         :forwardCount="detail.forwardCount"
         :browseCount="detail.browseCount"
         :shareCount="detail.shareCount"
-        @action="handleShare"
+        :like="detail.like"
+        @action="handleAction"
       />
       <div class="line"></div>
       <!-- 评论/点赞Tab切换 -->
@@ -342,6 +386,12 @@ const goDownload = (articleId) => {
     cancel-text="取消"
     @confirm="handleConfirmUnfollow"
     @cancel="handleCancelUnfollow"
+  />
+  
+  <!-- 分享弹窗 -->
+  <shareDialog 
+    v-model:visible="showShareDialog"
+    :article-id="currentShareId"
   />
 </template>
 
@@ -489,6 +539,12 @@ const goDownload = (articleId) => {
   font-style: normal;
   font-weight: 400;
   line-height: normal;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.card-community:hover {
+  opacity: 0.8;
 }
 .communityMark{
     width: 12px;

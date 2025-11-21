@@ -5,13 +5,21 @@ import { useRouter } from "vue-router";
 import postContent from "@/components/overView/components/postContent.vue";
 import postActions from "@/components/overView/components/postActions.vue";
 import bottomMenu from "@/components/common/bottomMenu.vue";
+import shareDialog from "@/components/common/shareDialog.vue";
 import { processTextWithLinks } from "@/utils";
 import { postTimeFormat } from "@/utils/formatTime";
 import useAction from "@/useHooks/useAction";
 const { t } = useI18n();
 const router = useRouter();
 
-const { handleActionPostMore } = useAction();
+const { 
+    handleActionPostMore, 
+    handleLikeAction,
+    handleActionShare, // 分享
+    // 分享弹窗相关
+    showShareDialog,
+    currentShareId
+} = useAction();
 
 const props = defineProps({
   dynamicList: Array,
@@ -104,6 +112,44 @@ const goToDetails = (item) => {
   router.push({ name: "articledetail", params: { id: item.articleId } });
 };
 
+// 跳转到社区主页
+const goToCommunity = (item) => {
+  const communityId = item.communityId;
+  
+  if (communityId) {
+    router.push({ 
+      name: "communityHome", 
+      query: { 
+        communityId: communityId 
+      } 
+    });
+  } else {
+    console.warn('未找到communityId，无法跳转到社区主页');
+  }
+};
+
+// 处理帖子操作（点赞、评论、分享等）
+const handleAction = async (item, actionType) => {
+  switch (actionType) {
+    case 'like':
+      await handleLikeAction(item)
+      break
+    case 'comment':
+      // 跳转到详情页的评论区
+      goToDetails(item)
+      break
+    case 'share':
+      // 处理分享逻辑
+      await handleActionShare(item)
+      break
+    case 'forward':
+      // 处理转发逻辑
+      break
+    default:
+      // 未知操作
+  }
+};
+
 // 帖子菜单
 const handlePostMore = (item) => {
   currentPost.value = item;
@@ -156,7 +202,7 @@ const handlePostMenuSelect = (value) => {
                 src="@/assets/images/community-mark.png"
                 class="community-icon"
               />
-              <span class="community-name">
+              <span class="community-name" @click.stop="goToCommunity(item)">
                 {{ item.communityName }}
               </span>
             </template>
@@ -186,7 +232,9 @@ const handlePostMenuSelect = (value) => {
           :commentCount="item.commentCount"
           :forwardCount="item.forwardCount"
           :browseCount="item.browseCount"
-          @action="goToDetails(item)"
+          :like="item.like"
+          :shareCount="item.shareCount"
+          @action="(type) => handleAction(item, type)"
         />
       </div>
 
@@ -216,6 +264,12 @@ const handlePostMenuSelect = (value) => {
     v-model:visible="showPostMenu"
     :menuOptions="postMenuOptions"
     @select="handlePostMenuSelect"
+  />
+  
+  <!-- 分享弹窗 -->
+  <shareDialog 
+    v-model:visible="showShareDialog"
+    :article-id="currentShareId"
   />
 </template>
 
@@ -298,6 +352,10 @@ const handlePostMenuSelect = (value) => {
   padding: 10px;
   line-height: 1.2;
 }
+.post-item-header-left{
+  display: flex;
+  align-items: center;
+}
 
 .community-icon {
   width: 12px;
@@ -309,6 +367,12 @@ const handlePostMenuSelect = (value) => {
   font-size: 14px;
   margin: 0 4px;
   vertical-align: middle;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.community-name:hover {
+  opacity: 0.8;
 }
 
 .time {

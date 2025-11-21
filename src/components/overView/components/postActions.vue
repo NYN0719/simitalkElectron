@@ -1,21 +1,25 @@
 <script setup>
-import { defineProps, defineEmits } from 'vue'
+import { defineProps, defineEmits, computed } from 'vue'
 
-defineProps({
+const props = defineProps({
     likeCount: Number,
     commentCount: Number,
     forwardCount: Number,
     browseCount: Number,
-    shareCount: Number
+    shareCount: Number,
+    like: {
+        type: Boolean,
+        default: false
+    }
 })
 
 const emit = defineEmits(['action'])
 
-// 卡片菜单数据数组
-const cardMenuItems = [
+// 卡片菜单数据数组 - 使用计算属性以响应isLiked变化
+const cardMenuItems = computed(() => [
     {
         type: 'like',
-        icon: require('@/assets/images/nolike-icon.png'),
+        icon: props.like ? require('@/assets/images/like-icon.png') : require('@/assets/images/nolike-icon.png'),
         countKey: 'likeCount',
         class: 'like'
     },
@@ -43,7 +47,7 @@ const cardMenuItems = [
         countKey: 'browseCount',
         class: 'hot'
     }
-]
+])
 
 const handleAction = (type) => {
     emit('action', type)

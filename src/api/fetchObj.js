@@ -162,5 +162,39 @@ export default {
   getMyManagenmentCommunity: {
     method: 'post',
     authUrl: `${authPrefix}/community/getCommunityPage`
-  }
+  },
+
+  // 发布页--上传图片
+  createPublicFileAuth:{
+    method: 'post',
+    url: '/v1/upload/createCommunityFileAuth',
+    authUrl: `${authPrefix}/v1/upload/createCommunityFileAuth`
+  },
+  createPublicVideoAuth:{
+    method: 'post',
+    url: '/v1/upload/createCommunityVideoAuth',
+    authUrl: `${authPrefix}/v1/upload/createCommunityVideoAuth`
+  },
+  getFrounpList:{
+    method: 'get',
+    url: "/v1/group/groupSet",
+    authUrl: `${authPrefix}/v1/group/groupSet`
+  },
+  getJoinCommunity:{
+    method: 'get',
+    url: "/community/getJoinCommunity",
+    authUrl: `${authPrefix}/community/getJoinCommunity`
+  },
+  //鉴权下 帖子操作
+  postAction: {
+    method: 'post',
+    url: '/v1/shequ/postAction',
+    authUrl: `${authPrefix}/v1/shequ/operate`
+  },
+  //鉴权下 分享计数增加
+  shareCount: {
+    method: 'post',
+    url: '/v1/shequ/shareCount',
+    authUrl: `${authPrefix}/v1/shequ/shareIncr`
+  },
 }

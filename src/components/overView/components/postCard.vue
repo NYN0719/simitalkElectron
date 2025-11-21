@@ -69,6 +69,7 @@ const handleAction = (type) => {
             :forwardCount="item.forwardCount"
             :browseCount="item.browseCount"
             :shareCount="item.shareCount"
+            :like="item.like"
             @action="handleAction"
         />
         <div class="line"></div>
