@@ -157,5 +157,10 @@ export default {
     method: 'post',
     url: '/v1/user/unFollowUser',
     authUrl: `${authPrefix}/v1/user/removeAttention`
+  },
+  // 我管理的社区
+  getMyManagenmentCommunity: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/getCommunityPage`
   }
 }

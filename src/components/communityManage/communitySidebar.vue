@@ -1,17 +1,61 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, computed, onMounted } from 'vue'
 import { ArrowDownBold, ArrowUpBold } from '@element-plus/icons-vue'
-
-const props = defineProps({
-  sections: {
-    type: Array,
-    default: () => []
+import { useAsyncData } from '@/api'
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+import { formatMemberCount } from '@/utils/index.js'
+const sections = computed(()=>{
+  return ([
+  {
+    id: 'created',
+    title: '我创建的',
+    count: `(${myCreatedCommunities.value.length})`,
+    items: myCreatedCommunities.value
   },
-  selectedCommunityId: {
-    type: [String, Number, null],
-    default: null
+  {
+    id: 'managed',
+    title: '我管理的',
+    count: `(${myManagedCommunities.value.length})`,
+    items: myManagedCommunities.value
   }
+])
 })
+const myCreatedCommunities = ref([])
+const getMyCreatedCommunities = async () => {
+  const { data } = await useAsyncData('getMyCommunity', {
+    userId: localStorage.getItem('userId'),
+    page:1,
+    size: 9999
+  })
+  if(data.resultCode == '200'){
+    myCreatedCommunities.value = data.content.data.list.map(e=>{
+      return {
+        ...e,
+        currentNum:formatMemberCount(e.currentNum,t)
+      }
+    })
+    if(!selectedCommunityId.value&&myCreatedCommunities.value.length > 0){
+      handleSelect(myCreatedCommunities.value[0].id)
+    }
+  }
+}
+const myManagedCommunities = ref([])
+const getMyManagedCommunities = async () => {
+  const { data } = await useAsyncData('getMyManagenmentCommunity', {
+    type: 2,
+    page:1,
+    size: 9999
+  })
+if(data.resultCode == '200'){
+    myManagedCommunities.value = data.content.data.list.filter(e=>e.isDeputyMaster == 1).map(e=>{
+      return {
+        ...e,
+        currentNum:formatMemberCount(e.currentNum,t)
+      }
+    })
+  }
+}
 
 const emit = defineEmits(['select', 'create'])
 
@@ -28,18 +72,19 @@ const initExpandedState = (sections) => {
   expandedState.value = state
 }
 
-initExpandedState(props.sections)
+initExpandedState(sections.value)
 
 watch(
-  () => props.sections,
+  () => sections.value,
   (newSections) => {
     initExpandedState(newSections)
   },
   { deep: true }
 )
 
-const handleSelect = (community) => {
-  emit('select', community)
+const handleSelect = (communityId) => {
+  selectedCommunityId.value = communityId
+  emit('select', communityId)
 }
 
 const handleCreate = () => {
@@ -52,8 +97,13 @@ const toggleSection = (id) => {
     [id]: !expandedState.value[id]
   }
 }
-
+const selectedCommunityId = ref(null)
 const isExpanded = (id) => expandedState.value[id] !== false
+
+onMounted(() => {
+  getMyCreatedCommunities()
+  getMyManagedCommunities()
+})
 </script>
 
 <template>
@@ -88,12 +138,12 @@ const isExpanded = (id) => expandedState.value[id] !== false
             :key="community.id"
             class="community-card"
             :class="{ 'community-card--selected': community.id === selectedCommunityId }"
-            @click="handleSelect(community)"
+            @click="handleSelect(community.id)"
           >
             <img
-              v-if="community.logo"
+              v-if="community.headUrl"
               class="community-card__logo"
-              :src="community.logo"
+              :src="community.headUrl"
               :alt="community.name"
             />
             <div v-else class="community-card__logo community-card__logo--placeholder">
@@ -101,7 +151,7 @@ const isExpanded = (id) => expandedState.value[id] !== false
             </div>
             <div class="community-card__info">
               <p class="community-card__name">{{ community.name }}</p>
-              <p class="community-card__meta">{{ community.memberCount }}成员</p>
+              <p class="community-card__meta">{{ community.currentNum }}成员</p>
             </div>
           </article>
         </div>
@@ -117,6 +167,8 @@ const isExpanded = (id) => expandedState.value[id] !== false
   border-right: 1px solid #eff0f2;
   padding: 24px 16px;
   box-sizing: border-box;
+  height: 100vh;
+  overflow: auto;
 }
 
 .sidebar__header {
@@ -167,9 +219,9 @@ const isExpanded = (id) => expandedState.value[id] !== false
 .sidebar-section__info {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   font-size: 14px;
-  color: #333;
+  color: #000;
 }
 
 .sidebar-section__count {
@@ -197,12 +249,11 @@ const isExpanded = (id) => expandedState.value[id] !== false
 }
 
 .community-card:hover {
-  background: rgba(61, 138, 245, 0.08);
+  background: rgba(61, 61, 61, 0.08);
 }
 
 .community-card--selected {
-  background: #fff;
-  box-shadow: 0 4px 10px rgba(12, 17, 29, 0.08);
+  background: #e1e1e1;
 }
 
 .community-card__logo {
@@ -225,14 +276,13 @@ const isExpanded = (id) => expandedState.value[id] !== false
 .community-card__name {
   margin: 0;
   font-size: 14px;
-  font-weight: 500;
-  color: #1b1d29;
+  color: #000;
 }
 
 .community-card__meta {
-  margin: 2px 0 0 0;
-  font-size: 12px;
-  color: #a0a7ba;
+  margin: 4px 0 0 0;
+  font-size: 13px;
+  color: #555555;
 }
 </style>
 

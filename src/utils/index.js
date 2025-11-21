@@ -1,3 +1,4 @@
+
 // 处理文本中的链接
 export const processTextWithLinks = (text) => {
     if (!text) return text
@@ -12,4 +13,18 @@ export const processTextWithLinks = (text) => {
         
         return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${url}</a>`
     })
+}
+
+// 社区信息处理函数
+export const formatMemberCount = (count,t) => {
+    const num = Number(count || 0)
+    if (num >= 10000) {
+        const wan = Math.floor(num / 10000)
+        const remainder = Math.floor((num % 10000) / 1000)
+        if (remainder > 0) {
+            return `${wan}.${remainder}${t('homeView.message.tenThousand')}`
+        }
+        return `${wan}${t('homeView.message.tenThousand')}`
+    }
+    return num.toString()
 }

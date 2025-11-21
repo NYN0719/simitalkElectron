@@ -3,14 +3,13 @@ import { ref } from 'vue'
 import { ArrowDown } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
-const props = defineProps({
-  applications: {
-    type: Array,
-    default: () => []
-  }
-})
-
-const emit = defineEmits(['action'])
+const applications = ref([
+  { id: '1234hdkhg', groupName: '无链群', owner: 'MAO', applyTime: '2025/11/13 16:03' },
+  { id: '4567hdkhg', groupName: '私米群', owner: 'MAO', applyTime: '2025/11/13 16:03' },
+  { id: '7890hdkhg', groupName: '逛吃', owner: 'MAO', applyTime: '2025/11/13 16:03' },
+  { id: '2234hdkhg', groupName: 'MAO', owner: 'MAO', applyTime: '2025/11/13 16:03' },
+  { id: '3234hdkhg', groupName: 'MAO Study', owner: 'MAO', applyTime: '2025/11/13 16:03' }
+])
 
 const actionOptions = [
   { label: '通过', value: 'approve' },
@@ -19,30 +18,31 @@ const actionOptions = [
 ]
 
 const handleAction = (action, application) => {
-  emit('action', { action, application })
-  
   switch (action) {
     case 'approve':
       ElMessageBox.confirm('确定要通过该群聊绑定申请吗？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
-      }).then(() => {
-        ElMessage.success('已通过')
-      }).catch(() => {})
+      })
+        .then(() => {
+          ElMessage.success('已通过')
+        })
+        .catch(() => {})
       break
     case 'reject':
       ElMessageBox.confirm('确定要拒绝该群聊绑定申请吗？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
-      }).then(() => {
-        ElMessage.success('已拒绝')
-      }).catch(() => {})
+      })
+        .then(() => {
+          ElMessage.success('已拒绝')
+        })
+        .catch(() => {})
       break
     case 'detail':
-      // TODO: 打开详情弹窗
-      ElMessage.info('查看详情功能开发中')
+      ElMessage.info(`群聊 ${application.groupName} 的详情功能开发中`)
       break
   }
 }
@@ -68,7 +68,7 @@ const handleAction = (action, application) => {
         
         <el-table-column label="申请时间" prop="applyTime" min-width="180" />
         
-        <el-table-column label="操作" width="120" align="center" fixed="right">
+        <el-table-column label="操作" width="120" align="center" >
           <template #default="{ row }">
             <el-dropdown @command="(cmd) => handleAction(cmd, row)">
               <span class="action-dropdown">
