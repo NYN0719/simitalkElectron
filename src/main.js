@@ -8,7 +8,19 @@ import VueLazyLoad from 'vue3-lazyload'
 import { getUrlParam } from '@/utils/getUrlParam'
 import { initUrlParamsToLocal, checkElectronHasAuth, setWindowApi } from '@/utils/entrance'
 import 'element-plus/dist/index.css'
+import ElementPlus from 'element-plus'
+import zh_CN from 'element-plus/es/locale/lang/zh-cn'
+import en_US from 'element-plus/es/locale/lang/en'
+import zh_TW from 'element-plus/es/locale/lang/zh-tw'
+import ru from 'element-plus/es/locale/lang/ru'
+const langMap = {
+    'zh_CN':zh_CN,
+    'en_US':en_US,
+    'zh_TW':zh_TW,
+    'ru':ru,
+}
 setWindowApi()
+initUrlParamsToLocal()
 
 // 防止双击放大和触摸缩放
 document.addEventListener('DOMContentLoaded', function() {
@@ -43,6 +55,10 @@ document.addEventListener('DOMContentLoaded', function() {
 // 在应用挂载前等待地址初始化，确保渲染前就已替换
 initOssBaseUrl().finally(() => {
     const app = createApp(App)
+    const simiClientLang = localStorage.getItem('simiClientLang')
+    app.use(ElementPlus, {
+      locale: langMap[simiClientLang]??zh_CN,
+    })
     app.use(i18n)
     app.use(VueLazyLoad, {
         error: '/h5/community/default.png',
@@ -53,7 +69,6 @@ initOssBaseUrl().finally(() => {
     
     // 过滤 Element Plus 内部组件的 ref_key 警告
     app.config.warnHandler = (msg, instance, trace) => {
-        // 忽略 Element Plus 内部组件的 ref_key 警告
         if (msg && msg.includes('Extraneous non-props attributes (ref_key)')) {
             return
         }

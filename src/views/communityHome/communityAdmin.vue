@@ -313,20 +313,21 @@ onUnmounted(() => {
 // 监听路由参数变化，当 communityId 或 userId 改变时重新获取数据
 watch(() => route.query.communityId, async (newCommunityId, oldCommunityId) => {
   if (newCommunityId && newCommunityId !== oldCommunityId) {
-    console.log('社区ID变化，重新加载社区主数据:', newCommunityId)
-    // 重置分页
-    pageNum.value = 1
-    dynamicList.value = []
-    // 重新获取用户信息和社区列表
-    await fetchUserInfo()
-    await fetchMyCommunity()
+    // 只有在 communityAdmin 页面才执行数据加载
+    if (route.name === 'communityAdmin') {
+      // 重置分页
+      pageNum.value = 1
+      dynamicList.value = []
+      // 重新获取用户信息和社区列表
+      await fetchUserInfo()
+      await fetchMyCommunity()
+    }
   }
 })
 
 // 监听 userId 参数变化
 watch(() => route.query.userId, async (newUserId, oldUserId) => {
   if (newUserId && newUserId !== oldUserId) {
-    console.log('用户ID变化，重新加载用户数据:', newUserId)
     // 重置分页
     pageNum.value = 1
     dynamicList.value = []

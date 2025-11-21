@@ -166,6 +166,18 @@ const goDownload = (articleId) => {
     // window.location.href = downloadUrl
     window.open(downloadUrl, '_blank')
 }
+
+// 跳转到社区主页
+const goToCommunity = () => {
+  if (detail.value?.communityId) {
+    router.push({ 
+      name: "communityHome", 
+      query: { 
+        communityId: detail.value.communityId 
+      } 
+    });
+  }
+}
 </script>
 
 <template>
@@ -198,7 +210,7 @@ const goDownload = (articleId) => {
           <div class="mark-time">
             <div class="mark-time">
               <img src="@/assets/images/communityMark.png" class="communityMark" />
-              <div class="card-community">{{detail.communityName}}</div>
+              <div class="card-community" @click.stop="goToCommunity">{{detail.communityName}}</div>
             </div>
             <div class="card-time">{{ formatTime(detail.createTime, 'MM-DD') }}</div>
           </div>
@@ -527,6 +539,12 @@ const goDownload = (articleId) => {
   font-style: normal;
   font-weight: 400;
   line-height: normal;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.card-community:hover {
+  opacity: 0.8;
 }
 .communityMark{
     width: 12px;

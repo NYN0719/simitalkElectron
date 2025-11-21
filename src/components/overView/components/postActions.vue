@@ -52,9 +52,6 @@ const cardMenuItems = computed(() => [
 const handleAction = (type) => {
     emit('action', type)
 }
-
-// 调试：打印计算属性的值
-// console.log('cardMenuItems:', cardMenuItems.value)
 </script>
 
 <template>
