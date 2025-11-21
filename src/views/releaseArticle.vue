@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { createPublicFileAuth, getTopicListNew } from '@/api/home'
+import { uploadCommunityImage, getTopicListNew } from '@/api/home'
 import { Close, ArrowRight } from '@element-plus/icons-vue'
 
 const router = useRouter()
@@ -80,20 +80,18 @@ const handleFileChange = async (file, fileList) => {
 // 上传图片
 const uploadImage = async (file) => {
   try {
-    console.log('开始上传图片:', file.name, '大小:', file.size)
     // 获取文件路径（优先使用 file.path，如果没有则使用临时 URL）
     const filePath = file.path || URL.createObjectURL(file)
     
     // 调用原生 API 上传文件
-    const result = await window.api.uploadFile({
+    const result = await window.api.uploadImage({
       filePath: filePath,      // 本地文件路径
       fileName: file.name      // 文件名
     })
     console.log('上传结果:', result)
     // 上传成功后添加到图片列表
-    if (result && result.length > 0) {
-      selectedImages.value.push(result[0])
-      console.log('图片添加成功:', result[0])
+    if (result.uploadUrl) {
+      selectedImages.value.push(result.uploadUrl)
     }
     // 如果使用了临时 URL，释放它
     if (!file.path) {
@@ -499,6 +497,14 @@ onMounted(() => {
         </div>
       </div>
     </el-drawer>
+    <!-- 图片预览器 -->
+    <el-image-viewer
+      v-if="showImageViewer"
+      :url-list="selectedImages.map(img => img.url)"
+      :initial-index="currentImageIndex"
+      @close="closeImageViewer"
+      :hide-on-click-modal="true"
+    />
   </div>
 </template>
 

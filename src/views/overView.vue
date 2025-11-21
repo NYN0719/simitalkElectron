@@ -193,16 +193,13 @@ const handlePublishClick = () => {
     color: #3D8AF5;
 }
 .right-text{
-    color: #FFF;
-    font-family: "PingFang SC";
-    font-size: 20px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: normal;
-    letter-spacing: 0.23px;
-    border-radius: 24px;
-    background: #3D8AF5;
-    padding: 5px 10px;
+    padding: 8px 16px;
+    background: #3d8af5;
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
 }
 
 </style>
