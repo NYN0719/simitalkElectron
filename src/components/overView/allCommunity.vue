@@ -102,7 +102,6 @@ const fetchTopicList = async (communityId) => {
         topicLoading.value = true
         const params = { communityId }
         if (sortField.value) params.sortField = sortField.value
-        
         const response = await getTopicList(params)
         if (response?.data?.content?.data) {
             topicList.value = response.data.content.data
@@ -134,6 +133,7 @@ const fetchCommunityList = async () => {
                 const targetCommunityId = communityExists ? savedCommunityId : communityList.value[0].id
                 selectedCommunityId.value = targetCommunityId
                 fetchTopicList(targetCommunityId)
+                localStorage.setItem('selectedCommunityId', targetCommunityId)
                 fetchcommunityDataList(targetCommunityId, selectedTopicId.value, false)
             }
         }

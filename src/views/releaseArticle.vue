@@ -422,7 +422,7 @@ onMounted(() => {
       </el-upload>
 
       <!-- 已选群组显示 -->
-      <div v-if="selectedGroup" class="selected-group-card" :style="{marginBottom:selectedTopic.primaryId?'20px':'20px'}">
+      <div v-if="selectedGroup.groupName" class="selected-group-card" :style="{marginBottom:selectedTopic.primaryId?'20px':'20px'}">
         <div class="group-card-content">
           <img :src="selectedGroup.groupHeadUrl" class="group-avatar" />
           <div class="group-info">
@@ -451,7 +451,7 @@ onMounted(() => {
             添加图片
           </button>
         </el-upload>
-        <button v-if="!selectedGroup" class="action-btn" @click="handleAddGroup" :style="{marginBottom:selectedGroup?'0':'20px'}">
+        <button v-if="!selectedGroup.groupName" class="action-btn" @click="handleAddGroup" :style="{marginBottom:selectedGroup.groupName?'0':'20px'}">
           <img src="@/assets/images/releaseGrounp.png" class="btn-icon" />
           添加群组
         </button>

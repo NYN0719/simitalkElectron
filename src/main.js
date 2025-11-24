@@ -13,6 +13,7 @@ import zh_CN from 'element-plus/es/locale/lang/zh-cn'
 import en_US from 'element-plus/es/locale/lang/en'
 import zh_TW from 'element-plus/es/locale/lang/zh-tw'
 import ru from 'element-plus/es/locale/lang/ru'
+import toast from '@/utils/toast'
 const langMap = {
     'zh_CN':zh_CN,
     'en_US':en_US,
@@ -66,6 +67,7 @@ initOssBaseUrl().finally(() => {
     })
     app.use(router)
     app.config.globalProperties.$getUrlParam = getUrlParam
+    app.config.globalProperties.$toast = toast
     
     // 过滤 Element Plus 内部组件的 ref_key 警告
     app.config.warnHandler = (msg, instance, trace) => {
