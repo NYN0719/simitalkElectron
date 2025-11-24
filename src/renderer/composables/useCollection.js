@@ -470,7 +470,7 @@ function createOldCompatibleMessage(item, userInfo) {
     localUrl: item.localUrl,
     msgContent: JSON.stringify({
       fileName: item.fileName,
-      fileSize: item.fileSize || item.fileSizeStr,
+      fileSize: item.fileSizeStr || item.fileSize,
       fileSuffix: getFileSuffix(item.fileName),
       fileType: getFileType(item.fileName),
       localUrl: item.localUrl,
