@@ -102,11 +102,10 @@ const fetchTopicList = async (communityId) => {
         topicLoading.value = true
         const params = { communityId }
         if (sortField.value) params.sortField = sortField.value
-        
         const response = await getTopicList(params)
         if (response?.data?.content?.data) {
             topicList.value = response.data.content.data
-                .filter(topic => topic && topic.topicName)
+                .filter(topic => topic && topic.topicName).sort((a, b) => b.articleCount - a.articleCount)
                 .map(topic => ({
                     id: topic.primaryId || topic._id,
                     name: topic.topicName
@@ -123,12 +122,10 @@ const fetchTopicList = async (communityId) => {
 const fetchCommunityList = async () => {
     try {
         loading.value = true
-
         const response = await getAllCommunityList()
         if (response?.data?.content?.data?.list) {
             let list = response.data.content.data.list || []
             communityList.value = replaceOssInList(list, ["headUrl"])
-            
             if (communityList.value.length > 0) {
                 // 尝试恢复上次选中的社区
                 const savedCommunityId = localStorage.getItem('selectedCommunityId')
@@ -136,6 +133,7 @@ const fetchCommunityList = async () => {
                 const targetCommunityId = communityExists ? savedCommunityId : communityList.value[0].id
                 selectedCommunityId.value = targetCommunityId
                 fetchTopicList(targetCommunityId)
+                localStorage.setItem('selectedCommunityId', targetCommunityId)
                 fetchcommunityDataList(targetCommunityId, selectedTopicId.value, false)
             }
         }
@@ -288,7 +286,8 @@ const goTopicPage = ()=>{
     router.push({
         name: 'topic',
         query: {
-            communityId: selectedCommunityId.value
+            communityId: selectedCommunityId.value,
+            from:'allCommunity'
         }
     })
 }

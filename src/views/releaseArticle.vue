@@ -2,8 +2,9 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { uploadCommunityImage, getTopicListNew } from '@/api/home'
+import { getTopicListNew,publishCommunity } from '@/api/home'
 import { Close, ArrowRight } from '@element-plus/icons-vue'
+import useAction from '@/useHooks/useAction'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -16,12 +17,16 @@ const selectedImages = ref([])
 const fileList = ref([])
 const draggedIndex = ref(null)
 const selectedCommunity = ref(null)
-const selectedGroup = ref(null) // 选中的群组
+const selectedGroup = ref({
+  articleCount:null,
+  groupName:null,
+  id:null,
+}) // 选中的群组
 const selectedTopic = ref({
   articleCount:null,
   topicName:null
 }) // 选中的话题（只能选一个）
-const visibleRange = ref('all') // 可见范围：all, self, friends, fans
+const visibleRange = ref('0') // 可见范围：all, self, friends, fans
 const visibleRangeDrawer = ref(false) // 可见范围抽屉
 const allowComment = ref(true)
 
@@ -43,21 +48,24 @@ const getVisibleRangeLabel = () => {
 const goBack = () => {
   // 返回时清除表单数据
   localStorage.removeItem('releaseFormData')
-  router.go(-1)
+  // router.go(-1)
+  router.push('/')
 }
 
 // 发布
-const handlePublish = () => {
-  console.log('发布内容', {
+const handlePublish = async () => {
+  const formData = {
+    visibleScope:visibleRange.value,
+    topics:[selectedTopic.value.topicName],
     content: content.value,
-    images: selectedImages.value,
-    community: selectedCommunity.value,
-    group: selectedGroup.value,
-    topic: selectedTopic.value,
-    visibleRange: visibleRange.value,
-    allowComment: allowComment.value
-  })
-  
+    images: selectedImages.value || [],
+    communityId:selectedCommunity.value?.id || null,
+    groupId:selectedGroup.value?.id || null,
+    publishBlog:0,
+    authorization:visibleRange.value,
+  }
+  const res = await publishCommunity(formData);
+  console.log(res)
   // 发布成功后清除表单数据
   localStorage.removeItem('releaseFormData')
 }
@@ -205,23 +213,35 @@ const getSelectedCommunityName = () => {
 const handleSelectTopic = (topic) => {
   selectedTopic.value.primaryId = topic.primaryId
   selectedTopic.value.topicName = topic.topicName
+  // 保存到 localStorage
+  localStorage.setItem('topicNameObj', JSON.stringify({
+    primaryId: topic.primaryId,
+    topicName: topic.topicName
+  }))
 }
+
 // 清除话题
 const clearTopic = () => {
   selectedTopic.value = {
     articleCount:null,
     topicName:null
   }
+  // 清除 localStorage
+  localStorage.removeItem('topicNameObj')
 }
 
 // 获取选中话题的名称
 const getSelectedTopicName = () => {
-  return selectedTopic.value ? selectedTopic.value.topicName : '话题'
+  return selectedTopic.value.topicName || '话题'
 }
 
 // 查看更多话题
 const handleMoreTopics = () => {
-  console.log('查看更多话题')
+  saveFormData()
+  router.push({
+    path: '/topic',
+    query: { from: 'release' }
+  })
 }
 
 // 打开可见范围抽屉
@@ -255,7 +275,7 @@ const fetchTopics = async () => {
   try {
     const res = await getTopicListNew({
       page: 1,
-      limit: 9,
+      limit: 9999,
     });
     let arrList = res?.data?.content?.data || [];
     topicList.value  = arrList
@@ -269,7 +289,6 @@ const fetchTopics = async () => {
 onMounted(() => {
   autoResize()
   fetchTopics()
-  
   // 恢复表单数据
   const formData = localStorage.getItem('releaseFormData')
   if (formData) {
@@ -279,8 +298,10 @@ onMounted(() => {
       selectedImages.value = data.selectedImages || []
       selectedGroup.value = data.selectedGroup || null
       selectedCommunity.value = data.selectedCommunity || null
-      selectedTopic.value = data.selectedTopic || { articleCount: null, topicName: null }
-      visibleRange.value = data.visibleRange || 'all'
+      if(localStorage.getItem('selectedCommunity')){
+        selectedCommunity.value = JSON.parse(localStorage.getItem('selectedCommunity'))
+      }
+      visibleRange.value = data.visibleRange || '0'
       allowComment.value = data.allowComment !== undefined ? data.allowComment : true
       
       // 恢复后需要重新调整文本框高度
@@ -319,6 +340,23 @@ onMounted(() => {
     } catch (error) {
       console.error('解析社区数据失败:', error)
       localStorage.removeItem('selectedCommunity')
+    }
+  }
+  
+  // 从 localStorage 中获取选中的话题（从话题页面返回）
+  const topicData = localStorage.getItem('topicNameObj')
+  if (topicData) {
+    try {
+      const topic = JSON.parse(topicData)
+      selectedTopic.value.primaryId = topic.primaryId
+      selectedTopic.value.topicName = topic.topicName
+      // 读取后立即删除
+      localStorage.removeItem('topicNameObj')
+      // 更新表单数据
+      saveFormData()
+    } catch (error) {
+      console.error('解析话题数据失败:', error)
+      localStorage.removeItem('topicNameObj')
     }
   }
 })
@@ -384,7 +422,7 @@ onMounted(() => {
       </el-upload>
 
       <!-- 已选群组显示 -->
-      <div v-if="selectedGroup" class="selected-group-card" :style="{marginBottom:selectedTopic.primaryId?'20px':'20px'}">
+      <div v-if="selectedGroup.groupName" class="selected-group-card" :style="{marginBottom:selectedTopic.primaryId?'20px':'20px'}">
         <div class="group-card-content">
           <img :src="selectedGroup.groupHeadUrl" class="group-avatar" />
           <div class="group-info">
@@ -413,7 +451,7 @@ onMounted(() => {
             添加图片
           </button>
         </el-upload>
-        <button v-if="!selectedGroup" class="action-btn" @click="handleAddGroup" :style="{marginBottom:selectedGroup?'0':'20px'}">
+        <button v-if="!selectedGroup.groupName" class="action-btn" @click="handleAddGroup" :style="{marginBottom:selectedGroup.groupName?'0':'20px'}">
           <img src="@/assets/images/releaseGrounp.png" class="btn-icon" />
           添加群组
         </button>
@@ -457,11 +495,12 @@ onMounted(() => {
           <span class="section-more" @click="handleMoreTopics">更多</span>
         </div>
         <div class="topic-list">
-          <div class="topic-item topic-create" style="border:#3d8af5 1px solid;">
+          <div class="topic-item topic-create" style="border:#3d8af5 1px solid;" @click="handleMoreTopics()">
             <span style="font-weight: 500;">+创建话题</span>
           </div>
           <div
-            v-for="topic in topicList"
+            v-for="(topic,index) in topicList"
+            v-show="index<10"
             :key="topic.primaryId"
             class="topic-item"
             @click="handleSelectTopic(topic)"
@@ -497,14 +536,6 @@ onMounted(() => {
         </div>
       </div>
     </el-drawer>
-    <!-- 图片预览器 -->
-    <el-image-viewer
-      v-if="showImageViewer"
-      :url-list="selectedImages.map(img => img.url)"
-      :initial-index="currentImageIndex"
-      @close="closeImageViewer"
-      :hide-on-click-modal="true"
-    />
   </div>
 </template>
 
@@ -875,6 +906,7 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding-bottom: 2px;
 }
 
 .group-meta {

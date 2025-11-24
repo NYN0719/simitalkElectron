@@ -2,7 +2,7 @@
 import { ref, onMounted, nextTick, computed } from "vue";
 import {
   getUserShareInfo,
-  getCommunityInfo,
+  getCommunityInfoNew,
   getCommentList,
   getLikeUserList,
 } from "@/api/home";
@@ -308,8 +308,8 @@ async function fetchCommunityDetail(contentUrl) {
     }
 
     if (articleId) {
-      // 调用getCommunityInfo获取帖子详情
-      const response = await getCommunityInfo(articleId);
+      // 调用getCommunityInfoNew获取帖子详情
+      const response = await getCommunityInfoNew(articleId);
 
       if (response.data?.content?.data) {
         const item = response.data.content.data;
@@ -354,7 +354,7 @@ async function fetchCommunityDetail(contentUrl) {
       }
 
       if (articleId) {
-        const response = await getCommunityInfo(articleId);
+        const response = await getCommunityInfoNew(articleId);
 
         if (response.data?.content?.data) {
           const item = response.data.content.data;

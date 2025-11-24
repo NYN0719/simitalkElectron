@@ -2,10 +2,12 @@ import { getSimiClientToken } from '../utils/entrance'
 import { getSource } from '../utils/entrance'
 import { SOURCE } from '@/constants'
 import { showDialog } from '@/utils/confirmDialog'
-import { useRouter} from 'vue-router'
-import { followUser, unFollowUser, postActions, shareCount } from '@/api/home'
+import { useRouter } from 'vue-router'
+import { followUser, unFollowUser, postActions, shareCount, getCommunityById } from '@/api/home'
 import { getUrlParam } from '@/utils/getUrlParam'
 import { ref } from 'vue'
+import toast from '@/utils/toast'
+
 
 
 
@@ -17,7 +19,7 @@ export default async function useAction() {
     const token = await getSimiClientToken()
     const source = getSource()
     const router = useRouter()
-    
+
     // 获取当前用户ID（从URL参数中获取）
     const getCurrentUserId = () => {
         return getUrlParam('userId')
@@ -26,7 +28,7 @@ export default async function useAction() {
     // 关注管理相关状态
     const showConfirmDialog = ref(false)
     const currentUnfollowItem = ref(null)
-    
+
     // 分享弹窗相关状态
     const showShareDialog = ref(false)
     const currentShareId = ref('')
@@ -35,13 +37,13 @@ export default async function useAction() {
     const executeFollowAction = async (item, isUnfollow) => {
         try {
             const response = isUnfollow
-                ? await _handleActionUnfollow({followerId: item.userId})
+                ? await _handleActionUnfollow({ followerId: item.userId })
                 : await _handleActionFollow({
                     followerId: item.userId,
                     communityId: item.communityId,
                     articleId: item.articleId
                 })
-            
+
             // 判断返回状态码是否为200
             if (response?.data?.resultCode === '200') {
                 // 如果有更新回调，使用回调；否则直接更新item.follower
@@ -98,11 +100,11 @@ export default async function useAction() {
     // 取消操作
     const handleCancelUnfollow = () => {
         currentUnfollowItem.value = null
-    } 
+    }
 
     const goDownload = (communityId = null) => {
         let downloadUrl = 'https://simitalk.top/appdownload'
-        if(communityId){
+        if (communityId) {
             downloadUrl += `?communityId=${communityId}`
         }
         window.open(downloadUrl, '_blank')
@@ -121,7 +123,7 @@ export default async function useAction() {
         })
     }
     // 内部函数：关注 API 调用
-    const _handleActionFollow = async ({followerId, communityId, articleId}) => {
+    const _handleActionFollow = async ({ followerId, communityId, articleId }) => {
         switch (source) {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON: //来源pc登录版
                 if (token) {
@@ -140,7 +142,7 @@ export default async function useAction() {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST: //游客模式，外部点击进入详情页，详情页点击提示登录
                 // 根据当前页面决定不同的行为
                 const currentRoute = router.currentRoute.value
-                
+
                 if (currentRoute.name === 'articledetail' || currentRoute.name === 'communityAdmin') {
                     // 详情页或communityAdmin页：弹窗提示登录
                     showLoginDialog()
@@ -160,7 +162,7 @@ export default async function useAction() {
             case SOURCE.INTERNATIONAL_SIMITALK_APP: //国际版app来源，进入详情页，再次点击则拉起落地页
                 // 根据当前页面决定不同的行为
                 const currentRouteForDownload = router.currentRoute.value
-                
+
                 if (currentRouteForDownload.name === 'articledetail' || currentRouteForDownload.name === 'communityAdmin') {
                     // 详情页或communityAdmin页：执行下载，详情页时携带articleId
                     const downloadParam = currentRouteForDownload.name === 'articledetail' ? articleId : communityId
@@ -181,7 +183,7 @@ export default async function useAction() {
         }
     }
     // 内部函数：取消关注 API 调用
-    const _handleActionUnfollow = async ({followerId}) => {
+    const _handleActionUnfollow = async ({ followerId }) => {
         switch (source) {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
                 if (token) {
@@ -211,10 +213,10 @@ export default async function useAction() {
         switch (source) {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON: //pc登录模式，正常点赞/取消点赞
                 if (token) {
-                    try{
+                    try {
                         const response = await postActions('like', data.articleId, 'article')
                         return response
-                    }catch(error){
+                    } catch (error) {
                         console.error('点赞失败:', error)
                         throw error
                     }
@@ -256,16 +258,16 @@ export default async function useAction() {
                 break
         }
     }
-    
+
     // 内部函数：取消点赞 API 调用
     const _handleActionUnlike = async (data) => {
         switch (source) {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
                 if (token) {
-                    try{
+                    try {
                         const response = await postActions('cancelLike', data.articleId, 'article')
                         return response
-                    }catch(error){
+                    } catch (error) {
                         console.error('取消点赞失败:', error)
                         throw error
                     }
@@ -274,7 +276,7 @@ export default async function useAction() {
         }
     }
     // 发布
-    const handleActionPublish = async (type,id) => {
+    const handleActionPublish = async (type, id) => {
         switch (source) {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON: //PC登录
                 if (token) {
@@ -283,14 +285,34 @@ export default async function useAction() {
                     if (id) {
                         query.communityId = id
                     }
-                    router.push({
-                        name: 'releaseArticle',
-                        query
-                    })
+                    //  如果是社区发布，需要判断是否加入社区
+                    if (type === 'community') {
+                        if (!id) {
+                            id = localStorage.getItem('selectedCommunityId')
+                        }
+                        if (id) {
+                            const response = await getCommunityById(id)
+                            console.log('response', response)
+                            if (response.status == 200 && response.data.content.data.joinState == 1) {
+                                router.push({
+                                    name: 'releaseArticle',
+                                    query
+                                })
+                            } else {
+                                toast('您还未加入此社区，无法发布内容')
+                            }
+                        }
+                    } else {
+                        router.push({
+                            name: 'releaseArticle',
+                            query
+                        })
+                    }
+
                 }
                 break
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST: //PC 游客模式
-                 showLoginDialog()
+                showLoginDialog()
                 break
             default:
                 goDownload()
@@ -298,7 +320,7 @@ export default async function useAction() {
         }
     }
     // 帖子菜单 更多操作
-    const handleActionPostMore = async (communityId,callback) => {
+    const handleActionPostMore = async (communityId, callback) => {
         switch (source) {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
                 if (token) {
@@ -320,7 +342,7 @@ export default async function useAction() {
         try {
             await shareCount(data.articleId || data.communityId)
             console.log('分享计数+1成功')
-            
+
             // 更新本地分享计数显示
             if (data.shareCount !== undefined) {
                 data.shareCount = (data.shareCount || 0) + 1
@@ -340,7 +362,7 @@ export default async function useAction() {
             case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST: //PC游客模式
                 showLoginDialog()
                 break
-            default: 
+            default:
                 // 检查当前是否已经在详情页
                 const currentRoute = router.currentRoute.value
                 if (currentRoute.path.includes('/details/')) {

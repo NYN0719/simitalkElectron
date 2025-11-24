@@ -127,9 +127,20 @@ export function postActions(operationType, operationId, type) {
   }
   return useAsyncData('postAction', params)
 }
+// 获取加入的社区列表
+export function publishCommunity(params) {
+  return useAsyncData('publishCommunity', params)
+}
 
 
 //鉴权下 分享计数增加
 export function shareCount(articleId) {
   return useAsyncData('shareCount', { articleId })
+}
+
+// 鉴权下 评论接口
+//commentType：评论类型（文章：article，评论：comment）
+//commentContent：评论内容
+export function comment(articleId, commentType, commentContent) {
+  return useAsyncData('comment', { articleId, commentType, commentContent })
 }

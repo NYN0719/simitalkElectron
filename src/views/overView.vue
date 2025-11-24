@@ -22,6 +22,7 @@ const switchTab = (tab) => {
     if (tab === 'community') {
         localStorage.removeItem('selectedCommunityId')
     }
+    localStorage.removeItem('topicNameObj')
 }
 const appSource = localStorage.getItem('appSource')
 

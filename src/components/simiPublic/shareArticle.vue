@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, nextTick } from 'vue'
-import { getCommunityInfo, getCommentList, getLikeUserList } from '@/api/home'
+import { getCommunityInfoNew, getCommentList, getLikeUserList } from '@/api/home'
 import { useI18n } from "vue-i18n"
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import 'swiper/css'
@@ -86,8 +86,8 @@ async function fetchCommunityDetail(linkUrl) {
     
     if (articleId) {
       console.log('最终获取到的文章ID:', articleId)
-      // 调用getCommunityInfo获取帖子详情
-      const response = await getCommunityInfo(articleId)
+      // 调用getCommunityInfoNew获取帖子详情
+      const response = await getCommunityInfoNew(articleId)
       console.log('获取到的帖子详情:', response)
       
       if (response.data?.content?.data) {

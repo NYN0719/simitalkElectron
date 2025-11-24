@@ -191,6 +191,12 @@ export default {
     url: '/v1/shequ/postAction',
     authUrl: `${authPrefix}/v1/shequ/operate`
   },
+  // 社区发布
+  publishCommunity:{
+    method: 'post',
+    url: '/v1/shequ/publishCommunity',
+    authUrl: `${authPrefix}/v1/shequ/publishCommunity`
+  },
   //鉴权下 分享计数增加
   shareCount: {
     method: 'post',
@@ -205,5 +211,11 @@ export default {
   createCommunity: {
     method: 'post',
     authUrl: `${authPrefix}/community/addCommunity`
+  },
+  // 鉴权下 评论接口
+  comment: {
+    method: 'post',
+    url: '/v1/shequ/comment',
+    authUrl: `${authPrefix}/v1/shequ/discussNew`
   },
 }

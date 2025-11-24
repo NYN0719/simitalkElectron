@@ -2,11 +2,14 @@
 import { ref, onMounted, onUnmounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { getCommunityInfoNew, getCommentList, getLikeUserList } from "@/api/home";
+import { getCommunityInfoNew, getCommentList, getLikeUserList, comment, postActions as postActionsAPI } from "@/api/home";
 import AppDialog from "@/components/simiPublic/AppDialog.vue";
 import { replaceOssInList,replaceOssInObject } from "@/utils/replaceOss";
 import { formatTime } from "@/utils/formatTime";
 import {processTextWithLinks} from "@/utils/index";
+// 导入评论点赞图标
+import commentLikeIcon from '@/assets/images/comment-like.png';
+import commentLikedIcon from '@/assets/images/comment-liked.png';
 import postActions from '@/components/overView/components/postActions.vue';
 import useAction from '@/useHooks/useAction';
 import confirmDialog from '@/components/common/confirmDialog.vue';
@@ -40,6 +43,68 @@ const {
     currentShareId
 } = useAction()
 
+// 评论输入框相关
+const commentText = ref('')
+
+// 提交评论
+const submitComment = async () => {
+  if (!commentText.value.trim()) return
+  
+  try {
+    // 调用评论API
+    const response = await comment(
+      detail.value.articleId,  // articleId
+      'article',               // commentType: article
+      commentText.value.trim() // commentContent
+    )
+    
+    if (response.data && response.data.resultCode === '200') {
+      console.log('评论提交成功')
+      
+      // 使用API返回的新评论数据立即更新列表
+      if (response.data.content?.data) {
+        const newComment = response.data.content.data
+        // 处理头像URL
+        const processedComment = replaceOssInObject(newComment, ['userHeadUrl'])
+        // 添加到评论列表顶部
+        comments.value.unshift(processedComment)
+      }
+      
+      // 提交成功后清空输入框
+      commentText.value = ''
+      
+      // 确保切换到评论tab
+      activeTab.value = 'comment'
+      
+    } else {
+      console.error('评论提交失败:', response.data?.resultMsg || '未知错误')
+    }
+    
+  } catch (error) {
+    console.error('提交评论失败:', error)
+  }
+}
+
+// 处理评论点赞
+const handleCommentLike = async (comment, index) => {
+  try {
+    const operationType = comment.like ? 'canceLike' : 'like'
+    const response = await postActionsAPI(operationType, comment.commentId, 'comment')
+    
+    if (response.data && response.data.resultCode === '200') {
+      // 更新本地评论状态
+      comments.value[index].like = !comments.value[index].like
+      comments.value[index].likeCount += comments.value[index].like ? 1 : -1
+      
+      console.log(`评论${operationType}成功`)
+    } else {
+      console.error(`评论${operationType}失败:`, response.data?.resultMsg || '未知错误')
+    }
+  } catch (error) {
+    console.error('评论点赞操作失败:', error)
+  }
+}
+
 // 处理关注按钮点击
 const handleFollow = () => {
     if (detail.value) {
@@ -64,6 +129,11 @@ const handleAction = async (actionType) => {
     case 'like':
       if (detail.value) {
         await handleLikeAction(detail.value)
+        console.log('点赞/取消点赞操作完成，300ms后刷新点赞列表')
+        // 点赞/取消点赞操作完成后延迟300ms刷新点赞列表
+        setTimeout(async () => {
+          await refreshLikeUsers()
+        }, 300)
       }
       break
     case 'comment':
@@ -86,6 +156,17 @@ const handleAction = async (actionType) => {
 
 // 保持向后兼容
 const handleShare = () => handleAction('share')
+
+// 刷新点赞用户列表的函数
+const refreshLikeUsers = async () => {
+  if (activeTab.value === 'like') {
+    // 重置点赞列表状态
+    likeUsers.value = []
+    likeUsersHasMore.value = true
+    // 重新获取点赞用户列表
+    await getLikeUsers()
+  } 
+}
 
 onMounted(async () => {
   await fetchData();
@@ -318,9 +399,12 @@ const goToCommunity = () => {
             <div class="comment-content">
               {{ comment.content }}
             </div>
-            <div class="comment-like-icon">
-              <img src="@/assets/images/comment-like.png" class="comment-like" />
-              <p class="like-num">{{ comment.likeCount }}</p>
+            <div class="comment-like-icon" @click="handleCommentLike(comment, idx)">
+              <img 
+                :src="comment.like ? commentLikedIcon : commentLikeIcon" 
+                class="comment-like" 
+              />
+              <p class="like-num" :class="{ 'liked': comment.like }">{{ comment.likeCount }}</p>
             </div>
             <div class="comment-line"></div>
           </div>
@@ -370,6 +454,27 @@ const goToCommunity = () => {
       </div>
     </div>
   </div>
+
+  <!-- 评论输入框 -->
+  <div class="comment-input-container">
+    <div class="comment-input-wrapper">
+      <input 
+        v-model="commentText"
+        type="text" 
+        class="comment-input"
+        placeholder="友善评论 文明发言"
+        @keyup.enter="submitComment"
+      />
+      <button 
+        class="comment-submit-btn"
+        :class="{ 'active': commentText.trim() }"
+        @click="submitComment"
+        :disabled="!commentText.trim()"
+      >
+        发送
+      </button>
+    </div>
+  </div>
   
   <AppDialog
     v-model="showDialog"
@@ -402,6 +507,7 @@ const goToCommunity = () => {
   overflow: auto;
   max-width: 768px;
   margin: 0 auto;
+  padding-bottom: 80px; /* 为底部评论输入框留出空间 */
 }
 
 .header {
@@ -705,7 +811,7 @@ const goToCommunity = () => {
   word-wrap: break-word;
   word-break: break-all;
   white-space: pre-wrap;
-  width: 88%;
+  width: 84%;
   margin: 0 auto;
 }
 .comment-like-icon {
@@ -713,10 +819,17 @@ const goToCommunity = () => {
   align-items: center;
   /* justify-content: flex-start; */
   gap: 5px;
-  margin-left: 45px;
-  margin-top: 5px;
   justify-content: baseline;
+  width: 84%;
+  margin: 0 auto;
+  cursor: pointer;
+  transition: opacity 0.2s;
 }
+
+.comment-like-icon:hover {
+  opacity: 0.8;
+}
+
 .like-num {
   color: #838993;
   font-feature-settings: "liga" off, "clig" off;
@@ -725,7 +838,13 @@ const goToCommunity = () => {
   font-style: normal;
   font-weight: 400;
   line-height: 1.2; /* 157.143% */
+  transition: color 0.2s;
 }
+
+.like-num.liked {
+  color: #3d8af5;
+}
+
 .comment-like {
   width: 13px;
   height: 12px;
@@ -1019,5 +1138,67 @@ const goToCommunity = () => {
 .fade-enter-from,
 .fade-leave-to {
     opacity: 0;
+}
+
+/* 评论输入框样式 */
+.comment-input-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border-top: 1px solid #e5e5e5;
+  padding: 12px 16px;
+  z-index: 1000;
+  max-width: 768px;
+  margin: 0 auto;
+}
+
+.comment-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.comment-input {
+  flex: 1;
+  height: 36px;
+  padding: 8px 12px;
+  border: 1px solid #e5e5e5;
+  border-radius: 18px;
+  font-size: 14px;
+  outline: none;
+  background: #f8f9fa;
+}
+
+.comment-input:focus {
+  border-color: #3d8af5;
+  background: #ffffff;
+}
+
+.comment-submit-btn {
+  height: 36px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #e5e5e5;
+  color: #999999;
+}
+
+.comment-submit-btn.active {
+  background: #3d8af5;
+  color: #ffffff;
+}
+
+.comment-submit-btn:disabled {
+  cursor: not-allowed;
+}
+
+.comment-submit-btn.active:hover {
+  background: #2c7ae0;
 }
 </style>
