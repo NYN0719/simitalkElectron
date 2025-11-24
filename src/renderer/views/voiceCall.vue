@@ -452,7 +452,12 @@ async function toggleSpeakerMute() {
 }
 
 function formatDeviceLabel(label) {
-    return label.replace(/\([^)]*\)/g, '');
+    let res = label;
+    // 循环去除括号内容，支持嵌套括号，如：Speaker (Realtek(R) Audio)
+    while (/\([^()]*\)/.test(res)) {
+        res = res.replace(/\([^()]*\)/g, '');
+    }
+    return res.trim();
 }
 
 
