@@ -1,17 +1,28 @@
 <script setup>
-import { defineProps, defineEmits } from 'vue'
+import { defineProps, defineEmits, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import AuthUserName from '@/components/common/AuthUserName.vue'
+import useAction from '@/useHooks/useAction'
 
 const { t } = useI18n()
 const router = useRouter()
+
+// 使用 useAction 中的举报功能
+const { 
+    showReportMenu,
+    currentReportItem,
+    handleActionReport,
+    executeReport,
+    closeReportMenu
+} = useAction()
 
 const props = defineProps({
     userHeadUrl: String,
     userNick: String,
     userName: String,
     userId: String,
+    articleId: String,
     relativeTime: String,
     authTypeInfo: Object,
     communityName: String,
@@ -33,8 +44,38 @@ const handleFollow = () => {
 }
 
 const handleMenu = () => {
-    emit('menu')
+    // 使用 useAction 中的举报功能，传入fallback回调
+    handleActionReport({
+        userId: props.userId,
+        userNick: props.userNick,
+        userName: props.userName,
+        articleId: props.articleId
+    }, () => {
+        // 非PC模式下的fallback逻辑
+        emit('menu')
+    })
 }
+
+// 处理举报点击
+const handleReport = () => {
+    executeReport('inappropriate_content') // 可以传入具体的举报类型
+}
+
+// 点击外部区域关闭菜单
+const handleClickOutside = (event) => {
+    if (showReportMenu.value) {
+        closeReportMenu()
+    }
+}
+
+// 添加全局点击监听
+onMounted(() => {
+    document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+    document.removeEventListener('click', handleClickOutside)
+})
 
 // 跳转到子社区页面
 const goToCommunity = (event) => {
@@ -79,6 +120,12 @@ const goToCommunity = (event) => {
                 <img src="@/assets/images/card-menu.png" class="card-menu-img" />
             </div>
         </div>
+        <!-- 举报菜单 -->
+        <div v-if="showReportMenu && currentReportItem && currentReportItem.articleId === articleId" class="report-menu" @click.stop>
+            <div class="report-item" @click.stop="handleReport">
+                举报
+            </div>
+        </div>
     </div>
 </template>
 
@@ -90,6 +137,7 @@ const goToCommunity = (event) => {
     width: 95%;
     margin-top: 10px;
     cursor: pointer;
+    position: relative; /* 为举报菜单提供定位基准 */
 }
 
 .personal-info {
@@ -195,6 +243,40 @@ const goToCommunity = (event) => {
 .card-menu-img {
     width: 24px;
     height: 24px;
+}
+
+/* 举报菜单样式 */
+.report-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    border: 1px solid #E5E5E5;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    min-width: 70px;
+}
+
+.report-item {
+    padding: 12px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #333;
+    transition: background-color 0.2s;
+}
+
+.report-item:hover {
+    background-color: #F5F5F5;
+}
+
+.report-item:first-child {
+    border-radius: 8px 8px 0 0;
+}
+
+.report-item:last-child {
+    border-radius: 0 0 8px 8px;
+    text-align: center;
 }
 </style>
 

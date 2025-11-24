@@ -7,7 +7,7 @@
 // 6    SimiTalk 国际版 PC 客户端	用户通过国际版 SimiTalk 桌面客户端访问  游客模式
 
 const SOURCE = {
-    'FOREIGN_WEBSITE': '1', //海外管我
+    'FOREIGN_WEBSITE': '1', //海外官网
     'INTERNATIONAL_SIMITALK_ELECTRON': '2', // PC登录
     'INTERNATIONAL_SIMITALK_APP': '3', //app 内嵌访问
     'CHAINLESS_APP': '4', //无链app 内嵌访问

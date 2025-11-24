@@ -36,7 +36,10 @@ const {
     handleCancelUnfollow,
     // 分享弹窗相关
     showShareDialog,
-    currentShareId
+    currentShareId,
+    // 举报功能相关
+    showReportMenu,
+    closeReportMenu
 } = useAction()
 
 // ==================== 2. 社区信息相关 ====================
@@ -171,6 +174,13 @@ const { loading: authLoading, error: authError, fetchAuthList } = useAuthProvide
 // ==================== 5. 帖子列表管理 ====================
 const isLoadingPosts = ref(true) // 帖子列表加载状态
 
+// 点击外部区域关闭举报菜单
+const handleClickOutside = (event) => {
+  if (showReportMenu.value) {
+    closeReportMenu()
+  }
+}
+
 // ==================== 6. 生命周期和监听器 ====================
 // 组件挂载
 onMounted(async () => {
@@ -183,6 +193,8 @@ onMounted(async () => {
         fetchAuthList()
     ])
     window.addEventListener('scroll', throttle(handleScroll, 16))
+    // 添加全局点击监听
+    document.addEventListener('click', handleClickOutside)
 
     handleStickyEffect()
 })
@@ -190,7 +202,8 @@ onMounted(async () => {
 // 组件卸载
 onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll)
-
+    // 移除全局点击监听
+    document.removeEventListener('click', handleClickOutside)
 })
 
 // 路由监听
