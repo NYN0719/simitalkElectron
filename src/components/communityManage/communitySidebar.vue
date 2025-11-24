@@ -36,7 +36,7 @@ const getMyCreatedCommunities = async () => {
       }
     })
     if(!selectedCommunityId.value&&myCreatedCommunities.value.length > 0){
-      handleSelect(myCreatedCommunities.value[0].id)
+      handleSelect(myCreatedCommunities.value[0].id, 'created')
     }
   }
 }
@@ -82,9 +82,9 @@ watch(
   { deep: true }
 )
 
-const handleSelect = (communityId) => {
+const handleSelect = (communityId, sectionId) => {
   selectedCommunityId.value = communityId
-  emit('select', communityId)
+  emit('select', { id: communityId, sectionId })
 }
 
 const handleCreate = () => {
@@ -103,6 +103,12 @@ const isExpanded = (id) => expandedState.value[id] !== false
 onMounted(() => {
   getMyCreatedCommunities()
   getMyManagedCommunities()
+})
+
+defineExpose({
+  refreshCreatedCommunities: () => {
+    getMyCreatedCommunities()
+  }
 })
 </script>
 
@@ -138,7 +144,7 @@ onMounted(() => {
             :key="community.id"
             class="community-card"
             :class="{ 'community-card--selected': community.id === selectedCommunityId }"
-            @click="handleSelect(community.id)"
+            @click="handleSelect(community.id, section.id)"
           >
             <img
               v-if="community.headUrl"

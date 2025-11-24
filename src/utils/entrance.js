@@ -45,8 +45,10 @@ const checkElectronHasAuth = (router) => {
     localStorage.removeItem('token')
     return false
 }
-const getSimiClientToken = () => {
-    return localStorage.getItem('token')
+const getSimiClientToken = async () => {
+    const token = await window.api.getToken?.() || localStorage.getItem('token')
+    localStorage.setItem('token', token)
+    return token
 }
 
 const initUrlParamsToLocal = ()=>{

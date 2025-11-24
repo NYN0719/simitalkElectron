@@ -1,7 +1,14 @@
 // src/api/request.js
 import axios from 'axios'
 import CryptoJS from 'crypto-js'
+import { resFetchParam } from './index'
+import fetchObj, { authPrefix } from './fetchObj'
+import { getSimiClientToken } from '../utils/entrance'
 const key = 'PRooC73BjLKokdQF' //apikey
+
+// Token 刷新状态管理
+let isRefreshing = false // 是否正在刷新 token
+let refreshSubscribers = [] // 等待 token 刷新的请求队列
 
 // 创建 axios 实例
 const getBaseURL = () => {
@@ -13,9 +20,9 @@ const getBaseURL = () => {
     console.log('检测到生产环境，使用:', 'https://imadmin.simitalk.top/prod-api')
     return 'https://imadmin.simitalk.top/prod-api'
   }
-  
+
   console.log('使用开发环境baseURL:', '/')
-  return '/'
+  return ''
 }
 
 const service = axios.create({
@@ -70,43 +77,47 @@ function generateSignature(params, token, timestamp) {
   paramString += `${timestamp}&${key}`
   return CryptoJS.MD5(paramString).toString()
 }
-export const getHeader = (args) => {
-	const timestamp = new Date().getTime()
-  const token = localStorage.getItem('token')
-	let Authorization = `Bearer ${token}`||''
-	const headers = {
-		timestamp,
-		signature: generateSignature(args, Authorization, timestamp),
-		Authorization,
-	}
-  console.log(headers['signature'],'111')
+
+export const getHeader = async (args) => {
+  const timestamp = new Date().getTime()
+  const token = await getSimiClientToken()
+  let Authorization = `Bearer ${token}` || ''
+  const headers = {
+    timestamp,
+    signature: generateSignature(args, Authorization, timestamp),
+    Authorization:Authorization,
+  }
   headers['App-Version'] = '1.0.7'
   headers['App-Type'] = 'pc'
-	return headers
+  return headers
 }
+
 // 响应拦截器
 service.interceptors.response.use(
-  response => {
-    // 这里可以统一处理业务错误码
-    // if (response.data.code !== 0) {
-    //   // 统一错误提示
-    //   alert(response.data.msg || '请求出错')
-    //   return Promise.reject(response)
-    // }
+  async response => {
+    // 处理业务层面的 token 过期 (resultCode === '401')
+    if (response.data?.resultCode === '401') {
+      console.log('检测到 Token 过期 (resultCode: 401)，准备刷新...')
+     
+      return refreshTokenAndRetry(response.config)
+    }
+
+    // 处理其他业务错误
+    if (response.data?.resultCode !== '200') {
+      console.warn('业务错误:', response.data?.resultCode, response.data?.resultMsg || response.data?.message)
+    }
+
     return response
   },
-  error => {
-    // 统一处理网络错误
-    if (error.response) {
-      // 例如 401 跳转登录
-      if (error.response.status === 401) {
-        // window.location.href = '/login'
-      }
-      // 统一错误提示
-      // alert(error.response.data?.msg || '请求失败')
-    } else {
-      // alert('网络异常')
+  async error => {
+    // 处理 HTTP 层面的 401 错误
+    if (error.response?.status === 401 || error.response?.data?.resultCode === '401') {
+      console.log('检测到 HTTP 401 错误，准备刷新 Token...')
+      return refreshTokenAndRetry(error.config)
     }
+
+    // 其他错误直接拒绝
+    console.error('请求错误:', error.message)
     return Promise.reject(error)
   }
 )

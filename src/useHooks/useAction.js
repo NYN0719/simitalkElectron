@@ -18,8 +18,8 @@ const currentReportItem = ref(null)
  * 处理用户操作，根据action执行不同的函数，区分鉴权和非鉴权模式，执行不同的功能
  * @returns 
  */
-export default function useAction() {
-    const token = getSimiClientToken()
+export default async function useAction() {
+    const token = await getSimiClientToken()
     const source = getSource()
     const router = useRouter()
 
