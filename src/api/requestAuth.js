@@ -79,7 +79,6 @@ export const getHeader = (args) => {
 		signature: generateSignature(args, Authorization, timestamp),
 		Authorization,
 	}
-  console.log(headers['signature'],'111')
   headers['App-Version'] = '1.0.7'
   headers['App-Type'] = 'pc'
 	return headers

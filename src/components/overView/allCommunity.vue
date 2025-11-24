@@ -615,7 +615,6 @@ onUnmounted(() => {
 
 .community-card {
     width: 100%;
-    margin-top: 20px;
 }
 
 .loading-indicator, .load-more-indicator {

@@ -267,7 +267,7 @@ onUnmounted(() => {
 });
 const appSource = localStorage.getItem("appSource");
 const headerTop = computed(() => {
-  return appSource ? "58px" : "126px";
+  return appSource ? "48px" : "116px";
 });
 </script>
 
@@ -455,7 +455,6 @@ const headerTop = computed(() => {
 }
 .square-content {
   width: 100%;
-  margin-top: 15px;
 }
 
 /* 触底加载指示器 */

@@ -283,25 +283,21 @@ export default function useAction() {
                     // 跳转发布页面
                     const query = { type }
                     if (id) {
-                        query.communityId = id
+                        query.communityId = id || localStorage.getItem('selectedCommunityId')
                     }
                     //  如果是社区发布，需要判断是否加入社区
                     if (type === 'community') {
-                        if (!id) {
-                            id = localStorage.getItem('selectedCommunityId')
-                        }
-                        if (id) {
                             const response = await getCommunityById(id)
-                            console.log('response', response)
-                            if (response.status == 200 && response.data.content.data.joinState == 1) {
+                            let objRes = response?.data?.content?.data
+                            if (response.status == 200 && objRes.joinState == 1) {
+                                query.communityName = objRes.name
                                 router.push({
                                     name: 'releaseArticle',
                                     query
                                 })
                             } else {
-                                toast('您还未加入此社区，无法发布内容')
+                                toast('您还未加入此社区，无法在该社区下发布帖子')
                             }
-                        }
                     } else {
                         router.push({
                             name: 'releaseArticle',
