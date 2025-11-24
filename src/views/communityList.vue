@@ -18,7 +18,7 @@ const getCommunityList = async () => {
     const res = await getJoinCommunity({
       pageNum: 1,
       pageSize: 1000,
-      userId: 619
+      userId: localStorage.getItem('userId')
     })
     if (res.status == '200' && res.data.content.data) {
       communityList.value = res.data.content.data.list || []
