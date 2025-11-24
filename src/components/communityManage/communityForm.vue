@@ -1,7 +1,8 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, InfoFilled, Close } from '@element-plus/icons-vue'
+import { useAsyncData } from '@/api'
 
 const props = defineProps({
   mode: {
@@ -17,58 +18,62 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel'])
 
 const formRef = ref(null)
-const formModel = reactive({
-  avatar: '',
+const createDefaultFormState = () => ({
+  id: null,
+  headUrl: '',
   name: '',
+  introduction: '',
   description: '',
-  siteLogo: '',
-  website: '',
-  status: 'draft'
+  officialWebsiteIcon: '',
+  officialWebsiteUrl: '',
+  officialWebsiteSwitch: 0,
+  communityStatus: 1
 })
 
+const formModel = reactive(createDefaultFormState())
+const isSubmitting = ref(false)
+const showRulesDialog = ref(false)
 const statusOptions = [
-  { label: '草稿', value: 'draft' },
-  { label: '已发布', value: 'published' }
+  { label: '草稿', value: 0 },
+  { label: '上线', value: 1 }
 ]
 
+const validateWebsiteUrl = (rule, value, callback) => {
+  if (!value) {
+    callback()
+    return
+  }
+  const urlPattern = /^(https?:\/\/)[\w.-]+(?:\.[\w\.-]+)+(?:[^\s]*)$/i
+  if (!urlPattern.test(value.trim())) {
+    callback(new Error('请输入有效的网址，例如 https://example.com'))
+  } else {
+    callback()
+  }
+}
+
 const rules = {
-  avatar: [{ required: true, message: '请上传社区头像', trigger: 'blur' }],
+  headUrl: [{ required: true, message: '请上传社区头像', trigger: 'change' }],
   name: [
     { required: true, message: '请输入社区名称', trigger: 'blur' },
     { min: 1, max: 20, message: '不超过20个字符', trigger: 'blur' }
   ],
-  description: [
+  officialWebsiteUrl: [{ validator: validateWebsiteUrl, trigger: 'blur' }],
+  introduction: [
     { required: true, message: '请输入社区简介', trigger: 'blur' },
     { min: 1, max: 500, message: '不超过500个字符', trigger: 'blur' }
   ],
-  siteLogo: [{ required: true, message: '请上传官网图标', trigger: 'blur' }],
-  website: [
-    { required: true, message: '请输入官网地址', trigger: 'blur' },
-    { max: 20, message: '不超过20个字符', trigger: 'blur' }
-  ],
-  status: [{ required: true, message: '请选择状态管理', trigger: 'change' }]
+  communityStatus: [{ required: true, message: '请选择社区状态', trigger: 'change' }]
 }
 
-const nameCount = computed(() => formModel.name?.length || 0)
-const descCount = computed(() => formModel.description?.length || 0)
-const websiteCount = computed(() => formModel.website?.length || 0)
-
 const resetForm = () => {
-  Object.assign(formModel, {
-    avatar: '',
-    name: '',
-    description: '',
-    siteLogo: '',
-    website: '',
-    status: 'draft'
-  })
+  Object.assign(formModel, createDefaultFormState())
 }
 
 watch(
   () => props.initialData,
   (next) => {
     if (next && Object.keys(next).length) {
-      Object.assign(formModel, { ...formModel, ...next })
+      Object.assign(formModel, createDefaultFormState(), next)
     } else {
       resetForm()
     }
@@ -76,33 +81,72 @@ watch(
   { immediate: true, deep: true }
 )
 
-const getBase64 = (file) =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.readAsDataURL(file)
-    reader.onload = () => resolve(reader.result)
-    reader.onerror = (error) => reject(error)
-  })
-
 const handleUpload = async (uploadFile, key) => {
   if (!uploadFile || !uploadFile.raw) return
+  const rawFile = uploadFile.raw
+  let tempUrl = ''
   try {
-    const base64 = await getBase64(uploadFile.raw)
-    formModel[key] = base64
+    const filePath = rawFile.path || URL.createObjectURL(rawFile)
+    tempUrl = filePath
+    const result = await window.api.uploadImage({
+      filePath,
+      fileName: rawFile.name
+    })
+    if (result?.uploadUrl) {
+      formModel[key] = result.uploadUrl
+    } else {
+      throw new Error('上传结果缺少链接')
+    }
   } catch (err) {
     console.error(err)
     ElMessage.error('图片上传失败，请重试')
+  } finally {
+    if (!rawFile.path && tempUrl) {
+      URL.revokeObjectURL(tempUrl)
+    }
   }
 }
 
-const handleAvatarChange = (file) => handleUpload(file, 'avatar')
-const handleLogoChange = (file) => handleUpload(file, 'siteLogo')
+const handleAvatarChange = (file) => handleUpload(file, 'headUrl')
+const handleLogoChange = (file) => handleUpload(file, 'officialWebsiteIcon')
+
+const handleRemoveImage = (key) => {
+  formModel[key] = ''
+}
 
 const handleSubmit = () => {
-  if (!formRef.value) return
-  formRef.value.validate((valid) => {
-    if (valid) {
-      emit('submit', { ...formModel })
+  if (!formRef.value || isSubmitting.value) return
+  formRef.value.validate(async (valid) => {
+    if (!valid) return
+    const payload = {
+      id: formModel.id,
+      name: formModel.name,
+      headUrl: formModel.headUrl,
+      introduction: formModel.introduction,
+      description: formModel.description,
+      officialWebsiteSwitch: formModel.officialWebsiteSwitch,
+      officialWebsiteIcon: formModel.officialWebsiteIcon,
+      officialWebsiteUrl: formModel.officialWebsiteUrl,
+      communityStatus: formModel.communityStatus
+    }
+    try {
+      isSubmitting.value = true
+      const apiName = formModel.id ? 'updateCommunity' : 'createCommunity'
+      const { data } = await useAsyncData(apiName, payload)
+      if (data?.resultCode === '200') {
+        ElMessage.success(formModel.id ? '保存成功' : '社区创建成功')
+        emit('submit', { ...payload, id: data.content?.data?.id || formModel.id })
+        if (!formModel.id) {
+          resetForm()
+        }
+      } else {
+        throw new Error(data?.resultMsg || '创建社区失败')
+      }
+    } catch (error) {
+      console.error(error)
+      ElMessage.error(error?.message || '创建社区失败，请重试')
+    } finally {
+      isSubmitting.value = false
     }
   })
 }
@@ -115,103 +159,190 @@ const handleCancel = () => {
 
 <template>
   <div class="community-form">
-    <h2 class="community-form__title">{{ mode === 'create' ? '创建社区' : '编辑社区' }}</h2>
-    <el-form
-      ref="formRef"
-      :model="formModel"
-      :rules="rules"
-      label-position="top"
-      class="community-form__body"
-    >
-      <el-form-item label="上传社区头像" prop="avatar" required>
-        <el-upload
-          class="upload-block"
-          :show-file-list="false"
-          :auto-upload="false"
-          accept="image/*"
-          @change="handleAvatarChange"
-        >
-          <div class="upload-block__content">
-            <img v-if="formModel.avatar" :src="formModel.avatar" alt="avatar" />
-            <Plus v-else class="upload-plus" />
-          </div>
-        </el-upload>
-      </el-form-item>
+    <div class="community-form__title-row">
+      <div class="community-form__title-wrap">
+        <h2 class="community-form__title">{{ mode === 'create' ? '创建社区' : '编辑社区' }}</h2>
+        <el-icon class="title-info-icon"  @click="showRulesDialog = true">
+            <InfoFilled />
+        </el-icon>
+      </div>
+    </div>
+    <div class="community-form__container">
+      <el-form
+        ref="formRef"
+        :model="formModel"
+        :rules="rules"
+        label-position="top"
+        class="community-form__body"
+      >
+        <el-form-item label="上传社区头像" prop="headUrl" required>
+          <el-upload
+            class="upload-block"
+            :show-file-list="false"
+            :auto-upload="false"
+            accept="image/*"
+            @change="handleAvatarChange"
+          >
+            <div class="upload-block__content" :class="{ 'has-image': formModel.headUrl }">
+              <template v-if="formModel.headUrl">
+                <el-image
+                  :src="formModel.headUrl"
+                  :preview-src-list="[formModel.headUrl]"
+                  fit="cover"
+                  @click.stop
+                />
+              </template>
+              <Plus v-else class="upload-plus" />
+            </div>
+            <span v-if="formModel.headUrl" class="upload-remove" @click.stop="handleRemoveImage('headUrl')">
+              <el-icon><Close /></el-icon>
+            </span>
+          </el-upload>
+        </el-form-item>
 
       <el-form-item label="社区名称" prop="name" required>
-        <el-input
-          v-model="formModel.name"
-          maxlength="20"
-          show-word-limit
-          placeholder="请输入社区名称"
-        />
-        <span class="counter">{{ nameCount }}/20</span>
+        <el-input v-model="formModel.name" maxlength="20" show-word-limit placeholder="请输入社区名称" />
       </el-form-item>
 
-      <el-form-item label="社区简介" prop="description" required>
-        <el-input
-          v-model="formModel.description"
-          type="textarea"
-          maxlength="500"
-          :rows="5"
-          show-word-limit
-          placeholder="请填写社区简介"
-        />
-        <span class="counter">{{ descCount }}/500</span>
-      </el-form-item>
-
-      <el-form-item label="官网图标" prop="siteLogo" required>
-        <el-upload
-          class="upload-block"
-          :show-file-list="false"
-          :auto-upload="false"
-          accept="image/*"
-          @change="handleLogoChange"
-        >
-          <div class="upload-block__content">
-            <img v-if="formModel.siteLogo" :src="formModel.siteLogo" alt="logo" />
-            <Plus v-else class="upload-plus" />
-          </div>
-        </el-upload>
-      </el-form-item>
-
-      <el-form-item label="官网地址" prop="website" required>
-        <el-input
-          v-model="formModel.website"
-          maxlength="20"
-          show-word-limit
-          placeholder="请输入官网地址"
-        />
-        <span class="counter">{{ websiteCount }}/20</span>
-      </el-form-item>
-
-      <el-form-item label="状态管理" prop="status" required>
-        <el-select v-model="formModel.status" placeholder="请选择状态">
-          <el-option
-            v-for="option in statusOptions"
-            :key="option.value"
-            :label="option.label"
-            :value="option.value"
+        <el-form-item label="社区简介" prop="introduction" required>
+          <el-input
+            v-model="formModel.introduction"
+            type="textarea"
+            maxlength="500"
+            :rows="5"
+            show-word-limit
+            placeholder="请填写社区简介"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        </el-form-item>
 
-    <div class="community-form__actions">
-      <el-button type="primary" @click="handleSubmit">
-        {{ mode === 'create' ? '创建社区' : '保存修改' }}
-      </el-button>
+        <el-form-item label="社区说明" prop="description">
+          <el-input
+            v-model="formModel.description"
+            type="textarea"
+            maxlength="500"
+            :rows="4"
+            show-word-limit
+            placeholder="补充更多社区介绍"
+          />
+        </el-form-item>
+
+        <el-form-item label="官网图标" prop="officialWebsiteIcon">
+          <el-upload
+            class="upload-block"
+            :show-file-list="false"
+            :auto-upload="false"
+            accept="image/*"
+            @change="handleLogoChange"
+          >
+            <div class="upload-block__content" :class="{ 'has-image': formModel.officialWebsiteIcon }">
+              <template v-if="formModel.officialWebsiteIcon">
+                <el-image
+                  :src="formModel.officialWebsiteIcon"
+                  :preview-src-list="[formModel.officialWebsiteIcon]"
+                  fit="cover"
+                  @click.stop
+                />
+              </template>
+              <Plus v-else class="upload-plus" />
+            </div>
+            <span v-if="formModel.officialWebsiteIcon" class="upload-remove" @click.stop="handleRemoveImage('officialWebsiteIcon')">
+              <el-icon><Close /></el-icon>
+            </span>
+          </el-upload>
+        </el-form-item>
+
+        <el-form-item label="官网地址" prop="officialWebsiteUrl">
+          <el-input
+            v-model="formModel.officialWebsiteUrl"
+            maxlength="100"
+            placeholder="可选，请输入官网地址"
+          />
+        </el-form-item>
+
+        <el-form-item label="官网开关" prop="officialWebsiteSwitch">
+          <el-switch
+            v-model="formModel.officialWebsiteSwitch"
+            :active-value="1"
+            :inactive-value="0"
+            active-text="显示"
+            inactive-text="隐藏"
+          />
+        </el-form-item>
+
+        <el-form-item prop="communityStatus" required>
+          <template #label>
+            <span class="form-label-with-tip">
+              社区状态
+              <el-tooltip
+                effect="dark"
+                content="状态管理功能让您可以在发布时选择内容为仅自己可见的草稿或对外公开的正式版本"
+                placement="top"
+              >
+                <el-icon class="info-icon">
+                  <InfoFilled />
+                </el-icon>
+              </el-tooltip>
+            </span>
+          </template>
+          <el-select v-model="formModel.communityStatus" placeholder="请选择社区状态">
+            <el-option
+              v-for="option in statusOptions"
+              :key="option.value"
+              :label="option.label"
+              :value="option.value"
+            />
+          </el-select>
+        </el-form-item>
+      </el-form>
+
+      <div class="community-form__actions">
+        <el-button type="primary" :loading="isSubmitting" :disabled="isSubmitting" @click="handleSubmit">
+          {{ mode === 'create' ? '创建社区' : '保存修改' }}
+        </el-button>
+      </div>
     </div>
+    <el-dialog
+      v-model="showRulesDialog"
+      width="320px"
+      :show-close="false"
+      class="rules-dialog"
+    >
+      <div class="rules-dialog__content">
+        <h3>创建社区</h3>
+        <p>这里可以帮助您快速创建想要创建的社区，您可以自主运营及管理您的社区。</p>
+        <el-button type="primary" class="rules-dialog__button" @click="showRulesDialog = false">
+          我知道了
+        </el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .community-form {
   width: 100%;
   background: #fff;
   padding: 24px;
   border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  margin: 0 auto;
+  .community-form__container {
+    width:60%;
+  }
+}
+
+.community-form__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f2f7;
+}
+
+.community-form__title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .community-form__title {
@@ -219,29 +350,45 @@ const handleCancel = () => {
   font-size: 20px;
   font-weight: 600;
   color: #1b1d29;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #f0f2f7;
+}
+
+.title-info-icon {
+  font-size: 20px;
+  color: #8a8fa3;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.title-info-icon:hover {
+  color: #1e80ff;
 }
 
 .community-form__body {
   margin-top: 24px;
 }
 
+.community-form :deep(.el-form-item__label) {
+  color: #000;
+}
+
 .upload-block {
   width: 100px;
   height: 100px;
+  position: relative;
 }
 
 .upload-block__content {
   width: 100px;
   height: 100px;
   border: 1px dashed #d9dbe8;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
   border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: #fcfcff;
   overflow: hidden;
+  position: relative;
 }
 
 .upload-block__content img {
@@ -250,17 +397,53 @@ const handleCancel = () => {
   object-fit: cover;
 }
 
+.upload-block__content :deep(.el-image) {
+  width: 100px;
+  height: 100px;
+}
+
+.upload-block__content.has-image {
+  border-color: #d9dbe8;
+}
+
+.upload-remove {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #b1b1b1;
+  background: rgba(110, 110, 110, 0.9);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(83, 83, 83, 0.15);
+  transition: background 0.2s, transform 0.2s;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-remove:hover {
+  background: rgba(0, 0, 0, 0.879);
+  transform: scale(1.05);
+}
+
 .upload-plus {
   width: 50%;
   color: #c5c8d7;
 }
 
-.counter {
-  display: block;
-  text-align: right;
+.name-warning {
+  margin-top: 8px;
+  padding: 6px 12px;
+  background: #1b1d29;
+  color: #fff;
+  border-radius: 999px;
   font-size: 12px;
-  color: #b3b7c5;
-  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .community-form__actions {
@@ -268,6 +451,55 @@ const handleCancel = () => {
   justify-content: center;
   gap: 12px;
   margin-top: 24px;
+}
+
+.community-form__actions .el-button {
+  padding: 14px 36px;
+  font-size: 16px;
+  border-radius: 28px;
+}
+
+.form-label-with-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  color: #1b1d29;
+}
+
+.info-icon {
+  font-size: 16px;
+  color: #9095a7;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.info-icon:hover {
+  color: #1e80ff;
+}
+
+.rules-dialog :deep(.el-dialog__body) {
+  padding: 24px;
+}
+
+.rules-dialog__content {
+  text-align: center;
+}
+
+.rules-dialog__content h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: #1b1d29;
+}
+
+.rules-dialog__content p {
+  margin: 0 0 20px;
+  color: #4e5366;
+  line-height: 1.6;
+}
+
+.rules-dialog__button {
+  width: 160px;
 }
 
 

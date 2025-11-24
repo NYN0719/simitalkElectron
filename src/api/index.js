@@ -5,7 +5,7 @@ import fetchObj, { authPrefix } from './fetchObj'
 
 async function resFetchParam(params, args) {
     let newArgs = Object.assign({}, args)
-    const header = getHeader(newArgs)
+    const header = await getHeader(newArgs)
     params.headers = header
     function handleParams() {
         const formData = new FormData()
@@ -37,7 +37,7 @@ async function resFetchParam(params, args) {
         }
         params.url = params.url + queryString
     }
-    const isAuth = getSimiClientToken()
+    const isAuth = await getSimiClientToken()
     if (isAuth) {
         params.url = (params.authUrl || params.url)
     }
@@ -79,15 +79,15 @@ const useAsyncData = (apiName, params) => {
     }
     const { method, url, authUrl } = fetchTarget
     return new Promise(async (resolve, reject) => {
-        const isAuth = getSimiClientToken()
+        const isAuth = await getSimiClientToken()
         let req = isAuth ? requestAuth : request
         let realUrl = isAuth ? authUrl : url
-        
+
         if (isAuth) {
             // 鉴权请求：使用 resFetchParam 处理
             const realParams = await resFetchParam(Object.assign({}, fetchTarget), params)
             // 非开发环境去掉 /authApi
-            if (process.env.NODE_ENV !== 'development' && realParams.url.includes(authPrefix)   ) {
+            if (process.env.NODE_ENV !== 'development' && realParams.url.includes(authPrefix)) {
                 realParams.url = realParams.url.replace(authPrefix, '')
             }
             req = req({ ...realParams })
@@ -104,15 +104,17 @@ const useAsyncData = (apiName, params) => {
                 req = req[method](realUrl, params)
             }
         }
-        
+
         req.then(res => {
             resolve(res)
         }).catch(e => {
-            reject(e.message)
+            // 保留完整的错误对象，而不是只传递 message
+            reject(e)
         })
     })
 }
 
 export {
-    useAsyncData
+    useAsyncData,
+    resFetchParam
 }

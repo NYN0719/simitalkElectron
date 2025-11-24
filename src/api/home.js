@@ -47,7 +47,11 @@ export function getDownloadUrl() {
 
 // 获取新版帖子列表
 export function getCommunityListNew(data) {
-  return useAsyncData('getCommunityListNew', data)
+  const requestData = {
+    sortField: 1,
+    ...data
+  }
+  return useAsyncData('getCommunityListNew', requestData)
 }
 
 // 获取社区信息

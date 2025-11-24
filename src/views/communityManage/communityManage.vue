@@ -33,6 +33,7 @@ const tabs = [
 ]
 
 const selectedCommunityId = ref(null)
+const selectedCommunityOwnership = ref(null)
 const activeTab = ref('intro')
 const isCreating = ref(false)
 
@@ -49,17 +50,26 @@ const tabComponents = {
 }
 
 const activeComponent = computed(() => tabComponents[activeTab.value]?.component || null)
+const isCreatedCommunity = computed(() => selectedCommunityOwnership.value === 'created')
+
 const activeComponentProps = computed(() => {
+  const baseProps = { communityId: selectedCommunityId.value }
+  if (activeTab.value === 'intro') {
+    baseProps.canEdit = isCreatedCommunity.value
+  }
   const config = tabComponents[activeTab.value]
-  if (!config || !config.props) return {communityId: selectedCommunityId.value}
-  return {...config.props(), communityId: selectedCommunityId.value}
+  if (!config || !config.props) return baseProps
+  return { ...config.props(), ...baseProps }
 })
+const sidebarRef = ref(null)
+
 const handleCreateCommunity = () => {
   isCreating.value = true
 }
 
-const handleSelectCommunity = (communityId) => {
-  selectedCommunityId.value = communityId
+const handleSelectCommunity = (payload) => {
+  selectedCommunityId.value = payload?.id || null
+  selectedCommunityOwnership.value = payload?.sectionId || null
   isCreating.value = false
   activeTab.value = 'intro'
   nextTick(() => {
@@ -90,10 +100,20 @@ const handleFormCancel = () => {
   isCreating.value = false
 }
 
+const editInitialData = ref(null)
+
 const handleFormSubmit = (payload) => {
-  console.log('form submit', payload)
   isCreating.value = false
-  // TODO: 调用创建社区 API
+  editInitialData.value = null
+  sidebarRef.value?.refreshCreatedCommunities?.()
+  if (payload?.id) {
+    handleSelectCommunity({ id: payload.id, sectionId: 'created' })
+  }
+}
+
+const handleEditRequest = (community) => {
+  editInitialData.value = community || {}
+  isCreating.value = true
 }
 
 </script>
@@ -101,12 +121,18 @@ const handleFormSubmit = (payload) => {
 <template>
   <div class="manage-page">
     <communitySidebar
+      ref="sidebarRef"
       @create="handleCreateCommunity"
       @select="handleSelectCommunity"
     />
     <main class="main">
       <div v-if="isCreating" class="main__form">
-        <communityForm mode="create" @cancel="handleFormCancel" @submit="handleFormSubmit" />
+        <communityForm
+          :mode="editInitialData?.id ? 'edit' : 'create'"
+          :initial-data="editInitialData"
+          @cancel="handleFormCancel"
+          @submit="handleFormSubmit"
+        />
       </div>
       <div v-else class="main__body">
         <managementTabs v-model="activeTab" :tabs="tabs" class="main__menu" />
@@ -115,6 +141,7 @@ const handleFormSubmit = (payload) => {
             v-if="activeComponent"
             :is="activeComponent"
             v-bind="activeComponentProps"
+            @edit="handleEditRequest"
           />
           <div v-else class="placeholder">
             <p>模块 {{ activeMenuLabel || activeTab }} 设计中</p>

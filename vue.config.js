@@ -9,6 +9,9 @@ module.exports = defineConfig({
   publicPath: "/h5/community",
   devServer: {
     port: 8083,
+    client: {
+      overlay: false, // 关闭 webpack 的运行时错误浮层
+    },
     historyApiFallback: {
       index: "/h5/community/index.html",
     },

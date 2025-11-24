@@ -203,7 +203,15 @@ export default {
     url: '/v1/shequ/shareCount',
     authUrl: `${authPrefix}/v1/shequ/shareIncr`
   },
-  
+  updateCommunity: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/updateCommunity`
+  },
+  // 创建社区
+  createCommunity: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/addCommunity`
+  },
   // 鉴权下 评论接口
   comment: {
     method: 'post',
