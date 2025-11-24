@@ -197,20 +197,21 @@ const convertMessageToForwardFormat = async (msg) => {
     case MESSAGE_TYPE.FILE: // 文件
       let fileData = {};
       try {
-        fileData = msg.msgContentJson || JSON.parse(msg.msgContent || '{}');
+        fileData = msg.msgContentJson || JSON.parse(msg.msgContent);
       } catch (e) {
         fileData = msg.File || {};
       }
-      forwardMsg.localUrl = fileData.localUrl || "";
+      let fileLocalUrl = fileData.localUrl || msg.localUrl || "";
+      forwardMsg.localUrl = fileLocalUrl;
       forwardMsg.msgContent = JSON.stringify({
         fileName: fileData.fileName || msg.fileName || "",
         fileSize: fileData.fileSize || msg.fileSize || 0,
         fileSuffix: fileData.fileSuffix || msg.fileSuffix || "",
-        fileType: fileData.fileType || msg.fileType || "",
-        localUrl: fileData.localUrl || "",
-        fileURL: fileData.fileURL || fileData.fileUrl || "",
+        fileType: fileData.fileType || fileData.type || "",
+        localUrl: fileLocalUrl,
+        fileURL: fileData.fileURL || fileData.uri || "",
         isUpload: false,
-        fileState: fileData.localUrl ? 1 : 0,
+        fileState: fileLocalUrl ? 1 : 0,
       });
       break;
     case MESSAGE_TYPE.VIDEO: // 视频
@@ -220,7 +221,8 @@ const convertMessageToForwardFormat = async (msg) => {
       } catch (e) {
         videoData = msg.Video || msg
       }
-      forwardMsg.localUrl = videoData.localUrl || "";
+      let videoLocalUrl = videoData.localUrl || msg.localUrl || "";
+      forwardMsg.localUrl = videoLocalUrl;
       forwardMsg.msgContent = JSON.stringify({
         fileName: videoData.fileName || msg.fileName || "",
         fileSize: videoData.fileSize || msg.fileSize || 0,
@@ -228,12 +230,12 @@ const convertMessageToForwardFormat = async (msg) => {
         fileType: videoData.fileType || msg.fileType || "",
         videoImageLocalUrl: videoData.videoImageLocalUrl || msg.videoImageLocalUrl || "",
         videoImageUrl: videoData.videoImageUrl || videoData.videoImage || msg.videoImageUrl || "",
-        localUrl: videoData.localUrl || "",
+        localUrl: videoLocalUrl,
         fileURL: videoData.fileURL || videoData.fileUrl || videoData.video || "",
         videoImageHeight: videoData.videoImageHeight  || msg.videoImageHeight || 1920,
         videoImageWidth: videoData.videoImageWidth || msg.videoImageWidth || 1080,
         isUpload: false,
-        fileState: videoData.localUrl ? 1 : 0,
+        fileState: videoLocalUrl ? 1 : 0,
       });
       break;
     case MESSAGE_TYPE.OUTLINK: // 外链
