@@ -1419,6 +1419,7 @@ export default {
         },
         reportNoticeWindow: {
           title: "舉報",
+          blackTitle: "加入黑名單",
         },
         newMessageManageWindow: {
           title: "歡迎語設置",

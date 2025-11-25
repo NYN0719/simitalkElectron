@@ -1409,6 +1409,7 @@ export default {
         },
         reportNoticeWindow: {
           title: "Пожаловки",
+          blackTitle: "Добавить в черный список",
         },
         newMessageManageWindow: {
           title: "Настройки приветствия",

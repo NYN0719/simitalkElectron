@@ -26,10 +26,14 @@ const thirdPartyAPI = {
       chunkSize: data.chunkSize||5 * 1024 * 1024,
     });
   },
-  reportWindow: (data) => {
-    ipcRenderer.send('report-window', data)
+  reportWindow: async (data) => {
+    const { callback } = data;
+    const res = await ipcRenderer.invoke('report-window', data);
+    if (callback && typeof callback === 'function') {
+      callback(res);
+    }
+    return;
   },
-
 }
 
 // 使用contextBridge将Electron API和自定义的主进程方法API暴露给渲染进程页面。

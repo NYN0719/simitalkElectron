@@ -1414,6 +1414,7 @@ export default {
         },
         reportNoticeWindow: {
           title: "举报",
+          blackTitle: "添加黑名单",
         },
         newMessageManageWindow: {
           title: "欢迎语设置",

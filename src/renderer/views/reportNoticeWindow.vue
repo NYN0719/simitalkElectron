@@ -2,7 +2,7 @@
   <div class="report-window">
     <div class="toolbar">
       <div class="toolbar-center">
-        <span class="title">{{ getI18nPath("title") }}</span>
+        <span class="title">{{ title }}</span>
       </div>
     </div>
     <reportItem
@@ -19,14 +19,15 @@ import { ref, onMounted } from "vue";
 import reportItem from "@/components/reportItem.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
-
+const title = ref(getI18nPath("title"))
 // 从 URL 查询参数获取会话数据
 const nowSession = ref({
   thirdType: 0, // 0:用户 1:群组 2:社区内容
   thirdID: "", // 被举报对象的ID
   sessionPic: "",
   isSubCommunity: false, // 是否为子社区帖子
-  communityId: "" // 子社区ID
+  communityId: "", // 子社区ID
+  title: "" // 举报来源标题
 });
 
 onMounted(() => {
@@ -46,6 +47,11 @@ onMounted(() => {
     const isSubCommunity = urlParams.get('isSubCommunity');
     const communityId = urlParams.get('communityId');
     
+    // 黑名单
+    const isBlack = urlParams.get('isBlack');
+    if(isBlack) {
+      title.value = getI18nPath("blackTitle");
+    }
     if (thirdType && thirdID) {
       nowSession.value = {
         thirdType: parseInt(thirdType),

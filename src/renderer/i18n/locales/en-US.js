@@ -1490,6 +1490,7 @@ export default {
         },
         reportNoticeWindow: {
           title: "Report",
+          blackTitle: "Add to Blacklist",
         },
         newMessageManageWindow: {
           title: "Welcome Message Settings",
