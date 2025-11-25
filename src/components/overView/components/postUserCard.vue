@@ -56,7 +56,9 @@ const handleMenu = () => {
         userId: props.userId,
         userNick: props.userNick,
         userName: props.userName,
-        articleId: props.articleId
+        articleId: props.articleId,
+        communityId: props.communityId,
+        communityName: props.communityName
     }, () => {
         // 非PC模式下的fallback逻辑
         emit('menu')

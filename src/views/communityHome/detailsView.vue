@@ -289,7 +289,9 @@ const handleMenuClick = () => {
     userId: detail.value?.userId,
     userNick: detail.value?.userNick,
     userName: detail.value?.userName,
-    articleId: detail.value?.articleId
+    articleId: detail.value?.articleId,
+    communityId: detail.value?.communityId,
+    communityName: detail.value?.communityName
   }, () => {
     // 非PC模式下的fallback逻辑
     goDownload(detail.value?.articleId)
