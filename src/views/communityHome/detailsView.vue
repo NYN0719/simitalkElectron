@@ -572,7 +572,7 @@ const goToCommunity = () => {
   height: 44px;
   width: 95%;
   margin-left: 10px;
-  margin-bottom: 15px;
+  /* margin-bottom: 15px; */
   
 }
 

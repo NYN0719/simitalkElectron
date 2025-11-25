@@ -17,7 +17,7 @@ const isSelectMode = computed(() => route.query.from === 'release')
 const getGrounpList = async () => {
   try {
     const res = await getFrounpList({
-      userId: 619
+      userId: localStorage.getItem('userId') 
     })
     if (res.status == '200' && res.data.content.data) {
       groupData.value = res.data.content.data
