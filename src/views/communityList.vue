@@ -8,6 +8,7 @@ const router = useRouter()
 const route = useRoute()
 const searchInput = ref('')
 const communityList = ref([])
+const selectedCommunityId = ref(null)
 
 // 判断是否从发布页面进入（选择模式）
 const isSelectMode = computed(() => route.query.from === 'release')
@@ -45,23 +46,69 @@ const hasCommunities = computed(() => {
 // 选择社区
 const handleSelectCommunity = (community) => {
   if (isSelectMode.value) {
-    // 将选中的社区存储到 localStorage
-    localStorage.setItem('selectedCommunity', JSON.stringify(community))
-    // 返回到发布页面
-    router.push('/releaseArticle')
+    
+    // 如果点击的是已选中的社区，则取消选中（使用宽松相等避免类型问题）
+    if (selectedCommunityId.value == community.id) {
+      selectedCommunityId.value = null
+      // 清除 localStorage 中的社区数据
+      localStorage.removeItem('selectedCommunity')
+    } else {
+      // 选中新的社区
+      selectedCommunityId.value = community.id
+      // 将选中的社区存储到 localStorage
+      localStorage.setItem('selectedCommunity', JSON.stringify(community))
+    }
+    // 不立即返回，等待用户点击完成按钮
   }
+}
+
+// 判断社区是否被选中
+const isCommunitySelected = (communityId) => {
+  return selectedCommunityId.value == communityId
+}
+
+// 处理头部按钮点击
+const handleHeaderAction = () => {
+  // 返回到发布页面，带上标识表示从社区列表返回
+  router.push({
+    path: '/releaseArticle',
+    query: { from: 'communityList' }
+  })
 }
 
 
 onMounted(() => {
   getCommunityList()
+  // 如果是选择模式，从 localStorage 恢复已选中的社区
+  if (isSelectMode.value) {
+    try {
+      const savedCommunity = localStorage.getItem('selectedCommunity')
+      if (savedCommunity) {
+        const community = JSON.parse(savedCommunity)
+        if (community && community.id) {
+          selectedCommunityId.value = community.id
+          console.log('恢复选中社区ID:', community.id)
+        }
+      }
+    } catch (error) {
+      console.error('恢复选中社区失败:', error)
+      // 清除无效的数据
+      localStorage.removeItem('selectedCommunity')
+    }
+  }
 })
 </script>
 
 <template>
   <div class="community-list-page">
     <!-- Header -->
-     <headerNav title="社区列表" />
+     <headerNav title="社区列表">
+      <template #right>
+        <button class="header-action-btn" @click="handleHeaderAction">
+          完成
+        </button>
+      </template>
+     </headerNav>
     <!-- Search -->
     <div class="search-container">
       <el-input
@@ -78,7 +125,7 @@ onMounted(() => {
         v-for="community in filteredCommunityList" 
         :key="community.id" 
         class="community-item"
-        :class="{ 'selectable': isSelectMode }"
+        :class="{ 'selectable': isSelectMode, 'selected': isCommunitySelected(community.id) }"
         @click="handleSelectCommunity(community)"
       >
         <div class="community-avatar">
@@ -92,6 +139,12 @@ onMounted(() => {
           </div>
           <div class="community-master">社区主：{{ community.userNick }}</div>
         </div>
+        <span v-if="isCommunitySelected(community.id)" class="check-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="12" fill="#3D8AF5"/>
+            <path d="M7 12L10.5 15.5L17 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
       </div>
     </div>
 
@@ -164,7 +217,6 @@ onMounted(() => {
 }
 
 .community-list {
-  padding: 0 16px;
   flex: 1;
 }
 
@@ -172,7 +224,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px 0;
+  padding: 16px;
   border-bottom: 1px solid #F0F0F0;
   transition: background 0.3s;
 }
@@ -191,6 +243,10 @@ onMounted(() => {
 
 .community-item.selectable:active {
   background: #ebebeb;
+}
+
+.community-item.selected {
+  background: #f0f7ff;
 }
 
 .community-avatar {
@@ -241,6 +297,21 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
+.check-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.check-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
 .community-master {
   font-size: 13px;
   color: #999;
@@ -259,5 +330,24 @@ onMounted(() => {
 .empty-text {
   font-size: 14px;
   color: #999;
+}
+
+.header-action-btn {
+  padding: 6px 16px;
+  background: #3d8af5;
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.header-action-btn:hover {
+  background: #2d7ae5;
+}
+
+.header-action-btn:active {
+  background: #1d6ad5;
 }
 </style>

@@ -298,6 +298,7 @@ export default function useAction() {
                                     name: 'releaseArticle',
                                     query
                                 })
+                               
                             } else {
                                 toast('您还未加入此社区，无法在该社区下发布帖子')
                             }
@@ -307,6 +308,7 @@ export default function useAction() {
                             query
                         })
                     }
+                     localStorage.removeItem('releaseFormData')
 
                 }
                 break
