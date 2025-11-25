@@ -789,7 +789,7 @@ export async function collectMessage(chatItem, nowSession) {
       collectData.sendUserId = nowSession.thirdType == 0 ? chatItem.senderID : nowSession.thirdID
       collectData.customParams = nowSession.thirdType == 0 ? '1' : '2'
     }
-    if(collectData.type=='9'||collectData.type=='10'){
+    if(collectData.type=='10'){
       collectData.sendUserId = nowSession.thirdID
     }
     const response = await useAsyncData('collectFile', collectData)
