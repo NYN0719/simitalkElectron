@@ -218,4 +218,49 @@ export default {
     url: '/v1/shequ/comment',
     authUrl: `${authPrefix}/v1/shequ/discussNew`
   },
+  //群聊绑定申请
+  getGroupBindCommunityApplyList: {
+    method: 'get',
+    authUrl: `${authPrefix}/community/groupBindCommunityApplyList`
+  },
+  // 申请通过
+  approveGroupBindCommunityApply: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/approved`
+  },
+  // 申请拒绝
+  rejectGroupBindCommunityApply: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/rejected`
+  },
+  // 获取举报帖子列表
+  getReportPostList: {
+    method: 'post',
+    authUrl: `${authPrefix}/v1/shequ/reportList`
+  },
+  //根据社区ID查询群聊（带群主详情）
+  getGroupListByCommunityId: {
+    method: 'get',
+    authUrl: `${authPrefix}/community/queryGroupPage`
+  },
+  // 社区升级为超级群
+  upgradeGroup: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/upgradeGroup`
+  },
+  // 社区降级为普通群
+  downgradeGroup: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/downgradeGroup`
+  },
+  // 解除群聊绑定
+  unbindGroup: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/groupUnBindCommunity`
+  },
+  // 获取社区成员 查询指定结果分页社区成员列表
+  getCommunityUserListAll: {
+    method: 'get',
+    authUrl: `${authPrefix}/community/selectCommunityUserPage`
+  },
 }

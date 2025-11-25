@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, provide } from 'vue'
 
 import communitySidebar from '@/components/communityManage/communitySidebar.vue'
 import managementTabs from '@/components/communityManage/managementTabs.vue'
@@ -7,6 +7,8 @@ import communityForm from '@/components/communityManage/communityForm.vue'
 import communityIntro from '@/components/communityManage/communityIntro.vue'
 import memberList from '@/components/communityManage/memberList.vue'
 import groupBindingApplication from '@/components/communityManage/groupBindingApplication.vue'
+import reportedPosts from '@/components/communityManage/reportedPosts.vue'
+import groupManagement from '@/components/communityManage/groupManagement.vue'
 
 
 const tabs = [
@@ -20,18 +22,11 @@ const tabs = [
       { key: 'review-report', label: '被举报帖子' }
     ]
   },
-  {
-    key: 'groups',
-    label: '社区群管理',
-    children: [
-      { key: 'groups-super', label: '超级群管理' },
-      { key: 'groups-unbind', label: '群聊解绑' }
-    ]
-  },
+  { key: 'groupManagement', label: '社区群管理' },
   { key: 'stats', label: '社区数据管理' },
   { key: 'logs', label: '操作日志' }
 ]
-
+const selectedCommunity = ref(null) 
 const selectedCommunityId = ref(null)
 const selectedCommunityOwnership = ref(null)
 const activeTab = ref('intro')
@@ -46,6 +41,12 @@ const tabComponents = {
   },
   'review-bind': {
     component: groupBindingApplication
+  },
+  'review-report': {
+    component: reportedPosts
+  },
+  'groupManagement': {
+    component: groupManagement
   }
 }
 
@@ -63,11 +64,14 @@ const activeComponentProps = computed(() => {
 })
 const sidebarRef = ref(null)
 
+provide('selectedCommunity', selectedCommunity)
+
 const handleCreateCommunity = () => {
   isCreating.value = true
 }
 
 const handleSelectCommunity = (payload) => {
+  selectedCommunity.value = payload
   selectedCommunityId.value = payload?.id || null
   selectedCommunityOwnership.value = payload?.sectionId || null
   isCreating.value = false

@@ -276,7 +276,7 @@ const handleCancel = () => {
               <el-tooltip
                 effect="dark"
                 content="状态管理功能让您可以在发布时选择内容为仅自己可见的草稿或对外公开的正式版本"
-                placement="top"
+                placement="right"
               >
                 <el-icon class="info-icon">
                   <InfoFilled />
@@ -284,7 +284,9 @@ const handleCancel = () => {
               </el-tooltip>
             </span>
           </template>
-          <el-select v-model="formModel.communityStatus" placeholder="请选择社区状态">
+          <el-select v-model="formModel.communityStatus" placeholder="请选择社区状态" 
+           :disabled="mode === 'edit'"
+          >
             <el-option
               v-for="option in statusOptions"
               :key="option.value"
@@ -414,7 +416,7 @@ const handleCancel = () => {
   height: 24px;
   border-radius: 50%;
   border: 1px solid #b1b1b1;
-  background: rgba(110, 110, 110, 0.9);
+  background: rgba(92, 92, 92, 0.8);
   color: #fff;
   cursor: pointer;
   box-shadow: 0 4px 10px rgba(83, 83, 83, 0.15);
