@@ -75,7 +75,12 @@ watch(() => props.communityId, (value) => {
         <label class="intro-item__label">社区头像</label>
         <div class="intro-item__content">
           <div class="image-display">
-            <img v-if="communityData.headUrl" :src="communityData.headUrl" alt="avatar" />
+            <el-image
+              v-if="communityData.headUrl"
+              :src="communityData.headUrl"
+              :preview-src-list="[communityData.headUrl]"
+              @click.stop
+              />
             <div v-else class="image-placeholder">暂无头像</div>
           </div>
         </div>
@@ -110,7 +115,12 @@ watch(() => props.communityId, (value) => {
         <label class="intro-item__label">官网图标</label>
         <div class="intro-item__content">
           <div class="image-display">
-            <img v-if="communityData.officialWebsiteIcon" :src="communityData.officialWebsiteIcon" alt="logo" />
+            <el-image
+              v-if="communityData.officialWebsiteIcon"
+              :src="communityData.officialWebsiteIcon"
+              :preview-src-list="[communityData.officialWebsiteIcon]"
+              @click.stop
+            />
             <div v-else class="image-placeholder">暂无图标</div>
           </div>
         </div>
@@ -157,7 +167,7 @@ watch(() => props.communityId, (value) => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .community-intro {
   width: 100%;
   background: #fff;
@@ -221,6 +231,11 @@ watch(() => props.communityId, (value) => {
   justify-content: center;
   background: #fcfcff;
   overflow: hidden;
+  .el-image{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 .image-display img {
