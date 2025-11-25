@@ -171,6 +171,12 @@ export default {
     url: "/v2/user/reportReasonList",
     glbUrl: "/v2/user/reportCauseSet",
   },
+  //社区举报
+  communityReport: {
+    method: "post",
+    url: "/v1/shequ/report",
+    glbUrl: "/v1/shequ/report",
+  },
   // 群公告列表
   getGroupNotice: {
     method: "get",

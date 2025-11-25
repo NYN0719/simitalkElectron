@@ -59,29 +59,93 @@ const getReportList = async () => {
   reportList.value = reportReasonRes.content.data;
 };
 getReportList();
+
+// 子社区举报原因映射表
+const reasonIdList = [
+  {
+    name: '赌博',
+    value: 1,
+  },
+  {
+    name: '色情低俗',
+    value: 2,
+  },
+  {
+    name: '政治谣言',
+    value: 3,
+  },
+  {
+    name: '暴恐血腥',
+    value: 4,
+  },
+  {
+    name: '违法犯罪及违禁品',
+    value: 5,
+  },
+  {
+    name: '传播谣言信息',
+    value: 6,
+  },
+  {
+    name: '欺诈',
+    value: 7,
+  },
+  {
+    name: '骚扰',
+    value: 8,
+  },
+  {
+    name: '其他行为',
+    value: 9,
+  },
+];
+
 const submit = async () => {
   loading.value = true;
   try {
     const data = {
-      articleType: props.nowSession.thirdType == 0 ? "3" : "4", // 举报类型 0 社区 1 博客 2评论 3 用户 4群组
+      articleType: props.nowSession.thirdType == 2 ? "0" : (props.nowSession.thirdType == 0 ? "3" : "4"), // 举报类型 0 社区 1 博客 2评论 3 用户 4群组
       reportTitle: reportName.value, // 举报标题
       reportReason: textarea.value, // 举报原因
       reportImages: imgList.value, // 举报的图片
-      byReportUser:
-        props.nowSession.thirdType == 0 ? props.nowSession.thirdID : "", //被举报的用户ID
-      byReportGroup:
-        props.nowSession.thirdType == 1 ? props.nowSession.thirdID : "", // 被举报的群组id
     };
+    
+    // 根据举报类型添加对应的ID字段
+    if (props.nowSession.thirdType == 2) {
+      // 社区内容举报
+      data.articleId = props.nowSession.thirdID;
+      // 如果是子社区帖子，添加 communityId 和 reasonId
+      if (props.nowSession.isSubCommunity && props.nowSession.communityId) {
+        data.communityId = props.nowSession.communityId;
+        // 根据选择的举报标题映射 reasonId
+        const reasonItem = reasonIdList.find(item => item.name === reportName.value);
+        if (reasonItem) {
+          data.reasonId = reasonItem.value;
+        }
+      }
+    } else if (props.nowSession.thirdType == 0) {
+      // 用户举报
+      data.byReportUser = props.nowSession.thirdID;
+    } else if (props.nowSession.thirdType == 1) {
+      // 群组举报
+      data.byReportGroup = props.nowSession.thirdID;
+    }
+    
     if (imgList.value.length == 0) {
       delete data.reportImages;
     }
-    if(props.thirdType == 0){
-      delete data.byReportGroup;
+    
+    // 根据是否为子社区帖子选择接口
+    let apiName;
+    if (props.nowSession.thirdType == 2 && props.nowSession.isSubCommunity) {
+      // 子社区帖子举报 - 使用子社区举报接口
+      apiName = "communityReport";
+    } else {
+      // 默认举报接口 - 包含社区帖子、用户、群组
+      apiName = "addReport";
     }
-    if(props.thirdType == 1){
-      delete data.byReportUser;
-    }
-    const reportRes = await useAsyncData("addReport", data);
+    
+    const reportRes = await useAsyncData(apiName, data);
     if (reportRes.resultCode == 200) {
       createMessage(getI18nPath("reportSuccess"));
       // 成功时延迟3秒关闭窗口，让用户看到成功提示

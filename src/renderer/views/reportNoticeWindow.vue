@@ -22,10 +22,11 @@ const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
 // 从 URL 查询参数获取会话数据
 const nowSession = ref({
-  thirdType: 0, // 0: 用户, 1: 群组
-  thirdID: "", // 用户ID或群组ID
-  sessionName: "",
-  sessionPic: ""
+  thirdType: 0, // 0:用户 1:群组 2:社区内容
+  thirdID: "", // 被举报对象的ID
+  sessionPic: "",
+  isSubCommunity: false, // 是否为子社区帖子
+  communityId: "" // 子社区ID
 });
 
 onMounted(() => {
@@ -41,15 +42,17 @@ onMounted(() => {
     const urlParams = new URLSearchParams(queryString);
     const thirdType = urlParams.get('thirdType');
     const thirdID = urlParams.get('thirdID');
-    const sessionName = urlParams.get('sessionName');
     const sessionPic = urlParams.get('sessionPic');
+    const isSubCommunity = urlParams.get('isSubCommunity');
+    const communityId = urlParams.get('communityId');
     
     if (thirdType && thirdID) {
       nowSession.value = {
         thirdType: parseInt(thirdType),
         thirdID: thirdID,
-        sessionName: sessionName || '',
-        sessionPic: sessionPic || ''
+        sessionPic: sessionPic || '',
+        isSubCommunity: isSubCommunity === 'true', // 字符串转布尔值
+        communityId: communityId || '' // 子社区ID
       };
     }
   }
