@@ -389,14 +389,14 @@ const handleForward = async () => {
   }
 
   // 检查文件和视频是否已下载
-  if ((msg.messageType == MESSAGE_TYPE.FILE || msg.messageType == MESSAGE_TYPE.VIDEO)) {
-    const localUrl = msgContentJson?.localUrl || msg.localUrl;
-    if (!localUrl) {
-      createMessage(getI18nPath('forwardTips'));
-      hide();
-      return;
-    }
-  }
+  // if ((msg.messageType == MESSAGE_TYPE.FILE || msg.messageType == MESSAGE_TYPE.VIDEO)) {
+  //   const localUrl = msgContentJson?.localUrl || msg.localUrl;
+  //   if (!localUrl) {
+  //     createMessage(getI18nPath('forwardTips'));
+  //     hide();
+  //     return;
+  //   }
+  // }
 
   try {
     // 转换为转发消息格式
