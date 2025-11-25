@@ -14,48 +14,33 @@ const searchKeyword = ref('')
 const selectedFilter = ref('all')
 
 const allMembers = ref([])
+const totalMembers = ref(0)
 const currentPage = ref(1)
 const pageSize = ref(10)
 
 const pageSizeOptions = [10, 20, 30, 50]
 
 const filterOptions = [
-  { label: '全部成员/拉黑/大V/管理员', value: 'all' },
+  { label: '全部成员', value: 'all' },
   { label: '拉黑', value: 'blacklist' },
   { label: '大V', value: 'vip' },
   { label: '管理员', value: 'admin' }
 ]
 
-const actionOptions = [
+const baseActionOptions = [
   { label: '拉黑', value: 'blacklist' },
   { label: '删除', value: 'delete' },
-  { label: '设置大V', value: 'setVip' },
-  { label: '升级为管理员', value: 'upgradeAdmin' }
+  { label: '设置大V', value: 'setVip' }
 ]
 
-const filteredMembers = computed(() => {
-  let result = allMembers.value
+const getActionOptions = (row) => {
+  const adminAction = row?.isDeputyMaster
+    ? { label: '取消管理员', value: 'cancelAdmin' }
+    : { label: '升级为管理员', value: 'upgradeAdmin' }
+  return [...baseActionOptions, adminAction]
+}
 
-  if (searchKeyword.value) {
-    const keyword = searchKeyword.value.toLowerCase()
-    result = result.filter(
-      (member) =>
-        member.name.toLowerCase().includes(keyword) ||
-        member.id.toLowerCase().includes(keyword)
-    )
-  }
-
-  if (selectedFilter.value !== 'all') {
-    result = result.filter((member) => member.role === selectedFilter.value)
-  }
-
-  return result
-})
-
-const paginatedMembers = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value
-  return filteredMembers.value.slice(start, start + pageSize.value)
-})
+const paginatedMembers = computed(() => allMembers.value)
 
 const handleFilterChange = (value) => {
   selectedFilter.value = value
@@ -91,6 +76,9 @@ const handleAction = (action, member) => {
     case 'upgradeAdmin':
       ElMessage.success('已升级为管理员')
       break
+    case 'cancelAdmin':
+      ElMessage.success('已取消管理员')
+      break
   }
 }
 
@@ -116,29 +104,53 @@ const handlePageSizeChange = (size) => {
   getMemberList()
 }
 
-watch([searchKeyword, selectedFilter], () => {
-  currentPage.value = 1
-})
+
+const filterTypeMap = {
+  all: 4,
+  vip: 1,
+  admin: 2,
+  blacklist: 3
+}
+
 const getMemberList = async () => {
-  if(!props.communityId){
-    return;
+  if (!props.communityId) {
+    return
   }
+
   const params = {
     id: props.communityId,
     pageNum: currentPage.value,
     pageSize: pageSize.value,
-  };
-  const { data } = await useAsyncData('getCommunityUserList', params);
-  if(data.resultCode === '200' && data.content?.data?.list){
-    allMembers.value = data.content?.data?.list;
+    type: filterTypeMap[selectedFilter.value] || 4
+  }
+
+  const keyword = searchKeyword.value.trim()
+  if (keyword) {
+    params.content = keyword
+  }
+
+  try {
+    const { data } = await useAsyncData('getCommunityUserListAll', params)
+    if (data.resultCode === '200') {
+      const list = data.content?.list || data.content?.data?.list || []
+      const total = data.content?.total || data.content?.data?.total || 0
+      allMembers.value = Array.isArray(list) ? list : []
+      totalMembers.value = Number(total) || 0
+    }
+  } catch (error) {
+    console.error('Failed to fetch member list', error)
   }
 }
 const handlTableHight = () => {
   tableHight.value = window.innerHeight - 250 + 'px'
 } 
+const getMemberListSearch = () => {
+  currentPage.value = 1
+  getMemberList()
+}
 const tableHight = ref('300px')
 onMounted(() => {
-  getMemberList();
+  getMemberList()
   handlTableHight()
   window.addEventListener('resize', handlTableHight)
 })
@@ -161,6 +173,7 @@ onUnmounted(() => {
           placeholder="搜索名称、ID"
           clearable
           class="search-input"
+          @keyup.enter="getMemberListSearch"
         >
           <template #prefix>
             <el-icon><Search /></el-icon>
@@ -202,7 +215,7 @@ onUnmounted(() => {
           </template>
         </el-table-column>
         
-        <el-table-column label="昵称" prop="friendMarkName" min-width="120" />
+        <el-table-column label="昵称" prop="userNick" min-width="120" />
         
         <el-table-column label="ID" prop="id" min-width="150">
           <template #default="{ row }">
@@ -220,7 +233,7 @@ onUnmounted(() => {
         
         <el-table-column label="操作" width="120" align="center">
           <template #default="{ row }">
-              <el-dropdown @command="(cmd) => handleAction(cmd, row)" >
+            <el-dropdown @command="(cmd) => handleAction(cmd, row)">
               <span class="action-dropdown">
                 管理
                 <el-icon class="action-icon"><ArrowDown /></el-icon>
@@ -228,7 +241,7 @@ onUnmounted(() => {
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item
-                    v-for="action in actionOptions"
+                    v-for="action in getActionOptions(row)"
                     :key="action.value"
                     :command="action.value"
                   >
@@ -245,7 +258,7 @@ onUnmounted(() => {
           v-model:current-page="currentPage"
           v-model:page-size="pageSize"
           :page-sizes="pageSizeOptions"
-          :total="filteredMembers.length"
+          :total="totalMembers"
           layout="total, sizes, prev, pager, next"
           background
           @current-change="handlePageChange"

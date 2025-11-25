@@ -431,7 +431,36 @@ export default function useAction() {
 
     // 执行举报操作
     const executeReport = async (reportType = 'default') => {
-        // 暂时为空，后续可以添加举报逻辑
+        // 检查是否有当前举报项目数据
+        if (!currentReportItem.value) return
+        
+        // 构建举报数据
+        const reportData = {
+            thirdType: 2,  // 社区内容举报类型
+            thirdID: currentReportItem.value.articleId  // 文章ID
+        }
+        
+        // 判断是否有所属社区
+        const hasSubCommunity = currentReportItem.value.communityId || currentReportItem.value.communityName
+        if (hasSubCommunity) {
+            reportData.isSubCommunity = true
+            reportData.communityId = currentReportItem.value.communityId
+        }
+        
+        // 调用举报窗口 - 尝试多种 API 路径
+        const reportApis = [
+            // window.parent?.thirdPartyAPI?.reportWindow,
+            window.api?.reportWindow
+        ]
+        
+        const availableApi = reportApis.find(api => typeof api === 'function')
+        if (availableApi) {
+            try {
+                availableApi(reportData)
+            } catch (error) {
+                console.error('打开举报窗口失败:', error)
+            }
+        }
         
         // 关闭菜单
         showReportMenu.value = false

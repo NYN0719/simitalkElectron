@@ -170,7 +170,9 @@ const handlePostMore = (item) => {
     userId: item.userId,
     userNick: item.userNick,
     userName: item.userName,
-    articleId: item.articleId
+    articleId: item.articleId,
+    communityId: item.communityId,
+    communityName: item.communityName
   }, () => {
     // 非PC模式下的fallback逻辑
     currentPost.value = item;
