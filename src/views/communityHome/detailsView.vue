@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from "vue";
+import { ref, onMounted, onUnmounted, watch, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { getCommunityInfoNew, getCommentList, getLikeUserList, comment, postActions as postActionsAPI } from "@/api/home";
@@ -14,6 +14,8 @@ import postActions from '@/components/overView/components/postActions.vue';
 import useAction from '@/useHooks/useAction';
 import confirmDialog from '@/components/common/confirmDialog.vue';
 import shareDialog from '@/components/common/shareDialog.vue';
+import { getSource } from '@/utils/entrance';
+import { SOURCE } from '@/constants';
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -29,6 +31,8 @@ const isLoadingLikeUsers = ref(false);
 
 const showDialog = ref(false);
 
+// 获取当前渠道
+const source = getSource();
 
 // 使用统一的关注管理和点赞管理
 const { 
@@ -40,11 +44,24 @@ const {
     handleActionShare, // 分享
     // 分享弹窗相关
     showShareDialog,
-    currentShareId
+    currentShareId,
+    // 举报功能相关
+    showReportMenu,
+    currentReportItem,
+    handleActionReport,
+    executeReport,
+    closeReportMenu,
+    getCurrentUserId
 } = useAction()
 
 // 评论输入框相关
 const commentText = ref('')
+
+// 判断是否是当前用户自己的帖子
+const isCurrentUser = computed(() => {
+    const currentUserId = getCurrentUserId()
+    return currentUserId && detail.value && currentUserId === String(detail.value.userId)
+})
 
 // 提交评论
 const submitComment = async () => {
@@ -168,10 +185,27 @@ const refreshLikeUsers = async () => {
   } 
 }
 
+// 点击外部区域关闭菜单
+const handleClickOutside = (event) => {
+  if (showReportMenu.value) {
+    closeReportMenu()
+  }
+}
+
 onMounted(async () => {
+  // 进入详情页时关闭举报菜单
+  closeReportMenu();
+  
   await fetchData();
   await getComments();
+  // 添加全局点击监听
+  document.addEventListener('click', handleClickOutside)
 });
+
+onUnmounted(() => {
+  // 移除全局点击监听
+  document.removeEventListener('click', handleClickOutside)
+})
 
 // 获取详情数据
 const fetchData = async () => {
@@ -248,6 +282,20 @@ const goDownload = (articleId) => {
     window.open(downloadUrl, '_blank')
 }
 
+// 处理菜单点击
+const handleMenuClick = () => {
+  // 使用 useAction 中的举报功能，传入fallback回调
+  handleActionReport({
+    userId: detail.value?.userId,
+    userNick: detail.value?.userNick,
+    userName: detail.value?.userName,
+    articleId: detail.value?.articleId
+  }, () => {
+    // 非PC模式下的fallback逻辑
+    goDownload(detail.value?.articleId)
+  })
+}
+
 // 跳转到社区主页
 const goToCommunity = () => {
   if (detail.value?.communityId) {
@@ -278,7 +326,7 @@ const goToCommunity = () => {
             <span class="card-time">ID:{{ detail.userName }}</span>
           </div>
         </div>
-        <div class="follow-info">
+        <div v-if="!isCurrentUser" class="follow-info">
           <div class="follow-btn" :class="{ 'followed': detail.follower }" @click="handleFollow">
             <span class="follow-text" v-if="detail.follower === false">{{ t("homeView.message.follow") }}</span>
             <span class="follow-text" v-if="detail.follower === true">已关注</span>
@@ -295,9 +343,15 @@ const goToCommunity = () => {
             </div>
             <div class="card-time">{{ formatTime(detail.createTime, 'MM-DD') }}</div>
           </div>
-          <div class="card-right"  @click="goDownload(detail.articleId)">
+          <div class="card-right" @click.stop="handleMenuClick" style="position: relative;">
             <div class="card-menu-icon">
               <img src="@/assets/images/card-menu.png" class="card-menu-img" />
+            </div>
+            <!-- 举报菜单 -->
+            <div v-if="showReportMenu && currentReportItem && currentReportItem.articleId === detail.articleId" class="report-menu" @click.stop>
+              <div class="report-item" @click.stop="executeReport('inappropriate_content')">
+                {{ isCurrentUser ? '删除' : '举报' }}
+              </div>
             </div>
           </div>
         </div>
@@ -455,8 +509,8 @@ const goToCommunity = () => {
     </div>
   </div>
 
-  <!-- 评论输入框 -->
-  <div class="comment-input-container">
+  <!-- 评论输入框 - 只在PC登录版显示 -->
+  <div v-if="source === SOURCE.INTERNATIONAL_SIMITALK_ELECTRON" class="comment-input-container">
     <div class="comment-input-wrapper">
       <input 
         v-model="commentText"
@@ -518,7 +572,7 @@ const goToCommunity = () => {
   height: 44px;
   width: 95%;
   margin-left: 10px;
-  margin-bottom: 15px;
+  /* margin-bottom: 15px; */
   
 }
 
@@ -1200,5 +1254,39 @@ const goToCommunity = () => {
 
 .comment-submit-btn.active:hover {
   background: #2c7ae0;
+}
+
+/* 举报菜单样式 */
+.report-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: white;
+  border: 1px solid #E5E5E5;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  min-width: 70px;
+}
+
+.report-item {
+  padding: 12px 12px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: background-color 0.2s;
+}
+
+.report-item:hover {
+  background-color: #F5F5F5;
+}
+
+.report-item:first-child {
+  border-radius: 8px 8px 0 0;
+}
+
+.report-item:last-child {
+  border-radius: 0 0 8px 8px;
+  text-align: center;
 }
 </style>

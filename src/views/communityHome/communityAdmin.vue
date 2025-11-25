@@ -17,7 +17,8 @@ const {
     // 分享相关功能（通过UserDynamics组件处理）
     handleActionShare,
     showShareDialog,
-    currentShareId
+    currentShareId,
+    getCurrentUserId
 } = useAction()  
 
 const route = useRoute()
@@ -34,6 +35,12 @@ const loading = ref(false)
 const dynamicList = ref([])
 // 我的社区数据
 const myCommunityList = ref([])
+
+// 判断是否是当前用户自己的页面
+const isCurrentUser = computed(() => {
+    const currentUserId = getCurrentUserId()
+    return currentUserId && userInfo.value && currentUserId === String(userInfo.value.userId)
+})
 
 // 分页相关状态
 const pageNum = ref(1)
@@ -434,7 +441,7 @@ const switchSort = (sort) => {
             <div class="my-community" v-if="myCommunityList && myCommunityList.length > 0">
                 <div class="my-community-title">
                     <div class="title">
-                        {{t('communityAdmin.create')}}
+                        {{ isCurrentUser ? '我创建的社区' : t('communityAdmin.create') }}
                     </div>
                     <!-- <div class="see-more">
                         查看更多 

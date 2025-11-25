@@ -1,20 +1,18 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useI18n } from 'vue-i18n'
-import { getTopicListNew,publishCommunity } from '@/api/home'
+import { getTopicListNew, publishCommunity } from '@/api/home'
 import { Close, ArrowRight } from '@element-plus/icons-vue'
-import useAction from '@/useHooks/useAction'
+import { getUrlParam } from '@/utils/getUrlParam'
+import toast from '@/utils/toast'
 
 const router = useRouter()
-const { t } = useI18n()
 
 
 // 表单数据
 const content = ref('')
 const textareaRef = ref(null)
 const selectedImages = ref([])
-const fileList = ref([])
 const draggedIndex = ref(null)
 const selectedCommunity = ref(null)
 const selectedGroup = ref({
@@ -26,21 +24,31 @@ const selectedTopic = ref({
   articleCount:null,
   topicName:null
 }) // 选中的话题（只能选一个）
-const visibleRange = ref('0') // 可见范围：all, self, friends, fans
+const visibleRange = ref('99') // 可见范围：all, self, friends, fans
 const visibleRangeDrawer = ref(false) // 可见范围抽屉
 const allowComment = ref(true)
 
-// 可见范围选项
-const visibleRangeOptions = [
-  { value: '99', label: '全部可见' },
-  { value: '0', label: '仅自己可见' },
-  { value: '1', label: '仅好友可见' },
-  { value: '2', label: '仅好友粉丝可见' }
-]
+// 可见范围选项（根据是否选择社区动态变化）
+const visibleRangeOptions = computed(() => {
+  if (selectedCommunity.value?.id) {
+    // 选择了社区，只显示"跟随社区设置"
+    return [{ value: '4', label: '跟随社区设置' }]
+  }
+  // 未选择社区，显示所有选项
+  return [
+    { value: '99', label: '全部可见' },
+    { value: '0', label: '仅自己可见' },
+    { value: '1', label: '仅好友可见' },
+    { value: '2', label: '仅好友粉丝可见' }
+  ]
+})
 
 // 获取当前可见范围的文本
 const getVisibleRangeLabel = () => {
-  const option = visibleRangeOptions.find(opt => opt.value === visibleRange.value)
+  if (selectedCommunity.value?.id) {
+    return '跟随社区设置'
+  }
+  const option = visibleRangeOptions.value.find(opt => opt.value === visibleRange.value)
   return option ? option.label : '全部可见'
 }
 
@@ -48,30 +56,39 @@ const getVisibleRangeLabel = () => {
 const goBack = () => {
   // 返回时清除表单数据
   localStorage.removeItem('releaseFormData')
+  localStorage.removeItem('topicName')
   // router.go(-1)
   router.push('/')
 }
 
 // 发布
 const handlePublish = async () => {
+  if(!allowComment.value){
+    toast('请选择发布位置')
+    return
+  }
   const formData = {
     visibleScope:visibleRange.value,
     topics:[selectedTopic.value.topicName],
     content: content.value,
-    images: selectedImages.value || [],
-    communityId:selectedCommunity.value?.id || null,
-    groupId:selectedGroup.value?.id || null,
-    publishBlog:0,
-    authorization:visibleRange.value,
+    images: selectedImages.value || [], // 原图
+    thumbnailImages:selectedImages.value || [], // 缩略大图图
+    reduceImages:selectedImages.value || [], // 缩略图
+    communityId:selectedCommunity.value?.id || null, // 社区id
+    groupId:selectedGroup.value?.id || null, //推荐群聊的id
+    publishBlog:allowComment.value?4:null,
   }
   const res = await publishCommunity(formData);
-  console.log(res)
+  if(res.data.resultCode == 200){
+    toast('发布成功')
+    router.push('/')
+  }
   // 发布成功后清除表单数据
   localStorage.removeItem('releaseFormData')
 }
 
 // 处理文件选择变化（el-upload 的 onChange 事件）
-const handleFileChange = async (file, fileList) => {
+const handleFileChange = async (file) => {
   // 限制最多6张
   if (selectedImages.value.length >= 6) {
     console.log('最多只能上传6张图片')
@@ -182,7 +199,7 @@ const saveFormData = () => {
     selectedCommunity: selectedCommunity.value,
     selectedTopic: selectedTopic.value,
     visibleRange: visibleRange.value,
-    allowComment: allowComment.value
+    allowComment: allowComment.value ? 4 : 0,
   }
   localStorage.setItem('releaseFormData', JSON.stringify(formData))
 }
@@ -276,6 +293,7 @@ const fetchTopics = async () => {
     const res = await getTopicListNew({
       page: 1,
       limit: 9999,
+      communityId:getUrlParam('communityId') || selectedCommunity.value.id
     });
     let arrList = res?.data?.content?.data || [];
     topicList.value  = arrList
@@ -286,80 +304,85 @@ const fetchTopics = async () => {
   } finally {
   }
 };
+// 从 localStorage 读取并解析数据的通用方法
+const getLocalStorageData = (key, shouldRemove = false) => {
+  try {
+    const data = localStorage.getItem(key)
+    if (!data) return null
+    
+    const parsed = JSON.parse(data)
+    if (shouldRemove) {
+      localStorage.removeItem(key)
+    }
+    return parsed
+  } catch (error) {
+    console.error(`解析 ${key} 数据失败:`, error)
+    localStorage.removeItem(key)
+    return null
+  }
+}
+
+// 初始化表单数据
+const initFormData = () => {
+  const formData = getLocalStorageData('releaseFormData')
+  if (!formData) return
+  content.value = formData.content || ''
+  selectedImages.value = formData.selectedImages || []
+  selectedGroup.value = formData.selectedGroup || null
+  selectedCommunity.value = formData.selectedCommunity || null
+  visibleRange.value = formData.visibleRange
+  allowComment.value = formData.allowComment == 4 ?  true :false
+  
+  // 恢复后需要重新调整文本框高度
+  setTimeout(autoResize, 100)
+}
+
+// 处理从其他页面返回的数据
+const handleReturnData = () => {
+  // 处理群组数据
+  const groupData = getLocalStorageData('selectedGroup', true)
+  if (groupData) {
+    selectedGroup.value = groupData
+  }
+  
+  // 处理社区数据
+  const communityData = getLocalStorageData('selectedCommunity', true)
+  if (communityData) {
+    selectedCommunity.value = communityData
+    visibleRange.value = 4 // 自动设置可见范围为"跟随社区设置"
+  }
+  
+  // 处理话题数据
+  const topicData = getLocalStorageData('topicNameObj', true)
+  if (topicData) {
+    selectedTopic.value.primaryId = topicData.primaryId
+    selectedTopic.value.topicName = topicData.topicName
+  }
+}
+
+// 处理 URL 参数
+const handleUrlParams = () => {
+  const type = getUrlParam('type')
+  const communityName = getUrlParam('communityName')
+  const communityId = getUrlParam('communityId')
+  
+  if (type === 'community' && communityName && communityId) {
+    selectedCommunity.value = {
+      id: communityId,
+      name: communityName
+    }
+    visibleRange.value = 4 // 自动设置可见范围为"跟随社区设置"
+  }
+}
+
 onMounted(() => {
   autoResize()
   fetchTopics()
-  // 恢复表单数据
-  const formData = localStorage.getItem('releaseFormData')
-  if (formData) {
-    try {
-      const data = JSON.parse(formData)
-      content.value = data.content || ''
-      selectedImages.value = data.selectedImages || []
-      selectedGroup.value = data.selectedGroup || null
-      selectedCommunity.value = data.selectedCommunity || null
-      if(localStorage.getItem('selectedCommunity')){
-        selectedCommunity.value = JSON.parse(localStorage.getItem('selectedCommunity'))
-      }
-      visibleRange.value = data.visibleRange || '0'
-      allowComment.value = data.allowComment !== undefined ? data.allowComment : true
-      
-      // 恢复后需要重新调整文本框高度
-      setTimeout(() => {
-        autoResize()
-      }, 100)
-    } catch (error) {
-      console.error('恢复表单数据失败:', error)
-    }
-  }
-  
-  // 从 localStorage 中获取选中的群组（从群组列表返回）
-  const groupData = localStorage.getItem('selectedGroup')
-  if (groupData) {
-    try {
-      selectedGroup.value = JSON.parse(groupData)
-      // 读取后立即删除
-      localStorage.removeItem('selectedGroup')
-      // 更新表单数据
-      saveFormData()
-    } catch (error) {
-      console.error('解析群组数据失败:', error)
-      localStorage.removeItem('selectedGroup')
-    }
-  }
-  
-  // 从 localStorage 中获取选中的社区（从社区列表返回）
-  const communityData = localStorage.getItem('selectedCommunity')
-  if (communityData) {
-    try {
-      selectedCommunity.value = JSON.parse(communityData)
-      // 读取后立即删除
-      localStorage.removeItem('selectedCommunity')
-      // 更新表单数据
-      saveFormData()
-    } catch (error) {
-      console.error('解析社区数据失败:', error)
-      localStorage.removeItem('selectedCommunity')
-    }
-  }
-  
-  // 从 localStorage 中获取选中的话题（从话题页面返回）
-  const topicData = localStorage.getItem('topicNameObj')
-  if (topicData) {
-    try {
-      const topic = JSON.parse(topicData)
-      selectedTopic.value.primaryId = topic.primaryId
-      selectedTopic.value.topicName = topic.topicName
-      // 读取后立即删除
-      localStorage.removeItem('topicNameObj')
-      // 更新表单数据
-      saveFormData()
-    } catch (error) {
-      console.error('解析话题数据失败:', error)
-      localStorage.removeItem('topicNameObj')
-    }
-  }
+  initFormData()
+  handleReturnData()
+  handleUrlParams()
 })
+// 计算发布按钮是否禁用
 </script>
 
 <template>
@@ -368,7 +391,7 @@ onMounted(() => {
     <div class="header">
       <img src="@/assets/images/back.png" class="back-icon" @click="goBack" />
       <div class="title">发布内容</div>
-      <button class="publish-btn" @click="handlePublish">发布</button>
+      <el-button class="publish-btn" type="primary" @click="handlePublish" :disabled="!content">发布</el-button>
     </div>
 
     <!-- 内容区域 -->
@@ -384,7 +407,6 @@ onMounted(() => {
 
       <!-- 图片预览区域 -->
       <el-upload
-        v-model:file-list="fileList"
         :action="''"
         :auto-upload="false"
         :on-change="handleFileChange"
@@ -575,7 +597,7 @@ onMounted(() => {
 
 .publish-btn {
   padding: 6px 16px;
-  background: #3d8af5;
+  /* background: #3d8af5; */
   color: #fff;
   border: none;
   border-radius: 20px;

@@ -1,5 +1,5 @@
 <script setup>
-import { defineProps, defineEmits, ref, watch } from 'vue'
+import { defineProps, defineEmits, ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AuthUserName from '@/components/common/AuthUserName.vue'
 import useAction from '@/useHooks/useAction'
@@ -26,7 +26,8 @@ const {
     showConfirmDialog,
     handleFollowClick,
     handleConfirmUnfollow,
-    handleCancelUnfollow
+    handleCancelUnfollow,
+    getCurrentUserId
 } = useAction()
 
 // 本地关注状态
@@ -34,6 +35,12 @@ const localFollowed = ref(props.isFollowed)
 
 // 监听props变化
 watch(() => props.isFollowed, (val) => localFollowed.value = val)
+
+// 判断是否是当前用户自己的个人资料
+const isCurrentUser = computed(() => {
+    const currentUserId = getCurrentUserId()
+    return currentUserId && currentUserId === String(props.userId)
+})
 
 // 处理关注按钮点击
 const handleFollow = () => {
@@ -85,7 +92,7 @@ const handleMenu = () => {
                 </div>
             </div>
         </div>
-        <div class="action-section">
+        <div v-if="!isCurrentUser" class="action-section">
             <button 
                 class="follow-btn" 
                 :class="{ followed: localFollowed }"

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, defineProps, computed, watch } from "vue";
+import { ref, defineProps, computed, watch, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import postContent from "@/components/overView/components/postContent.vue";
@@ -18,7 +18,14 @@ const {
     handleActionShare, // 分享
     // 分享弹窗相关
     showShareDialog,
-    currentShareId
+    currentShareId,
+    // 举报功能相关
+    showReportMenu,
+    currentReportItem,
+    handleActionReport,
+    executeReport,
+    closeReportMenu,
+    getCurrentUserId
 } = useAction();
 
 const props = defineProps({
@@ -29,6 +36,12 @@ const props = defineProps({
 const emit = defineEmits(['switchSort']);
 
 const activeSort = ref("latest"); // latest, hot
+
+// 判断某个动态是否属于当前用户
+const isCurrentUserPost = (item) => {
+    const currentUserId = getCurrentUserId()
+    return currentUserId && item && currentUserId === String(item.userId)
+}
 const userPosts = ref([]);
 const loading = ref(false);
 const page = ref(1);
@@ -152,9 +165,18 @@ const handleAction = async (item, actionType) => {
 
 // 帖子菜单
 const handlePostMore = (item) => {
-  currentPost.value = item;
-  handleActionPostMore(item.articleId,() => {
-    showPostMenu.value = true;
+  // 使用 useAction 中的举报功能，传入fallback回调
+  handleActionReport({
+    userId: item.userId,
+    userNick: item.userNick,
+    userName: item.userName,
+    articleId: item.articleId
+  }, () => {
+    // 非PC模式下的fallback逻辑
+    currentPost.value = item;
+    handleActionPostMore(item.articleId, () => {
+      showPostMenu.value = true;
+    });
   });
 };
 
@@ -166,6 +188,22 @@ const handlePostMenuSelect = (value) => {
     console.log('举报帖子:', currentPost.value.articleId);
   }
 };
+
+// 点击外部区域关闭菜单
+const handleClickOutside = (event) => {
+  if (showReportMenu.value) {
+    closeReportMenu()
+  }
+}
+
+// 添加全局点击监听
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+})
 
 </script>
 
@@ -210,8 +248,14 @@ const handlePostMenuSelect = (value) => {
               {{ postTimeFormat(item.createTime) }}
             </span>
           </div>
-          <span class="operation" @click.stop="handlePostMore(item)">
+          <span class="operation" @click.stop="handlePostMore(item)" style="position: relative;">
               <img src="@/assets/images/card-menu.png"  class="operation-icon" />
+              <!-- 举报菜单 -->
+              <div v-if="showReportMenu && currentReportItem && currentReportItem.articleId === item.articleId" class="report-menu" @click.stop>
+                <div class="report-item" @click.stop="executeReport('inappropriate_content')">
+                  {{ isCurrentUserPost(item) ? '删除' : '举报' }}
+                </div>
+              </div>
           </span>
         </div>
         <postContent
@@ -446,5 +490,39 @@ const handlePostMenuSelect = (value) => {
 
 .sort-tab:active {
   opacity: 0.6;
+}
+
+/* 举报菜单样式 */
+.report-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: white;
+  border: 1px solid #E5E5E5;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  min-width: 70px;
+}
+
+.report-item {
+  padding: 12px 12px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: background-color 0.2s;
+}
+
+.report-item:hover {
+  background-color: #F5F5F5;
+}
+
+.report-item:first-child {
+  border-radius: 8px 8px 0 0;
+}
+
+.report-item:last-child {
+  border-radius: 0 0 8px 8px;
+  text-align: center;
 }
 </style>

@@ -41,6 +41,7 @@ const handleAction = (type) => {
             :userNick="item.userNick"
             :userName="item.userName"
             :userId="item.userId"
+            :articleId="item.articleId"
             :relativeTime="item.relativeTime"
             :authTypeInfo="item.authTypeInfo"
             :communityName="item.communityName"

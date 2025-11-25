@@ -8,6 +8,9 @@ import { getUrlParam } from '@/utils/getUrlParam'
 import { ref } from 'vue'
 import toast from '@/utils/toast'
 
+// 举报功能相关状态 - 移到模块级别，确保所有组件共享同一个状态
+const showReportMenu = ref(false)
+const currentReportItem = ref(null)
 
 
 
@@ -15,14 +18,14 @@ import toast from '@/utils/toast'
  * 处理用户操作，根据action执行不同的函数，区分鉴权和非鉴权模式，执行不同的功能
  * @returns 
  */
-export default async function useAction() {
-    const token = await getSimiClientToken()
+export default function useAction() {
+    const token = getSimiClientToken()
     const source = getSource()
     const router = useRouter()
 
-    // 获取当前用户ID（从URL参数中获取）
+    // 获取当前用户ID（优先从localStorage获取，fallback到URL参数）
     const getCurrentUserId = () => {
-        return getUrlParam('userId')
+        return localStorage.getItem('userId') || getUrlParam('userId')
     }
 
     // 关注管理相关状态
@@ -283,25 +286,21 @@ export default async function useAction() {
                     // 跳转发布页面
                     const query = { type }
                     if (id) {
-                        query.communityId = id
+                        query.communityId = id || localStorage.getItem('selectedCommunityId')
                     }
                     //  如果是社区发布，需要判断是否加入社区
                     if (type === 'community') {
-                        if (!id) {
-                            id = localStorage.getItem('selectedCommunityId')
-                        }
-                        if (id) {
                             const response = await getCommunityById(id)
-                            console.log('response', response)
-                            if (response.status == 200 && response.data.content.data.joinState == 1) {
+                            let objRes = response?.data?.content?.data
+                            if (response.status == 200 && objRes.joinState == 1) {
+                                query.communityName = objRes.name
                                 router.push({
                                     name: 'releaseArticle',
                                     query
                                 })
                             } else {
-                                toast('您还未加入此社区，无法发布内容')
+                                toast('您还未加入此社区，无法在该社区下发布帖子')
                             }
-                        }
                     } else {
                         router.push({
                             name: 'releaseArticle',
@@ -322,13 +321,13 @@ export default async function useAction() {
     // 帖子菜单 更多操作
     const handleActionPostMore = async (communityId, callback) => {
         switch (source) {
-            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON: //PC登录
                 if (token) {
                     // 调用回调函数,传入的是更多按钮的逻辑方法
                     callback && callback()
                 }
                 break
-            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST:
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST: //PC游客
                 showLoginDialog()
                 break
             default:
@@ -365,15 +364,82 @@ export default async function useAction() {
             default:
                 // 检查当前是否已经在详情页
                 const currentRoute = router.currentRoute.value
-                if (currentRoute.path.includes('/details/')) {
+                if (currentRoute.path.includes('/articledetail/')) {
                     // 已经在详情页，直接下载
                     goDownload(data.communityId || data.articleId)
                 } else {
                     // 不在详情页，跳转到详情页
-                    router.push(`/details/${data.articleId || data.communityId}`)
+                    router.push(`/articledetail/${data.articleId || data.communityId}`)
                 }
                 break
         }
+    }
+
+    // 处理举报菜单显示
+    const handleActionReport = (item, fallbackCallback) => {
+        switch (source) {
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON: //PC登录
+                if (token) {
+                    // 判断是否点击的是同一个 item
+                    const isArticleReport = item.articleId && currentReportItem.value && currentReportItem.value.articleId === item.articleId
+                    const isUserReport = item.userId && !item.articleId && currentReportItem.value && currentReportItem.value.userId === item.userId && !currentReportItem.value.articleId
+                    const isSameItem = isArticleReport || isUserReport
+                    
+                    if (isSameItem) {
+                        // 点击同一个 item，切换状态
+                        showReportMenu.value = !showReportMenu.value
+                        if (!showReportMenu.value) {
+                            currentReportItem.value = null
+                        }
+                    } else {
+                        // 点击不同的 item，打开新的
+                        currentReportItem.value = item
+                        showReportMenu.value = true
+                    }
+                }
+                // PC登录模式下不执行fallback
+                break
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST: //PC游客
+                showLoginDialog()
+                // PC游客模式下不执行fallback
+                break
+            default:
+                // 其他渠道不支持举报功能，执行fallback逻辑
+                // 海外官网，app内嵌访问，无链app内嵌访问，无链官网
+                
+                // 判断当前是否在详情页
+                const currentRoute = router.currentRoute.value
+                const isDetailPage = currentRoute.name === 'articledetail'
+                
+                if (isDetailPage) {
+                    // 在详情页，跳转到落地页并携带communityId
+                    const communityId = item.communityId || item.articleId
+                    goDownload(communityId)
+                } else {
+                    // 在列表页，进入详情页
+                    if (item.articleId) {
+                        router.push(`/articledetail/${item.articleId}`)
+                    } else if (fallbackCallback) {
+                        fallbackCallback()
+                    }
+                }
+                break
+        }
+    }
+
+    // 执行举报操作
+    const executeReport = async (reportType = 'default') => {
+        // 暂时为空，后续可以添加举报逻辑
+        
+        // 关闭菜单
+        showReportMenu.value = false
+        currentReportItem.value = null
+    }
+
+    // 关闭举报菜单
+    const closeReportMenu = () => {
+        showReportMenu.value = false
+        currentReportItem.value = null
     }
 
     return {
@@ -390,6 +456,12 @@ export default async function useAction() {
         handleCancelUnfollow,
         // 分享弹窗相关
         showShareDialog,
-        currentShareId
+        currentShareId,
+        // 举报功能相关
+        showReportMenu,
+        currentReportItem,
+        handleActionReport,
+        executeReport,
+        closeReportMenu
     }
 }

@@ -158,7 +158,7 @@ const fetchcommunityDataList = async (communityId, topicId = null, isAppend = fa
         const params = {
             page: pageCommunity.value,
             size: sizeCommunity.value,
-            sortField: 2,
+            sortField: 1,
             communityId
         }
 
@@ -615,7 +615,6 @@ onUnmounted(() => {
 
 .community-card {
     width: 100%;
-    margin-top: 20px;
 }
 
 .loading-indicator, .load-more-indicator {
