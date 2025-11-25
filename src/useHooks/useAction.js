@@ -23,9 +23,9 @@ export default function useAction() {
     const source = getSource()
     const router = useRouter()
 
-    // 获取当前用户ID（从URL参数中获取）
+    // 获取当前用户ID（优先从localStorage获取，fallback到URL参数）
     const getCurrentUserId = () => {
-        return getUrlParam('userId')
+        return localStorage.getItem('userId') || getUrlParam('userId')
     }
 
     // 关注管理相关状态

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from "vue";
+import { ref, onMounted, onUnmounted, watch, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { getCommunityInfoNew, getCommentList, getLikeUserList, comment, postActions as postActionsAPI } from "@/api/home";
@@ -50,11 +50,18 @@ const {
     currentReportItem,
     handleActionReport,
     executeReport,
-    closeReportMenu
+    closeReportMenu,
+    getCurrentUserId
 } = useAction()
 
 // 评论输入框相关
 const commentText = ref('')
+
+// 判断是否是当前用户自己的帖子
+const isCurrentUser = computed(() => {
+    const currentUserId = getCurrentUserId()
+    return currentUserId && detail.value && currentUserId === String(detail.value.userId)
+})
 
 // 提交评论
 const submitComment = async () => {
@@ -186,6 +193,9 @@ const handleClickOutside = (event) => {
 }
 
 onMounted(async () => {
+  // 进入详情页时关闭举报菜单
+  closeReportMenu();
+  
   await fetchData();
   await getComments();
   // 添加全局点击监听
@@ -316,7 +326,7 @@ const goToCommunity = () => {
             <span class="card-time">ID:{{ detail.userName }}</span>
           </div>
         </div>
-        <div class="follow-info">
+        <div v-if="!isCurrentUser" class="follow-info">
           <div class="follow-btn" :class="{ 'followed': detail.follower }" @click="handleFollow">
             <span class="follow-text" v-if="detail.follower === false">{{ t("homeView.message.follow") }}</span>
             <span class="follow-text" v-if="detail.follower === true">已关注</span>
@@ -340,7 +350,7 @@ const goToCommunity = () => {
             <!-- 举报菜单 -->
             <div v-if="showReportMenu && currentReportItem && currentReportItem.articleId === detail.articleId" class="report-menu" @click.stop>
               <div class="report-item" @click.stop="executeReport('inappropriate_content')">
-                举报
+                {{ isCurrentUser ? '删除' : '举报' }}
               </div>
             </div>
           </div>

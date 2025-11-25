@@ -1,5 +1,5 @@
 <script setup>
-import { defineProps, defineEmits, onMounted, onUnmounted } from 'vue'
+import { defineProps, defineEmits, onMounted, onUnmounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import AuthUserName from '@/components/common/AuthUserName.vue'
@@ -14,7 +14,8 @@ const {
     currentReportItem,
     handleActionReport,
     executeReport,
-    closeReportMenu
+    closeReportMenu,
+    getCurrentUserId
 } = useAction()
 
 const props = defineProps({
@@ -34,6 +35,12 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['userClick', 'follow', 'menu'])
+
+// 判断是否是当前用户自己的帖子
+const isCurrentUser = computed(() => {
+    const currentUserId = getCurrentUserId()
+    return currentUserId && currentUserId === props.userId
+})
 
 const handleUserClick = () => {
     emit('userClick')
@@ -110,7 +117,7 @@ const goToCommunity = (event) => {
             </div>
         </div>
         <div class="follow-info">
-            <div class="follow-btn" :class="{ 'followed': follower }" @click.stop="handleFollow">
+            <div v-if="!isCurrentUser" class="follow-btn" :class="{ 'followed': follower }" @click.stop="handleFollow">
                 <span class="follow-text" v-if="follower===false">
                     {{ t('homeView.message.follow') }}
                 </span>
@@ -123,7 +130,7 @@ const goToCommunity = (event) => {
         <!-- 举报菜单 -->
         <div v-if="showReportMenu && currentReportItem && currentReportItem.articleId === articleId" class="report-menu" @click.stop>
             <div class="report-item" @click.stop="handleReport">
-                举报
+                {{ isCurrentUser ? '删除' : '举报' }}
             </div>
         </div>
     </div>

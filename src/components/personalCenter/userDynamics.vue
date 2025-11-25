@@ -24,7 +24,8 @@ const {
     currentReportItem,
     handleActionReport,
     executeReport,
-    closeReportMenu
+    closeReportMenu,
+    getCurrentUserId
 } = useAction();
 
 const props = defineProps({
@@ -35,6 +36,12 @@ const props = defineProps({
 const emit = defineEmits(['switchSort']);
 
 const activeSort = ref("latest"); // latest, hot
+
+// 判断某个动态是否属于当前用户
+const isCurrentUserPost = (item) => {
+    const currentUserId = getCurrentUserId()
+    return currentUserId && item && currentUserId === String(item.userId)
+}
 const userPosts = ref([]);
 const loading = ref(false);
 const page = ref(1);
@@ -246,7 +253,7 @@ onUnmounted(() => {
               <!-- 举报菜单 -->
               <div v-if="showReportMenu && currentReportItem && currentReportItem.articleId === item.articleId" class="report-menu" @click.stop>
                 <div class="report-item" @click.stop="executeReport('inappropriate_content')">
-                  举报
+                  {{ isCurrentUserPost(item) ? '删除' : '举报' }}
                 </div>
               </div>
           </span>
