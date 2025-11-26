@@ -76,6 +76,7 @@ const handleMore = () => {
               class="image"
               :initial-index="idx"
               :preview-teleported="true"
+              fit="cover"
             />
             <div class="overlay-content" @click="handleClick">
               <span class="more-count">+{{ thumbnailImages.length - 4 }}</span>
@@ -89,6 +90,7 @@ const handleMore = () => {
             class="image-item image"
             :initial-index="idx"
             :preview-teleported="true"
+            fit="cover"
           />
         </template>
       </div>

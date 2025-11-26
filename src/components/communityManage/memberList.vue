@@ -142,8 +142,8 @@ const handleDeleteMember = async (member) => {
           extendReason: res.extendReason,
           businessId: targetUserId,
         };
-        if (res?.reportImages?.length > 0) {
-          params.fileUrl = res.reportImages[0];
+        if (res?.fileUrl?.length && Array.isArray(res.fileUrl)) {
+          params.fileUrl = res.fileUrl.join(',');
         }
         const { data } = await useAsyncData('deleteCommunityUser', params);
         if (data.resultCode === "200") {
@@ -198,8 +198,8 @@ const handleBlacklistAction = async (member, isAdd) => {
             extendReason: res.extendReason,
             blackUserId: targetUserId,
           };
-          if (res?.reportImages?.length > 0) {
-            params.fileUrl = res.reportImages[0];
+          if (res?.fileUrl?.length && Array.isArray(res.fileUrl)) {
+            params.fileUrl = res.fileUrl.join(',');
           }
           const { data } = await useAsyncData(apiName, params);
           if (data.resultCode === "200") {
@@ -321,7 +321,7 @@ onUnmounted(() => {
       <div class="toolbar__left">
         <el-input
           v-model="searchKeyword"
-          placeholder="搜索名称、ID"
+          placeholder="搜索成员昵称"
           clearable
           class="search-input"
           @keyup.enter="getMemberListSearch"
