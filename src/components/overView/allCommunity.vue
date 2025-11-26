@@ -108,6 +108,7 @@ const fetchTopicList = async (communityId) => {
     try {
         topicLoading.value = true
         const params = { communityId }
+        params.limit = 9999
         if (sortField.value) params.sortField = sortField.value
         const response = await getTopicList(params)
         if (response?.data?.content?.data) {
@@ -117,11 +118,39 @@ const fetchTopicList = async (communityId) => {
                     id: topic.primaryId || topic._id,
                     name: topic.topicName
                 }))
+            
+            // 话题列表加载完成后，尝试恢复选中状态
+            await restoreTopicSelection()
         }
     } catch (error) {
         console.error('获取话题列表失败:', error)
     } finally {
         topicLoading.value = false
+    }
+}
+
+// 恢复话题选中状态
+const restoreTopicSelection = async () => {
+    const topicNameObj = localStorage.getItem('topicNameObj')
+    if (topicNameObj) {
+        try {
+            const topicData = JSON.parse(topicNameObj)
+            if (topicData && topicData.topicName) {
+                // 查找对应的话题ID
+                const topic = topicList.value.find(t => t.name === topicData.topicName)
+                if (topic) {
+                    selectedTopicId.value = topic.id
+                    // 等待DOM更新后滚动到可视区
+                    await nextTick()
+                    await nextTick() // 多次 nextTick 确保 DOM 完全渲染
+                    scrollTopicToView(topicData.topicName)
+                }
+                localStorage.removeItem('topicNameObj')
+            }
+        } catch (error) {
+            console.error('恢复话题选中状态失败:', error)
+            localStorage.removeItem('topicNameObj')
+        }
     }
 }
 
