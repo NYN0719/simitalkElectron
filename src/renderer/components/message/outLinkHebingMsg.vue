@@ -27,7 +27,21 @@ onMounted(() => {
 });
 const handleOutLinkClick = (event) => {
   if(parseMsgContent.value.content){
-    window.api.openExternal(parseMsgContent.value.content)
+    // 检查是否是社区H5链接（测试环境localhost或生产环境simitalk.top）
+    const url = parseMsgContent.value.content;
+    const isLocalH5 = (url.includes('localhost') || url.includes('simitalk.top')) && 
+                      (url.includes('/articledetail/') || url.includes('articledetail/'));
+    
+    if (isLocalH5 && window.thirdPartyAPI && window.thirdPartyAPI.openH5DetailWindow) {
+      // 如果是本地H5链接，使用Electron窗口打开
+      window.thirdPartyAPI.openH5DetailWindow({
+        url: url,
+        title: parseMsgContent.value.name
+      });
+    } else {
+      // 其他链接使用系统默认浏览器打开
+      window.api.openExternal(url);
+    }
   }
 };
 const handleLogoError = () => {

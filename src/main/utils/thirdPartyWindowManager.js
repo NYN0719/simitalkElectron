@@ -137,6 +137,11 @@ class ThirdPartyWindowManager {
     if(options.module === 'admin'){
       baseUrl+='admin'
     }
+    
+    // 如果有articleId，直接构建文章详情页URL
+    if (options.articleId) {
+      baseUrl += `articledetail/${options.articleId}`;
+    }
     // 根据模式设置source参数
     // guest模式对应source=6（游客模式），normal模式对应source=2（正常模式）
     const sourceValue = mode === 'normal' ? '2' : '6';

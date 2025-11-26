@@ -41,6 +41,9 @@ const thirdPartyAPI = {
   forwardWindow: (data) => {
     ipcRenderer.send('forward-window', data)
   },
+  openH5DetailWindow: (data) => {
+    ipcRenderer.send('open-h5-detail-window', data)
+  },
 
 }
 

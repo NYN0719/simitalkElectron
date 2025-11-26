@@ -1,6 +1,7 @@
 // H5转发窗口
 const { ipcMain } = require("electron");
 import windowManager from "../utils/windowManager";
+import thirdPartyWindowManager from "../utils/thirdPartyWindowManager";
 
 const forwardWindowOptions = {
     width: 600,
@@ -90,5 +91,49 @@ ipcMain.on("session-list-response-for-forward", (event, data) => {
   } catch (error) {
     console.error('转发数据失败:', error);
   }
+});
+
+// 监听打开H5详情窗口请求
+ipcMain.on("open-h5-detail-window", (event, data) => {
+  const { url, title } = data;
+  
+  // 检查是否是社区帖子链接
+  if (url.includes('articledetail/')) {
+    // 提取文章ID - 支持多种URL格式
+    const articleIdMatch = url.match(/articledetail\/(\d+)/);
+    if (articleIdMatch) {
+      const articleId = articleIdMatch[1];
+      
+      // 检查社区窗口是否已存在
+      const communityWindow = windowManager.getWindow("third-party-community");
+      
+      if (communityWindow && !communityWindow.isDestroyed()) {
+        // 如果社区窗口已存在，发送跳转消息
+        communityWindow.webContents.send('navigate-to-article', { articleId, url });
+        
+        // 激活窗口
+        if (communityWindow.isMinimized()) {
+          communityWindow.restore();
+        }
+        if (!communityWindow.isVisible()) {
+          communityWindow.show();
+        }
+        communityWindow.focus();
+      } else {
+        // 如果社区窗口不存在，创建新的社区窗口并跳转到文章
+        thirdPartyWindowManager.createCommunityWindow({ articleId }).then(window => {
+          if (window) {
+            window.show();
+            window.focus();
+          }
+        }).catch(error => {
+          console.error('创建社区窗口失败:', error);
+        });
+      }
+      return;
+    }
+  }
+  
+  // 如果不是社区链接，不处理（保持原有行为，使用浏览器打开）
 });
 
