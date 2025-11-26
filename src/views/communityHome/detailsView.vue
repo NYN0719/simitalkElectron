@@ -14,8 +14,10 @@ import postActions from '@/components/overView/components/postActions.vue';
 import useAction from '@/useHooks/useAction';
 import confirmDialog from '@/components/common/confirmDialog.vue';
 import shareDialog from '@/components/common/shareDialog.vue';
+import ContextMenu from '@/components/common/ContextMenu.vue';
 import { getSource } from '@/utils/entrance';
 import { SOURCE } from '@/constants';
+import { useContextMenu, textSelectableStyle } from '@/utils/contextMenu';
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -30,6 +32,27 @@ const likeUsersHasMore = ref(true);
 const isLoadingLikeUsers = ref(false);
 
 const showDialog = ref(false);
+
+// 内容引用
+const contentRef = ref(null);
+const cardTextRef = ref(null);
+
+// 使用右键菜单工具
+const {
+  showContextMenu,
+  contextMenuPosition,
+  handleContextMenu,
+  copySelectedText,
+  handleClickOutside: contextMenuClickOutside
+} = useContextMenu({
+  getFullTextContent: () => {
+    // 获取帖子内容，不包括话题标签
+    if (contentRef.value) {
+      return contentRef.value.innerText || contentRef.value.textContent || '';
+    }
+    return '';
+  }
+});
 
 // 获取当前渠道
 const source = getSource();
@@ -195,6 +218,8 @@ const handleClickOutside = (event) => {
   if (showReportMenu.value) {
     closeReportMenu()
   }
+  // 使用工具函数处理右键菜单关闭
+  contextMenuClickOutside()
 }
 
 onMounted(async () => {
@@ -303,6 +328,7 @@ const handleMenuClick = () => {
   })
 }
 
+
 // 跳转到社区主页
 const goToCommunity = () => {
   if (detail.value?.communityId) {
@@ -362,17 +388,32 @@ const goToCommunity = () => {
             </div>
           </div>
         </div>
-      <div class="card-text">
-        <div class="card-text-content" v-html="detail?.content ? processTextWithLinks(detail.content) : ''"></div>
+      <div class="card-text" ref="cardTextRef">
+        <div 
+          class="card-text-content" 
+          v-html="detail?.content ? processTextWithLinks(detail.content) : ''"
+          @contextmenu="handleContextMenu"
+          ref="contentRef"
+          :style="textSelectableStyle"
+        ></div>
         <!-- <br> -->
         <div
           class="card-text-topic"
           v-for="(topic, idx) in detail.topics"
           :key="idx"
+          @contextmenu="handleContextMenu"
+          :style="textSelectableStyle"
         >
         <div class="Newtopic">#</div>{{ topic }}
         </div>
       </div>
+      
+      <!-- 右键菜单 -->
+      <ContextMenu 
+        :show="showContextMenu" 
+        :position="contextMenuPosition"
+        @copy="copySelectedText"
+      />
       <div class="card-img" v-if="detail.images && detail.images.length">
         <div
           class="image-grid"
@@ -1297,4 +1338,5 @@ const goToCommunity = () => {
   border-radius: 0 0 8px 8px;
   text-align: center;
 }
+
 </style>
