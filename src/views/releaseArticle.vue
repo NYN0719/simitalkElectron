@@ -16,6 +16,7 @@ const textareaRef = ref(null)
 const selectedImages = ref([])
 const draggedIndex = ref(null)
 const selectedCommunity = ref(null)
+const previousCommunityId = ref(null) // 记录上一次的社区ID
 const selectedGroup = ref({
   articleCount:null,
   groupName:null,
@@ -254,14 +255,7 @@ const clearTopic = () => {
 
 // 获取选中话题的名称
 const getSelectedTopicName = () => {
-  // 检查话题是否在列表中
-  if (selectedTopic.value.topicName) {
-    const topicExists = topicList.value.some(topic => topic.topicName === selectedTopic.value.topicName)
-    if (topicExists) {
-      return selectedTopic.value.topicName
-    }
-  }
-  return '话题'
+  return selectedTopic.value.topicName || '话题'
 }
 
 // 查看更多话题
@@ -302,22 +296,24 @@ const autoResize = () => {
 const topicList = ref([])
 const fetchTopics = async () => {
   try {
+    const currentCommunityId = getUrlParam('communityId') || selectedCommunity.value?.id
+    
     const res = await getTopicListNew({
       page: 1,
       limit: 9999,
-      communityId:getUrlParam('communityId') || selectedCommunity.value?.id
+      communityId: currentCommunityId
     });
     let arrList = res?.data?.content?.data || [];
     topicList.value  = arrList
     .sort((a, b) => b.articleCount - a.articleCount)
     
-    // 检查当前选中的话题是否在列表中，如果不在就清除
-    if (selectedTopic.value.topicName) {
-      const topicExists = topicList.value.some(topic => topic.topicName === selectedTopic.value.topicName)
-      if (!topicExists) {
-        clearTopic()
-      }
+    // 如果社区ID发生变化，清空选中的话题
+    if (previousCommunityId.value !== null && previousCommunityId.value !== currentCommunityId) {
+      clearTopic()
     }
+    
+    // 更新上一次的社区ID
+    previousCommunityId.value = currentCommunityId
   } catch (e) {
     console.log(e);
     topicList.value = [];
@@ -353,6 +349,15 @@ const initFormData = () => {
   visibleRange.value = formData.visibleRange
   allowComment.value = formData.allowComment == 4 ?  true :false
   
+  // 恢复话题数据（如果有）
+  if (formData.selectedTopic) {
+    selectedTopic.value = {
+      primaryId: formData.selectedTopic.primaryId || formData.selectedTopic.topicId || 0,
+      topicName: formData.selectedTopic.topicName || '',
+      articleCount: formData.selectedTopic.articleCount || null
+    }
+  }
+  
   // 恢复后需要重新调整文本框高度
   setTimeout(autoResize, 100)
 }
@@ -367,6 +372,9 @@ const handleReturnData = () => {
   if (groupData) {
     selectedGroup.value = groupData
   }
+  // 记录社区变化前的ID
+  const oldCommunityId = selectedCommunity.value?.id
+  let communityChanged = false
   
   // 处理社区数据
   // 如果从社区列表返回，需要检查 localStorage 中是否还有社区数据
@@ -375,13 +383,21 @@ const handleReturnData = () => {
     const communityData = localStorage.getItem('selectedCommunity')
     if (communityData) {
       try {
-        selectedCommunity.value = JSON.parse(communityData)
+        const newCommunity = JSON.parse(communityData)
+        // 检查社区是否变化
+        if (oldCommunityId !== newCommunity.id) {
+          communityChanged = true
+        }
+        selectedCommunity.value = newCommunity
         visibleRange.value = 4 // 自动设置可见范围为"跟随社区设置"
       } catch (error) {
         console.error('解析社区数据失败:', error)
       }
     } else {
       // localStorage 中没有社区数据，清除当前选中的社区
+      if (oldCommunityId !== null) {
+        communityChanged = true
+      }
       selectedCommunity.value = null
       // 如果之前是"跟随社区设置"，恢复为默认的"全部可见"
       if (visibleRange.value === '4') {
@@ -393,16 +409,25 @@ const handleReturnData = () => {
     // 从其他页面返回，使用原有逻辑
     const communityData = getLocalStorageData('selectedCommunity', true)
     if (communityData) {
+      // 检查社区是否变化
+      if (oldCommunityId !== communityData.id) {
+        communityChanged = true
+      }
       selectedCommunity.value = communityData
       visibleRange.value = 4 // 自动设置可见范围为"跟随社区设置"
     }
   }
   
-  // 处理话题数据
-  const topicData = getLocalStorageData('topicNameObj', true)
-  if (topicData) {
-    selectedTopic.value.primaryId = topicData.primaryId
-    selectedTopic.value.topicName = topicData.topicName
+  // 处理话题数据 - 只有在社区没有变化时才恢复话题
+  if (!communityChanged) {
+    const topicData = getLocalStorageData('topicNameObj', true)
+    if (topicData) {
+      selectedTopic.value.primaryId = topicData.primaryId
+      selectedTopic.value.topicName = topicData.topicName
+    }
+  } else {
+    // 社区变化了，清空话题
+    clearTopic()
   }
 }
 
@@ -491,7 +516,7 @@ onMounted(() => {
       </el-upload>
 
       <!-- 已选群组显示 -->
-      <div v-if="selectedGroup.groupName" class="selected-group-card" :style="{marginBottom:selectedTopic.primaryId?'20px':'20px'}">
+      <div v-if="selectedGroup.groupName" class="selected-group-card" :style="{marginBottom:selectedTopic.topicName?'20px':'20px'}">
         <div class="group-card-content">
           <img :src="selectedGroup.groupHeadUrl" class="group-avatar" />
           <div class="group-info">
@@ -527,7 +552,7 @@ onMounted(() => {
       </div>
 
       <!-- 话题标签 -->
-      <div class="topic-tag" :class="{ 'has-topic': selectedTopic }" v-if="selectedTopic.primaryId" >
+      <div class="topic-tag" :class="{ 'has-topic': selectedTopic.topicName }" v-if="selectedTopic.topicName" >
         <span class="topic-text">{{ getSelectedTopicName() }}</span>
         <span class="clear-topic-icon" @click="clearTopic">
           <el-icon><Close /></el-icon>
@@ -578,8 +603,6 @@ onMounted(() => {
           </div>
         </div>
       </div>
-
-    
     </div>
 
     <!-- 可见范围抽屉 -->

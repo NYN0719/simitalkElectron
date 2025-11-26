@@ -8,11 +8,9 @@ import { getUrlParam } from '@/utils/getUrlParam'
 
 
 const router = useRouter();
-const route = useRouter();
-
 const searchQuery = ref("");
-const topicList = ref([]);
-
+// 获取话题列表
+const topicList = ref([]); 
 const fetchTopics = async () => {
   console.log(getUrlParam('communityId'))
   try {
@@ -49,9 +47,18 @@ const suggestList = computed(() => {
     .filter((t) => (t?.topicName || "").toLowerCase().includes(q))
     .slice(0, 10);
 });
-
 const goHomeWithTopic = (item) => {
-  localStorage.setItem("topicNameObj", JSON.stringify(item));
+  if(isCreateTopic.value){
+    const releaseFormData = JSON.parse(localStorage.getItem("releaseFormData"));
+    releaseFormData.selectedTopic = {
+      topicName: item,
+      topicId: 0,
+      primaryId:0
+    }
+  localStorage.setItem("releaseFormData", JSON.stringify(releaseFormData));
+  }else{
+    localStorage.setItem("topicNameObj", JSON.stringify(item));
+  }
   getUrlRoute();
 };
 // 获取来源
@@ -60,6 +67,7 @@ function getUrlRoute(){
       router.push({ name: "releaseArticle" });
   }else {
       router.push({ name: "home" });
+     
   }
 }
 onMounted(async () => {
@@ -70,6 +78,10 @@ const topicTitle = ref(["话题"]);
 const goBack = () => {
   router.go(-1);
 }
+// 判断是否是创建话题 如果是从发布页面进入话题可以创建话题
+const isCreateTopic = computed(()=>{
+  return getUrlParam('from') == 'release'
+})
 </script>
 
 <template>
@@ -97,7 +109,15 @@ const goBack = () => {
         >
           {{ item.topicName }}
         </div>
-        <div v-if="suggestList.length === 0" class="empty">未找到相关话题</div>
+        <div v-if="suggestList.length === 0 && !isCreateTopic" class="empty">未找到相关话题</div>
+        <div class="create-topic" v-if="isCreateTopic && suggestList.length === 0"  @click="goHomeWithTopic(searchQuery)">
+          <div class="createTopicName" >
+           {{ searchQuery }}
+          </div>
+          <div class="createTopicBtn" >
+            新话题
+          </div>
+        </div>
       </div>
       <!-- 全部话题列表 -->
       <div class="topic-wrapper" v-else>
@@ -265,6 +285,24 @@ const goBack = () => {
   border-top: 2px solid #3d8af5;
   border-radius: 50%;
   animation: spin 1s linear infinite;
+}
+.create-topic{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  cursor: pointer;
+}
+.createTopicName{
+  border: solid 1px #000;
+  border-radius: 24px;
+  padding: 8px;
+  color: #000;
+  font-size: 14px;
+}
+.createTopicBtn{
+  color: #3d8af5;
+  font-size: 14px;
 }
 @keyframes spin {
   0% {
