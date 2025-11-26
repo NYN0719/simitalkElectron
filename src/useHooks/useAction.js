@@ -471,6 +471,39 @@ export default function useAction() {
         currentReportItem.value = null
     }
 
+    // 转发帖子到pc
+    const handleActionForward = (item) => {
+        // 只在 PC 登录模式下支持转发
+        if (source === SOURCE.INTERNATIONAL_SIMITALK_ELECTRON && token) {
+            // H5 调用转发窗口
+            const forwardApis = [
+                window.thirdPartyAPI?.forwardWindow,
+                window.api?.forwardWindow
+            ]
+            
+            const availableApi = forwardApis.find(api => typeof api === 'function')
+            if (availableApi) {
+                try {
+                    availableApi({
+                        msgList: [{
+                            msgType: 70,
+                            msgContent: JSON.stringify({
+                                content: `${window.location.origin}/h5/community/articledetail/${item.articleId}`,
+                                name: item.title || item.content?.substring(0, 50) + '...',
+                                logo: item.userHeadUrl || item.thumbnailImages?.[0]
+                            }),
+                            clientMsgID: `article_${item.articleId}_${Date.now()}`,
+                            msgTime: Date.now()
+                        }],
+                        type: 'single'
+                    })
+                } catch (error) {
+                    console.error('打开转发窗口失败:', error)
+                }
+            }
+        }
+    }
+
     return {
         handleLikeAction, // 点赞/取消点赞（统一处理）
         handleActionPublish, // 发布
@@ -491,6 +524,8 @@ export default function useAction() {
         currentReportItem,
         handleActionReport,
         executeReport,
-        closeReportMenu
+        closeReportMenu,
+        // 转发功能相关
+        handleActionForward
     }
 }

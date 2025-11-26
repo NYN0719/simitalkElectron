@@ -3,6 +3,7 @@ import { defineProps, defineEmits } from 'vue'
 import postUserCard from './postUserCard.vue'
 import postContent from './postContent.vue'
 import postActions from './postActions.vue'
+import useAction from '@/useHooks/useAction'
 
 const props = defineProps({
     item: Object,
@@ -10,6 +11,9 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['userClick', 'details', 'action', 'follow', 'menu', 'imagePreview'])
+
+// 使用 useAction 获取转发功能
+const { handleActionForward } = useAction()
 
 const handleUserClick = () => {
     emit('userClick', props.item)
@@ -30,7 +34,13 @@ const handleDetails = () => {
 }
 
 const handleAction = (type) => {
-    emit('action', type)
+    if (type === 'forward') {
+        // 处理转发逻辑
+        handleActionForward(props.item)
+    } else {
+        // 其他操作继续向上传递
+        emit('action', type)
+    }
 }
 </script>
 
