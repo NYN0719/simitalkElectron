@@ -104,7 +104,11 @@
           </template>
         </el-table-column>
         
-        <el-table-column label="操作时间" prop="createTime"  />
+        <el-table-column label="操作时间" prop="createTime" min-width="120">
+          <template #default="{ row }">
+            {{ formatTime(row.createTime) }}
+          </template>
+        </el-table-column>
         
         <el-table-column label="原因" >
           <template #default="{ row }">
@@ -217,6 +221,7 @@ import { onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useAsyncData } from '@/api'
 import { REPORT_REASONS } from '@/constants'
+import { formatTime } from '@/utils/formatTime'
 
 const props = defineProps({
   communityId: {
@@ -309,13 +314,13 @@ const fetchOperationLogs = async () => {
     const params = {
       communityId: props.communityId,
       logType: activeTab.value,
-      pageNum: pageNum.value,
-      pageSize: pageSize.value
+      page: pageNum.value,
+      size: pageSize.value
     }
     
     if (dateRange.value && dateRange.value.length === 2) {
-      params.startDate = dateRange.value[0]
-      params.endDate = dateRange.value[1]
+      params.startTime = new Date(dateRange.value[0] + ' 00:00:00').getTime()
+      params.endTime = new Date(dateRange.value[1] + ' 23:59:59').getTime()
     }
     
     if (selectedOperator.value) {
