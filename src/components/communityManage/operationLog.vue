@@ -3,8 +3,7 @@
     <!-- 标题区域 -->
     <div class="operation-log__header">
       <div class="header-info">
-        <h2 class="header-title">{{ communityInfo.name || 'SimiTalk社区' }}</h2>
-        <div class="header-members">{{ formatMemberCount(communityInfo.currentNum) }}成员</div>
+        <h2 class="header-title">操作日志</h2>
       </div>
     </div>
 
@@ -284,22 +283,6 @@ const formatMemberCount = (count) => {
   return num.toString()
 }
 
-// 获取社区信息
-const getCommunityInfo = async () => {
-  if (!props.communityId) return
-  
-  try {
-    const { data } = await useAsyncData('getCommunityById', {
-      id: props.communityId
-    })
-    if (data.resultCode === '200') {
-      communityInfo.value = data.content.data || {}
-    }
-  } catch (error) {
-    console.error('获取社区信息失败', error)
-  }
-}
-
 // 获取操作日志列表
 const fetchOperationLogs = async () => {
   if (!props.communityId) {
@@ -406,14 +389,12 @@ watch(
   () => props.communityId,
   () => {
     pageNum.value = 1
-    getCommunityInfo()
     fetchOperationLogs()
     getOperatorList()
   }
 )
 
 onMounted(() => {
-  getCommunityInfo()
   fetchOperationLogs()
   getOperatorList()
 })
