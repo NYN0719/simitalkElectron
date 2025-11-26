@@ -332,15 +332,22 @@ const normalizeBlank = (text) => {
 };
 const chatStore = useChatStore();
 const tooltipvisible = ref(false);
-// 获取当前会话列表
-const sessionList = ref(chatStore.sessionList);
+// 获取当前会话列表 - 使用 computed 确保响应式更新
+const sessionList = computed(() => chatStore.sessionList);
 const selectedListRef = ref(null);
 
 // 获取好友列表
 const initFriendList = async () => {
   try {
     pageLoading.value = true;
-    // console.time('加载')
+    
+    // 如果有预加载的好友列表，直接使用
+    if (props.preloadedFriendList && props.preloadedFriendList.length > 0) {
+      friendList.value = props.preloadedFriendList;
+      return;
+    }
+    
+    // 否则从API获取
     let groupListObj = await window.api.getGroupListOriginal()||[];
     const friendListObj = await window.api.getFriendListOriginal()||[];
     // 过滤掉群中被禁言的群
@@ -348,12 +355,11 @@ const initFriendList = async () => {
       e.data = e.data.filter(item=>item.userWordsState!==1)
     })
     friendList.value = [...friendListObj, ...groupListObj];
-    // console.timeEnd('加载')
   } finally{
     pageLoading.value = false;
   }
 };
-initFriendList();
+
 const props = defineProps({
   forwardSessionShow: {
     type: Boolean,
@@ -366,8 +372,14 @@ const props = defineProps({
   forwardType:{
     type:String,
     default:''
+  },
+  preloadedFriendList: {
+    type: Array,
+    default: null
   }
 });
+
+initFriendList();
 
 const emit = defineEmits(["update:forwardSessionShow", "submitForwardComplete"]);
 
@@ -626,34 +638,47 @@ const filteredList = computed(() => {
 
   // 优化排序逻辑
   const sessionMap = new Map();
-  sessionList.value.forEach((session, index) => {
-    sessionMap.set(session.thirdID, { index, session });
-  });
+  
+  // 如果会话列表存在且不为空，使用会话列表排序
+  if (sessionList.value && sessionList.value.length > 0) {
+    sessionList.value.forEach((session, index) => {
+      sessionMap.set(session.thirdID, { index, session });
+    });
 
-  return fList.sort((a, b) => {
-    const aKey = a.userId || a.id;
-    const bKey = b.userId || b.id;
+    const result = fList.sort((a, b) => {
+      const aKey = a.userId || a.id;
+      const bKey = b.userId || b.id;
 
-    const aSession = sessionMap.get(aKey);
-    const bSession = sessionMap.get(bKey);
+      const aSession = sessionMap.get(aKey);
+      const bSession = sessionMap.get(bKey);
 
-    // 如果都在会话列表中
-    if (aSession && bSession) {
-      // 先按置顶排序
-      if (aSession.session.isTop !== bSession.session.isTop) {
-        return bSession.session.isTop - aSession.session.isTop;
+      // 如果都在会话列表中
+      if (aSession && bSession) {
+        // 先按置顶排序
+        if (aSession.session.isTop !== bSession.session.isTop) {
+          return bSession.session.isTop - aSession.session.isTop;
+        }
+        // 再按时间排序
+        return bSession.session.sessionTime - aSession.session.sessionTime;
       }
-      // 再按时间排序
-      return bSession.session.sessionTime - aSession.session.sessionTime;
-    }
 
-    // 会话列表中的项目优先
-    if (aSession && !bSession) return -1;
-    if (!aSession && bSession) return 1;
+      // 会话列表中的项目优先
+      if (aSession && !bSession) return -1;
+      if (!aSession && bSession) return 1;
 
-    // 都不在会话列表中，保持原顺序
-    return 0;
-  });
+      // 都不在会话列表中，保持原顺序
+      return 0;
+    });
+    return result;
+  } else {
+    // 如果没有会话列表，使用默认排序（按名称排序）
+    const result = fList.sort((a, b) => {
+      const aName = a.markName || a.groupName || a.userNick || '';
+      const bName = b.markName || b.groupName || b.userNick || '';
+      return aName.localeCompare(bName);
+    });
+    return result;
+  }
 });
 const submit = async () => {
   if (forwardMsgType.value == FORWARD_MSG_TYPE.MERGED) {

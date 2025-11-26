@@ -18,6 +18,7 @@ import { createPinia } from 'pinia';
 import message from '@/common/plugins/globalMessage'
 import '@/common/utils/ipcRendererEvents'
 import '@/common/utils/log'
+import '@/common/utils/forwardSessionSync' // h5转发窗口同步用的文件
 import i18n from './i18n/index'
 import { getState } from '@/store';
 import userAuthUtil from '@/common/utils/userAuth'

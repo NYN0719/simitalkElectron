@@ -105,9 +105,8 @@ const submit = async () => {
   try {
     const data = {
       articleType: props.nowSession.thirdType == 2 ? "0" : (props.nowSession.thirdType == 0 ? "3" : "4"), // 举报类型 0 社区 1 博客 2评论 3 用户 4群组
-      reportTitle: reportName.value, // 举报标题
-      reportReason: textarea.value, // 举报原因
-      reportImages: imgList.value, // 举报的图片
+      extendReason: textarea.value, // 扩展举报原因
+      fileUrl: imgList.value, // 举报的图片
     };
     
     // 根据举报类型添加对应的ID字段
@@ -132,7 +131,7 @@ const submit = async () => {
     }
     
     if (imgList.value.length == 0) {
-      delete data.reportImages;
+      delete data.fileUrl;
     }
     // 只返回响应数据，不调用API
     if(props.nowSession.onlyReponseData){

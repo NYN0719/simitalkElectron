@@ -90,13 +90,42 @@ onMounted(async () => {
     }
     hasToken.value = !!token;
   });
+
+  // 监听跳转到文章的消息
+  ipcRenderer.on('navigate-to-article', (_, data) => {
+    const { articleId, url } = data;
+    
+    // 如果iframe已加载，通过postMessage通知H5页面跳转
+    if (communityIframe.value && !loading.value) {
+      try {
+        communityIframe.value.contentWindow.postMessage({
+          type: 'navigate-to-article',
+          articleId: articleId,
+          url: url
+        }, '*');
+      } catch (error) {
+        console.error('发送跳转消息失败:', error);
+        // 如果postMessage失败，直接修改iframe的URL
+        if (url) {
+          iframeUrl.value = url;
+          retryLoad();
+        }
+      }
+    } else {
+      // 如果iframe还未加载，直接设置URL
+      if (url) {
+        iframeUrl.value = url;
+      }
+    }
+  });
 });
 
 onBeforeUnmount(() => {
   // 清理工作
   loading.value = false;
   error.value = null;
-  ipcRenderer.removeAllListeners('update-window-url')
+  ipcRenderer.removeAllListeners('update-window-url');
+  ipcRenderer.removeAllListeners('navigate-to-article');
 });
 </script>
 

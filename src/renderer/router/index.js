@@ -114,6 +114,13 @@ const routes = [
 		component: () => import('@/views/reportNoticeWindow.vue'),
 		exact: true
 	},
+	// H5转发窗口
+	{
+		path: '/h5Forward',
+		name: 'H5Forward',
+		component: () => import('@/views/h5ForwardWindow.vue'),
+		exact: true
+	},
 	// 新消息管理窗口路由
 	{
 		path: '/newMessageManage',

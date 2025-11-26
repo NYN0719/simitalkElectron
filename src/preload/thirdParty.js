@@ -37,7 +37,14 @@ const thirdPartyAPI = {
       ipcRenderer.removeListener('report-window-response', responseHandler);
     };
     ipcRenderer.on('report-window-response', responseHandler);
+  },  
+  forwardWindow: (data) => {
+    ipcRenderer.send('forward-window', data)
   },
+  openH5DetailWindow: (data) => {
+    ipcRenderer.send('open-h5-detail-window', data)
+  },
+
 }
 
 // 使用contextBridge将Electron API和自定义的主进程方法API暴露给渲染进程页面。
