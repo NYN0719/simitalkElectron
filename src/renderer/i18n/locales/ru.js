@@ -1411,6 +1411,7 @@ export default {
         reportNoticeWindow: {
           title: "Пожаловки",
           blackTitle: "Добавить в черный список",
+          deleteCommunityUserTitle: "Управление участниками",
         },
         newMessageManageWindow: {
           title: "Настройки приветствия",

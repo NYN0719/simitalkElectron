@@ -1492,6 +1492,7 @@ export default {
         reportNoticeWindow: {
           title: "Report",
           blackTitle: "Add to Blacklist",
+          deleteCommunityUserTitle: "Member Management",
         },
         newMessageManageWindow: {
           title: "Welcome Message Settings",

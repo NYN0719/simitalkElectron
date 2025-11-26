@@ -48,6 +48,7 @@ onMounted(() => {
     const communityId = urlParams.get('communityId');
     // 黑名单
     const isBlack = urlParams.get('isBlack');
+    const isDeleteCommunityUser = urlParams.get('isDeleteCommunityUser');
     // 不调用接口，只返回数据
     const onlyReponseData = urlParams.get('onlyReponseData');
     if (thirdType && thirdID) {
@@ -62,6 +63,11 @@ onMounted(() => {
     if(isBlack) {
       title.value = getI18nPath("blackTitle");
     }
+
+    if(isDeleteCommunityUser) {
+      title.value = getI18nPath("deleteCommunityUserTitle");
+    }
+    
     if(onlyReponseData) {
       // 只显示回复数据的逻辑
       Object.assign(nowSession.value, { onlyReponseData });
