@@ -103,9 +103,9 @@ const routes = [
     component: () => import('../views/grounpList.vue')
   },
   {
-    path:'/communityList',
-    name: 'communityList',
-    component: () => import('../views/communityList.vue')
+    path:'/relesaseCommunityList',
+    name: 'relesaseCommunityList',
+    component: () => import('../views/relesaseCommunityList.vue')
   }
 ]
 

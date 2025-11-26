@@ -14,6 +14,7 @@ const searchQuery = ref("");
 const topicList = ref([]);
 
 const fetchTopics = async () => {
+  console.log(getUrlParam('communityId'))
   try {
     const res = await getTopicListNew({
       page: 1,

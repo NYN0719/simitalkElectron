@@ -1,12 +1,13 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { getTopicListNew, publishCommunity } from '@/api/home'
 import { Close, ArrowRight } from '@element-plus/icons-vue'
 import { getUrlParam } from '@/utils/getUrlParam'
 import toast from '@/utils/toast'
 
 const router = useRouter()
+const route = useRoute()
 
 
 // 表单数据
@@ -69,7 +70,7 @@ const handlePublish = async () => {
   }
   const formData = {
     visibleScope:visibleRange.value,
-    topics:[selectedTopic.value.topicName],
+    topics: selectedTopic.value.topicName ? [selectedTopic.value.topicName] : [],
     content: content.value,
     images: selectedImages.value || [], // 原图
     thumbnailImages:selectedImages.value || [], // 缩略大图图
@@ -218,7 +219,11 @@ const removeSelectedGroup = () => {
 // 选择社区
 const handleSelectCommunity = () => {
   saveFormData()
-  router.push('/communityList?from=release')
+  // 如果当前已经有选中的社区，保存到 localStorage，这样社区列表页可以显示选中状态
+  if (selectedCommunity.value) {
+    localStorage.setItem('selectedCommunity', JSON.stringify(selectedCommunity.value))
+  }
+  router.push('/relesaseCommunityList?from=release')
 }
 
 // 获取选中社区的名称
@@ -249,7 +254,14 @@ const clearTopic = () => {
 
 // 获取选中话题的名称
 const getSelectedTopicName = () => {
-  return selectedTopic.value.topicName || '话题'
+  // 检查话题是否在列表中
+  if (selectedTopic.value.topicName) {
+    const topicExists = topicList.value.some(topic => topic.topicName === selectedTopic.value.topicName)
+    if (topicExists) {
+      return selectedTopic.value.topicName
+    }
+  }
+  return '话题'
 }
 
 // 查看更多话题
@@ -257,7 +269,7 @@ const handleMoreTopics = () => {
   saveFormData()
   router.push({
     path: '/topic',
-    query: { from: 'release' }
+    query: { from: 'release',communityId:selectedCommunity.value?.id }
   })
 }
 
@@ -293,11 +305,19 @@ const fetchTopics = async () => {
     const res = await getTopicListNew({
       page: 1,
       limit: 9999,
-      communityId:getUrlParam('communityId') || selectedCommunity.value.id
+      communityId:getUrlParam('communityId') || selectedCommunity.value?.id
     });
     let arrList = res?.data?.content?.data || [];
     topicList.value  = arrList
     .sort((a, b) => b.articleCount - a.articleCount)
+    
+    // 检查当前选中的话题是否在列表中，如果不在就清除
+    if (selectedTopic.value.topicName) {
+      const topicExists = topicList.value.some(topic => topic.topicName === selectedTopic.value.topicName)
+      if (!topicExists) {
+        clearTopic()
+      }
+    }
   } catch (e) {
     console.log(e);
     topicList.value = [];
@@ -339,6 +359,9 @@ const initFormData = () => {
 
 // 处理从其他页面返回的数据
 const handleReturnData = () => {
+  // 检查是否从社区列表页返回
+  const fromCommunityList = route.query.from === 'relesaseCommunityList'
+  
   // 处理群组数据
   const groupData = getLocalStorageData('selectedGroup', true)
   if (groupData) {
@@ -346,10 +369,33 @@ const handleReturnData = () => {
   }
   
   // 处理社区数据
-  const communityData = getLocalStorageData('selectedCommunity', true)
-  if (communityData) {
-    selectedCommunity.value = communityData
-    visibleRange.value = 4 // 自动设置可见范围为"跟随社区设置"
+  // 如果从社区列表返回，需要检查 localStorage 中是否还有社区数据
+  // 如果没有，说明用户取消了选中，需要清除当前的社区
+  if (fromCommunityList) {
+    const communityData = localStorage.getItem('selectedCommunity')
+    if (communityData) {
+      try {
+        selectedCommunity.value = JSON.parse(communityData)
+        visibleRange.value = 4 // 自动设置可见范围为"跟随社区设置"
+      } catch (error) {
+        console.error('解析社区数据失败:', error)
+      }
+    } else {
+      // localStorage 中没有社区数据，清除当前选中的社区
+      selectedCommunity.value = null
+      // 如果之前是"跟随社区设置"，恢复为默认的"全部可见"
+      if (visibleRange.value === '4') {
+        visibleRange.value = '99'
+      }
+    }
+    localStorage.removeItem('selectedCommunity')
+  } else {
+    // 从其他页面返回，使用原有逻辑
+    const communityData = getLocalStorageData('selectedCommunity', true)
+    if (communityData) {
+      selectedCommunity.value = communityData
+      visibleRange.value = 4 // 自动设置可见范围为"跟随社区设置"
+    }
   }
   
   // 处理话题数据
@@ -377,10 +423,11 @@ const handleUrlParams = () => {
 
 onMounted(() => {
   autoResize()
-  fetchTopics()
   initFormData()
   handleReturnData()
   handleUrlParams()
+  // 在恢复数据后再获取话题列表，确保 communityId 已设置
+  fetchTopics()
 })
 // 计算发布按钮是否禁用
 </script>

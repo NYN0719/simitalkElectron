@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { getAllCommunityList, getTopicList, getCommunityListNew } from '@/api/home'
 import { useAuthProvider } from '@/composables/useAuth'
@@ -93,6 +93,13 @@ const handleTopicClick = (topicId) => {
     selectedTopicId.value = topicId
     if (selectedCommunityId.value) {
         fetchcommunityDataList(selectedCommunityId.value, topicId, false)
+    }
+    // 滚动话题到可视区
+    if (topicId !== 'all') {
+        const selectedTopic = topicList.value.find(t => t.id === topicId)
+        if (selectedTopic?.name) {
+            scrollTopicToView(selectedTopic.name)
+        }
     }
 }
 
@@ -292,6 +299,35 @@ const goTopicPage = ()=>{
     })
 }
 
+// 话题列表容器的ref
+const topicListRef = ref(null)
+
+// 滚动话题到可视区
+const scrollTopicToView = (topicName) => {
+    if (!topicName || !topicListRef.value) return
+
+    // 使用多次nextTick确保DOM完全渲染
+    nextTick(() => {
+        nextTick(() => {
+            // 找到对应的话题元素
+            const topicItems = topicListRef.value?.querySelectorAll('.topic-item')
+            if (!topicItems || topicItems.length === 0) return
+
+            const targetTopic = Array.from(topicItems).find((item) => {
+                return item.textContent.trim() === topicName
+            })
+
+            if (targetTopic && topicListRef.value) {
+                targetTopic.scrollIntoView({
+                    behavior: 'smooth',
+                    inline: 'center',
+                    block: 'nearest'
+                })
+            }
+        })
+    })
+}
+
 onMounted(() => {
     fetchCommunityList()
     fetchAuthList()
@@ -354,7 +390,7 @@ onUnmounted(() => {
         </div>
 
         <div class="community-topic">
-            <div class="topic-list">
+            <div class="topic-list" ref="topicListRef">
                 <div 
                     class="all-topic"
                     :class="{ 'active': selectedTopicId === 'all' }"
@@ -582,6 +618,7 @@ onUnmounted(() => {
     flex: 1;
     overflow-x: auto;
     scrollbar-width: none;
+    scroll-behavior: smooth;
 }
 
 .topic-list::-webkit-scrollbar {
