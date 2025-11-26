@@ -24,6 +24,11 @@ const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const appSource = localStorage.getItem('appSource')
+
+// 返回上一页
+const goBack = () => {
+    router.back()
+}
 import useAction from '@/useHooks/useAction.js'
 const { 
     handleFollowClick, 
@@ -456,7 +461,8 @@ const handleAction = async (item, actionType) => {
 <template>
     <div class="box">
         <HeaderTop v-if="appSource == 5 || !appSource" />
-        <headerNav v-if="['2','3','6'].includes(appSource)"/>
+        
+        <!-- <headerNav v-if="['2','3','6'].includes(appSource)"/> -->
 
         <!-- <div class="header-down"  v-if="!getUrlParam('source')">
             <div class="header-down-text">
@@ -473,7 +479,11 @@ const handleAction = async (item, actionType) => {
                         <div
                             class="newTopBg"
                             :style="{ backgroundImage: communityInfo?.headUrl ? `url(${communityInfo.headUrl})` : '' }"
-                        ></div>
+                        >
+                            <div class="back-arrow" @click="goBack">
+                                <img src="@/assets/images/back.png" class="back-icon" />
+                            </div>
+                        </div>
                     </div>
                     <div class="center">
                         <div class="new-header">
@@ -1838,6 +1848,33 @@ const handleAction = async (item, actionType) => {
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+    position: relative;
+}
+
+.back-arrow {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    width: 36px;
+    height: 36px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    z-index: 10;
+}
+
+.back-arrow:hover {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.back-icon {
+    width: 18px;
+    height: 18px;
+    filter: brightness(0) invert(1);
 }
 
 .center {

@@ -270,5 +270,40 @@ export default {
   getOperatorList:{
     method: 'get',
     authUrl: `${authPrefix}/community/getCommunityLogOperator`
+  },
+  // 更新用户权限
+  updateUserPermission: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/updateUserPermission`
+  },
+  // 添加大V
+  addCommunityBigV: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/addCommunityBigV`
+  },
+  // 移除大V
+  removeCommunityBigV: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/removeCommunityBigV`
+  },
+  // 添加拉黑
+  addBlackList: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/addBlackList`
+  },
+  // 移除拉黑
+  removeBlackList: {
+    method: 'post',
+    authUrl: `${authPrefix}/community/removeBlackList`
+  },
+  // 删除成员
+  deleteCommunityUser:{
+    method: 'post',
+    authUrl: `${authPrefix}/community/deleteCommunityUser`
+  },
+  //删除社区
+  deleteCommunity:{
+    method: 'post',
+    authUrl: `${authPrefix}/community/deleteCommunity`
   }
 }
