@@ -263,4 +263,12 @@ export default {
     method: 'get',
     authUrl: `${authPrefix}/community/selectCommunityUserPage`
   },
+  getOperationLogList:{
+    method: 'get',
+    authUrl: `${authPrefix}/community/getCommunityLogPage`
+  },
+  getOperatorList:{
+    method: 'get',
+    authUrl: `${authPrefix}/community/getCommunityLogOperator`
+  }
 }
