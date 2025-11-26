@@ -791,6 +791,7 @@ const goToCommunity = () => {
   gap: 20px;
   width: 105%;
   border-bottom: solid 1px rgba(0, 0, 0, 0.1);
+  position: relative; /* 确保不是 sticky */
 }
 
 .comment-Details {

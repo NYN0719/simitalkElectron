@@ -55,9 +55,14 @@ const goHomeWithTopic = (item) => {
       topicId: 0,
       primaryId:0
     }
-  localStorage.setItem("releaseFormData", JSON.stringify(releaseFormData));
+    localStorage.setItem("releaseFormData", JSON.stringify(releaseFormData));
   }else{
-    localStorage.setItem("topicNameObj", JSON.stringify(item));
+    // 保存选中的话题信息，用于返回后恢复选中状态
+    const topicData = {
+      topicName: item.topicName,
+      primaryId: item.primaryId || item._id
+    }
+    localStorage.setItem("topicNameObj", JSON.stringify(topicData));
   }
   getUrlRoute();
 };
@@ -67,7 +72,6 @@ function getUrlRoute(){
       router.push({ name: "releaseArticle" });
   }else {
       router.push({ name: "home" });
-     
   }
 }
 onMounted(async () => {
@@ -170,6 +174,7 @@ const isCreateTopic = computed(()=>{
     width: 16px;
     height: 16px;
     margin-right: 10px;
+    cursor: pointer;
 }
 .search {
   display: flex;
@@ -233,7 +238,13 @@ const isCreateTopic = computed(()=>{
   width: 100%;
   padding: 16px 0;
   text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s;
   /* padding: 18px 6px; */
+}
+
+.left-title:hover {
+  background-color: #f5f5f5;
 }
 
 .topic-right {
@@ -249,6 +260,13 @@ const isCreateTopic = computed(()=>{
   align-items: center;
   justify-content: space-between;
   padding: 16px 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-radius: 4px;
+}
+
+.topic-item:hover {
+  background-color: #f5f5f5;
 }
 .topic-name {
   color: #1a1a1a;
