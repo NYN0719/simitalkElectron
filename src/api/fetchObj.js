@@ -292,5 +292,10 @@ export default {
   deleteCommunityUser:{
     method: 'post',
     authUrl: `${authPrefix}/community/deleteCommunityUser`
+  },
+  //删除社区
+  deleteCommunity:{
+    method: 'post',
+    authUrl: `${authPrefix}/community/deleteCommunity`
   }
 }

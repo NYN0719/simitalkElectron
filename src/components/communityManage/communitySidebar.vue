@@ -35,7 +35,11 @@ const getMyCreatedCommunities = async () => {
         currentNum:formatMemberCount(e.currentNum,t)
       }
     })
-    if(!selectedCommunityId.value&&myCreatedCommunities.value.length > 0){
+    const target = myCreatedCommunities.value.find(e=>e.id == selectedCommunityId.value)
+    if(target){
+      handleSelect(target, 'created')
+    }
+    if(!target||!selectedCommunityId.value&&myCreatedCommunities.value.length > 0){
       handleSelect(myCreatedCommunities.value[0], 'created')
     }
   }
