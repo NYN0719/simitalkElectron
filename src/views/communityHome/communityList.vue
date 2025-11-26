@@ -190,7 +190,7 @@ const fetchGroupList = async (isLoadMore = false) => {
       if (isLoadMore) {
         groupList.value = [...groupList.value, ...arrList];
       } else {
-        groupList.value = newGroups;
+        groupList.value = arrList;
       }
 
       // 更新分页状态
@@ -231,21 +231,28 @@ const fetchVipList = async (isLoadMore = false) => {
       response.data.resultCode == "200" &&
       response.data.content?.data?.list
     ) {
-      let arrList = response.data.content?.data?.list;
-      vipList.value = replaceOssInList(arrList, ["groupHeadUrl"]);
+      let arrList = response.data.content?.data?.list || [];
+      // 处理 OSS 图片链接
+      arrList = replaceOssInList(arrList, ["groupHeadUrl"]);
 
       if (isLoadMore) {
+        // 加载更多时追加数据
         vipList.value = [...vipList.value, ...arrList];
       } else {
-        vipList.value = newVips;
+        // 首次加载时直接赋值
+        vipList.value = arrList;
       }
-
+      
       // 更新分页状态
       const pageInfo = response.data.content.data;
-      vipHasNextPage.value = pageInfo.hasNextPage;
+      vipHasNextPage.value = pageInfo.hasNextPage || false;
+    } else {
+      // 如果没有数据，设置 hasNextPage 为 false
+      vipHasNextPage.value = false;
     }
   } catch (error) {
     console.error("获取社区大V列表失败:", error);
+    vipHasNextPage.value = false;
   } finally {
     loading.value = false;
     isLoadingMoreVips.value = false;
@@ -431,7 +438,6 @@ watch(
     <div class="content">
       <div class="back-title">
         <img src="@/assets/images/back.png" class="back-img" @click="goBack" />
-
         <div class="title">
           {{ pageTitle }}
         </div>
@@ -574,7 +580,7 @@ watch(
         </div>
 
         <!-- 没有更多数据提示 -->
-        <div
+        <!-- <div
           v-if="
             pageType === 'member' &&
             !loading &&
@@ -584,8 +590,8 @@ watch(
           class="no-more-item"
         >
           {{ t("communityGroup.nodata") }}
-        </div>
-        <div
+        </div> -->
+        <!-- <div
           v-if="
             pageType === 'group' &&
             !loading &&
@@ -595,8 +601,8 @@ watch(
           class="no-more-item"
         >
           {{ t("communityGroup.nodata") }}
-        </div>
-        <div
+        </div> -->
+        <!-- <div
           v-if="
             pageType === 'vip' &&
             !loading &&
@@ -606,7 +612,7 @@ watch(
           class="no-more-item"
         >
           {{ t("communityGroup.nodata") }}
-        </div>
+        </div> -->
       </div>
     </div>
 
@@ -667,7 +673,7 @@ watch(
   justify-content: center;
   width: 100%;
   margin: 0 auto;
-  margin-top: 20px;
+  /* margin-top: 20px; */
 
 }
 

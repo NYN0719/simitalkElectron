@@ -64,8 +64,10 @@ const openDetail = (report) => {
   detailVisible.value = true
 }
 
-const getContent = (report) =>
-  report?.postContent || report?.content || report?.postIntro || '暂无内容'
+const getContent = (report) => {
+  // 截取前100个字符
+  return report?.mainBodyPreview?.substring(0, 100)
+}
 
 const getReporterCount = (report) =>
   report?.reportCount ?? report?.reportNum ?? report?.count ?? '--'
@@ -150,9 +152,10 @@ onMounted(() => {
       <div v-if="selectedReport" class="dialog-body">
         <section class="dialog-section">
           <div class="section-title">帖子内容</div>
-          <p class="section-text">
+          <p class="section-text" v-if="selectedReport?.mainBodyPreview">
             {{ getContent(selectedReport) }}
           </p>
+          <img v-else-if="selectedReport?.imagesPreview?.length" :src="selectedReport?.imagesPreview[0]" alt="" />
         </section>
 
         <section class="dialog-section">

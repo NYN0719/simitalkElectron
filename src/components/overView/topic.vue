@@ -8,12 +8,11 @@ import { getUrlParam } from '@/utils/getUrlParam'
 
 
 const router = useRouter();
-const route = useRouter();
-
 const searchQuery = ref("");
-const topicList = ref([]);
-
+// 获取话题列表
+const topicList = ref([]); 
 const fetchTopics = async () => {
+  console.log(getUrlParam('communityId'))
   try {
     const res = await getTopicListNew({
       page: 1,
@@ -48,9 +47,23 @@ const suggestList = computed(() => {
     .filter((t) => (t?.topicName || "").toLowerCase().includes(q))
     .slice(0, 10);
 });
-
 const goHomeWithTopic = (item) => {
-  localStorage.setItem("topicNameObj", JSON.stringify(item));
+  if(isCreateTopic.value){
+    const releaseFormData = JSON.parse(localStorage.getItem("releaseFormData"));
+    releaseFormData.selectedTopic = {
+      topicName: item,
+      topicId: 0,
+      primaryId:0
+    }
+    localStorage.setItem("releaseFormData", JSON.stringify(releaseFormData));
+  }else{
+    // 保存选中的话题信息，用于返回后恢复选中状态
+    const topicData = {
+      topicName: item.topicName,
+      primaryId: item.primaryId || item._id
+    }
+    localStorage.setItem("topicNameObj", JSON.stringify(topicData));
+  }
   getUrlRoute();
 };
 // 获取来源
@@ -69,6 +82,10 @@ const topicTitle = ref(["话题"]);
 const goBack = () => {
   router.go(-1);
 }
+// 判断是否是创建话题 如果是从发布页面进入话题可以创建话题
+const isCreateTopic = computed(()=>{
+  return getUrlParam('from') == 'release'
+})
 </script>
 
 <template>
@@ -96,7 +113,15 @@ const goBack = () => {
         >
           {{ item.topicName }}
         </div>
-        <div v-if="suggestList.length === 0" class="empty">未找到相关话题</div>
+        <div v-if="suggestList.length === 0 && !isCreateTopic" class="empty">未找到相关话题</div>
+        <div class="create-topic" v-if="isCreateTopic && suggestList.length === 0"  @click="goHomeWithTopic(searchQuery)">
+          <div class="createTopicName" >
+           {{ searchQuery }}
+          </div>
+          <div class="createTopicBtn" >
+            新话题
+          </div>
+        </div>
       </div>
       <!-- 全部话题列表 -->
       <div class="topic-wrapper" v-else>
@@ -149,6 +174,7 @@ const goBack = () => {
     width: 16px;
     height: 16px;
     margin-right: 10px;
+    cursor: pointer;
 }
 .search {
   display: flex;
@@ -212,7 +238,13 @@ const goBack = () => {
   width: 100%;
   padding: 16px 0;
   text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s;
   /* padding: 18px 6px; */
+}
+
+.left-title:hover {
+  background-color: #f5f5f5;
 }
 
 .topic-right {
@@ -228,6 +260,13 @@ const goBack = () => {
   align-items: center;
   justify-content: space-between;
   padding: 16px 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-radius: 4px;
+}
+
+.topic-item:hover {
+  background-color: #f5f5f5;
 }
 .topic-name {
   color: #1a1a1a;
@@ -264,6 +303,24 @@ const goBack = () => {
   border-top: 2px solid #3d8af5;
   border-radius: 50%;
   animation: spin 1s linear infinite;
+}
+.create-topic{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  cursor: pointer;
+}
+.createTopicName{
+  border: solid 1px #000;
+  border-radius: 24px;
+  padding: 8px;
+  color: #000;
+  font-size: 14px;
+}
+.createTopicBtn{
+  color: #3d8af5;
+  font-size: 14px;
 }
 @keyframes spin {
   0% {

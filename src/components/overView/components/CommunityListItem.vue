@@ -30,9 +30,13 @@ const props = defineProps({
 const emit = defineEmits(['click-item', 'click-action'])
 
 // 获取按钮文字
-const getActionText = () => {
+const getActionText = (item) => {
   if (props.type === 'group') {
-    return t('communityGroup.join')
+    if(item.userGroupState == 0){
+      return t('communityGroup.join')
+    }else{
+      return '加入'
+    }
   }
   return t('communityGroup.follow')
 }
@@ -70,7 +74,9 @@ const handleClickItem = () => {
 const handleClickAction = () => {
   emit('click-action', props.item)
 }
-
+const isMe = (item)=>{
+  return item.userId == localStorage.getItem('userId')
+}
 
 </script>
 
@@ -140,8 +146,14 @@ const handleClickAction = () => {
           </div>
         </div>
       </div>
-      <div class="follow" v-if="type === 'member' && item.isMaster !== 1" @click="handleClickAction">
-        {{ getActionText() }}
+      <div class="follow" v-if="type === 'member'  && item.isMaster !== 1" @click="handleClickAction">
+        {{ getActionText(item) }}
+      </div>
+      <div class="follow" v-if="type === 'group'" >
+        {{ getActionText(item) }}
+      </div>
+       <div class="follow" v-if="type === 'vip' && !isMe(item)">
+        {{ getActionText(item) }}
       </div>
     </div>
   </div>

@@ -1,12 +1,13 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { getTopicListNew, publishCommunity } from '@/api/home'
 import { Close, ArrowRight } from '@element-plus/icons-vue'
 import { getUrlParam } from '@/utils/getUrlParam'
 import toast from '@/utils/toast'
 
 const router = useRouter()
+const route = useRoute()
 
 
 // 表单数据
@@ -15,6 +16,7 @@ const textareaRef = ref(null)
 const selectedImages = ref([])
 const draggedIndex = ref(null)
 const selectedCommunity = ref(null)
+const previousCommunityId = ref(null) // 记录上一次的社区ID
 const selectedGroup = ref({
   articleCount:null,
   groupName:null,
@@ -69,7 +71,7 @@ const handlePublish = async () => {
   }
   const formData = {
     visibleScope:visibleRange.value,
-    topics:[selectedTopic.value.topicName],
+    topics: selectedTopic.value.topicName ? [selectedTopic.value.topicName] : [],
     content: content.value,
     images: selectedImages.value || [], // 原图
     thumbnailImages:selectedImages.value || [], // 缩略大图图
@@ -218,7 +220,11 @@ const removeSelectedGroup = () => {
 // 选择社区
 const handleSelectCommunity = () => {
   saveFormData()
-  router.push('/communityList?from=release')
+  // 如果当前已经有选中的社区，保存到 localStorage，这样社区列表页可以显示选中状态
+  if (selectedCommunity.value) {
+    localStorage.setItem('selectedCommunity', JSON.stringify(selectedCommunity.value))
+  }
+  router.push('/relesaseCommunityList?from=release')
 }
 
 // 获取选中社区的名称
@@ -257,7 +263,7 @@ const handleMoreTopics = () => {
   saveFormData()
   router.push({
     path: '/topic',
-    query: { from: 'release' }
+    query: { from: 'release',communityId:selectedCommunity.value?.id }
   })
 }
 
@@ -290,14 +296,24 @@ const autoResize = () => {
 const topicList = ref([])
 const fetchTopics = async () => {
   try {
+    const currentCommunityId = getUrlParam('communityId') || selectedCommunity.value?.id
+    
     const res = await getTopicListNew({
       page: 1,
       limit: 9999,
-      communityId:getUrlParam('communityId') || selectedCommunity.value.id
+      communityId: currentCommunityId
     });
     let arrList = res?.data?.content?.data || [];
     topicList.value  = arrList
     .sort((a, b) => b.articleCount - a.articleCount)
+    
+    // 如果社区ID发生变化，清空选中的话题
+    if (previousCommunityId.value !== null && previousCommunityId.value !== currentCommunityId) {
+      clearTopic()
+    }
+    
+    // 更新上一次的社区ID
+    previousCommunityId.value = currentCommunityId
   } catch (e) {
     console.log(e);
     topicList.value = [];
@@ -333,30 +349,85 @@ const initFormData = () => {
   visibleRange.value = formData.visibleRange
   allowComment.value = formData.allowComment == 4 ?  true :false
   
+  // 恢复话题数据（如果有）
+  if (formData.selectedTopic) {
+    selectedTopic.value = {
+      primaryId: formData.selectedTopic.primaryId || formData.selectedTopic.topicId || 0,
+      topicName: formData.selectedTopic.topicName || '',
+      articleCount: formData.selectedTopic.articleCount || null
+    }
+  }
+  
   // 恢复后需要重新调整文本框高度
   setTimeout(autoResize, 100)
 }
 
 // 处理从其他页面返回的数据
 const handleReturnData = () => {
+  // 检查是否从社区列表页返回
+  const fromCommunityList = route.query.from === 'relesaseCommunityList'
+  
   // 处理群组数据
   const groupData = getLocalStorageData('selectedGroup', true)
   if (groupData) {
     selectedGroup.value = groupData
   }
+  // 记录社区变化前的ID
+  const oldCommunityId = selectedCommunity.value?.id
+  let communityChanged = false
   
   // 处理社区数据
-  const communityData = getLocalStorageData('selectedCommunity', true)
-  if (communityData) {
-    selectedCommunity.value = communityData
-    visibleRange.value = 4 // 自动设置可见范围为"跟随社区设置"
+  // 如果从社区列表返回，需要检查 localStorage 中是否还有社区数据
+  // 如果没有，说明用户取消了选中，需要清除当前的社区
+  if (fromCommunityList) {
+    const communityData = localStorage.getItem('selectedCommunity')
+    if (communityData) {
+      try {
+        const newCommunity = JSON.parse(communityData)
+        // 检查社区是否变化
+        if (oldCommunityId !== newCommunity.id) {
+          communityChanged = true
+        }
+        selectedCommunity.value = newCommunity
+        visibleRange.value = 4 // 自动设置可见范围为"跟随社区设置"
+      } catch (error) {
+        console.error('解析社区数据失败:', error)
+      }
+    } else {
+      // localStorage 中没有社区数据，清除当前选中的社区
+      if (oldCommunityId !== null) {
+        communityChanged = true
+      }
+      selectedCommunity.value = null
+      // 如果之前是"跟随社区设置"，恢复为默认的"全部可见"
+      if (visibleRange.value === '4') {
+        visibleRange.value = '99'
+      }
+    }
+    localStorage.removeItem('selectedCommunity')
+  } else {
+    // 从其他页面返回，使用原有逻辑
+    const communityData = getLocalStorageData('selectedCommunity', true)
+    if (communityData) {
+      // 检查社区是否变化
+      if (oldCommunityId !== communityData.id) {
+        communityChanged = true
+      }
+      selectedCommunity.value = communityData
+      visibleRange.value = 4 // 自动设置可见范围为"跟随社区设置"
+    }
   }
   
-  // 处理话题数据
-  const topicData = getLocalStorageData('topicNameObj', true)
-  if (topicData) {
-    selectedTopic.value.primaryId = topicData.primaryId
-    selectedTopic.value.topicName = topicData.topicName
+  // 处理话题数据 - 只有在社区没有变化时才恢复话题
+  if (!communityChanged) {
+    const topicData = getLocalStorageData('topicNameObj', true)
+    if (topicData) {
+      selectedTopic.value.primaryId = topicData.primaryId
+      selectedTopic.value.topicName = topicData.topicName
+    }
+  } else {
+    // 社区变化了，清空话题
+    clearTopic()
   }
 }
 
@@ -377,10 +448,11 @@ const handleUrlParams = () => {
 
 onMounted(() => {
   autoResize()
-  fetchTopics()
   initFormData()
   handleReturnData()
   handleUrlParams()
+  // 在恢复数据后再获取话题列表，确保 communityId 已设置
+  fetchTopics()
 })
 // 计算发布按钮是否禁用
 </script>
@@ -444,7 +516,7 @@ onMounted(() => {
       </el-upload>
 
       <!-- 已选群组显示 -->
-      <div v-if="selectedGroup.groupName" class="selected-group-card" :style="{marginBottom:selectedTopic.primaryId?'20px':'20px'}">
+      <div v-if="selectedGroup.groupName" class="selected-group-card" :style="{marginBottom:selectedTopic.topicName?'20px':'20px'}">
         <div class="group-card-content">
           <img :src="selectedGroup.groupHeadUrl" class="group-avatar" />
           <div class="group-info">
@@ -480,7 +552,7 @@ onMounted(() => {
       </div>
 
       <!-- 话题标签 -->
-      <div class="topic-tag" :class="{ 'has-topic': selectedTopic }" v-if="selectedTopic.primaryId" >
+      <div class="topic-tag" :class="{ 'has-topic': selectedTopic.topicName }" v-if="selectedTopic.topicName" >
         <span class="topic-text">{{ getSelectedTopicName() }}</span>
         <span class="clear-topic-icon" @click="clearTopic">
           <el-icon><Close /></el-icon>
@@ -531,8 +603,6 @@ onMounted(() => {
           </div>
         </div>
       </div>
-
-    
     </div>
 
     <!-- 可见范围抽屉 -->

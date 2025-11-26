@@ -4,6 +4,9 @@
       <img src="@/assets/images/back.png" class="back-img">
     </div>
     <div class="title">{{ title }}</div>
+    <div class="right-slot" v-if="$slots.right">
+      <slot name="right"></slot>
+    </div>
   </div>
 </template>
 
@@ -75,6 +78,12 @@ const goBack = () => {
   color: #000;
   font-weight: 500;
   letter-spacing: 0.96px;
+}
+
+.right-slot {
+  display: flex;
+  align-items: center;
+  margin-left: 12px;
 }
 
 

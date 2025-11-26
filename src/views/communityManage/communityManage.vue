@@ -9,7 +9,7 @@ import memberList from '@/components/communityManage/memberList.vue'
 import groupBindingApplication from '@/components/communityManage/groupBindingApplication.vue'
 import reportedPosts from '@/components/communityManage/reportedPosts.vue'
 import groupManagement from '@/components/communityManage/groupManagement.vue'
-
+import operationLog from '@/components/communityManage/operationLog.vue'
 
 const tabs = [
   { key: 'intro', label: '社区介绍' },
@@ -47,6 +47,9 @@ const tabComponents = {
   },
   'groupManagement': {
     component: groupManagement
+  },
+  'logs':{
+    component: operationLog
   }
 }
 
@@ -146,6 +149,7 @@ const handleEditRequest = (community) => {
             :is="activeComponent"
             v-bind="activeComponentProps"
             @edit="handleEditRequest"
+            @refresh="sidebarRef?.refreshAllCommunities?.()"
           />
           <div v-else class="placeholder">
             <p>模块 {{ activeMenuLabel || activeTab }} 设计中</p>

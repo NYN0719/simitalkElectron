@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { getAllCommunityList, getTopicList, getCommunityListNew } from '@/api/home'
 import { useAuthProvider } from '@/composables/useAuth'
@@ -94,6 +94,13 @@ const handleTopicClick = (topicId) => {
     if (selectedCommunityId.value) {
         fetchcommunityDataList(selectedCommunityId.value, topicId, false)
     }
+    // 滚动话题到可视区
+    if (topicId !== 'all') {
+        const selectedTopic = topicList.value.find(t => t.id === topicId)
+        if (selectedTopic?.name) {
+            scrollTopicToView(selectedTopic.name)
+        }
+    }
 }
 
 // 获取话题列表
@@ -101,6 +108,7 @@ const fetchTopicList = async (communityId) => {
     try {
         topicLoading.value = true
         const params = { communityId }
+        params.limit = 9999
         if (sortField.value) params.sortField = sortField.value
         const response = await getTopicList(params)
         if (response?.data?.content?.data) {
@@ -110,11 +118,39 @@ const fetchTopicList = async (communityId) => {
                     id: topic.primaryId || topic._id,
                     name: topic.topicName
                 }))
+            
+            // 话题列表加载完成后，尝试恢复选中状态
+            await restoreTopicSelection()
         }
     } catch (error) {
         console.error('获取话题列表失败:', error)
     } finally {
         topicLoading.value = false
+    }
+}
+
+// 恢复话题选中状态
+const restoreTopicSelection = async () => {
+    const topicNameObj = localStorage.getItem('topicNameObj')
+    if (topicNameObj) {
+        try {
+            const topicData = JSON.parse(topicNameObj)
+            if (topicData && topicData.topicName) {
+                // 查找对应的话题ID
+                const topic = topicList.value.find(t => t.name === topicData.topicName)
+                if (topic) {
+                    selectedTopicId.value = topic.id
+                    // 等待DOM更新后滚动到可视区
+                    await nextTick()
+                    await nextTick() // 多次 nextTick 确保 DOM 完全渲染
+                    scrollTopicToView(topicData.topicName)
+                }
+                localStorage.removeItem('topicNameObj')
+            }
+        } catch (error) {
+            console.error('恢复话题选中状态失败:', error)
+            localStorage.removeItem('topicNameObj')
+        }
     }
 }
 
@@ -292,6 +328,35 @@ const goTopicPage = ()=>{
     })
 }
 
+// 话题列表容器的ref
+const topicListRef = ref(null)
+
+// 滚动话题到可视区
+const scrollTopicToView = (topicName) => {
+    if (!topicName || !topicListRef.value) return
+
+    // 使用多次nextTick确保DOM完全渲染
+    nextTick(() => {
+        nextTick(() => {
+            // 找到对应的话题元素
+            const topicItems = topicListRef.value?.querySelectorAll('.topic-item')
+            if (!topicItems || topicItems.length === 0) return
+
+            const targetTopic = Array.from(topicItems).find((item) => {
+                return item.textContent.trim() === topicName
+            })
+
+            if (targetTopic && topicListRef.value) {
+                targetTopic.scrollIntoView({
+                    behavior: 'smooth',
+                    inline: 'center',
+                    block: 'nearest'
+                })
+            }
+        })
+    })
+}
+
 onMounted(() => {
     fetchCommunityList()
     fetchAuthList()
@@ -354,7 +419,7 @@ onUnmounted(() => {
         </div>
 
         <div class="community-topic">
-            <div class="topic-list">
+            <div class="topic-list" ref="topicListRef">
                 <div 
                     class="all-topic"
                     :class="{ 'active': selectedTopicId === 'all' }"
@@ -582,6 +647,7 @@ onUnmounted(() => {
     flex: 1;
     overflow-x: auto;
     scrollbar-width: none;
+    scroll-behavior: smooth;
 }
 
 .topic-list::-webkit-scrollbar {

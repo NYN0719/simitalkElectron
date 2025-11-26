@@ -8,7 +8,7 @@ const getSource = () => {
 const checkElectronHasAuth = (router) => {
     const source = getSource()
     const tokenFromUrl = getUrlParam('token')
-    const tokenFromStorage = localStorage.getItem('token')
+    const tokenFromStorage = getSimiClientToken()
     const token = tokenFromUrl || tokenFromStorage
     
     // 客户端
@@ -47,7 +47,11 @@ const checkElectronHasAuth = (router) => {
 }
 const getSimiClientToken = async () => {
     const token = await window.api.getToken?.() || localStorage.getItem('token')
-    localStorage.setItem('token', token)
+    if(token){
+        localStorage.setItem('token', token)
+    }else{
+        localStorage.removeItem('token')
+    }
     return token
 }
 
