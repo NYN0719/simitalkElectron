@@ -63,15 +63,6 @@ const api = {
   openFile: (filePath) => ipcRenderer.invoke('open-file', filePath),
   //开始上传
   startUploadFile: (data) => { ipcRenderer.send('start-upload-file', data) },
-  //H5项目图片上传
-  uploadImageForH5: (data) => {
-    return ipcRenderer.invoke('upload-image-for-h5', {
-      uploadId: data.uploadId || Date.now(),
-      filePath: data.filePath,
-      fileName: data.fileName,
-      chunkSize: data.chunkSize || 5 * 1024 * 1024,
-    });
-  },
   // 渲染进程消息分发
   dispatchRendererMessage: (message) => {
     ipcRenderer.send('dispatch-renderer-message', message);
