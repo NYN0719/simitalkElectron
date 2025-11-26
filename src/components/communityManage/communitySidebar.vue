@@ -108,6 +108,10 @@ onMounted(() => {
 defineExpose({
   refreshCreatedCommunities: () => {
     getMyCreatedCommunities()
+  },
+  refreshAllCommunities: () => {
+    getMyCreatedCommunities()
+    getMyManagedCommunities()
   }
 })
 </script>

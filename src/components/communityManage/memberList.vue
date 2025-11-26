@@ -1,163 +1,314 @@
 <script setup>
-import { computed, onMounted, ref, watch, onUnmounted } from 'vue'
-import { Search, ArrowDown } from '@element-plus/icons-vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { useAsyncData } from '@/api'
+import { computed, onMounted, ref, onUnmounted } from "vue";
+import { Search, ArrowDown } from "@element-plus/icons-vue";
+import { ElMessage, ElMessageBox } from "element-plus";
+import { useAsyncData } from "@/api";
+const emit = defineEmits(['refresh'])
 const props = defineProps({
   communityId: {
     type: [String, Number],
-    default: null
-  }
-})
+    default: null,
+  },
+});
 
-const searchKeyword = ref('')
-const selectedFilter = ref('all')
+const searchKeyword = ref("");
+const selectedFilter = ref("all");
 
-const allMembers = ref([])
-const totalMembers = ref(0)
-const currentPage = ref(1)
-const pageSize = ref(10)
+const allMembers = ref([]);
+const totalMembers = ref(0);
+const currentPage = ref(1);
+const pageSize = ref(10);
 
-const pageSizeOptions = [10, 20, 30, 50]
+const pageSizeOptions = [10, 20, 30, 50];
 
 const filterOptions = [
-  { label: '全部成员', value: 'all' },
-  { label: '拉黑', value: 'blacklist' },
-  { label: '大V', value: 'vip' },
-  { label: '管理员', value: 'admin' }
-]
+  { label: "全部成员", value: "all" },
+  { label: "拉黑", value: "blacklist" },
+  { label: "大V", value: "vip" },
+  { label: "管理员", value: "admin" },
+];
 
-const baseActionOptions = [
-  { label: '拉黑', value: 'blacklist' },
-  { label: '删除', value: 'delete' },
-  { label: '设置大V', value: 'setVip' }
-]
+const baseActionOptions = [{ label: "删除", value: "delete" }];
 
 const getActionOptions = (row) => {
+  const blacklistAction = row?.isBlack
+    ? { label: "移出黑名单", value: "removeBlacklist" }
+    : { label: "拉黑", value: "addBlacklist" };
+  const bigVAction = row?.label
+    ? { label: "移出大V", value: "removeBigV" }
+    : { label: "设置大V", value: "setBigV" };
   const adminAction = row?.isDeputyMaster
-    ? { label: '取消管理员', value: 'cancelAdmin' }
-    : { label: '升级为管理员', value: 'upgradeAdmin' }
-  return [...baseActionOptions, adminAction]
-}
+    ? { label: "取消管理员", value: "cancelAdmin" }
+    : { label: "升级为管理员", value: "upgradeAdmin" };
+  return [blacklistAction, ...baseActionOptions, bigVAction, adminAction];
+};
 
-const paginatedMembers = computed(() => allMembers.value)
+const paginatedMembers = computed(() => allMembers.value);
 
 const handleFilterChange = (value) => {
-  selectedFilter.value = value
-}
+  selectedFilter.value = value;
+  currentPage.value = 1;
+  getMemberList();
+};
 
 const handleAction = (action, member) => {
   switch (action) {
-    case 'blacklist':
-      ElMessageBox.confirm('确定要将该成员拉黑吗？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      })
-        .then(() => {
-          ElMessage.success('已拉黑')
-        })
-        .catch(() => {})
-      break
-    case 'delete':
-      ElMessageBox.confirm('确定要删除该成员吗？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      })
-        .then(() => {
-          ElMessage.success('已删除')
-        })
-        .catch(() => {})
-      break
-    case 'setVip':
-      ElMessage.success('已设置为大V')
-      break
-    case 'upgradeAdmin':
-      ElMessage.success('已升级为管理员')
-      break
-    case 'cancelAdmin':
-      ElMessage.success('已取消管理员')
-      break
+    case "addBlacklist":
+      handleBlacklistAction(member, true);
+      break;
+    case "removeBlacklist":
+      handleBlacklistAction(member, false);
+      break;
+    case "delete":
+      handleDeleteMember(member);
+      break;
+    case "setBigV":
+      handleBigVAction(member, true);
+      break;
+    case "removeBigV":
+      handleBigVAction(member, false);
+      break;
+    case "upgradeAdmin":
+      handleAdminAction(member, 1);
+      break;
+    case "cancelAdmin":
+      handleAdminAction(member, 0);
+      break;
   }
-}
+};
 
 const getRoleLabel = (row) => {
-  const { isDeputyMaster } = row
-  const roleMap = {
-    admin: '管理员',
-    vip: '大V',
-    member: '成员',
-    blacklist: '拉黑'
-  }
-  return isDeputyMaster ? '管理员' : '成员'
-}
+  const { isDeputyMaster } = row;
+  return isDeputyMaster ? "管理员" : "成员";
+};
 
 const handlePageChange = (page) => {
-  currentPage.value = page
-  getMemberList()
-}
+  currentPage.value = page;
+  getMemberList();
+};
 
 const handlePageSizeChange = (size) => {
-  pageSize.value = size
-  currentPage.value = 1
-  getMemberList()
-}
+  pageSize.value = size;
+  currentPage.value = 1;
+  getMemberList();
+};
 
+const handleAdminAction = async (member, isDeputyMaster) => {
+  const targetUserId = member?.userId;
+  const isGrant = isDeputyMaster === 1;
+  const actionLabel = isGrant ? "升级为管理员" : "取消管理员";
+  try {
+    await ElMessageBox.confirm(`确定要${actionLabel}吗？`, "提示", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      type: "warning",
+    });
+
+    const { data } = await useAsyncData("updateUserPermission", {
+      communityId: props.communityId,
+      userId: targetUserId,
+      isDeputyMaster,
+    });
+
+    if (data.resultCode === "200") {
+      ElMessage.success(isGrant ? "已升级为管理员" : "已取消管理员");
+      await getMemberList();
+    } else {
+      throw new Error(data.resultMessage || data.resultMsg || "操作失败");
+    }
+  } catch (error) {
+    if (error === "cancel" || error === "close") {
+      return;
+    }
+    ElMessage.error(error?.message || "操作失败，请稍后重试");
+  }
+};
+
+const handleDeleteMember = async (member) => {
+  const targetUserId = member?.userId;
+  if (!targetUserId) {
+    ElMessage.error("缺少用户信息，无法执行操作");
+    return;
+  }
+
+  try {
+    window.api.reportWindow({
+      isDeleteCommunityUser: true,
+      onlyReponseData: true,
+      callback: async (res) => {
+        const params = {
+          communityId: props.communityId,
+          reasonId: res.reasonId,
+          extendReason: res.extendReason,
+          businessId: targetUserId,
+        };
+        if (res?.reportImages?.length > 0) {
+          params.fileUrl = res.reportImages[0];
+        }
+        const { data } = await useAsyncData('deleteCommunityUser', params);
+        if (data.resultCode === "200") {
+          ElMessage.success("已删除成员");
+          await getMemberList();
+          emit('refresh')
+        }
+      },
+    });
+  } catch (error) {
+    if (error === "cancel" || error === "close") {
+      return;
+    }
+    ElMessage.error(error?.message || "操作失败，请稍后重试");
+  }
+};
+
+const handleBlacklistAction = async (member, isAdd) => {
+  const targetUserId = member?.userId;
+  if (!targetUserId) {
+    ElMessage.error("缺少用户信息，无法执行操作");
+    return;
+  }
+
+  try {
+    const actionLabel = isAdd ? "拉黑" : "移出黑名单";
+    const apiName = isAdd ? "addBlackList" : "removeBlackList";
+
+    if (!isAdd) {
+      await ElMessageBox.confirm(`确定要${actionLabel}该成员吗？`, "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning",
+      });
+      const params = {
+        communityId: props.communityId,
+        blackUserId: targetUserId,
+      };
+      const { data } = await useAsyncData(apiName, params);
+      if (data.resultCode === "200") {
+        ElMessage.success(isAdd ? "已拉黑" : "已移出黑名单");
+        await getMemberList();
+      }
+    } else {
+      window.api.reportWindow({
+        isBlack: true,
+        onlyReponseData: true,
+        callback: async (res) => {
+          const params = {
+            communityId: props.communityId,
+            reasonId: res.reasonId,
+            extendReason: res.extendReason,
+            blackUserId: targetUserId,
+          };
+          if (res?.reportImages?.length > 0) {
+            params.fileUrl = res.reportImages[0];
+          }
+          const { data } = await useAsyncData(apiName, params);
+          if (data.resultCode === "200") {
+            ElMessage.success("已拉黑");
+            await getMemberList();
+          }
+        },
+      });
+    }
+  } catch (error) {
+    if (error === "cancel" || error === "close") {
+      return;
+    }
+    ElMessage.error(error?.message || "操作失败，请稍后重试");
+  }
+};
+
+const handleBigVAction = async (member, isSet) => {
+  const targetUserId = member?.userId;
+  if (!targetUserId) {
+    ElMessage.error("缺少用户信息，无法执行操作");
+    return;
+  }
+
+  try {
+    const actionLabel = isSet ? "设置大V" : "移出大V";
+    await ElMessageBox.confirm(`确定要${actionLabel}吗？`, "提示", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      type: "warning",
+    });
+
+    const apiName = isSet ? "addCommunityBigV" : "removeCommunityBigV";
+    const params = {
+      communityId: props.communityId,
+    };
+    if (isSet) {
+      params.userIdList = [targetUserId];
+    } else {
+      params.userId = targetUserId;
+    }
+    const { data } = await useAsyncData(apiName, params);
+
+    if (data.resultCode === "200") {
+      ElMessage.success(isSet ? "已设置为大V" : "已移出大V");
+      await getMemberList();
+    } else {
+      throw new Error(data.resultMessage || data.resultMsg || "操作失败");
+    }
+  } catch (error) {
+    if (error === "cancel" || error === "close") {
+      return;
+    }
+    ElMessage.error(error?.message || "操作失败，请稍后重试");
+  }
+};
 
 const filterTypeMap = {
   all: 4,
   vip: 1,
   admin: 2,
-  blacklist: 3
-}
+  blacklist: 3,
+};
 
 const getMemberList = async () => {
   if (!props.communityId) {
-    return
+    return;
   }
 
   const params = {
     id: props.communityId,
     pageNum: currentPage.value,
     pageSize: pageSize.value,
-    type: filterTypeMap[selectedFilter.value] || 4
-  }
+    type: filterTypeMap[selectedFilter.value] || 4,
+  };
 
-  const keyword = searchKeyword.value.trim()
+  const keyword = searchKeyword.value.trim();
   if (keyword) {
-    params.content = keyword
+    params.content = keyword;
   }
 
   try {
-    const { data } = await useAsyncData('getCommunityUserListAll', params)
-    if (data.resultCode === '200') {
-      const list = data.content?.list || data.content?.data?.list || []
-      const total = data.content?.total || data.content?.data?.total || 0
-      allMembers.value = Array.isArray(list) ? list : []
-      totalMembers.value = Number(total) || 0
+    const { data } = await useAsyncData("getCommunityUserListAll", params);
+    if (data.resultCode === "200") {
+      const list = data.content?.list || data.content?.data?.list || [];
+      const total = data.content?.total || data.content?.data?.total || 0;
+      allMembers.value = Array.isArray(list) ? list : [];
+      totalMembers.value = Number(total) || 0;
     }
   } catch (error) {
-    console.error('Failed to fetch member list', error)
+    console.error("Failed to fetch member list", error);
   }
-}
+};
 const handlTableHight = () => {
-  tableHight.value = window.innerHeight - 250 + 'px'
-} 
+  tableHight.value = window.innerHeight - 250 + "px";
+};
 const getMemberListSearch = () => {
-  currentPage.value = 1
-  getMemberList()
-}
-const tableHight = ref('300px')
+  currentPage.value = 1;
+  getMemberList();
+};
+const tableHight = ref("300px");
 onMounted(() => {
-  getMemberList()
-  handlTableHight()
-  window.addEventListener('resize', handlTableHight)
-})
+  getMemberList();
+  handlTableHight();
+  window.addEventListener("resize", handlTableHight);
+});
 onUnmounted(() => {
-  window.removeEventListener('resize', handlTableHight)
-})
-
+  window.removeEventListener("resize", handlTableHight);
+});
 </script>
 
 <template>
@@ -165,7 +316,7 @@ onUnmounted(() => {
     <div class="member-list__header">
       <h2 class="member-list__title">全部成员</h2>
     </div>
-    
+
     <div class="member-list__toolbar">
       <div class="toolbar__left">
         <el-input
@@ -180,7 +331,7 @@ onUnmounted(() => {
           </template>
         </el-input>
       </div>
-      
+
       <div class="toolbar__right">
         <el-select
           v-model="selectedFilter"
@@ -199,7 +350,11 @@ onUnmounted(() => {
     </div>
 
     <div class="member-list__table">
-      <el-table :data="paginatedMembers" style="width: 100%" :height="tableHight">
+      <el-table
+        :data="paginatedMembers"
+        style="width: 100%"
+        :height="tableHight"
+      >
         <el-table-column label="头像" width="80" align="center">
           <template #default="{ row }">
             <div class="avatar-cell">
@@ -208,21 +363,27 @@ onUnmounted(() => {
                 :src="row.userHeadUrl"
                 :size="40"
               />
-              <el-avatar v-else :size="40" :style="{ backgroundColor: '#f0f2f7' }">
-                <span class="avatar-placeholder">{{ row.name?.charAt(0) || 'U' }}</span>
+              <el-avatar
+                v-else
+                :size="40"
+                :style="{ backgroundColor: '#f0f2f7' }"
+              >
+                <span class="avatar-placeholder">{{
+                  row.name?.charAt(0) || "U"
+                }}</span>
               </el-avatar>
             </div>
           </template>
         </el-table-column>
-        
+
         <el-table-column label="昵称" prop="userNick" min-width="120" />
-        
+
         <el-table-column label="ID" prop="id" min-width="150">
           <template #default="{ row }">
             <span class="member-id">{{ row.userId }}</span>
           </template>
         </el-table-column>
-        
+
         <el-table-column label="角色" width="100" align="center">
           <template #default="{ row }">
             <span class="role-badge" :class="`role-badge--${row.role}`">
@@ -230,7 +391,7 @@ onUnmounted(() => {
             </span>
           </template>
         </el-table-column>
-        
+
         <el-table-column label="操作" width="120" align="center">
           <template #default="{ row }">
             <el-dropdown @command="(cmd) => handleAction(cmd, row)">
@@ -338,7 +499,7 @@ onUnmounted(() => {
 }
 
 .member-id {
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
   font-size: 13px;
   color: #5a5e7a;
 }
@@ -415,4 +576,3 @@ onUnmounted(() => {
   color: #409eff;
 }
 </style>
-
