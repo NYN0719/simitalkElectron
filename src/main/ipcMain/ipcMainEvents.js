@@ -1,4 +1,4 @@
-import { app, dialog, ipcMain, shell } from 'electron'
+import { app, dialog, ipcMain, shell, BrowserWindow } from 'electron'
 import path from 'path'
 import https from 'https'
 import {getSearchWindow, myWindow, searchWindow,updateUnreadCount} from '../index'
@@ -413,6 +413,77 @@ ipcMain.on("_stat",(e,data)=>{
 ipcMain.on("messageToMain", (e, data) => {
   if (data.type) {
     notifyRenderer(data.type,data?.data);
+  }
+});
+ipcMain.on("dispatch-renderer-message", (event, message) => {
+  const {
+    channel,
+    payload,
+    target = {},
+    broadcast = false,
+    includeSender = false,
+    fallbackToMain = true,
+  } = message || {};
+
+  if (!channel) {
+    console.warn("dispatch-renderer-message requires a channel", message);
+    return;
+  }
+
+  const delivered = new Set();
+  const sendToWebContents = (webContents) => {
+    if (!webContents || webContents.isDestroyed()) return;
+    if (delivered.has(webContents.id)) return;
+    delivered.add(webContents.id);
+    webContents.send(channel, payload);
+  };
+
+  if (broadcast) {
+    BrowserWindow.getAllWindows().forEach((win) => {
+      if (win && !win.isDestroyed()) {
+        sendToWebContents(win.webContents);
+      }
+    });
+  } else {
+    const { name, id } = target;
+
+    if (name) {
+      const names = Array.isArray(name) ? name : [name];
+      names.forEach((windowName) => {
+        if (windowName === "main" || windowName === "myWindow") {
+          if (myWindow && !myWindow.isDestroyed()) {
+            sendToWebContents(myWindow.webContents);
+          }
+          return;
+        }
+        const win = windowManager.getWindow(windowName);
+        if (win && !win.isDestroyed()) {
+          sendToWebContents(win.webContents);
+        }
+      });
+    }
+
+    if (typeof id !== "undefined") {
+      const ids = Array.isArray(id) ? id : [id];
+      ids.forEach((windowId) => {
+        const numericId = Number(windowId);
+        if (Number.isNaN(numericId)) return;
+        const win = BrowserWindow.fromId(numericId);
+        if (win && !win.isDestroyed()) {
+          sendToWebContents(win.webContents);
+        }
+      });
+    }
+  }
+
+  if (includeSender) {
+    sendToWebContents(event.sender);
+  }
+
+  if (delivered.size === 0 && fallbackToMain) {
+    if (myWindow && !myWindow.isDestroyed()) {
+      sendToWebContents(myWindow.webContents);
+    }
   }
 });
 ipcMain.on("sendMessageToWindowByName", (e, data) => {

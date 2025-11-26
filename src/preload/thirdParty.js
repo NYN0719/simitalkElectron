@@ -27,12 +27,16 @@ const thirdPartyAPI = {
     });
   },
   reportWindow: async (data) => {
-    const { callback } = data;
-    const res = await ipcRenderer.invoke('report-window', data);
-    if (callback && typeof callback === 'function') {
-      callback(res);
-    }
-    return;
+    const { callback,...rest } = data;
+    ipcRenderer.send('report-window', rest);
+    const responseHandler = (event, response) => {
+      if (callback && typeof callback === 'function') {
+        callback(response);
+      }
+      // 移除事件监听器，避免内存泄漏
+      ipcRenderer.removeListener('report-window-response', responseHandler);
+    };
+    ipcRenderer.on('report-window-response', responseHandler);
   },
 }
 

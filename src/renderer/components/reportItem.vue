@@ -134,7 +134,22 @@ const submit = async () => {
     if (imgList.value.length == 0) {
       delete data.reportImages;
     }
-    
+    // 只返回响应数据，不调用API
+    if(props.nowSession.onlyReponseData){
+      const reasonItem = reasonIdList.find(item => item.name === reportName.value);
+      if (reasonItem) {
+        data.reasonId = reasonItem.value;
+      }
+      window.api.dispatchRendererMessage({
+        channel: 'report-window-response',
+        payload: JSON.parse(JSON.stringify(data)),
+        target: { name: 'third-party-admin' },
+        includeSender: false,
+        fallbackToMain: true,
+      });
+      cancle();
+      return
+    }
     // 根据是否为子社区帖子选择接口
     let apiName;
     if (props.nowSession.thirdType == 2 && props.nowSession.isSubCommunity) {

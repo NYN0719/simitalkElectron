@@ -46,12 +46,10 @@ onMounted(() => {
     const sessionPic = urlParams.get('sessionPic');
     const isSubCommunity = urlParams.get('isSubCommunity');
     const communityId = urlParams.get('communityId');
-    
     // 黑名单
     const isBlack = urlParams.get('isBlack');
-    if(isBlack) {
-      title.value = getI18nPath("blackTitle");
-    }
+    // 不调用接口，只返回数据
+    const onlyReponseData = urlParams.get('onlyReponseData');
     if (thirdType && thirdID) {
       nowSession.value = {
         thirdType: parseInt(thirdType),
@@ -60,6 +58,13 @@ onMounted(() => {
         isSubCommunity: isSubCommunity === 'true', // 字符串转布尔值
         communityId: communityId || '' // 子社区ID
       };
+    }
+    if(isBlack) {
+      title.value = getI18nPath("blackTitle");
+    }
+    if(onlyReponseData) {
+      // 只显示回复数据的逻辑
+      Object.assign(nowSession.value, { onlyReponseData });
     }
   }
 });
