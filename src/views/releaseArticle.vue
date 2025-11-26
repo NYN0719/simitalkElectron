@@ -29,6 +29,7 @@ const selectedTopic = ref({
 const visibleRange = ref('99') // 可见范围：all, self, friends, fans
 const visibleRangeDrawer = ref(false) // 可见范围抽屉
 const allowComment = ref(true)
+const isPublishing = ref(false) // 发布中状态
 
 // 可见范围选项（根据是否选择社区动态变化）
 const visibleRangeOptions = computed(() => {
@@ -69,24 +70,35 @@ const handlePublish = async () => {
     toast('请选择发布位置')
     return
   }
-  const formData = {
-    visibleScope:visibleRange.value,
-    topics: selectedTopic.value.topicName ? [selectedTopic.value.topicName] : [],
-    content: content.value,
-    images: selectedImages.value || [], // 原图
-    thumbnailImages:selectedImages.value || [], // 缩略大图图
-    reduceImages:selectedImages.value || [], // 缩略图
-    communityId:selectedCommunity.value?.id || null, // 社区id
-    groupId:selectedGroup.value?.id || null, //推荐群聊的id
-    publishBlog:allowComment.value?4:null,
+  
+  if(isPublishing.value) return // 防止重复提交
+  
+  try {
+    isPublishing.value = true
+    const formData = {
+      visibleScope:visibleRange.value,
+      topics: selectedTopic.value.topicName ? [selectedTopic.value.topicName] : [],
+      content: content.value,
+      images: selectedImages.value || [], // 原图
+      thumbnailImages:selectedImages.value || [], // 缩略大图图
+      reduceImages:selectedImages.value || [], // 缩略图
+      communityId:selectedCommunity.value?.id || null, // 社区id
+      groupId:selectedGroup.value?.id || null, //推荐群聊的id
+      publishBlog:allowComment.value?4:null,
+    }
+    const res = await publishCommunity(formData);
+    if(res.data.resultCode == 200){
+      toast('发布成功')
+      // 发布成功后清除表单数据
+      localStorage.removeItem('releaseFormData')
+      router.push('/')
+    }
+  } catch (error) {
+    console.error('发布失败:', error)
+    toast('发布失败，请重试')
+  } finally {
+    isPublishing.value = false
   }
-  const res = await publishCommunity(formData);
-  if(res.data.resultCode == 200){
-    toast('发布成功')
-    router.push('/')
-  }
-  // 发布成功后清除表单数据
-  localStorage.removeItem('releaseFormData')
 }
 
 // 处理文件选择变化（el-upload 的 onChange 事件）
@@ -463,7 +475,15 @@ onMounted(() => {
     <div class="header">
       <img src="@/assets/images/back.png" class="back-icon" @click="goBack" />
       <div class="title">发布内容</div>
-      <el-button class="publish-btn" type="primary" @click="handlePublish" :disabled="!content">发布</el-button>
+      <el-button 
+        class="publish-btn" 
+        type="primary" 
+        @click="handlePublish" 
+        :disabled="!content || isPublishing"
+        :loading="isPublishing"
+      >
+        {{ isPublishing ? '发布中...' : '发布' }}
+      </el-button>
     </div>
 
     <!-- 内容区域 -->
