@@ -1,6 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useAsyncData } from '@/api'
+import { ArrowDown } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 const props = defineProps({
   communityId: {
     type: [String, Number],
@@ -12,7 +14,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['edit'])
+const emit = defineEmits(['edit', 'refresh'])
 
 const statusOptions = {
   0: '草稿',
@@ -32,6 +34,44 @@ const websiteSwitchLabel = computed(() =>
 
 const handleEdit = () => {
   emit('edit', { ...communityData.value })
+}
+
+const handleUnbind = async () => {
+  if (!props.communityId) {
+    ElMessage.error('缺少社区信息，无法解绑')
+    return
+  }
+
+  try {
+    await ElMessageBox.confirm('确定要解绑该社区吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+
+    const { data } = await useAsyncData('deleteCommunity', { id: props.communityId })
+
+    if (data.resultCode === '200') {
+      ElMessage.success('已成功解绑社区')
+      emit('refresh')
+      communityData.value = {}
+    } else {
+      throw new Error(data.resultMessage || data.resultMsg || '解绑失败')
+    }
+  } catch (error) {
+    if (error === 'cancel' || error === 'close') {
+      return
+    }
+    ElMessage.error(error?.message || '操作失败，请稍后重试')
+  }
+}
+
+const handleManageCommand = (command) => {
+  if (command === 'edit') {
+    handleEdit()
+  } else if (command === 'unbind') {
+    handleUnbind()
+  }
 }
 
 const getCommunityInfo = async () => {
@@ -59,16 +99,23 @@ watch(() => props.communityId, (value) => {
   <div class="community-intro">
     <div class="community-intro__header">
       <h2 class="community-intro__title">社区介绍</h2>
-      <el-button
+      <el-dropdown
         v-if="canEdit"
-        class="community-intro__edit"
-        size="small"
-        type="primary"
-        text
-        @click="handleEdit"
+        trigger="click"
+        class="community-intro__manage"
+        @command="handleManageCommand"
       >
-        编辑
-      </el-button>
+        <span class="manage-trigger">
+          管理
+          <el-icon class="manage-trigger__icon"><ArrowDown /></el-icon>
+        </span>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="edit">编辑</el-dropdown-item>
+            <el-dropdown-item command="unbind">解绑</el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
     </div>
     <div class="community-intro__body">
       <div class="intro-item">
@@ -192,10 +239,29 @@ watch(() => props.communityId, (value) => {
   color: #1b1d29;
 }
 
-.community-intro__edit {
-  font-size: 14px;
-  font-weight: 500;
-  color: #1e80ff;
+.community-intro__manage {
+  .manage-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #1e80ff;
+    cursor: pointer;
+    background: rgba(30, 128, 255, 0.1);
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .manage-trigger__icon {
+    font-size: 12px;
+  }
+
+  .manage-trigger:hover {
+    background: rgba(30, 128, 255, 0.18);
+    color: #0f5ad1;
+  }
 }
 
 .community-intro__body {

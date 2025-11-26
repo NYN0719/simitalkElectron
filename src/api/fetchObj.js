@@ -263,6 +263,14 @@ export default {
     method: 'get',
     authUrl: `${authPrefix}/community/selectCommunityUserPage`
   },
+  getOperationLogList:{
+    method: 'get',
+    authUrl: `${authPrefix}/community/getCommunityLogPage`
+  },
+  getOperatorList:{
+    method: 'get',
+    authUrl: `${authPrefix}/community/getCommunityLogOperator`
+  },
   // 更新用户权限
   updateUserPermission: {
     method: 'post',
@@ -308,4 +316,9 @@ export default {
     method: 'post',
     authUrl: `${authPrefix}/community/deleteCommunity`
   },
+  //删除社区
+  deleteCommunity:{
+    method: 'post',
+    authUrl: `${authPrefix}/community/deleteCommunity`
+  }
 }

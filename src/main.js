@@ -86,5 +86,15 @@ initOssBaseUrl().finally(() => {
     })
     
     app.mount('#app')
+    
+    // 监听来自 Electron 主进程的导航消息
+    window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'navigate-to-article') {
+            const { articleId } = event.data;
+            router.push(`/articledetail/${articleId}`).catch(err => {
+                console.error('路由跳转失败:', err);
+            });
+        }
+    });
 })
 
