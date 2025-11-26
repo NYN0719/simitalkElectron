@@ -316,9 +316,4 @@ export default {
     method: 'post',
     authUrl: `${authPrefix}/community/deleteCommunity`
   },
-  //删除社区
-  deleteCommunity:{
-    method: 'post',
-    authUrl: `${authPrefix}/community/deleteCommunity`
-  }
 }
