@@ -51,7 +51,9 @@ const {
     handleActionReport,
     executeReport,
     closeReportMenu,
-    getCurrentUserId
+    getCurrentUserId,
+    // 转发功能相关
+    handleActionForward
 } = useAction()
 
 // 评论输入框相关
@@ -165,6 +167,9 @@ const handleAction = async (actionType) => {
       break
     case 'forward':
       // 处理转发逻辑
+      if (detail.value) {
+        handleActionForward(detail.value)
+      }
       break
     default:
       // 未知操作

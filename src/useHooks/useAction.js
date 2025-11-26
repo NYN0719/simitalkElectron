@@ -475,34 +475,65 @@ export default function useAction() {
 
     // 转发帖子到pc
     const handleActionForward = (item) => {
-        // 只在 PC 登录模式下支持转发
-        if (source === SOURCE.INTERNATIONAL_SIMITALK_ELECTRON && token) {
-            // H5 调用转发窗口
-            const forwardApis = [
-                window.thirdPartyAPI?.forwardWindow,
-                window.api?.forwardWindow
-            ]
-            
-            const availableApi = forwardApis.find(api => typeof api === 'function')
-            if (availableApi) {
-                try {
-                    availableApi({
-                        msgList: [{
-                            msgType: 70,
-                            msgContent: JSON.stringify({
-                                content: `${window.location.origin}/h5/community/articledetail/${item.articleId}`,
-                                name: item.title || item.content?.substring(0, 50) + '...',
-                                logo: item.userHeadUrl || item.thumbnailImages?.[0]
-                            }),
-                            clientMsgID: `article_${item.articleId}_${Date.now()}`,
-                            msgTime: Date.now()
-                        }],
-                        type: 'single'
-                    })
-                } catch (error) {
-                    console.error('打开转发窗口失败:', error)
+        switch (source) {
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON:
+                if (token) {
+                    // PC登录 - H5 调用转发窗口
+                    const forwardApis = [
+                        window.thirdPartyAPI?.forwardWindow,
+                        window.api?.forwardWindow
+                    ]
+                    
+                    const availableApi = forwardApis.find(api => typeof api === 'function')
+                    if (availableApi) {
+                        try {
+                            availableApi({
+                                msgList: [{
+                                    msgType: 70,
+                                    msgContent: JSON.stringify({
+                                        content: `${window.location.origin}/h5/community/articledetail/${item.articleId}`,
+                                        name: item.title || item.content?.substring(0, 50) + '...',
+                                        logo: item.userHeadUrl || item.thumbnailImages?.[0]
+                                    }),
+                                    clientMsgID: `article_${item.articleId}_${Date.now()}`,
+                                    msgTime: Date.now()
+                                }],
+                                type: 'single'
+                            })
+                        } catch (error) {
+                            console.error('打开转发窗口失败:', error)
+                        }
+                    }
                 }
-            }
+                break
+            case SOURCE.INTERNATIONAL_SIMITALK_ELECTRON_GUEST:
+                // PC游客模式转发逻辑：进入详情页，再次点击弹登录窗口
+                {
+                    const currentRoute = router.currentRoute.value
+                    if (currentRoute.name === 'articledetail' && currentRoute.params.id === item.articleId) {
+                        // 已在详情页，弹出登录窗口
+                        showLoginDialog()
+                    } else {
+                        // 不在详情页，先跳转到详情页
+                        router.push(`/articledetail/${item.articleId}`)
+                    }
+                }
+                break
+            default:
+                // 其他渠道（ChainlessApp内嵌，Chainless官网，海外官网，app内嵌）转发逻辑
+                // 进入详情页，再次点击后进入落地页
+                {
+                    const currentRoute = router.currentRoute.value
+                    if (currentRoute.name === 'articledetail' && currentRoute.params.id === item.articleId) {
+                        // 已在详情页，跳转到落地页
+                        const landingUrl = `${window.location.origin}/h5/community/articledetail/${item.articleId}`
+                        window.open(landingUrl, '_blank')
+                    } else {
+                        // 不在详情页，先跳转到详情页
+                        router.push(`/articledetail/${item.articleId}`)
+                    }
+                }
+                break
         }
     }
 
