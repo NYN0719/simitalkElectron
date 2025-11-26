@@ -2,7 +2,7 @@
   <div class="report-window">
     <div class="toolbar">
       <div class="toolbar-center">
-        <span class="title">{{ getI18nPath("title") }}</span>
+        <span class="title">{{ title }}</span>
       </div>
     </div>
     <reportItem
@@ -19,14 +19,15 @@ import { ref, onMounted } from "vue";
 import reportItem from "@/components/reportItem.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
-
+const title = ref(getI18nPath("title"))
 // 从 URL 查询参数获取会话数据
 const nowSession = ref({
   thirdType: 0, // 0:用户 1:群组 2:社区内容
   thirdID: "", // 被举报对象的ID
   sessionPic: "",
   isSubCommunity: false, // 是否为子社区帖子
-  communityId: "" // 子社区ID
+  communityId: "", // 子社区ID
+  title: "" // 举报来源标题
 });
 
 onMounted(() => {
@@ -45,7 +46,11 @@ onMounted(() => {
     const sessionPic = urlParams.get('sessionPic');
     const isSubCommunity = urlParams.get('isSubCommunity');
     const communityId = urlParams.get('communityId');
-    
+    // 黑名单
+    const isBlack = urlParams.get('isBlack');
+    const isDeleteCommunityUser = urlParams.get('isDeleteCommunityUser');
+    // 不调用接口，只返回数据
+    const onlyReponseData = urlParams.get('onlyReponseData');
     if (thirdType && thirdID) {
       nowSession.value = {
         thirdType: parseInt(thirdType),
@@ -54,6 +59,18 @@ onMounted(() => {
         isSubCommunity: isSubCommunity === 'true', // 字符串转布尔值
         communityId: communityId || '' // 子社区ID
       };
+    }
+    if(isBlack) {
+      title.value = getI18nPath("blackTitle");
+    }
+
+    if(isDeleteCommunityUser) {
+      title.value = getI18nPath("deleteCommunityUserTitle");
+    }
+    
+    if(onlyReponseData) {
+      // 只显示回复数据的逻辑
+      Object.assign(nowSession.value, { onlyReponseData });
     }
   }
 });

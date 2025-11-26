@@ -746,6 +746,7 @@ export default {
           confirm: "确定",
           reportReasonTips: "请填写详细投诉原因（2-1000字）",
           submitting: "提交中...",
+          singleImageLimit: "仅支持上传一张图片",
         },
         SaveFileDialog: {
           title: "提示",
@@ -1414,6 +1415,8 @@ export default {
         },
         reportNoticeWindow: {
           title: "举报",
+          blackTitle: "添加黑名单",
+          deleteCommunityUserTitle: "成员管理",
         },
         newMessageManageWindow: {
           title: "欢迎语设置",

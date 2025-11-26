@@ -754,6 +754,7 @@ export default {
           confirm: "確定",
           reportReasonTips: "請填寫詳細投訴原因（2-1000字）",
           submitting: "提交中...",
+          singleImageLimit: "僅支援上傳一張圖片",
         },
         SaveFileDialog: {
           //保存視窗
@@ -1419,6 +1420,8 @@ export default {
         },
         reportNoticeWindow: {
           title: "舉報",
+          blackTitle: "加入黑名單",
+          deleteCommunityUserTitle: "成員管理",
         },
         newMessageManageWindow: {
           title: "歡迎語設置",

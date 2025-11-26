@@ -134,7 +134,22 @@ const submit = async () => {
     if (imgList.value.length == 0) {
       delete data.reportImages;
     }
-    
+    // 只返回响应数据，不调用API
+    if(props.nowSession.onlyReponseData){
+      const reasonItem = reasonIdList.find(item => item.name === reportName.value);
+      if (reasonItem) {
+        data.reasonId = reasonItem.value;
+      }
+      window.api.dispatchRendererMessage({
+        channel: 'report-window-response',
+        payload: JSON.parse(JSON.stringify(data)),
+        target: { name: 'third-party-admin' },
+        includeSender: false,
+        fallbackToMain: true,
+      });
+      cancle();
+      return
+    }
     // 根据是否为子社区帖子选择接口
     let apiName;
     if (props.nowSession.thirdType == 2 && props.nowSession.isSubCommunity) {
@@ -168,6 +183,7 @@ const submit = async () => {
   }
 };
 const imgList = ref([]);
+const imageLimit = computed(() => (props.nowSession.onlyReponseData ? 1 : 99));
 const handleSuccess = async (response) => {
   imgList.value.push(response.content.thumbnailList[0].fileThumbnailUrl);
 };
@@ -178,6 +194,11 @@ const handleRemove = async (response) => {
   );
   if (index !== -1) {
     imgList.value.splice(index, 1);
+  }
+};
+const handleExceed = () => {
+  if (props.nowSession.onlyReponseData) {
+    createMessage(getI18nPath("singleImageLimit"));
   }
 };
 const dialogVisible = ref(false);
@@ -235,6 +256,8 @@ onMounted(async () => {
             :on-success="handleSuccess"
             @remove="handleRemove"
             :on-preview="handlepreview"
+            :limit="imageLimit"
+            :on-exceed="handleExceed"
           >
             <el-icon>
               <Plus />
@@ -254,7 +277,7 @@ onMounted(async () => {
         {{ loading ? getI18nPath("submitting") : getI18nPath("confirm") }}
       </el-button>
     </div>
-    <el-dialog v-model="dialogVisible">
+    <el-dialog v-model="dialogVisible" width="80%">
       <div class="dialogImg">
         <img w-full :src="dialogImageUrl" alt="Preview Image" />
       </div>

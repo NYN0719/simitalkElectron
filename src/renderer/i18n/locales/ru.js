@@ -754,6 +754,7 @@ export default {
             confirm: "Подтвердить",
             reportReasonTips: "Пожалуйста, заполните подробную причину жалобы (2-1000 символов)",
             submitting: "Отправка...",
+            singleImageLimit: "Можно загрузить только одно изображение",
           },
           SaveFileDialog: {
             title: "Подсказка",
@@ -1409,6 +1410,8 @@ export default {
         },
         reportNoticeWindow: {
           title: "Пожаловки",
+          blackTitle: "Добавить в черный список",
+          deleteCommunityUserTitle: "Управление участниками",
         },
         newMessageManageWindow: {
           title: "Настройки приветствия",

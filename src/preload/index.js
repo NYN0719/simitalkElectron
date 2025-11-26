@@ -72,6 +72,10 @@ const api = {
       chunkSize: data.chunkSize || 5 * 1024 * 1024,
     });
   },
+  // 渲染进程消息分发
+  dispatchRendererMessage: (message) => {
+    ipcRenderer.send('dispatch-renderer-message', message);
+  },
   //取消上传
   cancleUploadFile: (data) => ipcRenderer.send('cancle-upload-file', data),
   //暂停上传
