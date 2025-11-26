@@ -256,6 +256,16 @@ export async function handleOfflineMessage(message) {
         console.error('Error parsing call offline data:', e);
     }
 
+    const oldData = await ChatManager.getChatDataByClientMsgID(message.messageBody.recordID);
+    if (oldData && oldData.msgContent) {
+        const d = JSON.parse(oldData.msgContent);
+        if (d.callState && d.callState > callData.callState) {
+            // 旧数据的通话状态大于新数据的通话状态，忽略新数据
+            console.log('offline old voice status skip', callData.callState, d.callState);
+            return;
+        }
+    }
+    
     if (callData.callState == 1) {
         const isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
         if (isSelf || voiceCall) {
@@ -264,15 +274,7 @@ export async function handleOfflineMessage(message) {
         offlineCall.openVoiceWindow();
         voiceCall = offlineCall;
     } else if (callData.callState >= 2) {
-        const oldData = await ChatManager.getChatDataByClientMsgID(message.messageBody.recordID);
-        if (oldData && oldData.msgContent) {
-            const d = JSON.parse(oldData.msgContent);
-            if (d.callState && d.callState > callData.callState) {
-                // 旧数据的通话状态大于新数据的通话状态，忽略新数据
-                console.log('offline old voice status skip', callData.callState, d.callState);
-                return;
-            }
-        }
+        
         offlineCall.originMessage = message;
         await offlineCall.updateLocalData(callData);
         offlineCall.window && offlineCall.window.destroy();
