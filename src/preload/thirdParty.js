@@ -29,6 +29,9 @@ const thirdPartyAPI = {
   reportWindow: (data) => {
     ipcRenderer.send('report-window', data)
   },
+  forwardWindow: (data) => {
+    ipcRenderer.send('forward-window', data)
+  },
 
 }
 
