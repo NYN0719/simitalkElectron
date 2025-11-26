@@ -146,6 +146,7 @@ const handleEditRequest = (community) => {
             :is="activeComponent"
             v-bind="activeComponentProps"
             @edit="handleEditRequest"
+            @refresh="sidebarRef?.refreshAllCommunities?.()"
           />
           <div v-else class="placeholder">
             <p>模块 {{ activeMenuLabel || activeTab }} 设计中</p>
