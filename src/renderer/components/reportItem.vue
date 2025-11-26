@@ -183,6 +183,7 @@ const submit = async () => {
   }
 };
 const imgList = ref([]);
+const imageLimit = computed(() => (props.nowSession.onlyReponseData ? 1 : 99));
 const handleSuccess = async (response) => {
   imgList.value.push(response.content.thumbnailList[0].fileThumbnailUrl);
 };
@@ -193,6 +194,11 @@ const handleRemove = async (response) => {
   );
   if (index !== -1) {
     imgList.value.splice(index, 1);
+  }
+};
+const handleExceed = () => {
+  if (props.nowSession.onlyReponseData) {
+    createMessage(getI18nPath("singleImageLimit"));
   }
 };
 const dialogVisible = ref(false);
@@ -250,6 +256,8 @@ onMounted(async () => {
             :on-success="handleSuccess"
             @remove="handleRemove"
             :on-preview="handlepreview"
+            :limit="imageLimit"
+            :on-exceed="handleExceed"
           >
             <el-icon>
               <Plus />
@@ -269,7 +277,7 @@ onMounted(async () => {
         {{ loading ? getI18nPath("submitting") : getI18nPath("confirm") }}
       </el-button>
     </div>
-    <el-dialog v-model="dialogVisible">
+    <el-dialog v-model="dialogVisible" width="80%">
       <div class="dialogImg">
         <img w-full :src="dialogImageUrl" alt="Preview Image" />
       </div>

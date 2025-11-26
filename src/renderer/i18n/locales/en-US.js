@@ -764,6 +764,7 @@ export default {
           confirm: "Confirm",
           reportReasonTips: "Please fill in the detailed complaint reason (2-1000 characters)",
           submitting: "Submitting...",
+          singleImageLimit: "Only one image can be uploaded",
         },
         SaveFileDialog: {
           title: "Tips",
