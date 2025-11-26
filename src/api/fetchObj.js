@@ -301,7 +301,17 @@ export default {
     method: 'post',
     authUrl: `${authPrefix}/community/deleteCommunityUser`
   },
-  //删除社区
+  // 加入社区
+  joinCommunity:{
+    method: 'post',
+    authUrl: `${authPrefix}/community/joinCommunity`
+  },
+  // 退出社区
+  quitCommunity:{
+    method: 'post',
+    authUrl: `${authPrefix}/community/quitCommunity`
+  },
+  // 解散社区
   deleteCommunity:{
     method: 'post',
     authUrl: `${authPrefix}/community/deleteCommunity`

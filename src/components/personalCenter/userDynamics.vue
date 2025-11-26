@@ -25,7 +25,9 @@ const {
     handleActionReport,
     executeReport,
     closeReportMenu,
-    getCurrentUserId
+    getCurrentUserId,
+    // 转发功能相关
+    handleActionForward
 } = useAction();
 
 const props = defineProps({
@@ -157,6 +159,7 @@ const handleAction = async (item, actionType) => {
       break
     case 'forward':
       // 处理转发逻辑
+      handleActionForward(item)
       break
     default:
       // 未知操作

@@ -480,7 +480,7 @@ const handleAction = async (item, actionType) => {
                             class="newTopBg"
                             :style="{ backgroundImage: communityInfo?.headUrl ? `url(${communityInfo.headUrl})` : '' }"
                         >
-                            <div class="back-arrow" @click="goBack">
+                            <div class="back-arrow" @click="goBack"  v-if="['2','3','6'].includes(appSource)">
                                 <img src="@/assets/images/back.png" class="back-icon" />
                             </div>
                         </div>
@@ -1890,6 +1890,7 @@ const handleAction = async (item, actionType) => {
     border: 0 solid #FFF;
     width: 80px;
     height: 80px;
+    position: relative;
 }
 
 .community-info {
