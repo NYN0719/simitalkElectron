@@ -72,7 +72,7 @@ const handleHeaderAction = () => {
   // 返回到发布页面，带上标识表示从社区列表返回
   router.push({
     path: '/releaseArticle',
-    query: { from: 'communityList' }
+    query: { from: 'relesaseCommunityList' }
   })
 }
 

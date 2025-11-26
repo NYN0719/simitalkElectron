@@ -223,7 +223,7 @@ const handleSelectCommunity = () => {
   if (selectedCommunity.value) {
     localStorage.setItem('selectedCommunity', JSON.stringify(selectedCommunity.value))
   }
-  router.push('/communityList?from=release')
+  router.push('/relesaseCommunityList?from=release')
 }
 
 // 获取选中社区的名称
@@ -360,7 +360,7 @@ const initFormData = () => {
 // 处理从其他页面返回的数据
 const handleReturnData = () => {
   // 检查是否从社区列表页返回
-  const fromCommunityList = route.query.from === 'communityList'
+  const fromCommunityList = route.query.from === 'relesaseCommunityList'
   
   // 处理群组数据
   const groupData = getLocalStorageData('selectedGroup', true)
