@@ -10,6 +10,7 @@ import groupBindingApplication from '@/components/communityManage/groupBindingAp
 import reportedPosts from '@/components/communityManage/reportedPosts.vue'
 import groupManagement from '@/components/communityManage/groupManagement.vue'
 import operationLog from '@/components/communityManage/operationLog.vue'
+import communityStats from '@/components/communityManage/communityStats.vue'
 
 const tabs = [
   { key: 'intro', label: '社区介绍' },
@@ -47,6 +48,9 @@ const tabComponents = {
   },
   'groupManagement': {
     component: groupManagement
+  },
+  'stats': {
+    component: communityStats
   },
   'logs':{
     component: operationLog

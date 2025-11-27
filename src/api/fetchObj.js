@@ -305,5 +305,9 @@ export default {
   deleteCommunity:{
     method: 'post',
     authUrl: `${authPrefix}/community/deleteCommunity`
+  },
+  communityData:{
+    method: 'get',
+    authUrl: `${authPrefix}/community/communityData`
   }
 }
