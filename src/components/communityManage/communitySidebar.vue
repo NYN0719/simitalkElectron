@@ -3,6 +3,9 @@ import { ref, watch, computed, onMounted } from 'vue'
 import { ArrowDownBold, ArrowUpBold } from '@element-plus/icons-vue'
 import { useAsyncData } from '@/api'
 import { useI18n } from 'vue-i18n'
+import AuthUserName from '@/components/common/AuthUserName.vue'
+import { useAuthProvider } from '@/composables/useAuth'
+const { fetchAuthList } = useAuthProvider()
 const { t } = useI18n()
 import { formatMemberCount } from '@/utils/index.js'
 const sections = computed(()=>{
@@ -77,7 +80,7 @@ const initExpandedState = (sections) => {
 }
 
 initExpandedState(sections.value)
-
+fetchAuthList()
 watch(
   () => sections.value,
   (newSections) => {
@@ -164,7 +167,13 @@ defineExpose({
               {{ community.name?.charAt(0) || '社' }}
             </div>
             <div class="community-card__info">
-              <p class="community-card__name">{{ community.name }}</p>
+               <AuthUserName 
+                  class="community-card__name"
+                  :userNick="community.name" 
+                  :userId="community.id"
+                  authType="community"
+                  size="small"
+              />
               <p class="community-card__meta">{{ community.currentNum }}成员</p>
             </div>
           </article>
@@ -182,7 +191,7 @@ defineExpose({
   padding: 24px 16px;
   box-sizing: border-box;
   height: 100vh;
-  overflow: auto;
+  overflow: hidden auto;
 }
 
 .sidebar__header {
@@ -307,6 +316,10 @@ defineExpose({
   margin: 4px 0 0 0;
   font-size: 13px;
   color: #555555;
+}
+:deep(.group-auth > .name){
+  white-space: pre-wrap !important;
+  font-weight: 500 !important;
 }
 </style>
 

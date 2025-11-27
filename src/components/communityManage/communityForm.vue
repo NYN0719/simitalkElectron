@@ -97,13 +97,26 @@ const loadDraftIfNeeded = async () => {
 }
 
 const validateWebsiteUrl = (rule, value, callback) => {
-  if (!value) {
-    callback()
+  const trimmedValue = (value || '').trim()
+  if (!trimmedValue) {
+    if (formModel.officialWebsiteSwitch === 1) {
+      callback(new Error('请输入官网地址'))
+    } else {
+      callback()
+    }
     return
   }
   const urlPattern = /^(https?:\/\/)[\w.-]+(?:\.[\w\.-]+)+(?:[^\s]*)$/i
-  if (!urlPattern.test(value.trim())) {
+  if (!urlPattern.test(trimmedValue)) {
     callback(new Error('请输入有效的网址，例如 https://example.com'))
+  } else {
+    callback()
+  }
+}
+
+const validateWebsiteIcon = (rule, value, callback) => {
+  if (formModel.officialWebsiteSwitch === 1 && !value) {
+    callback(new Error('请上传官网图标'))
   } else {
     callback()
   }
@@ -115,7 +128,8 @@ const rules = {
     { required: true, message: '请输入社区名称', trigger: 'blur' },
     { min: 1, max: 20, message: '不超过20个字符', trigger: 'blur' }
   ],
-  officialWebsiteUrl: [{ validator: validateWebsiteUrl, trigger: 'blur' }],
+  officialWebsiteIcon: [{ validator: validateWebsiteIcon, trigger: 'change' }],
+  officialWebsiteUrl: [{ validator: validateWebsiteUrl, trigger: ['blur', 'change'] }],
   introduction: [
     { required: true, message: '请输入社区简介', trigger: 'blur' },
     { min: 1, max: 500, message: '不超过500个字符', trigger: 'blur' }
@@ -138,6 +152,15 @@ watch(
     }
   },
   { immediate: true, deep: true }
+)
+
+watch(
+  () => formModel.officialWebsiteSwitch,
+  () => {
+    nextTick(() => {
+      formRef.value?.validateField?.(['officialWebsiteIcon', 'officialWebsiteUrl'])
+    })
+  }
 )
 
 onMounted(() => {
@@ -307,17 +330,6 @@ const handleCancel = () => {
           />
         </el-form-item>
 
-        <el-form-item label="社区说明" prop="description">
-          <el-input
-            v-model="formModel.description"
-            type="textarea"
-            maxlength="500"
-            :rows="4"
-            show-word-limit
-            placeholder="补充更多社区介绍"
-          />
-        </el-form-item>
-
         <el-form-item label="官网图标" prop="officialWebsiteIcon">
           <el-upload
             class="upload-block"
@@ -386,6 +398,17 @@ const handleCancel = () => {
               :value="option.value"
             />
           </el-select>
+        </el-form-item>
+
+        <el-form-item label="项目说明" prop="description">
+          <el-input
+            v-model="formModel.description"
+            type="textarea"
+            maxlength="100"
+            :rows="4"
+            show-word-limit
+            placeholder="选填（提供官网或项目说明）"
+          />
         </el-form-item>
       </el-form>
 
