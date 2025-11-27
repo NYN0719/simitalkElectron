@@ -256,23 +256,27 @@ export async function handleOfflineMessage(message) {
         console.error('Error parsing call offline data:', e);
     }
 
-    if (callData.callState == 1) {
-        const isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
-        if (isSelf || voiceCall) {
+    const oldData = await ChatManager.getChatDataByClientMsgID(message.messageBody.recordID);
+    if (oldData && oldData.msgContent) {
+        const d = JSON.parse(oldData.msgContent);
+        if (d.callState && d.callState > callData.callState) {
+            // 旧数据的通话状态大于新数据的通话状态，忽略新数据
+            console.log('offline old voice status skip', callData.callState, d.callState);
             return;
         }
-        offlineCall.openVoiceWindow();
-        voiceCall = offlineCall;
-    } else if (callData.callState > 2) {
-        const oldData = await ChatManager.getChatDataByClientMsgID(message.messageBody.recordID);
-        if (oldData && oldData.msgContent) {
-            const d = JSON.parse(oldData.msgContent);
-            if (d.callState && d.callState > callData.callState) {
-                // 旧数据的通话状态大于新数据的通话状态，忽略新数据
-                console.log('offline old voice status skip', callData.callState, d.callState);
-                return;
-            }
-        }
+    }
+    
+    if (callData.callState == 1) {
+        return;
+        // const isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
+        // if (isSelf || voiceCall) {
+        //     return;
+        // }
+        // offlineCall.openVoiceWindow();
+        // voiceCall = offlineCall;
+    } else if (callData.callState >= 2) {
+        
+        offlineCall.originMessage = message;
         await offlineCall.updateLocalData(callData);
         offlineCall.window && offlineCall.window.destroy();
         offlineCall = null
@@ -579,7 +583,7 @@ class VoiceCall {
             msgBelong: this.isSelf ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
             msgType: 131,
             msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
-            msgTime: Date.now(),
+            msgTime: this.originMessage ? this.originMessage.messageBody.msgTime : Date.now(),
             //文本消息内容
             msgContent: JSON.stringify(content),
         };
@@ -595,7 +599,7 @@ class VoiceCall {
             msgBelong: this.isSelf ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
             msgType: 131,
             msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
-            msgTime: Date.now(),
+            msgTime: this.originMessage ? this.originMessage.messageBody.msgTime : Date.now(),
             //文本消息内容
             msgContent: JSON.stringify(content),
         };
