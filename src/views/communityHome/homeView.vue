@@ -12,6 +12,7 @@ import { fetchDownloadInfo } from '@/utils/downloadManager'
 import { getUrlParam } from '@/utils/getUrlParam'
 import { useAuthProvider } from '@/composables/useAuth'
 import { processTextWithLinks } from '@/utils'
+import { replaceOssInList } from '@/utils/replaceOss'
 
 // 组件导入
 import ScrollButtons from '@/components/common/ScrollButtons.vue'
@@ -19,6 +20,7 @@ import postCard from '@/components/overView/components/postCard.vue'
 import headerNav from '@/components/common/headerNav.vue'
 import confirmDialog from '@/components/common/confirmDialog.vue'
 import shareDialog from '@/components/common/shareDialog.vue'
+import { ElMessageBox } from 'element-plus'
 // 基础配置
 const { t } = useI18n()
 const router = useRouter()
@@ -123,6 +125,72 @@ const fetchCommunityInfo = async () => {
             const introData = processIntroduction(data.introduction)
             data.introductionData = introData
             communityInfo.value = data
+            
+            // 检查社区是否未认证
+            if (data.officialMark === 0) {
+                // 检查是否已经展示过该社区的弹窗
+                const storageKey = 'unofficial_communities_shown'
+                const shownCommunitiesStr = localStorage.getItem(storageKey) || '[]'
+                let shownCommunities = []
+                
+                try {
+                    shownCommunities = JSON.parse(shownCommunitiesStr)
+                } catch (e) {
+                    shownCommunities = []
+                }
+                
+                const hasShown = shownCommunities.includes(communityId)
+                
+                if (!hasShown) {
+                    // 使用 nextTick 确保在页面渲染后显示弹窗
+                    nextTick(() => {
+                        ElMessageBox.alert(
+                            `<div class="unofficial-dialog-content">
+                                <p class="intro-text">本社区为非官方社区，旨在为用户提供交流和分享的空间。在此，我们特别提醒您注意以下几点：</p>
+                                
+                                <div class="section">
+                                    <h3 class="section-title">交易风险：</h3>
+                                    <p class="section-text">社区内可能会有用户发布交易、广告等信息。所有交易行为由参与方自行负责，SimiTalk不对任何交易结果承担责任。请务必谨慎核实交易对方身份和商品信息，避免上当受骗。</p>
+                                </div>
+                                
+                                <div class="section">
+                                    <h3 class="section-title">广告内容：</h3>
+                                    <p class="section-text">本社区可能包含来自不同方的广告和推广内容。这些内容不代表SimiTalk的立场。我们建议您在参与任何广告相关活动时，详细了解相关方信息，保持警惕，防范诈骗风险。</p>
+                                </div>
+                                
+                                <div class="section">
+                                    <h3 class="section-title">个人责任：</h3>
+                                    <p class="section-text">用户在社区内发布任何内容或参与交易时，须自行承担所有后果。请确保所发布的信息真实可靠，遵守相关法律法规和社区规则。</p>
+                                </div>
+                                 <div class="section">
+                                    <h3 class="section-title">信息安全：</h3>
+                                    <p class="section-text">请勿随意透露个人敏感信息，尤其是在未确认对方身份的情况下。SimiTalk不承担因用户间信息泄露或恶意行为带来的任何责任。</p>
+                                </div>
+                                 <div class="section">
+                                    <h3 class="section-title">诈骗防范：</h3>
+                                    <p class="section-text">我们强烈建议用户在任何交易或广告行为中保持高度警惕，避免受骗。</p>
+                                </div>
+                                 <div class="section">
+                                    <p class="section-text">SimiTalk致力于提供一个安全、友好的环境，但无法保证所有互动行为的安全性与合法性，用户在参与前应自行判断和承担风险。</p>
+                                </div>
+                            </div>`,
+                            '非官方社区声明',
+                            {
+                                confirmButtonText: '我知道了',
+                                customClass: 'unofficial-community-dialog',
+                                showClose: false,
+                                closeOnClickModal: false,
+                                closeOnPressEscape: false,
+                                dangerouslyUseHTMLString: true
+                            }
+                        ).then(() => {
+                            // 用户点击"我知道了"后，将该社区ID添加到已展示列表
+                            shownCommunities.push(communityId)
+                            localStorage.setItem(storageKey, JSON.stringify(shownCommunities))
+                        })
+                    })
+                }
+            }
         }
     } catch (error) {
         console.error('获取社区信息失败:', error)
@@ -280,13 +348,16 @@ const articleList = async (isOfficial = false, isAppend = false) => {
 
     if (response?.data?.content?.data) {
       const data = response.data.content.data
+      
       const dataArray = Object.values(data)
       
       // 提取文章列表（通常是第4个元素）
-      const articles = dataArray[3] || []
+      let articles = dataArray[3] || []
       
       // 验证并更新数据
       if (Array.isArray(articles)) {
+        // 替换 OSS 链接
+        articles = replaceOssInList(articles, ['communityHeadUrl','images', 'userHeadUrl', 'thumbnailImages'])
         updatePostList(articles, isAppend)
       } else {
         console.warn('接口返回的文章数据格式异常:', articles)
@@ -379,15 +450,8 @@ const handleStickyEffect = () => {
     }
   }
 }
-const lastLoadTime = ref(0) // 记录上次加载时间，防止重复请求
-
-// 处理首页滚动事件（吸顶效果 + 触底加载）
+// 处理滚动事件（吸顶效果 + 触底加载）
 const handleScroll = () => {
-    // 只在首页时处理滚动逻辑
-    if (route.name !== 'home') {
-        return
-    }
-    
     const scrollTop = window.scrollY || document.documentElement.scrollTop
     const windowHeight = window.innerHeight
     const docHeight = document.documentElement.scrollHeight
@@ -396,14 +460,9 @@ const handleScroll = () => {
     handleStickyEffect()
     
     // 触底加载更多逻辑
-    const isNearBottom = scrollTop + windowHeight >= docHeight - 100
-    const canLoadMore = !isLoadingPosts.value && !isLoadingMore.value && hasMore.value
-    const notTooFrequent = Date.now() - lastLoadTime.value >= 150 // 防止1.5秒内重复触发
-    
-    if (isNearBottom && canLoadMore && notTooFrequent) {
-        lastLoadTime.value = Date.now()
-        page.value += 1 // 递增页码
-        articleList(false, true) // 加载更多数据
+    if (!isLoadingMore.value && hasMore.value && scrollTop + windowHeight >= docHeight - 100) {
+        page.value++
+        articleList(false, true)
     }
 }
 const handleFollow = (item) => {
@@ -2174,4 +2233,138 @@ const handleAction = async (item, actionType) => {
     100% { transform: rotate(360deg); }
 }
 
+/* 非官方社区弹窗样式 */
+:deep(.unofficial-community-dialog) {
+    max-width: 85vw;
+    width: 340px;
+    border-radius: 24px !important;
+    padding: 0;
+}
+
+:deep(.unofficial-community-dialog .el-message-box__header) {
+    padding: 28px 24px 20px;
+    border-bottom: none;
+    text-align: center;
+}
+
+:deep(.unofficial-community-dialog .el-message-box__title) {
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    color: #000 !important;
+    font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif !important;
+    width: 100% !important;
+    display: block !important;
+    text-align: center !important;
+}
+
+:deep(.unofficial-community-dialog .el-message-box__header) {
+    display: flex !important;
+    justify-content: center !important;
+}
+:deep(.unofficial-community-dialog .el-message-box__content) {
+    padding: 0 24px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+:deep(.unofficial-community-dialog .el-message-box__message) {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #333;
+    text-align: left;
+    font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* 弹窗内容样式 */
+:deep(.unofficial-dialog-content) {
+    text-align: left;
+}
+
+:deep(.unofficial-dialog-content .intro-text) {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    line-height: 1.7;
+    color: #000;
+}
+
+:deep(.unofficial-dialog-content .section) {
+    margin-bottom: 20px;
+
+}
+
+:deep(.unofficial-dialog-content .section:last-child) {
+    margin-bottom: 0;
+}
+
+:deep(.unofficial-dialog-content .section-title) {
+    margin: 0 0 8px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #000;
+    line-height: 1.5;
+}
+
+:deep(.unofficial-dialog-content .section-text) {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #000;
+}
+
+/* :deep(.unofficial-community-dialog .el-message-box__btns) {
+    padding: 24px 24px 28px;
+    display: flex;
+    outline: none;
+    justify-content: center;
+} */
+
+:deep(.unofficial-community-dialog .el-button--primary) {
+    width: 100%;
+    height: 48px;
+    background: #3D8AF5;
+    border-color: #3D8AF5;
+    border-radius: 24px;
+    font-size: 17px;
+    font-weight: 500;
+    font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    box-shadow: none;
+}
+
+
+</style>
+
+<!-- 全局样式 - 用于覆盖 Element Plus 的默认样式 -->
+<style>
+.unofficial-community-dialog .el-message-box__header {
+    text-align: center !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+
+.unofficial-community-dialog .el-message-box__title {
+    text-align: center !important;
+    width: 100% !important;
+    padding: 15px 0 10px;
+}
+.unofficial-community-dialog{
+    border-radius: 14px;
+}
+.unofficial-community-dialog .el-message-box__btns{
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0 10px;
+}
+.unofficial-community-dialog .el-message-box__content{
+    max-height: 400px;
+    overflow-y: scroll;
+}
+.unofficial-community-dialog .section-title{
+    font-weight: bold;
+    color: #000;
+}
+.unofficial-community-dialog .section{
+    margin: 20px 0;
+}
 </style>

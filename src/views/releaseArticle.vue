@@ -5,6 +5,7 @@ import { getTopicListNew, publishCommunity } from '@/api/home'
 import { Close, ArrowRight } from '@element-plus/icons-vue'
 import { getUrlParam } from '@/utils/getUrlParam'
 import toast from '@/utils/toast'
+import bottomMenu from '@/components/common/bottomMenu.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -287,11 +288,6 @@ const handleVisibleRange = () => {
 // 选择可见范围
 const selectVisibleRange = (value) => {
   visibleRange.value = value
-  visibleRangeDrawer.value = false
-}
-
-// 取消选择
-const cancelVisibleRange = () => {
   visibleRangeDrawer.value = false
 }
 
@@ -625,29 +621,13 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- 可见范围抽屉 -->
-    <el-drawer
-      v-model="visibleRangeDrawer"
-      direction="btt"
-      :show-close="false"
-      :size="'auto'"
-      class="visible-range-drawer"
-    >
-      <div class="drawer-content">
-        <div 
-          v-for="option in visibleRangeOptions" 
-          :key="option.value"
-          class="range-option"
-          :class="{ 'active': visibleRange === option.value }"
-          @click="selectVisibleRange(option.value)"
-        >
-          {{ option.label }}
-        </div>
-        <div class="range-cancel" @click="cancelVisibleRange">
-          取消
-        </div>
-      </div>
-    </el-drawer>
+    <!-- 可见范围选择菜单 -->
+    <bottomMenu
+      v-model:visible="visibleRangeDrawer"
+      :menuOptions="visibleRangeOptions"
+      :activeValue="visibleRange"
+      @select="selectVisibleRange"
+    />
   </div>
 </template>
 
@@ -1062,74 +1042,6 @@ onMounted(() => {
   font-size: 18px;
 }
 
-/* 可见范围抽屉 */
-.visible-range-drawer :deep(.el-drawer) {
-  border-radius: 16px 16px 0 0;
-  background: #f5f5f5;
-}
 
-.visible-range-drawer :deep(.el-drawer__body) {
-  padding: 0;
-  background: #f5f5f5;
-}
-
-.drawer-content {
-  padding: 0;
-  background: #f5f5f5;
-}
-
-/* 拖拽指示条 */
-.drawer-handle {
-  width: 36px;
-  height: 4px;
-  background: #d0d0d0;
-  border-radius: 2px;
-  margin: 12px auto 16px;
-}
-
-.range-option {
-  padding: 18px 20px;
-  font-size: 17px;
-  color: #1a1a1a;
-  text-align: center;
-  cursor: pointer;
-  transition: background 0.3s;
-  background: #fff;
-}
-
-.range-option:first-of-type {
-  border-radius: 12px 12px 0 0;
-}
-
-.range-option:last-of-type {
-  border-radius: 0 0 12px 12px;
-  margin-bottom: 0;
-}
-
-.range-option:hover {
-  background: #f8f8f8;
-}
-
-.range-option.active {
-  color: #3d8af5;
-  font-weight: 500;
-}
-
-.range-cancel {
-  padding: 18px 20px;
-  font-size: 17px;
-  color: #1a1a1a;
-  text-align: center;
-  cursor: pointer;
-  border-radius: 18px;
-
-}
-
-.range-cancel:hover {
-  background: #f8f8f8;
-}
-:deep(.el-drawer__header){
-  display: none;
-}
 </style>
 

@@ -76,7 +76,8 @@
         
         <!-- 空状态 -->
         <div v-if="!isLoading && arrList.length === 0" class="empty">
-          暂无数据
+          <img src="../assets/images/communiytEmpty.png" alt="">
+          <div class="empty-text">暂无社区</div>
         </div>
       </template>
     </div>
@@ -143,7 +144,7 @@ const getListArr = async(isLoadMore = false) => {
     })
     
     if(data.resultCode == 200){
-      let newList = data.content.data.list || []
+      let newList = data?.content?.data?.list || []
       // 先处理 OSS 链接
       newList = replaceOssInList(newList, ['headUrl', 'userHeadUrlList'])
       
@@ -329,7 +330,7 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.page { width: 100%; min-height: 100vh; background: #F0F2F5; }
+.page { width: 100%; min-height: 100vh; background: #EDEDED; }
 .header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #fff; position: sticky; top: 0; z-index: 11; }
 .back-icon { width: 20px; height: 20px; cursor: pointer; }
 .title { font-size: 17px; font-weight: 600; color: #1A1A1A; }
@@ -348,7 +349,7 @@ onUnmounted(() => {
 .member-avatar { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #fff; margin-left: -6px; }
 .member-avatar:first-child { margin-left: 0; }
 .count { font-size: 13px; color: #666; margin-left: 6px; }
-.menu-icon { width: 20px; height: 20px; cursor: pointer; flex-shrink: 0; transform: rotate(90deg);margin-top: 10px; }
+.menu-icon { width: 24px; height: 24px; cursor: pointer; flex-shrink: 0; transform: rotate(90deg);margin-top: 10px; }
 .menu-icon:hover { opacity: 1; }
 .JoinTag { display: inline-block; padding: 10px 15px; background: rgba(241, 241, 241, 1); color: #000; font-size: 14px; border-radius: 18px; margin-bottom: 10px; }
 .freezeTag { display: inline-block; padding:10px 15px; background:rgba(255, 245, 238, 1); color: rgba(249, 139, 103, 1); font-size: 14px; border-radius: 18px; margin-bottom: 10px; }
@@ -359,7 +360,7 @@ onUnmounted(() => {
 .loading-spinner { width: 20px; height: 20px; border: 2px solid #f3f3f3; border-top: 2px solid #3D8AF5; border-radius: 50%; animation: spin 1s linear infinite; }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 .no-more { text-align: center; padding: 20px; color: #999; font-size: 14px; }
-.empty { text-align: center; padding: 60px 20px; color: #999; font-size: 14px; }
+.empty { text-align: center; padding: 60px 20px; color: #999; font-size: 14px;background-color: #fff;height: 82vh; }
 :deep(.group-auth .name){
   flex: none !important;
   font-size: 16px;

@@ -3,7 +3,9 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { Search } from '@element-plus/icons-vue'
 import { getJoinCommunity } from '@/api/home'
-
+import AuthUserName from '@/components/common/AuthUserName.vue'
+import { useAuthProvider } from '@/composables/useAuth'
+const { fetchAuthList } = useAuthProvider()
 const router = useRouter()
 const route = useRoute()
 const searchInput = ref('')
@@ -78,6 +80,7 @@ const handleHeaderAction = () => {
 
 
 onMounted(() => {
+  fetchAuthList()
   getCommunityList()
   // 如果是选择模式，从 localStorage 恢复已选中的社区
   if (isSelectMode.value) {
@@ -134,7 +137,12 @@ onMounted(() => {
         </div>
         <div class="community-info">
           <div class="community-name">
-            {{ community.name }}
+            <AuthUserName 
+              :userNick="community.name" 
+              :userId="community.id"
+              :authType="'community'"
+              size="small"
+              />
             <!-- <img v-if="community.officialMark === 1" src="@/assets/images/verified-icon.png" class="verified-icon" /> -->
           </div>
           <div class="community-master">社区主：{{ community.userNick }}</div>
@@ -349,5 +357,9 @@ onMounted(() => {
 
 .header-action-btn:active {
   background: #1d6ad5;
+}
+:deep(.group-auth .name){
+  flex: none !important;
+  font-size: 16px;
 }
 </style>
