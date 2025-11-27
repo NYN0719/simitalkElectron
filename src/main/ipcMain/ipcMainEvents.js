@@ -658,6 +658,48 @@ ipcMain.handle('download-private-file', async (event, url) => {
   return localUrl;
 });
 
+// 监听从社区H5跳转到群聊的请求
+ipcMain.on("navigate-to-group-chat", (event, data) => {
+  const { groupId } = data;
+  
+  if (!groupId) {
+    return;
+  }
+  
+  // 获取主窗口
+  const mainWindow = windowManager.getMainWindow();
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    // 激活主窗口
+    if (mainWindow.isMinimized()) {
+      mainWindow.restore();
+    }
+    if (!mainWindow.isVisible()) {
+      mainWindow.show();
+    }
+    mainWindow.focus();
+    
+    // 发送群聊跳转消息到主窗口
+    mainWindow.webContents.send('switch-to-group-chat', {
+      groupId: groupId
+    });
+  }
+});
+
+// 监听发送加入群聊消息的请求
+ipcMain.on("send-join-group-message", async (event, messageData) => {
+  try {
+    // 导入socket发送函数和消息处理函数
+    const { sendMsg } = await import('../socket/index.js');
+    const { handleAddGroup } = await import('../handleMessage/index.js');
+    // 发送socket消息
+    sendMsg(messageData);
+    // 处理本地消息存储和显示
+    await handleAddGroup(messageData, false);
+  } catch (error) {
+    console.error('发送加入群聊消息失败:', error);
+  }
+});
+
 export {
   notifyRenderer,
   createFriendTables,
