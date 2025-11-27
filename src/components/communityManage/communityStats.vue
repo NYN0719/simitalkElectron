@@ -263,7 +263,7 @@ onMounted(() => {
 
 .card {
   flex: 1;
-  min-width: 200px;
+  
   background: #fff;
   border: 1px solid #eee;
   border-radius: 8px;
