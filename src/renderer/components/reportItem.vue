@@ -182,7 +182,6 @@ const submit = async () => {
   }
 };
 const imgList = ref([]);
-const imageLimit = computed(() => (props.nowSession.onlyReponseData ? 1 : 99));
 const handleSuccess = async (response) => {
   imgList.value.push(response.content.thumbnailList[0].fileThumbnailUrl);
 };
@@ -195,11 +194,7 @@ const handleRemove = async (response) => {
     imgList.value.splice(index, 1);
   }
 };
-const handleExceed = () => {
-  if (props.nowSession.onlyReponseData) {
-    createMessage(getI18nPath("singleImageLimit"));
-  }
-};
+
 const dialogVisible = ref(false);
 const dialogImageUrl = ref("");
 const handlepreview = async (response) => {
@@ -255,8 +250,6 @@ onMounted(async () => {
             :on-success="handleSuccess"
             @remove="handleRemove"
             :on-preview="handlepreview"
-            :limit="imageLimit"
-            :on-exceed="handleExceed"
           >
             <el-icon>
               <Plus />

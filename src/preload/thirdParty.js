@@ -44,7 +44,12 @@ const thirdPartyAPI = {
   openH5DetailWindow: (data) => {
     ipcRenderer.send('open-h5-detail-window', data)
   },
-
+  setUserStore(attribute, data) {
+    ipcRenderer.send('update-user-state', attribute, data)
+  },
+  getUserStore(attribute) {
+    return ipcRenderer.invoke('get-user-state', attribute)
+  },
 }
 
 // 使用contextBridge将Electron API和自定义的主进程方法API暴露给渲染进程页面。

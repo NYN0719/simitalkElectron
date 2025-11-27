@@ -4,9 +4,10 @@
     <!-- iframe 容器 -->
     <div class="iframe-container">
       <iframe
+        :key="iframeKey"
         ref="communityIframe"
         :src="iframeUrl"
-        class="community-iframe"
+        :class="['community-iframe', { 'community-iframe--visible': iframeReady }]"
         frameborder="0"
         allowfullscreen
         @load="onIframeLoad"
@@ -32,7 +33,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { getState } from "@/store";
 
@@ -43,27 +44,60 @@ const communityIframe = ref(null);
 const loading = ref(true);
 const error = ref(null);
 const iframeUrl = ref('');
+const iframeReady = ref(false);
+const iframeKey = ref(0);
+
+const warmupConnection = (targetUrl) => {
+  try {
+    const origin = new URL(targetUrl).origin;
+    ['preconnect', 'dns-prefetch'].forEach((rel) => {
+      if (!document.head.querySelector(`link[rel="${rel}"][href="${origin}"]`)) {
+        const link = document.createElement('link');
+        link.rel = rel;
+        link.href = origin;
+        document.head.appendChild(link);
+      }
+    });
+  } catch (err) {
+    if (import.meta.env.DEV) {
+      console.warn('Warmup connection failed:', err);
+    }
+  }
+};
+
+const updateIframeSource = (targetUrl, { forceReload = false } = {}) => {
+  if (!targetUrl) return;
+  loading.value = true;
+  error.value = null;
+  iframeReady.value = false;
+  if (forceReload || targetUrl !== iframeUrl.value) {
+    iframeUrl.value = targetUrl;
+    iframeKey.value += 1;
+  } else {
+    // 需要触发重新加载但URL相同，可通过key强制刷新
+    iframeKey.value += 1;
+  }
+  warmupConnection(targetUrl);
+};
 
 // iframe 加载完成
 const onIframeLoad = () => {
   loading.value = false;
   error.value = null;
-  console.log('社区页面加载完成');
+  iframeReady.value = true;
 };
 
 // iframe 加载错误
 const onIframeError = () => {
   loading.value = false;
   error.value = '页面加载失败，请检查网络连接';
-  console.error('社区页面加载失败');
+  iframeReady.value = false;
 };
 
 // 重试加载
 const retryLoad = () => {
-  loading.value = true;
-  error.value = null;
   if (communityIframe.value && iframeUrl.value) {
-    communityIframe.value.src = iframeUrl.value;
+    updateIframeSource(iframeUrl.value, { forceReload: true });
   }
 };
 
@@ -73,20 +107,15 @@ onMounted(async () => {
   hasToken.value = !!token;
   // 从路由查询参数获取第三方 URL
   // thirdPartyWindowManager 已经构建好完整的 URL 并通过查询参数传递
-  if (route.query.url) {
-    iframeUrl.value = route.query.url;
-  } else {
-    // 如果没有提供 URL，使用默认值（这种情况不应该发生，但作为后备方案）
-    const baseUrl = import.meta.env.VITE_THIRD_PARTY_BASE_URL 
-    iframeUrl.value = baseUrl;
-  }
+  const baseUrl = import.meta.env.VITE_THIRD_PARTY_BASE_URL;
+  const initialUrl = route.query.url || baseUrl;
+  updateIframeSource(initialUrl, { forceReload: true });
   ipcRenderer.on('update-window-url', async(_,query)=>{
     const url = decodeURIComponent(query).split('url=')[1]
     const token = await getState('state.token');
     // 重新加载iframe
     if(hasToken.value !== !!token){
-      iframeUrl.value = url;
-      retryLoad()
+      updateIframeSource(url, { forceReload: true });
     }
     hasToken.value = !!token;
   });
@@ -114,7 +143,7 @@ onMounted(async () => {
     } else {
       // 如果iframe还未加载，直接设置URL
       if (url) {
-        iframeUrl.value = url;
+        updateIframeSource(url, { forceReload: true });
       }
     }
   });
@@ -143,6 +172,16 @@ onMounted(async () => {
     }
   });
 });
+
+watch(
+  () => route.query.url,
+  (newUrl) => {
+    const nextUrl = newUrl || import.meta.env.VITE_THIRD_PARTY_BASE_URL;
+    if (nextUrl) {
+      updateIframeSource(nextUrl, { forceReload: true });
+    }
+  }
+);
 
 onBeforeUnmount(() => {
   // 清理工作
@@ -185,6 +224,14 @@ onBeforeUnmount(() => {
       height: 100%;
       border: none;
       display: block;
+      opacity: 0;
+      transition: opacity 0.35s ease-in-out;
+      background: linear-gradient(180deg, #f3f6fb 0%, #e7ecf4 100%);
+      will-change: opacity;
+
+      &.community-iframe--visible {
+        opacity: 1;
+      }
     }
 
     .loading-overlay {
@@ -193,18 +240,20 @@ onBeforeUnmount(() => {
       left: 0;
       width: 100%;
       height: 100%;
-      background: rgba(255, 255, 255, 0.9);
+      background: linear-gradient(180deg, rgba(245, 248, 253, 0.95) 0%, rgba(238, 243, 250, 0.98) 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 100;
+      backdrop-filter: blur(2px);
+      transition: opacity 0.3s ease;
 
       .loading-spinner {
         width: 40px;
         height: 40px;
         border: 4px solid #f3f3f3;
-        border-top: 4px solid #3498db;
+        border-top: 4px solid rgba(52, 152, 219, 0.85);
         border-radius: 50%;
         animation: spin 1s linear infinite;
       }
@@ -212,7 +261,8 @@ onBeforeUnmount(() => {
       .loading-text {
         margin-top: 16px;
         font-size: 14px;
-        color: #666;
+        color: #4c5a67;
+        letter-spacing: 0.4px;
       }
     }
 

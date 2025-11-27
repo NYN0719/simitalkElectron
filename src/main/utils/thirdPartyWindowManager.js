@@ -29,6 +29,35 @@ const WINDOW_KEYS = {
 class ThirdPartyWindowManager {
   constructor() {}
   
+  async preloadCommunityWindow({ count = 1, options = {} } = {}) {
+    try {
+      const windowKey = WINDOW_KEYS.community;
+      if (windowManager.getPreloadedCount(windowKey) >= count) {
+        return;
+      }
+      const windowOptions = this.getWindowOptions("community");
+      const mode = await this.getCommunityMode();
+      const url = await this.buildCommunityUrl(mode, options);
+      windowManager.preloadWindow(windowKey, windowOptions, "", {}, url, { count });
+    } catch (error) {
+      console.warn("预加载社区窗口失败:", error);
+    }
+  }
+
+  async preloadAdminWindow({ count = 1, options = {module: 'admin'} } = {}) {
+    try {
+      const windowKey = WINDOW_KEYS.admin;
+      if (windowManager.getPreloadedCount(windowKey) >= count) {
+        return;
+      }
+      const windowOptions = this.getWindowOptions("admin");
+      const url = await this.buildAdminUrl("normal", options);
+      windowManager.preloadWindow(windowKey, windowOptions, "", {}, url, { count });
+    } catch (error) {
+      console.warn("预加载社区管理窗口失败:", error);
+    }
+  }
+
   /**
    * 检查用户是否已登录
    */
@@ -61,13 +90,16 @@ class ThirdPartyWindowManager {
 
     const mode = await this.getCommunityMode();
     const url = await this.buildCommunityUrl(mode, options);
-    return windowManager.createWindow(
+    const window = windowManager.createWindow(
       windowKey,
       windowOptions,
       "",
       {},
       url
     );
+    // 预加载一个备用窗口，确保下次快速展示
+    void this.preloadCommunityWindow({ count: 1, options }).catch(() => {});
+    return window;
   }
   
   /**
@@ -101,7 +133,10 @@ class ThirdPartyWindowManager {
     const windowOptions = this.getWindowOptions("admin");
     const url = await this.buildAdminUrl('normal', options);
 
-    return windowManager.createWindow(windowKey, windowOptions, "", {}, url);
+    const window = windowManager.createWindow(windowKey, windowOptions, "", {}, url);
+    // 预加载一个备用窗口，提升下次打开速度
+    void this.preloadAdminWindow({ count: 1, options }).catch(() => {});
+    return window;
   }
   
   /**
@@ -212,7 +247,7 @@ class ThirdPartyWindowManager {
   /**
    * 构建管理模块URL
    */
-  async buildAdminUrl(mode,options = {}) {
+  async buildAdminUrl(mode,options = {module: 'admin'}) {
     const route = "communityManage"
     // 基础URL，使用固定格式
     const thirdPartyUrl = await this.buildThirdPartyUrl(mode, options);

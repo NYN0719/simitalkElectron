@@ -9,6 +9,7 @@ class WindowManager {
   constructor() {
     this.windows = new Map();
     this.mainWindow = myWindow; // 存储主窗口引用
+    this.preloadedWindows = new Map();
   }
 
   /**
@@ -35,7 +36,22 @@ class WindowManager {
    * @param {Object} query - URL查询参数
    * @returns {BrowserWindow} 返回创建的窗口实例
    */
-  createWindow(name, options = {}, routePath = "", query = {}, customUrl = "") {
+  createWindow(
+    name,
+    options = {},
+    routePath = "",
+    query = {},
+    customUrl = "",
+    extra = {}
+  ) {
+    const {
+      fromPool = false,
+      showOnReady = !fromPool,
+      reusePreloaded = !fromPool,
+      registerWindow = !fromPool,
+      openDevTools = is.dev && !fromPool,
+    } = extra;
+
     const hasQuery = query && Object.keys(query).length > 0;
     const queryString = hasQuery
       ? Object.keys(query)
@@ -59,7 +75,7 @@ class WindowManager {
       }`;
     }
     // 如果窗口已存在，激活并返回
-    if (this.windows.has(name)) {
+    if (!fromPool && this.windows.has(name)) {
       const existingWindow = this.windows.get(name);
       if (!existingWindow.isDestroyed()) {
         // 重置窗口大小
@@ -119,6 +135,20 @@ class WindowManager {
       },
     };
 
+    if (!fromPool && reusePreloaded) {
+      const pooledWindow = this._consumePreloadedWindow(name);
+      if (pooledWindow) {
+        return this._activatePreloadedWindow({
+          window: pooledWindow,
+          name,
+          windowOptions,
+          queryString,
+          customUrl,
+          openDevTools,
+        });
+      }
+    }
+
     
     // 如果存在主窗口，让子窗口跟随主窗口在同一个显示器上
     if (this.mainWindow && !this.mainWindow.isDestroyed()) {
@@ -146,10 +176,10 @@ class WindowManager {
     //   windowOptions.width = parseInt(windowOptions.width * scaleFactor);
     //   windowOptions.height = parseInt(windowOptions.height * scaleFactor);
     // }
-
-
     // 创建窗口
     const window = new BrowserWindow(windowOptions);
+    window.__wmName = name;
+    window.__wmFromPool = fromPool;
 
     // 拦截窗口内的 window.open 调用，改为用系统默认浏览器打开
     // 适用于所有通过 windowManager 创建的子窗口（包括社区、管理后台等）
@@ -214,6 +244,7 @@ class WindowManager {
 
     // 构建查询字符串
 
+
     // 加载页面
     window.loadURL(url);
 
@@ -223,22 +254,30 @@ class WindowManager {
         width: windowOptions.width,
         height: windowOptions.height,
       });
-      window.show();
+      if (showOnReady) {
+        window.show();
+      } else {
+        window.hide();
+      }
     });
 
     // 窗口关闭时从Map中移除
     window.on("closed", () => {
       this.windows.delete(name);
-      this.closeWindow(name);
+      this._removeFromPool(name, window);
     });
 
     // 开发环境下打开开发者工具
-    if (is.dev) {
+    if (openDevTools) {
       window.webContents.openDevTools();
     }
 
     // 存储窗口实例
-    this.windows.set(name, window);
+    if (registerWindow) {
+      this.windows.set(name, window);
+    } else {
+      this._addToPool(name, window);
+    }
 
     return window;
   }
@@ -273,6 +312,102 @@ class WindowManager {
       }
     }
     this.windows.clear();
+  }
+
+  preloadWindow(name, options = {}, routePath = "", query = {}, customUrl = "", { count = 1 } = {}) {
+    const current = this._getAvailablePreloadedCount(name);
+    for (let i = current; i < count; i++) {
+      this.createWindow(name, options, routePath, query, customUrl, {
+        fromPool: true,
+        showOnReady: false,
+        reusePreloaded: false,
+        registerWindow: false,
+        openDevTools: false,
+      });
+    }
+  }
+
+  getPreloadedCount(name) {
+    return this._getAvailablePreloadedCount(name);
+  }
+
+  _addToPool(name, window) {
+    if (!this.preloadedWindows.has(name)) {
+      this.preloadedWindows.set(name, []);
+    }
+    const pool = this.preloadedWindows.get(name);
+    if (!pool.includes(window)) {
+      pool.push(window);
+    }
+  }
+
+  _removeFromPool(name, targetWindow) {
+    const pool = this.preloadedWindows.get(name);
+    if (!pool || pool.length === 0) return;
+    const filtered = pool.filter((window) => window !== targetWindow && !window.isDestroyed());
+    if (filtered.length > 0) {
+      this.preloadedWindows.set(name, filtered);
+    } else {
+      this.preloadedWindows.delete(name);
+    }
+  }
+
+  _consumePreloadedWindow(name) {
+    const pool = this.preloadedWindows.get(name);
+    if (!pool || pool.length === 0) {
+      return null;
+    }
+    let window = null;
+    while (pool.length > 0 && !window) {
+      const candidate = pool.shift();
+      if (candidate && !candidate.isDestroyed()) {
+        window = candidate;
+      }
+    }
+    if (pool.length === 0) {
+      this.preloadedWindows.delete(name);
+    }
+    return window;
+  }
+
+  _getAvailablePreloadedCount(name) {
+    const pool = this.preloadedWindows.get(name);
+    if (!pool) {
+      return 0;
+    }
+    return pool.filter((window) => window && !window.isDestroyed()).length;
+  }
+
+  _activatePreloadedWindow({ window, name, windowOptions, queryString, customUrl, openDevTools }) {
+    this.windows.set(name, window);
+    window.__wmFromPool = false;
+    if (windowOptions?.width && windowOptions?.height) {
+      window.setBounds({ width: windowOptions.width, height: windowOptions.height });
+    }
+    if (windowOptions?.backgroundColor) {
+      window.setBackgroundColor(windowOptions.backgroundColor);
+    }
+
+    if (customUrl) {
+      window.webContents.send("update-window-url", customUrl);
+    } else {
+      window.webContents.send("update-window-url", queryString);
+    }
+
+    if (window.isMinimized()) {
+      window.restore();
+    }
+    if (!window.isVisible()) {
+      window.show();
+    }
+    window.center();
+    window.focus();
+
+    if (openDevTools && !window.webContents.isDevToolsOpened() && is.dev) {
+      window.webContents.openDevTools();
+    }
+
+    return window;
   }
 }
 

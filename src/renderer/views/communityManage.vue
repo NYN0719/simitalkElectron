@@ -4,9 +4,10 @@
     <!-- iframe 容器 -->
     <div class="iframe-container">
       <iframe
+        :key="iframeKey"
         ref="communityIframe"
         :src="iframeUrl"
-        class="community-iframe"
+        :class="['community-iframe', { 'community-iframe--visible': iframeReady }]"
         frameborder="0"
         allowfullscreen
         @load="onIframeLoad"
@@ -32,45 +33,78 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute } from 'vue-router';
-const ipcRenderer = window.electron?.ipcRenderer;
 const route = useRoute();
 const communityIframe = ref(null);
 const loading = ref(true);
 const error = ref(null);
-const iframeUrl = ref('');
+const baseUrl = `${import.meta.env.VITE_THIRD_PARTY_BASE_URL}admin`;
+const resolveTargetUrl = () => route.query.url || baseUrl;
+const iframeUrl = ref(resolveTargetUrl());
+const iframeReady = ref(false);
+const iframeKey = ref(0);
+
+const warmupConnection = (targetUrl) => {
+  try {
+    const origin = new URL(targetUrl).origin;
+    ['preconnect', 'dns-prefetch'].forEach((rel) => {
+      if (!document.head.querySelector(`link[rel="${rel}"][href="${origin}"]`)) {
+        const link = document.createElement('link');
+        link.rel = rel;
+        link.href = origin;
+        document.head.appendChild(link);
+      }
+    });
+  } catch (err) {
+    if (import.meta.env.DEV) {
+      console.warn('Warmup connection failed:', err);
+    }
+  }
+};
 
 // iframe 加载完成
 const onIframeLoad = () => {
   loading.value = false;
   error.value = null;
+  iframeReady.value = true;
 };
 
 // iframe 加载错误
 const onIframeError = () => {
   loading.value = false;
   error.value = '页面加载失败，请检查网络连接';
+  iframeReady.value = false;
 };
 
 // 重试加载
 const retryLoad = () => {
   loading.value = true;
   error.value = null;
+  iframeReady.value = false;
   if (communityIframe.value && iframeUrl.value) {
-    communityIframe.value.src = iframeUrl.value;
+    iframeKey.value += 1;
+    warmupConnection(iframeUrl.value);
   }
 };
 
-const hasToken = ref(true);
-onMounted(async () => {
-  if (route.query.url) {
-    iframeUrl.value = route.query.url;
-  } else {
-    // 如果没有提供 URL，使用默认值（这种情况不应该发生，但作为后备方案）
-    const baseUrl = import.meta.env.VITE_THIRD_PARTY_BASE_URL+'admin'
-    iframeUrl.value = baseUrl;
+watch(
+  () => route.query.url,
+  (newUrl) => {
+    const nextUrl = newUrl || baseUrl;
+    if (nextUrl !== iframeUrl.value) {
+      loading.value = true;
+      error.value = null;
+      iframeReady.value = false;
+      iframeUrl.value = nextUrl;
+      iframeKey.value += 1;
+      warmupConnection(nextUrl);
+    }
   }
+);
+
+onMounted(async () => {
+  warmupConnection(iframeUrl.value);
 });
 
 onBeforeUnmount(() => {
@@ -112,6 +146,14 @@ onBeforeUnmount(() => {
       height: 100%;
       border: none;
       display: block;
+      opacity: 0;
+      transition: opacity 0.35s ease-in-out;
+      background: linear-gradient(180deg, #f3f6fb 0%, #e7ecf4 100%);
+      will-change: opacity;
+
+      &.community-iframe--visible {
+        opacity: 1;
+      }
     }
 
     .loading-overlay {
@@ -120,18 +162,20 @@ onBeforeUnmount(() => {
       left: 0;
       width: 100%;
       height: 100%;
-      background: rgba(255, 255, 255, 0.9);
+      background: linear-gradient(180deg, rgba(245, 248, 253, 0.95) 0%, rgba(238, 243, 250, 0.98) 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 100;
+      backdrop-filter: blur(2px);
+      transition: opacity 0.3s ease;
 
       .loading-spinner {
         width: 40px;
         height: 40px;
         border: 4px solid #f3f3f3;
-        border-top: 4px solid #3498db;
+        border-top: 4px solid rgba(52, 152, 219, 0.85);
         border-radius: 50%;
         animation: spin 1s linear infinite;
       }
@@ -139,7 +183,8 @@ onBeforeUnmount(() => {
       .loading-text {
         margin-top: 16px;
         font-size: 14px;
-        color: #666;
+        color: #4c5a67;
+        letter-spacing: 0.4px;
       }
     }
 
