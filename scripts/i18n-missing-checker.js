@@ -20,6 +20,9 @@ class I18nMissingChecker {
     this.verbose = options.verbose || false;
     this.locales = ['zh-CN', 'en-US', 'zh-TW', 'ru'];
     this.usedKeys = new Set(); // 存储代码中使用的键
+    this.keyWhitelist = new Set([
+      'message.renderer.components.chatItems.chatItemCall.voiceStatus${obj.callState}'
+    ]);
   }
 
   /**
@@ -91,11 +94,15 @@ class I18nMissingChecker {
           const filePathWithoutExt = relativePath.replace('.vue', '');
           const i18nPath = `message.${filePathWithoutExt.replace(/\//g, '.')}`;
           const fullKey = `${i18nPath}.${key}`;
-          this.usedKeys.add(fullKey);
+          if (!this.keyWhitelist.has(fullKey)) {
+            this.usedKeys.add(fullKey);
+          }
         } else {
           // 如果 useI18nPath 的参数不是 __I18N_PATH__，使用传入的参数
           const fullKey = useI18nPathParam ? `${useI18nPathParam}.${key}` : key;
-          this.usedKeys.add(fullKey);
+          if (!this.keyWhitelist.has(fullKey)) {
+            this.usedKeys.add(fullKey);
+          }
         }
         keysFound++;
       }

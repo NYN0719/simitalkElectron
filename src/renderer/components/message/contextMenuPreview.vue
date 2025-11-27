@@ -412,7 +412,6 @@ const handleForward = async () => {
     hide();
   } catch (error) {
     console.error('转发消息失败:', error);
-    createMessage(getI18nPath('forwardFailed') || '转发失败');
     hide();
   }
 };
