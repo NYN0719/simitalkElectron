@@ -120,7 +120,7 @@ watch(() => props.communityId, (value) => {
     <div class="community-intro__body">
       <div class="intro-item">
         <label class="intro-item__label">社区头像</label>
-        <div class="intro-item__content">
+        <div class="intro-item__content intro-item__content--image">
           <div class="image-display">
             <common-img 
               v-if="communityData.headUrl"
@@ -148,17 +148,8 @@ watch(() => props.communityId, (value) => {
       </div>
 
       <div class="intro-item">
-        <label class="intro-item__label">社区说明</label>
-        <div class="intro-item__content">
-          <div class="text-display text-display--multiline">
-            {{ communityData.description || '未设置' }}
-          </div>
-        </div>
-      </div>
-
-      <div class="intro-item">
         <label class="intro-item__label">官网图标</label>
-        <div class="intro-item__content">
+        <div class="intro-item__content intro-item__content--image">
           <div class="image-display">
             <common-img
               v-if="communityData.officialWebsiteIcon"
@@ -204,6 +195,15 @@ watch(() => props.communityId, (value) => {
             <span class="status-badge" :class="`status-badge--${communityData.communityStatus}`">
               {{ statusLabel }}
             </span>
+          </div>
+        </div>
+      </div>
+
+       <div class="intro-item">
+        <label class="intro-item__label">项目说明</label>
+        <div class="intro-item__content">
+          <div class="text-display text-display--multiline">
+            {{ communityData.description || '未设置' }}
           </div>
         </div>
       </div>
@@ -275,13 +275,42 @@ watch(() => props.communityId, (value) => {
 }
 
 .intro-item__label {
-  font-size: 14px;
-  font-weight: 500;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 14px;
+  font-size: 15px;
+  font-weight: 600;
   color: #1b1d29;
 }
 
+.intro-item__label::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1e80ff 0%, #5ba3ff 100%);
+}
+
 .intro-item__content {
-  margin-top: 4px;
+  margin-top: 8px;
+  padding: 12px;
+  background: #f7f9ff;
+  border: 1px solid #dfe6ff;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.intro-item__content--image {
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .image-display {

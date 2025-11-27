@@ -57,6 +57,10 @@ const isExpanded = computed(() => (key) => expandedState.value[key] !== false)
       v-for="tab in tabs"
       :key="tab.key"
       class="menu-section"
+      :class="{
+        'menu-section--expanded': tab.children && isExpanded(tab.key),
+        'menu-section--active': tab.key === modelValue || tab.children?.some(child => child.key === modelValue)
+      }"
     >
       <button
         class="menu-item"
@@ -67,10 +71,11 @@ const isExpanded = computed(() => (key) => expandedState.value[key] !== false)
         type="button"
         @click="tab.children ? toggleGroup(tab.key) : handleSelect(tab.key)"
       >
-        <span>{{ tab.label }}</span>
+        <span class="menu-item__text">{{ tab.label }}</span>
         <el-icon
           v-if="tab.children"
-          :class="{ 'arrow--expanded': isExpanded(tab.key) }"
+          class="menu-item__icon"
+          :class="{ 'menu-item__icon--expanded': isExpanded(tab.key) }"
         >
           <ArrowDownBold />
         </el-icon>
@@ -99,12 +104,27 @@ const isExpanded = computed(() => (key) => expandedState.value[key] !== false)
 <style scoped>
 .vertical-menu {
   width: 100%;
-  border-right: 1px solid #f1f1f5;
-  background: #EDEDED;
   box-sizing: border-box;
   height: 100vh;
-  padding-top: 20px;
+  padding: 16px 0;
+  border-right: 1px solid #e2e3e8;
+  background: #EDEDED;
   overflow: auto;
+}
+
+.vertical-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.vertical-menu::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 999px;
+}
+
+.menu-section {
+  margin-bottom: 8px;
+  border-radius: 12px;
+  transition: background 0.2s ease;
 }
 
 .menu-item,
@@ -112,10 +132,10 @@ const isExpanded = computed(() => (key) => expandedState.value[key] !== false)
   width: 100%;
   border: none;
   background: transparent;
-  padding: 10px 14px;
+  padding: 12px 16px;
   text-align: left;
-  font-size: 16px;
-  color: #333;
+  font-size: 15px;
+  color: #30343c;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -123,38 +143,61 @@ const isExpanded = computed(() => (key) => expandedState.value[key] !== false)
   transition: background 0.2s ease, color 0.2s ease;
 }
 
-.menu-item:hover,
-.submenu__item:hover {
-  background: #ddd;
+.menu-item {
+  position: relative;
+  overflow: hidden;
 }
 
-.menu-item--active,
-.submenu__item--active {
+.menu-item:hover {
   background: #DEDEDE;
+  color: #1f2229;
+}
+
+.menu-item--active {
+  background: #DEDEDE;
+  color: #1f2229;
+  font-weight: 600;
+}
+
+.menu-item__text {
+  flex: 1;
   font-weight: 500;
-  color: #1f2129;
 }
 
-.menu-item--group .el-icon {
+.menu-item__icon {
   font-size: 14px;
-  color: #7a7d86;
-  transition: transform 0.2s ease;
+  color: #7c8089;
+  transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.arrow--expanded {
+.menu-item__icon--expanded {
   transform: rotate(180deg);
+  color: #4d515a;
 }
 
 .submenu {
   margin-top: 4px;
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
 
 .submenu__item {
-  padding: 8px 14px;
   font-size: 14px;
-  text-indent: 12px;
+  padding: 10px 14px 10px 32px;
+  background: transparent;
+  color: #4b4f57;
+}
+
+.submenu__item:hover {
+  background: #DEDEDE;
+  color: #1f2229;
+}
+
+.submenu__item--active {
+  background: #DEDEDE;
+  color: #1f2229;
+  font-weight: 600;
 }
 </style>
 
