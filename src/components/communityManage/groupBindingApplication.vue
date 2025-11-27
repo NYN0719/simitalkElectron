@@ -171,7 +171,7 @@ onMounted(() => {
       <div v-if="selectedApplication" class="detail-content">
         <section class="detail-section">
           <div class="group-info row-item">
-            <img :src="selectedApplication.groupHeadUrl || '/h5/community/default.png'" alt="group avatar" />
+            <CommonImg :img-url="selectedApplication.groupHeadUrl || '/h5/community/default.png'" alt="group avatar" />
             <div class="group-info__meta">
               <div class="group-info__name">
                 <p class="group-name">{{ selectedApplication.groupName || '-' }}</p>
@@ -194,7 +194,7 @@ onMounted(() => {
         <section class="detail-section">
           <div class="detail-label">群主</div>
           <div class="group-info row-item">
-            <img :src="selectedApplication.groupMasterHeadUrl || '/h5/community/default.png'" alt="owner avatar" />
+            <CommonImg :img-url="selectedApplication.groupMasterHeadUrl || '/h5/community/default.png'" alt="owner avatar" />
             <div class="group-info__meta ">
               <div class="group-info__name">
                 <span class="group-name">{{ selectedApplication.groupUserNick || '-' }}</span>

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch, onMounted, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Plus, InfoFilled, Close } from '@element-plus/icons-vue'
 import { useAsyncData } from '@/api'
@@ -38,6 +38,64 @@ const statusOptions = [
   { label: '上线', value: 1 }
 ]
 
+const isCreateMode = computed(() => props.mode === 'create')
+const DRAFT_STORAGE_KEY = 'communitiyDraft'
+
+const toPlainObject = (value) => JSON.parse(JSON.stringify(value || {}))
+
+const normalizeDraftData = (draft) => {
+  if (!draft) return null
+  if (typeof draft === 'string') {
+    const trimmed = draft.trim()
+    if (!trimmed) return null
+    try {
+      const parsed = JSON.parse(trimmed)
+      return typeof parsed === 'object' && parsed ? parsed : null
+    } catch (error) {
+      console.error('解析社区草稿失败:', error)
+      return null
+    }
+  }
+  if (typeof draft === 'object') {
+    return draft
+  }
+  return null
+}
+
+const getDraftFromStore = async () => {
+  if (typeof window === 'undefined' || typeof window.api?.getUserStore !== 'function') return null
+  try {
+    const draft = await window.api.getUserStore(DRAFT_STORAGE_KEY)
+    return normalizeDraftData(draft)
+  } catch (error) {
+    console.error('读取社区草稿失败:', error)
+    return null
+  }
+}
+
+const saveDraftToStore = async (data) => {
+  if (typeof window === 'undefined' || typeof window.api?.setUserStore !== 'function') {
+    throw new Error('草稿存储功能不可用')
+  }
+  const plain = toPlainObject(data)
+  await window.api.setUserStore(DRAFT_STORAGE_KEY, plain)
+}
+
+const clearDraftStore = async () => {
+  if (typeof window === 'undefined' || typeof window.api?.setUserStore !== 'function') return
+  await window.api.setUserStore(DRAFT_STORAGE_KEY, null)
+}
+
+const loadDraftIfNeeded = async () => {
+  if (!isCreateMode.value) return null
+  const draft = await getDraftFromStore()
+  if (draft && Object.keys(draft).length) {
+    Object.assign(formModel, createDefaultFormState(), draft)
+    return draft
+  }
+  return null
+}
+
 const validateWebsiteUrl = (rule, value, callback) => {
   if (!value) {
     callback()
@@ -71,15 +129,22 @@ const resetForm = () => {
 
 watch(
   () => props.initialData,
-  (next) => {
+  async (next) => {
     if (next && Object.keys(next).length) {
       Object.assign(formModel, createDefaultFormState(), next)
     } else {
       resetForm()
+      await loadDraftIfNeeded()
     }
   },
   { immediate: true, deep: true }
 )
+
+onMounted(() => {
+  if (isCreateMode.value && (!props.initialData || !Object.keys(props.initialData).length)) {
+    loadDraftIfNeeded()
+  }
+})
 
 const handleUpload = async (uploadFile, key) => {
   if (!uploadFile || !uploadFile.raw) return
@@ -94,6 +159,7 @@ const handleUpload = async (uploadFile, key) => {
     })
     if (result?.uploadUrl) {
       formModel[key] = result.uploadUrl
+      formRef.value?.clearValidate?.(key)
     } else {
       throw new Error('上传结果缺少链接')
     }
@@ -112,6 +178,9 @@ const handleLogoChange = (file) => handleUpload(file, 'officialWebsiteIcon')
 
 const handleRemoveImage = (key) => {
   formModel[key] = ''
+  nextTick(() => {
+    formRef.value?.validateField?.(key)
+  })
 }
 
 const handleSubmit = () => {
@@ -129,6 +198,26 @@ const handleSubmit = () => {
       officialWebsiteUrl: formModel.officialWebsiteUrl,
       communityStatus: formModel.communityStatus
     }
+    const plainPayload = toPlainObject(payload)
+
+    if (
+      isCreateMode.value &&
+      !formModel.id &&
+      Number(formModel.communityStatus) === 0
+    ) {
+      try {
+        isSubmitting.value = true
+        await saveDraftToStore(plainPayload)
+        ElMessage.success('草稿已保存')
+      } catch (error) {
+        console.error(error)
+        ElMessage.error(error?.message || '草稿保存失败，请重试')
+      } finally {
+        isSubmitting.value = false
+      }
+      return
+    }
+
     try {
       isSubmitting.value = true
       const apiName = formModel.id ? 'updateCommunity' : 'createCommunity'
@@ -138,6 +227,9 @@ const handleSubmit = () => {
         emit('submit', { ...payload, id: data.content?.data?.id || formModel.id })
         if (!formModel.id) {
           resetForm()
+        }
+        if (Number(formModel.communityStatus) === 1 && isCreateMode.value) {
+          await clearDraftStore()
         }
       } else {
         throw new Error(data?.resultMsg || '创建社区失败')
@@ -298,6 +390,7 @@ const handleCancel = () => {
       </el-form>
 
       <div class="community-form__actions">
+        <el-button @click="handleCancel" >取消</el-button>
         <el-button type="primary" :loading="isSubmitting" :disabled="isSubmitting" @click="handleSubmit">
           {{ mode === 'create' ? '创建社区' : '保存修改' }}
         </el-button>
@@ -456,9 +549,7 @@ const handleCancel = () => {
 }
 
 .community-form__actions .el-button {
-  padding: 14px 36px;
-  font-size: 16px;
-  border-radius: 28px;
+  min-width: 100px;
 }
 
 .form-label-with-tip {

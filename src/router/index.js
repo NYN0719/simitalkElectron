@@ -92,20 +92,29 @@ const routes = [
       }
     }
   },
+  // 发布页面
   {
     path:'/releaseArticle',
     name: 'releaseArticle',
     component: () => import('../views/releaseArticle.vue')
   },
+  // 发布页面--选择群组
   {
     path:'/grounpList',
     name: 'grounpList',
     component: () => import('../views/grounpList.vue')
   },
+  // 发布页面--选择社区
   {
     path:'/relesaseCommunityList',
     name: 'relesaseCommunityList',
     component: () => import('../views/relesaseCommunityList.vue')
+  },
+  // 主页 更多社区
+  {
+    path:'/moreCommunity',
+    name: 'moreCommunity',
+    component: () => import('../views/moreCommunity.vue')
   }
 ]
 

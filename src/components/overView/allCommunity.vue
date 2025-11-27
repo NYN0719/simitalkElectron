@@ -356,6 +356,10 @@ const scrollTopicToView = (topicName) => {
         })
     })
 }
+// 跳转更多社区
+const goPageMoreCommunity = () =>{
+    router.push('/moreCommunity')
+}
 
 onMounted(() => {
     fetchCommunityList()
@@ -396,7 +400,7 @@ onUnmounted(() => {
                     </div>
                 </div>
             </div>
-            <div class="more-community" >更多</div>
+            <div class="more-community" @click="goPageMoreCommunity">更多</div>
         </div>
 
         <div class="community-fillter">

@@ -5,6 +5,7 @@ import { getTopicListNew, publishCommunity } from '@/api/home'
 import { Close, ArrowRight } from '@element-plus/icons-vue'
 import { getUrlParam } from '@/utils/getUrlParam'
 import toast from '@/utils/toast'
+import bottomMenu from '@/components/common/bottomMenu.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -29,6 +30,7 @@ const selectedTopic = ref({
 const visibleRange = ref('99') // 可见范围：all, self, friends, fans
 const visibleRangeDrawer = ref(false) // 可见范围抽屉
 const allowComment = ref(true)
+const isPublishing = ref(false) // 发布中状态
 
 // 可见范围选项（根据是否选择社区动态变化）
 const visibleRangeOptions = computed(() => {
@@ -69,24 +71,35 @@ const handlePublish = async () => {
     toast('请选择发布位置')
     return
   }
-  const formData = {
-    visibleScope:visibleRange.value,
-    topics: selectedTopic.value.topicName ? [selectedTopic.value.topicName] : [],
-    content: content.value,
-    images: selectedImages.value || [], // 原图
-    thumbnailImages:selectedImages.value || [], // 缩略大图图
-    reduceImages:selectedImages.value || [], // 缩略图
-    communityId:selectedCommunity.value?.id || null, // 社区id
-    groupId:selectedGroup.value?.id || null, //推荐群聊的id
-    publishBlog:allowComment.value?4:null,
+  
+  if(isPublishing.value) return // 防止重复提交
+  
+  try {
+    isPublishing.value = true
+    const formData = {
+      visibleScope:visibleRange.value,
+      topics: selectedTopic.value.topicName ? [selectedTopic.value.topicName] : [],
+      content: content.value,
+      images: selectedImages.value || [], // 原图
+      thumbnailImages:selectedImages.value || [], // 缩略大图图
+      reduceImages:selectedImages.value || [], // 缩略图
+      communityId:selectedCommunity.value?.id || null, // 社区id
+      groupId:selectedGroup.value?.id || null, //推荐群聊的id
+      publishBlog:allowComment.value?4:null,
+    }
+    const res = await publishCommunity(formData);
+    if(res.data.resultCode == 200){
+      toast('发布成功')
+      // 发布成功后清除表单数据
+      localStorage.removeItem('releaseFormData')
+      router.push('/')
+    }
+  } catch (error) {
+    console.error('发布失败:', error)
+    toast('发布失败，请重试')
+  } finally {
+    isPublishing.value = false
   }
-  const res = await publishCommunity(formData);
-  if(res.data.resultCode == 200){
-    toast('发布成功')
-    router.push('/')
-  }
-  // 发布成功后清除表单数据
-  localStorage.removeItem('releaseFormData')
 }
 
 // 处理文件选择变化（el-upload 的 onChange 事件）
@@ -278,11 +291,6 @@ const selectVisibleRange = (value) => {
   visibleRangeDrawer.value = false
 }
 
-// 取消选择
-const cancelVisibleRange = () => {
-  visibleRangeDrawer.value = false
-}
-
 // 自适应高度
 const autoResize = () => {
   const textarea = textareaRef.value
@@ -463,7 +471,15 @@ onMounted(() => {
     <div class="header">
       <img src="@/assets/images/back.png" class="back-icon" @click="goBack" />
       <div class="title">发布内容</div>
-      <el-button class="publish-btn" type="primary" @click="handlePublish" :disabled="!content">发布</el-button>
+      <el-button 
+        class="publish-btn" 
+        type="primary" 
+        @click="handlePublish" 
+        :disabled="!content || isPublishing"
+        :loading="isPublishing"
+      >
+        {{ isPublishing ? '发布中...' : '发布' }}
+      </el-button>
     </div>
 
     <!-- 内容区域 -->
@@ -605,29 +621,13 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- 可见范围抽屉 -->
-    <el-drawer
-      v-model="visibleRangeDrawer"
-      direction="btt"
-      :show-close="false"
-      :size="'auto'"
-      class="visible-range-drawer"
-    >
-      <div class="drawer-content">
-        <div 
-          v-for="option in visibleRangeOptions" 
-          :key="option.value"
-          class="range-option"
-          :class="{ 'active': visibleRange === option.value }"
-          @click="selectVisibleRange(option.value)"
-        >
-          {{ option.label }}
-        </div>
-        <div class="range-cancel" @click="cancelVisibleRange">
-          取消
-        </div>
-      </div>
-    </el-drawer>
+    <!-- 可见范围选择菜单 -->
+    <bottomMenu
+      v-model:visible="visibleRangeDrawer"
+      :menuOptions="visibleRangeOptions"
+      :activeValue="visibleRange"
+      @select="selectVisibleRange"
+    />
   </div>
 </template>
 
@@ -1042,74 +1042,6 @@ onMounted(() => {
   font-size: 18px;
 }
 
-/* 可见范围抽屉 */
-.visible-range-drawer :deep(.el-drawer) {
-  border-radius: 16px 16px 0 0;
-  background: #f5f5f5;
-}
 
-.visible-range-drawer :deep(.el-drawer__body) {
-  padding: 0;
-  background: #f5f5f5;
-}
-
-.drawer-content {
-  padding: 0;
-  background: #f5f5f5;
-}
-
-/* 拖拽指示条 */
-.drawer-handle {
-  width: 36px;
-  height: 4px;
-  background: #d0d0d0;
-  border-radius: 2px;
-  margin: 12px auto 16px;
-}
-
-.range-option {
-  padding: 18px 20px;
-  font-size: 17px;
-  color: #1a1a1a;
-  text-align: center;
-  cursor: pointer;
-  transition: background 0.3s;
-  background: #fff;
-}
-
-.range-option:first-of-type {
-  border-radius: 12px 12px 0 0;
-}
-
-.range-option:last-of-type {
-  border-radius: 0 0 12px 12px;
-  margin-bottom: 0;
-}
-
-.range-option:hover {
-  background: #f8f8f8;
-}
-
-.range-option.active {
-  color: #3d8af5;
-  font-weight: 500;
-}
-
-.range-cancel {
-  padding: 18px 20px;
-  font-size: 17px;
-  color: #1a1a1a;
-  text-align: center;
-  cursor: pointer;
-  border-radius: 18px;
-
-}
-
-.range-cancel:hover {
-  background: #f8f8f8;
-}
-:deep(.el-drawer__header){
-  display: none;
-}
 </style>
 

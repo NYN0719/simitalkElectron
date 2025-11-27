@@ -301,7 +301,17 @@ export default {
     method: 'post',
     authUrl: `${authPrefix}/community/deleteCommunityUser`
   },
-  //删除社区
+  // 加入社区
+  joinCommunity:{
+    method: 'post',
+    authUrl: `${authPrefix}/community/joinCommunity`
+  },
+  // 退出社区
+  quitCommunity:{
+    method: 'post',
+    authUrl: `${authPrefix}/community/quitCommunity`
+  },
+  // 解散社区
   deleteCommunity:{
     method: 'post',
     authUrl: `${authPrefix}/community/deleteCommunity`
@@ -309,5 +319,19 @@ export default {
   communityData:{
     method: 'get',
     authUrl: `${authPrefix}/community/communityData`
+  },
+  // 举报详情
+  reportInfo: {
+    method: 'post',
+    authUrl: `${authPrefix}/v1/shequ/reportInfo`
+  },
+  // 社区管理员删除帖子
+  deleteByAdmin: {
+    method: 'post',
+    authUrl: `${authPrefix}/v1/shequ/deleteByAdmin`
+  },
+  operationAdSignage: {
+    method: 'post',
+    authUrl: `${authPrefix}/v1/shequ/operationAdSignage`
   }
 }

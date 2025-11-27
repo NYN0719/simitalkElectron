@@ -1,5 +1,7 @@
 <script setup>
-import { defineProps, defineEmits, ref } from "vue";
+import { defineProps, defineEmits, ref, onMounted, onUnmounted } from "vue";
+import { useContextMenu, textSelectableStyle } from '@/utils/contextMenu';
+import ContextMenu from '@/components/common/ContextMenu.vue';
 
 const props = defineProps({
   contentPreview: String,
@@ -17,7 +19,26 @@ const props = defineProps({
  
  // 用于“更多图片覆盖层”的预览触发
  const overlayImageRef = ref(null)
-
+ 
+ // 内容引用
+ const contentRef = ref(null)
+ 
+ // 使用右键菜单工具
+ const {
+   showContextMenu,
+   contextMenuPosition,
+   handleContextMenu,
+   copySelectedText,
+   handleClickOutside: contextMenuClickOutside
+ } = useContextMenu({
+   getFullTextContent: () => {
+     // 获取帖子内容，不包括话题标签
+     if (contentRef.value) {
+       return contentRef.value.innerText || contentRef.value.textContent || '';
+     }
+     return '';
+   }
+ });
 
 // 判断是否显示更多内容
 const showMoreContent = (content) => {
@@ -31,6 +52,15 @@ const handleClick = () => {
 const handleMore = () => {
   emit("more");
 };
+
+// 添加全局点击监听
+onMounted(() => {
+  document.addEventListener('click', contextMenuClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', contextMenuClickOutside)
+})
 </script>
 
 <template>
@@ -39,6 +69,9 @@ const handleMore = () => {
       <div
         class="card-text-content"
         v-html="processTextWithLinks(contentPreview)"
+        @contextmenu="handleContextMenu"
+        ref="contentRef"
+        :style="textSelectableStyle"
       ></div>
       <span
         v-if="showMoreContent(content)"
@@ -47,7 +80,13 @@ const handleMore = () => {
       >
         ...More</span
       >
-      <div class="card-text-topic" v-for="(topic, idx) in topics" :key="idx">
+      <div 
+        class="card-text-topic" 
+        v-for="(topic, idx) in topics" 
+        :key="idx"
+        @contextmenu="handleContextMenu"
+        :style="textSelectableStyle"
+      >
         <div class="Newtopic">#</div>
         {{ topic }}
       </div>
@@ -76,6 +115,7 @@ const handleMore = () => {
               class="image"
               :initial-index="idx"
               :preview-teleported="true"
+              fit="cover"
             />
             <div class="overlay-content" @click="handleClick">
               <span class="more-count">+{{ thumbnailImages.length - 4 }}</span>
@@ -89,6 +129,7 @@ const handleMore = () => {
             class="image-item image"
             :initial-index="idx"
             :preview-teleported="true"
+            fit="cover"
           />
         </template>
       </div>
@@ -120,6 +161,13 @@ const handleMore = () => {
         </div>
       </div>
     </div>
+    
+    <!-- 右键菜单 -->
+    <ContextMenu 
+      :show="showContextMenu" 
+      :position="contextMenuPosition"
+      @copy="copySelectedText"
+    />
   </div>
 </template>
 
