@@ -8,10 +8,10 @@
       
       <div class="section-divider"></div>
 
-      <div class="sub-section">
+      <!-- <div class="sub-section">
         <h2 class="section-title">超级群管理</h2>
         <p class="section-subtitle">当前超级群 ({{ superGroupCount }}/{{ superGroupLimit }})</p>
-      </div>
+      </div> -->
     </div>
 
     <!-- 数据卡片 -->
