@@ -155,21 +155,9 @@ const handleScroll = () => {
   const documentHeight = document.documentElement.scrollHeight
   
   // 距离底部100px时触发加载
-  if (scrollTop + windowHeight >= documentHeight - 100) {
-    // 防止快速连续触发
-    if (Date.now() - lastLoadTime.value < 500) { // 0.5秒内只允许触发一次
-      return
-    }
-    
-    if (hasMore.value && !isLoadingMore.value && userInfo.value?.userId) {
-      lastLoadTime.value = Date.now()
-      
-      // pageNum 自动加1
-      pageNum.value++
-      
-      // 立即开始加载，不需要延迟
-      fetchCommunityList(userInfo.value.userId, true) // 用于加载更多数据
-    }
+  if (!isLoadingMore.value && hasMore.value && userInfo.value?.userId && scrollTop + windowHeight >= documentHeight - 100) {
+    pageNum.value++
+    fetchCommunityList(userInfo.value.userId, true)
   }
 }
 
@@ -260,11 +248,10 @@ const fetchCommunityList = async (userId, isLoadMore = false) => {
     
     // 检查请求是否仍然有效（防止过期请求覆盖新数据）
     if (currentRequestId !== requestId.value) {
-      console.log('请求已过期，跳过处理', { currentRequestId, latestRequestId: requestId.value })
       return
     }
     
-    if (response.data && response.data.resultCode === '200' && response.data.content?.data?.list) {
+    if (response.data && response.data.resultCode == '200' && response.data.content?.data?.list) {
       // 直接使用接口返回的数据
       const newList = response.data.content.data.list
       
@@ -278,10 +265,14 @@ const fetchCommunityList = async (userId, isLoadMore = false) => {
       // 判断是否还有更多数据
       // 如果返回的数据量小于请求的数量，说明没有更多数据了
       hasMore.value = newList.length >= pageSize.value
-      
+    } else {
+      // 接口返回失败或没有数据，设置 hasMore 为 false
+      hasMore.value = false
     }
   } catch (error) {
     console.error('获取用户动态列表失败:', error)
+    // 发生错误时也要设置 hasMore 为 false
+    hasMore.value = false
   } finally {
     isLoadingMore.value = false
   }

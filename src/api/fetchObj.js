@@ -316,6 +316,10 @@ export default {
     method: 'post',
     authUrl: `${authPrefix}/community/deleteCommunity`
   },
+  communityData:{
+    method: 'get',
+    authUrl: `${authPrefix}/community/communityData`
+  },
   // 举报详情
   reportInfo: {
     method: 'post',
