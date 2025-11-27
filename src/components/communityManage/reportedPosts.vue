@@ -39,7 +39,6 @@ const openReportDialog = () =>
   new Promise((resolve, reject) => {
     try {
       window.api?.reportWindow({
-        isBlack: true,
         onlyReponseData: true,
         callback: (res) => {
           if (!res) {
@@ -316,8 +315,8 @@ onMounted(() => {
         <section class="dialog-section article-section">
           <div class="article-header">
             <div class="article-avatar">
-              <img
-                :src="selectedReport.articleInfo?.userHeadUrl || ''"
+              <CommonImg
+                :img-url="selectedReport.articleInfo?.userHeadUrl || ''"
                 alt="avatar"
               />
             </div>
@@ -369,7 +368,7 @@ onMounted(() => {
           >
             <div class="report-user-header">
               <div class="report-user-avatar">
-                <img :src="user.reportUserHeadUrl || ''" alt="avatar" />
+                <CommonImg :img-url="user.reportUserHeadUrl || ''" alt="avatar" />
               </div>
               <div class="report-user-info">
                 <div class="report-user-name">{{ user.reportUserNick || user.reportUserName }}</div>
@@ -386,15 +385,16 @@ onMounted(() => {
                 <span class="report-value">{{ user.extendReason }}</span>
               </div>
               <div class="report-evidence" v-if="user.evidenceImages?.length">
-                <el-image
+                <CommonImg
                   v-for="(img, idx) in user.evidenceImages"
                   :key="`${user.id || idx}-${img}`"
-                  :src="img"
+                  :img-url="img"
+                  :need-preview="true"
                   fit="cover"
-                  class="evidence-image"
-                  :preview-src-list="user.evidenceImages"
                   :initial-index="idx"
                   :preview-teleported="true"
+                  class="evidence-image"
+                  :preview-src-list="user.evidenceImages"
                 />
               </div>
             </div>

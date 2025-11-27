@@ -14,6 +14,7 @@ import en_US from 'element-plus/es/locale/lang/en'
 import zh_TW from 'element-plus/es/locale/lang/zh-tw'
 import ru from 'element-plus/es/locale/lang/ru'
 import toast from '@/utils/toast'
+import CommonImg from '@/components/common/commonImg.vue'
 const langMap = {
     'zh_CN':zh_CN,
     'en_US':en_US,
@@ -56,6 +57,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // 在应用挂载前等待地址初始化，确保渲染前就已替换
 initOssBaseUrl().finally(() => {
     const app = createApp(App)
+    app.component('CommonImg', CommonImg)
     const simiClientLang = localStorage.getItem('simiClientLang')
     app.use(ElementPlus, {
       locale: langMap[simiClientLang]??zh_CN,

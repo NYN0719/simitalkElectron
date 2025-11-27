@@ -358,10 +358,11 @@ onUnmounted(() => {
         <el-table-column label="头像" width="80" align="center">
           <template #default="{ row }">
             <div class="avatar-cell">
-              <el-avatar
-                v-if="row.userHeadUrl"
-                :src="row.userHeadUrl"
-                :size="40"
+              <common-img
+               v-if="row.userHeadUrl"
+                :img-url="row.userHeadUrl"
+                class="member-avatar"
+                
               />
               <el-avatar
                 v-else
@@ -490,6 +491,13 @@ onUnmounted(() => {
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.member-avatar {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .avatar-placeholder {

@@ -122,13 +122,11 @@ watch(() => props.communityId, (value) => {
         <label class="intro-item__label">社区头像</label>
         <div class="intro-item__content">
           <div class="image-display">
-            <el-image
+            <common-img 
               v-if="communityData.headUrl"
-              :src="communityData.headUrl"
-              :preview-src-list="[communityData.headUrl]"
-              @click.stop
-              />
-            <div v-else class="image-placeholder">暂无头像</div>
+              :img-url="communityData.headUrl" 
+              :need-preview="true"
+            />
           </div>
         </div>
       </div>
@@ -162,11 +160,10 @@ watch(() => props.communityId, (value) => {
         <label class="intro-item__label">官网图标</label>
         <div class="intro-item__content">
           <div class="image-display">
-            <el-image
+            <common-img
               v-if="communityData.officialWebsiteIcon"
-              :src="communityData.officialWebsiteIcon"
-              :preview-src-list="[communityData.officialWebsiteIcon]"
-              @click.stop
+              :img-url="communityData.officialWebsiteIcon"
+              :need-preview="true"
             />
             <div v-else class="image-placeholder">暂无图标</div>
           </div>

@@ -83,11 +83,7 @@ const saveDraftToStore = async (data) => {
 
 const clearDraftStore = async () => {
   if (typeof window === 'undefined' || typeof window.api?.setUserStore !== 'function') return
-  try {
-    await window.api.setUserStore(DRAFT_STORAGE_KEY, null)
-  } catch (error) {
-    console.error('清除社区草稿失败:', error)
-  }
+  await window.api.setUserStore(DRAFT_STORAGE_KEY, null)
 }
 
 const loadDraftIfNeeded = async () => {
@@ -394,6 +390,7 @@ const handleCancel = () => {
       </el-form>
 
       <div class="community-form__actions">
+        <el-button @click="handleCancel" >取消</el-button>
         <el-button type="primary" :loading="isSubmitting" :disabled="isSubmitting" @click="handleSubmit">
           {{ mode === 'create' ? '创建社区' : '保存修改' }}
         </el-button>
@@ -552,9 +549,7 @@ const handleCancel = () => {
 }
 
 .community-form__actions .el-button {
-  padding: 14px 36px;
-  font-size: 16px;
-  border-radius: 28px;
+  min-width: 100px;
 }
 
 .form-label-with-tip {

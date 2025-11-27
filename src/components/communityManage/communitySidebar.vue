@@ -154,10 +154,10 @@ defineExpose({
             :class="{ 'community-card--selected': community.id === selectedCommunityId }"
             @click="handleSelect(community, section.id)"
           >
-            <img
+            <CommonImg
               v-if="community.headUrl"
               class="community-card__logo"
-              :src="community.headUrl"
+              :img-url="community.headUrl"
               :alt="community.name"
             />
             <div v-else class="community-card__logo community-card__logo--placeholder">
@@ -271,10 +271,20 @@ defineExpose({
 }
 
 .community-card__logo {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-radius: 12px;
+  flex-shrink: 0;
+  background: #f0f2f5;
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+}
+
+.community-card__logo :deep(img) {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  display: block;
 }
 
 .community-card__logo--placeholder {
