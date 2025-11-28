@@ -38,7 +38,9 @@
     "build:linux:global": "npm run build:global && electron-builder --linux -c electron-builder-global.yml",
     "build:mac:dev:global:noSign": "npm run build:dev:global && electron-builder --mac -c electron-builder-global.dev.noSign.yml",
     "i18n:check:equal:report": "node scripts/i18n-checker.js --output i18n-equal-report.json",
-    "i18n:check:missing": "node scripts/i18n-missing-checker.js --output i18n-missing-report.json"
+    "i18n:check:missing": "node scripts/i18n-missing-checker.js --output i18n-missing-report.json",
+    "test:login": "yarn build:dev:global && npx playwright test tests/login.test.ts --headed",
+    "test:report": "npx playwright show-report"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.0",
@@ -89,7 +91,9 @@
   "devDependencies": {
     "@electron-toolkit/eslint-config": "^1.0.1",
     "@electron/notarize": "^3.1.0",
+    "@playwright/test": "^1.57.0",
     "@rushstack/eslint-patch": "^1.6.1",
+    "@types/jest": "^30.0.0",
     "@types/node": "^24.0.1",
     "@vitejs/plugin-vue": "^5.0.3",
     "@vue/eslint-config-prettier": "^9.0.0",
@@ -99,8 +103,11 @@
     "eslint": "^8.56.0",
     "eslint-plugin-vue": "^9.20.1",
     "glob": "^11.0.3",
+    "jest": "^30.2.0",
     "less": "^4.2.0",
     "prettier": "^3.2.4",
+    "spectron": "^19.0.0",
+    "ts-jest": "^29.4.5",
     "vite": "^5.0.12",
     "vue": "^3.4.15",
     "vue-i18n-extract": "^2.0.7",
