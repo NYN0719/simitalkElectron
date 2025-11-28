@@ -147,6 +147,30 @@ onMounted(async () => {
       }
     }
   });
+
+  // 监听来自H5页面的消息 进群
+  window.addEventListener('message', (event) => {
+    // 验证消息来源
+    if (event.source !== communityIframe.value?.contentWindow) {
+      return;
+    }
+    
+    const { type, data } = event.data || {};
+    
+    if (type === 'navigate-to-group') {
+      // 处理跳转到群聊的请求
+      const { groupId } = data;
+      
+      if (!groupId) {
+        return;
+      }
+      
+      // 发送IPC消息到主进程，请求跳转到群聊
+      ipcRenderer.send('navigate-to-group-chat', {
+        groupId: groupId
+      });
+    }
+  });
 });
 
 watch(

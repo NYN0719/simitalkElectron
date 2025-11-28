@@ -21,6 +21,14 @@ class WindowManager {
   }
 
   /**
+   * 获取主窗口引用，h5进群需要
+   * @returns {BrowserWindow|null} 主窗口实例或null
+   */
+  getMainWindow() {
+    return this.mainWindow;
+  }
+
+  /**
    * 创建一个新窗口
    * @param {string} name - 窗口唯一标识名
    * @param {Object} options - 窗口配置选项
