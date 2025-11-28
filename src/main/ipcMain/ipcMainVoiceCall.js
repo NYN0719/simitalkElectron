@@ -265,7 +265,7 @@ export async function handleOfflineMessage(message) {
             return;
         }
     }
-    
+
     if (callData.callState == 1) {
         return;
         // const isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
@@ -275,9 +275,9 @@ export async function handleOfflineMessage(message) {
         // offlineCall.openVoiceWindow();
         // voiceCall = offlineCall;
     } else if (callData.callState >= 2) {
-        
-        offlineCall.originMessage = message;
-        await offlineCall.updateLocalData(callData);
+
+        // offlineCall.originMessage = message;
+        await offlineCall.updateLocalData({ ...callData, msgTime: message.messageBody.msgTime });
         offlineCall.window && offlineCall.window.destroy();
         offlineCall = null
     }
@@ -583,7 +583,7 @@ class VoiceCall {
             msgBelong: this.isSelf ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
             msgType: 131,
             msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
-            msgTime: this.originMessage ? this.originMessage.messageBody.msgTime : Date.now(),
+            msgTime: Date.now(),
             //文本消息内容
             msgContent: JSON.stringify(content),
         };
@@ -599,7 +599,7 @@ class VoiceCall {
             msgBelong: this.isSelf ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
             msgType: 131,
             msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
-            msgTime: this.originMessage ? this.originMessage.messageBody.msgTime : Date.now(),
+            msgTime: content.msgTime || Date.now(),
             //文本消息内容
             msgContent: JSON.stringify(content),
         };
