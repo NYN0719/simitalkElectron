@@ -15,7 +15,7 @@
       <template #title>
         <div class="add-friend-dialog-header">
           <span>{{ getI18nPath('editProfileTittle') }}</span>
-          <div @click="editClcik">{{ !editClcikShow ? getI18nPath('edit') : getI18nPath('cancel') }}</div>
+          <div @click="editClcik" data-test="edit-toggle-btn">{{ !editClcikShow ? getI18nPath('edit') : getI18nPath('cancel') }}</div>
         </div>
       </template>
       <div class="editContent">
@@ -38,7 +38,7 @@
             </el-upload>
           </div>
         </div>
-        <div class="editContent_item">
+        <div class="editContent_item" data-test="name-field">
           <div class="editContent_item_left">{{ getI18nPath('name') }}</div>
           <div class="editContent_item_right" v-if="!userNickFocus">
             {{ userInfo.userNick }}
@@ -50,6 +50,7 @@
               style="width: 240px"
               :placeholder="getI18nPath('input')"
               ref="userNickInput"
+              data-test="name-input"
             />
           </div>
         </div>
@@ -63,7 +64,7 @@
             {{ userInfo.userName }}
           </div>
         </div>
-        <div class="editContent_item">
+        <div class="editContent_item" data-test="sex-field">
           <div class="editContent_item_left">{{ getI18nPath('sex') }}</div>
           <div class="editContent_item_right" v-if="!userSexFocus">
             {{
@@ -79,6 +80,7 @@
               size="large"
               style="width: 240px"
               ref="userSexInput"
+              data-test="sex-select"
             >
               <el-option :label="getI18nPath('man')" :value="Number(1)" />
               <el-option :label="getI18nPath('woman')" :value="Number(0)" />
@@ -86,7 +88,7 @@
             </el-select>
           </div>
         </div>
-        <div class="editContent_item">
+        <div class="editContent_item" data-test="email-field">
           <div class="editContent_item_left">{{ getI18nPath('email') }}</div>
           <div class="editContent_item_right" v-if="!emailFocus">
             <span> {{ userInfo.email }}</span>
@@ -98,10 +100,11 @@
               style="width: 240px"
               :placeholder="getI18nPath('inputEmail')"
               ref="emailInput"
+              data-test="email-input"
             />
           </div>
         </div>
-        <div class="editContent_item">
+        <div class="editContent_item" data-test="sign-field">
           <div class="editContent_item_left">{{ getI18nPath('sign') }}</div>
           <div class="editContent_item_right" v-if="!userSignFocus">
             <span> {{ userInfo.userSign }}</span>
@@ -114,11 +117,12 @@
               :placeholder="getI18nPath('input')"
               ref="userSignInput"
               maxlength="32"
+              data-test="sign-input"
             />
           </div>
         </div>
         <div class="relatedAccounts">{{ getI18nPath('linkedAccount') }}</div>
-        <div class="editContent_item">
+        <div class="editContent_item" data-test="facebook-field">
           <div class="editContent_item_left">Facebook</div>
           <div class="editContent_item_right" v-if="!facebookFocus">
             <span> {{ userInfo.facebook }}</span>
@@ -130,10 +134,11 @@
               style="width: 240px"
               :placeholder="getI18nPath('inputEmail')"
               ref="facebookInput"
+              data-test="facebook-input"
             />
           </div>
         </div>
-        <div class="editContent_item">
+        <div class="editContent_item" data-test="twitter-field">
           <div class="editContent_item_left">Twitter</div>
           <div class="editContent_item_right" v-if="!twitterFocus">
             <span> {{ userInfo.twitter }}</span>
@@ -145,6 +150,7 @@
               style="width: 240px"
               :placeholder="getI18nPath('inputEmail')"
               ref="twitterInput"
+              data-test="twitter-input"
             />
           </div>
         </div>
@@ -172,8 +178,8 @@
         </div>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="cancelAddFriend" :loading="loading">{{ getI18nPath('cancel') }}</el-button>
-        <el-button type="primary" @click="submit" :loading="loading"
+        <el-button @click="cancelAddFriend" :loading="loading" data-test="cancel-btn">{{ getI18nPath('cancel') }}</el-button>
+        <el-button type="primary" @click="submit" :loading="loading" data-test="confirm-btn"
           >{{ getI18nPath('confirm') }}</el-button
         >
       </span>
