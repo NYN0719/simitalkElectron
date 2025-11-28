@@ -26,17 +26,15 @@ const thirdPartyAPI = {
       chunkSize: data.chunkSize||5 * 1024 * 1024,
     });
   },
-  reportWindow: async (data) => {
-    const { callback,...rest } = data;
+  reportWindow: (data) => {
+    const { callback, ...rest } = data;
     ipcRenderer.send('report-window', rest);
-    const responseHandler = (event, response) => {
-      if (callback && typeof callback === 'function') {
+    ipcRenderer.removeAllListeners('report-window-response');
+    if (typeof callback === 'function') {
+      ipcRenderer.once('report-window-response', (event, response) => {
         callback(response);
-      }
-      // 移除事件监听器，避免内存泄漏
-      ipcRenderer.removeListener('report-window-response', responseHandler);
-    };
-    ipcRenderer.on('report-window-response', responseHandler);
+      });
+    }
   },  
   forwardWindow: (data) => {
     ipcRenderer.send('forward-window', data)
