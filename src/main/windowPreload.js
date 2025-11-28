@@ -28,7 +28,6 @@ function isUserLoggedIn() {
 }
 
 function preloadThirdPartyWindowsIfNeeded(myWindow) {
-    console.log("预加载第三方窗口",myWindow);
   if (!myWindow || myWindow.isDestroyed()) {
     return;
   }
