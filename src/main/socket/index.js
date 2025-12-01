@@ -334,7 +334,7 @@ function Offline() {
 	
 	// 遍历map并停止所有下载任务
 	fileSliceDownloaderMap.forEach((value, key) => {
-		value.cancelOrPause()
+		value && value.cancelOrPause && value.cancelOrPause()
 	});
 	fileSliceDownloaderMap.clear();
 	// 下线时关闭socket

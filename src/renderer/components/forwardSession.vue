@@ -295,6 +295,29 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { PREVIEW_SOURCE } from "@/constants/index";
 import { getChatItemContent } from "@/common/utils/index";
+
+const props = defineProps({
+  forwardSessionShow: {
+    type: Boolean,
+    default: false,
+  },
+  forwardMsgList: {
+    type: Array,
+    default: [],
+  },
+  forwardType:{
+    type:String,
+    default:''
+  },
+  preloadedFriendList: {
+    type: Array,
+    default: null
+  },
+  sessionListData:{
+    type:Array,
+    default:()=>[]
+  },
+});
 const searkey = ref(""); // 搜索
 const debouncedSearchKey = ref(""); // 防抖后的搜索关键字
 const searchInputRef = ref(null); // 搜索输入框的引用
@@ -332,8 +355,8 @@ const normalizeBlank = (text) => {
 };
 const chatStore = useChatStore();
 const tooltipvisible = ref(false);
-// 获取当前会话列表 - 使用 computed 确保响应式更新
-const sessionList = computed(() => chatStore.sessionList);
+// 获取当前会话列表
+const sessionList = ref(props.sessionListData.length > 0 ? props.sessionListData : chatStore.sessionList);
 const selectedListRef = ref(null);
 
 // 获取好友列表
@@ -360,24 +383,9 @@ const initFriendList = async () => {
   }
 };
 
-const props = defineProps({
-  forwardSessionShow: {
-    type: Boolean,
-    default: false,
-  },
-  forwardMsgList: {
-    type: Array,
-    default: [],
-  },
-  forwardType:{
-    type:String,
-    default:''
-  },
-  preloadedFriendList: {
-    type: Array,
-    default: null
-  }
-});
+
+initFriendList();
+
 
 initFriendList();
 

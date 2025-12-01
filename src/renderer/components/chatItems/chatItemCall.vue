@@ -50,7 +50,7 @@ function getRejectStatus(){
     return false;
   }
   
-  return [3,4,5,6,10].includes(obj.callState);
+  return [3,4,5,6,10,11].includes(obj.callState);
 }
 
 function getRenderText(data){
@@ -88,9 +88,15 @@ function getRenderText(data){
 }
 
 function formatTime(time) {
-    const minutes = Math.floor(time / 60);
+    const hours = Math.floor(time / 3600);
+    const minutes = Math.floor((time % 3600) / 60);
     const seconds = time % 60;
-    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    
+    if (hours > 0) {
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    } else {
+        return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
 }
 </script>
 

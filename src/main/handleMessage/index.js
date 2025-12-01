@@ -190,7 +190,7 @@ async function handleChatMessage(chatObj) {
   }else if(chatObj.messageType == 100){
     handleSystemNoticeMessage(chatObj);
   }else{
-    handleVoiceCallMessage(chatObj);
+    await handleVoiceCallMessage(chatObj);
   }
 }
 

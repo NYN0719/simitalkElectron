@@ -368,7 +368,7 @@
           @click="locateMsg(chatItem.quotedMsgInfo)"
         >
           <div v-if="nowSession.thirdType == 0" class="quoteUserName">
-            {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
+            {{ `${chatItem.quotedMsgInfo?.senderUserNick || parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
           </div>
           <div v-else class="quoteUserName">
             <!-- 群组 -->
