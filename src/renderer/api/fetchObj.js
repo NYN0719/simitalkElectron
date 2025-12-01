@@ -622,5 +622,18 @@ export default {
     method: 'post',
     url: '/v1/group/revokeBinding',
     glbUrl: '/v1/group/revokeBinding'
+  },
+  // 社区管理员删除帖子
+  deleteCommunityPost: {
+    method: 'post',
+    url: '/v1/shequ/deleteByAdmin',
+    glbUrl: '/v1/shequ/deleteByAdmin'
+  },
+  
+  // 标记广告
+  markAdvertisement: {
+    method: 'post',
+    url: '/v1/shequ/operationAdSignage',
+    glbUrl: '/v1/shequ/operationAdSignage'
   }
 };

@@ -103,7 +103,7 @@ const reasonIdList = [
 const submit = async () => {
   loading.value = true;
   try {
-    const data = {
+    let data = {
       articleType: props.nowSession.thirdType == 2 ? "0" : (props.nowSession.thirdType == 0 ? "3" : "4"), // 举报类型 0 社区 1 博客 2评论 3 用户 4群组
       extendReason: textarea.value, // 扩展举报原因
       fileUrl: imgList.value, // 举报的图片
@@ -149,18 +149,54 @@ const submit = async () => {
       cancle();
       return
     }
-    // 根据是否为子社区帖子选择接口
+    // 根据不同场景选择对应的接口
     let apiName;
     if (props.nowSession.thirdType == 2 && props.nowSession.isSubCommunity) {
       // 子社区帖子举报 - 使用子社区举报接口
       apiName = "communityReport";
+    } else if (props.nowSession.isAdminDelete) {
+      // 管理员删帖 - 重新构建参数
+      const reasonItem = reasonIdList.find(item => item.name === reportName.value);
+      data = {
+        communityId: props.nowSession.communityId, // 子社区ID
+        articleId: props.nowSession.thirdID, // 帖子ID
+        extandReason: textarea.value, // 举报理由
+        reasonId: reasonItem ? reasonItem.value : null // 举报原因ID
+      };
+      // 如果上传了图片，添加 fileUrl 参数
+      if (imgList.value.length > 0) {
+        data.fileUrl = imgList.value;
+      }
+      apiName = "deleteCommunityPost";
+    } else if (props.nowSession.isMarkAd) {
+      // 标记广告 - 重新构建参数
+      const reasonItem = reasonIdList.find(item => item.name === reportName.value);
+      data = {
+        communityId: props.nowSession.communityId, // 子社区ID
+        reasonId: reasonItem ? reasonItem.value : null, // 举报原因ID
+        articleId: props.nowSession.thirdID, // 帖子ID
+        extendReason: textarea.value, // 举报理由
+        type: 'setAdSignage', // 标记广告
+      };
+      // 如果上传了图片，添加 fileUrl 参数
+      if (imgList.value.length > 0) {
+        data.fileUrl = imgList.value;
+      }
+      apiName = "markAdvertisement";
     } else {
       // 默认举报接口 - 包含社区帖子、用户、群组
       apiName = "addReport";
     }
     
-    const reportRes = await useAsyncData(apiName, data);
-    if (reportRes.resultCode == 200) {
+    let reportRes;
+    try {
+      reportRes = await useAsyncData(apiName, data);
+    } catch (apiError) {
+      createMessage('网络请求失败，请检查网络连接');
+      return;
+    }
+    
+    if (reportRes && reportRes.resultCode == 200) {
       createMessage(getI18nPath("reportSuccess"));
       // 成功时延迟3秒关闭窗口，让用户看到成功提示
       setTimeout(() => {
@@ -170,9 +206,11 @@ const submit = async () => {
         imgList.value = [];
         reportIndex.value = null;
       }, 2000);
-    } else {
+    } else if (reportRes && reportRes.resultDesc) {
       createMessage(reportRes.resultDesc);
       // 失败时不自动关闭窗口，让用户重试
+    } else {
+      createMessage('提交失败，请重试');
     }
   } catch (error) {
     console.error('举报提交失败:', error);
