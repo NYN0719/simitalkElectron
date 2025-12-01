@@ -13,23 +13,35 @@
 !macroend
 
 !macro customInit
-  # 自动卸载旧版本 (所有用户安装)
+  # 自动卸载旧版本 - Global版 (所有用户安装)
   ReadRegStr $0 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\com.simitalk-global.app" "UninstallString"
   ${If} $0 != ""
-    DetailPrint "检测到旧版本（所有用户安装），正在自动卸载..."
-    # 使用 /S 参数进行静默卸载
+    DetailPrint "检测到SimiTalk Global旧版本（所有用户），正在自动卸载..."
     ExecWait '$0 /S' $1
-    Delete "$0"
     Sleep 1000
   ${EndIf}
   
-  # 自动卸载旧版本 (当前用户安装)
+  # 自动卸载旧版本 - Global版 (当前用户安装)
   ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\com.simitalk-global.app" "UninstallString"
   ${If} $0 != ""
-    DetailPrint "检测到旧版本（当前用户安装），正在自动卸载..."
-    # 使用 /S 参数进行静默卸载
+    DetailPrint "检测到SimiTalk Global旧版本（当前用户），正在自动卸载..."
     ExecWait '$0 /S' $1
-    Delete "$0"
+    Sleep 1000
+  ${EndIf}
+  
+  # 自动卸载旧版本 - 标准版"私米" (所有用户安装)
+  ReadRegStr $0 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\com.simitalk.app" "UninstallString"
+  ${If} $0 != ""
+    DetailPrint "检测到私米旧版本（所有用户），正在自动卸载..."
+    ExecWait '$0 /S' $1
+    Sleep 1000
+  ${EndIf}
+  
+  # 自动卸载旧版本 - 标准版"私米" (当前用户安装)
+  ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\com.simitalk.app" "UninstallString"
+  ${If} $0 != ""
+    DetailPrint "检测到私米旧版本（当前用户），正在自动卸载..."
+    ExecWait '$0 /S' $1
     Sleep 1000
   ${EndIf}
   
@@ -37,4 +49,9 @@
   ${If} ${FileExists} "$LOCALAPPDATA\Programs\SimiTalk-Global\*.*"
     RMDir /r "$LOCALAPPDATA\Programs\SimiTalk-Global"
   ${EndIf}
+  
+  ${If} ${FileExists} "$LOCALAPPDATA\Programs\SimiTalk\*.*"
+    RMDir /r "$LOCALAPPDATA\Programs\SimiTalk"
+  ${EndIf}
 !macroend
+
