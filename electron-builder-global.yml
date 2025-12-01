@@ -26,7 +26,7 @@ nsis:
   createDesktopShortcut: always
   oneClick: false
   perMachine: true
-  allowToChangeInstallationDirectory: false
+  allowToChangeInstallationDirectory: true
   include: build/installer-global.nsh
 mac:
   category: public.app-category.utilities
