@@ -30,7 +30,8 @@ nsis:
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
   oneClick: false
-  allowToChangeInstallationDirectory: true
+  perMachine: true
+  allowToChangeInstallationDirectory: false
   include: build/installer-global-dev.nsh
 mac:
   category: public.app-category.utilities
