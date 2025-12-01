@@ -587,6 +587,7 @@ onBeforeUnmount(() => {
   }
   // 移除事件监听器
   document.removeEventListener("click", closeContextMenu);
+  document.removeEventListener('keydown', handleUserListKeydown, true);
 });
 
 const handlePaste = (event) => {
@@ -918,6 +919,11 @@ function decodeHtml(html) {
 }
 // 处理回车键事件
 const handleKeyDown = (event) => {
+  // 如果用户列表显示中，Enter 键由 handleUserListKeydown 处理
+  if (showSuggestions.value && event.key === "Enter") {
+    return; // 不在这里处理，让 handleUserListKeydown 处理
+  }
+  
   // 只处理 Enter 键
   if (event.key !== "Enter") return;
 
@@ -1235,6 +1241,8 @@ const handleDragOver = (event) => {
 };
 const showSuggestions = ref(false);
 const userSearchKey = ref("");
+const selectedUserIndex = ref(0); // 当前选中的用户索引
+
 const handleInput = (event) => {
   // 检查当前会话是否允许提及
   if (nowSession.value.thirdType === 0) return;
@@ -1280,6 +1288,7 @@ const handleInput = (event) => {
   // 只在输入"@"时显示建议框
   if (event.data === "@" && !isPinYin) {
     showSuggestions.value = true; // 显示建议框
+    selectedUserIndex.value = 0; // 重置选中索引
     fetchUserInfo(nowSession.value);
     // 检查是否已经有连续的@@，如果有则不再触发
     // const lastTwoChars = content.slice(-2);
@@ -1304,6 +1313,59 @@ const selectPerson = (item) => {
   //
   chatStore.setAddCallItem(newCallItem);
   showSuggestions.value = false;
+  selectedUserIndex.value = 0; // 重置选中索引
+};
+
+// 处理键盘上下箭头选择用户
+const handleUserListKeydown = (event) => {
+  if (!showSuggestions.value) return;
+  
+  const userList = filteredUserList.value;
+  if (userList.length === 0) return;
+  
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    event.stopPropagation();
+    selectedUserIndex.value = (selectedUserIndex.value + 1) % userList.length;
+    scrollToSelectedUser();
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    event.stopPropagation();
+    selectedUserIndex.value = selectedUserIndex.value === 0 
+      ? userList.length - 1 
+      : selectedUserIndex.value - 1;
+    scrollToSelectedUser();
+  } else if (event.key === 'Enter') {
+    event.preventDefault();
+    event.stopPropagation();
+    const selectedUser = userList[selectedUserIndex.value];
+    if (selectedUser) {
+      selectPerson(selectedUser);
+    }
+  } else if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    showSuggestions.value = false;
+    selectedUserIndex.value = 0;
+  }
+};
+
+// 滚动到选中的用户
+const scrollToSelectedUser = () => {
+  if (!virtualScrollContainer.value) return;
+  
+  const selectedTop = selectedUserIndex.value * itemHeight;
+  const containerScrollTop = virtualScrollContainer.value.scrollTop;
+  const containerHeight = virtualScrollContainer.value.clientHeight;
+  
+  // 如果选中项在可视区域上方
+  if (selectedTop < containerScrollTop) {
+    virtualScrollContainer.value.scrollTop = selectedTop;
+  }
+  // 如果选中项在可视区域下方
+  else if (selectedTop + itemHeight > containerScrollTop + containerHeight) {
+    virtualScrollContainer.value.scrollTop = selectedTop + itemHeight - containerHeight;
+  }
 };
 const userInfo = ref({});
 const groupUserList = ref([]);
@@ -1360,17 +1422,27 @@ const filteredUserList = computed(() => {
     // 确保userInfo.value.id存在
     const currentUserId = userInfo.value?.id;
     
+    // 首先过滤掉当前用户自己
+    if (currentUserId === item.userId) {
+      return false;
+    }
+    
     // 确保userMarkName和userNick存在且是字符串
     const userMarkName = item.userMarkName || '';
     const userNick = item.userNick || '';
     const userName = item.userName || '';
     const searchKey = userSearchKey.value.toLowerCase();
     
+    // 如果没有搜索关键词，显示所有用户（除了自己）
+    if (!searchKey) {
+      return true;
+    }
+    
+    // 如果有搜索关键词，匹配用户名、昵称或备注名
     return (
-      currentUserId !== item.userId &&
-      (userMarkName.toLowerCase().includes(searchKey) ||
-       userNick.toLowerCase().includes(searchKey)) || 
-       userName.toLowerCase().includes(searchKey)
+      userMarkName.toLowerCase().includes(searchKey) ||
+      userNick.toLowerCase().includes(searchKey) || 
+      userName.toLowerCase().includes(searchKey)
     );
   });
 // 检查当前用户是否是群主或群管理员
@@ -1435,17 +1507,24 @@ const resetVirtualScroll = () => {
   }
 };
 
-// 监听搜索关键词变化，重置滚动位置
+// 监听搜索关键词变化，重置滚动位置和选中索引
 watch(userSearchKey, () => {
   resetVirtualScroll();
+  selectedUserIndex.value = 0; // 重置选中索引
 });
 
 // 监听显示建议框状态变化，重置滚动位置
 watch(showSuggestions, (newVal) => {
   if (newVal) {
+    selectedUserIndex.value = 0; // 重置选中索引
     nextTick(() => {
       resetVirtualScroll();
+      // 添加键盘事件监听，使用捕获阶段确保优先处理
+      document.addEventListener('keydown', handleUserListKeydown, true);
     });
+  } else {
+    // 移除键盘事件监听
+    document.removeEventListener('keydown', handleUserListKeydown, true);
   }
 });
 
@@ -2003,6 +2082,7 @@ function startVoiceCall(){
             :class="{
               'border-bottom':
                 item.userNick.includes(getI18nPath('allUser')) && item.index === 0,
+              'selected': item.index === selectedUserIndex
             }"
             :style="{
               position: 'absolute',
@@ -2439,6 +2519,10 @@ function startVoiceCall(){
   
   &:hover {
     background-color: #f5f5f5;
+  }
+  
+  &.selected {
+    background-color: #f5f5f5 !important;
   }
   
   .headerImg {
