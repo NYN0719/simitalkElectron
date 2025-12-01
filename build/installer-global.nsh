@@ -11,3 +11,30 @@
   WriteRegExpandStr HKLM "${INSTALL_REGISTRY_KEY}" InstallLocation  $INSTDIR 
   WriteRegExpandStr HKCU "${INSTALL_REGISTRY_KEY}" InstallLocation  $INSTDIR 
 !macroend
+
+!macro customInit
+  # 自动卸载旧版本 (所有用户安装)
+  ReadRegStr $0 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\com.simitalk-global.app" "UninstallString"
+  ${If} $0 != ""
+    DetailPrint "检测到旧版本（所有用户安装），正在自动卸载..."
+    # 使用 /S 参数进行静默卸载
+    ExecWait '$0 /S' $1
+    Delete "$0"
+    Sleep 1000
+  ${EndIf}
+  
+  # 自动卸载旧版本 (当前用户安装)
+  ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\com.simitalk-global.app" "UninstallString"
+  ${If} $0 != ""
+    DetailPrint "检测到旧版本（当前用户安装），正在自动卸载..."
+    # 使用 /S 参数进行静默卸载
+    ExecWait '$0 /S' $1
+    Delete "$0"
+    Sleep 1000
+  ${EndIf}
+  
+  # 清理可能残留的旧安装目录
+  ${If} ${FileExists} "$LOCALAPPDATA\Programs\SimiTalk-Global\*.*"
+    RMDir /r "$LOCALAPPDATA\Programs\SimiTalk-Global"
+  ${EndIf}
+!macroend
