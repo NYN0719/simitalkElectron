@@ -310,19 +310,18 @@ watch(
           lines[targetLine - 1].length
         );
       }
-      // 更新内容
-      const newContent =
-        content.slice(0, insertPosition) +
-        insertContent +
-        content.slice(insertPosition);
-      editor.innerHTML = newContent;
-
-      // 确保DOM更新后设置光标
+      // 使用 DOM 操作而不是直接修改 innerHTML，以保持撤销历史
+      // 先设置光标到插入位置
+      setCursorPosition(editor, insertPosition);
+      
+      // 使用 insertText 命令插入文本，这样可以保持撤销历史
+      document.execCommand('insertText', false, insertContent);
+      
+      // 确保DOM更新后保存光标位置
       nextTick(() => {
         // 计算新的光标位置（在插入的内容之后）
         const finalPosition = insertPosition + insertContent.length;
-        setCursorPosition(editor, finalPosition);
-
+        
         // 保存新的光标位置，以便下次插入时使用
         lastCursorPosition1.value =
           finalPosition -
