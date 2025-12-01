@@ -60,13 +60,37 @@ const calculateCharLength = (str) => {
 const toggleMarkNameInput = async (event) => {
   inputMarkName.value = true;
 };
-const updateFriendMarkName = async () => {
-  const markName = tempMarkName.value;
+
+// 校验备注名
+const validateMarkName = () => {
+  const markName = tempMarkName.value.trim();
   const charLength = calculateCharLength(markName);
+  
   if (charLength > 20) {
     createMessage(getI18nPath("remarkLongTips"));
+    return false;
+  }
+  
+  return true;
+};
+
+// 处理回车键保存
+const handleMarkNameKeydown = (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault(); // 阻止默认行为
+    if (validateMarkName()) {
+      updateFriendMarkName();
+    }
+  }
+};
+
+const updateFriendMarkName = async () => {
+  // 先校验
+  if (!validateMarkName()) {
     return;
   }
+  
+  const markName = tempMarkName.value.trim();
   chatStore.chatList.forEach((item) => {
     if (item.senderID === userInfoCardObj.value.userInfo.userId) {
       item.markName = markName
@@ -445,6 +469,7 @@ watch(reportShow, (newValue, oldValue) => {
             class="remark-input"
             v-if="inputMarkName"
             @blur="handleInputBlur"
+            @keydown="handleMarkNameKeydown"
             ref="markNameInputRef"
           />
           <p
@@ -578,7 +603,7 @@ watch(reportShow, (newValue, oldValue) => {
     </template>
   </el-dialog>
 </template>
-<style scoped>
+<style scoped lang="less">
 .userinfo-card {
   width: 100%;
   height: 100%;
