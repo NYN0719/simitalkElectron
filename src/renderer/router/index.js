@@ -12,6 +12,7 @@ import groupNameCard from '@/views/groupNameCard.vue';
 import SystemNoticeInfo from '@/views/systemNoticeInfo.vue';
 import Community from '@/views/community.vue';
 import CommunityManage from '@/views/communityManage.vue';
+import CommunityList from '@/views/communityList.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
 	{ path: '/login', name: 'login', component: Start, exact: true },
@@ -139,6 +140,12 @@ const routes = [
 		path: '/communityManage',
 		name: 'CommunityManage',
 		component: CommunityManage,
+		exact: true
+	},
+	{
+		path: '/communityList',
+		name: 'CommunityList',
+		component: CommunityList,
 		exact: true
 	},
 ]

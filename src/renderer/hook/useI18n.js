@@ -74,6 +74,18 @@ const code2TranslateConfig  = {
     "zh_TW": "用戶正在收藏文件，請稍後再試",
     "ru": "Пользователь собирает файлы, пожалуйста, попробуйте позже",
   },
+  ER618:{
+    "zh_CN": "已经申请绑定社区",
+    "en_US": "Already applied to bind community",
+    "zh_TW": "已經申請綁定社區",
+    "ru": "Уже подана заявка на связь с сообществом",
+  },
+  ER619:{
+    "zh_CN":"加入时间还未过期，不能重新申请",
+    "en_US": "Join time has not expired, cannot reapply",
+    "zh_TW": "加入時間還未過期，不能重新申請",
+    "ru": "Время присоединения не истекло, нельзя повторно подать заявку",
+  }
 }
 const useI18nPath = (currentPath) => {
   const path = currentPath;
