@@ -49,6 +49,10 @@ onMounted(() => {
     // 黑名单
     const isBlack = urlParams.get('isBlack');
     const isDeleteCommunityUser = urlParams.get('isDeleteCommunityUser');
+    // 管理员删帖
+    const isAdminDelete = urlParams.get('isAdminDelete');
+    // 标记广告
+    const isMarkAd = urlParams.get('isMarkAd');
     // 不调用接口，只返回数据
     const onlyReponseData = urlParams.get('onlyReponseData');
     if (thirdType && thirdID) {
@@ -66,6 +70,16 @@ onMounted(() => {
 
     if(isDeleteCommunityUser) {
       title.value = getI18nPath("deleteCommunityUserTitle");
+    }
+    
+    if(isAdminDelete) {
+      title.value = '删除帖子';
+      Object.assign(nowSession.value, { isAdminDelete: true });
+    }
+    
+    if(isMarkAd) {
+      title.value = '标记广告';
+      Object.assign(nowSession.value, { isMarkAd: true });
     }
     
     if(onlyReponseData) {

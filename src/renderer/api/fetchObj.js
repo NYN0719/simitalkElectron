@@ -598,5 +598,19 @@ export default {
     method: 'post',
     url: '/v1/voice/heartbeat',
     glbUrl: '/v1/voice/heartbeat'
+  },
+  
+  // 社区管理员删除帖子
+  deleteCommunityPost: {
+    method: 'post',
+    url: '/v1/shequ/deleteByAdmin',
+    glbUrl: '/v1/shequ/deleteByAdmin'
+  },
+  
+  // 标记广告
+  markAdvertisement: {
+    method: 'post',
+    url: '/v1/shequ/operationAdSignage',
+    glbUrl: '/v1/shequ/operationAdSignage'
   }
 };
