@@ -1477,6 +1477,17 @@ export default {
           copyFailed: "复制失败",
           noContentTips: "暂无自动回复内容，快去添加欢迎语吧！",
         },
+        communityList: {
+          title: "社区列表",
+          memberCountSuffix: "成员",
+          communityIntroPrefix: "社区简介：",
+          applyReasonLabel: "申请原因",
+          applyReasonPlaceholder: "请输入申请原因",
+          applyReasonRequired: "请输入申请原因",
+          bindTip: "申请绑定后需社区主确认通过后才可绑定成功",
+          cancel: "取消",
+          submit: "提交",
+        },
       },
       composables: {
         useCollection: {

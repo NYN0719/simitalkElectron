@@ -1553,6 +1553,17 @@ export default {
           copyFailed: "Copy failed",
           noContentTips: "No auto reply content, add welcome message now!",
         },
+        communityList: {
+          title: "Community List",
+          memberCountSuffix: "members",
+          communityIntroPrefix: "Community Introduction:",
+          applyReasonLabel: "Application Reason",
+          applyReasonPlaceholder: "Please enter application reason",
+          applyReasonRequired: "Please enter application reason",
+          bindTip: "After applying for binding, the community owner must confirm it before binding can be successful",
+          cancel: "Cancel",
+          submit: "Submit",
+        },
       },
       composables: {
         useCollection: {

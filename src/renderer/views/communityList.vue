@@ -1,7 +1,7 @@
 <template>
   <div class="community-list">
     <header class="community-list__header">
-      <div class="community-list__title">选择社区</div>
+      <div class="community-list__title">{{ getI18nPath("title") }}</div>
     </header>
 
     <div class="community-list__scroll">
@@ -31,7 +31,7 @@
                 </span>
               </div>
               <div class="community-item__member">
-                {{ item.currentNum || 0 }} 成员
+                {{ item.currentNum || 0 }} {{ getI18nPath("memberCountSuffix") }}
               </div>
           </div>
         </div>
@@ -62,23 +62,23 @@
               </span>
             </div>
             <div class="community-dialog__member">
-              {{ (selectedItem && selectedItem.currentNum) || 0 }} 成员
+              {{ (selectedItem && selectedItem.currentNum) || 0 }} {{ getI18nPath("memberCountSuffix") }}
             </div>
            
           </div>
           
         </div>
         <div class="community-dialog__brief">
-          社区简介：{{ selectedItem && selectedItem.introduction }}
+          {{ getI18nPath("communityIntroPrefix") }}{{ selectedItem && selectedItem.introduction }}
         </div>
-        <div class="community-dialog__reason-label">申请原因</div>
+        <div class="community-dialog__reason-label">{{ getI18nPath("applyReasonLabel") }}</div>
         <el-input
           type="textarea"
           v-model="applyReason"
           class="community-dialog__textarea"
           :rows="4"
           :maxrows="6"
-          placeholder="请输入申请原因"
+          :placeholder="getI18nPath('applyReasonPlaceholder')"
         ></el-input>
         <div v-if="reasonError" class="community-dialog__error">{{ reasonError }}</div>
 
@@ -86,19 +86,19 @@
           <el-icon>
             <InfoFilled></InfoFilled>
           </el-icon>
-          申请绑定后需社区主确认通过后才可绑定成功
+          {{ getI18nPath("bindTip") }}
         </div>
 
         <div class="community-dialog__footer">
           <button class="community-dialog__btn community-dialog__btn-cancel" @click="handleDialogCancel">
-            取消
+            {{ getI18nPath("cancel") }}
           </button>
           <button
             class="community-dialog__btn community-dialog__btn-confirm"
             :disabled="submitting"
             @click="handleDialogConfirm"
           >
-            提交
+            {{ getI18nPath("submit") }}
           </button>
         </div>
       </div>
@@ -106,116 +106,120 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { ref, onMounted } from "vue";
 import { useAsyncData } from "@/api";
 import { getState } from "@/store";
-export default {
-  name: "CommunityList",
-  data() {
-    return {
-      list: [],
-      loading: false,
-      showDialog: false,
-      selectedItem: null,
-      applyReason: "",
-      reasonError: "",
-      submitting: false,
-    };
-  },
-  created() {
-    this.fetchList();
-  },
-  methods: {
-    async fetchList() {
-      this.loading = true;
-      const global = await getState();
-      const params = {
-        userId: global.userInfo.id,
-        page: 1,
-        size: 999,
-      };
-      try {
-        const res = await useAsyncData("getJoinCommunity", params);
-        console.log(res);
-        if (res && res.resultCode == 200) {
-          this.list = res?.content?.data?.list || [];
-        }
-      } catch (e) {
-        console.error("getJoinCommunity error", e);
-      } finally {
-        this.loading = false;
-      }
-    },
-    getOfficialNameStyle(item) {
-      if (!item || item.officialMark !== 1) return {};
-      const info = this.getOfficialInfo(item);
-      const color = info && info.color ? info.color : "#3D8AF5";
-      return { color };
-    },
-    getOfficialInfo(item) {
-      if (!item || !item.officialMarkInfo) return null;
-      try {
-        const info =
-          typeof item.officialMarkInfo === "string"
-            ? JSON.parse(item.officialMarkInfo)
-            : item.officialMarkInfo;
-        return info || null;
-      } catch (e) {
-        console.error("parse officialMarkInfo error", e, item.officialMarkInfo);
-        return null;
-      }
-    },
-    getOfficialIcon(item) {
-      const info = this.getOfficialInfo(item);
-      return info && info.iconUrl ? info.iconUrl : "";
-    },
-    getOfficialBadgeStyle(item) {
-      const info = this.getOfficialInfo(item);
-      const color = info && info.color ? info.color : "#3D8AF5";
-      return {
-        borderColor: color,
-        backgroundColor: "rgba(61, 138, 245, 0.06)",
-      };
-    },
-    handleSelect(item) {
-      // 打开申请原因对话框
-      this.selectedItem = item;
-      this.applyReason = "";
-      this.reasonError = "";
-      this.showDialog = true;
-    },
-    handleDialogCancel() {
-      this.showDialog = false;
-      this.selectedItem = null;
-      this.applyReason = "";
-      this.reasonError = "";
-    },
-    handleDialogConfirm() {
-      if (this.submitting) return;
-      const reason = (this.applyReason || "").trim();
-      if (!reason) {
-        this.reasonError = "请输入申请原因";
-        return;
-      }
-      this.reasonError = "";
-      const item = this.selectedItem;
-      if (!item) return;
-      const ipc = window.electron && window.electron.ipcRenderer;
-      if (!ipc) {
-        return;
-      }
-      this.submitting = true;
-      const payload = {
-        communityId: item.id,
-        communityName: item.name,
-        reason,
-      };
-      ipc.send("community-selected-from-window", payload);
-      ipc.send("close-community-select-window");
-      this.submitting = false;
-    },
-  },
+import useI18nPath from "@/hook/useI18n";
+
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const title = getI18nPath("title");
+
+const list = ref([]);
+const loading = ref(false);
+const showDialog = ref(false);
+const selectedItem = ref(null);
+const applyReason = ref("");
+const reasonError = ref("");
+const submitting = ref(false);
+
+const fetchList = async () => {
+  loading.value = true;
+  const global = await getState();
+  const params = {
+    userId: global.userInfo.id,
+    page: 1,
+    size: 999,
+  };
+  try {
+    const res = await useAsyncData("getJoinCommunity", params);
+    if (res && res.resultCode == 200) {
+      list.value = res?.content?.data?.list || [];
+    }
+  } catch (e) {
+    console.error("getJoinCommunity error", e);
+  } finally {
+    loading.value = false;
+  }
 };
+
+const getOfficialInfo = (item) => {
+  if (!item || !item.officialMarkInfo) return null;
+  try {
+    const info =
+      typeof item.officialMarkInfo === "string"
+        ? JSON.parse(item.officialMarkInfo)
+        : item.officialMarkInfo;
+    return info || null;
+  } catch (e) {
+    console.error("parse officialMarkInfo error", e, item.officialMarkInfo);
+    return null;
+  }
+};
+
+const getOfficialNameStyle = (item) => {
+  if (!item || item.officialMark !== 1) return {};
+  const info = getOfficialInfo(item);
+  const color = info && info.color ? info.color : "#3D8AF5";
+  return { color };
+};
+
+const getOfficialIcon = (item) => {
+  const info = getOfficialInfo(item);
+  return info && info.iconUrl ? info.iconUrl : "";
+};
+
+const getOfficialBadgeStyle = (item) => {
+  const info = getOfficialInfo(item);
+  const color = info && info.color ? info.color : "#3D8AF5";
+  return {
+    borderColor: color,
+    backgroundColor: "rgba(61, 138, 245, 0.06)",
+  };
+};
+
+const handleSelect = (item) => {
+  selectedItem.value = item;
+  applyReason.value = "";
+  reasonError.value = "";
+  showDialog.value = true;
+};
+
+const handleDialogCancel = () => {
+  showDialog.value = false;
+  selectedItem.value = null;
+  applyReason.value = "";
+  reasonError.value = "";
+};
+
+const handleDialogConfirm = () => {
+  if (submitting.value) return;
+  const reason = (applyReason.value || "").trim();
+  if (!reason) {
+    reasonError.value = getI18nPath("applyReasonRequired");
+    return;
+  }
+  reasonError.value = "";
+  const item = selectedItem.value;
+  if (!item) return;
+  const ipc = window.electron && window.electron.ipcRenderer;
+  if (!ipc) {
+    return;
+  }
+  submitting.value = true;
+  const payload = {
+    communityId: item.id,
+    communityName: item.name,
+    reason,
+  };
+  ipc.send("community-selected-from-window", payload);
+  ipc.send("close-community-select-window");
+  submitting.value = false;
+};
+
+onMounted(() => {
+  fetchList();
+});
 </script>
 
 <style scoped>

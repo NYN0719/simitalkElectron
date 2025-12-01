@@ -2112,7 +2112,7 @@ const handleAddFriend = () => {
                         <el-tag round v-if="isCommunityPending">{{ getI18nPath("communityPending") }}</el-tag>
                       </p>
                       <el-link
-                        underline="false"
+                        underline="never"
                         class="community-bind-btn"
                         :loading="communityActionLoading"
                         @click="handleCommunityButtonClick"

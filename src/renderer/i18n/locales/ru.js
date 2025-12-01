@@ -1472,6 +1472,17 @@ export default {
           copyFailed: "Не удалось скопировать",
           noContentTips: "Приветственное сообщение пока пусто, добавьте сейчас!",
         },
+        communityList: {
+          title: "Сообщество",
+          memberCountSuffix: "членов",
+          communityIntroPrefix: "Описание сообщества:",
+          applyReasonLabel: "Причина заявки",
+          applyReasonPlaceholder: "Введите причину заявки",
+          applyReasonRequired: "Введите причину заявки",
+          bindTip: "После заявки на привязку сообщество должно подтвердить заявку",
+          cancel: "Отмена",
+          submit: "Подтвердить",
+        },
       },
       composables: {
         useCollection: {

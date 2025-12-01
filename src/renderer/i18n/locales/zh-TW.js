@@ -1482,7 +1482,17 @@ export default {
           copyFailed: "複製失敗",
           noContentTips: "暫無自動回復內容，快去添加歡迎語吧！",
         },
-
+        communityList: {
+          title: "社區列表",
+          memberCountSuffix: "成員",
+          communityIntroPrefix: "社區簡介：",
+          applyReasonLabel: "申請原因",
+          applyReasonPlaceholder: "請輸入申請原因",
+          applyReasonRequired: "請輸入申請原因",
+          bindTip: "申請綁定後需社區主確認通過後才可綁定成功",
+          cancel: "取消",
+          submit: "提交",
+        },
       },
       composables: {
         useCollection: {
