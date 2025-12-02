@@ -2,7 +2,16 @@ const path = require("path");
 import { is } from "@electron-toolkit/utils";
 import { getState } from "../ele-store";
 import windowManager from "./windowManager";
-
+// 语言映射表
+const langMap2H5 = {
+  'zh_CN': 'zh',
+  'zh_TW': 'tw',
+  'en_US': 'en',
+  'ru': 'zh',
+}
+const getH5Lang = (lang) => {
+  return langMap2H5[lang] || 'zh';
+}
 // 窗口配置
 const WINDOW_CONFIGS = {
   community: {
@@ -194,7 +203,7 @@ class ThirdPartyWindowManager {
           urlObj.searchParams.set('userId', global.userInfo.id);
         }
       }
-      urlObj.searchParams.set('lang', lang);
+      urlObj.searchParams.set('lang', getH5Lang(lang));
       return urlObj.toString();
     } catch (error) {
       // 如果URL解析失败，使用原始逻辑
@@ -213,7 +222,7 @@ class ThirdPartyWindowManager {
       }
 
       if (options.language) {
-        params.append('lang', options.language);
+        params.append('lang', getH5Lang(options.language));
       }
 
       const separator = baseUrl.includes('?') ? '&' : '?';
