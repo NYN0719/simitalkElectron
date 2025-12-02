@@ -22,8 +22,16 @@ const WINDOW_CONFIGS = {
     minWidth: 400,
     minHeight: 600,
     title: '社区',
-    frame: false,
-    titleBarStyle: 'hiddenInset', // macOS 隐藏标题栏但保留红绿灯
+    frame: true,
+    autoHideMenuBar: true,
+    titleBarStyle: 'hidden', // macOS 隐藏标题栏但保留红绿灯
+    titleBarOverlay: process.platform !== 'darwin' ? {
+      color: '#00000000',
+      symbolCorlor:'#000000',
+      height: 30
+    } : {
+      color: 'transparent',
+    },
   },
   admin: {
     width: 1400,
@@ -31,8 +39,16 @@ const WINDOW_CONFIGS = {
     minWidth: 1200,
     minHeight: 700,
     title: '管理模块',
-    frame: false,
-    titleBarStyle: 'hiddenInset', // macOS 隐藏标题栏但保留红绿灯
+    frame: true,
+    autoHideMenuBar: true,
+    titleBarStyle: 'hidden', // macOS 隐藏标题栏但保留红绿灯
+    titleBarOverlay: process.platform !== 'darwin' ? {
+      color: '#00000000',
+      symbolCorlor:'#000000',
+      height: 30
+    } : {
+      color: 'transparent',
+    },
   }
 };
 
