@@ -48,6 +48,9 @@ const thirdPartyAPI = {
   getUserStore(attribute) {
     return ipcRenderer.invoke('get-user-state', attribute)
   },
+  openAdminModule: (options = {}) => {
+    return ipcRenderer.invoke('open-admin-module', options)
+  },
 }
 
 // 使用contextBridge将Electron API和自定义的主进程方法API暴露给渲染进程页面。
