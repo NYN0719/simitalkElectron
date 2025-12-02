@@ -31,6 +31,9 @@
                 </span>
               </div>
               <div class="community-item__member">
+                <div class="avater-container" :style="{width: (item.userHeadUrlList.length * 20) + 'px'}">
+                  <img :src="url"  v-for="(url,index) in item.userHeadUrlList" :style="{left: (index * 14) + 'px'}" :key="url" alt="">
+                </div>
                 {{ item.currentNum || 0 }} {{ getI18nPath("memberCountSuffix") }}
               </div>
           </div>
@@ -62,14 +65,17 @@
               </span>
             </div>
             <div class="community-dialog__member">
+              <div class="avater-container" :style="{width: (selectedItem.userHeadUrlList.length * 18) + 'px'}">
+                  <img :src="url"  v-for="(url,index) in selectedItem.userHeadUrlList" :style="{left: (index * 14) + 'px',width: '18px',height: '18px',borderRadius: '50%',objectFit: 'cover',background: '#fff',border: '1px solid #fff'}" :key="url" alt="">
+              </div>
               {{ (selectedItem && selectedItem.currentNum) || 0 }} {{ getI18nPath("memberCountSuffix") }}
             </div>
-           
           </div>
           
         </div>
         <div class="community-dialog__brief">
-          {{ getI18nPath("communityIntroPrefix") }}{{ selectedItem && selectedItem.introduction }}
+          <span class="label">{{ getI18nPath("communityIntroPrefix") }}</span>
+          <span>{{ selectedItem && selectedItem.introduction }}</span>
         </div>
         <div class="community-dialog__reason-label">{{ getI18nPath("applyReasonLabel") }}</div>
         <el-input
@@ -83,7 +89,7 @@
         <div v-if="reasonError" class="community-dialog__error">{{ reasonError }}</div>
 
         <div class="community-dialog__tip">
-          <el-icon>
+          <el-icon size="20" color="#3d8af5">
             <InfoFilled></InfoFilled>
           </el-icon>
           {{ getI18nPath("bindTip") }}
@@ -222,7 +228,7 @@ onMounted(() => {
 });
 </script>
 
-<style scoped>
+<style lang="less" scoped>
 .community-list {
   display: flex;
   flex-direction: column;
@@ -312,6 +318,10 @@ onMounted(() => {
   font-size: 12px;
   color: #8c8c8c;
   margin-top: 6px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  
 }
 
 .community-item__desc {
@@ -384,18 +394,25 @@ onMounted(() => {
   font-size: 12px;
   color: #8c8c8c;
   margin-top: 4px;
+  display: flex;
+  align-items: center;
 }
 
 .community-dialog__brief {
   font-size: 12px;
   color: #666666;
   margin-top: 6px;
+  line-height: 1.2;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
-  user-select: text
+  user-select: text;
+}
+.community-dialog__brief .label {
+  color: #111111;
+  margin-right: 4px;
 }
 
 .community-dialog__reason-label {
@@ -457,5 +474,22 @@ onMounted(() => {
 .community-dialog__btn-confirm:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+.avater-container {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+    height: 24px;
+    min-width: 30px;
+    img {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      border: 1px solid #fff;
+    } 
 }
 </style>
