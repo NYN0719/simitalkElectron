@@ -67,6 +67,8 @@ class ThirdPartyWindowManager {
       }
       const windowOptions = this.getWindowOptions("admin");
       const url = await this.buildAdminUrl("normal", options);
+      console.log('11111url', url)
+      // const url = "https://frp.simitalk.top/h5/community/admin?source=2&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJkYXRhIjoiZDVVWjRSNWdYWm45ODdXYUJlc2taV0F1R1p0eENJdjIwdUlrTTh4WDdWTTIzQisrSW1iTUlRem5nNmhuZXkzTDFMYngyY2RCM0dpRFFlVGhoSEgxQTlmdG5WUjdod2JudkdTR2l6Yi9xNC92cStoSGVBeFBaMWE2bmNvQlJLdTFXZTk1T0wyTFhGTWlHUnhhVmxHTWxVMHNlRDk3UXZsc0xKMG10ZWhWMzZPbUYrcHhXT2tPekFZT3NpTDlKV0ZpIiwiZXhwIjoxNzY0ODQ0MzM0LCJpYXQiOjE3NjQ2NzE1MzR9.kpBDbERCHVJ9jHGkCpo2CwbBXSQVRpuIavbGgcxiPFA&userId=10018431&lang=zh"
       windowManager.preloadWindow(windowKey, windowOptions, "", {}, url, { count });
     } catch (error) {
       console.warn("预加载社区管理窗口失败:", error);
@@ -147,7 +149,6 @@ class ThirdPartyWindowManager {
     const windowKey = WINDOW_KEYS.admin;
     const windowOptions = this.getWindowOptions("admin");
     const url = await this.buildAdminUrl('normal', options);
-
     const window = windowManager.createWindow(windowKey, windowOptions, "", {}, url);
     // 预加载一个备用窗口，提升下次打开速度
     void this.preloadAdminWindow({ count: 1, options }).catch(() => { });
@@ -248,7 +249,7 @@ class ThirdPartyWindowManager {
     } else {
       localUrl = `file://${path.join(__dirname, "../renderer/index.html")}#/${route}?${queryString}`;
     }
-    console.log('localUrl', localUrl)
+    localUrl = queryParams.get('url')
     return localUrl;
   }
 
@@ -263,11 +264,13 @@ class ThirdPartyWindowManager {
     queryParams.append('url', thirdPartyUrl);
     const queryString = queryParams.toString();
     let localUrl;
-    if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
-      localUrl = `${process.env["ELECTRON_RENDERER_URL"]}/#/${route}?${queryString}`;
-    } else {
-      localUrl = `file://${path.join(__dirname, "../renderer/index.html")}#/${route}?${queryString}`;
-    }
+    // if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
+    //   localUrl = `${process.env["ELECTRON_RENDERER_URL"]}/#/${route}?${queryString}`;
+    // } else {
+    //   localUrl = `file://${path.join(__dirname, "../renderer/index.html")}#/${route}?${queryString}`;
+    // }
+    localUrl = queryParams.get('url')
+    console.log('localUrl', localUrl)
     return localUrl;
   }
 
