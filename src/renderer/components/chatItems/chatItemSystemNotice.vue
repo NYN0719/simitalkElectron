@@ -170,7 +170,7 @@ const handleVideoError = (event) => {
         font-size: 14px;
         color: #333;
         width: 100%;
-        white-space: normal;
+        white-space: pre-wrap;
         line-height: 1.5;
         user-select: text;
     }
