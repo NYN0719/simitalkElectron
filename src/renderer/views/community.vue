@@ -204,12 +204,12 @@ onBeforeUnmount(() => {
 
   .toolbar {
     width: 100%;
-    height: 30px;
+    // height: 30px;
     display: flex;
     align-items: center;
     -webkit-app-region: drag;
-    background: transparent;
-    border-bottom: 1px solid #e6e6e6;
+    // background: transparent;
+    // border-bottom: 1px solid #e6e6e6;
     z-index: 10;
   }
 

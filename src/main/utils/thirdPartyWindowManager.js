@@ -11,6 +11,9 @@ const WINDOW_CONFIGS = {
     minWidth: 500,
     minHeight: 600,
     title: '社区',
+    frame: false, // 无边框窗口
+    transparent: true,        // 透明窗口
+    titleBarStyle: 'hidden',  // 隐藏标题栏但保留红绿灯按钮 (macOS)
   },
   admin: {
     width: 1400,
@@ -18,6 +21,9 @@ const WINDOW_CONFIGS = {
     minWidth: 1200,
     minHeight: 700,
     title: '管理模块',
+    frame: false, // 无边框窗口
+    transparent: true,        // 透明窗口
+    titleBarStyle: 'hidden',  // 隐藏标题栏但保留红绿灯按钮 (macOS)
   }
 };
 
