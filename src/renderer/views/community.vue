@@ -1,6 +1,7 @@
 <template>
   <div class="community-window">
-    <div class="toolbar"></div>
+    <!-- 拖拽区域 - 只在顶部中间 -->
+    <div class="drag-region"></div>
     <!-- iframe 容器 -->
     <div class="iframe-container">
       <iframe
@@ -196,29 +197,32 @@ onBeforeUnmount(() => {
 .community-window {
   width: 100vw;
   height: 100vh;
-  display: flex;
-  flex-direction: column;
   position: relative;
   overflow: hidden;
   background: #fff;
 
-  .toolbar {
-    width: 100%;
-    // height: 30px;
-    display: flex;
-    align-items: center;
+  .drag-region {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 40px;
     -webkit-app-region: drag;
-    // background: transparent;
-    // border-bottom: 1px solid #e6e6e6;
-    z-index: 10;
+    z-index: 9999;
+    pointer-events: auto;
   }
 
   .iframe-container {
-    flex: 1;
-    position: relative;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     width: 100%;
     height: 100%;
     overflow: hidden;
+    
     .community-iframe {
       width: 100%;
       height: 100%;

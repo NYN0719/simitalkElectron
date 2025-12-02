@@ -6,14 +6,15 @@ import windowManager from "./windowManager";
 // 窗口配置
 const WINDOW_CONFIGS = {
   community: {
-    width: 600,
+    width: 450,
     height: 800,
-    minWidth: 500,
+    maxWidth: 450,
+    maxHeight: 800,
+    minWidth: 400,
     minHeight: 600,
     title: '社区',
-    frame: false, // 无边框窗口
-    transparent: true,        // 透明窗口
-    titleBarStyle: 'hidden',  // 隐藏标题栏但保留红绿灯按钮 (macOS)
+    frame: false,
+    titleBarStyle: 'hiddenInset', // macOS 隐藏标题栏但保留红绿灯
   },
   admin: {
     width: 1400,
@@ -21,9 +22,8 @@ const WINDOW_CONFIGS = {
     minWidth: 1200,
     minHeight: 700,
     title: '管理模块',
-    frame: false, // 无边框窗口
-    transparent: true,        // 透明窗口
-    titleBarStyle: 'hidden',  // 隐藏标题栏但保留红绿灯按钮 (macOS)
+    frame: false,
+    titleBarStyle: 'hiddenInset', // macOS 隐藏标题栏但保留红绿灯
   }
 };
 
@@ -33,8 +33,8 @@ const WINDOW_KEYS = {
 };
 
 class ThirdPartyWindowManager {
-  constructor() {}
-  
+  constructor() { }
+
   async preloadCommunityWindow({ count = 1, options = {} } = {}) {
     try {
       const windowKey = WINDOW_KEYS.community;
@@ -50,7 +50,7 @@ class ThirdPartyWindowManager {
     }
   }
 
-  async preloadAdminWindow({ count = 1, options = {module: 'admin'} } = {}) {
+  async preloadAdminWindow({ count = 1, options = { module: 'admin' } } = {}) {
     try {
       const windowKey = WINDOW_KEYS.admin;
       if (windowManager.getPreloadedCount(windowKey) >= count) {
@@ -76,7 +76,7 @@ class ThirdPartyWindowManager {
       return false;
     }
   }
-  
+
   /**
    * 获取当前社区窗口应该使用的模式
    */
@@ -84,7 +84,7 @@ class ThirdPartyWindowManager {
     const isLoggedIn = await this.isUserLoggedIn();
     return isLoggedIn ? 'normal' : 'guest';
   }
-  
+
   /**
    * 创建社区窗口（游客模式/正常模式共用）
    * @param {Object} options - 额外选项
@@ -104,10 +104,10 @@ class ThirdPartyWindowManager {
       url
     );
     // 预加载一个备用窗口，确保下次快速展示
-    void this.preloadCommunityWindow({ count: 1, options }).catch(() => {});
+    void this.preloadCommunityWindow({ count: 1, options }).catch(() => { });
     return window;
   }
-  
+
   /**
    * 更新社区窗口模式（登录后调用）
    * @param {Object} options - 额外选项
@@ -115,20 +115,20 @@ class ThirdPartyWindowManager {
   async updateCommunityWindowMode(options = {}) {
     const windowKey = WINDOW_KEYS.community;
     const window = windowManager.getWindow(windowKey);
-    
+
     if (!window || window.isDestroyed()) {
       // 窗口不存在，不需要更新
       return;
     }
-    
+
     // 获取新的模式
     const mode = await this.getCommunityMode();
-    
+
     const newUrl = await this.buildCommunityUrl(mode, options);
 
     windowManager.createWindow(windowKey, this.getWindowOptions("community"), "", {}, newUrl);
   }
-  
+
   /**
    * 创建管理模块窗口
    * @param {Object} options - 额外选项
@@ -141,10 +141,10 @@ class ThirdPartyWindowManager {
 
     const window = windowManager.createWindow(windowKey, windowOptions, "", {}, url);
     // 预加载一个备用窗口，提升下次打开速度
-    void this.preloadAdminWindow({ count: 1, options }).catch(() => {});
+    void this.preloadAdminWindow({ count: 1, options }).catch(() => { });
     return window;
   }
-  
+
   /**
    * 获取窗口配置
    */
@@ -158,27 +158,20 @@ class ThirdPartyWindowManager {
       ...config,
       show: false,
       autoHideMenuBar: true,
-      titleBarStyle: 'hidden',
-      titleBarOverlay: process.platform !== "darwin" ? {
-        color: "#00000000",
-        height: 30
-      } : {
-        color: "transparent",
-      },
       fullscreenable: false,
     };
   }
-  
+
   /**
    * 构建第三方社区URL（用于iframe）
    */
   async buildThirdPartyUrl(mode, options = {}) {
     // 基础URL，使用固定格式
     let baseUrl = import.meta.env.VITE_THIRD_PARTY_BASE_URL
-    if(options.module === 'admin'){
-      baseUrl+='admin'
+    if (options.module === 'admin') {
+      baseUrl += 'admin'
     }
-    
+
     // 如果有articleId，直接构建文章详情页URL
     if (options.articleId) {
       baseUrl += `articledetail/${options.articleId}`;
@@ -208,7 +201,7 @@ class ThirdPartyWindowManager {
       console.warn('URL解析失败，使用默认逻辑:', error);
       const params = new URLSearchParams();
       params.append('source', sourceValue);
-      
+
       if (mode === 'normal') {
         const global = await getState();
         if (global && global.token) {
@@ -218,11 +211,11 @@ class ThirdPartyWindowManager {
           params.append('userId', global.userInfo.id);
         }
       }
-      
+
       if (options.language) {
         params.append('lang', options.language);
       }
-      
+
       const separator = baseUrl.includes('?') ? '&' : '?';
       return `${baseUrl}${separator}${params.toString()}`;
     }
@@ -249,11 +242,11 @@ class ThirdPartyWindowManager {
     console.log('localUrl', localUrl)
     return localUrl;
   }
-  
+
   /**
    * 构建管理模块URL
    */
-  async buildAdminUrl(mode,options = {module: 'admin'}) {
+  async buildAdminUrl(mode, options = { module: 'admin' }) {
     const route = "communityManage"
     // 基础URL，使用固定格式
     const thirdPartyUrl = await this.buildThirdPartyUrl(mode, options);
@@ -268,7 +261,7 @@ class ThirdPartyWindowManager {
     }
     return localUrl;
   }
-  
+
   /**
    * 聚焦窗口
    */
@@ -282,7 +275,7 @@ class ThirdPartyWindowManager {
     }
     window.focus();
   }
-  
+
   /**
    * 关闭窗口
    */
@@ -293,7 +286,7 @@ class ThirdPartyWindowManager {
       window.close();
     }
   }
-  
+
   /**
    * 关闭所有窗口
    */
