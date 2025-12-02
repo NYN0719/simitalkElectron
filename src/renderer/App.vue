@@ -423,6 +423,83 @@ const handleSwitchToGroupChat = async (event, data) => {
   }
 };
 //以上是社区加入群组代码
+// 获取 pinia 数据（通过路径访问）
+const getPiniaDataByPath = (dataPath) => {
+  const paths = dataPath.split('.');
+  let value = chatStore;
+  for (const path of paths) {
+    if (value && typeof value === 'object' && path in value) {
+      value = value[path];
+    } else {
+      return undefined;
+    }
+  }
+  // 如果是 ref，返回其 value
+  if (value && typeof value === 'object' && 'value' in value) {
+    return value.value;
+  }
+  return value;
+};
+
+// 调用 pinia 方法
+const callPiniaMethodByPath = (methodPath, ...args) => {
+  const paths = methodPath.split('.');
+  let method = chatStore;
+  for (const path of paths) {
+    if (method && typeof method === 'object' && path in method) {
+      method = method[path];
+    } else {
+      throw new Error(`方法 ${methodPath} 不存在`);
+    }
+  }
+  if (typeof method !== 'function') {
+    throw new Error(`${methodPath} 不是一个方法`);
+  }
+  return method.apply(chatStore, args);
+};
+
+// 响应预览窗口的 pinia 数据请求
+const handleRequestPiniaData = (event, data) => {
+  const { dataPath, requestId, senderId } = data;
+  try {
+    const result = getPiniaDataByPath(dataPath);
+    // 通过主进程转发给预览窗口
+    ipcRenderer.send("response-pinia-data", {
+      result:JSON.parse(JSON.stringify(result)),
+      requestId,
+      senderId,
+    });
+  } catch (error) {
+    ipcRenderer.send("response-pinia-data", {
+      result: undefined,
+      error: error.message,
+      requestId,
+      senderId,
+    });
+  }
+};
+
+// 响应预览窗口的 pinia 方法调用请求
+const handleRequestPiniaMethod = (event, data) => {
+  const { methodPath, args, requestId, senderId } = data;
+  try {
+    const result = callPiniaMethodByPath(methodPath, ...args);
+    // 通过主进程转发给预览窗口
+    ipcRenderer.send("response-pinia-method", {
+      result,
+      requestId,
+      senderId,
+    });
+  } catch (error) {
+    ipcRenderer.send("response-pinia-method", {
+      result: undefined,
+      error: error.message,
+      requestId,
+      senderId,
+    });
+  }
+};
+
 onMounted(() => {
   // 监听通知点击跳转事件
   if (ipcRenderer) {
@@ -430,6 +507,10 @@ onMounted(() => {
     ipcRenderer.on('navigate-to-session', handleNavigateToSession)
     ipcRenderer.on('focus-main-window', handleFocusMainWindow)
     ipcRenderer.on('switch-to-group-chat', handleSwitchToGroupChat)
+    // 监听预览窗口的 pinia 数据请求
+    ipcRenderer.on('request-pinia-data', handleRequestPiniaData)
+    // 监听预览窗口的 pinia 方法调用请求
+    ipcRenderer.on('request-pinia-method', handleRequestPiniaMethod)
   }
 })
 
@@ -440,6 +521,8 @@ onUnmounted(() => {
     ipcRenderer.removeListener('navigate-to-session', handleNavigateToSession)
     ipcRenderer.removeListener('focus-main-window', handleFocusMainWindow)
     ipcRenderer.removeListener('switch-to-group-chat', handleSwitchToGroupChat)
+    ipcRenderer.removeListener('request-pinia-data', handleRequestPiniaData)
+    ipcRenderer.removeListener('request-pinia-method', handleRequestPiniaMethod)
   }
 })
 </script>

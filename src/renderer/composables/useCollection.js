@@ -434,7 +434,7 @@ function createFileMessage(item, userInfo) {
     localUrl: item.localUrl,
     msgContent: JSON.stringify({
       fileName: item.fileName,
-      fileSize: item.fileSize || item.fileSizeStr,
+      fileSize:  item.fileSizeStr || item.fileSize || 0,
       fileSuffix: getFileSuffix(item.fileName),
       fileType: getFileType(item.fileName),
       localUrl: item.localUrl,
@@ -470,12 +470,13 @@ function createOldCompatibleMessage(item, userInfo) {
     localUrl: item.localUrl,
     msgContent: JSON.stringify({
       fileName: item.fileName,
-      fileSize: item.fileSize || item.fileSizeStr,
+      fileSize: item.fileSizeStr || item.fileSize,
       fileSuffix: getFileSuffix(item.fileName),
       fileType: getFileType(item.fileName),
       localUrl: item.localUrl,
       fileURL: fileUrl,
-      isUpload: false
+      isUpload: false,
+      fileState: item.localUrl ? 1 : 0,
     })
   }]
 }
@@ -561,10 +562,11 @@ function createChatMessage(item) {
     // 确保每条消息都有正确的结构
     return msgList.map(e => {
       let baseData = {
-        clientMsgID:e._id,
         ...e,
         ...e.user,
         msgType: e.messageType,
+        clientMsgID:e._id,
+        _id:e._id,
       }
       if (e.messageType === MESSAGE_TYPE.TEXT) {
         return {
@@ -577,10 +579,39 @@ function createChatMessage(item) {
           msgContent: e.linkContent
         }
       }else if(e.messageType === MESSAGE_TYPE.FILE) {
+        let msgContent = {}
+        try {
+          msgContent = e.msgContentJson || JSON.parse(e.msgContent);
+        } catch (error) {
+          msgContent = e.File || {};
+        }
+        // 优先使用 msgContent 中的值，如果没有则使用 e.File 中的值
+        // 注意：不要使用 e.fileName 等，因为 baseData 中可能包含其他文件的信息
+        const fileName = msgContent.fileName || msgContent.name || e.File?.fileName || "";
+        const fileSize = msgContent.fileSize || e.File?.fileSize || 0;
+        const fileSuffix = msgContent.fileSuffix || e.File?.fileSuffix || "";
+        const fileType = msgContent.fileType || msgContent.type || e.File?.type || "";
+        const fileURL = msgContent.fileURL || msgContent.uri || e.File?.uri || "";
+        const localUrl = e.localUrl || msgContent.fileURL|| e.File?.localUrl || "";
         return {
           ...baseData,
-          ...e.File,
-          msgContent: e.msgContent??JSON.stringify(e?.File??{})
+          fileName: fileName,
+          fileSize: fileSize,
+          fileSuffix: fileSuffix,
+          fileType: fileType,
+          fileURL: fileURL,
+          localUrl: localUrl,
+          msgContent: JSON.stringify({
+            ...e?.File,
+            fileName: fileName,
+            fileSize: fileSize,
+            fileSuffix: fileSuffix,
+            fileType: fileType,
+            fileURL: fileURL,
+            isUpload: false,
+            localUrl: localUrl,
+            fileState: localUrl ? 1 : 0,
+          })
         }
       }else if(e.messageType === MESSAGE_TYPE.IMAGE) {
         return {
@@ -599,6 +630,7 @@ function createChatMessage(item) {
           })
         }
       }else if(e.messageType === MESSAGE_TYPE.VIDEO) {
+        console.log('2323232e',e)
         return {
           ...baseData,
           fileSuffix:e.fileSuffix,
@@ -610,6 +642,7 @@ function createChatMessage(item) {
           fileState:0,
           percentage:0,
           msgState:e.isState,
+          fileState: e.localUrl ? 1 : 0,
           msgContent: JSON.stringify({
             ...e,
             fileSuffix:e.fileSuffix,
@@ -618,9 +651,9 @@ function createChatMessage(item) {
             videoImageUrl:e.videoImage,
             fileSize:e.fileSize,
             localUrl:e.localUrl,
-            fileState:0,
             percentage:0,
             msgState:e.isState,
+            fileState: e.localUrl ? 1 : 0,
           })
         }
       }else if(e.messageType === MESSAGE_TYPE.VOICE) {
@@ -756,7 +789,7 @@ export async function collectMessage(chatItem, nowSession) {
       collectData.sendUserId = nowSession.thirdType == 0 ? chatItem.senderID : nowSession.thirdID
       collectData.customParams = nowSession.thirdType == 0 ? '1' : '2'
     }
-    if(collectData.type=='9'||collectData.type=='10'){
+    if(collectData.type=='10'){
       collectData.sendUserId = nowSession.thirdID
     }
     const response = await useAsyncData('collectFile', collectData)

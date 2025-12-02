@@ -493,6 +493,54 @@ ipcMain.on("sendMessageToWindowByName", (e, data) => {
 
   windowManager.getWindow(data.name).webContents.send(data.data.type,data.data.data || {});
 });
+
+// 预览窗口请求主渲染进程的 pinia 数据
+ipcMain.on("get-main-pinia-data", (e, data) => {
+  // 向主窗口发送请求，获取 pinia 数据
+  if (myWindow && !myWindow.isDestroyed()) {
+    myWindow.webContents.send("request-pinia-data", {
+      dataPath: data.dataPath,
+      requestId: data.requestId,
+      senderId: e.sender.id // 保存发送者ID（预览窗口），以便回复
+    });
+  }
+});
+
+// 主窗口返回 pinia 数据，转发给预览窗口
+ipcMain.on("response-pinia-data", (e, data) => {
+  const { result, requestId, senderId } = data;
+  // 通过 ID 查找预览窗口并发送数据
+  const allWindows = BrowserWindow.getAllWindows();
+  const targetWindow = allWindows.find(w => w.webContents && w.webContents.id === senderId);
+  if (targetWindow && !targetWindow.isDestroyed()) {
+    targetWindow.webContents.send(`main-pinia-data-response-${requestId}`, { result });
+  }
+});
+
+// 预览窗口调用主渲染进程的 pinia 方法
+ipcMain.on("call-main-pinia-method", (e, data) => {
+  // 向主窗口发送请求，调用 pinia 方法
+  if (myWindow && !myWindow.isDestroyed()) {
+    myWindow.webContents.send("request-pinia-method", {
+      methodPath: data.methodPath,
+      args: data.args,
+      requestId: data.requestId,
+      senderId: e.sender.id // 保存发送者ID（预览窗口），以便回复
+    });
+  }
+});
+
+// 主窗口返回 pinia 方法调用结果，转发给预览窗口
+ipcMain.on("response-pinia-method", (e, data) => {
+  const { result, requestId, senderId } = data;
+  // 通过 ID 查找预览窗口并发送数据
+  const allWindows = BrowserWindow.getAllWindows();
+  const targetWindow = allWindows.find(w => w.webContents && w.webContents.id === senderId);
+  if (targetWindow && !targetWindow.isDestroyed()) {
+    targetWindow.webContents.send(`main-pinia-method-response-${requestId}`, { result });
+  }
+});
+
 // 关闭其他窗口
 ipcMain.on('closeOtherWindow', () => {
   closeOtherWindow()

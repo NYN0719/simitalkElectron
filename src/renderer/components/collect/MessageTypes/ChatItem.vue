@@ -128,7 +128,7 @@ const handleClick = () => {
   // 打开新的聊天预览窗口
   ipcRenderer.send("open-chat-preview-window", {
     chatId: props.item.id,
-    title: props.item.fileName?props.item.fileName:getI18nPath('textTitle')
+    title: onlyOneText.value ? getI18nPath('textTitle') : props.item.fileName
   });
 };
 
