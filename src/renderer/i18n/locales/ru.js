@@ -1473,7 +1473,7 @@ export default {
           noContentTips: "Приветственное сообщение пока пусто, добавьте сейчас!",
         },
         communityList: {
-          title: "Сообщество",
+          title: "Выбор сообщества",
           memberCountSuffix: "членов",
           communityIntroPrefix: "Описание сообщества:",
           applyReasonLabel: "Причина заявки",

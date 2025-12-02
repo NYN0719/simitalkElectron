@@ -1483,7 +1483,7 @@ export default {
           noContentTips: "暫無自動回復內容，快去添加歡迎語吧！",
         },
         communityList: {
-          title: "社區列表",
+          title: "選擇社區",
           memberCountSuffix: "成員",
           communityIntroPrefix: "社區簡介：",
           applyReasonLabel: "申請原因",

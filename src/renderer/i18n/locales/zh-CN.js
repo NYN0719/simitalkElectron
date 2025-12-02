@@ -1478,7 +1478,7 @@ export default {
           noContentTips: "暂无自动回复内容，快去添加欢迎语吧！",
         },
         communityList: {
-          title: "社区列表",
+          title: "选择社区",
           memberCountSuffix: "成员",
           communityIntroPrefix: "社区简介：",
           applyReasonLabel: "申请原因",

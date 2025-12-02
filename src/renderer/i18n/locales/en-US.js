@@ -1554,7 +1554,7 @@ export default {
           noContentTips: "No auto reply content, add welcome message now!",
         },
         communityList: {
-          title: "Community List",
+          title: "Select Community",
           memberCountSuffix: "members",
           communityIntroPrefix: "Community Introduction:",
           applyReasonLabel: "Application Reason",
