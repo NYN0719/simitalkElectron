@@ -1776,6 +1776,7 @@ function startVoiceCall(){
             height: sidebarHeight - 110 + 'px',
             maxHeight: sidebarHeight - 110 + 'px',
             overflow: 'auto',
+            marginRight: '5px'
           }"
           @paste="handlePaste"
           @dragover.prevent="handleDragOver"
