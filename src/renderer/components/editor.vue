@@ -1191,7 +1191,9 @@ ipcRenderer.on("screenshots-result", (event, data) => {
     img.style.maxHeight = "70%";
     img.style.height = "auto";
     // img.id = data.localPath;
-    editor.value.appendChild(img);
+    // editor.value.appendChild(img);
+    editor.value.focus();
+    document.execCommand("insertHTML",false,img.outerHTML)
     updateDraft();
   }
 });
