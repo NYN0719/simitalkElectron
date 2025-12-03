@@ -1194,7 +1194,10 @@ ipcRenderer.on("screenshots-result", (event, data) => {
     // editor.value.appendChild(img);
     editor.value.focus();
     document.execCommand("insertHTML",false,img.outerHTML)
-    editor.value.focus();
+    setTimeout(() => {
+      editor.value.focus();  
+    }, 800);
+    
     updateDraft();
   }
 });

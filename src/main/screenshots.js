@@ -86,7 +86,10 @@ function setupScreenshotEvents() {
       const data = { dataUrl, bounds }
 
       notifyRenderer("screenshots-result", data);
-      myWindow.focus();
+      setTimeout(() => {
+        myWindow.focus();
+      }, 500);
+
 
     } catch (error) {
       console.error("Error processing screenshot:", error);
@@ -151,7 +154,9 @@ ipcMain.handle('screenshots', async (event, data) => {
         const data = { dataUrl, bounds }
 
         notifyRenderer("screenshots-result", data);
-        myWindow.focus();
+        setTimeout(() => {
+          myWindow.focus();
+        }, 500);
       } catch (error) {
         console.error("Error processing screenshot via IPC:", error);
       } finally {
