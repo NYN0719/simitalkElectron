@@ -7,15 +7,17 @@
                 <img :src="systemNoticeConfig.iconUrl" class="icon" />
             </div>
             <div v-if="msgContent.images.length > 0" class="images" @click="previewImages">
-                <img :src="msgContent.localUrls && msgContent.localUrls.length > 0 && msgContent.localUrls[0] ? `file://${msgContent.localUrls[0]}` : ''" @error="handleImageError" />
-                <span class="image-count" v-if="msgContent.localUrls && msgContent.localUrls.length > 1">{{ msgContent.localUrls.length }}</span>
+                <!-- <img :src="msgContent.localUrls && msgContent.localUrls.length > 0 && msgContent.localUrls[0] ? `file://${msgContent.localUrls[0]}` : ''" @error="handleImageError" />
+                <span class="image-count" v-if="msgContent.localUrls && msgContent.localUrls.length > 1">{{ msgContent.localUrls.length }}</span> -->
+                <img :src="msgContent.images && msgContent.images.length > 0 && msgContent.images[0] ? msgContent.images[0] : ''" />
+                <span class="image-count" v-if="msgContent.images && msgContent.images.length > 1">{{ msgContent.images.length }}</span>
                 <div class="mask" v-if="loading">
                     <el-icon><Loading v-if="loading" class="loading" /></el-icon>
                 </div>
             </div>
-            <div v-if="msgContent.videoCover" :cover="msgContent.localVideoCover" class="videos" @click="previewImages">
-                <img :src="msgContent.localVideoCover ? `file://${msgContent.localVideoCover}` : ''" @error="handleVideoError" />
-                <div class="mask" v-if="msgContent.localVideoCover">
+            <div v-if="msgContent.videoCover" :cover="msgContent.videoCover" class="videos" @click="previewImages">
+                <img :src="msgContent.videoCover ? msgContent.videoCover : ''" />
+                <div class="mask" v-if="msgContent.videoCover">
                     <el-icon><VideoPlay v-if="!imageError" /><Loading v-else-if="loading" class="loading" /></el-icon>
                 </div>
             </div>
@@ -87,8 +89,8 @@ const handleRead = () => {
 }
 
 const previewImages = () => {
-    console.log("imageError", imageError.value)
-    if(imageError.value) {
+    // console.log("imageError", imageError.value)
+    if(false && imageError.value) {
         loading.value = true;
         ipcRenderer.send("systemNoticeDownloadFiles", {
             clientMsgID: props.chatItem.clientMsgID,
@@ -97,7 +99,7 @@ const previewImages = () => {
         return;
     };
     ipcRenderer.send("open-media-preview", {
-        files: msgContent.value.localUrls,
+        files: msgContent.value.images && msgContent.value.images.length>0 ? msgContent.value.images : [msgContent.value.video],
         nowSession: {
             thirdID: props.chatItem.thirdID,
             thirdType: props.chatItem.thirdType,    
@@ -168,7 +170,7 @@ const handleVideoError = (event) => {
         font-size: 14px;
         color: #333;
         width: 100%;
-        white-space: normal;
+        white-space: pre-wrap;
         line-height: 1.5;
         user-select: text;
     }

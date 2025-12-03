@@ -923,6 +923,13 @@ const handleKeyDown = (event) => {
     return; // 不在这里处理，让 handleUserListKeydown 处理
   }
   
+  // console.log(event);
+  if(event.key.toLowerCase() === 'z' && (event.metaKey || event.ctrlKey)){
+    setTimeout(() => {
+      scrollToCursor();  
+    }, 200);
+    
+  }
   // 只处理 Enter 键
   if (event.key !== "Enter") return;
 
@@ -1776,6 +1783,7 @@ function startVoiceCall(){
             height: sidebarHeight - 110 + 'px',
             maxHeight: sidebarHeight - 110 + 'px',
             overflow: 'auto',
+            marginRight: '5px'
           }"
           @paste="handlePaste"
           @dragover.prevent="handleDragOver"

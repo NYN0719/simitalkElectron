@@ -44,9 +44,9 @@ ipcMain.on("open-system-notice-info", async (event, data) => {
         titleBarOverlay: process.platform !== "darwin" ? {
             color: "#00000000",
             height: 30
-          } : {
+        } : {
             color: "transparent",
-          },
+        },
         webPreferences: {
             devTools: false,
         }
@@ -74,12 +74,14 @@ ipcMain.on("readSystemNotice", async (event, data) => {
     const content = JSON.parse(localMsg.msgContent);
     const locale = getLocalLanguage();
     const localContent = content[locateMap[locale]];
-    statistics.push({eventName:"push_know",value:{ 
-        msg_id: data.clientMsgID,
-        type: localContent.video?"video":"image",
-        title: localContent.title || "",
-        msg_time: localMsg.msgTime,
-    }})
+    statistics.push({
+        eventName: "push_know", value: {
+            msg_id: data.clientMsgID,
+            type: localContent.video ? "video" : "image",
+            title: localContent.title || "",
+            msg_time: localMsg.msgTime,
+        }
+    })
 })
 
 ipcMain.on("readAllSystemNotice", async (event, data) => {
@@ -94,22 +96,22 @@ ipcMain.on("readAllSystemNotice", async (event, data) => {
         await SessionManager.updateSessionByThirdID(THIRD_ID, locleDataObj)
         await notifyRendererSession()
     }
-    statistics.push({eventName:"push_all_know",value:{ msg_id_list: msgList.map(item=>item.clientMsgID) }})
+    statistics.push({ eventName: "push_all_know", value: { msg_id_list: msgList.map(item => item.clientMsgID) } })
 })
 
 ipcMain.on("systemNoticeDownloadFiles", async (event, data) => {
     const msg = await ChatManager.getChatDataByClientMsgID(data.clientMsgID, data.thirdID);
-    let localUrls = [],videoCover="";
+    let localUrls = [], videoCover = "";
     if (msg && msg.clientMsgID) {
         const msgContent = JSON.parse(msg.msgContent);
         const locale = getLocalLanguage();
-        
 
-        for(let key of Object.keys(locateMap)){
+
+        for (let key of Object.keys(locateMap)) {
             const content = msgContent[locateMap[key]];
-            let localUrls = [],videoCover = "";
-            if(content.images && content.images.length > 0){
-                for(const item of content.images){
+            let localUrls = [], videoCover = "";
+            if (content.images && content.images.length > 0) {
+                for (const item of content.images) {
                     const suffix = item.split('.').pop();
                     const index = content.images.indexOf(item);
                     const fileName = `${msg.clientMsgID}-${index}.${suffix}`;
@@ -117,14 +119,14 @@ ipcMain.on("systemNoticeDownloadFiles", async (event, data) => {
                     localUrls.push(localUrl);
                 }
             }
-            if(content.video){
+            if (content.video) {
                 const suffix = content.video.split('.').pop();
                 const index = 0;
                 const fileName = `${msg.clientMsgID}-${index}.${suffix}`;
-                const localUrl = await downloadFile(content.video, fileName,"video");
+                const localUrl = await downloadFile(content.video, fileName, "video");
                 localUrls.push(localUrl);
             }
-            if(content.videoCover){
+            if (content.videoCover) {
                 const suffix = content.videoCover.split('.').pop();
                 const index = 0;
                 const fileName = `${msg.clientMsgID}-${index}.${suffix}`;
@@ -143,7 +145,7 @@ ipcMain.on("systemNoticeDownloadFiles", async (event, data) => {
             thirdID: THIRD_ID,
             msgContent: msg.msgContent,
         });
-        
+
     }
     return {
         success: true,
@@ -161,12 +163,13 @@ export async function handleSystemNoticeMessage(message) {
         await addLocalData(item);
     }
     const unreadNum = await ChatManager.getUnreadCount(THIRD_ID, chatType);
-    updateSession(message.message[message.message.length - 1], unreadNum,message.timestamp);
+    updateSession(message.message[message.message.length - 1], unreadNum, message.timestamp);
 }
 
 async function addLocalData(message) {
     const locale = getLocalLanguage();
 
+    /*
     for(let key of Object.keys(locateMap)){
         const content = message.messageBody[locateMap[key]];
         let localUrls = [],videoCover = "";
@@ -197,7 +200,8 @@ async function addLocalData(message) {
         content.localVideoCover = videoCover;
         message.messageBody[locateMap[key]] = content;
     }
-    
+    */
+
 
     const msgData = {
         clientMsgID: message.messageId,
@@ -222,11 +226,11 @@ async function addLocalData(message) {
 
 }
 
-async function updateSession(message = {}, length = 1,timestamp = Date.now()) {
+async function updateSession(message = {}, length = 1, timestamp = Date.now()) {
     const locale = getLocalLanguage();
 
     const content = {};
-    for(let key of Object.keys(locateMap)){
+    for (let key of Object.keys(locateMap)) {
         content[key] = message.messageBody[locateMap[key]].title;
     }
     const locleData = await SessionManager.getSessionByThirdID(THIRD_ID);
@@ -273,7 +277,7 @@ async function getSystemConfig(thirdID, data) {
         await avatarDownloader.download();
 
         const config = {};
-        Object.keys(locateMap).forEach(key=>{
+        Object.keys(locateMap).forEach(key => {
             config[key] = {
                 name: data[`name_${locateMap[key]}`] || data.name,
                 info: data[`info_${locateMap[key]}`] || data.info,
@@ -288,17 +292,17 @@ async function getSystemConfig(thirdID, data) {
     return null;
 }
 
-async function downloadFile(src, fileName,type="image") {
-    
+async function downloadFile(src, fileName, type = "image") {
+
     // msgItem.downloadStatus = 1;
     let res = null;
 
     try {
         const fileSliceDownloader = new FileDownloader({
-            downloadId:Date.now(),
-            fileUrl:src,
+            downloadId: Date.now(),
+            fileUrl: src,
             fileName,
-            isNeedSignature: type==="video",
+            isNeedSignature: type === "video",
         })
         await fileSliceDownloader.start();
         res = fileSliceDownloader.getDownloadLocalPath();
