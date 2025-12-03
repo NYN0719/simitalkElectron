@@ -650,77 +650,52 @@ const scrollToCursor = () => {
   const selection = window.getSelection();
   if (!selection.rangeCount) return;
   
-  // 创建一个临时元素来获取光标位置
+  // 直接使用 Range 的 getBoundingClientRect 方法获取光标位置
+  // 这种方法不会修改 DOM,因此不会影响撤销历史
   const range = selection.getRangeAt(0);
-  const tempSpan = document.createElement('span');
-  tempSpan.style.position = 'absolute';
-  tempSpan.style.visibility = 'hidden';
-  tempSpan.innerHTML = '|'; // 插入一个字符来获取位置
+  const rangeRect = range.getBoundingClientRect();
+  const containerRect = editorScrollContainer.value.getBoundingClientRect();
   
-  try {
-    range.insertNode(tempSpan);
-    
-    // 获取临时元素相对于编辑器内容区域的位置
-    const spanRect = tempSpan.getBoundingClientRect();
-    const containerRect = editorScrollContainer.value.getBoundingClientRect();
-    
-    // 计算光标在滚动容器中的绝对位置
-    const cursorTopInContainer = spanRect.top - containerRect.top + editorScrollContainer.value.scrollTop;
-    const cursorBottomInContainer = cursorTopInContainer + spanRect.height;
-    
-    // 获取滚动容器的可视区域
-    const viewTop = editorScrollContainer.value.scrollTop;
-    const viewBottom = viewTop + editorScrollContainer.value.clientHeight;
-    
-    // 判断是否需要滚动
-    const margin = 20; // 边距
-    
-    if (cursorBottomInContainer > viewBottom - margin) {
-      // 光标在可视区域下方，向下滚动
-      const newScrollTop = cursorBottomInContainer - editorScrollContainer.value.clientHeight + margin;
-      editorScrollContainer.value.scrollTop = Math.min(newScrollTop, editorScrollContainer.value.scrollHeight - editorScrollContainer.value.clientHeight);
-    } else if (cursorTopInContainer < viewTop + margin) {
-      // 光标在可视区域上方，向上滚动
-      const newScrollTop = cursorTopInContainer - margin;
-      editorScrollContainer.value.scrollTop = Math.max(newScrollTop, 0);
-    }
-    
-  } finally {
-    // 清理临时元素
-    if (tempSpan.parentNode) {
-      tempSpan.parentNode.removeChild(tempSpan);
-    }
-    
-    // 恢复光标位置
-    const newRange = document.createRange();
-    newRange.setStart(range.startContainer, range.startOffset);
-    newRange.collapse(true);
-    selection.removeAllRanges();
-    selection.addRange(newRange);
+  // 计算光标在滚动容器中的绝对位置
+  const cursorTopInContainer = rangeRect.top - containerRect.top + editorScrollContainer.value.scrollTop;
+  const cursorBottomInContainer = cursorTopInContainer + rangeRect.height;
+  
+  // 获取滚动容器的可视区域
+  const viewTop = editorScrollContainer.value.scrollTop;
+  const viewBottom = viewTop + editorScrollContainer.value.clientHeight;
+  
+  // 判断是否需要滚动
+  const margin = 20; // 边距
+  
+  if (cursorBottomInContainer > viewBottom - margin) {
+    // 光标在可视区域下方，向下滚动
+    const newScrollTop = cursorBottomInContainer - editorScrollContainer.value.clientHeight + margin;
+    editorScrollContainer.value.scrollTop = Math.min(newScrollTop, editorScrollContainer.value.scrollHeight - editorScrollContainer.value.clientHeight);
+  } else if (cursorTopInContainer < viewTop + margin) {
+    // 光标在可视区域上方，向上滚动
+    const newScrollTop = cursorTopInContainer - margin;
+    editorScrollContainer.value.scrollTop = Math.max(newScrollTop, 0);
   }
 };
 const insertNodeAtCaret = (node) => {
   const sel = window.getSelection();
   if (sel.rangeCount) {
-    const range = sel.getRangeAt(0);
-    range.deleteContents();
-    range.insertNode(node);
-    range.collapse(false);
-    sel.removeAllRanges();
-    sel.addRange(range);
+    // const range = sel.getRangeAt(0);
+    // range.deleteContents();
+    // range.insertNode(node);
+    // range.collapse(false);
+    // sel.removeAllRanges();
+    // sel.addRange(range);
+    document.execCommand('insertHTML', false, node.outerHTML);
   }
 };
 
 const insertTextAtCaret = (text) => {
   const sel = window.getSelection();
   if (sel.rangeCount) {
-    const range = sel.getRangeAt(0);
-    range.deleteContents();
-    const textNode = document.createTextNode(text);
-    range.insertNode(textNode);
-    range.collapse(false);
-    sel.removeAllRanges();
-    sel.addRange(range);
+    // 使用 execCommand 插入文本,这样浏览器会自动保存撤销历史
+    // 支持 Cmd+Z/Ctrl+Z 撤销操作
+    document.execCommand('insertText', false, text);
   }
 };
 const sendContent = async (nowSession) => {
