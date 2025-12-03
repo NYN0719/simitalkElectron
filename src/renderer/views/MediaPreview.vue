@@ -55,6 +55,12 @@
             ref="videoRef"
             class="video-js vjs-big-play-centered preview-media vjs-wechat-skin"
           ></video>
+          <!-- 自定义加载动画 -->
+          <div v-show="isVideoLoading" class="custom-loading-spinner">
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+          </div>
         </div>
 
         <!-- 导航按钮 -->
@@ -148,6 +154,7 @@ const mediaType = ref("");
 const route = useRoute();
 const videoRef = ref(null);
 const readyShow = ref(true);
+const isVideoLoading = ref(false);
 
 // 媒体列表相关
 const currentMediaList = ref([]);
@@ -581,6 +588,9 @@ useEventListener("keydown", (e) => {
 // 初始化视频播放器
 const initVideoPlayer = () => {
   if (videoRef.value && mediaType.value === "video") {
+    // 显示加载动画
+    isVideoLoading.value = true;
+    
     player = videojs(videoRef.value, {
       controls: true,
       autoplay: false,
@@ -606,6 +616,27 @@ const initVideoPlayer = () => {
       userActions: {
         doubleClick: false, // 值也可以是一个函数
       }
+    });
+
+    // 监听加载状态
+    player.on('loadstart', () => {
+      isVideoLoading.value = true;
+    });
+
+    player.on('canplay', () => {
+      isVideoLoading.value = false;
+    });
+
+    player.on('waiting', () => {
+      isVideoLoading.value = true;
+    });
+
+    player.on('playing', () => {
+      isVideoLoading.value = false;
+    });
+
+    player.on('error', () => {
+      isVideoLoading.value = false;
     });
 
     //只统计系统公告数据
@@ -885,10 +916,10 @@ onMounted(async () => {
           max-height: 100%;
         }
 
-        &.vjs-wechat-skin {
-          .vjs-loading-spinner {
-            display: none;
-          }
+          &.vjs-wechat-skin {
+            .vjs-loading-spinner {
+              display: none !important;
+            }
 
           // 大播放按钮样式
           .vjs-big-play-button {
@@ -1169,6 +1200,60 @@ onMounted(async () => {
     &::-webkit-media-controls-timeline,
     &::-webkit-media-controls-timeline-container {
       display: none !important;
+    }
+  }
+
+  // 自定义加载动画
+  .custom-loading-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    z-index: 100;
+    pointer-events: none;
+
+    .spinner-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 3px solid transparent;
+      border-top-color: rgba(0, 153, 255, 0.8);
+      border-radius: 50%;
+      animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+
+      &:nth-child(1) {
+        animation-delay: -0.45s;
+        border-top-color: rgba(0, 153, 255, 0.9);
+      }
+
+      &:nth-child(2) {
+        animation-delay: -0.3s;
+        border-top-color: rgba(0, 153, 255, 0.7);
+        width: 70%;
+        height: 70%;
+        top: 15%;
+        left: 15%;
+      }
+
+      &:nth-child(3) {
+        animation-delay: -0.15s;
+        border-top-color: rgba(0, 153, 255, 0.5);
+        width: 40%;
+        height: 40%;
+        top: 30%;
+        left: 30%;
+      }
+    }
+  }
+
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
     }
   }
 }
