@@ -751,17 +751,17 @@ const downLoadBigImage = async () => {
 onMounted(async () => {
   ipcRenderer.on("queryData", async (_, query) => {
     if(query.source === PREVIEW_SOURCE.SYSTEM_NOTICE){
+      console.log("SYSTEM_NOTICE query",query);
       currentMediaList.value=query.files.map((item)=>({
-        src: `file://${item}`,
+        src: item.startsWith("http") ? item : `file://${item}`,
         type: query.type || 'image',
       }));
-      mediaUrl.value = encodeFileUrl(query.files[0]);
+      mediaUrl.value = query.files[0].startsWith("http") ? query.files[0] : encodeFileUrl(query.files[0]);
       mediaType.value = query.type || 'image';
 
       initMedia(query);
       source.value = query.source;
       queryState.value = {...query};
-      console.log("query",query)
     }
   });
   ipcRenderer.on("update-window-url", async (_, query) => {
