@@ -58,8 +58,6 @@
           <!-- 自定义加载动画 -->
           <div v-show="isVideoLoading" class="custom-loading-spinner">
             <div class="spinner-ring"></div>
-            <div class="spinner-ring"></div>
-            <div class="spinner-ring"></div>
           </div>
         </div>
 
