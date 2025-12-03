@@ -120,7 +120,6 @@ const handleNavigateToSession = (event, data) => {
 const handleOpenChatSession = (event, data) => {
   try {
     const { thirdID, sessionItem } = data;
-    console.log('收到open-chat-session消息:', data);
     
     // 确保先跳转到聊天页面
     if (router.currentRoute.value.name !== 'home') {
@@ -155,6 +154,98 @@ const handleFocusMainWindow = () => {
     window.electronAPI.focusWindow()
   }
 }
+
+// 处理从社区H5跳转到用户对话
+const handleNavigateToUserChat = async (event, data) => {
+  try {
+    const { userId, userInfo } = data;
+    
+    if (!userId) {
+      return;
+    }
+    
+    // 确保先跳转到聊天页面
+    if (router.currentRoute.value.name !== 'home') {
+      router.push({ name: 'home' });
+    }
+    
+    chatStore.setNavInd(1);
+    
+    // 查找是否已存在该用户的会话
+    const existingSession = chatStore.sessionList.find(session => {
+      return String(session.thirdID) === String(userId) && session.thirdType === 0;
+    });
+    
+    if (existingSession) {
+      // 如果会话已存在，直接切换到该会话
+      if (chatStore.changeNowSession) {
+        await chatStore.changeNowSession({
+          thirdID: existingSession.thirdID,
+          chartType: existingSession.thirdType,
+          sessionPic: existingSession.sessionPic,
+          sessionName: existingSession.sessionName
+        });
+      } else {
+        chatStore.setNowSession(Object.assign({ ID: 9999 }, existingSession));
+        await chatStore.getChaList({ thirdID: existingSession.thirdID, isFirst: true });
+      }
+    } else {
+      // 如果会话不存在，通过userId查询本地数据库获取用户信息
+      try {
+        // 查询本地好友信息
+        const friendInfo = await window.api?.getFriendByUserId(userId);
+        
+        let sessionName = `用户${userId}`;
+        let sessionPic = '';
+        
+        if (friendInfo) {
+          // 使用本地数据库中的好友信息
+          sessionName = friendInfo.markName || friendInfo.nickName ;
+          sessionPic = friendInfo.headUrl || '';
+        } else {
+          // 如果本地没有好友信息，提示用户
+          createMessage('对方暂不是你好友', 'warning');
+          return;
+        }
+        
+        const sessionItem = {
+          thirdID: userId,
+          sessionName: sessionName,
+          thirdType: 0, // 私聊
+          sessionPic: sessionPic,
+          sessionContent: '',
+          sessionTime: new Date().getTime(),
+          unreadNum: 0,
+          show: 0
+        };
+        
+        // 插入会话到数据库
+        if (ipcRenderer) {
+          ipcRenderer.send('insertOrReplaceSessionToTable', sessionItem);
+        }
+        
+        // 切换到新会话
+        if (chatStore.changeNowSession) {
+          await chatStore.changeNowSession({
+            thirdID: userId,
+            chartType: 0,
+            sessionPic: sessionItem.sessionPic,
+            sessionName: sessionItem.sessionName
+          });
+        } else {
+          chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
+          await chatStore.getChaList({ thirdID: userId, isFirst: true });
+        }
+      } catch (error) {
+        // 查询失败，提示用户
+        createMessage('对方暂不是你好友', 'warning');
+        return;
+      }
+    }
+  } catch (error) {
+    // 静默处理错误
+  }
+};
 // 以下是社区H5加入群组功能
 // 常量定义
 const CONSTANTS = {
@@ -507,6 +598,7 @@ onMounted(() => {
     ipcRenderer.on('navigate-to-session', handleNavigateToSession)
     ipcRenderer.on('focus-main-window', handleFocusMainWindow)
     ipcRenderer.on('switch-to-group-chat', handleSwitchToGroupChat)
+    ipcRenderer.on('navigate-to-user-chat', handleNavigateToUserChat)
     // 监听预览窗口的 pinia 数据请求
     ipcRenderer.on('request-pinia-data', handleRequestPiniaData)
     // 监听预览窗口的 pinia 方法调用请求
@@ -521,6 +613,7 @@ onUnmounted(() => {
     ipcRenderer.removeListener('navigate-to-session', handleNavigateToSession)
     ipcRenderer.removeListener('focus-main-window', handleFocusMainWindow)
     ipcRenderer.removeListener('switch-to-group-chat', handleSwitchToGroupChat)
+    ipcRenderer.removeListener('navigate-to-user-chat', handleNavigateToUserChat)
     ipcRenderer.removeListener('request-pinia-data', handleRequestPiniaData)
     ipcRenderer.removeListener('request-pinia-method', handleRequestPiniaMethod)
   }

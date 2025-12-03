@@ -101,3 +101,105 @@ ipcMain.handle('get-user-info', async (event) => {
   const userInfo = await getState('state.userInfo');
   return userInfo?.userInfo || {};
 });
+
+/**
+ * 跳转到对话框
+ */
+ipcMain.handle('navigate-to-chat', async (event, data) => {
+  try {
+    const { userId, userInfo } = data || {};
+    
+    if (!userId) {
+      return {
+        success: false,
+        error: '缺少用户ID'
+      };
+    }
+
+    // 获取主窗口
+    const { BrowserWindow } = require('electron');
+    const mainWindow = BrowserWindow.getAllWindows().find(win => 
+      win.webContents.getURL().includes('index.html') || 
+      !win.webContents.getURL().includes('community')
+    );
+
+    if (!mainWindow) {
+      return {
+        success: false,
+        error: '找不到主窗口'
+      };
+    }
+
+    // 显示并聚焦主窗口
+    if (!mainWindow.isVisible()) {
+      mainWindow.show();
+    }
+    mainWindow.focus();
+
+    // 发送消息到主窗口，让其跳转到对话框
+    mainWindow.webContents.send('navigate-to-user-chat', {
+      userId,
+      userInfo
+    });
+
+    return {
+      success: true
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error.message
+    };
+  }
+});
+
+/**
+ * 打开协议弹窗（添加好友/加入群聊）
+ * H5传递的参数应该是加密后的ID
+ */
+ipcMain.handle('open-protocol-modal', async (event, encryptedData) => {
+  try {
+    const { chatId, groupChatId, groupId, friendId, userId } = encryptedData || {};
+    
+    // 至少需要一个加密的ID
+    if (friendId ) {
+      return {
+        success: false,
+        error: '缺少加密的用户ID或群组ID'
+      };
+    }
+
+    // 获取主窗口
+    const { BrowserWindow } = require('electron');
+    const mainWindow = BrowserWindow.getAllWindows().find(win => 
+      win.webContents.getURL().includes('index.html') || 
+      !win.webContents.getURL().includes('community')
+    );
+
+    if (!mainWindow) {
+      return {
+        success: false,
+        error: '找不到主窗口'
+      };
+    }
+
+    // 显示并聚焦主窗口
+    if (!mainWindow.isVisible()) {
+      mainWindow.show();
+    }
+    mainWindow.focus();
+
+    // 直接传递加密的数据给 protocolModal.vue
+    // protocolModal.vue 会自动解密这些参数
+    mainWindow.webContents.send('protocol-show-modal', encryptedData);
+
+    return {
+      success: true
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error.message
+    };
+  }
+});

@@ -51,6 +51,16 @@ const thirdPartyAPI = {
   openAdminModule: (options = {}) => {
     return ipcRenderer.invoke('open-admin-module', options)
   },
+  // 跳转到对话框
+  navigateToChat: (data) => {
+    return ipcRenderer.invoke('navigate-to-chat', data)
+  },
+  // 打开协议弹窗（添加好友/加入群聊）
+  // H5需要传递加密后的参数，格式如：
+  // { chatId: "加密后的用户ID" } 或 { groupChatId: "加密后的群组ID" }
+  openProtocolModal: (encryptedData) => {
+    return ipcRenderer.invoke('open-protocol-modal', encryptedData)
+  },
 }
 
 // 使用contextBridge将Electron API和自定义的主进程方法API暴露给渲染进程页面。
