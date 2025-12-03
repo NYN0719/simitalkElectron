@@ -1194,6 +1194,10 @@ ipcRenderer.on("screenshots-result", (event, data) => {
     // editor.value.appendChild(img);
     editor.value.focus();
     document.execCommand("insertHTML",false,img.outerHTML)
+    setTimeout(() => {
+      editor.value.focus();  
+    }, 800);
+    
     updateDraft();
   }
 });
@@ -1675,7 +1679,9 @@ const getDraft = function () {
 
     nextTick(() => {
       if (!editor.value) return;
-      editor.value.innerHTML = draft.content;
+      // editor.value.innerHTML = draft.content;
+      
+      document.execCommand("insertHTML", false, draft.content);
 
       nextTick(() => {
         setCursorPosition(editor.value, draft.content.length);
