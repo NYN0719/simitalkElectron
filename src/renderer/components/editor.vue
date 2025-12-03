@@ -680,12 +680,13 @@ const scrollToCursor = () => {
 const insertNodeAtCaret = (node) => {
   const sel = window.getSelection();
   if (sel.rangeCount) {
-    const range = sel.getRangeAt(0);
-    range.deleteContents();
-    range.insertNode(node);
-    range.collapse(false);
-    sel.removeAllRanges();
-    sel.addRange(range);
+    // const range = sel.getRangeAt(0);
+    // range.deleteContents();
+    // range.insertNode(node);
+    // range.collapse(false);
+    // sel.removeAllRanges();
+    // sel.addRange(range);
+    document.execCommand('insertHTML', false, node.outerHTML);
   }
 };
 
