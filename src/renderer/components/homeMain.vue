@@ -1032,7 +1032,7 @@ const delSession = async () => {
         chatStore.setNowSession({}); // 清空会话
         chatStore.setLastSelectedThirdID(null); // 清空最后选择的会话
         nowSession.value.ID = ""; // 清空会话ID
-        chatStore.clearChatList();
+        chatStore.clearChatList({ thirdID: nowSession.value.thirdID });
       } else {
         deleteSessionGroud(nowSession.value);
         moredrawer.value = false;
@@ -1748,7 +1748,7 @@ const handleAddFriend = () => {
             :thirdID="nowSession.thirdID"
             :thirdType="nowSession.thirdType"
             :groupInfoWithUserList="groupInfoWithUserList"
-            v-if="nowSession.thirdID && showChatWarning"
+            v-if="nowSession.thirdID && showChatWarning && nowSession.thirdType != 2"
           />
           <div class="netWorkCLass" v-if="!online">
             <img
@@ -2168,7 +2168,7 @@ const handleAddFriend = () => {
       @open="handleProtocolOpen"
       @close="handleProtocolClose"
     />
-    <AddFriendReqDialog v-model:visible="addFriendReqDialogShow" :userId="nowSession.thirdID" />
+    <AddFriendReqDialog v-if="nowSession.thirdType != 2"  v-model:visible="addFriendReqDialogShow" :userId="nowSession.thirdID" />
   </div>
 </template>
 <style scoped lang="less">

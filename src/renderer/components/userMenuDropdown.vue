@@ -281,7 +281,7 @@ const handleDelete = async () => {
             });
             if(chatStore.nowSession.thirdID == props.userInfo.userId){
               chatStore.setNowSession({});
-              chatStore.clearChatList([]);
+              chatStore.clearChatList({ thirdID: chatStore.nowSession.thirdID });
             }
           } catch (error) {
             console.error("清理会话数据失败:", error);

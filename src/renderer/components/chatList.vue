@@ -37,7 +37,7 @@
     <div v-if="nowSession.thirdType == 2 && chatStore.unreadInfo.unreadCount > 1" class="system-notice-reminder" @click="readAllSystemNotice">
       {{ getI18nPath("systemNoticeAllRead") }}
     </div>
-    <AddFriendReqDialog v-model:visible="addFriendShow" :userId="nowSession.thirdID" />
+    <AddFriendReqDialog v-if="nowSession.thirdType != 2" v-model:visible="addFriendShow" :userId="nowSession.thirdID" />
   </div>
 </template>
 
