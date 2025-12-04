@@ -241,6 +241,34 @@ const topSessionUnReadList = computed(()=>{
   })
 })
 
+const getTopList = ()=>{
+ const list = topSessionUnReadList.value.concat(topSessionCanFoldList.value);
+  const draftList = chatStore.draftList;
+  draftList.forEach(item=>{
+    const a = list.find(l=> l.thirdID === item.thirdID && l.thirdType === item.thirdType);
+    if(a){
+      a.draft = item;
+    }else{
+      chatStore.delSessionDraft({thirdID:item.thirdID,thirdType: item.thirdType})
+    }
+
+  })
+
+  const draftMap = new Map(draftList.map(d => [`${d.thirdID}_${d.thirdType}`, d.time]));
+
+  list.sort((a, b) => {
+    // 计算优先级
+
+    // 优先级相同，按时间降序排序
+    const aTime = draftMap.get(`${a.thirdID}_${a.thirdType}`) || a.sessionTime;
+    const bTime = draftMap.get(`${b.thirdID}_${b.thirdType}`) || b.sessionTime;
+    if(aTime === bTime) return a.thirdID - b.thirdID;
+    return bTime - aTime;
+  });
+  
+  return list
+}
+
 
 const setDefaultAvatar = (event) => {
   event.target.src = "../assets/images/mrPoto.png";
@@ -277,7 +305,7 @@ defineExpose({currentUnreadNum,selectSession})
   </ul>
   <ul class="session-list topList" v-if="!isTopListFold">
     <SessionListItem
-      v-for="item in topSessionUnReadList.concat(topSessionCanFoldList)"
+      v-for="item in getTopList()"
       :key="item.thirdType+'_'+item.thirdID"
       :item="item"
       :nowSession="nowSession"
