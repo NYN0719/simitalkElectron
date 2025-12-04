@@ -1617,10 +1617,13 @@ const updateDraft = function () {
   
   // 如果既没有文本内容也没有图片，删除草稿
   if (!cleanText && !hasImages) {
-    chatStore.delSessionDraft({
+    setTimeout(() => {
+      chatStore.delSessionDraft({
       thirdID: nowSession.value.thirdID,
       thirdType: nowSession.value.thirdType,
-    });
+    });  
+    }, 1000);
+    
     return;
   }
   
@@ -1662,15 +1665,19 @@ const updateDraft = function () {
 watch(
   () => nowSession.value.thirdID,
   (newVal, oldVal) => {
-    getDraft();
+    setTimeout(() => {
+      getDraft();  
+    }, 200);
+    
   }
 );
 
 onMounted(async () => {
-  getDraft();
+  
   setTimeout(() => {
     editor.value.focus();
-  }, 500);
+    getDraft();
+  }, 200);
 });
 
 const getDraft = function () {
@@ -1686,6 +1693,7 @@ const getDraft = function () {
 
     nextTick(() => {
       if (!editor.value) return;
+      editor.value.focus();
       // editor.value.innerHTML = draft.content;
       
       document.execCommand("insertHTML", false, draft.content);
