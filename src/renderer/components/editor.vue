@@ -400,7 +400,7 @@ const fouceBlurNum = () => {
       callListArr: currentCallListArr,
       time: Date.now(),
     });
-  }, 100);
+  }, 200);
   
   const selection = window.getSelection();
   if (selection.rangeCount > 0) {
