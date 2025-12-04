@@ -1617,13 +1617,10 @@ const updateDraft = function () {
   
   // 如果既没有文本内容也没有图片，删除草稿
   if (!cleanText && !hasImages) {
-    setTimeout(() => {
       chatStore.delSessionDraft({
       thirdID: nowSession.value.thirdID,
       thirdType: nowSession.value.thirdType,
     });  
-    }, 1000);
-    
     return;
   }
   
@@ -1665,10 +1662,7 @@ const updateDraft = function () {
 watch(
   () => nowSession.value.thirdID,
   (newVal, oldVal) => {
-    setTimeout(() => {
-      getDraft();  
-    }, 200);
-    
+    getDraft(); 
   }
 );
 
