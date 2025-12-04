@@ -1069,11 +1069,15 @@ watch(
       return; // 退出函数，避免后续代码执行
     }
     if (newText.thirdID != oldValue.thirdID) {
-      editor.value.innerHTML = "";
+      editor.value.innerHTML = "abc";
+      
       chatStore.setQuoteContent({});
-      editor.value.focus();
+      
       quoteObj.value = {};
       chatStore.clearCallListArr();
+      setTimeout(() => {
+        editor.value.focus();
+      }, 1000);
       // if (newText.thirdType == 1) {
       //   fetchUserInfo(nowSession.value);
       // }
@@ -1664,6 +1668,9 @@ watch(
 
 onMounted(async () => {
   getDraft();
+  setTimeout(() => {
+    editor.value.focus();
+  }, 500);
 });
 
 const getDraft = function () {
@@ -1785,6 +1792,7 @@ function startVoiceCall(){
           @input="handleInput"
           @blur="fouceBlurNum"
           id="editorContain"
+          :key="nowSession.thirdID"
         ></div>
         <div
           class="quoteClass"
