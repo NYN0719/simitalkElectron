@@ -497,7 +497,7 @@ const closeContextMenu = () => {
 // 添加和移除全局点击事件监听
 onMounted(async () => {
   document.addEventListener("click", closeContextMenu);
-
+  getDraft();
   // 获取系统信息
   try {
     const systemInfo = await ipcRenderer.invoke("get-system-info");
@@ -1072,16 +1072,13 @@ watch(
       editor.value.innerHTML = "";
       
       chatStore.setQuoteContent({});
-      
       quoteObj.value = {};
       chatStore.clearCallListArr();
-      setTimeout(() => {
-        editor.value.focus();
-      }, 1000);
-      // if (newText.thirdType == 1) {
-      //   fetchUserInfo(nowSession.value);
-      // }
+      editor.value.focus();
     }
+  },
+  {
+    flush:'post'
   }
 );
 
@@ -1665,14 +1662,6 @@ watch(
     getDraft(); 
   }
 );
-
-onMounted(async () => {
-  getDraft();
-  setTimeout(() => {
-    editor.value.focus();
-    
-  }, 200);
-});
 
 const getDraft = function () {
   const draftList = chatStore.draftList;
