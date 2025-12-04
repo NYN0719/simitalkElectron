@@ -87,7 +87,7 @@ const warningText = computed(() => {
   if (riskLevel.value > 0) {
     const language = currentLanguage.value
     const target = language ?? "zh_CN";
-    return groupUserPromptConfig.value[target] ?? "";
+    return groupUserPromptConfig.value[target] ?? groupUserPromptConfig.value['en_US']?? "Do not trust transfer/remittance requests to avoid scams."
   }
   return "";
 });
