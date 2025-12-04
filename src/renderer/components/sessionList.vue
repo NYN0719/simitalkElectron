@@ -248,8 +248,6 @@ const getTopList = ()=>{
     const a = list.find(l=> l.thirdID === item.thirdID && l.thirdType === item.thirdType);
     if(a){
       a.draft = item;
-    }else{
-      chatStore.delSessionDraft({thirdID:item.thirdID,thirdType: item.thirdType})
     }
 
   })
