@@ -1667,10 +1667,10 @@ watch(
 );
 
 onMounted(async () => {
-  
+  getDraft();
   setTimeout(() => {
     editor.value.focus();
-    getDraft();
+    
   }, 200);
 });
 
