@@ -1069,7 +1069,7 @@ watch(
       return; // 退出函数，避免后续代码执行
     }
     if (newText.thirdID != oldValue.thirdID) {
-      editor.value.innerHTML = "abc";
+      editor.value.innerHTML = "";
       
       chatStore.setQuoteContent({});
       
