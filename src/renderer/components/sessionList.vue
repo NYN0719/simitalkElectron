@@ -69,6 +69,7 @@ const sessionList = computed(() => {
     // 优先级相同，按时间降序排序
     const aTime = draftMap.get(`${a.thirdID}_${a.thirdType}`) || a.sessionTime;
     const bTime = draftMap.get(`${b.thirdID}_${b.thirdType}`) || b.sessionTime;
+    if(aTime === bTime) return a.thirdID - b.thirdID;
     return bTime - aTime;
   });
   
