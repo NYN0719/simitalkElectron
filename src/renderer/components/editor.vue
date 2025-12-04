@@ -339,19 +339,81 @@ watch(
 const lastCursorPosition1 = ref(0);
 const lastLineCursor = ref(0);
 const fouceBlurNum = () => {
-  updateDraft();
+  // 在失焦时立即捕获当前会话信息和编辑器内容
+  // 这样即使延迟执行,也能保存到正确的会话
+  const currentSession = {
+    thirdID: nowSession.value.thirdID,
+    thirdType: nowSession.value.thirdType
+  };
+  
+  if (!editor.value) return;
+  
+  const innerHTML = editor.value.innerHTML.trim();
+  const innerText = editor.value.innerText.trim();
+  const cleanText = innerText.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
+  const hasImages = editor.value.getElementsByTagName("img").length > 0;
+  const currentQuoteObj = { ...quoteObj.value };
+  const currentCallListArr = [...chatStore.callListArr];
+  
+  // 延迟更新草稿,让点击事件有足够时间完成
+  // 使用捕获的数据而不是当前的 nowSession
+  setTimeout(() => {
+    // 如果既没有文本内容也没有图片,删除草稿
+    if (!cleanText && !hasImages) {
+      chatStore.delSessionDraft({
+        thirdID: currentSession.thirdID,
+        thirdType: currentSession.thirdType,
+      });
+      return;
+    }
+    
+    // 检查是否只包含空的 div 或 br 标签
+    const isEmptyDivs = innerHTML === "<div></div>" || 
+                       innerHTML === "<div><br></div>" || 
+                       innerHTML === "<br>" ||
+                       innerHTML === "<div><br></div><div></div>" ||
+                       innerHTML === "<div></div><div></div>";
+    
+    if (isEmptyDivs) {
+      chatStore.delSessionDraft({
+        thirdID: currentSession.thirdID,
+        thirdType: currentSession.thirdType,
+      });
+      return;
+    }
+    
+    // 检查引用对象是否为空
+    if (!cleanText && !hasImages && isEmptyObj(currentQuoteObj)) {
+      chatStore.delSessionDraft({
+        thirdID: currentSession.thirdID,
+        thirdType: currentSession.thirdType,
+      });
+      return;
+    }
+    
+    // 保存草稿到捕获的会话
+    chatStore.updateSessionDraft({
+      thirdID: currentSession.thirdID,
+      thirdType: currentSession.thirdType,
+      content: innerHTML,
+      quoteObj: currentQuoteObj,
+      callListArr: currentCallListArr,
+      time: Date.now(),
+    });
+  }, 100);
+  
   const selection = window.getSelection();
   if (selection.rangeCount > 0) {
     const range = selection.getRangeAt(0);
     const container = range.startContainer;
 
     // 获取编辑器元素
-    const editor = document.querySelector('[contenteditable="true"]');
+    const editorElement = document.querySelector('[contenteditable="true"]');
 
     // 计算光标之前的所有文本
     let textBeforeCursor = "";
     const treeWalker = document.createTreeWalker(
-      editor,
+      editorElement,
       NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
       null,
       false
