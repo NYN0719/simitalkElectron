@@ -286,7 +286,7 @@ const updateFriendMarkName = async (event) => {
   }
   const global = await getState();
   const { markName,userNick} = selectedfriend.value
-  const userMarkName = selectFriendMarkName.value?selectFriendMarkName.value:markName?markName:userNick
+  const userMarkName = selectFriendMarkName.value?selectFriendMarkName.value:userNick?userNick:''
 
   const reData = {
     userId: global.userInfo.id,
