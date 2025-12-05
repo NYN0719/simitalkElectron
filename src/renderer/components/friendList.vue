@@ -285,11 +285,13 @@ const updateFriendMarkName = async (event) => {
     return;
   }
   const global = await getState();
-  const markName = selectFriendMarkName.value
+  const { markName,userNick} = selectedfriend.value
+  const userMarkName = selectFriendMarkName.value?selectFriendMarkName.value:markName?markName:userNick
+
   const reData = {
     userId: global.userInfo.id,
     friendUserId: selectedfriend.value.userId,
-    friendMarkName: markName,
+    friendMarkName: userMarkName,
   };
   await useAsyncData("userUpdateFriendMarkName", reData);
   inputMarkName.value = false;
@@ -300,16 +302,16 @@ const updateFriendMarkName = async (event) => {
   friendList.value = userFiendListObj.content.data;
   ipcRenderer.send("createFriendTables", userFiendListObj?.content.data);
   // 更新 selectedfriend 的状态
-  selectedfriend.value.markName = markName
+  selectedfriend.value.markName = userMarkName
 
   const updatedSelectedFriend = {
     ...JSON.parse(JSON.stringify(selectedfriend.value)),
-    markName: markName, // 更新备注名称
+    markName: userMarkName, // 更新备注名称
   };
   setState(updatedSelectedFriend, "selectedfriend"); // 存储更新后的 selectedfriend
   sessionList.value.forEach((ele) => {
     if (selectedfriend.value.userId == ele.thirdID) {
-      ele.sessionName = markName;
+      ele.sessionName = userMarkName;
       chatStore.setNowSession(ele);
     }
   });
