@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { test, _electron as electron, ElectronApplication } from '@playwright/test';
-import { setSharedPage } from './shared';
+import { setSharedPage, setSharedElectronApp } from './shared';
 
 /**
  * SimiTalk 测试入口文件
@@ -55,6 +55,9 @@ test.describe.serial('SimiTalk 测试套件', () => {
     electronApp = await electron.launch({
       args: [appPath],
     });
+
+    // 保存 Electron 应用实例到共享上下文
+    setSharedElectronApp(electronApp);
 
     console.log('✅ Electron 应用已启动\n');
 

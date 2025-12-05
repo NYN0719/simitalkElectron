@@ -1,20 +1,20 @@
-import { Browser, Page } from 'playwright';
+import { Page, ElectronApplication } from '@playwright/test';
 
 /**
  * 测试共享状态模块
  * 
- * 用于在多个测试文件之间共享浏览器实例和页面
+ * 用于在多个测试文件之间共享 Electron 应用实例和页面
  */
 
 export interface TestContext {
-  browser: Browser | null;
+  electronApp: ElectronApplication | null;
   page: Page | null;
   appUrl: string;
 }
 
 // 全局测试上下文
 export const testContext: TestContext = {
-  browser: null,
+  electronApp: null,
   page: null,
   appUrl: '',
 };
@@ -34,17 +34,33 @@ export function getSharedPage(): Page | null {
 }
 
 /**
- * 设置共享浏览器
+ * 设置共享 Electron 应用
  */
-export function setSharedBrowser(browser: Browser) {
-  testContext.browser = browser;
+export function setSharedElectronApp(electronApp: ElectronApplication) {
+  testContext.electronApp = electronApp;
 }
 
 /**
- * 获取共享浏览器
+ * 获取共享 Electron 应用（支持访问所有窗口）
  */
-export function getSharedBrowser(): Browser | null {
-  return testContext.browser;
+export function getSharedElectronApp(): ElectronApplication | null {
+  return testContext.electronApp;
+}
+
+/**
+ * 获取共享浏览器（为了向后兼容，返回 ElectronApplication）
+ * @deprecated 请使用 getSharedElectronApp
+ */
+export function getSharedBrowser(): ElectronApplication | null {
+  return testContext.electronApp;
+}
+
+/**
+ * 设置共享浏览器（为了向后兼容，接受 ElectronApplication）
+ * @deprecated 请使用 setSharedElectronApp
+ */
+export function setSharedBrowser(electronApp: ElectronApplication) {
+  testContext.electronApp = electronApp;
 }
 
 /**

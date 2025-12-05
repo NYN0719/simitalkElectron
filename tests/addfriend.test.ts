@@ -90,6 +90,7 @@ test('SimiTalk Add Friend', async () => {
     const electronApp = getSharedBrowser();
     
     let addFriendWindow = null;
+    console.log("electronApp",electronApp)
     if (electronApp) {
       const windows = electronApp.windows();
       console.log(`📊 当前窗口数量: ${windows.length}`);
@@ -100,8 +101,9 @@ test('SimiTalk Add Friend', async () => {
         const title = await win.title().catch(() => '');
         console.log(`  窗口: ${title} - ${url}`);
         
+        console.log('url:',win.url());
         // 通过 URL 或标题判断是否是添加好友窗口
-        if (url.includes('addFriendWindow') || title.includes('添加好友') || title.includes('Add Friend')) {
+        if (url.includes('addFriend')) {
           addFriendWindow = win;
           console.log('✅ 找到添加好友窗口\n');
           break;
@@ -134,8 +136,13 @@ test('SimiTalk Add Friend', async () => {
     console.log('📝 步骤 3: 搜索用户');
     console.log('========================================\n');
 
-    // 查找搜索输入框
-    console.log('🔍 查找搜索输入框...');
+    // 确保在正确的窗口中查找元素
+    console.log(`🔍 在${addFriendWindow ? '添加好友窗口' : '主窗口'}中查找搜索输入框...`);
+    
+    // 等待页面完全加载
+    await targetPage.waitForTimeout(1000);
+    
+    // 查找搜索输入框 - 确保在 targetPage 上下文中查找
     const searchInput = targetPage.locator('.addFriend-search input, input[placeholder*="搜索"], input[placeholder*="search"], .el-input__inner').first();
     const searchInputCount = await searchInput.count();
     
@@ -143,7 +150,7 @@ test('SimiTalk Add Friend', async () => {
       console.log('✅ 找到搜索输入框');
       
       // 输入搜索关键词（用户 ID 或手机号）
-      const searchKeyword = 'test'; // 可以替换为实际要搜索的用户
+      const searchKeyword = '13140067120'; // 可以替换为实际要搜索的用户
       console.log(`📱 输入搜索关键词: ${searchKeyword}`);
       await searchInput.click();
       await searchInput.fill(searchKeyword);
