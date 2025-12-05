@@ -464,7 +464,7 @@ const handleMarkNameClick = async() => {
             class="remark-input"
             v-if="inputMarkName"
             @blur="handleInputBlur"
-            @keydown="handleMarkNameKeydown"
+            @keyup.enter="handleMarkNameKeydown"
             ref="markNameInputRef"
           />
           <p
