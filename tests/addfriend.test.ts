@@ -90,7 +90,6 @@ test('SimiTalk Add Friend', async () => {
     const electronApp = getSharedBrowser();
     
     let addFriendWindow = null;
-    console.log("electronApp",electronApp)
     if (electronApp) {
       const windows = electronApp.windows();
       console.log(`📊 当前窗口数量: ${windows.length}`);
@@ -101,7 +100,6 @@ test('SimiTalk Add Friend', async () => {
         const title = await win.title().catch(() => '');
         console.log(`  窗口: ${title} - ${url}`);
         
-        console.log('url:',win.url());
         // 通过 URL 或标题判断是否是添加好友窗口
         if (url.includes('addFriend')) {
           addFriendWindow = win;
