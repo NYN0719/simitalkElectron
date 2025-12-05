@@ -16,6 +16,136 @@ import { getSharedPage } from './shared';
  * 注意：此测试依赖 index.test.ts 启动的共享浏览器页面
  */
 
+test('SimiTalk Clean Up Test Friend', async () => {
+  console.log('\n🧹 开始清理测试好友...');
+  
+  // 使用共享页面
+  const page = getSharedPage();
+  if (!page) {
+    throw new Error('共享页面未初始化，请通过 index.test.ts 运行测试');
+  }
+
+  try {
+    console.log('✅ 使用共享页面\n');
+    
+    // 等待页面稳定
+    console.log('⏳ 等待页面稳定...');
+    await page.waitForLoadState('domcontentloaded').catch(() => {});
+    await page.waitForTimeout(2000);
+    console.log('✅ 页面已稳定\n');
+
+    // 步骤 1: 搜索好友 '测试环境QA'
+    console.log('========================================');
+    console.log('📝 步骤 1: 搜索好友 "测试环境QA"');
+    console.log('========================================\n');
+
+    // 查找搜索框（通常在主窗口的联系人或搜索区域）
+    const searchInput = page.locator('input[placeholder*="搜索"], input[placeholder*="Search"], .search-input input').first();
+    const searchInputCount = await searchInput.count();
+    
+    if (searchInputCount > 0) {
+      console.log('✅ 找到搜索框');
+      await searchInput.click();
+      await searchInput.fill('测试环境QA');
+      await page.waitForTimeout(1000);
+      console.log('✅ 已输入搜索关键词: 测试环境QA\n');
+
+      // 步骤 2: 检查是否搜索到该好友
+      console.log('========================================');
+      console.log('📝 步骤 2: 检查搜索结果');
+      console.log('========================================\n');
+
+      await page.waitForTimeout(1000);
+      
+      // 查找搜索结果中的联系人
+      const contactItem = page.locator('.contact-item, .friend-item, .user-item').filter({ hasText: '测试环境QA' }).first();
+      const contactExists = await contactItem.count();
+
+      if (contactExists > 0) {
+        console.log('✅ 找到好友 "测试环境QA"\n');
+
+        // 步骤 3: 点击打开会话窗口
+        console.log('========================================');
+        console.log('📝 步骤 3: 打开会话窗口');
+        console.log('========================================\n');
+
+        await contactItem.click();
+        await page.waitForTimeout(1500);
+        console.log('✅ 已点击联系人，会话窗口已打开\n');
+
+        // 步骤 4: 点击右上角更多信息
+        console.log('========================================');
+        console.log('📝 步骤 4: 点击右上角更多信息');
+        console.log('========================================\n');
+
+        // 查找右上角的更多信息按钮（可能是图标、三个点等）
+        const moreInfoButton = page.locator('.chat-header .more-info, .chat-header .setting-icon, .chat-header img[alt*="更多"], .chat-header [class*="more"]').first();
+        const moreInfoExists = await moreInfoButton.count();
+
+        if (moreInfoExists > 0) {
+          console.log('✅ 找到更多信息按钮');
+          await moreInfoButton.click();
+          await page.waitForTimeout(1000);
+          console.log('✅ 已点击更多信息按钮\n');
+
+          // 步骤 5: 点击删除好友
+          console.log('========================================');
+          console.log('📝 步骤 5: 删除好友');
+          console.log('========================================\n');
+
+          // 查找删除好友按钮
+          const deleteButton = page.locator('button, .menu-item, .option-item').filter({ hasText: /删除好友|Delete Friend/i }).first();
+          const deleteButtonExists = await deleteButton.count();
+
+          if (deleteButtonExists > 0) {
+            console.log('✅ 找到删除好友按钮');
+            await deleteButton.click();
+            await page.waitForTimeout(1000);
+            console.log('✅ 已点击删除好友按钮\n');
+
+            // 确认删除对话框
+            const confirmButton = page.locator('button').filter({ hasText: /确定|确认|OK|Confirm/i }).first();
+            const confirmExists = await confirmButton.count();
+
+            if (confirmExists > 0) {
+              console.log('✅ 找到确认按钮');
+              await confirmButton.click();
+              await page.waitForTimeout(1500);
+              console.log('✅ 已确认删除好友\n');
+            } else {
+              console.log('⚠️ 未找到确认按钮（可能直接删除）\n');
+            }
+
+            console.log('✅ 好友 "测试环境QA" 删除成功\n');
+          } else {
+            console.log('⚠️ 未找到删除好友按钮\n');
+          }
+        } else {
+          console.log('⚠️ 未找到更多信息按钮\n');
+        }
+      } else {
+        console.log('ℹ️ 未找到好友 "测试环境QA"，无需清理\n');
+      }
+    } else {
+      console.log('⚠️ 未找到搜索框\n');
+    }
+
+    console.log('========================================');
+    console.log('✅ 清理测试好友完成！');
+    console.log('========================================\n');
+    
+    // 清空搜索框，回到初始状态
+    if (searchInputCount > 0) {
+      await searchInput.fill('');
+      await page.waitForTimeout(500);
+    }
+
+  } catch (error) {
+    console.error('\n❌ 清理测试失败:', (error as Error).message);
+    // 不抛出错误，继续执行后续测试
+  }
+});
+
 test('SimiTalk Add Friend', async () => {
   console.log('\n🚀 开始添加好友测试...');
   
