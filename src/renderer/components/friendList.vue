@@ -280,7 +280,10 @@ const handleBlur = async () => {
   },100)
 }
 //更新好友备注
-const updateFriendMarkName = async () => {
+const updateFriendMarkName = async (event) => {
+  if (event.isComposing) {
+    return;
+  }
   const global = await getState();
   const markName = selectFriendMarkName.value
   const reData = {
@@ -979,7 +982,7 @@ onUnmounted(() => {
               v-if="inputMarkName"
               @blur="handleBlur"
               @input="handleInput"
-              @keyup.enter="updateFriendMarkName"
+              @keydown.enter="updateFriendMarkName"
               ref="markNameInputRef"
               @click.stop
             />

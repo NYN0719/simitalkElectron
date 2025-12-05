@@ -76,6 +76,9 @@ const validateMarkName = () => {
 
 // 处理回车键保存
 const handleMarkNameKeydown = (event) => {
+  if (event.isComposing) {
+    return;
+  }
   if (event.key === 'Enter') {
     event.preventDefault(); // 阻止默认行为
     if (validateMarkName()) {
@@ -464,7 +467,7 @@ const handleMarkNameClick = async() => {
             class="remark-input"
             v-if="inputMarkName"
             @blur="handleInputBlur"
-            @keyup.enter="handleMarkNameKeydown"
+            @keydown.enter="handleMarkNameKeydown"
             ref="markNameInputRef"
           />
           <p
