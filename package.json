@@ -39,7 +39,7 @@
     "build:mac:dev:global:noSign": "npm run build:dev:global && electron-builder --mac -c electron-builder-global.dev.noSign.yml",
     "i18n:check:equal:report": "node scripts/i18n-checker.js --output i18n-equal-report.json",
     "i18n:check:missing": "node scripts/i18n-missing-checker.js --output i18n-missing-report.json",
-    "test:login": "yarn build:dev:global && npx playwright test tests/login.test.ts --headed",
+    "test": "yarn build:dev:global && npx playwright test tests/index.test.ts --headed",
     "test:report": "npx playwright show-report"
   },
   "dependencies": {

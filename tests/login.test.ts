@@ -1,60 +1,31 @@
-import { test, expect, _electron as electron } from '@playwright/test';
-import * as path from 'path';
-import * as fs from 'fs';
+import { test, expect } from '@playwright/test';
+import { getSharedPage } from './shared';
 
 /**
  * SimiTalk 登录自动化测试
  * 
  * 使用方式：
  * yarn test:login
+ * 
+ * 注意：此测试依赖 index.test.ts 启动的共享浏览器页面
  */
 
 test('SimiTalk Login', async () => {
-  console.log('\n🚀 启动应用...');
+  console.log('\n🚀 开始登录测试...');
   
-  // 检查应用是否已构建
-  const appPath = path.join(__dirname, '..', 'out', 'main', 'index.js');
-  if (!fs.existsSync(appPath)) {
-    console.log('❌ 应用未构建，请先运行: yarn build:dev');
-    throw new Error('应用未构建');
+  // 使用共享页面
+  const page = getSharedPage();
+  if (!page) {
+    throw new Error('共享页面未初始化，请通过 index.test.ts 运行测试');
   }
 
-  // 启动 Electron 应用
-  const electronApp = await electron.launch({
-    args: [appPath],
-  });
-
-  let page;
-
   try {
-    console.log('✅ 应用已启动\n');
-    
-    // 获取窗口
-    console.log('⏳ 等待窗口...');
-    await new Promise(resolve => setTimeout(resolve, 3000));
-    
-    const windows = electronApp.windows();
-    console.log(`找到 ${windows.length} 个窗口`);
-    
-    for (const win of windows) {
-      const url = win.url();
-      console.log(`窗口 URL: ${url}`);
-      if (!url.includes('devtools')) {
-        page = win;
-        break;
-      }
-    }
-    
-    if (!page) {
-      page = await electronApp.firstWindow();
-    }
-    
-    console.log('✅ 窗口已打开\n');
+    console.log('✅ 使用共享页面\n');
     
     // 等待页面加载
     console.log('⏳ 等待页面加载...');
     await page.waitForLoadState('domcontentloaded').catch(() => {});
-    await page.waitForTimeout(5000);
+    await page.waitForTimeout(2000);
     console.log('✅ 页面已加载\n');
 
     // 等待 Vue 应用挂载
