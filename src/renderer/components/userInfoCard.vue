@@ -289,7 +289,7 @@ function startVoiceCall() {
 
 async function editMarkName() {
   // 初始化临时变量为当前备注名
-  tempMarkName.value = userInfoCardObj.value.userInfo.markName || '';
+  tempMarkName.value = userInfoCardObj.value.userInfo.markName || userInfoCardObj.value.userInfo.userNick||'';
   inputMarkName.value = true;
   await nextTick();
   markNameInputRef.value?.focus();
@@ -353,7 +353,9 @@ watch(reportShow, (newValue, oldValue) => {
     });
   }
 });
-
+const handleMarkNameClick = async() => {
+ editMarkName()
+};
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
@@ -467,7 +469,7 @@ watch(reportShow, (newValue, oldValue) => {
           />
           <p
             class="userinfo-value"
-            @click="inputMarkName = true"
+            @click="handleMarkNameClick"
             v-if="!inputMarkName"
           >
             <span v-if="userInfoCardObj.userInfo.markName">{{
