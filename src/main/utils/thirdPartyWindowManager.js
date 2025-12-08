@@ -249,43 +249,40 @@ class ThirdPartyWindowManager {
    * 构建社区窗口URL（本地路由）
    */
   async buildCommunityUrl(mode, options = {}) {
-    const route = "community"
+    // const route = "community"
     // 先构建第三方URL
     const thirdPartyUrl = await this.buildThirdPartyUrl(mode, options);
     // 构建查询参数
-    const queryParams = new URLSearchParams();
-    queryParams.append('url', thirdPartyUrl);
-    const queryString = queryParams.toString();
-    // 构建本地路由URL
-    let localUrl;
-    if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
-      localUrl = `${process.env["ELECTRON_RENDERER_URL"]}/#/${route}?${queryString}`;
-    } else {
-      localUrl = `file://${path.join(__dirname, "../renderer/index.html")}#/${route}?${queryString}`;
-    }
-    localUrl = queryParams.get('url')
-    return localUrl;
+    // const queryParams = new URLSearchParams();
+    // queryParams.append('url', thirdPartyUrl);
+    // const queryString = queryParams.toString();
+    // // 构建本地路由URL
+    // let localUrl;
+    // if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
+    //   localUrl = `${process.env["ELECTRON_RENDERER_URL"]}/#/${route}?${queryString}`;
+    // } else {
+    //   localUrl = `file://${path.join(__dirname, "../renderer/index.html")}#/${route}?${queryString}`;
+    // }
+    return thirdPartyUrl;
   }
 
   /**
    * 构建管理模块URL
    */
   async buildAdminUrl(mode, options = { module: 'admin' }) {
-    const route = "communityManage"
+    // const route = "communityManage"
     // 基础URL，使用固定格式
     const thirdPartyUrl = await this.buildThirdPartyUrl(mode, options);
-    const queryParams = new URLSearchParams();
-    queryParams.append('url', thirdPartyUrl);
-    const queryString = queryParams.toString();
-    let localUrl;
+    // const queryParams = new URLSearchParams();
+    // queryParams.append('url', thirdPartyUrl);
+    // const queryString = queryParams.toString();
+    // let localUrl;
     // if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
     //   localUrl = `${process.env["ELECTRON_RENDERER_URL"]}/#/${route}?${queryString}`;
     // } else {
     //   localUrl = `file://${path.join(__dirname, "../renderer/index.html")}#/${route}?${queryString}`;
     // }
-    localUrl = queryParams.get('url')
-    console.log('localUrl', localUrl)
-    return localUrl;
+    return thirdPartyUrl;
   }
 
   /**
