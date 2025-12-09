@@ -42,6 +42,7 @@ mac:
 dmg:
   artifactName: ${name}-GLOBAL-${buildVersion}.${ext}
   title: ${productName}
+afterPack: scripts/afterPack-share.js
 linux:
   target:
     - AppImage
