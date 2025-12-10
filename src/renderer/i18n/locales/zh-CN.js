@@ -114,7 +114,7 @@ export default {
           changeFriendTagFailed: "修改好友标签失败",
           changeFriendTagSuccess: "修改好友标签成功",
         },
-        chatList:{
+        chatList: {
           unreadMsg: `条未读消息`,
           newMsg: `条新消息`,
           systemNoticeAllRead: "全部已读",
@@ -412,11 +412,11 @@ export default {
           deleteSuccess: "删除成功",
           success: "操作成功",
           failed: "操作失败",
-          done:'完成',
-          cutAnnouncement:'剪切',
-          pasteAnnouncement:'粘贴',
-          pasteSuccess:'粘贴成功',
-          pasteFailed:'粘贴失败'
+          done: '完成',
+          cutAnnouncement: '剪切',
+          pasteAnnouncement: '粘贴',
+          pasteSuccess: '粘贴成功',
+          pasteFailed: '粘贴失败'
         },
         chatItem: {
           //群消息
@@ -703,21 +703,21 @@ export default {
           msgNoRemind: "消息免打扰",
           deleteSession: "删除会话",
           cleanMsgHistory: "清空聊天记录",
-          exitGroup:'退出群聊',
-          dismissGroup:'解散群聊',
-          groupNameLengthLimit:'群聊名称不能超过36个字符',
-          notReg:'未注册',
-          deleteGroup:'删除群聊',
-          deletePeople:'删除',
+          exitGroup: '退出群聊',
+          dismissGroup: '解散群聊',
+          groupNameLengthLimit: '群聊名称不能超过36个字符',
+          notReg: '未注册',
+          deleteGroup: '删除群聊',
+          deletePeople: '删除',
           groupManagement: '群管理',
           inviteConfirmation: '邀请确认',
           groupSettings: '群组管理设置',
           muteManagement: '禁言管理',
           disbandGroup: '解散该群聊',
-          newInviteGroup:'新邀请进群申请',
-          groupNameNoChange:'修改群名称？',
-          submit:'修改',
-          cancel:'取消',
+          newInviteGroup: '新邀请进群申请',
+          groupNameNoChange: '修改群名称？',
+          submit: '修改',
+          cancel: '取消',
           createGroup: "发起群聊",
           addFriend: "添加好友",
         },
@@ -890,7 +890,7 @@ export default {
           send: "发送",
           save: "保存",
           startVoiceCall: "语音通话",
-          netWorkTip:'当前网络不可用，无法语音聊天，检查网络设置后再试',
+          netWorkTip: '当前网络不可用，无法语音聊天，检查网络设置后再试',
           tags: "标签",
           noTag: "无标签",
         },
@@ -1005,8 +1005,8 @@ export default {
             all: "全部收藏",
             noData: "未找到相关内容",
           },
-          MessageTypes:{
-            ChatItem:{
+          MessageTypes: {
+            ChatItem: {
               textTitle: "云收藏",
             }
           }
@@ -1044,17 +1044,17 @@ export default {
           send: "发送",
           sended: "已发送",
         },
-        authBadge:{
-          officialAuth:'官方认证',
+        authBadge: {
+          officialAuth: '官方认证',
         },
         startGroupChat: {
-          search:'支持备注、昵称、ID搜索',
-          choseFriend:'选择好友',
-          cancel:'取消',
-          confirm:'确定',
-          creatChatSuces:'创建群聊成功',
-          creatChatFail:'创建群聊失败',
-          pleaseSelectFriends:'请选择好友',
+          search: '支持备注、昵称、ID搜索',
+          choseFriend: '选择好友',
+          cancel: '取消',
+          confirm: '确定',
+          creatChatSuces: '创建群聊成功',
+          creatChatFail: '创建群聊失败',
+          pleaseSelectFriends: '请选择好友',
         },
         settingWindow: {
           newFriendSetting: {
@@ -1070,11 +1070,11 @@ export default {
             autoReject: "自动拒绝",
           },
         },
-        protocolModal:{
-          groupCurrenPersonNum:'群成员',
-          groupDesc:'群聊开启邀请确认，暂不支持扫码加入',
-          joinGroup:'加入群聊',
-          addFriend:'添加好友'
+        protocolModal: {
+          groupCurrenPersonNum: '群成员',
+          groupDesc: '群聊开启邀请确认，暂不支持扫码加入',
+          joinGroup: '加入群聊',
+          addFriend: '添加好友'
         }
       },
       hook: {
@@ -1456,6 +1456,21 @@ export default {
           copySuccess: "复制成功",
           copyFailed: "复制失败",
           noContentTips: "暂无自动回复内容，快去添加欢迎语吧！",
+          welcomeTab: "欢迎语设置",
+          keywordTab: "关键词回复",
+          ruleName: "规则名称",
+          keyword: "关键词",
+          replyContent: "回复内容",
+          addRule: "新增规则",
+          textReply: "文本",
+          imageReply: "图片",
+          videoReply: "视频",
+          selectImage: "选择图片",
+          selectVideo: "选择视频",
+          reSelect: "重新选择",
+          confirmDeleteRule: "确定要删除该条关键词回复规则吗？",
+          noKeywordContentTips: "暂无关键词回复规则，快去添加吧！",
+          delete: "删除",
         },
       },
       composables: {
