@@ -14,6 +14,20 @@ const originalLog = console.log;
 const originalWarn = console.warn;
 const originalError = console.error;
 
+// 辅助函数：将参数转换为字符串，处理对象类型
+const serializeArgs = (args) => {
+    return args.map(arg => {
+        if (typeof arg === 'object' && arg !== null) {
+            try {
+                return JSON.stringify(arg);
+            } catch (e) {
+                return String(arg);
+            }
+        }
+        return String(arg);
+    }).join(' ');
+};
+
 console.log = (...args) => {
     const message = args.join(' ');
     ipcRenderer.send('log-message', 'info', message);
@@ -21,7 +35,7 @@ console.log = (...args) => {
 };
 
 console.warn = (...args) => {
-    const message = args.join(' ');
+    const message = serializeArgs(args);
     ipcRenderer.send('log-message', 'warn', message);
     originalWarn.apply(console, args); // 仍然调用原始的 console.warn
 };
