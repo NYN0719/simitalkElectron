@@ -14,12 +14,12 @@ import {
 } from "@/common/utils/ipcRendererEvents";
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
-import { uploadFile, uploadImge, shengWangGetToken } from "@/api";
+import { uploadFile, uploadImge, shengWangGetToken, useAsyncData } from "@/api";
 import { formatBytes, isEmptyObj, formatString } from "@/common/utils";
 import base64ToFile from "@/common/utils/base64ToFile";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import emojiList from "@/common/utils/emoji";
-import { useAsyncData } from "@/api";
+
 import { getUserInfo } from "@/store";
 
 import useQuote from "@/hook/useQuote.js";
@@ -37,6 +37,7 @@ import { createMessage } from "@/common/plugins/globalMessage";
 import { getState, setState } from "@/store";
 import { Check, Warning, CircleClose } from "@element-plus/icons-vue";
 import { useAppShortcuts } from "@/composables/useAppShortcuts";
+import { polishText } from "@/utils/aiPolishSimple";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { saveImageByBase64, screenshots } = window.api;
 const { ipcRenderer } = window.electron;
@@ -1757,6 +1758,128 @@ function startVoiceCall(){
   ipcRenderer.send('voice-call-start', { thirdID: nowSession.value.thirdID  });
 }
 
+// AI 润色功能
+const isPolishing = ref(false);
+
+const handleAiPolish = async () => {
+  if (!editor.value) return;
+  
+  // 获取编辑器的文本内容
+  const textContent = editor.value.innerText.trim();
+  const cleanTextContent = textContent.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
+  
+  if (!cleanTextContent) {
+    $message.warning(getI18nPath("noContentToPolish") || "没有内容可以润色");
+    return;
+  }
+  
+  // AI 润色不限制长度，但建议不要超过 50000 字符以保证性能
+  // 如需限制，取消下面的注释
+  // const AI_POLISH_MAX_LENGTH = 50000;
+  // if (cleanTextContent.length > AI_POLISH_MAX_LENGTH) {
+  //   $message.error(`内容过长，无法润色（最多 ${AI_POLISH_MAX_LENGTH} 字符）`);
+  //   return;
+  // }
+  
+  // 保存原始内容
+  const originalContent = cleanTextContent;
+  
+  isPolishing.value = true;
+  
+  console.log('[AI润色] 开始润色，原始内容:', originalContent);
+  
+  // 标记是否已经开始接收内容
+  let hasReceivedContent = false;
+  
+  try {
+    // 使用简化版 AI 润色（自动降级到规则优化）
+    const polishedContent = await polishText(originalContent, (partialText) => {
+      // 第一次接收到内容时才清空编辑器
+      if (!hasReceivedContent && partialText) {
+        hasReceivedContent = true;
+        editor.value.innerHTML = "";
+      }
+      
+      // 实时更新编辑器内容
+      if (editor.value && partialText) {
+        editor.value.innerHTML = "";
+        const textNode = document.createTextNode(partialText);
+        editor.value.appendChild(textNode);
+        
+        // 将光标移到最后
+        try {
+          const range = document.createRange();
+          const sel = window.getSelection();
+          range.selectNodeContents(editor.value);
+          range.collapse(false);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } catch (e) {
+          // 忽略光标设置错误
+        }
+        
+        // 滚动到底部
+        nextTick(() => {
+          scrollToBottom();
+        });
+      }
+    });
+    
+    console.log('[AI润色] 润色完成，结果:', polishedContent);
+    
+    // 确保最终内容正确
+    if (polishedContent && polishedContent.trim()) {
+      editor.value.innerHTML = "";
+      const textNode = document.createTextNode(polishedContent);
+      editor.value.appendChild(textNode);
+      
+      // 将光标移到最后
+      nextTick(() => {
+        try {
+          const range = document.createRange();
+          const sel = window.getSelection();
+          range.selectNodeContents(editor.value);
+          range.collapse(false);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } catch (e) {
+          // 忽略光标设置错误
+        }
+        
+        // 滚动到底部
+        scrollToBottom();
+        
+        // 更新草稿
+        updateDraft();
+        $message.success(getI18nPath("polishSuccess") || "润色成功");
+      });
+    } else {
+      // 如果没有返回内容，恢复原始内容
+      console.warn('[AI润色] 未获取到润色内容，恢复原始内容');
+      if (hasReceivedContent) {
+        editor.value.innerHTML = "";
+        const textNode = document.createTextNode(originalContent);
+        editor.value.appendChild(textNode);
+      }
+      $message.warning("未获取到润色结果，已恢复原始内容");
+    }
+  } catch (error) {
+    console.error('[AI润色] 润色失败:', error);
+    
+    // 如果已经清空了，恢复原始内容
+    if (hasReceivedContent) {
+      editor.value.innerHTML = "";
+      const textNode = document.createTextNode(originalContent);
+      editor.value.appendChild(textNode);
+    }
+    
+    $message.error(error.message || getI18nPath("polishError") || "润色出错，请稍后重试");
+  } finally {
+    isPolishing.value = false;
+    editor.value.focus();
+  }
+};
+
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">
@@ -1929,6 +2052,18 @@ function startVoiceCall(){
         class="footerBtn"
       >
         <div class="submit">
+          <el-button
+            class="ai-polish-button"
+            :loading="isPolishing"
+            @click="handleAiPolish"
+            :disabled="isPolishing"
+          >
+            <svg v-if="!isPolishing" viewBox="0 0 1024 1024" width="16" height="16" style="margin-right: 4px;">
+              <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64z m0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" fill="#3D8AF5"/>
+              <path d="M512 140c-205.4 0-372 166.6-372 372s166.6 372 372 372 372-166.6 372-372-166.6-372-372-372z m193.4 225.7l-210.6 292c-12.7 17.7-39 17.7-51.7 0L318.6 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.3 0 19.9 4.9 25.9 13.2l71.2 98.8 157.2-218c6-8.4 15.7-13.2 25.9-13.2H699c6.5 0 10.3 7.4 6.4 12.7z" fill="#3D8AF5"/>
+            </svg>
+            {{ isPolishing ? (getI18nPath("polishing") || "润色中...") : (getI18nPath("aiPolish") || "AI润色") }}
+          </el-button>
           <el-tooltip
             :visible="showSendTips"
             :content="getI18nPath('sendTips')"
@@ -2530,6 +2665,26 @@ function startVoiceCall(){
   // margin-top: 10px;
   .submit {
     margin-right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ai-polish-button {
+    height: 35px;
+    font-size: calc(var(--global-font-size) * 0.9375);
+    border: 1px solid #3d8af5;
+    color: #3d8af5;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    &:hover {
+      background: #f0f7ff;
+    }
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
   }
 }
 .suggestions-list {
