@@ -125,10 +125,20 @@ export async function modifyChatItem(item, nowSession,userInfo,) {
       if (parsedContent && (item.msgType === 5 || item.msgType === 13)) {
         const { clientMsgID } = item;
         const { fileState, isUpload, percentage } = parsedContent;
+        // 处理上传状态
         if (fileState == 0 && isUpload) {
           if (!fileSliceUploaderMap.get(clientMsgID)) {
-            // 只有当percentage为0时才设置为暂停状态，避免刚插入的消息被错误设置
-            if (percentage === 0) {
+            // 应用重启后，所有未完成的上传都设置为暂停状态，以便用户可以继续上传
+            if (percentage >= 0) {
+              parsedContent.fileState = 2;
+            }
+          }
+        }
+        // 处理下载状态
+        if (fileState == 0 && !isUpload) {
+          if (!fileSliceDownloaderMap.get(clientMsgID)) {
+            // 应用重启后，所有未完成的下载都设置为暂停状态，以便用户可以继续下载
+            if (percentage >= 0) {
               parsedContent.fileState = 2;
             }
           }
@@ -280,10 +290,20 @@ async function modifyGroupItem(item, nowSession,userInfo) {
       if (parsedContent && (item.msgType === 5 || item.msgType === 13)) {
         const { clientMsgID } = item;
         const { fileState, isUpload, percentage } = parsedContent;
+        // 处理上传状态
         if (fileState == 0 && isUpload) {
           if (!fileSliceUploaderMap.get(clientMsgID)) {
-            // 只有当percentage为0时才设置为暂停状态，避免刚插入的消息被错误设置
-            if (percentage === 0) {
+            // 应用重启后，所有未完成的上传都设置为暂停状态，以便用户可以继续上传
+            if (percentage >= 0) {
+              parsedContent.fileState = 2;
+            }
+          }
+        }
+        // 处理下载状态
+        if (fileState == 0 && !isUpload) {
+          if (!fileSliceDownloaderMap.get(clientMsgID)) {
+            // 应用重启后，所有未完成的下载都设置为暂停状态，以便用户可以继续下载
+            if (percentage >= 0) {
               parsedContent.fileState = 2;
             }
           }
