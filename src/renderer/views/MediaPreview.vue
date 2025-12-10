@@ -496,7 +496,10 @@ const updateCurrentMedia = async () => {
 
 // 错误处理
 const onImageError = (e) => {
-  console.error("Image load error:", e);
+  // 只在非 userCard 模块或者确实有错误时才打印
+  if (moduleName.value !== 'userCard') {
+    console.error("Image load error:", e, "URL:", mediaUrl.value);
+  }
 };
 
 // 保存媒体
@@ -747,6 +750,10 @@ watch(
     if(val.source === PREVIEW_SOURCE.SYSTEM_NOTICE){
       return;
     }
+    // userCard 模块通过 queryData 事件初始化，不通过路由
+    if(val.module === 'userCard'){
+      return;
+    }
     initMedia(val);
   },
   { immediate: true }
@@ -791,6 +798,25 @@ onMounted(async () => {
       initMedia(query);
       source.value = query.source;
       queryState.value = {...query};
+    } else if(query.module === 'userCard'){
+      // 处理用户卡片头像预览
+      const files = query.files || [];
+      if(files.length > 0){
+        currentMediaList.value = files.map((item) => ({
+          src: item.startsWith("http") ? item : `file://${item}`,
+          type: query.type || 'image',
+        }));
+        mediaUrl.value = files[0].startsWith("http") ? files[0] : encodeFileUrl(files[0]);
+        mediaType.value = query.type || 'image';
+        currentIndex.value = 0;
+        moduleName.value = 'userCard';
+        
+        // 重置图片样式
+        scale.value = 1;
+        rotation.value = 0;
+        position.value = { x: 0, y: 0 };
+        updateImageStyle();
+      }
     }
   });
   ipcRenderer.on("update-window-url", async (_, query) => {

@@ -58,6 +58,20 @@ ipcMain.on('open-media-preview', (event, { module = 'chat', ...query }) => {
       'preview', // 路由路径
       { url, type, module } // URL查询参数
     );
+  } else if (module === 'userCard') {
+    // 用户卡片头像预览
+    const { files, nowSession } = query;
+    const { thirdID, thirdType } = nowSession || {};
+    const window = windowManager.createWindow(
+      'media-preview', // 窗口唯一标识名
+      previewWindowOptions,
+      'preview', // 路由路径
+      { module, thirdID, thirdType } // URL查询参数
+    );
+    window.webContents.send('queryData', { files, module, nowSession });
+    window.on('ready-to-show', () => {
+      window.webContents.send('queryData', { files, module, nowSession });
+    });
   } else {
     // 默认模块为聊天模块
     const { url, type, clientMsgID, nowSession, source, id } = query;

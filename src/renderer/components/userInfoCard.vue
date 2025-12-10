@@ -359,6 +359,22 @@ watch(reportShow, (newValue, oldValue) => {
 const handleMarkNameClick = async() => {
  editMarkName()
 };
+
+// 点击头像预览
+const handleAvatarClick = async () => {
+  if (!userInfoCardObj.value.userInfo.userHeadUrl) return;
+  
+  // 使用聊天中的图片预览组件
+  window.electron.ipcRenderer.send('open-media-preview', {
+    module: 'userCard',
+    files: [userInfoCardObj.value.userInfo.userHeadUrl],
+    type: 'image',
+    nowSession: {
+      thirdID: userInfoCardObj.value.userInfo.userId,
+      thirdType: 0,
+    },
+  });
+};
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
@@ -396,6 +412,7 @@ const handleMarkNameClick = async() => {
               class="img-info-header"
               :url="userInfoCardObj.userInfo.userHeadUrl"
               :name="`user-${userInfoCardObj.userInfo.userId}`"
+              @click="handleAvatarClick"
             />
             <div class="userinfo-box">
               <p class="userinfo-markName">
@@ -668,6 +685,12 @@ const handleMarkNameClick = async() => {
           border-radius: 15px;
           flex-shrink: 0;
           object-fit: cover;
+          cursor: pointer;
+          transition: opacity 0.2s ease;
+          
+          &:hover {
+            opacity: 0.8;
+          }
         }
         .userinfo-box {
           display: flex;
