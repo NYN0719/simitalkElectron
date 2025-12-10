@@ -778,7 +778,24 @@ const handleEditNickNameClick = () => {
     inputMarkName.value = true;
     selectFriendMarkName.value = selectedfriend.value.markName || selectedfriend.value.userNick 
   }
-}; 
+};
+
+// 点击头像预览
+const handleAvatarClick = () => {
+  if (!selectedfriend.value.userHeadUrl) return;
+  
+  // 使用聊天中的图片预览组件
+  window.electron.ipcRenderer.send('open-media-preview', {
+    module: 'userCard',
+    files: [selectedfriend.value.userHeadUrl],
+    type: 'image',
+    nowSession: {
+      thirdID: selectedfriend.value.userId,
+      thirdType: 0,
+    },
+  });
+};
+
 onMounted(() => {
   ipcRenderer.on("refreshAddressBook", refreshAddressBook);
   // 添加全局点击事件监听器
@@ -929,6 +946,7 @@ onUnmounted(() => {
               class="img-info-header"
               :url="selectedfriend.userHeadUrl"
               :name="`user-${selectedfriend.userId}`"
+              @click="handleAvatarClick"
             />
             <div class="friend-info-box">
               <div class="friend-info-box-top">
@@ -1387,6 +1405,12 @@ onUnmounted(() => {
             border-radius: 16px;
             flex-shrink: 0;
             object-fit: cover;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+            
+            &:hover {
+              opacity: 0.8;
+            }
           }
           .friend-info-box {
             display: flex;
