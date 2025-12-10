@@ -92,7 +92,7 @@ const handleLogoError = () => {
       border-bottom: 1px #EBEBEB solid;
       padding-bottom: 10px;
       p{
-        width: 180px;
+        width: 200px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: pre-wrap;
