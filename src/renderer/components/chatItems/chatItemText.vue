@@ -100,32 +100,50 @@ const truncatedMessage = computed(() => {
     return formattedMessage.value;
   }
 
-  // 智能截断HTML内容
+  // 智能截断HTML内容（按 Unicode code point 截断，避免截断 emoji 等多字节字符）
   let result = "";
   let currentLength = 0;
   let insideTag = false;
   let currentTag = "";
 
-  for (let i = 0; i < formattedMessage.value.length; i++) {
+  for (let i = 0; i < formattedMessage.value.length;) {
     const char = formattedMessage.value[i];
 
+    // 标签内按原始字符串处理
     if (char === "<") {
       insideTag = true;
       currentTag += char;
-    } else if (char === ">") {
+      i++;
+      continue;
+    }
+
+    if (char === ">" && insideTag) {
       insideTag = false;
       currentTag += char;
       result += currentTag;
       currentTag = "";
-    } else if (insideTag) {
-      currentTag += char;
-    } else {
-      result += char;
-      currentLength++;
+      i++;
+      continue;
+    }
 
-      if (currentLength >= foldedLength.value) {
-        break;
-      }
+    if (insideTag) {
+      currentTag += char;
+      i++;
+      continue;
+    }
+
+    // 标签外按 code point 截断，避免把 emoji 截断成半个字符
+    const codePoint = formattedMessage.value.codePointAt(i);
+    const charStr = String.fromCodePoint(codePoint);
+
+    result += charStr;
+    currentLength++;
+
+    // 根据 code point 长度前进索引（emoji 等可能占 2 个 UTF-16 单元）
+    i += charStr.length;
+
+    if (currentLength >= foldedLength.value) {
+      break;
     }
   }
 
