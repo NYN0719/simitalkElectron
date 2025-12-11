@@ -518,13 +518,13 @@ export default {
   },
   addWelcomeMessage: {
     method: 'post',
-    url: '/v1/user/addWelcomeMessage',
-    glbUrl: '/v1/user/addWelcomeMessage'
+    url: '/v1/user/createWelcomeMessage',
+    glbUrl: '/v1/user/createWelcomeMessage'
   },
   getWelcomeMessageList: {
     method: 'get',
-    url: '/v1/user/getWelcomeMessageList',
-    glbUrl: '/v1/user/getWelcomeMessageList'
+    url: '/v1/user/getWelcomeMessagePage',
+    glbUrl: '/v1/user/getWelcomeMessagePage'
   },
   deleteWelcomeMessage: {
     method: 'post',
@@ -533,13 +533,13 @@ export default {
   },
   updateWelcomeMessageSort: {
     method: 'post',
-    url: '/v1/user/updateWelcomeMessageSort',
-    glbUrl: '/v1/user/updateWelcomeMessageSort'
+    url: '/v1/user/modifyWelcomeMessage',
+    glbUrl: '/v1/user/modifyWelcomeMessage'
   },
   updateWelcomeMessage: {
     method: 'post',
-    url: '/v1/user/updateWelcomeMessage',
-    glbUrl: '/v1/user/updateWelcomeMessage'
+    url: '/v1/user/updateWelcomeMessageIsEnabled',
+    glbUrl: '/v1/user/updateWelcomeMessageIsEnabled'
   },
   updateUserWelcomeConfig: {
     method: 'post',

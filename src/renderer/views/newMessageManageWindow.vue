@@ -1128,9 +1128,9 @@ const addWelcomeMessage = async (data) => {
 };
 
 const getWelcomeMessageList = async () => {
-    const res = await useAsyncData("getWelcomeMessageList", {});
+    const res = await useAsyncData("getWelcomeMessageList", {pageNum:1,pageSize:100});
     if(res.resultCode === "200"){
-        let newMessageList = res.content.data.map(item=>{
+        let newMessageList = res.content.data.list.map(item=>{
             return {
                 ...item,
                 type: item.messageType === 1 ? "image" : item.messageType === 13 ? "video" : "text",
@@ -1397,7 +1397,7 @@ const copyText = async () => {
 /* 关键词列表样式 */
 .keywordList {
     padding: 0 20px 20px;
-    height: calc(100vh - 100px); // 减去头部高度
+    height: calc(100vh - 190px); // 减去头部高度
     overflow-y: auto;
 
     .keywordItem {
@@ -1464,9 +1464,6 @@ const copyText = async () => {
                     
                     &.delete-btn {
                         color: #fff;
-                        &:hover {
-                            background-color: #409eff;
-                        }
                     }
                     &.delete-btn-edit{
                         color: #fff;
