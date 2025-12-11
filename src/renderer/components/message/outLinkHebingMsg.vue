@@ -6,10 +6,10 @@
       </div>
       <div class="card-content">
         <p>{{ parseMsgContent.description || parseMsgContent.name }}</p>
-        <img :src="logo" alt="" class="card-logo" @error="handleLogoError"/>
+        <img :src="getReferrerIcon(true)" alt="" class="card-logo" @error="handleCardLogoError"/>
       </div>
       <div class="source">
-        <img :src="referrerIcon" alt="" class="source-icon">
+        <img :src="getReferrerIcon(false)" alt="" class="source-icon">
         <p>{{ parseMsgContent.referrer || 'Unknown'}}</p>
       </div>
   </div>
@@ -19,7 +19,7 @@
 import { computed, ref, onMounted } from "vue";
 import defaultLogo from '@/assets/outlink.png'
 
-const logo = ref(defaultLogo)
+const cardLogo = ref(defaultLogo)
 const props = defineProps({
   msg: {
     type: Object,
@@ -28,9 +28,14 @@ const props = defineProps({
 });
 const parseMsgContent = ref({})
 
-// 动态获取 referrer 图标
-const referrerIcon = computed(() => {
+// 动态获取 referrer 图标的通用方法
+const getReferrerIcon = (useDefaultLogo = false) => {
   let referrer = parseMsgContent.value.referrer || 'Unknown';
+  
+  // 特殊处理：当 referrer 为 Unknown 且需要大图时，直接返回 defaultLogo
+  if (referrer === 'Unknown' && useDefaultLogo) {
+    return defaultLogo;
+  }
   
   // 特殊处理：今日头条使用 news_Icon
   if (referrer === '今日头条') {
@@ -41,24 +46,32 @@ const referrerIcon = computed(() => {
     // 尝试加载对应的图标，如果不存在会抛出错误
     return new URL(`../../assets/images/outlinkIcon/${referrer}.png`, import.meta.url).href;
   } catch (error) {
-    // 如果图标不存在，返回 Unknown.png
-    return new URL('../../assets/images/outlinkIcon/Unknown.png', import.meta.url).href;
+    // 如果图标不存在，根据参数返回不同的默认图片
+    if (useDefaultLogo) {
+      return new URL('../../assets/outlink.png', import.meta.url).href;
+    } else {
+      return new URL('../../assets/images/outlinkIcon/Unknown.png', import.meta.url).href;
+    }
   }
-});
+};
+
 
 onMounted(() => {
   // 合并转发linkContent
   const content = props.msg.linkContent
   parseMsgContent.value = content ? JSON.parse(content) : {};
-  logo.value = parseMsgContent.value.logo || defaultLogo
+  // 优先使用 logo，如果没有则使用 defaultLogo
+  cardLogo.value = parseMsgContent.value.logo || defaultLogo;
 });
+
 const handleOutLinkClick = (event) => {
   if(parseMsgContent.value.content){
     window.api.openExternal(parseMsgContent.value.content)
   }
 };
-const handleLogoError = () => {
-  logo.value = defaultLogo
+
+const handleCardLogoError = () => {
+  cardLogo.value = defaultLogo
 }
 </script>
 

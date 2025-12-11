@@ -6,10 +6,10 @@
       </div>
       <div class="card-content">
         <p >{{ parseMsgContent.description || parseMsgContent.name }}</p>
-        <img :src="logo" class="card-logo" alt="" @error="handleLogoError"/>
+        <img :src="getReferrerIcon(true)" class="card-logo" alt="" @error="handleLogoError"/>
       </div>
       <div class="source">
-        <img :src="referrerIcon" alt="" class="source-icon">
+        <img :src="getReferrerIcon(false)" alt="" class="source-icon">
         <p>{{ parseMsgContent.referrer || 'Unknown'}}</p>
       </div>
   </div>
@@ -32,9 +32,14 @@ const props = defineProps({
 });
 const parseMsgContent = ref({})
 
-// 动态获取 referrer 图标
-const referrerIcon = computed(() => {
+// 动态获取 referrer 图标的通用方法
+const getReferrerIcon = (useDefaultLogo = false) => {
   let referrer = parseMsgContent.value.referrer || 'Unknown';
+  
+  // 特殊处理：当 referrer 为 Unknown 且需要大图时，直接返回 defaultLogo
+  if (referrer === 'Unknown' && useDefaultLogo) {
+    return defaultLogo;
+  }
   
   // 特殊处理：今日头条使用 news_Icon
   if (referrer === '今日头条') {
@@ -45,10 +50,15 @@ const referrerIcon = computed(() => {
     // 尝试加载对应的图标，如果不存在会抛出错误
     return new URL(`../../assets/images/outlinkIcon/${referrer}.png`, import.meta.url).href;
   } catch (error) {
-    // 如果图标不存在，返回 Unknown.png
-    return new URL('../../assets/images/outlinkIcon/Unknown.png', import.meta.url).href;
+    // 如果图标不存在，根据参数返回不同的默认图片
+    if (useDefaultLogo) {
+      return new URL('../../assets/outlink.png', import.meta.url).href;
+    } else {
+      return new URL('../../assets/images/outlinkIcon/Unknown.png', import.meta.url).href;
+    }
   }
-});
+};
+
 
 onMounted(() => {
   parseMsgContent.value = props.chatItem.msgContent ? JSON.parse(props.chatItem.msgContent) : {};
@@ -74,7 +84,7 @@ const handleLogoError = () => {
     background-color: #fff;
     cursor: pointer;
     .title{
-      width: 200px;
+      width: 100%;
       overflow: hidden;
         text-overflow: ellipsis;
         white-space: pre-wrap;
@@ -82,7 +92,7 @@ const handleLogoError = () => {
         display: -webkit-box;
         -webkit-line-clamp:2;
         -webkit-box-orient: vertical;
-        line-height: 17px;
+        line-height: 20px;
         font-size: 14px;
         color: #191919;
     }
