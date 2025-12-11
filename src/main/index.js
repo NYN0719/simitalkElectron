@@ -120,6 +120,28 @@ function handleProtocolCall(url) {
         myWindow.webContents.send('protocol-show-modal', messageData);
       }
     };
+
+    // 发送分享数据到渲染进程（用于触发转发弹框）
+    const sendShareMessage = (shareData) => {
+      if (!myWindow || myWindow.isDestroyed()) {
+        console.warn('窗口不存在或已销毁，无法发送分享数据');
+        return;
+      }
+      const payload = { data: shareData?.data ?? shareData ?? '' };
+
+      const dispatch = () => {
+        console.log('发送分享数据:', payload);
+        myWindow.webContents.send('protocol-share', payload);
+      };
+
+      if (myWindow.webContents.isLoading()) {
+        myWindow.webContents.once('did-finish-load', () => {
+          setTimeout(dispatch, 300);
+        });
+      } else {
+        dispatch();
+      }
+    };
     
     // 根据不同的action执行不同的操作
     switch (action) {
@@ -151,7 +173,8 @@ function handleProtocolCall(url) {
         break;
       case 'share':
         console.log('share',params)
-        myWindow.webContents.send('protocol-show-modal', params);
+        sendShareMessage(params?.data);
+        break;
       default:
         console.log('未知的协议操作:', action);
     }

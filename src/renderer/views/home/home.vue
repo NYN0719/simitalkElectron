@@ -20,6 +20,8 @@ import useTranslate from "@/hook/useTranslate";
 import { useGlobalAppShortcuts } from "@/composables/useAppShortcuts";
 import forwardSession from "@/components/forwardSession.vue";
 import useI18nPath from "@/hook/useI18n";
+import { FORWARD_MSG_TYPE } from "@/constants";
+import { ShareForwardBuilder } from "@/common/utils/shareForwardBuilder";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);// 监听网络状态变化 
 ipcRenderer.on('network-status-changed', (event, isOnline) => {
   // 存储到pinia
@@ -37,6 +39,18 @@ const forwardSessionShow = ref(false);
 const forwardMsgList = computed(() => {
   return chatStore.forwardMsgList;
 });
+
+const handleProtocolShare = async (_event, payload) => {
+  try {
+    const builder = new ShareForwardBuilder(payload?.data ?? payload);
+    const forwardMsg = await builder.build();
+    if (!forwardMsg) return;
+    chatStore.setForwardMsgType(FORWARD_MSG_TYPE.SINGLE);
+    chatStore.setForwardMsgList([forwardMsg], "single");
+  } catch (error) {
+    console.error("处理分享协议失败:", error);
+  }
+};
 
 watch(
   () => forwardMsgList.value,
@@ -134,11 +148,13 @@ onMounted(() => {
   });
   document.removeEventListener("click", handleLinkClick);
   document.addEventListener("click", handleLinkClick);
+  ipcRenderer.on("protocol-share", handleProtocolShare);
 })
 
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleLinkClick);
+  ipcRenderer.removeListener("protocol-share", handleProtocolShare);
 });
 // 处理链接点击的函数
 const handleLinkClick = async (event) => {
