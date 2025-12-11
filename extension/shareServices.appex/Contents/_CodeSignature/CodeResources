@@ -6,7 +6,7 @@
 	<dict>
 		<key>Resources/Base.lproj/ShareViewController.nib</key>
 		<data>
-		Mj9I5BCoHy0fZP2LHknMPBkRans=
+		5vLPdlZcjjEj/izCdTqYF7IZAEM=
 		</data>
 		<key>Resources/icon.icns</key>
 		<data>
@@ -19,7 +19,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			SxkXctUyf0qYe78JOt1BYaRClNSighSOufdxgdwbxt8=
+			5hQociytRtncEbaaQpoQVsz258jFPL+na1bMMD+hF0o=
 			</data>
 		</dict>
 		<key>Resources/icon.icns</key>
@@ -27,6 +27,13 @@
 			<key>hash2</key>
 			<data>
 			8bJE0votySGDTqgKtvrCQcfn+dYOmfktJLbw+MueQ+M=
+			</data>
+		</dict>
+		<key>embedded.provisionprofile</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			Hv+sCFbpaRb2pwyHLqkrcZgLOEhqq34TfnAuDjWaQWo=
 			</data>
 		</dict>
 	</dict>

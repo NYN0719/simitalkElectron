@@ -35,8 +35,8 @@ exports.default = async function (context) {
 
   const appPath = path.join(appOutDir, `${context.packager.appInfo.productFilename}.app`);
   const pluginsDir = path.join(appPath, "Contents", "PlugIns");
-  const appexPath = path.join(pluginsDir, "share.appex");
-  const sourceAppexPath = path.resolve(__dirname, "..", "extension", "share.appex");
+  const appexPath = path.join(pluginsDir, "shareServices.appex");
+  const sourceAppexPath = path.resolve(__dirname, "..", "extension", "shareServices.appex");
 
   console.log("[afterPack-share] source appex:", sourceAppexPath);
 

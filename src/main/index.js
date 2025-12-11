@@ -149,7 +149,9 @@ function handleProtocolCall(url) {
         // 打开创建群组功能
         myWindow.webContents.send('protocol-create-group', params);
         break;
-        
+      case 'share':
+        console.log('share',params)
+        myWindow.webContents.send('protocol-show-modal', params);
       default:
         console.log('未知的协议操作:', action);
     }
