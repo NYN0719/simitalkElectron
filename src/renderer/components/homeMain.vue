@@ -1871,6 +1871,7 @@ const handleAddFriend = () => {
                   @click="showCard($event, nowSession.thirdID)"
                 >
                   <CommonAvatarImage
+                    class="header"
                     :url="nowSession.sessionPic"
                     :name="`user-${nowSession.thirdID}`"
                     alt=""

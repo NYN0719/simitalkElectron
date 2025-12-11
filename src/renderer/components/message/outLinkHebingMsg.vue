@@ -30,7 +30,13 @@ const parseMsgContent = ref({})
 
 // 动态获取 referrer 图标
 const referrerIcon = computed(() => {
-  const referrer = parseMsgContent.value.referrer || 'Unknown';
+  let referrer = parseMsgContent.value.referrer || 'Unknown';
+  
+  // 特殊处理：今日头条使用 news_Icon
+  if (referrer === '今日头条') {
+    referrer = 'news_Icon';
+  }
+  
   try {
     // 尝试加载对应的图标，如果不存在会抛出错误
     return new URL(`../../assets/images/outlinkIcon/${referrer}.png`, import.meta.url).href;
