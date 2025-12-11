@@ -157,17 +157,17 @@
                         <div class="operate-btn confirm-btn" @click="saveKeywordRule(item)">
                             {{ getI18nPath('confirm') }}
                         </div>
-                        <div class="operate-btn delete-btn" @click="deleteKeywordRule(item)">
+                        <div class="operate-btn delete-btn-edit" @click="deleteKeywordRule(item)">
                             {{ item.isNew ? getI18nPath('cancel') : getI18nPath('delete') }}
                         </div>
                     </div>
                     <!-- 查看模式的操作栏 -->
                     <div class="operate-bar" v-else>
                         <div class="operate-btn edit-btn" @click="editKeywordRule(item)">
-                            {{ getI18nPath('edit') }}
+                            <img src="@/assets/images/settings/edit.png" alt="编辑"/>
                         </div>
                         <div class="operate-btn delete-btn" @click="deleteKeywordRule(item)">
-                            {{ getI18nPath('delete') }}
+                            <img src="@/assets/images/settings/delete.png" alt="删除"/>
                         </div>
                     </div>
                     
@@ -192,12 +192,11 @@
                         </div>
                     </div>
                     <!-- 回复内容 -->
-                    <div class="form-item">
-                        <div class="label-row">
+                    <div class="form-item reply-content">
+                        <!-- 编辑模式才显示类型选择 -->
+                        <div class="label-row" v-if="editingKeywordId === item.id || item.isNew">
                             <div class="label">{{ getI18nPath('replyContent') }}</div>
-                            <!-- 编辑模式才显示类型选择 -->
                             <el-select 
-                                v-if="editingKeywordId === item.id || item.isNew"
                                 v-model="item.replyType" 
                                 class="type-select-dropdown"
                                 size="small"
@@ -208,6 +207,8 @@
                                 <el-option :label="getI18nPath('videoReply')" value="video" />
                             </el-select>
                         </div>
+                        <!-- 查看模式显示标签 -->
+                        <div class="label" v-else>{{ getI18nPath('replyContent') }}</div>
                         <div class="input-wrapper">
                             <!-- 编辑模式 -->
                             <template v-if="editingKeywordId === item.id || item.isNew">
@@ -1403,14 +1404,15 @@ const copyText = async () => {
         margin-bottom: 20px;
         
         .keyword-card {
-             border: 1px solid #e0e0e0;
-             border-radius: 4px;
-             padding: 20px;
+             border-radius: 8px;
+             padding: 40px 20px 20px;
              position: relative;
+             background: #FFF;
+             overflow: hidden;
              
              .operate-bar {
                  position: absolute;
-                 right: 10px;
+                 right: 20px;
                  top: 10px;
                  display: flex;
                  gap: 10px;
@@ -1437,49 +1439,104 @@ const copyText = async () => {
                 }
                 
                 .operate-btn {
-                    padding: 4px 12px;
                     font-size: 12px;
                     border-radius: 4px;
                     cursor: pointer;
                     transition: all 0.2s;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    
+                    img {
+                        width: 20px;
+                        height: 20px;
+                    }
                     
                     &.confirm-btn {
-                        background-color: #67c23a;
+                        padding: 6px 10px;
+                        background-color: #409eff;
                         color: #fff;
                         
                         &:hover {
-                            background-color: #85ce61;
+                            background-color: #409eff;
                         }
                     }
                     
                     &.delete-btn {
-                        background-color: #f56c6c;
                         color: #fff;
-                        
                         &:hover {
-                            background-color: #f78989;
+                            background-color: #409eff;
                         }
                     }
+                    &.delete-btn-edit{
+                        color: #fff;
+                        padding: 6px 10px;
+                        background-color: #409eff;
+                        &:hover {
+                            background-color: #409eff;
+                        }
+                    }
+                    
                 }
              }
 
              .form-item {
                  margin-bottom: 15px;
+                 display: flex;
+                 align-items: flex-start;
+
+                 &.reply-content{
+                    flex-flow: column;
+                    &>div{
+                        width: 100%;
+                    }
+                    .input-wrapper{
+                        margin-top: 15px;
+                    }
+                 }
+                 
                  &:last-child {
                      margin-bottom: 0;
+                     align-items: flex-start;
                  }
                  
                  .label {
                      font-size: 14px;
                      color: #333;
-                     margin-bottom: 8px;
+                     min-width: 80px;
+                     padding-top: 8px;
+                     flex-shrink: 0;
+                 }
+                 
+                 .input-wrapper {
+                     flex: 1;
+                     
+                     // 确保el-input的背景色
+                     :deep(.el-input__inner) {
+                         background-color: #FFF;
+                     }
+                     
+                     :deep(.el-textarea__inner) {
+                         background-color: #FFF;
+                     }
                  }
                  
                  .label-row {
                      display: flex;
-                     justify-content: space-between;
+                     flex-direction: row;
                      align-items: center;
-                     margin-bottom: 8px;
+                     justify-content: space-between;
+                     gap: 8px;
+                     min-width: 80px;
+                     padding-top: 8px;
+                     flex-shrink: 0;
+                     
+                     .label {
+                         min-width: auto;
+                         padding-top: 0;
+                         font-size: 14px;
+                         color: #333;
+                     }
                      
                      .type-select-dropdown {
                          width: 100px;
@@ -1562,9 +1619,9 @@ const copyText = async () => {
               
               // 查看模式样式
               .static-content {
-                  background-color: #f5f5f5;
                   border-radius: 4px;
                   color: #333;
+                  padding: 8px 12px;
                   word-break: break-all;
                   white-space: pre-wrap;
                   display: -webkit-box;
@@ -1615,13 +1672,6 @@ const copyText = async () => {
                   }
               }
               
-              .edit-btn {
-                  background-color: #409eff !important;
-                  
-                  &:hover {
-                      background-color: #66b1ff !important;
-                  }
-              }
          }
      }
 

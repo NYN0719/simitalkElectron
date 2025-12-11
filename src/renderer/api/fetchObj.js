@@ -604,5 +604,8 @@ export default {
     method: 'post',
     glbUrl: '/v1/user/deleteAutoReply'
   },
-
+  updateAutoReplyConfig: {
+    method: 'post',
+    glbUrl: '/v1/config/updateUserAutoReplyConfig'
+  }
 };
