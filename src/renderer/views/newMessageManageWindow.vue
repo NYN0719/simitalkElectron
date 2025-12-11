@@ -131,6 +131,19 @@
 
     <!-- 关键词回复 Tab 内容 -->
     <div v-show="activeTab === 'keyword'" class="tab-content" style="padding-top: 20px;">
+        <div class="setting-section">
+            <div class="setting-group">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span class="setting-label">{{ getI18nPath('enableAutoReply') }}</span>
+                        <span class="setting-desc">{{ getI18nPath('enableAutoReplyDesc') }}</span>
+                    </div>
+                    <div class="setting-control">
+                        <el-switch @click.stop="handleSwitchAutoReplyChange" v-model="autoReplySwitchValue" />
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="keywordList">
             <div
                 v-for="(item, index) in keywordList"
@@ -408,6 +421,7 @@ const switchTab = (tab) => {
 };
 
 const switchValue = ref(1);
+const autoReplySwitchValue = ref(false); // 关键词自动回复开关
 const messageList = ref([]);
 const keywordList = ref([]); // 关键词列表
 const editingKeywordId = ref(null); // 正在编辑的关键词ID
@@ -771,6 +785,8 @@ const getConfig = async () => {
     if(res.resultCode === "200"){
         // switchValue.value = res.content.data.welcomeMessageSwitch;
         switchValue.value = !!res.content.data.welcomeSwitch;
+        // 加载关键词自动回复开关状态
+        autoReplySwitchValue.value = !!res.content.data.autoReplySwitch;
     }
 };
 
@@ -779,6 +795,28 @@ const handleSwitchChange = async (value) => {
         welcome: switchValue.value ? 1 : 0,
     });
     getConfig();
+};
+
+// 处理关键词自动回复开关变化
+const handleSwitchAutoReplyChange = async () => {
+    try {
+        const res = await useAsyncData("updateAutoReplyConfig", {
+            autoReply: autoReplySwitchValue.value ? 1 : 0,
+        });
+        if (res.resultCode === "200") {
+            createMessage(getI18nPath(autoReplySwitchValue.value ? 'autoReplyEnabled' : 'autoReplyDisabled'));
+            getConfig(); // 重新加载配置确保状态同步
+        } else {
+            // 如果更新失败，恢复开关状态
+            autoReplySwitchValue.value = !autoReplySwitchValue.value;
+            $message.error(getI18nPath('updateFailed'));
+        }
+    } catch (error) {
+        console.error('更新自动回复配置失败:', error);
+        // 如果出错，恢复开关状态
+        autoReplySwitchValue.value = !autoReplySwitchValue.value;
+        $message.error(getI18nPath('updateFailed'));
+    }
 };
 
 // 处理点击空白处关闭弹窗
@@ -1163,6 +1201,19 @@ const downloadKeywordFile = async (id, url, key) => {
             }
             
             keywordList.value = [...keywordList.value];
+            
+            // 保存到本地存储，参考欢迎语的逻辑
+            let localMessageList = await getUserState("welcomeMessageList") || [];
+            const existingIndex = localMessageList.findIndex(m => m.id === id);
+            if (existingIndex >= 0) {
+                localMessageList[existingIndex][key || "localUrl"] = localUrl;
+            } else {
+                localMessageList.push({
+                    id: id,
+                    [key || "localUrl"]: localUrl
+                });
+            }
+            await setUserState("welcomeMessageList", localMessageList);
         }
     }
 };
