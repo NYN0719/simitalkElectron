@@ -70,7 +70,7 @@ let unreadCount = 0; // 未读消息计数
 // 处理协议调用的函数
 function handleProtocolCall(url) {
   console.log('处理协议调用:', url);
-  
+
   try {
     const urlObj = new URL(url);
     const pathname = urlObj.pathname && urlObj.pathname !== '/' ? urlObj.pathname : '';
@@ -88,7 +88,7 @@ function handleProtocolCall(url) {
     }
     // 兼容旧的 action 参数方式，如果没有路径则使用 action 参数
     const action = actionName || urlObj.searchParams.get('action') || '';
-    
+
     // 显示窗口
     if (myWindow) {
       if (myWindow.isMinimized()) {
@@ -97,14 +97,14 @@ function handleProtocolCall(url) {
       myWindow.show();
       myWindow.focus();
     }
-    
+
     // 发送协议消息到渲染进程的辅助函数
     const sendProtocolMessage = (messageData) => {
       if (!myWindow || myWindow.isDestroyed()) {
         console.warn('窗口不存在或已销毁，无法发送协议消息');
         return;
       }
-      
+
       // 检查 webContents 是否已准备好
       if (myWindow.webContents.isLoading()) {
         // 如果还在加载，等待加载完成
@@ -120,7 +120,7 @@ function handleProtocolCall(url) {
         myWindow.webContents.send('protocol-show-modal', messageData);
       }
     };
-    
+
     // 根据不同的action执行不同的操作
     switch (action) {
       case 'chat':
@@ -130,7 +130,7 @@ function handleProtocolCall(url) {
           sendProtocolMessage({ friendId, type: 'user' });
         }
         break;
-        
+
       case 'groupChat':
         // 处理 simitalk://groupChat?groupChatId=12312313
         const groupChatId = params.groupChatId || params.groupId;
@@ -139,17 +139,17 @@ function handleProtocolCall(url) {
           sendProtocolMessage({ groupChatId, groupId: groupChatId, type: 'group' });
         }
         break;
-        
+
       case 'add-friend':
         // 打开添加好友功能
         myWindow.webContents.send('protocol-add-friend', params);
         break;
-        
+
       case 'create-group':
         // 打开创建群组功能
         myWindow.webContents.send('protocol-create-group', params);
         break;
-        
+
       default:
         console.log('未知的协议操作:', action);
     }
@@ -283,14 +283,14 @@ function startTaskbarFlash() {
   if (process.platform !== "win32" || !myWindow || taskbarFlashInterval) {
     return;
   }
-  
+
   taskbarFlashCount = 0;
   taskbarFlashInterval = setInterval(() => {
     if (taskbarFlashCount >= MAX_TASKBAR_FLASH_COUNT) {
       stopTaskbarFlash();
       return;
     }
-    
+
     // 使用Windows API让任务栏图标闪烁
     myWindow.flashFrame(true);
     taskbarFlashCount++;
@@ -302,7 +302,7 @@ export function stopTaskbarFlash() {
     clearInterval(taskbarFlashInterval);
     taskbarFlashInterval = null;
     taskbarFlashCount = 0;
-    
+
     // 停止闪烁
     if (myWindow && process.platform === "win32") {
       myWindow.flashFrame(false);
@@ -316,7 +316,7 @@ function updateUnreadCount(count, msgBelong = 1) {
     playNotificationSound(msgBelong);
   }
   unreadCount = count;
-  
+
   if (process.platform === "darwin") {
     // macOS: 设置Dock图标和托盘图标的未读计数
     if (count > 99) {
@@ -338,7 +338,7 @@ function updateUnreadCount(count, msgBelong = 1) {
     }
   } else if (process.platform === "win32") {
     // Windows: 任务栏闪烁
-    if (count > 0 && myWindow && myWindow.isMinimized()) {
+    if (count > 0 && myWindow && !myWindow.isFocused()) {
       // 开始任务栏闪烁
       startTaskbarFlash();
     } else if (count === 0) {
@@ -522,10 +522,10 @@ function createWindow() {
       .then(() => console.log("Extension loaded successfully"))
       .catch((err) => console.error("Failed to load extension:", err));
   }
-  
+
   // 设置主窗口引用到 windowManager，让子窗口跟随主窗口在同一个显示器上
   windowManager.setMainWindow(mainWindow);
-  
+
   return mainWindow;
 }
 
@@ -580,7 +580,7 @@ async function createTray() {
       : myWindow.show();
   });
 
-  if(getOSName() == "Windows" || getOSName() == "Linux") {
+  if (getOSName() == "Windows" || getOSName() == "Linux") {
     initTrayHoverWindow();
   }
   return tray;
@@ -612,7 +612,7 @@ function downloadTrayIcon() {
       );
 
       request.on("error", (err) => {
-        fs.unlink(savePath, () => {}); // Delete the file async
+        fs.unlink(savePath, () => { }); // Delete the file async
         console.log(
           "Download Error",
           `Failed to download file: ${err.message}`
@@ -635,7 +635,7 @@ app.on('open-url', (event, url) => {
   event.preventDefault();
   console.log('收到协议调用 (macOS - open-url):', url);
   pendingProtocolUrl = url; // 保存协议链接，等待窗口准备好后处理
-  
+
   // 如果窗口已创建，立即处理
   if (myWindow && !myWindow.isDestroyed()) {
     if (myWindow.isVisible()) {
@@ -707,10 +707,10 @@ if (!gotTheLock) {
 
     // 检查启动参数中是否有协议链接（应用完全退出后通过协议链接启动）
     const protocolUrl = process.argv.find(arg => arg && arg.startsWith(`${protocolName}://`));
-    
+
     // 处理协议链接（优先使用 pendingProtocolUrl，然后是 process.argv 中的）
     const urlToProcess = pendingProtocolUrl || protocolUrl;
-    
+
     if (urlToProcess) {
       // 等待窗口完全准备好后再处理协议
       // 使用 ready-to-show 事件确保窗口已准备好
@@ -1030,7 +1030,7 @@ ipcMain.on("language-change-restart-system", () => {
   app.exit(0);
 });
 
-export { myWindow, searchWindow, updateUnreadCount, tray,IconPath };
+export { myWindow, searchWindow, updateUnreadCount, tray, IconPath };
 
 import startTest from "./netWorkTest.mjs";
 
