@@ -18,6 +18,7 @@ import { getFriendListAndGroupList,getGroupList } from "@/common/utils/init";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import notificationList from "@/components/notificationList.vue";
+import NotificationDrawer from "@/components/notificationDrawer.vue";
 import EditProfile from "./editProfile.vue";
 import aboutUsModel from "./aboutUsModel.vue";
 import setingUp from "./setUp.vue";
@@ -26,7 +27,6 @@ import CommonAvatarImage from "./commonAvatarImage.vue";
 const { ipcRenderer } = window.electron;
 
 const menuRef = ref(null);
-
 
 watch(
   () => eventBus.callB,
@@ -59,6 +59,7 @@ const toggleNav = (ind) => {
   chatStore.setNavInd(ind);
   chatStore.getChaList({ thirdID: nowSession.value.thirdID, isFirst: true });
   chatStore.clearUnreadInfo(nowSession.value.thirdID);
+  closeNoticeDrawer();
   if (ind == 2) {
     getFriendListAndGroupList();
     setState({}, "selectedfriend");
@@ -93,6 +94,16 @@ ipcRenderer.on('getGroupList', () => {
 const friendReqNum = computed(() => {
   return ref(chatStore.friendRequestNum).value;
 });
+
+// 通知抽屉
+const showNoticeDrawer = ref(false);
+const openNoticeDrawer = () => {
+  showNoticeDrawer.value = !showNoticeDrawer.value;
+};
+const closeNoticeDrawer = () => {
+  showNoticeDrawer.value = false;
+};
+
 
 // 获取用户个人信息
 const userInfo = ref({});
@@ -246,6 +257,9 @@ onMounted(() => {
   });
 });
 const getIconUrl = (activeIcon, inactiveIcon, index) => {
+  if(index == 4){
+    return new URL(`../assets/${activeIcon}`, import.meta.url).href;
+  }
   if(navInd.value == index){
     return new URL(`../assets/images/${activeIcon}`, import.meta.url).href;
   }else{
@@ -281,6 +295,15 @@ onBeforeUnmount(() => {
           alt=""
           class="icon-nav"
           @click="navInd === 2?'':toggleNav(2)"
+        />
+      </li>
+      <!-- 通知 -->
+      <li>
+        <img
+          :src="getIconUrl('tongzhi.png', 'tongzhi.png', 4)"
+          alt=""
+          class="icon-nav"
+          @click="openNoticeDrawer"
         />
       </li>
       <li>
@@ -327,6 +350,10 @@ onBeforeUnmount(() => {
       v-model:setUpModelShow="setUpModelShow"></setingUp>
     </div>
 
+    <NotificationDrawer
+      v-model="showNoticeDrawer"
+      @close="closeNoticeDrawer"
+    />
    
     <!-- 搜索并添加好友弹窗 -->
   </div>
