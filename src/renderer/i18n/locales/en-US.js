@@ -115,7 +115,7 @@ export default {
           changeFriendTagFailed: "Failed to change friend tag",
           changeFriendTagSuccess: "Friend tag changed successfully",
         },
-        chatList:{
+        chatList: {
           unreadMsg: `unread messages`,
           newMsg: `new messages`,
           systemNoticeAllRead: "All read",
@@ -419,11 +419,11 @@ export default {
           deleteSuccess: "Deleted successfully",
           success: "Success",
           failed: "Failed",
-          done:'Done',
-          cutAnnouncement:'cut',
-          pasteAnnouncement:'paste',
-          pasteSuccess:'Paste successful',
-          pasteFailed:'Paste failed'
+          done: 'Done',
+          cutAnnouncement: 'cut',
+          pasteAnnouncement: 'paste',
+          pasteSuccess: 'Paste successful',
+          pasteFailed: 'Paste failed'
         },
         chatItem: {
           //Group messages
@@ -721,18 +721,18 @@ export default {
           dismissGroup: "Dismiss group chat",
           exitGroup: "Exit group chat",
           groupNameLengthLimit: "Group chat name cannot exceed 36 characters",
-          notReg:'NotReg',
-          deleteGroup:'Delete group chat',
-          deletePeople:'Delete',
+          notReg: 'NotReg',
+          deleteGroup: 'Delete group chat',
+          deletePeople: 'Delete',
           groupManagement: 'Group Management',
           inviteConfirmation: 'Invite Confirmation',
           groupSettings: 'Group Management Settings',
           muteManagement: 'Mute Management',
           disbandGroup: 'Disband Group',
-          newInviteGroup:'New Request to Join Group',
-          groupNameNoChange:'Modify group name?',
-          submit:'Modify',
-          cancel:'Cancel',
+          newInviteGroup: 'New Request to Join Group',
+          groupNameNoChange: 'Modify group name?',
+          submit: 'Modify',
+          cancel: 'Cancel',
           createGroup: "Start group chat",
           addFriend: "Add friend",
         },
@@ -910,7 +910,7 @@ export default {
           send: "Send",
           save: "Save",
           startVoiceCall: "Voice Call",
-          netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
+          netWorkTip: 'Current network is unavailable, cannot voice chat, please check network settings and try again',
           tags: "Tags",
           noTag: "No Tags",
         },
@@ -1027,8 +1027,8 @@ export default {
             all: "All Collections",
             noData: "No data",
           },
-          MessageTypes:{
-            ChatItem:{
+          MessageTypes: {
+            ChatItem: {
               textTitle: "Cloud Collection",
             }
           }
@@ -1071,17 +1071,17 @@ export default {
           exitGroup: "Exit group",
           deleteContact: "Delete contact",
         },
-        authBadge:{
-          officialAuth:'official certification',
+        authBadge: {
+          officialAuth: 'official certification',
         },
         startGroupChat: {
-          search:'Support search by remark, nickname,ID',
-          choseFriend:'Selected group members',
-          cancel:'Cancel',
-          confirm:'Confirm',
-          creatChatSuces:'Create group successfully',
-          creatChatFail:'Create group failed',
-          pleaseSelectFriends:'Please select friends',
+          search: 'Support search by remark, nickname,ID',
+          choseFriend: 'Selected group members',
+          cancel: 'Cancel',
+          confirm: 'Confirm',
+          creatChatSuces: 'Create group successfully',
+          creatChatFail: 'Create group failed',
+          pleaseSelectFriends: 'Please select friends',
         },
         settingWindow: {
           newFriendSetting: {
@@ -1097,11 +1097,11 @@ export default {
             autoReject: "Auto reject",
           },
         },
-        protocolModal:{
-          groupCurrenPersonNum:'Group members',
-          groupDesc:'Group chat open invitation confirmation, scan code to join is currently not supported',
-          joinGroup:'Join group',
-          addFriend:'Add friend'
+        protocolModal: {
+          groupCurrenPersonNum: 'Group members',
+          groupDesc: 'Group chat open invitation confirmation, scan code to join is currently not supported',
+          joinGroup: 'Join group',
+          addFriend: 'Add friend'
         }
       },
       hook: {
@@ -1507,6 +1507,8 @@ export default {
           addNew: "Add",
           enableWelcome: "Enable New Friend Welcome Message",
           enableWelcomeDesc: "When enabled, all welcome messages will be automatically sent when a new friend is successfully added",
+          enableAutoReply: "Enable Keyword Auto-Reply",
+          enableAutoReplyDesc: "When enabled, auto-reply will be sent when receiving messages containing keywords",
           textMessage: "Text Message (No.{index})",
           imageMessage: "Image Message (No.{index})",
           videoMessage: "Video Message (No.{index})",
@@ -1532,6 +1534,23 @@ export default {
           copySuccess: "Copy successful",
           copyFailed: "Copy failed",
           noContentTips: "No auto reply content, add welcome message now!",
+          welcomeTab: "Welcome Message",
+          keywordTab: "Keyword Reply",
+          ruleName: "Rule Name",
+          keyword: "Keyword",
+          replyContent: "Reply Content",
+          addRule: "Add Rule",
+          textReply: "Text",
+          imageReply: "Image",
+          videoReply: "Video",
+          selectImage: "Select Image",
+          selectVideo: "Select Video",
+          reSelect: "Reselect",
+          confirmDeleteRule: "Are you sure you want to delete this keyword reply rule?",
+          noKeywordContentTips: "No keyword reply rules yet, add them now!",
+          delete: "Delete",
+          autoReplyEnabled: "Keyword auto-reply enabled",
+          autoReplyDisabled: "Keyword auto-reply disabled",
         },
       },
       composables: {

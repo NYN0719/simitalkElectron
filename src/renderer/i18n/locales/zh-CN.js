@@ -1431,6 +1431,8 @@ export default {
           addNew: "新增",
           enableWelcome: "开启新好友欢迎语",
           enableWelcomeDesc: "开启后，新好友添加成功时将自动发送全部的欢迎语消息内容",
+          enableAutoReply: "开启关键词自动回复",
+          enableAutoReplyDesc: "开启后，收到包含关键词的消息时将自动回复",
           textMessage: "文字消息(No.{index})",
           imageMessage: "图片消息(No.{index})",
           videoMessage: "视频消息(No.{index})",
@@ -1471,6 +1473,8 @@ export default {
           confirmDeleteRule: "确定要删除该条关键词回复规则吗？",
           noKeywordContentTips: "暂无关键词回复规则，快去添加吧！",
           delete: "删除",
+          autoReplyEnabled: "关键词自动回复已开启",
+          autoReplyDisabled: "关键词自动回复已关闭",
         },
       },
       composables: {
