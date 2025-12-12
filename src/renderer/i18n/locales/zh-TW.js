@@ -1480,6 +1480,8 @@ export default {
           delete: "刪除",
           autoReplyEnabled: "關鍵詞自動回覆已開啟",
           autoReplyDisabled: "關鍵詞自動回覆已關閉",
+          enabledMessages: "已啟用的消息",
+          disabledMessages: "未啟用的消息",
         },
 
       },

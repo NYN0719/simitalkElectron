@@ -1470,6 +1470,8 @@ export default {
           delete: "Удалить",
           autoReplyEnabled: "Автоответ по ключевым словам включен",
           autoReplyDisabled: "Автоответ по ключевым словам выключен",
+          enabledMessages: "Включенные сообщения",
+          disabledMessages: "Отключенные сообщения",
         },
       },
       composables: {

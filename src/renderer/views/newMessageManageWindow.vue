@@ -38,18 +38,18 @@
             </div>
         </div>
         <div class="messageList">
-            <!-- 动态渲染消息列表 -->
             <div
                 v-for="(item, index) in messageList"
                 :key="item.id"
                 class="messageItem"
-                v-if="messageList.length > 0"
             >
                 <div class="title">
                     <div class="text">
-                        <template v-if="item.type === 'text'">{{ getI18nPath('textMessage', { index: index + 1 }) }}</template>
-                        <template v-else-if="item.type === 'image'">{{ getI18nPath('imageMessage', { index: index + 1 }) }}</template>
-                        <template v-else-if="item.type === 'video'">{{ getI18nPath('videoMessage', { index: index + 1 }) }}</template>
+                        <el-checkbox :model-value="item.isEnabled" @click.native.prevent="toggleMessageEnabled(item)" class="round-checkbox">
+                            <template v-if="item.type === 'text'">{{ getI18nPath('textMessage', { index: index + 1 }) }}</template>
+                            <template v-else-if="item.type === 'image'">{{ getI18nPath('imageMessage', { index: index + 1 }) }}</template>
+                            <template v-else-if="item.type === 'video'">{{ getI18nPath('videoMessage', { index: index + 1 }) }}</template>
+                        </el-checkbox>
                     </div>
                     <div class="operates">
                         <div class="operate-item" @click="moveUp(index)" v-if="index > 0">
@@ -123,6 +123,7 @@
                     </div>
                 </div>
             </div>
+            
             <div class="no-content-tips" v-if="messageList.length === 0"> 
                 {{ getI18nPath('noContentTips') }}
             </div>
@@ -398,7 +399,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, nextTick, watch,getCurrentInstance } from "vue";
+import { ref, computed, onMounted, onUnmounted, nextTick, watch,getCurrentInstance } from "vue";
 import useI18nPath from "@/hook/useI18n";
 import { uploadImge, useAsyncData,uploadFile } from "@/api";
 import { getUserState, setUserState, setUserStateSync } from "@/store/userStore";
@@ -465,6 +466,16 @@ onUnmounted(() => {
 
 watch(messageList, (newVal) => {
     setUserStateSync("welcomeMessageList", JSON.parse(JSON.stringify(newVal)));
+});
+
+// 计算属性:已启用的消息
+const enabledMessages = computed(() => {
+    return messageList.value.filter(msg => !!msg.isEnabled);
+});
+
+// 计算属性:未启用的消息
+const disabledMessages = computed(() => {
+    return messageList.value.filter(msg => !msg.isEnabled);
 });
 
 // 获取关键词回复列表
@@ -820,6 +831,34 @@ const handleSwitchAutoReplyChange = async () => {
     }
 };
 
+// 切换消息启用状态
+const toggleMessageEnabled = async (item) => {
+    try {
+        // 如果消息还没有保存到后端(没有id),直接更新本地状态
+        if (!item.id) {
+            item.isEnabled = !item.isEnabled;
+            return;
+        }
+        
+        // 计算新的启用状态（但不直接修改item.isEnabled）
+        const newEnabledValue = !item.isEnabled;
+        // 先调用接口
+        const res = await useAsyncData("updateWelcomeMessageIsEnabled", {
+            id: item.id,
+            isEnabled: newEnabledValue,
+        });
+        if (res.resultCode === "200") {
+            // 更新成功，刷新列表以获取最新数据
+            getWelcomeMessageList();
+        } else {
+            $message.error(getI18nPath('updateFailed'));
+        }
+    } catch (error) {
+        console.error('切换启用状态失败:', error);
+        $message.error(getI18nPath('updateFailed'));
+    }
+};
+
 // 处理点击空白处关闭弹窗
 const handleClickOutside = () => {
     if (showPopup.value) {
@@ -904,6 +943,7 @@ const addTextMessage = () => {
         type: "text",
         content: "",
         isEditing: true,
+        isEnabled: true, // 默认启用
     };
     messageList.value.push(newMessage);
 
@@ -938,6 +978,7 @@ const saveTextMessage = async (item) => {
             addWelcomeMessage({
                 messageType: 0,
                 content: item.content.replace(/\n/g, "\\n"),
+                isEnabled: item.isEnabled !== undefined ? item.isEnabled : true, // 默认启用
             });
         } else {
             // 如果内容为空，删除该项
@@ -973,6 +1014,7 @@ const handleImageSelect = async(event) => {
                 smallImageHeight: res.content.thumbnailFileHeight,
                 reduceImageWidth: res.content.reduceFileWidth,
                 reduceImageHeight: res.content.reduceFileHeight,
+                isEnabled: true, // 默认启用
             })
         }
     } catch (error) {
@@ -1021,6 +1063,7 @@ const handleVideoSelect = async(event) => {
                 videoSize: file.size,
                 videoImageWidth: videoImageWidth,
                 videoImageHeight: videoImageHeight,
+                isEnabled: true, // 默认启用
             })
         }
     } catch (error) {
@@ -1740,6 +1783,23 @@ const copyText = async () => {
     padding: 20px;
     height: calc(100vh - 200px);
     overflow-y: auto;
+    
+    .message-group {
+        margin-bottom: 30px;
+        
+        &:last-child {
+            margin-bottom: 0;
+        }
+        
+        .group-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+        }
+    }
+    
     .setting-title {
         font-size: 16px;
         font-weight: 500;
@@ -1762,6 +1822,9 @@ const copyText = async () => {
             .text{
                 font-size: 14px;
                 color: #000;
+                cursor: pointer;
+                pointer-events: auto;
+                z-index: 2;
             }
         }
 
@@ -1918,6 +1981,12 @@ const copyText = async () => {
                 img {
                     width: 100%;
                     height: 100%;
+                }
+                
+                &.enabled-switch {
+                    width: auto;
+                    height: auto;
+                    margin-right: 8px;
                 }
             }
         }
@@ -2116,6 +2185,36 @@ const copyText = async () => {
         }
     }
 }
+
+// 圆形 checkbox 样式
+.round-checkbox {
+    position: relative;
+    z-index: 1;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    
+    :deep(.el-checkbox__input) {
+        .el-checkbox__inner {
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        &.is-checked .el-checkbox__inner {
+            background-color: #409eff;
+            border-color: #409eff;
+        }
+    }
+
+    :deep(.el-checkbox__label) {
+        font-size: 14px;
+        color: #000;
+        padding-left: 8px;
+        cursor: pointer;
+    }
+}
+
 </style>
 
 <style>

@@ -1551,6 +1551,8 @@ export default {
           delete: "Delete",
           autoReplyEnabled: "Keyword auto-reply enabled",
           autoReplyDisabled: "Keyword auto-reply disabled",
+          enabledMessages: "Enabled Messages",
+          disabledMessages: "Disabled Messages",
         },
       },
       composables: {

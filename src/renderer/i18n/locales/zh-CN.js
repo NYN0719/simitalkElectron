@@ -1475,6 +1475,8 @@ export default {
           delete: "删除",
           autoReplyEnabled: "关键词自动回复已开启",
           autoReplyDisabled: "关键词自动回复已关闭",
+          enabledMessages: "已启用的消息",
+          disabledMessages: "未启用的消息",
         },
       },
       composables: {

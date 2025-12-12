@@ -607,5 +607,9 @@ export default {
   updateAutoReplyConfig: {
     method: 'post',
     glbUrl: '/v1/config/updateUserAutoReplyConfig'
+  },
+  updateWelcomeMessageIsEnabled: {
+    method: 'post',
+    glbUrl: '/v1/user/updateWelcomeMessageIsEnabled'
   }
 };
