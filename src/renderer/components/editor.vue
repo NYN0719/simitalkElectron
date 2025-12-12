@@ -270,6 +270,9 @@ function setCursorPosition(editor, targetPosition) {
   }
 }
 
+// 保存输入 @ 时的 Range 对象
+let savedAtRange = null;
+
 // 监听函数
 watch(
   () => chatStore.callListArr.length,
@@ -290,44 +293,27 @@ watch(
         return;
       }
 
-      const content = editor.innerText || "";
       const insertContent = lastUserNick + " ";
 
-      // 使用lastLineCursor.value和lastCursorPosition1.value来定位插入位置
-      const lines = content.split("\n");
-      let insertPosition = 0;
-      const targetLine = Math.min(lastLineCursor.value, lines.length);
-
-      // 计算到目标行的位置
-      for (let i = 0; i < targetLine - 1; i++) {
-        insertPosition += lines[i].length + 1;
+      // 如果有保存的 Range，使用它
+      if (savedAtRange) {
+        try {
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(savedAtRange.cloneRange());
+          
+          // 在 @ 后面插入用户名
+          document.execCommand('insertText', false, insertContent);
+          
+          // 清除保存的 Range
+          savedAtRange = null;
+        } catch (error) {
+          console.error('使用保存的 Range 失败:', error);
+        }
       }
-
-      // 在当前行添加光标位置
-      if (targetLine > 0 && lines[targetLine - 1]) {
-        insertPosition += Math.min(
-          lastCursorPosition1.value,
-          lines[targetLine - 1].length
-        );
-      }
-      // 使用 DOM 操作而不是直接修改 innerHTML，以保持撤销历史
-      // 先设置光标到插入位置
-      setCursorPosition(editor, insertPosition);
       
-      // 使用 insertText 命令插入文本，这样可以保持撤销历史
-      document.execCommand('insertText', false, insertContent);
-      
-      // 确保DOM更新后保存光标位置
+      // 确保DOM更新后设置光标位置
       nextTick(() => {
-        // 计算新的光标位置（在插入的内容之后）
-        const finalPosition = insertPosition + insertContent.length;
-        
-        // 保存新的光标位置，以便下次插入时使用
-        lastCursorPosition1.value =
-          finalPosition -
-          (lines.slice(0, targetLine - 1).join("\n").length +
-            (targetLine > 1 ? targetLine - 1 : 0));
-
         // 确保编辑器获得焦点
         editor.focus();
       });
@@ -1340,12 +1326,13 @@ const handleInput = (event) => {
     showSuggestions.value = true; // 显示建议框
     selectedUserIndex.value = 0; // 重置选中索引
     fetchUserInfo(nowSession.value);
-    // 检查是否已经有连续的@@，如果有则不再触发
-    // const lastTwoChars = content.slice(-2);
-    // if (lastTwoChars !== "@@") {
-
-    //   focusShow.value = false;
-    // }
+    
+    // 在输入 @ 时保存当前光标的 Range
+    const selection = window.getSelection();
+    if (selection.rangeCount > 0) {
+      // 克隆当前的 Range 并保存
+      savedAtRange = selection.getRangeAt(0).cloneRange();
+    }
   } else {
     showSuggestions.value = false; // 如果不是"@"，则隐藏建议
   }
