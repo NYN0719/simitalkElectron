@@ -660,6 +660,18 @@ if (!gotTheLock) {
 
   app.whenReady().then(async () => {
     console.log("app when ready");
+    // 移除默认菜单，仅保留应用名称（特别是 macOS 顶部栏）
+    if (process.platform === "darwin") {
+      const minimalMenu = Menu.buildFromTemplate([
+        {
+          label: app.name || "SimiTalk",
+          submenu: [],
+        },
+      ]);
+      Menu.setApplicationMenu(minimalMenu);
+    } else {
+      Menu.setApplicationMenu(null);
+    }
     app.setAboutPanelOptions({
       applicationName: "SimiTalk",
       applicationVersion: getState("", "appVersion"), // 从getState获取版本号，如果不存在则使用默认值
