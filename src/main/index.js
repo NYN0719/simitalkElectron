@@ -90,12 +90,36 @@ function handleProtocolCall(url) {
     const action = actionName || urlObj.searchParams.get('action') || '';
     
     // 显示窗口
-    if (myWindow) {
+    if (myWindow && !myWindow.isDestroyed()) {
+      
+      // 如果窗口被最小化，先恢复
       if (myWindow.isMinimized()) {
         myWindow.restore();
       }
+      
+      // 强制显示窗口
       myWindow.show();
+    
       myWindow.focus();
+      
+      // 在 macOS 上，确保应用显示在前台
+      if (process.platform === 'darwin') {
+        app.show();
+        // 额外确保窗口在最前面
+        myWindow.setAlwaysOnTop(true);
+        myWindow.setAlwaysOnTop(false);
+      }
+      
+      // Windows 上的额外处理
+      if (process.platform === 'win32') {
+        console.log('Windows: 闪烁任务栏');
+        myWindow.flashFrame(true);
+        setTimeout(() => {
+          myWindow.flashFrame(false);
+        }, 1000);
+      }
+    } else {
+      console.log('窗口不存在或已销毁');
     }
     
     // 发送协议消息到渲染进程的辅助函数
@@ -148,6 +172,15 @@ function handleProtocolCall(url) {
       case 'create-group':
         // 打开创建群组功能
         myWindow.webContents.send('protocol-create-group', params);
+        break;
+        
+      case 'community':
+        // 处理 simitalk://community?communityId=1998655972570071040
+        const communityId = params.communityId;
+        if (communityId) {
+          // 发送显示社区事件
+          sendProtocolMessage({ communityId, type: 'community' });
+        }
         break;
         
       default:
@@ -633,22 +666,12 @@ let pendingProtocolUrl = null; // 存储待处理的协议链接
 // 处理协议调用 (macOS) - 必须在 app.whenReady() 之前注册
 app.on('open-url', (event, url) => {
   event.preventDefault();
-  console.log('收到协议调用 (macOS - open-url):', url);
   pendingProtocolUrl = url; // 保存协议链接，等待窗口准备好后处理
   
   // 如果窗口已创建，立即处理
   if (myWindow && !myWindow.isDestroyed()) {
-    if (myWindow.isVisible()) {
-      handleProtocolCall(url);
-      pendingProtocolUrl = null;
-    } else {
-      myWindow.once('ready-to-show', () => {
-        setTimeout(() => {
-          handleProtocolCall(url);
-          pendingProtocolUrl = null;
-        }, 500);
-      });
-    }
+    handleProtocolCall(url);
+    pendingProtocolUrl = null;
   }
   // 如果窗口还没创建，等待窗口创建后再处理（在 app.whenReady() 中处理）
 });

@@ -158,7 +158,8 @@ ipcMain.on(`pause-upload-file`, async (event, data) => {
  */
 ipcMain.on(`continue-upload-file`, async (event, data) => {
   const { clientMsgID } = data;
-  const fileSliceUploader = new FileSliceUploader(data.fileURL);
+  // Use localUrl (local file path) instead of fileURL (remote OSS URL)
+  const fileSliceUploader = new FileSliceUploader(data.localUrl || data.fileURL);
   fileSliceUploaderMap.set(clientMsgID, fileSliceUploader);
   fileSliceUploader.resume(data);
 });

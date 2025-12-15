@@ -203,6 +203,7 @@ export default class FileSliceUploader {
             fileSuffix,
             fileSize,
             fileURL,
+            localUrl,
             thirdType,
             thirdID,
             msgType,
@@ -210,6 +211,10 @@ export default class FileSliceUploader {
         this.fileName = fileName
         this.taskFileName = taskFileName
         this.uploadId = uploadId;
+        // Use localUrl (local file path) for file operations, fileURL is the remote OSS URL
+        const localFilePath = localUrl || fileURL;
+        // Update this.filePath to use the local file path
+        this.filePath = localFilePath;
         this.fileData = {
             messageType:msgType,
             chartType: thirdType,
@@ -217,7 +222,7 @@ export default class FileSliceUploader {
             msgState: 1,
             messageBody: {
                 clientMessageId: clientMsgID,
-                localUrl: fileURL,
+                localUrl: localFilePath,
                 fileName,
                 fileUrl: fileURL,
                 fileUrlCdn: "", //暂时不使用cdn
