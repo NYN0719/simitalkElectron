@@ -112,10 +112,31 @@ async function sendMergedForward(data) {
     // 
     let quoteData = item.quoteData??''
     if(quoteData&&typeof quoteData === 'string'){
-      quoteData = JSON.parse(quoteData)
-      if(quoteData.text&&Array.isArray(quoteData .text)&&item.quotedMsgInfo){
+      try {
+        quoteData = JSON.parse(quoteData)
+        // 确保解析后是对象，而不是字符串或其他类型
+        if(typeof quoteData !== 'object' || quoteData === null){
+          quoteData = {}
+        }
+        if(quoteData.text&&Array.isArray(quoteData .text)&&item.quotedMsgInfo){
+          quoteData.text = item.quotedMsgInfo.msgContent
+        }
+        quoteData.revoked = item?.revoked??false
+      } catch (e) {
+        // 如果解析失败，使用空对象
+        quoteData = {}
+        quoteData.revoked = item?.revoked??false
+      }
+    } else if(quoteData && typeof quoteData === 'object' && quoteData !== null) {
+      // 如果 quoteData 已经是对象，直接设置 revoked
+      quoteData.revoked = item?.revoked??false
+      // 兼容移动端
+      if(quoteData.text&&Array.isArray(quoteData.text)&&item.quotedMsgInfo){
         quoteData.text = item.quotedMsgInfo.msgContent
       }
+    } else {
+      // 如果 quoteData 为空或无效，初始化为空对象
+      quoteData = {}
       quoteData.revoked = item?.revoked??false
     }
 

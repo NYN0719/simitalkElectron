@@ -310,19 +310,18 @@ watch(
           lines[targetLine - 1].length
         );
       }
-      // 更新内容
-      const newContent =
-        content.slice(0, insertPosition) +
-        insertContent +
-        content.slice(insertPosition);
-      editor.innerHTML = newContent;
-
-      // 确保DOM更新后设置光标
+      // 使用 DOM 操作而不是直接修改 innerHTML，以保持撤销历史
+      // 先设置光标到插入位置
+      setCursorPosition(editor, insertPosition);
+      
+      // 使用 insertText 命令插入文本，这样可以保持撤销历史
+      document.execCommand('insertText', false, insertContent);
+      
+      // 确保DOM更新后保存光标位置
       nextTick(() => {
         // 计算新的光标位置（在插入的内容之后）
         const finalPosition = insertPosition + insertContent.length;
-        setCursorPosition(editor, finalPosition);
-
+        
         // 保存新的光标位置，以便下次插入时使用
         lastCursorPosition1.value =
           finalPosition -
@@ -340,19 +339,81 @@ watch(
 const lastCursorPosition1 = ref(0);
 const lastLineCursor = ref(0);
 const fouceBlurNum = () => {
-  updateDraft();
+  // 在失焦时立即捕获当前会话信息和编辑器内容
+  // 这样即使延迟执行,也能保存到正确的会话
+  const currentSession = {
+    thirdID: nowSession.value.thirdID,
+    thirdType: nowSession.value.thirdType
+  };
+  
+  if (!editor.value) return;
+  
+  const innerHTML = editor.value.innerHTML.trim();
+  const innerText = editor.value.innerText.trim();
+  const cleanText = innerText.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
+  const hasImages = editor.value.getElementsByTagName("img").length > 0;
+  const currentQuoteObj = { ...quoteObj.value };
+  const currentCallListArr = [...chatStore.callListArr];
+  
+  // 延迟更新草稿,让点击事件有足够时间完成
+  // 使用捕获的数据而不是当前的 nowSession
+  setTimeout(() => {
+    // 如果既没有文本内容也没有图片,删除草稿
+    if (!cleanText && !hasImages) {
+      chatStore.delSessionDraft({
+        thirdID: currentSession.thirdID,
+        thirdType: currentSession.thirdType,
+      });
+      return;
+    }
+    
+    // 检查是否只包含空的 div 或 br 标签
+    const isEmptyDivs = innerHTML === "<div></div>" || 
+                       innerHTML === "<div><br></div>" || 
+                       innerHTML === "<br>" ||
+                       innerHTML === "<div><br></div><div></div>" ||
+                       innerHTML === "<div></div><div></div>";
+    
+    if (isEmptyDivs) {
+      chatStore.delSessionDraft({
+        thirdID: currentSession.thirdID,
+        thirdType: currentSession.thirdType,
+      });
+      return;
+    }
+    
+    // 检查引用对象是否为空
+    if (!cleanText && !hasImages && isEmptyObj(currentQuoteObj)) {
+      chatStore.delSessionDraft({
+        thirdID: currentSession.thirdID,
+        thirdType: currentSession.thirdType,
+      });
+      return;
+    }
+    
+    // 保存草稿到捕获的会话
+    chatStore.updateSessionDraft({
+      thirdID: currentSession.thirdID,
+      thirdType: currentSession.thirdType,
+      content: innerHTML,
+      quoteObj: currentQuoteObj,
+      callListArr: currentCallListArr,
+      time: Date.now(),
+    });
+  }, 200);
+  
   const selection = window.getSelection();
   if (selection.rangeCount > 0) {
     const range = selection.getRangeAt(0);
     const container = range.startContainer;
 
     // 获取编辑器元素
-    const editor = document.querySelector('[contenteditable="true"]');
+    const editorElement = document.querySelector('[contenteditable="true"]');
 
     // 计算光标之前的所有文本
     let textBeforeCursor = "";
     const treeWalker = document.createTreeWalker(
-      editor,
+      editorElement,
       NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
       null,
       false
@@ -498,7 +559,7 @@ const closeContextMenu = () => {
 // 添加和移除全局点击事件监听
 onMounted(async () => {
   document.addEventListener("click", closeContextMenu);
-
+  getDraft();
   // 获取系统信息
   try {
     const systemInfo = await ipcRenderer.invoke("get-system-info");
@@ -587,6 +648,7 @@ onBeforeUnmount(() => {
   }
   // 移除事件监听器
   document.removeEventListener("click", closeContextMenu);
+  document.removeEventListener('keydown', handleUserListKeydown, true);
 });
 
 const handlePaste = (event) => {
@@ -650,77 +712,52 @@ const scrollToCursor = () => {
   const selection = window.getSelection();
   if (!selection.rangeCount) return;
   
-  // 创建一个临时元素来获取光标位置
+  // 直接使用 Range 的 getBoundingClientRect 方法获取光标位置
+  // 这种方法不会修改 DOM,因此不会影响撤销历史
   const range = selection.getRangeAt(0);
-  const tempSpan = document.createElement('span');
-  tempSpan.style.position = 'absolute';
-  tempSpan.style.visibility = 'hidden';
-  tempSpan.innerHTML = '|'; // 插入一个字符来获取位置
+  const rangeRect = range.getBoundingClientRect();
+  const containerRect = editorScrollContainer.value.getBoundingClientRect();
   
-  try {
-    range.insertNode(tempSpan);
-    
-    // 获取临时元素相对于编辑器内容区域的位置
-    const spanRect = tempSpan.getBoundingClientRect();
-    const containerRect = editorScrollContainer.value.getBoundingClientRect();
-    
-    // 计算光标在滚动容器中的绝对位置
-    const cursorTopInContainer = spanRect.top - containerRect.top + editorScrollContainer.value.scrollTop;
-    const cursorBottomInContainer = cursorTopInContainer + spanRect.height;
-    
-    // 获取滚动容器的可视区域
-    const viewTop = editorScrollContainer.value.scrollTop;
-    const viewBottom = viewTop + editorScrollContainer.value.clientHeight;
-    
-    // 判断是否需要滚动
-    const margin = 20; // 边距
-    
-    if (cursorBottomInContainer > viewBottom - margin) {
-      // 光标在可视区域下方，向下滚动
-      const newScrollTop = cursorBottomInContainer - editorScrollContainer.value.clientHeight + margin;
-      editorScrollContainer.value.scrollTop = Math.min(newScrollTop, editorScrollContainer.value.scrollHeight - editorScrollContainer.value.clientHeight);
-    } else if (cursorTopInContainer < viewTop + margin) {
-      // 光标在可视区域上方，向上滚动
-      const newScrollTop = cursorTopInContainer - margin;
-      editorScrollContainer.value.scrollTop = Math.max(newScrollTop, 0);
-    }
-    
-  } finally {
-    // 清理临时元素
-    if (tempSpan.parentNode) {
-      tempSpan.parentNode.removeChild(tempSpan);
-    }
-    
-    // 恢复光标位置
-    const newRange = document.createRange();
-    newRange.setStart(range.startContainer, range.startOffset);
-    newRange.collapse(true);
-    selection.removeAllRanges();
-    selection.addRange(newRange);
+  // 计算光标在滚动容器中的绝对位置
+  const cursorTopInContainer = rangeRect.top - containerRect.top + editorScrollContainer.value.scrollTop;
+  const cursorBottomInContainer = cursorTopInContainer + rangeRect.height;
+  
+  // 获取滚动容器的可视区域
+  const viewTop = editorScrollContainer.value.scrollTop;
+  const viewBottom = viewTop + editorScrollContainer.value.clientHeight;
+  
+  // 判断是否需要滚动
+  const margin = 20; // 边距
+  
+  if (cursorBottomInContainer > viewBottom - margin) {
+    // 光标在可视区域下方，向下滚动
+    const newScrollTop = cursorBottomInContainer - editorScrollContainer.value.clientHeight + margin;
+    editorScrollContainer.value.scrollTop = Math.min(newScrollTop, editorScrollContainer.value.scrollHeight - editorScrollContainer.value.clientHeight);
+  } else if (cursorTopInContainer < viewTop + margin) {
+    // 光标在可视区域上方，向上滚动
+    const newScrollTop = cursorTopInContainer - margin;
+    editorScrollContainer.value.scrollTop = Math.max(newScrollTop, 0);
   }
 };
 const insertNodeAtCaret = (node) => {
   const sel = window.getSelection();
   if (sel.rangeCount) {
-    const range = sel.getRangeAt(0);
-    range.deleteContents();
-    range.insertNode(node);
-    range.collapse(false);
-    sel.removeAllRanges();
-    sel.addRange(range);
+    // const range = sel.getRangeAt(0);
+    // range.deleteContents();
+    // range.insertNode(node);
+    // range.collapse(false);
+    // sel.removeAllRanges();
+    // sel.addRange(range);
+    document.execCommand('insertHTML', false, node.outerHTML);
   }
 };
 
 const insertTextAtCaret = (text) => {
   const sel = window.getSelection();
   if (sel.rangeCount) {
-    const range = sel.getRangeAt(0);
-    range.deleteContents();
-    const textNode = document.createTextNode(text);
-    range.insertNode(textNode);
-    range.collapse(false);
-    sel.removeAllRanges();
-    sel.addRange(range);
+    // 使用 execCommand 插入文本,这样浏览器会自动保存撤销历史
+    // 支持 Cmd+Z/Ctrl+Z 撤销操作
+    document.execCommand('insertText', false, text);
   }
 };
 const sendContent = async (nowSession) => {
@@ -918,6 +955,18 @@ function decodeHtml(html) {
 }
 // 处理回车键事件
 const handleKeyDown = (event) => {
+  // 如果用户列表显示中，Enter 键由 handleUserListKeydown 处理
+  if (showSuggestions.value && event.key === "Enter") {
+    return; // 不在这里处理，让 handleUserListKeydown 处理
+  }
+  
+  // console.log(event);
+  if(event.key.toLowerCase() === 'z' && (event.metaKey || event.ctrlKey)){
+    setTimeout(() => {
+      scrollToCursor();  
+    }, 200);
+    
+  }
   // 只处理 Enter 键
   if (event.key !== "Enter") return;
 
@@ -1083,14 +1132,15 @@ watch(
     }
     if (newText.thirdID != oldValue.thirdID) {
       editor.value.innerHTML = "";
+      
       chatStore.setQuoteContent({});
-      editor.value.focus();
       quoteObj.value = {};
       chatStore.clearCallListArr();
-      // if (newText.thirdType == 1) {
-      //   fetchUserInfo(nowSession.value);
-      // }
+      editor.value.focus();
     }
+  },
+  {
+    flush:'post'
   }
 );
 
@@ -1204,7 +1254,13 @@ ipcRenderer.on("screenshots-result", (event, data) => {
     img.style.maxHeight = "70%";
     img.style.height = "auto";
     // img.id = data.localPath;
-    editor.value.appendChild(img);
+    // editor.value.appendChild(img);
+    editor.value.focus();
+    document.execCommand("insertHTML",false,img.outerHTML)
+    setTimeout(() => {
+      editor.value.focus();  
+    }, 800);
+    
     updateDraft();
   }
 });
@@ -1235,6 +1291,8 @@ const handleDragOver = (event) => {
 };
 const showSuggestions = ref(false);
 const userSearchKey = ref("");
+const selectedUserIndex = ref(0); // 当前选中的用户索引
+
 const handleInput = (event) => {
   // 检查当前会话是否允许提及
   if (nowSession.value.thirdType === 0) return;
@@ -1280,6 +1338,7 @@ const handleInput = (event) => {
   // 只在输入"@"时显示建议框
   if (event.data === "@" && !isPinYin) {
     showSuggestions.value = true; // 显示建议框
+    selectedUserIndex.value = 0; // 重置选中索引
     fetchUserInfo(nowSession.value);
     // 检查是否已经有连续的@@，如果有则不再触发
     // const lastTwoChars = content.slice(-2);
@@ -1304,6 +1363,59 @@ const selectPerson = (item) => {
   //
   chatStore.setAddCallItem(newCallItem);
   showSuggestions.value = false;
+  selectedUserIndex.value = 0; // 重置选中索引
+};
+
+// 处理键盘上下箭头选择用户
+const handleUserListKeydown = (event) => {
+  if (!showSuggestions.value) return;
+  
+  const userList = filteredUserList.value;
+  if (userList.length === 0) return;
+  
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    event.stopPropagation();
+    selectedUserIndex.value = (selectedUserIndex.value + 1) % userList.length;
+    scrollToSelectedUser();
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    event.stopPropagation();
+    selectedUserIndex.value = selectedUserIndex.value === 0 
+      ? userList.length - 1 
+      : selectedUserIndex.value - 1;
+    scrollToSelectedUser();
+  } else if (event.key === 'Enter') {
+    event.preventDefault();
+    event.stopPropagation();
+    const selectedUser = userList[selectedUserIndex.value];
+    if (selectedUser) {
+      selectPerson(selectedUser);
+    }
+  } else if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    showSuggestions.value = false;
+    selectedUserIndex.value = 0;
+  }
+};
+
+// 滚动到选中的用户
+const scrollToSelectedUser = () => {
+  if (!virtualScrollContainer.value) return;
+  
+  const selectedTop = selectedUserIndex.value * itemHeight;
+  const containerScrollTop = virtualScrollContainer.value.scrollTop;
+  const containerHeight = virtualScrollContainer.value.clientHeight;
+  
+  // 如果选中项在可视区域上方
+  if (selectedTop < containerScrollTop) {
+    virtualScrollContainer.value.scrollTop = selectedTop;
+  }
+  // 如果选中项在可视区域下方
+  else if (selectedTop + itemHeight > containerScrollTop + containerHeight) {
+    virtualScrollContainer.value.scrollTop = selectedTop + itemHeight - containerHeight;
+  }
 };
 const userInfo = ref({});
 const groupUserList = ref([]);
@@ -1360,17 +1472,27 @@ const filteredUserList = computed(() => {
     // 确保userInfo.value.id存在
     const currentUserId = userInfo.value?.id;
     
+    // 首先过滤掉当前用户自己
+    if (currentUserId === item.userId) {
+      return false;
+    }
+    
     // 确保userMarkName和userNick存在且是字符串
     const userMarkName = item.userMarkName || '';
     const userNick = item.userNick || '';
     const userName = item.userName || '';
     const searchKey = userSearchKey.value.toLowerCase();
     
+    // 如果没有搜索关键词，显示所有用户（除了自己）
+    if (!searchKey) {
+      return true;
+    }
+    
+    // 如果有搜索关键词，匹配用户名、昵称或备注名
     return (
-      currentUserId !== item.userId &&
-      (userMarkName.toLowerCase().includes(searchKey) ||
-       userNick.toLowerCase().includes(searchKey)) || 
-       userName.toLowerCase().includes(searchKey)
+      userMarkName.toLowerCase().includes(searchKey) ||
+      userNick.toLowerCase().includes(searchKey) || 
+      userName.toLowerCase().includes(searchKey)
     );
   });
 // 检查当前用户是否是群主或群管理员
@@ -1435,17 +1557,24 @@ const resetVirtualScroll = () => {
   }
 };
 
-// 监听搜索关键词变化，重置滚动位置
+// 监听搜索关键词变化，重置滚动位置和选中索引
 watch(userSearchKey, () => {
   resetVirtualScroll();
+  selectedUserIndex.value = 0; // 重置选中索引
 });
 
 // 监听显示建议框状态变化，重置滚动位置
 watch(showSuggestions, (newVal) => {
   if (newVal) {
+    selectedUserIndex.value = 0; // 重置选中索引
     nextTick(() => {
       resetVirtualScroll();
+      // 添加键盘事件监听，使用捕获阶段确保优先处理
+      document.addEventListener('keydown', handleUserListKeydown, true);
     });
+  } else {
+    // 移除键盘事件监听
+    document.removeEventListener('keydown', handleUserListKeydown, true);
   }
 });
 
@@ -1547,10 +1676,10 @@ const updateDraft = function () {
   
   // 如果既没有文本内容也没有图片，删除草稿
   if (!cleanText && !hasImages) {
-    chatStore.delSessionDraft({
+      chatStore.delSessionDraft({
       thirdID: nowSession.value.thirdID,
       thirdType: nowSession.value.thirdType,
-    });
+    });  
     return;
   }
   
@@ -1592,13 +1721,9 @@ const updateDraft = function () {
 watch(
   () => nowSession.value.thirdID,
   (newVal, oldVal) => {
-    getDraft();
+    getDraft(); 
   }
 );
-
-onMounted(async () => {
-  getDraft();
-});
 
 const getDraft = function () {
   const draftList = chatStore.draftList;
@@ -1613,7 +1738,10 @@ const getDraft = function () {
 
     nextTick(() => {
       if (!editor.value) return;
-      editor.value.innerHTML = draft.content;
+      editor.value.focus();
+      // editor.value.innerHTML = draft.content;
+      
+      document.execCommand("insertHTML", false, draft.content);
 
       nextTick(() => {
         setCursorPosition(editor.value, draft.content.length);
@@ -1698,6 +1826,7 @@ function startVoiceCall(){
             height: sidebarHeight - 110 + 'px',
             maxHeight: sidebarHeight - 110 + 'px',
             overflow: 'auto',
+            marginRight: '5px'
           }"
           @paste="handlePaste"
           @dragover.prevent="handleDragOver"
@@ -1716,6 +1845,7 @@ function startVoiceCall(){
           @input="handleInput"
           @blur="fouceBlurNum"
           id="editorContain"
+          :key="nowSession.thirdID"
         ></div>
         <div
           class="quoteClass"
@@ -2003,6 +2133,7 @@ function startVoiceCall(){
             :class="{
               'border-bottom':
                 item.userNick.includes(getI18nPath('allUser')) && item.index === 0,
+              'selected': item.index === selectedUserIndex
             }"
             :style="{
               position: 'absolute',
@@ -2439,6 +2570,10 @@ function startVoiceCall(){
   
   &:hover {
     background-color: #f5f5f5;
+  }
+  
+  &.selected {
+    background-color: #f5f5f5 !important;
   }
   
   .headerImg {

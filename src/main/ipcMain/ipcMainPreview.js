@@ -14,7 +14,7 @@ const previewWindowOptions = {
   frame: true,
   autoHideMenuBar: true,
   titleBarStyle: 'hidden',
-  titleBarOverlay:{
+  titleBarOverlay: {
     color: 'transparent'
   },
   // 关键：禁止进入全屏，避免主窗口全屏时继承全屏态
@@ -30,7 +30,7 @@ const qrCodeWindowOptions = {
   frame: true,
   autoHideMenuBar: true,
   titleBarStyle: 'hidden',
-  titleBarOverlay:{
+  titleBarOverlay: {
     color: 'transparent'
   },
   resizable: false,
@@ -39,37 +39,38 @@ const qrCodeWindowOptions = {
 };
 
 // 监听预览请求
-ipcMain.on('open-media-preview', (event, {module='chat',...query}) => {
-  if(module==='collect'){
+ipcMain.on('open-media-preview', (event, { module = 'chat', ...query }) => {
+  if (module === 'collect') {
     // source 确定来源是合并转发还是消息数据
-    const { url, type, source='chat', id, collectId } = query;
+    const { url, type, source = 'chat', id, collectId } = query;
     windowManager.createWindow(
       'media-preview', // 窗口唯一标识名
       previewWindowOptions,
       'preview', // 路由路径
       { url, type, id, module, source, collectId } // URL查询参数
     );
-  } else if(module==='preview'){ 
+  } else if (module === 'preview') {
     // 仅仅预览单个媒体文件的功能，不支持其他功能
     const { url, type } = query;
     windowManager.createWindow(
       'media-preview', // 窗口唯一标识名
-      previewWindowOptions, 
+      previewWindowOptions,
       'preview', // 路由路径
       { url, type, module } // URL查询参数
     );
   } else {
     // 默认模块为聊天模块
-    const { url, type, clientMsgID ,nowSession, source, id} = query;
+    const { url, type, clientMsgID, nowSession, source, id } = query;
     const tableName = 'msgTable'
-    const { thirdID,thirdType } = nowSession
+    const { thirdID, thirdType } = nowSession
     // 使用窗口管理器创建预览窗口
     const window = windowManager.createWindow(
       'media-preview', // 窗口唯一标识名
       previewWindowOptions,
       'preview', // 路由路径
-      { url, type, tableName, clientMsgID, source, thirdID, thirdType, id ,module } // URL查询参数
+      { url, type, tableName, clientMsgID, source, thirdID, thirdType, id, module } // URL查询参数
     );
+    window.webContents.send('queryData', query);
     window.on('ready-to-show', () => {
       window.webContents.send('queryData', query);
     });
@@ -78,27 +79,27 @@ ipcMain.on('open-media-preview', (event, {module='chat',...query}) => {
 
 // 监听二维码预览请求
 ipcMain.on('open-qr-code-preview', (event, query) => {
-  const { groupName, faceURL, groupQrcodeUrl,groupUserCount,groupUserReport } = query;
-  
+  const { groupName, faceURL, groupQrcodeUrl, groupUserCount, groupUserReport } = query;
+
   // 使用窗口管理器创建二维码预览窗口
   windowManager.createWindow(
     'qr-code-preview', // 窗口唯一标识名
     qrCodeWindowOptions,
     'QrCodePreview', // 路由路径
-    { groupName, faceURL, groupQrcodeUrl,groupUserCount,groupUserReport } // URL查询参数
+    { groupName, faceURL, groupQrcodeUrl, groupUserCount, groupUserReport } // URL查询参数
   );
 });
 
 // 监听群名片预览请求
 ipcMain.on('open-group-name-card', (event, query) => {
-  const { name, faceURL, qrcodeUrl,type = 'group',groupUserCount,link,groupUserReport } = query;
-  
+  const { name, faceURL, qrcodeUrl, type = 'group', groupUserCount, link, groupUserReport } = query;
+
   // 使用窗口管理器创建群名片预览窗口
   windowManager.createWindow(
     'group-name-card', // 窗口唯一标识名
     qrCodeWindowOptions,
     'groupNameCard', // 路由路径
-    { name, faceURL, qrcodeUrl,type,groupUserCount,link,groupUserReport } // URL查询参数
+    { name, faceURL, qrcodeUrl, type, groupUserCount, link, groupUserReport } // URL查询参数
   );
 });
 
@@ -121,10 +122,10 @@ ipcMain.on('save-qr-code', async (event, { fileName, captureArea }) => {
     }
 
     const savePath = result.filePath;
-    
+
     // 获取发送事件的窗口
     const webContents = event.sender;
-    
+
     // 截取指定区域的屏幕截图
     const image = await webContents.capturePage({
       x: captureArea.x,
@@ -132,7 +133,7 @@ ipcMain.on('save-qr-code', async (event, { fileName, captureArea }) => {
       width: captureArea.width,
       height: captureArea.height
     });
-    
+
     // 将截图保存为PNG文件
     const buffer = image.toPNG();
     fs.writeFile(savePath, buffer, (err) => {
@@ -142,7 +143,7 @@ ipcMain.on('save-qr-code', async (event, { fileName, captureArea }) => {
         event.reply('save-qr-code-response', { success: true });
       }
     });
-    
+
   } catch (error) {
     event.reply('save-qr-code-response', { success: false, error: error.message });
   }
@@ -167,10 +168,10 @@ ipcMain.on('save-name-card', async (event, { fileName, captureArea }) => {
     }
 
     const savePath = result.filePath;
-    
+
     // 获取发送事件的窗口
     const webContents = event.sender;
-    
+
     // 截取指定区域的屏幕截图
     const image = await webContents.capturePage({
       x: captureArea.x,
@@ -178,7 +179,7 @@ ipcMain.on('save-name-card', async (event, { fileName, captureArea }) => {
       width: captureArea.width,
       height: captureArea.height
     });
-    
+
     // 将截图保存为PNG文件
     const buffer = image.toPNG();
     fs.writeFile(savePath, buffer, (err) => {
@@ -188,7 +189,7 @@ ipcMain.on('save-name-card', async (event, { fileName, captureArea }) => {
         event.reply('save-name-card-response', { success: true });
       }
     });
-    
+
   } catch (error) {
     event.reply('save-name-card-response', { success: false, error: error.message });
   }

@@ -140,10 +140,11 @@ import useNowSession from "@/hook/useNowSeesion";
 import useI18nPath from "@/hook/useI18n";
 import authBadge from "@/components/authBadge.vue";
 import {getFriendList} from "@/common/utils/init";
+import { createMessage } from "@/common/plugins/globalMessage";
 
 const chatStore = useChatStore();
 const { getNowSessionItem } = useNowSession();
-const { getI18nPath } = useI18nPath('message.renderer.components.addFriend');
+const { getI18nPath, code2Translate } = useI18nPath('message.renderer.components.addFriend');
 const ipcRenderer = window.electron?.ipcRenderer;
 
 // 获取用户个人信息
@@ -274,7 +275,7 @@ const addFriendSend = async () => {
   } else if(userAddFriendObj.resultCode === "ER624"){
     ElMessage.error(getI18nPath("notAcceptFriendReq"));
   }else {
-    ElMessage.error(userAddFriendObj.resultDesc);
+    createMessage(code2Translate(userAddFriendObj.resultCode,userAddFriendObj.resultDesc,userAddFriendObj.content.data))
   }
 };
 </script>

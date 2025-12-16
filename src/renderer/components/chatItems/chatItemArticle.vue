@@ -15,13 +15,14 @@
           class="article-img"
         />
       </div>
-      <div class="article-userinfo">
+      <div class="article-userinfo" v-if="parsedData.userHeadUrl || parsedData.userNick">
         <img
-          :src="chatItem.userHeadUrl"
+          v-if="parsedData.userHeadUrl"
+          :src="parsedData.userHeadUrl"
           alt=""
           class="article-userheader"
         />
-        <p class="article-username">{{ parsedData.userNick }}</p>
+        <p class="article-username" v-if="parsedData.userNick">{{ parsedData.userNick }}</p>
       </div>
     </div>
   </div>
@@ -53,17 +54,30 @@ const handleArticleClick = () => {
 };
 
 const parsedData = computed(() => {
+  // 调试：打印原始数据
   try {
+    // 尝试解析 msgContent
     const data = JSON.parse(props.chatItem.msgContent);
+    
+    // 注意：userHeadUrl 和 userNick 应该来自文章内容本身（文章作者信息）
+    // 而不是发送这条消息的人的信息，所以不要从 chatItem 获取
+    
     // 判断 messageType 是否为 25，并进行替换
     if (data.quoteData?.messageType === 25) {
-      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
+      data.text = data.text?.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
     } else {
-      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
+      data.text = data.text?.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
     }
     return data;
   } catch (e) {
-    return props.chatItem.msgContent;
+    console.error('解析文章消息失败:', e);
+    // 解析失败时，返回一个包含基本信息的对象
+    return {
+      content: props.chatItem.msgContent || '',
+      contentPreview: props.chatItem.msgContent || '',
+      userHeadUrl: '',
+      userNick: '未知作者'
+    };
   }
 });
 
@@ -127,7 +141,7 @@ const tostClick = () => {
     }
 
     .article-username {
-      font-size: var(--global-font-size);
+      font-size:12px;
       color: #191919;
       margin-left: 5px;
     }

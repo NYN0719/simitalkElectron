@@ -16,7 +16,7 @@ const { getNowSessionItem } = useNowSession();
 import { createMessage } from "@/common/plugins/globalMessage";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import editLabel from "@/components/editLabel.vue";
 import {
@@ -60,13 +60,40 @@ const calculateCharLength = (str) => {
 const toggleMarkNameInput = async (event) => {
   inputMarkName.value = true;
 };
-const updateFriendMarkName = async () => {
-  const markName = tempMarkName.value;
+
+// 校验备注名
+const validateMarkName = () => {
+  const markName = tempMarkName.value.trim();
   const charLength = calculateCharLength(markName);
+  
   if (charLength > 20) {
     createMessage(getI18nPath("remarkLongTips"));
+    return false;
+  }
+  
+  return true;
+};
+
+// 处理回车键保存
+const handleMarkNameKeydown = (event) => {
+  if (event.isComposing) {
     return;
   }
+  if (event.key === 'Enter') {
+    event.preventDefault(); // 阻止默认行为
+    if (validateMarkName()) {
+      updateFriendMarkName();
+    }
+  }
+};
+
+const updateFriendMarkName = async () => {
+  // 先校验
+  if (!validateMarkName()) {
+    return;
+  }
+  
+  const markName = tempMarkName.value.trim();
   chatStore.chatList.forEach((item) => {
     if (item.senderID === userInfoCardObj.value.userInfo.userId) {
       item.markName = markName
@@ -227,10 +254,6 @@ const addFriendSend = async () => {
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
     createMessage(getI18nPath("sended"));
-    // ElMessage({
-    //   type: "success",
-    //   message: "已发送",
-    // });
     sendMessage({
       messageType: 21,
       targetID: addfriendObj.value.userId,
@@ -239,10 +262,7 @@ const addFriendSend = async () => {
     sendMoudleType.value = false;
     cancle();
   } else {
-    ElMessage({
-      type: "error",
-      message: userAddFriendObj.resultDesc,
-    });
+    createMessage(code2Translate(userAddFriendObj.resultCode,userAddFriendObj.resultDesc,userAddFriendObj.content.data));
   }
 };
 function copyOrderNumber(val) {
@@ -272,7 +292,7 @@ function startVoiceCall() {
 
 async function editMarkName() {
   // 初始化临时变量为当前备注名
-  tempMarkName.value = userInfoCardObj.value.userInfo.markName || '';
+  tempMarkName.value = userInfoCardObj.value.userInfo.markName || userInfoCardObj.value.userInfo.userNick||'';
   inputMarkName.value = true;
   await nextTick();
   markNameInputRef.value?.focus();
@@ -336,7 +356,9 @@ watch(reportShow, (newValue, oldValue) => {
     });
   }
 });
-
+const handleMarkNameClick = async() => {
+ editMarkName()
+};
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
@@ -445,11 +467,12 @@ watch(reportShow, (newValue, oldValue) => {
             class="remark-input"
             v-if="inputMarkName"
             @blur="handleInputBlur"
+            @keydown.enter="handleMarkNameKeydown"
             ref="markNameInputRef"
           />
           <p
             class="userinfo-value"
-            @click="inputMarkName = true"
+            @click="handleMarkNameClick"
             v-if="!inputMarkName"
           >
             <span v-if="userInfoCardObj.userInfo.markName">{{
@@ -578,7 +601,7 @@ watch(reportShow, (newValue, oldValue) => {
     </template>
   </el-dialog>
 </template>
-<style scoped>
+<style scoped lang="less">
 .userinfo-card {
   width: 100%;
   height: 100%;

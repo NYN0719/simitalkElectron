@@ -49,6 +49,7 @@ const props = defineProps({
       text-overflow: ellipsis;
       white-space: nowrap;
       line-height: 1.1;
+      max-width: calc(100vw - 600px);
     }
 
     .create-time {

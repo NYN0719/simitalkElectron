@@ -139,7 +139,7 @@
           </div>
         </div>
         <div class="editContent_item" data-test="twitter-field">
-          <div class="editContent_item_left">Twitter</div>
+          <div class="editContent_item_left">X</div>
           <div class="editContent_item_right" v-if="!twitterFocus">
             <span> {{ userInfo.twitter }}</span>
             <span class="noAdd" v-if="!userInfo.twitter">{{ getI18nPath('notAddYetEmail') }}</span>

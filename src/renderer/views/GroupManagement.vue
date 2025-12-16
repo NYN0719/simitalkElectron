@@ -73,7 +73,7 @@ const activeComponent = computed(() => {
   return tab ? tab.component : null;
 });
 
-const initQrCode = (query) => {
+const initManagement = (query) => {
   groupId.value = query.groupId || '';
   groupName.value = query.groupName || '';
   isGroupMaster.value = query.isGroupMaster === 'true';
@@ -83,10 +83,10 @@ const initQrCode = (query) => {
 
 // 从路由参数获取数据
 onMounted(() => {
-   initQrCode(route.query)
+   initManagement(route.query)
    ipcRenderer.on('update-window-url', (_, query) => {
       const queryObj = Object.fromEntries(new URLSearchParams(query))
-      initQrCode(queryObj)
+      initManagement(queryObj)
   })
 });
 </script>
