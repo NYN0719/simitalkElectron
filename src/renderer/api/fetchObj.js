@@ -113,7 +113,7 @@ export default {
     // 获取群详情
     method: "get",
     url: "/v1/group/simpleGroupInfo",
-    glbUrl: "/v1/group/informationNotHaveUserSet",
+    glbUrl: "/v1/group/getGroupInfo",
   },
   groupUpdateGroupSetting: {
     method: "post",
@@ -170,6 +170,12 @@ export default {
     method: "post",
     url: "/v2/user/reportReasonList",
     glbUrl: "/v2/user/reportCauseSet",
+  },
+  //社区举报
+  communityReport: {
+    method: "post",
+    url: "/v1/shequ/report",
+    glbUrl: "/v1/shequ/report",
   },
   // 群公告列表
   getGroupNotice: {
@@ -244,6 +250,12 @@ export default {
     method: "post",
     url: '/v1/upload/uploadPrivateChatFile',
     glbUrl: '/v1/upload/transmitFileOfPrivate',
+  },
+  //上传文件
+  createCommunityFileAuth: {
+    method: "post",
+    url: '/v1/upload/createCommunityFileAuth',
+    glbUrl: '/v1/upload/createCommunityFileAuth',
   },
 
   // 创建上传文件签名, 获取上传地址,进行上传
@@ -587,5 +599,42 @@ export default {
     method: 'post',
     url: '/v1/voice/heartbeat',
     glbUrl: '/v1/voice/heartbeat'
+  },
+  // 获取社区列表
+  getJoinCommunity: {
+    method: 'get',
+    url: '/community/getJoinCommunity',
+    glbUrl: '/community/getJoinCommunity'
+  },
+  // 群组绑定社区
+  groupBindCommunity: {
+    method: 'post',
+    url: '/community/groupBindCommunity',
+    glbUrl: '/community/groupBindCommunity'
+  },
+  // 群组解绑社区
+  groupUnBindCommunity: {
+    method: 'post',
+    url: '/community/groupUnBindCommunity',
+    glbUrl: '/community/groupUnBindCommunity'
+  },
+  // 撤回申请绑定社区
+  revokeBindingCommunity: {
+    method: 'post',
+    url: '/v1/group/revokeBinding',
+    glbUrl: '/v1/group/revokeBinding'
+  },
+  // 社区管理员删除帖子
+  deleteCommunityPost: {
+    method: 'post',
+    url: '/v1/shequ/deleteByAdmin',
+    glbUrl: '/v1/shequ/deleteByAdmin'
+  },
+  
+  // 标记广告
+  markAdvertisement: {
+    method: 'post',
+    url: '/v1/shequ/operationAdSignage',
+    glbUrl: '/v1/shequ/operationAdSignage'
   }
 };

@@ -59,7 +59,6 @@ import {
 import { useOnline } from "@/store/store";
 import useTranslate from "@/hook/useTranslate";
 import AddFriendReqDialog from "@/components/addFriendReqDialog.vue";
-import { debounce } from "@/common/utils";
 
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline;
@@ -70,7 +69,7 @@ const nowGroup = computed(() => chatStore.nowGroup);
 const chatHistoryloading = ref(false);
 
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
 const groupNameInputRef = ref(null);
 
 //窗口可拖动
@@ -141,6 +140,7 @@ const sessionGG = async (nowSession) => {
         userId: userInfo.id,
         groupId: nowSession.thirdID,
       };
+
       try {
         // 获取群详情
         const groupInfo = await apiController.request(
@@ -244,6 +244,163 @@ const noDrawerTransition = ref(false);
 const searchGroupName = ref("");
 const moredrawerObj = ref({});
 const typeShow = ref(false); //群好友列表展开收缩状态
+
+const communityInfo = computed(() => {
+  return {
+    communityId: moredrawerObj.value.communityId,
+    auditStatus: moredrawerObj.value.auditStatus,
+    communityName: moredrawerObj.value.communityName,
+  };
+});
+const communityActionLoading = ref(false);
+// auditStatus：0-待审核 1-审核通过已绑定 2-审核拒绝 3-已解绑
+const hasCommunityBound = computed(() => communityInfo.value.auditStatus === 1);
+const isCommunityPending = computed(() => communityInfo.value.auditStatus === 0);
+const communityDisplayName = computed(() =>{
+   const status = communityInfo.value.auditStatus;
+   let name = communityInfo.value.communityName
+   if(status===1){
+    return name
+   }
+   
+  return getI18nPath("noBindRelation")
+}
+
+);
+// 按钮文案：0-撤销 1-解绑 2/3-绑定
+const communityButtonText = computed(() => {
+  const status = communityInfo.value.auditStatus;
+  if (status === 0) {
+    return getI18nPath("communityRevoke");
+  }
+  if (status === 1) {
+    return getI18nPath("communityUnbind");
+  }
+  return getI18nPath("communityBind");
+});
+
+const getCommunityIdFromSource = (source = {}) => {
+  return (
+    source?.communityId ??
+    null
+  );
+};
+
+const openCommunitySelect = () => {
+  if (!nowSession.value || nowSession.value.thirdType !== 1) return;
+  ipcRenderer.send("open-community-select-window", {
+    groupId: nowSession.value.thirdID,
+  });
+};
+
+const bindCommunity = async (payload = {}) => {
+  const targetId = getCommunityIdFromSource(payload);
+  if (!targetId) return;
+  if (!nowSession.value || nowSession.value.thirdType !== 1) return;
+  if (communityActionLoading.value) return;
+  communityActionLoading.value = true;
+  try {
+    const params = {
+      groupId: nowSession.value.thirdID,
+      communityId: targetId,
+      applyReason: payload.reason,
+    };
+    const res = await useAsyncData("groupBindCommunity", params);
+    if (res && res.resultCode == 200) {
+      createMessage(getI18nPath("communityBindSuccess"));
+      refreshMoredrawerObj();
+    } else {
+     createMessage(code2Translate(res?.resultCode,getI18nPath("communityOperateFailed")))
+    }
+  } catch (error) {
+    console.error("groupBindCommunity error", error);
+    createMessage(getI18nPath("communityOperateFailed"));
+  } finally {
+    communityActionLoading.value = false;
+  }
+};
+
+const unbindCommunity = async () => {
+  if (!nowSession.value || nowSession.value.thirdType !== 1) {
+    return;
+  }
+  if (communityActionLoading.value) return;
+  communityActionLoading.value = true;
+
+  try {
+    const params = {
+      groupId: nowSession.value.thirdID,
+      communityId: communityInfo.value.communityId
+    };
+    const res = await useAsyncData("groupUnBindCommunity", params);
+    if (res && res.resultCode == 200) {
+      createMessage(getI18nPath("communityUnbindSuccess"));
+      refreshMoredrawerObj();
+    } else {
+      createMessage(code2Translate(res?.resultCode,getI18nPath("communityOperateFailed")))
+    }
+  } catch (error) {
+    console.error("groupBindCommunity unbind error", error);
+    createMessage(getI18nPath("communityOperateFailed"));
+  } finally {
+    communityActionLoading.value = false;
+  }
+};
+const revokeBindingCommunity = async () => {
+  if (!nowSession.value || nowSession.value.thirdType !== 1) {
+    return;
+  }
+  if (communityActionLoading.value) return;
+  communityActionLoading.value = true;
+
+  try {
+    const params = {
+      groupId: nowSession.value.thirdID,
+      communityId: communityInfo.value.communityId
+    };
+    const res = await useAsyncData("revokeBindingCommunity", params);
+    if (res && res.resultCode == 200) {
+      createMessage(getI18nPath("communityRevokeSuccess"));
+      refreshMoredrawerObj();
+    } else {
+      createMessage(code2Translate(res?.resultCode,getI18nPath("communityOperateFailed")))
+    }
+  } catch (error) {
+    console.error("groupBindCommunity revokeBinding error", error);
+    createMessage(getI18nPath("communityOperateFailed"));
+  } finally {
+    communityActionLoading.value = false;
+  }
+};
+const handleCommunityButtonClick = () => {
+  if (communityActionLoading.value) return;
+  const status = communityInfo.value.auditStatus;
+  // 1 已绑定：走解绑
+  if (status === 1) {
+    unbindCommunity();
+  } else if (status === 0) {
+    revokeBindingCommunity();
+  } else {
+    // 2/3 或其它：视为未绑定，走绑定流程
+    openCommunitySelect();
+  }
+};
+
+const communitySelectedHandler = (_, payload) => {
+  bindCommunity(payload || {});
+};
+// 刷新群信息
+const refreshMoredrawerObj= async () => {
+  const userInfo = await getUserInfo();
+  const reData = {
+      userId: userInfo.id,
+      groupId: nowSession.value.thirdID,
+    };
+    const res = await useAsyncData("simpleGroupInfo", reData);
+    if (res.resultCode == 200) {
+       Object.assign(moredrawerObj.value, res.content?.groupInfo);
+    }
+  }
 
 const userInfoMsg = ref({});
 const groupDetails = ref(false); // 如果不在群主内展示只展示群主名称及删除群聊按钮
@@ -1550,10 +1707,12 @@ const handleClickOutside = (event) => {
 };
 onMounted(() => {
   document.addEventListener("click", handleClickOutside);
+  ipcRenderer.on("community-selected", communitySelectedHandler);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
+  ipcRenderer.removeListener("community-selected", communitySelectedHandler);
 });
 
 const handleCreateGroup = () => {
@@ -1937,6 +2096,31 @@ const handleAddFriend = () => {
                 <!-- 群组名称部分 -->
                 <template v-if="!showMoreLoading">
                   <div
+                    v-if="
+                      nowSession.thirdType === 1 && moredrawerObj.isGroupMaster
+                    "
+                    class="community-bind"
+                  >
+                    <p class="top-box-title">
+                        {{ getI18nPath("groupCommunity") }}
+                    </p>
+                    <div class="community-bind-row">
+                      <p class="community-bind-name" :class="{ 'no-bind-relation': !hasCommunityBound }">
+                        {{ communityDisplayName }}
+                        <el-tag round v-if="isCommunityPending">{{ getI18nPath("communityPending") }}</el-tag>
+                      </p>
+                      <el-link
+                        underline="never"
+                        class="community-bind-btn"
+                        :loading="communityActionLoading"
+                        @click="handleCommunityButtonClick"
+                        
+                      >
+                        {{ communityButtonText }}
+                      </el-link>
+                    </div>
+                  </div>
+                  <div
                     v-if="nowSession.thirdType === 1"
                     class="groupNameContainer"
                   >
@@ -1991,11 +2175,11 @@ const handleAddFriend = () => {
                       </p>
                       <p
                         class="top-box-content"
-                        v-if="!moredrawerObj.groupNoticeLog.noticeContent"
+                        v-if="moredrawerObj.groupNoticeLog&&!moredrawerObj.groupNoticeLog.noticeContent"
                       >
                         {{ getI18nPath("ownerNotSet") }}
                       </p>
-                      <p class="top-box-content" v-else>
+                      <p class="top-box-content" v-else-if="moredrawerObj.groupNoticeLog">
                         {{
                           moredrawerObj.groupNoticeLog.noticeContent.replace(
                             /\\n/g,
@@ -2615,6 +2799,41 @@ const handleAddFriend = () => {
             width: 20px;
             height: 20px;
           }
+        }
+        .community-bind {
+          display: block;
+          .top-box-title{
+            font-size: calc(var(--global-font-size) * 0.875);
+            color: #191919;
+            margin-bottom: 10px;
+          }
+        }
+        .community-bind-row {
+          width: 100%;
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          max-width: 100%;
+          .community-bind-name {
+            user-select: text;
+            color: #409eff;
+            flex: 1;
+            white-space: nowrap;
+            /* 确保文本在一行内显示 */
+            overflow: hidden;
+            /* 超出部分隐藏 */
+            text-overflow: ellipsis;
+            /* 使用省略号表示文本溢出 */
+          }
+          .no-bind-relation {
+            color: #7f7f7f;
+          }
+        }
+        .community-bind-btn {
+          padding: 0 8px;
+          color: #409eff;
+          font-size: 14px;
         }
         .groupNameContainer {
           display: block;

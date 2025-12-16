@@ -1,0 +1,246 @@
+<template>
+  <div class="community-window">
+    <div class="toolbar"></div>
+    <!-- iframe 容器 -->
+    <div class="iframe-container">
+      <iframe
+        :key="iframeKey"
+        ref="communityIframe"
+        :src="iframeUrl"
+        :class="['community-iframe', { 'community-iframe--visible': iframeReady }]"
+        frameborder="0"
+        allowfullscreen
+        @load="onIframeLoad"
+        @error="onIframeError"
+      ></iframe>
+      
+      <!-- 加载状态 -->
+      <div v-if="loading" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">加载中...</div>
+      </div>
+      
+      <!-- 错误状态 -->
+      <div v-if="error" class="error-overlay">
+        <div class="error-content">
+          <div class="error-icon">⚠️</div>
+          <div class="error-text">{{ error }}</div>
+          <button class="retry-button" @click="retryLoad">重试</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
+import { useRoute } from 'vue-router';
+const route = useRoute();
+const communityIframe = ref(null);
+const loading = ref(true);
+const error = ref(null);
+const baseUrl = `${import.meta.env.VITE_THIRD_PARTY_BASE_URL}admin`;
+const resolveTargetUrl = () => route.query.url || baseUrl;
+const iframeUrl = ref(resolveTargetUrl());
+const iframeReady = ref(false);
+const iframeKey = ref(0);
+
+const warmupConnection = (targetUrl) => {
+  try {
+    const origin = new URL(targetUrl).origin;
+    ['preconnect', 'dns-prefetch'].forEach((rel) => {
+      if (!document.head.querySelector(`link[rel="${rel}"][href="${origin}"]`)) {
+        const link = document.createElement('link');
+        link.rel = rel;
+        link.href = origin;
+        document.head.appendChild(link);
+      }
+    });
+  } catch (err) {
+    if (import.meta.env.DEV) {
+      console.warn('Warmup connection failed:', err);
+    }
+  }
+};
+
+// iframe 加载完成
+const onIframeLoad = () => {
+  loading.value = false;
+  error.value = null;
+  iframeReady.value = true;
+};
+
+// iframe 加载错误
+const onIframeError = () => {
+  loading.value = false;
+  error.value = '页面加载失败，请检查网络连接';
+  iframeReady.value = false;
+};
+
+// 重试加载
+const retryLoad = () => {
+  loading.value = true;
+  error.value = null;
+  iframeReady.value = false;
+  if (communityIframe.value && iframeUrl.value) {
+    iframeKey.value += 1;
+    warmupConnection(iframeUrl.value);
+  }
+};
+
+watch(
+  () => route.query.url,
+  (newUrl) => {
+    const nextUrl = newUrl || baseUrl;
+    if (nextUrl !== iframeUrl.value) {
+      loading.value = true;
+      error.value = null;
+      iframeReady.value = false;
+      iframeUrl.value = nextUrl;
+      iframeKey.value += 1;
+      warmupConnection(nextUrl);
+    }
+  }
+);
+
+onMounted(async () => {
+  warmupConnection(iframeUrl.value);
+});
+
+onBeforeUnmount(() => {
+  // 清理工作
+  loading.value = false;
+  error.value = null;
+});
+</script>
+
+<style scoped lang="less">
+.community-window {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+
+  .toolbar {
+    width: 100%;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    -webkit-app-region: drag;
+    background: transparent;
+    border-bottom: 1px solid #e6e6e6;
+    z-index: 10;
+  }
+
+  .iframe-container {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    .community-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.35s ease-in-out;
+      background: linear-gradient(180deg, #f3f6fb 0%, #e7ecf4 100%);
+      will-change: opacity;
+
+      &.community-iframe--visible {
+        opacity: 1;
+      }
+    }
+
+    .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(245, 248, 253, 0.95) 0%, rgba(238, 243, 250, 0.98) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+      transition: opacity 0.3s ease;
+
+      .loading-spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid rgba(52, 152, 219, 0.85);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      .loading-text {
+        margin-top: 16px;
+        font-size: 14px;
+        color: #4c5a67;
+        letter-spacing: 0.4px;
+      }
+    }
+
+    .error-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+
+      .error-content {
+        text-align: center;
+        padding: 20px;
+
+        .error-icon {
+          font-size: 48px;
+          margin-bottom: 16px;
+        }
+
+        .error-text {
+          font-size: 16px;
+          color: #666;
+          margin-bottom: 20px;
+        }
+
+        .retry-button {
+          padding: 8px 24px;
+          background: #3498db;
+          color: #fff;
+          border: none;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 14px;
+          transition: background 0.3s;
+
+          &:hover {
+            background: #2980b9;
+          }
+        }
+      }
+    }
+  }
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+</style>
+

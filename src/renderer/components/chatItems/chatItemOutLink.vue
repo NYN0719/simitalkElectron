@@ -69,7 +69,21 @@ const handleOutLinkClick = (event) => {
     return null;
   }
   if(parseMsgContent.value.content){
-    window.open(parseMsgContent.value.content, '_blank');
+    // 检查是否是社区H5链接（测试环境localhost或生产环境simitalk.top）
+    const url = parseMsgContent.value.content;
+    const isLocalH5 = (url.includes('localhost') || url.includes('simitalk.top')) && 
+                      (url.includes('/articledetail/') || url.includes('articledetail/'));
+    
+    if (isLocalH5 && window.thirdPartyAPI && window.thirdPartyAPI.openH5DetailWindow) {
+      // 如果是本地H5链接，使用Electron窗口打开
+      window.thirdPartyAPI.openH5DetailWindow({
+        url: url,
+        title: parseMsgContent.value.name
+      });
+    } else {
+      // 其他链接使用默认浏览器打开
+      window.open(url, '_blank');
+    }
   }
 };
 const handleLogoError = () => {
@@ -115,6 +129,7 @@ const handleLogoError = () => {
         word-break: break-all;
         display: -webkit-box;
         -webkit-line-clamp:2;
+        line-clamp: 3;
         -webkit-box-orient: vertical;
         line-height: 17px;
         font-size: 14px;

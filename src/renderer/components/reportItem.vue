@@ -59,30 +59,144 @@ const getReportList = async () => {
   reportList.value = reportReasonRes.content.data;
 };
 getReportList();
+
+// 子社区举报原因映射表
+const reasonIdList = [
+  {
+    name: '赌博',
+    value: 1,
+  },
+  {
+    name: '色情低俗',
+    value: 2,
+  },
+  {
+    name: '政治谣言',
+    value: 3,
+  },
+  {
+    name: '暴恐血腥',
+    value: 4,
+  },
+  {
+    name: '违法犯罪及违禁品',
+    value: 5,
+  },
+  {
+    name: '传播谣言信息',
+    value: 6,
+  },
+  {
+    name: '欺诈',
+    value: 7,
+  },
+  {
+    name: '骚扰',
+    value: 8,
+  },
+  {
+    name: '其他行为',
+    value: 9,
+  },
+];
+
 const submit = async () => {
   loading.value = true;
   try {
-    const data = {
-      articleType: props.nowSession.thirdType == 0 ? "3" : "4", // 举报类型 0 社区 1 博客 2评论 3 用户 4群组
-      reportTitle: reportName.value, // 举报标题
-      reportReason: textarea.value, // 举报原因
-      reportImages: imgList.value, // 举报的图片
-      byReportUser:
-        props.nowSession.thirdType == 0 ? props.nowSession.thirdID : "", //被举报的用户ID
-      byReportGroup:
-        props.nowSession.thirdType == 1 ? props.nowSession.thirdID : "", // 被举报的群组id
+    let data = {
+      articleType: props.nowSession.thirdType == 2 ? "0" : (props.nowSession.thirdType == 0 ? "3" : "4"), // 举报类型 0 社区 1 博客 2评论 3 用户 4群组
+      extendReason: textarea.value, // 扩展举报原因
+      fileUrl: imgList.value, // 举报的图片
     };
+    
+    // 根据举报类型添加对应的ID字段
+    if (props.nowSession.thirdType == 2) {
+      // 社区内容举报
+      data.articleId = props.nowSession.thirdID;
+      // 如果是子社区帖子，添加 communityId 和 reasonId
+      if (props.nowSession.isSubCommunity && props.nowSession.communityId) {
+        data.communityId = props.nowSession.communityId;
+        // 根据选择的举报标题映射 reasonId
+        const reasonItem = reasonIdList.find(item => item.name === reportName.value);
+        if (reasonItem) {
+          data.reasonId = reasonItem.value;
+        }
+      }
+    } else if (props.nowSession.thirdType == 0) {
+      // 用户举报
+      data.byReportUser = props.nowSession.thirdID;
+    } else if (props.nowSession.thirdType == 1) {
+      // 群组举报
+      data.byReportGroup = props.nowSession.thirdID;
+    }
+    
     if (imgList.value.length == 0) {
-      delete data.reportImages;
+      delete data.fileUrl;
     }
-    if(props.thirdType == 0){
-      delete data.byReportGroup;
+    // 只返回响应数据，不调用API
+    if(props.nowSession.onlyReponseData){
+      const reasonItem = reasonIdList.find(item => item.name === reportName.value);
+      if (reasonItem) {
+        data.reasonId = reasonItem.value;
+      }
+      window.api.dispatchRendererMessage({
+        channel: 'report-window-response',
+        payload: JSON.parse(JSON.stringify(data)),
+        target: { name: 'third-party-admin' },
+        includeSender: false,
+        fallbackToMain: true,
+      });
+      cancle();
+      return
     }
-    if(props.thirdType == 1){
-      delete data.byReportUser;
+    // 根据不同场景选择对应的接口
+    let apiName;
+    if (props.nowSession.thirdType == 2 && props.nowSession.isSubCommunity) {
+      // 子社区帖子举报 - 使用子社区举报接口
+      apiName = "communityReport";
+    } else if (props.nowSession.isAdminDelete) {
+      // 管理员删帖 - 重新构建参数
+      const reasonItem = reasonIdList.find(item => item.name === reportName.value);
+      data = {
+        communityId: props.nowSession.communityId, // 子社区ID
+        articleId: props.nowSession.thirdID, // 帖子ID
+        extandReason: textarea.value, // 举报理由
+        reasonId: reasonItem ? reasonItem.value : null // 举报原因ID
+      };
+      // 如果上传了图片，添加 fileUrl 参数
+      if (imgList.value.length > 0) {
+        data.fileUrl = imgList.value;
+      }
+      apiName = "deleteCommunityPost";
+    } else if (props.nowSession.isMarkAd) {
+      // 标记广告 - 重新构建参数
+      const reasonItem = reasonIdList.find(item => item.name === reportName.value);
+      data = {
+        communityId: props.nowSession.communityId, // 子社区ID
+        reasonId: reasonItem ? reasonItem.value : null, // 举报原因ID
+        articleId: props.nowSession.thirdID, // 帖子ID
+        extendReason: textarea.value, // 举报理由
+        type: 'setAdSignage', // 标记广告
+      };
+      // 如果上传了图片，添加 fileUrl 参数
+      if (imgList.value.length > 0) {
+        data.fileUrl = imgList.value;
+      }
+      apiName = "markAdvertisement";
+    } else {
+      // 默认举报接口 - 包含社区帖子、用户、群组
+      apiName = "addReport";
     }
-    const reportRes = await useAsyncData("addReport", data);
-    if (reportRes.resultCode == 200) {
+    
+    let reportRes;
+    try {
+      reportRes = await useAsyncData(apiName, data);
+    } catch (apiError) {
+      createMessage('网络请求失败，请检查网络连接');
+      return;
+    }
+    
+    if (reportRes && reportRes.resultCode == 200) {
       createMessage(getI18nPath("reportSuccess"));
       // 成功时延迟3秒关闭窗口，让用户看到成功提示
       setTimeout(() => {
@@ -92,9 +206,11 @@ const submit = async () => {
         imgList.value = [];
         reportIndex.value = null;
       }, 2000);
-    } else {
+    } else if (reportRes && reportRes.resultDesc) {
       createMessage(reportRes.resultDesc);
       // 失败时不自动关闭窗口，让用户重试
+    } else {
+      createMessage('提交失败，请重试');
     }
   } catch (error) {
     console.error('举报提交失败:', error);
@@ -116,6 +232,7 @@ const handleRemove = async (response) => {
     imgList.value.splice(index, 1);
   }
 };
+
 const dialogVisible = ref(false);
 const dialogImageUrl = ref("");
 const handlepreview = async (response) => {
@@ -190,7 +307,7 @@ onMounted(async () => {
         {{ loading ? getI18nPath("submitting") : getI18nPath("confirm") }}
       </el-button>
     </div>
-    <el-dialog v-model="dialogVisible">
+    <el-dialog v-model="dialogVisible" width="80%">
       <div class="dialogImg">
         <img w-full :src="dialogImageUrl" alt="Preview Image" />
       </div>

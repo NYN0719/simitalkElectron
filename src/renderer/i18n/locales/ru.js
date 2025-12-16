@@ -718,6 +718,13 @@ export default {
             deleteGroup:'Удалить группу',
             deletePeople:'Удалить',
             groupManagement: 'Управление группой',
+            groupCommunity: "Сообщество",
+            communityBind: "Привязать",
+            communityUnbind: "Отвязать",
+            communityUnbound: "Не привязано",
+            communityBindSuccess: "Заявка на привязку выполнена успешно",
+            communityUnbindSuccess: "Привязка снята",
+            communityOperateFailed: "Не удалось выполнить операцию",
             inviteConfirmation: 'Подтверждение приглашения',
             groupSettings: 'Настройки управления группой',
             muteManagement: 'Управление блокировкой',
@@ -728,6 +735,10 @@ export default {
             cancel:'Отмена',
             createGroup: "Начать групповой чат",
             addFriend: "Добавить друга",
+            communityRevoke: "Отменить",
+            noBindRelation: "Нет связей",
+            communityPending: "В ожидании",
+            communityRevokeSuccess: "Отмена привязки успешно",
           },
           MultiSelectBar: {
             choseMsgTips: "Пожалуйста, выберите хотя бы одно сообщение",
@@ -767,6 +778,7 @@ export default {
             confirm: "Подтвердить",
             reportReasonTips: "Пожалуйста, заполните подробную причину жалобы (2-1000 символов)",
             submitting: "Отправка...",
+            singleImageLimit: "Можно загрузить только одно изображение",
           },
           SaveFileDialog: {
             title: "Подсказка",
@@ -1184,7 +1196,13 @@ export default {
               pwdNotMatch:'Пароли не совпадают',
               loginPwd:'Вход по паролю',
               back:'Вернуться на предыдущую страницу',
-              noFixPhone:'Текущий номер телефона нельзя изменить'
+              noFixPhone:'Текущий номер телефона нельзя изменить',
+              community: "Сообщество",
+              guestMode: "Гостевой режим",
+              communityOpenError: "Не удалось открыть сообщество",
+              adminModule: "Модуль администрирования",
+              adminModuleError: "Не удалось открыть модуль администрирования",
+              authRequired: "Пожалуйста, сначала войдите"
             },
           },
           searchWindow: {
@@ -1420,6 +1438,8 @@ export default {
         },
         reportNoticeWindow: {
           title: "Пожаловки",
+          blackTitle: "Добавить в черный список",
+          deleteCommunityUserTitle: "Управление участниками",
         },
         newMessageManageWindow: {
           title: "Настройки приветствия",
@@ -1451,6 +1471,17 @@ export default {
           copySuccess: "Копирование прошло успешно",
           copyFailed: "Не удалось скопировать",
           noContentTips: "Приветственное сообщение пока пусто, добавьте сейчас!",
+        },
+        communityList: {
+          title: "Выбор сообщества",
+          memberCountSuffix: "членов",
+          communityIntroPrefix: "Описание сообщества:",
+          applyReasonLabel: "Причина заявки",
+          applyReasonPlaceholder: "Введите причину заявки",
+          applyReasonRequired: "Введите причину заявки",
+          bindTip: "После заявки на привязку сообщество должно подтвердить заявку",
+          cancel: "Отмена",
+          submit: "Подтвердить",
         },
       },
       composables: {

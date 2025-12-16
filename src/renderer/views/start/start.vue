@@ -226,6 +226,14 @@ const onLogin = async () => {
       });
       localStorage.setItem("phoneNumber", loginUsername.value);
       localStorage.setItem("countryCode", schemaPopoverData.default);
+      
+      // 登录成功后，如果社区窗口已打开，更新其模式
+      try {
+        await ipcRenderer.invoke('update-community-window-mode');
+      } catch (error) {
+        console.error('更新社区窗口模式失败:', error);
+      }
+      
       loading.value = false;
     } else {
       const { resultCode, resultDesc } = loginObj;
@@ -542,6 +550,20 @@ onMounted(() => {});
 const viewClick = () => {
   ipcRenderer.send("open-log-folder");
 };
+
+// 打开社区窗口（游客模式）
+const openCommunity = async () => {
+  try {
+    const result = await ipcRenderer.invoke('open-community-window');
+    if (!result.success) {
+      createMessage('error', result.error || getI18nPath('communityOpenError'));
+    }
+  } catch (error) {
+    console.error('打开社区失败:', error);
+    createMessage('error', getI18nPath('communityOpenError'));
+  }
+};
+
 const version = ref("1.0.0");
 const versionName = ref("");
 const getVersion = async () => {
@@ -826,7 +848,12 @@ const onCheckAccountExist = async (phone, countryCode) => {
               </button>
             </div>
           </vue3-country-intl>
-          <p class="box-title">{{ getI18nPath("loginNumber") }}</p>
+          <div class="login-title-container">
+            <p class="box-title">{{ getI18nPath("loginNumber") }}</p>
+            <span class="guest-mode-btn" @click="openCommunity">
+              {{ getI18nPath("guestMode") }}
+            </span>
+          </div>
           <input
             type="text"
             :placeholder="getI18nPath('account')"
@@ -1405,11 +1432,35 @@ const onCheckAccountExist = async (phone, countryCode) => {
       flex-direction: column;
       align-items: center;
       position: relative;
+      .login-title-container {
+        position: relative;
+        width: 100%;
+        margin-bottom: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
       .box-title {
         font-weight: 500;
         font-size: calc(var(--global-font-size) * 1.125);
         color: #1a1a1a;
-        margin-bottom: 36px;
+        margin-bottom: 0;
+      }
+      .guest-mode-btn {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: PingFang SC;
+        font-weight: 400;
+        font-size: calc(var(--global-font-size) * 0.875);
+        color: #3D8AF5;
+        cursor: pointer;
+        user-select: none;
+        transition: color 0.3s;
+      }
+      .guest-mode-btn:hover {
+        color: #2d6fd1;
       }
       .input-box {
         display: flex;
@@ -1672,6 +1723,26 @@ width: 100%;
   font-weight: 500;
   font-size: calc(var(--global-font-size) * 1.125);
   color: #FFFFFF;
+}
+.community-btn{
+  background: #FFFFFF;
+  border: 1px solid #3D8AF5;
+  border-radius: 23px;
+  width: 288px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-bottom: 25px;
+
+  font-family: PingFang SC;
+  font-weight: 500;
+  font-size: calc(var(--global-font-size) * 1.125);
+  color: #3D8AF5;
+}
+.community-btn:hover{
+  background: #F0F7FF;
 }
  .code-tips{
    margin-top: -40px;

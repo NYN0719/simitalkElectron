@@ -269,6 +269,12 @@ function getAddGroupMsg(){
   
   // console.log('getAddGroupMsg 原始数据:', data); //群聊确认通过的相关代码
   
+  // 检查是否是通过推荐加入的特殊消息
+  if (data.content === "您通过推荐加入群聊" || 
+      (data.messageBody && data.messageBody.content === "您通过推荐加入群聊")) {
+    return "您通过推荐加入群聊";
+  }
+  
   // 由于 pushDataChat 会将 msgContent 解析后展开到顶层，
   // 所以 joinGroupMessage 可能在顶层，也可能在嵌套结构中
   let joinGroupMessage = data.joinGroupMessage;

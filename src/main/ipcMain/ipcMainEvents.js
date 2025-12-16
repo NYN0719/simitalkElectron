@@ -415,6 +415,77 @@ ipcMain.on("messageToMain", (e, data) => {
     notifyRenderer(data.type,data?.data);
   }
 });
+ipcMain.on("dispatch-renderer-message", (event, message) => {
+  const {
+    channel,
+    payload,
+    target = {},
+    broadcast = false,
+    includeSender = false,
+    fallbackToMain = true,
+  } = message || {};
+
+  if (!channel) {
+    console.warn("dispatch-renderer-message requires a channel", message);
+    return;
+  }
+
+  const delivered = new Set();
+  const sendToWebContents = (webContents) => {
+    if (!webContents || webContents.isDestroyed()) return;
+    if (delivered.has(webContents.id)) return;
+    delivered.add(webContents.id);
+    webContents.send(channel, payload);
+  };
+
+  if (broadcast) {
+    BrowserWindow.getAllWindows().forEach((win) => {
+      if (win && !win.isDestroyed()) {
+        sendToWebContents(win.webContents);
+      }
+    });
+  } else {
+    const { name, id } = target;
+
+    if (name) {
+      const names = Array.isArray(name) ? name : [name];
+      names.forEach((windowName) => {
+        if (windowName === "main" || windowName === "myWindow") {
+          if (myWindow && !myWindow.isDestroyed()) {
+            sendToWebContents(myWindow.webContents);
+          }
+          return;
+        }
+        const win = windowManager.getWindow(windowName);
+        if (win && !win.isDestroyed()) {
+          sendToWebContents(win.webContents);
+        }
+      });
+    }
+
+    if (typeof id !== "undefined") {
+      const ids = Array.isArray(id) ? id : [id];
+      ids.forEach((windowId) => {
+        const numericId = Number(windowId);
+        if (Number.isNaN(numericId)) return;
+        const win = BrowserWindow.fromId(numericId);
+        if (win && !win.isDestroyed()) {
+          sendToWebContents(win.webContents);
+        }
+      });
+    }
+  }
+
+  if (includeSender) {
+    sendToWebContents(event.sender);
+  }
+
+  if (delivered.size === 0 && fallbackToMain) {
+    if (myWindow && !myWindow.isDestroyed()) {
+      sendToWebContents(myWindow.webContents);
+    }
+  }
+});
 ipcMain.on("sendMessageToWindowByName", (e, data) => {
   if(!data.name || !data.data || !data.data.type) return;
   console.log("sendMessageToWindowByName",data);
@@ -633,6 +704,48 @@ ipcMain.handle('download-private-file', async (event, url) => {
   await fileSliceDownloader.start();
   const localUrl = fileSliceDownloader.getDownloadLocalPath();
   return localUrl;
+});
+
+// 监听从社区H5跳转到群聊的请求
+ipcMain.on("navigate-to-group-chat", (event, data) => {
+  const { groupId } = data;
+  
+  if (!groupId) {
+    return;
+  }
+  
+  // 获取主窗口
+  const mainWindow = windowManager.getMainWindow();
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    // 激活主窗口
+    if (mainWindow.isMinimized()) {
+      mainWindow.restore();
+    }
+    if (!mainWindow.isVisible()) {
+      mainWindow.show();
+    }
+    mainWindow.focus();
+    
+    // 发送群聊跳转消息到主窗口
+    mainWindow.webContents.send('switch-to-group-chat', {
+      groupId: groupId
+    });
+  }
+});
+
+// 监听发送加入群聊消息的请求
+ipcMain.on("send-join-group-message", async (event, messageData) => {
+  try {
+    // 导入socket发送函数和消息处理函数
+    const { sendMsg } = await import('../socket/index.js');
+    const { handleAddGroup } = await import('../handleMessage/index.js');
+    // 发送socket消息
+    sendMsg(messageData);
+    // 处理本地消息存储和显示
+    await handleAddGroup(messageData, false);
+  } catch (error) {
+    console.error('发送加入群聊消息失败:', error);
+  }
 });
 
 export {

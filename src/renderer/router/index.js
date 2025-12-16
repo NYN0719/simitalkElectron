@@ -10,6 +10,9 @@ import ChatMessagesPreview from '@/views/ChatMessagesPreview.vue';
 import TrayHover from '@/views/TrayHover.vue';
 import groupNameCard from '@/views/groupNameCard.vue';
 import SystemNoticeInfo from '@/views/systemNoticeInfo.vue';
+import Community from '@/views/community.vue';
+import CommunityManage from '@/views/communityManage.vue';
+import CommunityList from '@/views/communityList.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
 	{ path: '/login', name: 'login', component: Start, exact: true },
@@ -112,11 +115,37 @@ const routes = [
 		component: () => import('@/views/reportNoticeWindow.vue'),
 		exact: true
 	},
+	// H5转发窗口
+	{
+		path: '/h5Forward',
+		name: 'H5Forward',
+		component: () => import('@/views/h5ForwardWindow.vue'),
+		exact: true
+	},
 	// 新消息管理窗口路由
 	{
 		path: '/newMessageManage',
 		name: 'NewMessageManage',
 		component: () => import('@/views/newMessageManageWindow.vue'),
+		exact: true
+	},
+	// 社区页面路由
+	{
+		path: '/community',
+		name: 'Community',
+		component: Community,
+		exact: true
+	},
+	{
+		path: '/communityManage',
+		name: 'CommunityManage',
+		component: CommunityManage,
+		exact: true
+	},
+	{
+		path: '/communityList',
+		name: 'CommunityList',
+		component: CommunityList,
 		exact: true
 	},
 ]

@@ -1,4 +1,4 @@
-const { BrowserWindow, screen } = require("electron");
+const { BrowserWindow, screen, shell } = require("electron");
 const path = require("path");
 const { join } = require("path");
 import { is } from "@electron-toolkit/utils";
@@ -9,6 +9,7 @@ class WindowManager {
   constructor() {
     this.windows = new Map();
     this.mainWindow = myWindow; // 存储主窗口引用
+    this.preloadedWindows = new Map();
   }
 
   /**
@@ -20,6 +21,14 @@ class WindowManager {
   }
 
   /**
+   * 获取主窗口引用，h5进群需要
+   * @returns {BrowserWindow|null} 主窗口实例或null
+   */
+  getMainWindow() {
+    return this.mainWindow;
+  }
+
+  /**
    * 创建一个新窗口
    * @param {string} name - 窗口唯一标识名
    * @param {Object} options - 窗口配置选项
@@ -27,26 +36,55 @@ class WindowManager {
    * @param {Object} query - URL查询参数
    * @returns {BrowserWindow} 返回创建的窗口实例
    */
-  createWindow(name, options = {}, routePath = "", query = {}) {
-    const queryString = Object.keys(query)
-      .map((key) => `${key}=${encodeURIComponent(query[key])}`)
-      .join("&");
+  createWindow(
+    name,
+    options = {},
+    routePath = "",
+    query = {},
+    customUrl = "",
+    extra = {}
+  ) {
+    const {
+      fromPool = false,
+      showOnReady = !fromPool,
+      reusePreloaded = !fromPool,
+      registerWindow = !fromPool,
+      openDevTools = is.dev && !fromPool,
+    } = extra;
 
-    let url = `${process.env["ELECTRON_RENDERER_URL"]}/#/${routePath}?${queryString}`;
+    const hasQuery = query && Object.keys(query).length > 0;
+    const queryString = hasQuery
+      ? Object.keys(query)
+          .map((key) => `${key}=${encodeURIComponent(query[key])}`)
+          .join("&")
+      : "";
+
+    let url = `${process.env["ELECTRON_RENDERER_URL"]}/#/${routePath}${
+      hasQuery ? `?${queryString}` : ""
+    }`;
     // 构建完整URL
-    if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
-      url = `${process.env["ELECTRON_RENDERER_URL"]}/#/${routePath}?${queryString}`;
+    if (customUrl) {
+      url = customUrl;
+    } else if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
+      url = `${process.env["ELECTRON_RENDERER_URL"]}/#/${routePath}${
+        hasQuery ? `?${queryString}` : ""
+      }`;
     } else {
-      url = `file://${path.join(__dirname, "../renderer/index.html")}#/${routePath}?${queryString}`;
+      url = `file://${path.join(__dirname, "../renderer/index.html")}#/${routePath}${
+        hasQuery ? `?${queryString}` : ""
+      }`;
     }
     // 如果窗口已存在，激活并返回
-    if (this.windows.has(name)) {
+    if (!fromPool && this.windows.has(name)) {
       const existingWindow = this.windows.get(name);
       if (!existingWindow.isDestroyed()) {
         // 重置窗口大小
         existingWindow.setSize(options.width, options.height);
-        // 设置新的url
+       if (customUrl) {
+        existingWindow.webContents.send("update-window-url", customUrl);
+       } else {
         existingWindow.webContents.send("update-window-url", queryString);
+       }
 
         // 处理最小化状态
         if (existingWindow.isMinimized()) {
@@ -97,6 +135,20 @@ class WindowManager {
       },
     };
 
+    if (!fromPool && reusePreloaded) {
+      const pooledWindow = this._consumePreloadedWindow(name);
+      if (pooledWindow) {
+        return this._activatePreloadedWindow({
+          window: pooledWindow,
+          name,
+          windowOptions,
+          queryString,
+          customUrl,
+          openDevTools,
+        });
+      }
+    }
+
     
     // 如果存在主窗口，让子窗口跟随主窗口在同一个显示器上
     if (this.mainWindow && !this.mainWindow.isDestroyed()) {
@@ -124,10 +176,19 @@ class WindowManager {
     //   windowOptions.width = parseInt(windowOptions.width * scaleFactor);
     //   windowOptions.height = parseInt(windowOptions.height * scaleFactor);
     // }
-
-
     // 创建窗口
     const window = new BrowserWindow(windowOptions);
+    window.__wmName = name;
+    window.__wmFromPool = fromPool;
+
+    // 拦截窗口内的 window.open 调用，改为用系统默认浏览器打开
+    // 适用于所有通过 windowManager 创建的子窗口（包括社区、管理后台等）
+    window.webContents.setWindowOpenHandler((details) => {
+      if (details?.url) {
+        shell.openExternal(details.url);
+      }
+      return { action: "deny" };
+    });
 
     // 禁用默认的缩放快捷键，让我们的快捷键系统处理
     // 但是跳过设置窗口，因为设置窗口有自己的缩放处理逻辑
@@ -183,6 +244,7 @@ class WindowManager {
 
     // 构建查询字符串
 
+
     // 加载页面
     window.loadURL(url);
 
@@ -192,22 +254,30 @@ class WindowManager {
         width: windowOptions.width,
         height: windowOptions.height,
       });
-      window.show();
+      if (showOnReady) {
+        window.show();
+      } else {
+        window.hide();
+      }
     });
 
     // 窗口关闭时从Map中移除
     window.on("closed", () => {
       this.windows.delete(name);
-      this.closeWindow(name);
+      this._removeFromPool(name, window);
     });
 
     // 开发环境下打开开发者工具
-    if (is.dev) {
+    if (openDevTools) {
       window.webContents.openDevTools();
     }
 
     // 存储窗口实例
-    this.windows.set(name, window);
+    if (registerWindow) {
+      this.windows.set(name, window);
+    } else {
+      this._addToPool(name, window);
+    }
 
     return window;
   }
@@ -242,6 +312,102 @@ class WindowManager {
       }
     }
     this.windows.clear();
+  }
+
+  preloadWindow(name, options = {}, routePath = "", query = {}, customUrl = "", { count = 1 } = {}) {
+    const current = this._getAvailablePreloadedCount(name);
+    for (let i = current; i < count; i++) {
+      this.createWindow(name, options, routePath, query, customUrl, {
+        fromPool: true,
+        showOnReady: false,
+        reusePreloaded: false,
+        registerWindow: false,
+        openDevTools: false,
+      });
+    }
+  }
+
+  getPreloadedCount(name) {
+    return this._getAvailablePreloadedCount(name);
+  }
+
+  _addToPool(name, window) {
+    if (!this.preloadedWindows.has(name)) {
+      this.preloadedWindows.set(name, []);
+    }
+    const pool = this.preloadedWindows.get(name);
+    if (!pool.includes(window)) {
+      pool.push(window);
+    }
+  }
+
+  _removeFromPool(name, targetWindow) {
+    const pool = this.preloadedWindows.get(name);
+    if (!pool || pool.length === 0) return;
+    const filtered = pool.filter((window) => window !== targetWindow && !window.isDestroyed());
+    if (filtered.length > 0) {
+      this.preloadedWindows.set(name, filtered);
+    } else {
+      this.preloadedWindows.delete(name);
+    }
+  }
+
+  _consumePreloadedWindow(name) {
+    const pool = this.preloadedWindows.get(name);
+    if (!pool || pool.length === 0) {
+      return null;
+    }
+    let window = null;
+    while (pool.length > 0 && !window) {
+      const candidate = pool.shift();
+      if (candidate && !candidate.isDestroyed()) {
+        window = candidate;
+      }
+    }
+    if (pool.length === 0) {
+      this.preloadedWindows.delete(name);
+    }
+    return window;
+  }
+
+  _getAvailablePreloadedCount(name) {
+    const pool = this.preloadedWindows.get(name);
+    if (!pool) {
+      return 0;
+    }
+    return pool.filter((window) => window && !window.isDestroyed()).length;
+  }
+
+  _activatePreloadedWindow({ window, name, windowOptions, queryString, customUrl, openDevTools }) {
+    this.windows.set(name, window);
+    window.__wmFromPool = false;
+    if (windowOptions?.width && windowOptions?.height) {
+      window.setBounds({ width: windowOptions.width, height: windowOptions.height });
+    }
+    if (windowOptions?.backgroundColor) {
+      window.setBackgroundColor(windowOptions.backgroundColor);
+    }
+
+    if (customUrl) {
+      window.webContents.send("update-window-url", customUrl);
+    } else {
+      window.webContents.send("update-window-url", queryString);
+    }
+
+    if (window.isMinimized()) {
+      window.restore();
+    }
+    if (!window.isVisible()) {
+      window.show();
+    }
+    window.center();
+    window.focus();
+
+    if (openDevTools && !window.webContents.isDevToolsOpened() && is.dev) {
+      window.webContents.openDevTools();
+    }
+
+    return window;
   }
 }
 

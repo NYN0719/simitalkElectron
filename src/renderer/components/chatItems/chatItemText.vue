@@ -238,5 +238,9 @@ pre {
 }
 .my-text {
   color: #fff !important;
+
+  :deep(.message-link) {
+    color: #fff !important;
+  }
 }
 </style>

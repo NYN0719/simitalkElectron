@@ -717,6 +717,13 @@ export default {
           notReg: "未註冊",
           deletePeople: "刪除",
           groupManagement: '群管理',
+          groupCommunity: "所屬社區",
+          communityBind: "綁定",
+          communityUnbind: "解綁",
+          communityUnbound: "未綁定",
+          communityBindSuccess: "綁定申請成功",
+          communityUnbindSuccess: "解綁成功",
+          communityOperateFailed: "操作失敗",
           inviteConfirmation: '邀請確認',
           groupSettings: '群組管理設置',
           muteManagement: '禁言管理',
@@ -727,6 +734,10 @@ export default {
           cancel:'取消',
           createGroup: "發起群聊",
           addFriend: "添加好友",
+          communityRevoke: "撤销",
+          noBindRelation: "无绑定关系",
+          communityPending: "申請中",
+          communityRevokeSuccess: "撤销成功",
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",
@@ -767,6 +778,7 @@ export default {
           confirm: "確定",
           reportReasonTips: "請填寫詳細投訴原因（2-1000字）",
           submitting: "提交中...",
+          singleImageLimit: "僅支援上傳一張圖片",
         },
         SaveFileDialog: {
           //保存視窗
@@ -1194,7 +1206,13 @@ export default {
             pwdNotMatch:'密碼不一致',
             loginPwd:'密碼登入',
              back:'回上一頁',
-            noFixPhone:'目前手機號無法修改'
+            noFixPhone:'目前手機號無法修改',
+            community: "社區",
+            guestMode: "遊客模式",
+            communityOpenError: "打開社區失敗",
+            adminModule: "管理模組",
+            adminModuleError: "打開管理模組失敗",
+            authRequired: "請先登錄"
           },
         },
         searchWindow: {
@@ -1430,6 +1448,8 @@ export default {
         },
         reportNoticeWindow: {
           title: "舉報",
+          blackTitle: "加入黑名單",
+          deleteCommunityUserTitle: "成員管理",
         },
         newMessageManageWindow: {
           title: "歡迎語設置",
@@ -1462,7 +1482,17 @@ export default {
           copyFailed: "複製失敗",
           noContentTips: "暫無自動回復內容，快去添加歡迎語吧！",
         },
-
+        communityList: {
+          title: "選擇社區",
+          memberCountSuffix: "成員",
+          communityIntroPrefix: "社區簡介：",
+          applyReasonLabel: "申請原因",
+          applyReasonPlaceholder: "請輸入申請原因",
+          applyReasonRequired: "請輸入申請原因",
+          bindTip: "申請綁定後需社區主確認通過後才可綁定成功",
+          cancel: "取消",
+          submit: "提交",
+        },
       },
       composables: {
         useCollection: {

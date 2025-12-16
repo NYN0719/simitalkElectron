@@ -56,12 +56,15 @@ import './ipcMain/ipcMainAddressBook';
 import './ipcMain/ipcMainAnnouncement';
 import './ipcMain/ipcMainFriendNotice';
 import './ipcMain/ipcMainReport';
+import './ipcMain/ipcMainForward'; //h5调用的转发窗口
+import './ipcMain/ipcMainThirdParty'; // 导入第三方内容IPC处理器
+import './ipcMain/ipcMainCommunitySelect'; // 社区选择窗口
 import { registerMediaHandlers } from "./mediaManager";
 import { registerHotkeyIpcHandlers } from "./ipcMain/ipcMainHotKey.js";
 import "./appShortcuts.js"; // 导入应用内快捷键管理器
 import windowManager from "./utils/windowManager.js"; // 导入窗口管理器
 import { initTrayHoverWindow } from "./trayUtils";
-
+import {  ensureThirdPartyWindowsPreloaded } from "./windowPreload.js";
 let myWindow = null;
 let searchWindow = null;
 let tray = null;
@@ -727,7 +730,7 @@ if (!gotTheLock) {
 
     // 初始化截图功能（不启动截图，只初始化）
     initScreenshotsOnly();
-
+    ensureThirdPartyWindowsPreloaded(myWindow);
     // 检查启动参数中是否有协议链接（应用完全退出后通过协议链接启动）
     const protocolUrl = process.argv.find(arg => arg && arg.startsWith(`${protocolName}://`));
     
@@ -742,6 +745,7 @@ if (!gotTheLock) {
         setTimeout(() => {
           handleProtocolCall(urlToProcess);
           pendingProtocolUrl = null; // 清除待处理的协议链接
+         
         }, 1000); // 增加延迟确保渲染进程已准备好
       });
     } else {

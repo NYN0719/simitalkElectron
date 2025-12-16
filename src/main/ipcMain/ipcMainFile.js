@@ -12,6 +12,7 @@ import { myWindow } from "../index";
 import { getFileInfo } from "../file/index";
 import FileSliceUploader from "../file/fileSliceUploader";
 import CommonFileSliceUploader from "../file/commonFileSliceUp";
+import H5ImageUploader from "../file/h5ImageUploader";
 import { updateDataChat } from "./ipcMainChat";
 import FileSliceDownloader from "../file/fileSliceDown";
 import path from "path"; // 确保引入 path 模块
@@ -441,6 +442,26 @@ ipcMain.handle("start-common-upload-file", async (event, params) => {
     return { success: true, uploadUrl };
   } catch (error) {
     console.error("公共上传失败:", error);
+    return { success: false, error: error.message };
+  }
+});
+
+// H5项目专用图片上传 - 使用 createCommunityFileAuth 接口
+ipcMain.handle("upload-image-for-h5", async (event, params) => {
+  const { uploadId, filePath, fileName, chunkSize=5 * 1024 * 1024 } = params;
+  try {
+    const uploader = new H5ImageUploader({
+      uploadId,
+      filePath,
+      fileName,
+      chunkSize,
+    });
+    
+    await uploader.start();
+    const uploadUrl = uploader.getUploadUrl();
+    return { success: true, uploadUrl };
+  } catch (error) {
+    console.error("H5图片上传失败:", error);
     return { success: false, error: error.message };
   }
 });
