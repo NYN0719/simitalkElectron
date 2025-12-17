@@ -281,7 +281,7 @@
                       <img
                         :src="`file://${getVideoImageUrl(item)}`"
                         fit="cover"
-                        style="width: 120px; height: 120px; object-fit: cover; border-radius: 4px;"
+                        style="width: 108px; height: 108px; object-fit: cover; border-radius: 4px;"
                         @error="handleVideoImageError"
                       />
                       <div class="video-play-icon">
@@ -332,7 +332,42 @@
                     </div>
                   </div>
                   <div v-if="item.msgType == 70" class="contentClass">
-                    {{ getI18nPath("outLink") }}
+                    <div class="out-link-preview" @click="handleOutLinkClick(item)">
+                      <div class="out-link-title" v-if="parseOutLinkContent(item).description">
+                        <p>{{ parseOutLinkContent(item).name }}</p>
+                      </div>
+                      <div class="out-link-card-content">
+                        <p>{{ parseOutLinkContent(item).description || parseOutLinkContent(item).name }}</p>
+                        <img :src="parseOutLinkContent(item).logo || defaultOutLinkLogo" alt="" class="out-link-card-logo" @error="(e) => e.target.src = defaultOutLinkLogo"/>
+                      </div>
+                      <div class="out-link-source">
+                        <img :src="getOutLinkReferrerIcon(item, false)" alt="" class="out-link-source-icon">
+                        <p>{{ parseOutLinkContent(item).referrer || 'Unknown'}}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div v-if="item.msgType == 69" class="contentClass">
+                    <div class="forward-article-preview" @click="handleArticlePreview(item)">
+                      <div class="forward-article-info">
+                        <p class="forward-article-text">
+                          {{ parseArticleContent(item).contentPreview || parseArticleContent(item).content }}
+                        </p>
+                        <img
+                          :src="getArticleImage(item)"
+                          alt=""
+                          class="forward-article-img"
+                        />
+                      </div>
+                      <div class="forward-article-userinfo" v-if="parseArticleContent(item).userHeadUrl || parseArticleContent(item).userNick">
+                        <img
+                          v-if="parseArticleContent(item).userHeadUrl"
+                          :src="parseArticleContent(item).userHeadUrl"
+                          alt=""
+                          class="forward-article-userheader"
+                        />
+                        <p class="forward-article-username" v-if="parseArticleContent(item).userNick">{{ parseArticleContent(item).userNick }}</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -362,10 +397,7 @@
               </div>
             </div>
             <div v-if="shouldShowPreviewBtn" class="preview-btn">
-              <span v-if="hasImageMessage" @click="handlePreviewImage(getFirstImageMessage())">
-                {{getI18nPath('preview')}}
-              </span>
-              <span v-else-if="hasVideoMessage" @click="handlePreviewVideo(getFirstVideoMessage())">
+              <span @click="handlePreviewClick()">
                 {{getI18nPath('preview')}}
               </span>
             </div>
@@ -421,6 +453,8 @@ const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import recentForward1 from "@/assets/images/recentForward1.png";
 import recentForward2 from "@/assets/images/recentForward2.png";
 import recentClose from "@/assets/images/recentClose.png";
+// 导入外链默认图标
+import defaultOutLinkLogo from '@/assets/outlink.png';
 import { PREVIEW_SOURCE } from "@/constants/index";
 import { getChatItemContent, formatBytes, formatString } from "@/common/utils/index";
 import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
@@ -738,6 +772,98 @@ const handlePreviewMergedForward = () => {
   }
 };
 
+// 解析外链消息内容
+const parseOutLinkContent = (item) => {
+  try {
+    if (item.msgContent) {
+      return JSON.parse(item.msgContent);
+    }
+    return {};
+  } catch (e) {
+    console.error('解析外链消息失败:', e);
+    return {};
+  }
+};
+
+// 处理外链点击
+const handleOutLinkClick = (item) => {
+  const content = parseOutLinkContent(item);
+  if (content.content) {
+    window.api.openExternal(content.content);
+  }
+};
+
+// 获取外链referrer图标
+const getOutLinkReferrerIcon = (item, useDefaultLogo = false) => {
+  const content = parseOutLinkContent(item);
+  let referrer = content.referrer || 'Unknown';
+  
+  // 特殊处理：当 referrer 为 Unknown 且需要大图时，直接返回 defaultLogo
+  if (referrer === 'Unknown' && useDefaultLogo) {
+    return defaultOutLinkLogo;
+  }
+  
+  // 特殊处理：今日头条使用 news_Icon
+  if (referrer === '今日头条') {
+    referrer = 'news_Icon';
+  }
+  
+  try {
+    // 尝试加载对应的图标
+    return new URL(`../assets/images/outlinkIcon/${referrer}.png`, import.meta.url).href;
+  } catch (error) {
+    // 如果图标不存在，根据参数返回不同的默认图片
+    if (useDefaultLogo) {
+      return defaultOutLinkLogo;
+    } else {
+      try {
+        return new URL('../assets/images/outlinkIcon/Unknown.png', import.meta.url).href;
+      } catch {
+        return defaultOutLinkLogo;
+      }
+    }
+  }
+};
+
+// 解析文章消息内容
+const parseArticleContent = (item) => {
+  try {
+    if (item.msgContent) {
+      return JSON.parse(item.msgContent);
+    }
+    return {};
+  } catch (e) {
+    console.error('解析文章消息失败:', e);
+    return {
+      content: item.msgContent || '',
+      contentPreview: item.msgContent || '',
+      userHeadUrl: '',
+      userNick: '未知作者'
+    };
+  }
+};
+
+// 获取文章图片
+const getArticleImage = (item) => {
+  if (item.thumbnailImagesPreview && item.thumbnailImagesPreview.length > 0) {
+    return item.thumbnailImagesPreview[0];
+  }
+  // 使用默认图片
+  try {
+    return new URL('../assets/images/simitalk.png', import.meta.url).href;
+  } catch {
+    return '';
+  }
+};
+
+// 处理文章预览点击
+const handleArticlePreview = (item) => {
+  ElMessage({
+    type: "info",
+    message: getI18nPath("SeeArticleTips") || "请前往手机端查看",
+  });
+};
+
 // 获取好友列表
 const initFriendList = async () => {
   try {
@@ -762,9 +888,9 @@ const emit = defineEmits(["update:forwardSessionShow", "submitForwardComplete"])
 
 // 计算属性：判断是否应该显示预览按钮
 const shouldShowPreviewBtn = computed(() => {
-  // 检查转发消息列表中是否有图片或视频消息
+  // 除了文本消息（msgType 0）外，其他所有类型都显示预览按钮
   return props.forwardMsgList.some(item => 
-    item.msgType === 1 || item.msgType === 13
+    item.msgType !== 0 && item.msgType !== 25 // 排除文本消息和引用消息（引用消息会转为文本）
   );
 });
 
@@ -786,6 +912,53 @@ const getFirstImageMessage = () => {
 // 获取第一个视频消息
 const getFirstVideoMessage = () => {
   return props.forwardMsgList.find(item => item.msgType === 13);
+};
+
+// 获取第一个文件消息
+const getFirstFileMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 5);
+};
+
+// 获取第一个外链消息
+const getFirstOutLinkMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 70);
+};
+
+// 获取第一个合并转发消息
+const getFirstMergedMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 30);
+};
+
+// 获取第一个文章消息
+const getFirstArticleMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 69);
+};
+
+// 处理预览点击 - 根据消息类型选择合适的预览方式
+const handlePreviewClick = () => {
+  // 优先级：图片 > 视频 > 合并转发 > 文件 > 外链 > 文章
+  if (hasImageMessage.value) {
+    handlePreviewImage(getFirstImageMessage());
+  } else if (hasVideoMessage.value) {
+    handlePreviewVideo(getFirstVideoMessage());
+  } else if (props.forwardMsgList.some(item => item.msgType === 30)) {
+    handlePreviewMergedForward();
+  } else if (props.forwardMsgList.some(item => item.msgType === 5)) {
+    const fileMsg = getFirstFileMessage();
+    if (fileMsg) {
+      handleFileClick(fileMsg);
+    }
+  } else if (props.forwardMsgList.some(item => item.msgType === 70)) {
+    const outLinkMsg = getFirstOutLinkMessage();
+    if (outLinkMsg) {
+      handleOutLinkClick(outLinkMsg);
+    }
+  } else if (props.forwardMsgList.some(item => item.msgType === 69)) {
+    const articleMsg = getFirstArticleMessage();
+    if (articleMsg) {
+      handleArticlePreview(articleMsg);
+    }
+  }
 };
 
 // 监听对话框显示状态，打开时聚焦搜索框
@@ -1385,6 +1558,16 @@ const getMergedForwardMsg = async () => {
       target.linkContent = item.msgContent || item.linkContent;
     }
     
+    // 为文章消息添加数据 (msgType 69)
+    if (item.msgType === 69) {
+      // 文章消息需要 msgContent、thumbnailImagesPreview 等字段
+      target.msgContent = item.msgContent;
+      target.linkContent = item.msgContent; // 也添加 linkContent 以便解析
+      target.thumbnailImagesPreview = item.thumbnailImagesPreview || [];
+      target.contentPreview = item.contentPreview;
+      target.content = item.content;
+    }
+    
     return target;
   });
   const forwardMsg = {
@@ -1868,7 +2051,7 @@ onMounted(async () => {
 .forward-msg-list {
   max-height: 120px;
   // overflow-y: auto; 取消上下滑动，长图也可正常展示。增加了最大高度。
-  margin-bottom: 10px;
+  // margin-bottom: 10px;
 }
 
 .messageInput {
@@ -2013,7 +2196,6 @@ onMounted(async () => {
 .preview-btn{
   color: #000;
   text-align: center;
-  margin-top: 20px;
   cursor: pointer;
   span{
     color: #000;
@@ -2036,5 +2218,145 @@ background-color: rgba(0, 0, 0, 0.8) !important;
 
 .recent-user-tooltip .el-popper__arrow::before {
   background-color: rgba(0, 0, 0, 0.8) !important;
+}
+
+/* 外链预览样式 */
+.out-link-preview {
+  background-color: #fff;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 1px solid #e4e7ed;
+}
+
+.out-link-title {
+  width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre-wrap;
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 17px;
+  font-size: 14px;
+  color: #191919;
+}
+
+.out-link-card-content {
+  width: 100%;
+  font-size: 14px;
+  color: #191919;
+  max-height: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 6px 0;
+  border-bottom: 1px #EBEBEB solid;
+  padding-bottom: 10px;
+}
+
+.out-link-card-content p {
+  width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre-wrap;
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 17px;
+  font-size: 14px;
+  color: #737373;
+  line-height: 1.3;
+}
+
+.out-link-card-logo {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.out-link-source {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  font-size: 12px;
+  color: #737373;
+  gap: 6px;
+}
+
+.out-link-source-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+/* 转发对话框中的文章预览样式 */
+.forward-article-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  cursor: pointer;
+  max-width: 220px;
+  min-width: 220px;
+  background-color: #fff;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #e4e7ed;
+}
+
+.forward-article-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.forward-article-text {
+  max-width: 160px;
+  height: 48px;
+  font-size: 14px;
+  line-height: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-wrap: break-word;
+  white-space: normal;
+  margin-right: 10px;
+  color: #191919;
+}
+
+.forward-article-img {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.forward-article-userinfo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  border-top: 1px solid #a0a0a82f;
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+.forward-article-userheader {
+  width: 16px;
+  height: 16px;
+  border-radius: 12px;
+}
+
+.forward-article-username {
+  font-size: 12px;
+  color: #191919;
+  margin-left: 5px;
 }
 </style>

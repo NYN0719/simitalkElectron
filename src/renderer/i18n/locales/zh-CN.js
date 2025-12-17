@@ -613,7 +613,7 @@ export default {
           file: "文件",
           outLink: "外部转发消息",
           recentlyChat: "最近聊天",
-          preview: "点击图片/视频可预览",
+          preview: "点击可预览",
           personalCard: "个人名片",
         },
         friendList: {
