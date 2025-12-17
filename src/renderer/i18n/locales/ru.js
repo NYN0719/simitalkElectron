@@ -1204,6 +1204,12 @@ export default {
             saveSuccess:'Сохранено успешно'
           },
           SetupWindow: {
+            subscriptionNotification: "Подписка на уведомления",
+            subscriptionNotificationDesc: "Включите, чтобы получать уведомления о комментариях и лайках",
+            commentNotification: "Уведомления о комментариях",
+            commentNotificationDesc: "Получать уведомление при появлении новых комментариев",
+            likeNotification: "Уведомления о лайках",
+            likeNotificationDesc: "Получать уведомление при появлении новых лайков",
             set: 'Настройки',
             tipsVoice: 'Звук уведомлений',
             newMsgVoice: 'Звук уведомлений о новых сообщениях',

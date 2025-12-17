@@ -1214,6 +1214,12 @@ export default {
           saveSuccess: "保存成功"
         },
         SetupWindow: {
+          subscriptionNotification: "訂閱通知",
+          subscriptionNotificationDesc: "開啟後可接收評論和點讚等互動通知",
+          commentNotification: "評論通知",
+          commentNotificationDesc: "有新評論時推播通知",
+          likeNotification: "點讚通知",
+          likeNotificationDesc: "有新點讚時推播通知",
           set: '設置',
           tipsVoice: '提示音',
           newMsgVoice: '新消息提示音',

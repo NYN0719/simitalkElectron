@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineProps, defineEmits ,ref} from "vue";
+import { computed, defineProps, defineEmits ,ref ,watch } from "vue";
 import { ElTabs, ElTabPane } from "element-plus";
 
 const props = defineProps({
@@ -106,14 +106,32 @@ const closeDrawer = () => {
   emit("update:modelValue", false);
   emit("close");
 };
+
+// 处理背景点击事件
+const handleBackdropClick = (event) => {
+  // 如果点击的是背景遮罩，则关闭抽屉
+  if (event.target.classList.contains("notice-backdrop")) {
+    closeDrawer();
+  }
+};
+
+watch(visible, (newVal) => {
+  if (!newVal) {
+    activeTab.value = "all";
+  }
+});
+
 </script>
 
 <template>
   <teleport to="body">
     <transition name="notice-drawer">
-        <div v-if="visible" class="notice-panel" @click.stop>
+      <!-- 背景遮罩层（透明但能响应点击） -->
+      <div v-if="visible" class="notice-backdrop" @click="handleBackdropClick">
+        <!-- 实际的通知面板 -->
+        <div class="notice-panel" @click.stop>
           <header class="notice-header">
-            <el-tabs v-model="activeTab" class="tabs" stretch>
+            <el-tabs v-model="activeTab" class="tabs" >
               <el-tab-pane
                 v-for="tab in tabList"
                 :key="tab.value"
@@ -149,6 +167,7 @@ const closeDrawer = () => {
             </template>
           </div>
         </div>
+      </div>
     </transition>
   </teleport>
 </template>
@@ -163,16 +182,17 @@ const closeDrawer = () => {
   opacity: 0;
   transform: translateX(-10px);
 }
-.notice-drawer-wrap {
+
+// 背景遮罩层
+.notice-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 2000;
-  display: flex;
-}
-.notice-mask {
-  flex: 1;
+  z-index: 1999;
   background: transparent;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
 }
+
 .notice-panel {
   width: 360px;
   background: #fff;
@@ -187,6 +207,7 @@ const closeDrawer = () => {
   top: 100px;
   z-index: 2000;
   -webkit-app-region: no-drag;
+  pointer-events: auto;
 }
 .notice-header {
   padding: 12px 12px 8px;

@@ -257,10 +257,14 @@ onMounted(() => {
   });
 });
 const getIconUrl = (activeIcon, inactiveIcon, index) => {
-  if(index == 4){
-    return new URL(`../assets/${activeIcon}`, import.meta.url).href;
-  }
   if(navInd.value == index){
+    return new URL(`../assets/images/${activeIcon}`, import.meta.url).href;
+  }else{
+    return new URL(`../assets/images/${inactiveIcon}`, import.meta.url).href;
+  }
+}
+const getNoticeIconUrl = (activeIcon, inactiveIcon) => {
+  if(showNoticeDrawer.value){
     return new URL(`../assets/images/${activeIcon}`, import.meta.url).href;
   }else{
     return new URL(`../assets/images/${inactiveIcon}`, import.meta.url).href;
@@ -300,10 +304,10 @@ onBeforeUnmount(() => {
       <!-- 通知 -->
       <li>
         <img
-          :src="getIconUrl('tongzhi.png', 'tongzhi.png', 4)"
+          :src="getNoticeIconUrl('notice-active.png', 'notice.png')"
           alt=""
           class="icon-nav"
-          @click="openNoticeDrawer"
+          @click.stop="openNoticeDrawer"
         />
       </li>
       <li>

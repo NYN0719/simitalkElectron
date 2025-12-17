@@ -1207,6 +1207,12 @@ export default {
           saveSuccess: "保存成功",
         },
         SetupWindow: {
+          subscriptionNotification: "订阅通知",
+          subscriptionNotificationDesc: "开启后可接收评论和点赞等互动通知",
+          commentNotification: "评论通知",
+          commentNotificationDesc: "有新评论时推送通知",
+          likeNotification: "点赞通知",
+          likeNotificationDesc: "有新点赞时推送通知",
           set: "设置",
           tipsVoice: "提示音",
           newMsgVoice: "新消息提示音",

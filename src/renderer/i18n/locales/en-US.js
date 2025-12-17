@@ -1242,6 +1242,12 @@ export default {
           saveSuccess: "Save success",
         },
         SetupWindow: {
+          subscriptionNotification: "Subscription Notification",
+          subscriptionNotificationDesc: "Enable to receive notifications for comments and likes",
+          commentNotification: "Comment Notification",
+          commentNotificationDesc: "Push notification when there is a new comment",
+          likeNotification: "Like Notification",
+          likeNotificationDesc: "Push notification when there is a new like",
           set: "Settings",
           tipsVoice: "Notification Sound",
           newMsgVoice: "New message notification sound",
