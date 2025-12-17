@@ -458,6 +458,7 @@ import defaultOutLinkLogo from '@/assets/outlink.png';
 import { PREVIEW_SOURCE } from "@/constants/index";
 import { getChatItemContent, formatBytes, formatString } from "@/common/utils/index";
 import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
+import { createMessage } from "../common/plugins/globalMessage";
 
 const props = defineProps({
   forwardSessionShow: {
@@ -651,7 +652,7 @@ const toggleRecentUser = (user) => {
   });
   
   if (!found) {
-    ElMessage.warning('该用户不在好友列表中');
+    createMessage('该用户不在好友列表中');
   }
 };
 
@@ -861,7 +862,7 @@ const getArticleImage = (item) => {
 const handleArticlePreview = (item) => {
   ElMessage({
     type: "info",
-    message: getI18nPath("SeeArticleTips") || "请前往手机端查看",
+    message: getI18nPath("SeeArticleTips") ,
   });
 };
 
