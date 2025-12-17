@@ -15,10 +15,10 @@ export default {
           tittle: "選擇保存資料夾",
           saveFile: "保存到這裡",
         },
-        ipcMainPreview:{
-          saveQrCode:"儲存二維碼",
-          saveNameCard:"儲存群名片",
-          userCancelSave:"用戶取消儲存"
+        ipcMainPreview: {
+          saveQrCode: "儲存二維碼",
+          saveNameCard: "儲存群名片",
+          userCancelSave: "用戶取消儲存"
         }
       },
       sendMessage: {
@@ -92,15 +92,15 @@ export default {
         outLink: "[外部转发]",
         addDupty: "[新增管理員]",
         removeDupty: "[移除管理員]",
-        muteMyself:"[您已被禁言]",
-        unmuteMyself:"[您已被取消禁言]",
-        muteOther:"[您禁言了成員]",
-        unmuteOther:"[您取消禁言了成員]",
+        muteMyself: "[您已被禁言]",
+        unmuteMyself: "[您已被取消禁言]",
+        muteOther: "[您禁言了成員]",
+        unmuteOther: "[您取消禁言了成員]",
         youReceivedMessage: "你收到了一條消息",
         noNetwork: "當前網路不可用，無法語音聊天，檢查網路設置後再試",
       },
       socket: {
-        messageQueue:{
+        messageQueue: {
           banBlack: "您已被该用户拉黑",
         }
       },
@@ -114,7 +114,7 @@ export default {
           changeFriendTagFailed: "修改好友標籤失敗",
           changeFriendTagSuccess: "修改好友標籤成功",
         },
-        chatList:{
+        chatList: {
           unreadMsg: `條未讀消息`,
           newMsg: `條新消息`,
           systemNoticeAllRead: "全部已讀",
@@ -203,7 +203,7 @@ export default {
             noNetworkTips: "請連接網路後重試",
             downFailed: "下載失敗",
             noFileTips: "文件不存在,請重新下載",
-            openFileFailed:'打開文件失敗',
+            openFileFailed: '打開文件失敗',
           },
           chatItemForward: {
             //轉發消息
@@ -339,7 +339,7 @@ export default {
           viewSysteamInfo: "查看系統信息",
           systeamVersionInfo: "系統版本信息",
           serviceAgreement: "服務協議",
-           threeParty: "《第三方共享資訊清單》",
+          threeParty: "《第三方共享資訊清單》",
           privacyPolicy: "隱私政策",
           viewLog: "查看日誌",
           commpany: "版權所有",
@@ -358,14 +358,14 @@ export default {
           questionFeedbackFailed: "問題反饋失敗:",
           builtInDisplay: "內置顯示屏",
           operationTooFrequent: "操作太頻繁，請稍後重試！",
-          pleaseQuestion:'請輸入問題描述'
+          pleaseQuestion: '請輸入問題描述'
         },
         addFriend: {
           //通訊錄 搜索添加好友
           addMyselfFriend: "不能添加自己為好友",
           sendSuccess: "已發送",
           friendBoxtittle: "添加好友",
-           searchTips: "支持輸入手機號或ID搜索",
+          searchTips: "支持輸入手機號或ID搜索",
           search: "搜索",
           addFriend: "添加好友",
           goChat: "去聊天",
@@ -422,11 +422,11 @@ export default {
           deleteSuccess: "删除成功",
           success: "操作成功",
           failed: "操作失败",
-          done:'完成',
-          cutAnnouncement:'剪切',
-          pasteAnnouncement:'貼上',
-          pasteSuccess:'貼上成功',
-          pasteFailed:'貼上失敗'
+          done: '完成',
+          cutAnnouncement: '剪切',
+          pasteAnnouncement: '貼上',
+          pasteSuccess: '貼上成功',
+          pasteFailed: '貼上失敗'
         },
         chatItem: {
           //群組消息
@@ -447,7 +447,7 @@ export default {
           cancelAdmin: '{user}被移除管理员',
           muteMyself: '您已被禁言',
           cancelMuteMyself: '您已被取消禁言',
-          inviteTips:'群聊邀請已發送給群主及管理員，請等待群主及群管理員的確認',
+          inviteTips: '群聊邀請已發送給群主及管理員，請等待群主及群管理員的確認',
           changedGroupName: "群主修改了群聊名稱",
           notFriend: "对方開啟了朋友驗證，你還不是他（她）朋友，請先發送朋友驗證請求，對方驗證通過後，才能聊天。",
           isFriend: "對方已經是你的好友，無法發送消息",
@@ -570,9 +570,9 @@ export default {
           ctrlEnterSend: "按 Ctrl + Enter 發送",
           commandEnterSend: "按 Command + Enter 發送",
           buttonSend: "僅適用發送按鈕發送",
-          isMute:'您已被禁言,無法發送消息',
-          netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
-        },  
+          isMute: '您已被禁言,無法發送消息',
+          netWorkTip: '當前網路不可用，無法語音聊天，檢查網路設置後再試',
+        },
         editProfile: {
           //  個人資料
           editProfileTittle: "個人資料",
@@ -621,7 +621,7 @@ export default {
           file: "文件",
           outLink: "外部轉發消息",
           recentlyChat: "最近聊天",
-          preview:'點擊圖片/視頻可預覽',
+          preview: '點擊圖片/視頻可預覽',
           personalCard: "個人名片",
         },
         friendList: {
@@ -645,7 +645,7 @@ export default {
           noRegistered: "該用戶未註冊",
           contacts: "聯絡人",
           startVoiceCall: "語音通話",
-          netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
+          netWorkTip: '當前網路不可用，無法語音聊天，檢查網路設置後再試',
           save: "保存",
           addressBook: "联系人管理",
           groupExitSuccess: "退出群聊成功",
@@ -721,10 +721,10 @@ export default {
           groupSettings: '群組管理設置',
           muteManagement: '禁言管理',
           disbandGroup: '解散該群聊',
-          newInviteGroup:'新邀請進群申請',
-          groupNameNoChange:'修改群名稱？',
-          submit:'修改',
-          cancel:'取消',
+          newInviteGroup: '新邀請進群申請',
+          groupNameNoChange: '修改群名稱？',
+          submit: '修改',
+          cancel: '取消',
           createGroup: "發起群聊",
           addFriend: "添加好友",
         },
@@ -802,7 +802,7 @@ export default {
           verifyTittle: "請完成拼圖驗證",
           verifyTips: "向右滑動完成拼圖",
           enterCode: "請輸入驗證碼",
-          getCode:'取得驗證碼',
+          getCode: '取得驗證碼',
           reGetCodeTips: '操作太頻繁，請1分鐘後重試',
         },
         sensitiveWordsCheck: {
@@ -820,7 +820,7 @@ export default {
           atMe: "有人{'@'}我",
           draft: "草稿",
           image: "圖片",
-          inviteGroup:"進群申請信息",
+          inviteGroup: "進群申請信息",
         },
         sessionMenu: {
           cancelPinChat: "取消置頂",
@@ -898,7 +898,7 @@ export default {
           send: "發送",
           save: "保存",
           startVoiceCall: "語音通話",
-          netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
+          netWorkTip: '當前網路不可用，無法語音聊天，檢查網路設置後再試',
           tags: "標籤",
           noTag: "無標籤",
         },
@@ -922,97 +922,97 @@ export default {
           translate: "翻譯",
         },
         groupManagement: {
-          components:{
-            GroupUserManageDialog:{
-                choseFriend: "選擇群成員",
-                cancel: "取消",
-                confirm: "確定",
-                search: "支持備註、暱稱、ID搜索",
-                maxNum:'最多選擇{limit}個群成員',
+          components: {
+            GroupUserManageDialog: {
+              choseFriend: "選擇群成員",
+              cancel: "取消",
+              confirm: "確定",
+              search: "支持備註、暱稱、ID搜索",
+              maxNum: '最多選擇{limit}個群成員',
             }
           },
           InviteConfirmation: {
-             inviteConfirm:'群聊邀請確認',
-             inviteConfirmDesc:'啟用後，群成員需群主或群管理員確認才能邀請朋友進群。掃描二維碼進群將同時停用。',
-             toBeConfirmed:'待確認',
-             Invited:'邀請了',
-             accept:'接受',
-             confirmed:'已確認',
-             invalid:'已失效',
-             removeGroup:'曾被移除群聊',
+            inviteConfirm: '群聊邀請確認',
+            inviteConfirmDesc: '啟用後，群成員需群主或群管理員確認才能邀請朋友進群。掃描二維碼進群將同時停用。',
+            toBeConfirmed: '待確認',
+            Invited: '邀請了',
+            accept: '接受',
+            confirmed: '已確認',
+            invalid: '已失效',
+            removeGroup: '曾被移除群聊',
           },
           GroupSettings: {
-            introduction:'群管理員可以幫助群群主管理群聊，包括發布公告、刪除群成員等。',
-            tips:'只有群群主才有權限分配群管理員和解散群聊',
-            addUser:'添加群管理',
-            remove:'移除',
-            removeUserMsg:'撤銷群成員消息',
-            confirmRemove:'確認移除群管理員嗎？',
-            confirm:'確認',
-            cancel:'取消',
+            introduction: '群管理員可以幫助群群主管理群聊，包括發布公告、刪除群成員等。',
+            tips: '只有群群主才有權限分配群管理員和解散群聊',
+            addUser: '添加群管理',
+            remove: '移除',
+            removeUserMsg: '撤銷群成員消息',
+            confirmRemove: '確認移除群管理員嗎？',
+            confirm: '確認',
+            cancel: '取消',
           },
           MuteManagement: {
-            search:'支持備註、暱稱、ID搜索',
+            search: '支持備註、暱稱、ID搜索',
             master: '群主',
             deputyMaster: '管理員',
             member: '群成員',
             muteAll: '全體禁言',
             cancelMuteAll: '取消全體禁言',
-            noData:'暂无数据',
-            isConfirmMute:'確認禁言?',
-            isConfirmCancelMute:'確認取消禁言?',
-            confirm:'確認',
-            cancel:'取消',
+            noData: '暂无数据',
+            isConfirmMute: '確認禁言?',
+            isConfirmCancelMute: '確認取消禁言?',
+            confirm: '確認',
+            cancel: '取消',
           },
           DisbandGroup: {
-            disbandGroup:'解散群聊',
-            disbandGroupTips:'確認解散群聊嗎？',
-            disbandGroupSuccess:'解散群聊成功',
-            confirm:'確認',
-            cancel:'取消',
+            disbandGroup: '解散群聊',
+            disbandGroupTips: '確認解散群聊嗎？',
+            disbandGroupSuccess: '解散群聊成功',
+            confirm: '確認',
+            cancel: '取消',
           },
         },
-        collect:{
-          index:{
-            search:'搜尋文件、連結、聊天記錄',
-            all:'全部收藏',
-            recent:'最近使用',
-            link:'鏈接',
-            img:'圖片與視頻',
-            message:'聊天記錄',
-            file:'文件',
-            audio:'語音',
-            deleteSuccess:'刪除成功',
-            deleteFail:'刪除失敗',
-            noData:'暫無收藏內容',
-            collectMaxFileSize:'收藏總空間',
-            collectFileSum:'已用',
-            notSupport:'暫不支持該類型',
-            syncing:'內容同步中',
+        collect: {
+          index: {
+            search: '搜尋文件、連結、聊天記錄',
+            all: '全部收藏',
+            recent: '最近使用',
+            link: '鏈接',
+            img: '圖片與視頻',
+            message: '聊天記錄',
+            file: '文件',
+            audio: '語音',
+            deleteSuccess: '刪除成功',
+            deleteFail: '刪除失敗',
+            noData: '暫無收藏內容',
+            collectMaxFileSize: '收藏總空間',
+            collectFileSum: '已用',
+            notSupport: '暫不支持該類型',
+            syncing: '內容同步中',
           },
           collectCard: {
             unknownUser: "未知用戶",
           },
-          CollectionContextMenu:{
-            forward:"轉發",
-            delete:" 刪除",
+          CollectionContextMenu: {
+            forward: "轉發",
+            delete: " 刪除",
             deleteTips: "確定要刪除這條收藏嗎？",
-            cancel:"取消",
-            confirm:"確定",
+            cancel: "取消",
+            confirm: "確定",
           },
-          SearchResult:{
-            searchResult:'“{searchKeyword}”的搜索结果',
-            searchRange:'搜索范围：',
-            image:'圖片',
-            video:'視頻',
-            file:'文件',
-            link:'連結',
-            message:'聊天記錄',
-            all:'全部收藏',
-            noData:'未找到相關內容',
+          SearchResult: {
+            searchResult: '“{searchKeyword}”的搜索结果',
+            searchRange: '搜索范围：',
+            image: '圖片',
+            video: '視頻',
+            file: '文件',
+            link: '連結',
+            message: '聊天記錄',
+            all: '全部收藏',
+            noData: '未找到相關內容',
           },
-          MessageTypes:{
-            ChatItem:{
+          MessageTypes: {
+            ChatItem: {
               textTitle: "雲收藏",
             }
           }
@@ -1040,17 +1040,17 @@ export default {
           exitGroup: "退出群聊",
           deleteContact: "刪除聯絡人",
         },
-        authBadge:{
-          officialAuth:'官方認證',
+        authBadge: {
+          officialAuth: '官方認證',
         },
         startGroupChat: {
-          search:'支持備註、暱稱、ID搜索',
-          choseFriend:'選擇好友',
-          cancel:'取消',
-          confirm:'確定',
-          creatChatSuces:'創建群聊成功',
-          creatChatFail:'創建群聊失敗',
-          pleaseSelectFriends:'請選擇好友',
+          search: '支持備註、暱稱、ID搜索',
+          choseFriend: '選擇好友',
+          cancel: '取消',
+          confirm: '確定',
+          creatChatSuces: '創建群聊成功',
+          creatChatFail: '創建群聊失敗',
+          pleaseSelectFriends: '請選擇好友',
 
         },
         settingWindow: {
@@ -1077,11 +1077,11 @@ export default {
           send: "發送",
           sended: "已發送",
         },
-        protocolModal:{
-          groupCurrenPersonNum:'群成員',
-          groupDesc:'群聊開啟邀請確認，暫不支援掃碼加入',
-          joinGroup:'加入群聊',
-          addFriend:'添加好友'
+        protocolModal: {
+          groupCurrenPersonNum: '群成員',
+          groupDesc: '群聊開啟邀請確認，暫不支援掃碼加入',
+          joinGroup: '加入群聊',
+          addFriend: '添加好友'
         }
       },
       hook: {
@@ -1176,25 +1176,25 @@ export default {
             loading: "載入中",
             simi: "SimiTalk",
             seeLog: "查看日誌",
-            dataUpdating:"數據模塊升級，請稍候",
-            doNotClose:"請勿關閉應用！",
+            dataUpdating: "數據模塊升級，請稍候",
+            doNotClose: "請勿關閉應用！",
             resetSuccess: "重置成功",
             resetFail: "重置失敗",
             banedUser: "用戶已被封禁",
             codeLogin: "驗證碼登錄",
-            forgetPwdTips1:'如果末能收到驗證碼，請排查以下原因：',
-            forgetPwdTips2:'1.核對手機號，請確保輸入的手機號準確；',
-            forgetPwdTips3:'2查看垃圾短信箱，防止验证码被误判；',
-            forgetPwdTips4:'3.檢查網路情況，確保您的手機處於正常網路下',
+            forgetPwdTips1: '如果末能收到驗證碼，請排查以下原因：',
+            forgetPwdTips2: '1.核對手機號，請確保輸入的手機號準確；',
+            forgetPwdTips3: '2查看垃圾短信箱，防止验证码被误判；',
+            forgetPwdTips4: '3.檢查網路情況，確保您的手機處於正常網路下',
             resetPwd: "重置密碼",
-            newPwdTips:'請輸入6-16位新密碼',
-            confirmPwdTips:'請確認新密碼',
-            resetDone:'完成',
-            nextBtn:'下一步',
-            pwdNotMatch:'密碼不一致',
-            loginPwd:'密碼登入',
-             back:'回上一頁',
-            noFixPhone:'目前手機號無法修改'
+            newPwdTips: '請輸入6-16位新密碼',
+            confirmPwdTips: '請確認新密碼',
+            resetDone: '完成',
+            nextBtn: '下一步',
+            pwdNotMatch: '密碼不一致',
+            loginPwd: '密碼登入',
+            back: '回上一頁',
+            noFixPhone: '目前手機號無法修改'
           },
         },
         searchWindow: {
@@ -1341,18 +1341,18 @@ export default {
           shortcutCleared: '快捷鍵已清除',
           buttonSend: '按鈕發送'
         },
-        QrCodePreview:{
-          title:"群二維碼",
-          tips:"訪問SimiTalk.top下載SimiTalk掃描",
-          qrCodeLoadError:"二維碼載入失敗",
-          qrCodeNotLoad:"二維碼未載入完成",
-          saveSuccess:"儲存成功",
+        QrCodePreview: {
+          title: "群二維碼",
+          tips: "訪問SimiTalk.top下載SimiTalk掃描",
+          qrCodeLoadError: "二維碼載入失敗",
+          qrCodeNotLoad: "二維碼未載入完成",
+          saveSuccess: "儲存成功",
           saveFail: "儲存失敗",
-          joinGroup:"掃一掃加入群聊",
-          saveImage:"儲存圖片",
-          group:"群聊",
-          qrCode:"二維碼",
-          checkTips:'該群已經開啟進群驗證',
+          joinGroup: "掃一掃加入群聊",
+          saveImage: "儲存圖片",
+          group: "群聊",
+          qrCode: "二維碼",
+          checkTips: '該群已經開啟進群驗證',
         },
         groupNameCard: {
           title: "名片",
@@ -1380,9 +1380,9 @@ export default {
           muteManagement: '禁言管理',
           disbandGroup: '解散該群聊',
         },
-        ChatMessagesPreview:{
-          noSupportMsgType:'暫不支持該消息類型',
-          invalidLink:'無效的連結'
+        ChatMessagesPreview: {
+          noSupportMsgType: '暫不支持該消息類型',
+          invalidLink: '無效的連結'
         },
         AddressBook: {
           addressBook: "聯絡人管理",
@@ -1436,6 +1436,8 @@ export default {
           addNew: "新增",
           enableWelcome: "開啟新好友歡迎語",
           enableWelcomeDesc: "開啟後，新好友添加成功時將自動發送全部的歡迎語消息內容",
+          enableAutoReply: "開啟關鍵詞自動回覆",
+          enableAutoReplyDesc: "開啟後，收到包含關鍵詞的消息時將自動回覆",
           textMessage: "文字消息(No.{index})",
           imageMessage: "圖片消息(No.{index})",
           videoMessage: "視頻消息(No.{index})",
@@ -1461,6 +1463,25 @@ export default {
           copySuccess: "複製成功",
           copyFailed: "複製失敗",
           noContentTips: "暫無自動回復內容，快去添加歡迎語吧！",
+          welcomeTab: "歡迎語設置",
+          keywordTab: "關鍵詞回覆",
+          ruleName: "規則名稱",
+          keyword: "關鍵詞",
+          replyContent: "回覆內容",
+          addRule: "新增規則",
+          textReply: "文本",
+          imageReply: "圖片",
+          videoReply: "視頻",
+          selectImage: "選擇圖片",
+          selectVideo: "選擇視頻",
+          reSelect: "重新選擇",
+          confirmDeleteRule: "確定要刪除該條關鍵詞回覆規則嗎？",
+          noKeywordContentTips: "暫無關鍵詞回覆規則，快去添加吧！",
+          delete: "刪除",
+          autoReplyEnabled: "關鍵詞自動回覆已開啟",
+          autoReplyDisabled: "關鍵詞自動回覆已關閉",
+          enabledMessages: "已啟用的消息",
+          disabledMessages: "未啟用的消息",
         },
 
       },
@@ -1471,8 +1492,8 @@ export default {
           collectFailed: "收藏失敗",
         },
       },
-      utils:{
-        confirmDialog:{
+      utils: {
+        confirmDialog: {
           showConfirmWithCheckboxTitle: "您確定要執行此操作嗎？",
           showConfirmWithCheckboxCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
           cancel: "取消",
