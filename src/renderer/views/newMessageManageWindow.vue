@@ -522,8 +522,8 @@ const getKeywordReplyList = async () => {
                     downloadKeywordFile(item.id, item.videoUrl);
                 }
             } else {
-                // 文本类型
-                baseItem.replyContent = item.content || '';
+                // 文本类型 - 参考欢迎语的换行处理逻辑，将转义字符串还原为真实换行符
+                baseItem.replyContent = item.content ? item.content.replace(/\\n/g, "\n") : '';
             }
             
             return baseItem;
@@ -745,8 +745,8 @@ const saveKeywordRule = async (item) => {
 
     // 根据消息类型添加对应的参数
     if (messageType === 0) {
-        // 文本消息
-        submitData.content = item.replyContent;
+        // 文本消息 - 参考欢迎语的换行处理逻辑，将真实换行符转换为转义字符串
+        submitData.content = item.replyContent.replace(/\n/g, "\\n");
     } else if (messageType === 1) {
         // 图片消息 - 参考欢迎语的图片参数
         submitData.imageUrl = item.imageUrl;
