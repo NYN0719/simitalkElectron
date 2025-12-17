@@ -1797,14 +1797,14 @@ function startVoiceCall(){
     >
       <div class="tool">
         <div class="tool-left">
-          <img src="../assets/images/svg/emoji.svg" alt="" @click="openEmoji" />
+          <img src="../assets/images/svg/emoji.png" alt="" @click="openEmoji" />
           <img
-            src="../assets/images/svg/folder.svg"
+            src="../assets/images/svg/folder.png"
             alt=""
             @click="triggerFileInput"
           />
           <img
-            src="../assets/images/svg/jq.svg"
+            src="../assets/images/svg/jq.png"
             :alt="
               isMac
                 ? getI18nPath('screenShotMac')
@@ -1817,7 +1817,7 @@ function startVoiceCall(){
 
         </div>
         <div class="tool-right">
-          <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.svg" alt="" @click="startVoiceCall" />
+          <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.png" alt="" @click="startVoiceCall" />
           <!-- <img
             src="../assets/images/svg/videocall.svg"
             alt="视频通话"
@@ -2258,8 +2258,8 @@ function startVoiceCall(){
     }
     div {
       img {
-        width: 21px;
-        height: 21px;
+        width: 24px;
+        height: 24px;
         margin-left: 15px;
         cursor: pointer;
       }
