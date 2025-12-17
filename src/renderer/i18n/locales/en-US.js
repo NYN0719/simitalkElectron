@@ -634,6 +634,7 @@ export default {
           address:'Contacts',
           preview: "Click to preview",
           personalCard: "Personal card",
+          unknownReferrer:'Unknown',
         },
         friendList: {
           //Friend list

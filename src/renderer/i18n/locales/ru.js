@@ -634,6 +634,7 @@ export default {
             recentlyChat:'Недавние чаты',
             preview:'Кликните, чтобы предварительно просмотреть',
             personalCard: "Личная карта",
+            unknownReferrer:'Неизвестно',
           },
           friendList: {
             //好友列表

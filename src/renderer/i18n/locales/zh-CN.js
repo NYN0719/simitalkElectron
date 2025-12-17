@@ -628,6 +628,7 @@ export default {
           address:'通讯录',
           preview: "点击可预览",
           personalCard: "个人名片",
+          unknownReferrer:'未知来源',
         },
         friendList: {
           //好友列表
