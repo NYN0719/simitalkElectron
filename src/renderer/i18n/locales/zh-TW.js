@@ -261,6 +261,9 @@ export default {
             //系統通知
             know: "知道了",
           },
+          chatItemOutLink: {
+            unknownReferrer: "未知來源",
+          },
         },
         message: {
           articleHebingMsg: {
@@ -318,6 +321,9 @@ export default {
           voiceHebingMsg: {
             voice: "[語音]",
           },
+          outLinkHebingMsg: {
+            unknownReferrer: '未知來源'
+          }
         },
         aboutUsModel: {
           //關於SimiTalk彈窗
@@ -619,15 +625,17 @@ export default {
           confirm: "確定",
           forwardSuccess: "轉發成功",
           file: "文件",
-          outLink: "外部轉發消息",
-          recentlyChat: "最近聊天",
-          recentForwardDone:'完成',
-          recentForwardDelete:'移除',
-          createChat:'建立聊天',
-          address:'通訊錄',
-          preview:'點擊可預覽',
-          personalCard: "個人名片",
-        },
+        outLink: "外部轉發消息",
+        recentForward: '最近轉發',
+        recentlyChat: "最近聊天",
+        recentForwardDone: '完成',
+        recentForwardDelete: '移除',
+        createChat: '建立聊天',
+        address: '通訊錄',
+        preview: '點擊可預覽',
+        personalCard: "個人名片",
+        unknownReferrer:'未知來源',
+      },
         friendList: {
           //好友列表
           haveGroupList: "我為群主的群",
@@ -1061,7 +1069,7 @@ export default {
           newFriendSetting: {
             friendsAndPrivacy: "好友與隱私",
             friendsAndPrivacyDesc: "加我為好友的驗證方式",
-            newFriendWelcome: "新好友歡迎語",
+            newFriendWelcome: "自動回覆",
             newFriendWelcomeDesc: "加我為好友後給對方的歡迎內容",
             manage: "管理",
           },
@@ -1439,9 +1447,9 @@ export default {
           title: "歡迎語設置",
           addNew: "新增",
           enableWelcome: "開啟新好友歡迎語",
-          enableWelcomeDesc: "開啟後，新好友添加成功時將自動發送全部的歡迎語消息內容",
+          enableWelcomeDesc: "開啟後,新好友添加成功時,您將自動向您添加好友發送您設置的內容。",
           enableAutoReply: "開啟關鍵詞自動回覆",
-          enableAutoReplyDesc: "開啟後，收到包含關鍵詞的消息時將自動回覆",
+          enableAutoReplyDesc: "設置您對每個新添加的好友觸發關鍵詞的開關",
           textMessage: "文字消息(No.{index})",
           imageMessage: "圖片消息(No.{index})",
           videoMessage: "視頻消息(No.{index})",
@@ -1490,6 +1498,7 @@ export default {
           keywordNotEmpty: "關鍵詞不能為空",
           replyContentNotEmpty: "回覆內容不能為空",
           ruleExist: "規則已存在",
+          unCheckConfirm: "新版本欢迎语功能保存后，将不再一次性发布多条欢迎语内容",
         },
 
       },

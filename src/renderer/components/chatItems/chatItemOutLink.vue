@@ -10,7 +10,7 @@
       </div>
       <div class="source">
         <img :src="getReferrerIcon(false)" alt="" class="source-icon">
-        <p>{{ parseMsgContent.referrer || 'Unknown'}}</p>
+        <p>{{ (!parseMsgContent.referrer || parseMsgContent.referrer === 'Unknown') ? (getI18nPath('unknownReferrer')) : parseMsgContent.referrer }}</p>
       </div>
   </div>
 </template>
@@ -19,6 +19,8 @@
 import { ref, onMounted, computed } from "vue";
 import defaultLogo from '@/assets/outlink.png'
 const logoLoadFailed = ref(false)
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,

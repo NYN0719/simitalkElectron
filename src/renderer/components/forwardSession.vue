@@ -338,11 +338,11 @@
                       </div>
                       <div class="out-link-card-content">
                         <p>{{ parseOutLinkContent(item).description || parseOutLinkContent(item).name }}</p>
-                        <img :src="parseOutLinkContent(item).logo || defaultOutLinkLogo" alt="" class="out-link-card-logo" @error="(e) => e.target.src = defaultOutLinkLogo"/>
+                        <img :src="getOutLinkReferrerIcon(item, true, index)" alt="" class="out-link-card-logo" @error="() => handleOutLinkLogoError(index)"/>
                       </div>
                       <div class="out-link-source">
                         <img :src="getOutLinkReferrerIcon(item, false)" alt="" class="out-link-source-icon">
-                        <p>{{ parseOutLinkContent(item).referrer || 'Unknown'}}</p>
+                        <p>{{ (!parseOutLinkContent(item).referrer || parseOutLinkContent(item).referrer === 'Unknown') ? (getI18nPath('unknownReferrer') || 'Unknown') : parseOutLinkContent(item).referrer }}</p>
                       </div>
                     </div>
                   </div>
@@ -459,6 +459,8 @@ import { PREVIEW_SOURCE } from "@/constants/index";
 import { getChatItemContent, formatBytes, formatString } from "@/common/utils/index";
 import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
 import { createMessage } from "../common/plugins/globalMessage";
+// 记录每条外链的大图 logo 加载失败状态，key 使用转发列表的 index
+const logoLoadFailedMap = ref({});
 
 const props = defineProps({
   forwardSessionShow: {
@@ -796,8 +798,15 @@ const handleOutLinkClick = (item) => {
 };
 
 // 获取外链referrer图标
-const getOutLinkReferrerIcon = (item, useDefaultLogo = false) => {
+const getOutLinkReferrerIcon = (item, useDefaultLogo = false, index = null) => {
   const content = parseOutLinkContent(item);
+  // 当用于卡片大图时，优先尝试使用外链自带的 logo（如果未标记加载失败）
+  if (useDefaultLogo) {
+    const userLogo = content.logo;
+    if (userLogo && !(index !== null && logoLoadFailedMap.value[index])) {
+      return userLogo;
+    }
+  }
   let referrer = content.referrer || 'Unknown';
   
   // 特殊处理：当 referrer 为 Unknown 且需要大图时，直接返回 defaultLogo
@@ -825,6 +834,11 @@ const getOutLinkReferrerIcon = (item, useDefaultLogo = false) => {
       }
     }
   }
+};
+
+// 处理外链卡片大图加载失败，标记对应 index 的失败状态
+const handleOutLinkLogoError = (index) => {
+  logoLoadFailedMap.value[index] = true;
 };
 
 // 解析文章消息内容
@@ -2358,3 +2372,4 @@ background-color: rgba(0, 0, 0, 0.8) !important;
   margin-left: 5px;
 }
 </style>
+
