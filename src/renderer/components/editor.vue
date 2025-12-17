@@ -694,35 +694,71 @@ const scrollToBottom = () => {
 // 滚动到光标位置
 const scrollToCursor = () => {
   if (!editor.value || !editorScrollContainer.value) return;
-  
+
   const selection = window.getSelection();
   if (!selection.rangeCount) return;
-  
-  // 直接使用 Range 的 getBoundingClientRect 方法获取光标位置
-  // 这种方法不会修改 DOM,因此不会影响撤销历史
+
   const range = selection.getRangeAt(0);
-  const rangeRect = range.getBoundingClientRect();
   const containerRect = editorScrollContainer.value.getBoundingClientRect();
-  
+
+  // 优先使用 getClientRects 的最后一个矩形，更接近实际光标位置
+  let clientRects = Array.from(range.getClientRects());
+  let targetRect = clientRects.length > 0 ? clientRects[clientRects.length - 1] : range.getBoundingClientRect();
+
+  // 如果得到的矩形无效（高度为0且位置为0），尝试插入临时标记计算位置
+  if (
+    (!targetRect || (targetRect.height === 0 && targetRect.top === 0 && targetRect.bottom === 0))
+  ) {
+    try {
+      const marker = document.createElement('span');
+      marker.style.display = 'inline-block';
+      marker.style.width = '1px';
+      marker.style.height = '1em';
+      marker.style.opacity = '0';
+      marker.style.pointerEvents = 'none';
+      range.insertNode(marker);
+
+      const markerRect = marker.getBoundingClientRect();
+
+      // 恢复光标到标记之后并移除标记
+      range.setStartAfter(marker);
+      range.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      if (marker.parentNode) marker.parentNode.removeChild(marker);
+
+      targetRect = markerRect;
+    } catch (e) {
+      // 获取不到有效矩形则不进行滚动，避免误将视图滚到顶部
+      return;
+    }
+  }
+
   // 计算光标在滚动容器中的绝对位置
-  const cursorTopInContainer = rangeRect.top - containerRect.top + editorScrollContainer.value.scrollTop;
-  const cursorBottomInContainer = cursorTopInContainer + rangeRect.height;
-  
+  const cursorTopInContainer = targetRect.top - containerRect.top + editorScrollContainer.value.scrollTop;
+  const cursorBottomInContainer = cursorTopInContainer + targetRect.height;
+
   // 获取滚动容器的可视区域
   const viewTop = editorScrollContainer.value.scrollTop;
   const viewBottom = viewTop + editorScrollContainer.value.clientHeight;
-  
-  // 判断是否需要滚动
-  const margin = 20; // 边距
-  
+
+  // 边距
+  const margin = 20;
+
+  // 向下滚动：光标在可视区域下方
   if (cursorBottomInContainer > viewBottom - margin) {
-    // 光标在可视区域下方，向下滚动
     const newScrollTop = cursorBottomInContainer - editorScrollContainer.value.clientHeight + margin;
-    editorScrollContainer.value.scrollTop = Math.min(newScrollTop, editorScrollContainer.value.scrollHeight - editorScrollContainer.value.clientHeight);
-  } else if (cursorTopInContainer < viewTop + margin) {
-    // 光标在可视区域上方，向上滚动
-    const newScrollTop = cursorTopInContainer - margin;
-    editorScrollContainer.value.scrollTop = Math.max(newScrollTop, 0);
+    editorScrollContainer.value.scrollTop = Math.min(
+      newScrollTop,
+      editorScrollContainer.value.scrollHeight - editorScrollContainer.value.clientHeight
+    );
+    return;
+  }
+
+  // 向上滚动：光标在可视区域上方（仅在有有效位置信息时执行）
+  if (cursorTopInContainer < viewTop + margin) {
+    const newScrollTop = Math.max(cursorTopInContainer - margin, 0);
+    editorScrollContainer.value.scrollTop = newScrollTop;
   }
 };
 const insertNodeAtCaret = (node) => {
