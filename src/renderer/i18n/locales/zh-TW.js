@@ -261,6 +261,9 @@ export default {
             //系統通知
             know: "知道了",
           },
+          chatItemOutLink: {
+            unknownReferrer: "未知來源",
+          },
         },
         message: {
           articleHebingMsg: {
@@ -318,6 +321,9 @@ export default {
           voiceHebingMsg: {
             voice: "[語音]",
           },
+          outLinkHebingMsg:{
+            unknownReferrer:'未知來源'
+          }
         },
         aboutUsModel: {
           //關於SimiTalk彈窗

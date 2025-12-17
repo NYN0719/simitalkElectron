@@ -262,6 +262,9 @@ export default {
             //系统通知
             know: "Понятно",
           },
+          chatItemOutLink: {
+            unknownReferrer: "Неизвестно",
+          },
         },
         message: {
           articleHebingMsg: {
@@ -320,6 +323,9 @@ export default {
           voiceHebingMsg: {
             voice: "[Голосовое]",
           },
+          outLinkHebingMsg:{
+            unknownReferrer:'Неизвестно'
+          }
         },
         aboutUsModel: {
           //关于私米弹窗

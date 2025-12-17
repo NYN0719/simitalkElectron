@@ -1,3 +1,5 @@
+
+
 export default {
   message: {
     main: {
@@ -261,6 +263,9 @@ export default {
             //系统通知
             know: "知道了",
           },
+          chatItemOutLink: {
+            unknownReferrer: "未知来源",
+          },
         },
         message: {
           articleHebingMsg: {
@@ -318,6 +323,9 @@ export default {
           voiceHebingMsg: {
             voice: "[语音]",
           },
+          outLinkHebingMsg:{
+            unknownReferrer:'未知来源'
+          }
         },
         aboutUsModel: {
           //关于私米弹窗

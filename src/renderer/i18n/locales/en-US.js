@@ -265,6 +265,9 @@ export default {
             //System notice
             know: "Got it",
           },
+          chatItemOutLink: {
+            unknownReferrer: "Unknown",
+          },
         },
         message: {
           articleHebingMsg: {
@@ -322,6 +325,9 @@ export default {
           voiceHebingMsg: {
             voice: "[Voice]",
           },
+          outLinkHebingMsg:{
+            unknownReferrer:'Unknown'
+          }
         },
         aboutUsModel: {
           //About SimiTalk popup
