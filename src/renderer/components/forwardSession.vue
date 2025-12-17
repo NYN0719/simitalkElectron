@@ -22,8 +22,74 @@
               </el-icon>
             </template>
           </el-input>
-          <div style="margin: 10px 0 ; color: #000;"> {{ getI18nPath('recentlyChat') }}</div>
-          <div class="frientListArr">
+          <div class="recentForward" v-if="recentForwardUsers.length > 0 && displayMode === 'recent'"> 
+            <div class="recentForwardTitle">       
+              <div class="recentTitle">
+                最近转发
+              </div>
+              <div class="recentDelete" @click="toggleRemoveMode">
+                {{ isRemoveMode ? '完成' : '移除' }}
+              </div>
+            </div>
+            <div class="recentForwardItem" ref="recentForwardRef">
+              <div 
+                v-for="user in recentForwardUsers" 
+                :key="user.uniqueKey"
+                class="recent-user-item"
+                @click="handleRecentUserClick(user)"
+              >
+                <div class="recent-user-avatar">
+                  <CommonAvatarImage
+                    :url="user.userHeadUrl || user.groupHeadUrl"
+                    :name="user.userId ? `user-${user.userId}` : `group-${user.id}`"
+                    style="width: 100%; height: 100%"
+                  />
+                  <!-- 移除模式显示关闭图标，否则显示选中状态图标 -->
+                  <div 
+                    class="recent-user-check-icon"
+                    @click.stop="handleCheckIconClick(user)"
+                  >
+                    <img 
+                      v-if="isRemoveMode"
+                      :src="recentClose" 
+                      alt="remove"
+                    />
+                    <img 
+                      v-else
+                      :src="isRecentUserSelected(user) ? recentForward2 : recentForward1" 
+                      alt="check"
+                    />
+                  </div>
+                </div>
+                <el-tooltip
+                  :content="user.markName || user.groupName || user.userNick"
+                  placement="bottom"
+                  :show-after="500"
+                  :disabled="!isNameTooLong(user.markName || user.groupName || user.userNick)"
+                  popper-class="recent-user-tooltip"
+                >
+                  <authBadge 
+                    class="recent-user-name"
+                    :nickname="user.markName || user.groupName || user.userNick"
+                    :userId="user.userId"
+                    :groupId="user.id"
+                    :type="user.userId ? 'user' : 'group'"
+                  />
+                </el-tooltip>
+              </div>
+            </div>
+          </div>
+          <div class="recentChat" v-if="displayMode === 'recent'">
+            <div class="recentChatList"> {{ getI18nPath('recentlyChat') }}</div>
+            <div class="goChat" @click="openAddressBook">创建聊天 </div>
+          </div>
+          <div class="recentChat" v-else>
+            <div class="recentChatList" @click="backToRecentChat" style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
+              <el-icon><ArrowLeft /></el-icon>
+              <span>通讯录</span>
+            </div>
+          </div>
+          <div class="frientListArr" v-if="displayMode === 'recent'">
             <RecycleScroller
               class="scroller"
               :items="filteredList"
@@ -61,6 +127,47 @@
                       :userId="item.userHeadUrl ? item.userId : null"
                       :groupId="item.userHeadUrl ? null : item.id"
                       :type="item.userHeadUrl ? 'user' : 'group'"
+                    />
+                  </el-checkbox>
+                </div>
+              </div>
+            </RecycleScroller>
+          </div>
+          
+          <!-- 通讯录列表 -->
+          <div class="frientListArr" v-else>
+            <RecycleScroller
+              class="scroller"
+              :items="contactFilteredList"
+              :item-size="64"
+              key-field="uniqueKey"
+              :buffer="200"
+              :prerender="10"
+              v-slot="{ item, index }"
+            >
+              <div
+                class="contentListItem"
+                @click="toggleItemCheck(item, index)"
+              >
+                <div class="checkBox">
+                  <el-checkbox
+                    v-model="item.checkBox"
+                    @change="checkChange(item, index)"
+                    @click.stop
+                  >
+                    <div class="header-box">
+                      <CommonAvatarImage
+                        class="header"
+                        :url="item.userHeadUrl"
+                        :name="`user-${item.userId}`"
+                        style="width: 100%; height: 100%"
+                      />
+                    </div>
+                    <authBadge 
+                      class="markNameClass"
+                      :nickname="item.markName || item.userNick"
+                      :userId="item.userId"
+                      :type="'user'"
                     />
                   </el-checkbox>
                 </div>
@@ -174,7 +281,7 @@
                       <img
                         :src="`file://${getVideoImageUrl(item)}`"
                         fit="cover"
-                        style="width: 120px; height: 120px; object-fit: cover; border-radius: 4px;"
+                        style="width: 108px; height: 108px; object-fit: cover; border-radius: 4px;"
                         @error="handleVideoImageError"
                       />
                       <div class="video-play-icon">
@@ -187,7 +294,22 @@
                     </div>
                   </div>
                   <div v-if="item.msgType == 5" class="contentClass">
-                    {{ item.fileName }} {{ getI18nPath("file") }}
+                    <div class="content-file" @click="handleFileClick(item)" style="cursor: pointer;">
+                      <div class="img-filetype">
+                        <img v-if="getFileTypeIcon(item)" :src="getFileTypeIcon(item)" alt="" />
+                      </div>
+                      <div class="content-file-info">
+                        <p class="filename" v-if="item && item.fileName" :title="item.fileName">
+                          {{ safeFormatString(item.fileName, 20) }}
+                        </p>
+                        <p class="filesize" v-if="item && item.fileSize && Number(item.fileSize) > 0">
+                          {{ formatBytes(Number(item.fileSize)) }}
+                        </p>
+                        <p class="filesize" v-else-if="item && item.fileSize">
+                          {{ item.fileSize }}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                   <div v-if="item.msgType == 6" class="contentClass">
                     <div class="userInfoCard">
@@ -210,7 +332,42 @@
                     </div>
                   </div>
                   <div v-if="item.msgType == 70" class="contentClass">
-                    {{ getI18nPath("outLink") }}
+                    <div class="out-link-preview" @click="handleOutLinkClick(item)">
+                      <div class="out-link-title" v-if="parseOutLinkContent(item).description">
+                        <p>{{ parseOutLinkContent(item).name }}</p>
+                      </div>
+                      <div class="out-link-card-content">
+                        <p>{{ parseOutLinkContent(item).description || parseOutLinkContent(item).name }}</p>
+                        <img :src="parseOutLinkContent(item).logo || defaultOutLinkLogo" alt="" class="out-link-card-logo" @error="(e) => e.target.src = defaultOutLinkLogo"/>
+                      </div>
+                      <div class="out-link-source">
+                        <img :src="getOutLinkReferrerIcon(item, false)" alt="" class="out-link-source-icon">
+                        <p>{{ parseOutLinkContent(item).referrer || 'Unknown'}}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div v-if="item.msgType == 69" class="contentClass">
+                    <div class="forward-article-preview" @click="handleArticlePreview(item)">
+                      <div class="forward-article-info">
+                        <p class="forward-article-text">
+                          {{ parseArticleContent(item).contentPreview || parseArticleContent(item).content }}
+                        </p>
+                        <img
+                          :src="getArticleImage(item)"
+                          alt=""
+                          class="forward-article-img"
+                        />
+                      </div>
+                      <div class="forward-article-userinfo" v-if="parseArticleContent(item).userHeadUrl || parseArticleContent(item).userNick">
+                        <img
+                          v-if="parseArticleContent(item).userHeadUrl"
+                          :src="parseArticleContent(item).userHeadUrl"
+                          alt=""
+                          class="forward-article-userheader"
+                        />
+                        <p class="forward-article-username" v-if="parseArticleContent(item).userNick">{{ parseArticleContent(item).userNick }}</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -233,15 +390,14 @@
                     :chatItem="mergedForwardMsg"
                     :nowSession="nowSession"
                     :multiSelect="chatStore.multiSelect"
+                    @click="handlePreviewMergedForward"
+                    style="cursor: pointer;"
                   />
                 </div>
               </div>
             </div>
             <div v-if="shouldShowPreviewBtn" class="preview-btn">
-              <span v-if="hasImageMessage" @click="handlePreviewImage(getFirstImageMessage())">
-                {{getI18nPath('preview')}}
-              </span>
-              <span v-else-if="hasVideoMessage" @click="handlePreviewVideo(getFirstVideoMessage())">
+              <span @click="handlePreviewClick()">
                 {{getI18nPath('preview')}}
               </span>
             </div>
@@ -279,7 +435,7 @@ import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
-import { Search, CircleClose, VideoPlay } from "@element-plus/icons-vue";
+import { Search, CircleClose, VideoPlay, ArrowLeft, ArrowRight } from "@element-plus/icons-vue";
 import { MessageManager } from "@/common/utils/message";
 import { FORWARD_MSG_TYPE, MESSAGE_TYPE } from "@/constants";
 import { messageIdGenerator } from "@/common/utils/encrypt";
@@ -293,8 +449,15 @@ import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import authBadge from "@/components/authBadge.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+// 导入选中状态图标
+import recentForward1 from "@/assets/images/recentForward1.png";
+import recentForward2 from "@/assets/images/recentForward2.png";
+import recentClose from "@/assets/images/recentClose.png";
+// 导入外链默认图标
+import defaultOutLinkLogo from '@/assets/outlink.png';
 import { PREVIEW_SOURCE } from "@/constants/index";
-import { getChatItemContent } from "@/common/utils/index";
+import { getChatItemContent, formatBytes, formatString } from "@/common/utils/index";
+import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
 
 const props = defineProps({
   forwardSessionShow: {
@@ -354,6 +517,352 @@ const tooltipvisible = ref(false);
 // 获取当前会话列表
 const sessionList = ref(props.sessionListData.length > 0 ? props.sessionListData : chatStore.sessionList);
 const selectedListRef = ref(null);
+const recentForwardRef = ref(null);
+
+// 最近转发用户列表（最多20个）
+const recentForwardUsers = ref([]);
+const MAX_RECENT_USERS = 20;
+// 移除模式状态
+const isRemoveMode = ref(false);
+
+// 显示模式：'recent' 最近聊天模式，'contacts' 通讯录模式
+const displayMode = ref('recent');
+// 通讯录好友列表
+const contactFriendList = ref([]);
+
+// 从本地存储加载最近转发用户
+const loadRecentForwardUsers = async () => {
+  try {
+    const stored = await window.api.getRecentForwardUsers?.();
+    if (stored && Array.isArray(stored)) {
+      recentForwardUsers.value = stored.slice(0, MAX_RECENT_USERS);
+    }
+  } catch (e) {
+    console.warn('加载最近转发用户失败:', e);
+  }
+};
+
+// 保存最近转发用户到本地存储
+const saveRecentForwardUsers = async () => {
+  try {
+    // 将 Proxy 对象转换为纯 JSON 对象
+    const plainUsers = JSON.parse(JSON.stringify(recentForwardUsers.value));
+    const result = await window.api.saveRecentForwardUsers?.(plainUsers);
+  } catch (e) {
+    console.warn('保存最近转发用户失败:', e);
+  }
+};
+
+// 添加用户到最近转发列表
+const addToRecentForward = (user) => {
+  const uniqueKey = user.userId ? `user-${user.userId}` : `group-${user.id}`;
+  // 先移除已存在的相同用户（如果存在），避免重复
+  recentForwardUsers.value = recentForwardUsers.value.filter(
+    u => (u.userId ? `user-${u.userId}` : `group-${u.id}`) !== uniqueKey
+  );
+  
+  // 只保存必要的字段，避免保存不可序列化的数据
+  const userToSave = {
+    uniqueKey,
+    userId: user.userId || null,
+    id: user.id || null,
+    userHeadUrl: user.userHeadUrl || null,
+    groupHeadUrl: user.groupHeadUrl || null,
+    markName: user.markName || null,
+    groupName: user.groupName || null,
+    userNick: user.userNick || null,
+  };
+  
+  // 添加到列表开头
+  recentForwardUsers.value.unshift(userToSave);
+  // 如果超过20个，移除最后一个（第21个）
+  if (recentForwardUsers.value.length > MAX_RECENT_USERS) {
+    const removed = recentForwardUsers.value.pop(); // 移除最后一个
+  }
+  saveRecentForwardUsers();
+};
+
+// 处理最近转发用户点击
+const handleRecentUserClick = (user) => {
+  if (!isRemoveMode.value) {
+    toggleRecentUser(user);
+  }
+};
+
+// 处理图标点击
+const handleCheckIconClick = (user) => {
+  if (isRemoveMode.value) {
+    // 移除模式：移除用户
+    removeRecentUser(user);
+  } else {
+    // 正常模式：切换选中状态
+    toggleRecentUser(user);
+  }
+};
+
+// 点击最近转发用户
+const toggleRecentUser = (user) => {
+
+  // 在好友列表中找到对应的用户
+  const friends = friendList.value;
+  let found = false;
+  
+  friends.forEach((ele) => {
+    const matchedFriend = ele.data.find((res) => {
+      if (user.userId) {
+        return user.userId === res.userId;
+      } else if (user.id) {
+        return user.id === res.id;
+      }
+      return false;
+    });
+    
+    if (matchedFriend) {
+      found = true;
+      
+      // 检查用户是否已经在选中列表中
+      const isSelected = selectList.value.some(item => {
+        if (user.userId) {
+          return item.userId === user.userId;
+        } else {
+          return item.id === user.id;
+        }
+      });
+      // 根据当前选中状态来决定操作
+      if (isSelected) {
+        // 如果已选中，则取消选中
+        selectList.value = selectList.value.filter((item) => {
+          if (user.userId) {
+            return item.userId !== user.userId;
+          } else {
+            return item.id !== user.id;
+          }
+        });
+      } else {
+        // 如果未选中，则选中
+        selectList.value.push(matchedFriend);
+      }
+      // 强制触发响应式更新
+      nextTick(() => {
+        console.log('DOM 已更新');
+      });
+    }
+  });
+  
+  if (!found) {
+    ElMessage.warning('该用户不在好友列表中');
+  }
+};
+
+// 切换移除模式
+const toggleRemoveMode = () => {
+  isRemoveMode.value = !isRemoveMode.value;
+};
+
+// 移除单个最近转发用户
+const removeRecentUser = (user) => {
+  const uniqueKey = user.userId ? `user-${user.userId}` : `group-${user.id}`;
+  recentForwardUsers.value = recentForwardUsers.value.filter(
+    u => (u.userId ? `user-${u.userId}` : `group-${u.id}`) !== uniqueKey
+  );
+  saveRecentForwardUsers();
+  
+  // 如果列表为空，自动退出移除模式
+  if (recentForwardUsers.value.length === 0) {
+    isRemoveMode.value = false;
+  }
+};
+
+// 判断最近转发用户是否被选中
+const isRecentUserSelected = (user) => {
+  return selectList.value.some(selected => {
+    if (user.userId && selected.userId) {
+      return user.userId === selected.userId;
+    } else if (user.id && selected.id) {
+      return user.id === selected.id;
+    }
+    return false;
+  });
+};
+
+// 判断名称是否过长（超过4个字符显示tooltip）
+const isNameTooLong = (name) => {
+  if (!name) return false;
+  // 中文字符算1个，英文字符算0.5个
+  let length = 0;
+  for (let i = 0; i < name.length; i++) {
+    if (name.charCodeAt(i) > 127) {
+      length += 1; // 中文字符
+    } else {
+      length += 0.5; // 英文字符
+    }
+  }
+  return length > 4;
+};
+
+// 获取文件类型图标
+const getFileTypeIcon = (item) => {
+  return getFileTypeImagesByUrlOrType(item?.fileURL, item?.fileType);
+};
+
+// 安全的格式化文件名
+const safeFormatString = (str, length) => {
+  if (!str) return '';
+  return formatString(str, length);
+};
+
+// 处理文件点击事件
+const handleFileClick = async (item) => {
+  if (!item || !item.localUrl) {
+    ElMessage({
+      type: "warning",
+      message: getI18nPath("noFileTips") || "文件不存在",
+    });
+    return;
+  }
+
+  try {
+    // 检查文件是否存在
+    const result = await window.api.checkFileExists(item.localUrl);
+    if (result && result.exists) {
+      // 使用系统默认应用打开文件
+      const openResult = await window.electron.ipcRenderer.invoke('open-file', item.localUrl);
+      if (openResult.success) {
+      } else {
+        throw new Error(openResult.error);
+      }
+    } else {
+      ElMessage({
+        type: "error",
+        message: getI18nPath("noFileTips") || "文件不存在",
+      });
+    }
+  } catch (error) {
+    console.error("打开文件失败:", error);
+    ElMessage({
+      type: "error",
+      message: getI18nPath("openFileFailed") || "打开文件失败",
+    });
+  }
+};
+
+// 处理合并转发预览
+const handlePreviewMergedForward = () => {
+  try {
+    // 解析合并转发消息内容
+    const msgContent = JSON.parse(mergedForwardMsg.value.msgContent);
+    
+    // 获取标题（第一个用户的昵称）
+    const title = msgContent[0]?.user?.userNick || '聊天记录';
+    
+    // 设置合并消息数据到 store
+    chatStore.setHebingMsgData({
+      show: true,
+      title: title,
+      messages: msgContent,
+      data: props.forwardMsgList,
+      nowSession: nowSession?.value ?? nowSession
+    });
+  } catch (error) {
+    console.error('预览合并转发失败:', error);
+    ElMessage({
+      type: "error",
+      message: "预览失败",
+    });
+  }
+};
+
+// 解析外链消息内容
+const parseOutLinkContent = (item) => {
+  try {
+    if (item.msgContent) {
+      return JSON.parse(item.msgContent);
+    }
+    return {};
+  } catch (e) {
+    console.error('解析外链消息失败:', e);
+    return {};
+  }
+};
+
+// 处理外链点击
+const handleOutLinkClick = (item) => {
+  const content = parseOutLinkContent(item);
+  if (content.content) {
+    window.api.openExternal(content.content);
+  }
+};
+
+// 获取外链referrer图标
+const getOutLinkReferrerIcon = (item, useDefaultLogo = false) => {
+  const content = parseOutLinkContent(item);
+  let referrer = content.referrer || 'Unknown';
+  
+  // 特殊处理：当 referrer 为 Unknown 且需要大图时，直接返回 defaultLogo
+  if (referrer === 'Unknown' && useDefaultLogo) {
+    return defaultOutLinkLogo;
+  }
+  
+  // 特殊处理：今日头条使用 news_Icon
+  if (referrer === '今日头条') {
+    referrer = 'news_Icon';
+  }
+  
+  try {
+    // 尝试加载对应的图标
+    return new URL(`../assets/images/outlinkIcon/${referrer}.png`, import.meta.url).href;
+  } catch (error) {
+    // 如果图标不存在，根据参数返回不同的默认图片
+    if (useDefaultLogo) {
+      return defaultOutLinkLogo;
+    } else {
+      try {
+        return new URL('../assets/images/outlinkIcon/Unknown.png', import.meta.url).href;
+      } catch {
+        return defaultOutLinkLogo;
+      }
+    }
+  }
+};
+
+// 解析文章消息内容
+const parseArticleContent = (item) => {
+  try {
+    if (item.msgContent) {
+      return JSON.parse(item.msgContent);
+    }
+    return {};
+  } catch (e) {
+    console.error('解析文章消息失败:', e);
+    return {
+      content: item.msgContent || '',
+      contentPreview: item.msgContent || '',
+      userHeadUrl: '',
+      userNick: '未知作者'
+    };
+  }
+};
+
+// 获取文章图片
+const getArticleImage = (item) => {
+  if (item.thumbnailImagesPreview && item.thumbnailImagesPreview.length > 0) {
+    return item.thumbnailImagesPreview[0];
+  }
+  // 使用默认图片
+  try {
+    return new URL('../assets/images/simitalk.png', import.meta.url).href;
+  } catch {
+    return '';
+  }
+};
+
+// 处理文章预览点击
+const handleArticlePreview = (item) => {
+  ElMessage({
+    type: "info",
+    message: getI18nPath("SeeArticleTips") || "请前往手机端查看",
+  });
+};
 
 // 获取好友列表
 const initFriendList = async () => {
@@ -379,9 +888,9 @@ const emit = defineEmits(["update:forwardSessionShow", "submitForwardComplete"])
 
 // 计算属性：判断是否应该显示预览按钮
 const shouldShowPreviewBtn = computed(() => {
-  // 检查转发消息列表中是否有图片或视频消息
+  // 除了文本消息（msgType 0）外，其他所有类型都显示预览按钮
   return props.forwardMsgList.some(item => 
-    item.msgType === 1 || item.msgType === 13
+    item.msgType !== 0 && item.msgType !== 25 // 排除文本消息和引用消息（引用消息会转为文本）
   );
 });
 
@@ -405,12 +914,62 @@ const getFirstVideoMessage = () => {
   return props.forwardMsgList.find(item => item.msgType === 13);
 };
 
+// 获取第一个文件消息
+const getFirstFileMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 5);
+};
+
+// 获取第一个外链消息
+const getFirstOutLinkMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 70);
+};
+
+// 获取第一个合并转发消息
+const getFirstMergedMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 30);
+};
+
+// 获取第一个文章消息
+const getFirstArticleMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 69);
+};
+
+// 处理预览点击 - 根据消息类型选择合适的预览方式
+const handlePreviewClick = () => {
+  // 优先级：图片 > 视频 > 合并转发 > 文件 > 外链 > 文章
+  if (hasImageMessage.value) {
+    handlePreviewImage(getFirstImageMessage());
+  } else if (hasVideoMessage.value) {
+    handlePreviewVideo(getFirstVideoMessage());
+  } else if (props.forwardMsgList.some(item => item.msgType === 30)) {
+    handlePreviewMergedForward();
+  } else if (props.forwardMsgList.some(item => item.msgType === 5)) {
+    const fileMsg = getFirstFileMessage();
+    if (fileMsg) {
+      handleFileClick(fileMsg);
+    }
+  } else if (props.forwardMsgList.some(item => item.msgType === 70)) {
+    const outLinkMsg = getFirstOutLinkMessage();
+    if (outLinkMsg) {
+      handleOutLinkClick(outLinkMsg);
+    }
+  } else if (props.forwardMsgList.some(item => item.msgType === 69)) {
+    const articleMsg = getFirstArticleMessage();
+    if (articleMsg) {
+      handleArticlePreview(articleMsg);
+    }
+  }
+};
+
 // 监听对话框显示状态，打开时聚焦搜索框
 watch(
   () => props.forwardSessionShow,
-  (newValue, oldValue) => {
+  async (newValue, oldValue) => {
     if (newValue) {
-      // 对话框打开时，延迟聚焦搜索框
+      // 对话框打开时，重新加载最近转发用户
+      await loadRecentForwardUsers();
+      
+      // 延迟聚焦搜索框
       setTimeout(() => {
         try {
           if (searchInputRef.value) {
@@ -524,7 +1083,25 @@ const handleVideoImageError = (event) => {
 
 const cancle = async () => {
   emit("update:forwardSessionShow", false);
+  // 重置显示模式
+  displayMode.value = 'recent';
 };
+
+// 切换到通讯录模式
+const openAddressBook = async () => {
+  displayMode.value = 'contacts';
+  // 加载通讯录数据
+  const fiendListObj = await window.api.getFriendListOriginal();
+  if (fiendListObj && fiendListObj.length > 0) {
+    contactFriendList.value = fiendListObj;
+  }
+};
+
+// 返回最近聊天模式
+const backToRecentChat = () => {
+  displayMode.value = 'recent';
+};
+
 // 点击整行切换选中状态
 function toggleItemCheck(item, index) {
   item.checkBox = !item.checkBox;
@@ -536,13 +1113,15 @@ function checkChange(val, i) {
   if (val.checkBox) {
     selectList.value.push(val);
   } else {
-    selectList.value.forEach((ele, index) => {
-      if (
-        (val.userId && val.userId == ele.userId) ||
-        (val.id && val.id == ele.id)
-      ) {
-        selectList.value.splice(index, 1);
+    // 使用 filter 替代 forEach + splice，避免索引问题
+    selectList.value = selectList.value.filter((ele) => {
+      if (val.userId && val.userId == ele.userId) {
+        return false;
       }
+      if (val.id && val.id == ele.id) {
+        return false;
+      }
+      return true;
     });
   }
   nextTick(() => {
@@ -661,7 +1240,51 @@ const filteredList = computed(() => {
     return 0;
   });
 });
+
+// 过滤通讯录列表
+const contactFilteredList = computed(() => {
+  const searchKeyLower = debouncedSearchKey.value.toLowerCase();
+  const selectedMapValue = selectedMap.value;
+
+  const fList = contactFriendList.value
+    .map((item) => {
+      // 保留原始选中状态
+      let filteredData = item.data
+        .map((ele) => {
+          const key = ele.userId;
+          return {
+            ...ele,
+            checkBox: selectedMapValue.has(key),
+            // 为虚拟滚动添加唯一key
+            uniqueKey: `user-${ele.userId}`,
+          };
+        })
+        .filter(
+          (ele) =>
+            !searchKeyLower ||
+            ele.markName?.toLowerCase().includes(searchKeyLower) ||
+            ele.userNick?.toLowerCase().includes(searchKeyLower) 
+        );
+
+      // 过滤掉名片转发时的本人
+      if(props.forwardMsgList.length == 1 && props.forwardMsgList[0].msgType == 6){
+        const userInfo = JSON.parse(props.forwardMsgList[0].msgContent);
+        filteredData = filteredData.filter(ele => ele.userId != userInfo.userId);
+      }
+
+      return filteredData;
+    })
+    .reduce((p, c) => p.concat(c), []);
+
+  return fList;
+});
+
 const submit = async () => {
+  // 将选中的用户添加到最近转发列表
+  selectList.value.forEach(user => {
+    addToRecentForward(user);
+  });
+  
   if (forwardMsgType.value == FORWARD_MSG_TYPE.MERGED) {
     submitForwardMerged();
   } else {
@@ -861,12 +1484,90 @@ const getMergedForwardMsg = async () => {
       item.msgType = 0;
       item.msgContent = JSON.parse(item.msgContent).text;
     }
+    
     const target = {
+      _id: item.clientMsgID || item.messageId,
       messageType: item.msgType,
       text: item.msgType === 0 ? item.msgContent : "",
       user,
       quoteData: item.quoteData ? JSON.stringify(item.quoteData) : null,
+      createdAt: item.msgTime || Date.now(),
     };
+    
+    // 为文件消息添加完整的数据结构
+    if (item.msgType === 5) {
+      target.msgContentJson = {
+        fileName: item.fileName,
+        fileSize: item.fileSize,
+        fileType: item.fileType,
+        fileState: item.fileState || 1,
+        localUrl: item.localUrl,
+        percentage: item.percentage || 100,
+      };
+      target.File = {
+        uri: item.fileURL,
+        fileName: item.fileName,
+        fileSize: item.fileSize,
+      };
+      target.fileURL = item.fileURL;
+    }
+    
+    // 为图片消息添加数据
+    if (item.msgType === 1) {
+      target.localUrl = item.localUrl;
+      target.originClientMsgID = item.clientMsgID || item.messageId;
+      target.picSuffix = item.picSuffix;
+      target.fileReduceUrl = item.picReduceURL;
+      target.image = item.picOriginalURL;
+      target.Image = {
+        uri: item.picOriginalURL || item.localUrl,
+        localUrl: item.localUrl,
+      };
+    }
+    
+    // 为视频消息添加数据
+    if (item.msgType === 13) {
+      const videoContent = item.msgContent ? JSON.parse(item.msgContent) : {};
+      const videoImageUrl = videoContent.videoImageUrl || videoContent.videoImage || item.videoImageUrl || item.videoImage;
+      const videoImageLocalUrl = videoContent.videoImageLocalUrl || item.videoImageLocalUrl;
+      const videoURL = videoContent.videoURL || videoContent.fileURL || item.videoURL || item.fileURL;
+      
+      target.msgContentJson = {
+        localUrl: item.localUrl,
+        fileState: item.fileState || 1,
+        percentage: item.percentage || 100,
+        fileURL: videoURL,
+        videoImageLocalUrl: videoImageLocalUrl,
+        videoImageUrl: videoImageUrl,
+      };
+      target.originClientMsgID = item.clientMsgID || item.messageId;
+      target.videoName = item.fileName || item.videoName || 'video';
+      target.videoImage = videoImageUrl || ''; // 添加 videoImage 字段用于下载封面，确保不为 undefined
+      target.videoImageLocalUrl = videoImageLocalUrl || ''; // 添加本地封面路径，确保不为 undefined
+      target.Video = {
+        uri: videoURL,
+        localUrl: item.localUrl,
+        videoImageUrl: videoImageUrl,
+        videoImageLocalUrl: videoImageLocalUrl,
+      };
+    }
+    
+    // 为外链消息添加数据 (msgType 70)
+    if (item.msgType === 70) {
+      // linkContent 字段包含外链的详细信息
+      target.linkContent = item.msgContent || item.linkContent;
+    }
+    
+    // 为文章消息添加数据 (msgType 69)
+    if (item.msgType === 69) {
+      // 文章消息需要 msgContent、thumbnailImagesPreview 等字段
+      target.msgContent = item.msgContent;
+      target.linkContent = item.msgContent; // 也添加 linkContent 以便解析
+      target.thumbnailImagesPreview = item.thumbnailImagesPreview || [];
+      target.contentPreview = item.contentPreview;
+      target.content = item.content;
+    }
+    
     return target;
   });
   const forwardMsg = {
@@ -879,6 +1580,7 @@ const getMergedForwardMsg = async () => {
 
 onMounted(async () => {
   mergedForwardMsg.value = await getMergedForwardMsg();
+  await loadRecentForwardUsers();
 });
 </script>
 
@@ -925,7 +1627,137 @@ onMounted(async () => {
   flex-direction: column;
   padding: 30px 15px 30px 15px;
 }
+//最近转发样式
+.recentForward{ //整体
+  width: 100%;
+}
+.recentForwardTitle{ //标题
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  
+  .recentTitle {
+    font-size: 14px;
+    color: #000;
+    font-weight: 500;
+  }
+  
+  .recentDelete {
+    font-size: 12px;
+    color: #999;
+    cursor: pointer;
+    
+    &:hover {
+      color: #409eff;
+    }
+  }
+}
+.recentForwardItem{ //最近转发item
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 0;
+  
+  /* 完全隐藏滚动条 */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 10+ */
 
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
+  
+  .recent-user-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 65px;
+    cursor: pointer;
+    padding: 4px 0px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+    
+    &:hover {
+      background-color: #f5f7fa;
+    }
+    
+    .recent-user-avatar {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      margin-bottom: 4px;
+      
+      // 头像图片容器需要圆角裁剪
+      :deep(.el-image),
+      :deep(img) {
+        border-radius: 12px;
+      }
+      
+      .recent-user-check-icon {
+        position: absolute;
+        top: -5px;
+        right: -4px;
+        width: 16px;
+        height: 16px;
+        z-index: 1;
+        cursor: pointer;
+        
+        img {
+          width: 100%;
+          height: 100%;
+          display: block;
+        }
+        
+        // 移除模式下的悬停效果
+        &:hover img {
+          transform: scale(1.1);
+          transition: transform 0.2s ease;
+        }
+      }
+    }
+    
+    .recent-user-name {
+      font-size: 12px;
+      text-align: center;
+      max-width: 60px;
+      width: 60px;
+      
+      // authBadge 组件样式覆盖
+      :deep(.auth-container) {
+        display: flex !important;
+        width: 100% !important;
+        max-width: 60px;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        
+        .nickname {
+          font-size: 12px !important;
+          color: #606266 !important;
+          white-space: nowrap !important;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          max-width: 100%;
+          text-align: center;
+        }
+        
+        .auth-badge {
+          display: none !important; // 隐藏认证图标，节省空间
+        }
+      }
+    }
+  }
+}
+
+.recentChat{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 8px;
+}
 .contentFrientMsg {
   padding: 0 54px;
   border-left: #ffffff 1px solid;
@@ -1096,6 +1928,57 @@ onMounted(async () => {
   }
 }
 
+.content-file {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  justify-content: space-between;
+  z-index: 1;
+  width: 100%;
+  min-width: 200px;
+  padding: 12px;
+  box-sizing: border-box;
+  background-color: #fff;
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
+
+  .content-file-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-right: 20px;
+    
+    .filename {
+      font-size: calc(var(--global-font-size) * 0.9375);
+      color: #191919;
+      line-height: 20px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: break-spaces;
+    }
+
+    .filesize {
+      font-size: var(--global-font-size);
+      color: #b2b2b2;
+    }
+  }
+
+  .img-filetype {
+    width: 35px;
+    height: 46px;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    
+    img {
+      width: 100%;
+      height: 100%;
+    }
+  }
+}
+
 .video-content {
   text-align: center;
   margin-top: 0px;
@@ -1168,7 +2051,7 @@ onMounted(async () => {
 .forward-msg-list {
   max-height: 120px;
   // overflow-y: auto; 取消上下滑动，长图也可正常展示。增加了最大高度。
-  margin-bottom: 10px;
+  // margin-bottom: 10px;
 }
 
 .messageInput {
@@ -1313,7 +2196,6 @@ onMounted(async () => {
 .preview-btn{
   color: #000;
   text-align: center;
-  margin-top: 20px;
   cursor: pointer;
   span{
     color: #000;
@@ -1322,5 +2204,159 @@ onMounted(async () => {
     margin-top: 20px;
     cursor: pointer;
   }
+}
+
+/* 最近转发用户名 tooltip 样式 */
+.recent-user-tooltip {
+  font-size: 12px !important;
+  padding: 6px 10px !important;
+  max-width: 230px !important;
+  border-radius: 6px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+background-color: rgba(0, 0, 0, 0.8) !important;
+}
+
+.recent-user-tooltip .el-popper__arrow::before {
+  background-color: rgba(0, 0, 0, 0.8) !important;
+}
+
+/* 外链预览样式 */
+.out-link-preview {
+  background-color: #fff;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 1px solid #e4e7ed;
+}
+
+.out-link-title {
+  width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre-wrap;
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 17px;
+  font-size: 14px;
+  color: #191919;
+}
+
+.out-link-card-content {
+  width: 100%;
+  font-size: 14px;
+  color: #191919;
+  max-height: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 6px 0;
+  border-bottom: 1px #EBEBEB solid;
+  padding-bottom: 10px;
+}
+
+.out-link-card-content p {
+  width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre-wrap;
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 17px;
+  font-size: 14px;
+  color: #737373;
+  line-height: 1.3;
+}
+
+.out-link-card-logo {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.out-link-source {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  font-size: 12px;
+  color: #737373;
+  gap: 6px;
+}
+
+.out-link-source-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+/* 转发对话框中的文章预览样式 */
+.forward-article-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  cursor: pointer;
+  max-width: 220px;
+  min-width: 220px;
+  background-color: #fff;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #e4e7ed;
+}
+
+.forward-article-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.forward-article-text {
+  max-width: 160px;
+  height: 48px;
+  font-size: 14px;
+  line-height: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-wrap: break-word;
+  white-space: normal;
+  margin-right: 10px;
+  color: #191919;
+}
+
+.forward-article-img {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.forward-article-userinfo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  border-top: 1px solid #a0a0a82f;
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+.forward-article-userheader {
+  width: 16px;
+  height: 16px;
+  border-radius: 12px;
+}
+
+.forward-article-username {
+  font-size: 12px;
+  color: #191919;
+  margin-left: 5px;
 }
 </style>

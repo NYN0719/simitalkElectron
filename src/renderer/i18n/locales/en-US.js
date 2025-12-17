@@ -622,7 +622,7 @@ export default {
           file: "File",
           outLink: "Out forward message",
           recentlyChat: "Recently chatting",
-          preview: "Click image/video to preview",
+          preview: "Click to preview",
           personalCard: "Personal card",
         },
         friendList: {
