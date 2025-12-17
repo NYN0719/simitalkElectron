@@ -38,6 +38,7 @@
             </div>
         </div>
         <div class="messageList">
+            <div class="listCount">{{ messageList.length }}/50</div>
             <div
                 v-for="(item, index) in messageList"
                 :key="item.id"
@@ -131,7 +132,7 @@
     </div>
 
     <!-- 关键词回复 Tab 内容 -->
-    <div v-show="activeTab === 'keyword'" class="tab-content" style="padding-top: 20px;">
+    <div v-show="activeTab === 'keyword'" class="tab-content">
         <div class="setting-section">
             <div class="setting-group">
                 <div class="setting-item">
@@ -146,6 +147,7 @@
             </div>
         </div>
         <div class="keywordList">
+            <div class="listCount">{{ keywordList.length }}/50</div>
             <div
                 v-for="(item, index) in keywordList"
                 :key="item.id"
@@ -981,7 +983,7 @@ const addTextMessage = () => {
         type: "text",
         content: "",
         isEditing: true,
-        isEnabled: true, // 默认启用
+        isEnabled: false,
     };
     messageList.value.push(newMessage);
 
@@ -1429,7 +1431,7 @@ const copyText = async () => {
 </script>
 
 <style scoped lang="less">
-
+.listCount{color: #999; text-align: right; margin-bottom: 15px;}
 .pageTitle {
     display: flex;
     align-items: center;
@@ -1711,7 +1713,7 @@ const copyText = async () => {
               .static-content {
                   border-radius: 4px;
                   color: #333;
-                  padding: 8px 12px;
+                  padding: 0px 12px;
                   word-break: break-all;
                   white-space: pre-wrap;
                   display: -webkit-box;
@@ -1831,6 +1833,7 @@ const copyText = async () => {
 
 .messageList {
     padding: 20px;
+    padding-top: 0;
     height: calc(100vh - 200px);
     overflow-y: auto;
     
