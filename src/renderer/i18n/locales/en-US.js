@@ -1087,7 +1087,7 @@ export default {
           newFriendSetting: {
             friendsAndPrivacy: "Friends & Privacy",
             friendsAndPrivacyDesc: "Friend request verification method",
-            newFriendWelcome: "New Friend Welcome Message",
+            newFriendWelcome: "Auto Reply Setting",
             newFriendWelcomeDesc: "Welcome message sent to new friends",
             manage: "Manage",
           },
@@ -1506,9 +1506,9 @@ export default {
           title: "Welcome Message Settings",
           addNew: "Add",
           enableWelcome: "Enable New Friend Welcome Message",
-          enableWelcomeDesc: "When enabled, all welcome messages will be automatically sent when a new friend is successfully added",
+          enableWelcomeDesc: "When enabled, you will automatically send your configured content to friends who add you when a new friend is successfully added",
           enableAutoReply: "Enable Keyword Auto-Reply",
-          enableAutoReplyDesc: "When enabled, auto-reply will be sent when receiving messages containing keywords",
+          enableAutoReplyDesc: "Configure keyword trigger switches for each newly added friend",
           textMessage: "Text Message (No.{index})",
           imageMessage: "Image Message (No.{index})",
           videoMessage: "Video Message (No.{index})",
@@ -1557,6 +1557,7 @@ export default {
           keywordNotEmpty: "Keyword cannot be empty",
           replyContentNotEmpty: "Reply content cannot be empty",
           ruleExist: "Rule already exists",
+          unCheckConfirm: "New version welcome message function will no longer publish multiple welcome messages at once after saving",
         },
       },
       composables: {

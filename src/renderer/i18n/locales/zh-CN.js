@@ -1060,7 +1060,7 @@ export default {
           newFriendSetting: {
             friendsAndPrivacy: "好友与隐私",
             friendsAndPrivacyDesc: "加我为好友的验证方式",
-            newFriendWelcome: "新好友欢迎语",
+            newFriendWelcome: "自动回复设置",
             newFriendWelcomeDesc: "加我为好友后给对方的欢迎内容",
             manage: "管理",
           },
@@ -1430,9 +1430,9 @@ export default {
           title: "欢迎语设置",
           addNew: "新增",
           enableWelcome: "开启新好友欢迎语",
-          enableWelcomeDesc: "开启后，新好友添加成功时将自动发送全部的欢迎语消息内容",
+          enableWelcomeDesc: "开启后，新好友添加成功时，您将自动向您添加好友发送您设置的内容。",
           enableAutoReply: "开启关键词自动回复",
-          enableAutoReplyDesc: "开启后，收到包含关键词的消息时将自动回复",
+          enableAutoReplyDesc: "设置您对每个新添加的好友触发关键词的开关",
           textMessage: "文字消息(No.{index})",
           imageMessage: "图片消息(No.{index})",
           videoMessage: "视频消息(No.{index})",
@@ -1481,6 +1481,7 @@ export default {
           keywordNotEmpty: "关键词不能为空",
           replyContentNotEmpty: "回复内容不能为空",
           ruleExist: "规则已存在",
+          unCheckConfirm: "新版本欢迎语功能保存后，将不再一次性发布多条欢迎语内容",
         },
       },
       composables: {

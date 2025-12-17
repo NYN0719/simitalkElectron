@@ -611,5 +611,9 @@ export default {
   updateWelcomeMessageIsEnabled: {
     method: 'post',
     glbUrl: '/v1/user/updateWelcomeMessageIsEnabled'
-  }
+  },
+  unCheckWelcomeMessage: {
+    method: 'post',
+    glbUrl: '/v1/user/unCheckWelcomeMessage'
+  },
 };
