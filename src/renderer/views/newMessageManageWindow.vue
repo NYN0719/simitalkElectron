@@ -548,6 +548,11 @@ const handleKeywordPageChange = (val) => {
 
 // 新增关键词规则
 const handleAddKeywordRule = () => {
+    // 关闭所有正在编辑的元素
+    editingKeywordId.value = null;
+    // 移除所有未保存的新规则
+    keywordList.value = keywordList.value.filter(item => !item.isNew);
+    
     const newRule = {
         isNew: true,
         ruleName: '',
@@ -555,12 +560,27 @@ const handleAddKeywordRule = () => {
         replyType: 'text',
         replyContent: ''
     };
-    keywordList.value.push(newRule); // 添加到列表开头
+    keywordList.value.push(newRule); // 添加到列表末尾
     editingKeywordId.value = null; // 新项目用isNew标记，不需要设置editingKeywordId
+    
+    // 等待DOM更新后滚动到底部
+    nextTick(() => {
+        const keywordListEl = document.querySelector('.keywordList');
+        if (keywordListEl) {
+            keywordListEl.scrollTo({
+                top: keywordListEl.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+    });
 };
 
 // 编辑关键词规则
 const editKeywordRule = (item) => {
+    // 关闭其他正在编辑的元素
+    // 移除所有未保存的新规则
+    keywordList.value = keywordList.value.filter(rule => !rule.isNew);
+    // 设置当前编辑ID
     editingKeywordId.value = item.id;
 };
 
