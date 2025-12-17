@@ -1557,6 +1557,10 @@ export default {
           autoReplyDisabled: "Keyword auto-reply disabled",
           enabledMessages: "Enabled Messages",
           disabledMessages: "Disabled Messages",
+          ruleNameNotEmpty: "Rule name cannot be empty",
+          keywordNotEmpty: "Keyword cannot be empty",
+          replyContentNotEmpty: "Reply content cannot be empty",
+          ruleExist: "Rule already exists",
         },
       },
       composables: {

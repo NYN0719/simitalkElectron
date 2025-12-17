@@ -1486,6 +1486,10 @@ export default {
           autoReplyDisabled: "關鍵詞自動回覆已關閉",
           enabledMessages: "已啟用的消息",
           disabledMessages: "未啟用的消息",
+          ruleNameNotEmpty: "規則名稱不能為空",
+          keywordNotEmpty: "關鍵詞不能為空",
+          replyContentNotEmpty: "回覆內容不能為空",
+          ruleExist: "規則已存在",
         },
 
       },
