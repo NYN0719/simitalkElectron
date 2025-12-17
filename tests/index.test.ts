@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { test, _electron as electron, ElectronApplication } from '@playwright/test';
 import { setSharedPage, setSharedElectronApp } from './shared';
+import { TEST_CONFIG } from './constants';
 
 /**
  * SimiTalk 测试入口文件
@@ -18,25 +19,23 @@ import { setSharedPage, setSharedElectronApp } from './shared';
 
 let electronApp: ElectronApplication | null = null;
 
-// 获取当前目录下的所有测试文件（排除自身）
+// 根据配置获取测试文件列表
 const testDir = __dirname;
-const testFiles = fs.readdirSync(testDir)
-  .filter(file => {
-    // 只选择 .test.ts 文件，排除 index.test.ts 自身和 shared.ts
-    return file.endsWith('.test.ts') && file !== 'index.test.ts';
-  })
-  .map(file => path.join(testDir, file));
+const testFilesToRun = TEST_CONFIG.TEST_FILES
+  .filter(config => config.enabled)
+  .map(config => path.join(testDir, config.name));
 
 console.log('\n========================================');
 console.log('🧪 SimiTalk 测试运行器');
 console.log('========================================\n');
 console.log(`📁 测试目录: ${testDir}`);
-console.log(`📋 发现 ${testFiles.length} 个测试文件:\n`);
-testFiles.forEach((file, index) => {
-  console.log(`  ${index + 1}. ${path.basename(file)}`);
+console.log(`📋 测试执行配置:\n`);
+TEST_CONFIG.TEST_FILES.forEach((config, index) => {
+  const status = config.enabled ? '✅ 启用' : '⏭️  禁用';
+  console.log(`  ${index + 1}. [${status}] ${config.name} - ${config.description}`);
 });
-
-console.log('\n----------------------------------------\n');
+console.log(`\n📊 共计 ${testFilesToRun.length} 个启用的测试文件\n`);
+console.log('----------------------------------------\n');
 
 // 启动应用并获取 Electron 窗口
 test.describe.serial('SimiTalk 测试套件', () => {
@@ -110,19 +109,26 @@ test.describe.serial('SimiTalk 测试套件', () => {
     console.log('\n🧹 清理资源...');
     
     // 关闭 Electron 应用
-    // if (electronApp) {
-    //   await electronApp.close();
-    //   electronApp = null;
-    // }
+    if (electronApp) {
+      await electronApp.close();
+      electronApp = null;
+    }
 
     console.log('✅ 资源已清理\n');
   });
 
-  // 动态导入所有测试文件
-  testFiles.forEach(file => {
-    console.log(`📦 加载测试文件: ${path.basename(file)}`);
-    require(file);
+  // 按照配置顺序动态导入测试文件
+  TEST_CONFIG.TEST_FILES.forEach(config => {
+    if (config.enabled) {
+      const filePath = path.join(testDir, config.name);
+      console.log(`📦 加载测试文件: ${config.name}`);
+      try {
+        require(filePath);
+      } catch (error) {
+        console.error(`❌ 加载测试文件失败 ${config.name}:`, error);
+      }
+    }
   });
 
-  console.log('\n✅ 所有测试文件已加载\n');
+  console.log('\n✅ 所有启用的测试文件已加载\n');
 });

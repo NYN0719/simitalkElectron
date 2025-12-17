@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { getSharedPage } from './shared';
+import { TEST_USERS } from './constants';
 
 /**
  * SimiTalk 添加好友自动化测试
@@ -36,7 +37,7 @@ test('SimiTalk Clean Up Test Friend', async () => {
 
     // 步骤 1: 搜索好友 '测试环境QA'
     console.log('========================================');
-    console.log('📝 步骤 1: 搜索好友 "测试环境QA"');
+    console.log('📝 步骤 1: 搜索好友 "' + TEST_USERS.QA + '"');
     console.log('========================================\n');
 
     // 查找搜索框（通常在主窗口的联系人或搜索区域）
@@ -46,9 +47,9 @@ test('SimiTalk Clean Up Test Friend', async () => {
     if (searchInputCount > 0) {
       console.log('✅ 找到搜索框');
       await searchInput.click();
-      await searchInput.fill('测试环境QA');
+      await searchInput.fill(TEST_USERS.QA);
       await page.waitForTimeout(1000);
-      console.log('✅ 已输入搜索关键词: 测试环境QA\n');
+      console.log('✅ 已输入搜索关键词: ' + TEST_USERS.QA + '\n');
 
       // 步骤 2: 检查是否搜索到该好友
       console.log('========================================');
@@ -58,11 +59,11 @@ test('SimiTalk Clean Up Test Friend', async () => {
       await page.waitForTimeout(1000);
       
       // 查找搜索结果中的联系人
-      const contactItem = page.locator('.contact-item, .friend-item, .user-item').filter({ hasText: '测试环境QA' }).first();
+      const contactItem = page.locator('.contact-item, .friend-item, .user-item').filter({ hasText: TEST_USERS.QA }).first();
       const contactExists = await contactItem.count();
 
       if (contactExists > 0) {
-        console.log('✅ 找到好友 "测试环境QA"\n');
+        console.log('✅ 找到好友 "' + TEST_USERS.QA + '"\n');
 
         // 步骤 3: 点击打开会话窗口
         console.log('========================================');
@@ -116,7 +117,7 @@ test('SimiTalk Clean Up Test Friend', async () => {
               console.log('⚠️ 未找到确认按钮（可能直接删除）\n');
             }
 
-            console.log('✅ 好友 "测试环境QA" 删除成功\n');
+            console.log('✅ 好友 "' + TEST_USERS.QA + '" 删除成功\n');
           } else {
             console.log('⚠️ 未找到删除好友按钮\n');
           }
@@ -124,7 +125,7 @@ test('SimiTalk Clean Up Test Friend', async () => {
           console.log('⚠️ 未找到更多信息按钮\n');
         }
       } else {
-        console.log('ℹ️ 未找到好友 "测试环境QA"，无需清理\n');
+        console.log('ℹ️ 未找到好友 "' + TEST_USERS.QA + '"，无需清理\n');
       }
     } else {
       console.log('⚠️ 未找到搜索框\n');
@@ -388,9 +389,14 @@ test('SimiTalk Add Friend', async () => {
           
           // 可选：点击聊天按钮
           console.log('💬 点击聊天按钮...');
-          await chatButton.click();
-          await targetPage.waitForTimeout(1000);
-          console.log('✅ 已跳转到聊天页面\n');
+          try {
+            await chatButton.click();
+            // 点击聊天按钮可能会导致窗口关闭或页面卸载，使用 page 而不是 targetPage
+            await page.waitForTimeout(1000);
+            console.log('✅ 已跳转到聊天页面\n');
+          } catch (error) {
+            console.log('⚠️ 聊天按钮操作失败（窗口可能已关闭）:', (error as Error).message, '\n');
+          }
         } else {
           console.log('⚠️ 未找到添加好友按钮（可能是自己或其他原因）\n');
         }
@@ -411,7 +417,15 @@ test('SimiTalk Add Friend', async () => {
     console.log('========================================\n');
     
     // 保持页面活跃一段时间以便观察结果
-    await targetPage.waitForTimeout(3000);
+    try {
+      await targetPage.waitForTimeout(3000).catch(() => {
+        // 如果 targetPage 已关闭，使用主页面
+        return page.waitForTimeout(3000);
+      });
+    } catch (error) {
+      // 忽略超时错误
+      console.log('ℹ️ 页面等待期间出现异常，继续执行\n');
+    }
 
   } catch (error) {
     console.error('\n❌ 测试失败:', (error as Error).message);

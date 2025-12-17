@@ -330,7 +330,7 @@ test('SimiTalk Login', async () => {
     await page.waitForTimeout(5000);
 
   } catch (error) {
-    console.error('\n❌ 测试失败:', error.message);
+    console.error('\n❌ 测试失败:', (error as Error).message);
     throw error;
   }
   // 注意：不关闭应用，让用户可以继续使用
