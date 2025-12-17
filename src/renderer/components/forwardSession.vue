@@ -25,10 +25,10 @@
           <div class="recentForward" v-if="recentForwardUsers.length > 0 && displayMode === 'recent'"> 
             <div class="recentForwardTitle">       
               <div class="recentTitle">
-                最近转发
+                {{getI18nPath('recentlyChat')}}
               </div>
               <div class="recentDelete" @click="toggleRemoveMode">
-                {{ isRemoveMode ? '完成' : '移除' }}
+                {{ isRemoveMode ? getI18nPath('recentForwardDone') : getI18nPath('recentForwardDelete') }}
               </div>
             </div>
             <div class="recentForwardItem" ref="recentForwardRef">
@@ -81,12 +81,12 @@
           </div>
           <div class="recentChat" v-if="displayMode === 'recent'">
             <div class="recentChatList"> {{ getI18nPath('recentlyChat') }}</div>
-            <div class="goChat" @click="openAddressBook">创建聊天 </div>
+            <div class="goChat" @click="openAddressBook">{{getI18nPath('createChat')}}</div>
           </div>
           <div class="recentChat" v-else>
             <div class="recentChatList" @click="backToRecentChat" style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
               <el-icon><ArrowLeft /></el-icon>
-              <span>通讯录</span>
+              <span>{{getI18nPath('address')}}</span>
             </div>
           </div>
           <div class="frientListArr" v-if="displayMode === 'recent'">
@@ -524,6 +524,7 @@ const recentForwardUsers = ref([]);
 const MAX_RECENT_USERS = 20;
 // 移除模式状态
 const isRemoveMode = ref(false);
+
 
 // 显示模式：'recent' 最近聊天模式，'contacts' 通讯录模式
 const displayMode = ref('recent');
@@ -1645,13 +1646,9 @@ onMounted(async () => {
   }
   
   .recentDelete {
-    font-size: 12px;
+    font-size: 14px;
     color: #999;
     cursor: pointer;
-    
-    &:hover {
-      color: #409eff;
-    }
   }
 }
 .recentForwardItem{ //最近转发item
