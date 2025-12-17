@@ -249,6 +249,7 @@ const convertMessageToForwardFormat = async (msg) => {
         content: linkData.content || linkData.url || msg.content || "",
         name: linkData.name || msg.name || "",
         logo: linkData.logo || msg.logo || "",
+        referrer: linkData.referrer || msg.referrer || "",
       });
       break;
     case MESSAGE_TYPE.ARTICLE: // 文章

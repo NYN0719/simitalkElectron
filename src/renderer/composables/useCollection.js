@@ -630,7 +630,6 @@ function createChatMessage(item) {
           })
         }
       }else if(e.messageType === MESSAGE_TYPE.VIDEO) {
-        console.log('2323232e',e)
         return {
           ...baseData,
           fileSuffix:e.fileSuffix,
@@ -989,7 +988,8 @@ function getFileName(chatItem) {
         return chatItem.fileName + '.' + chatItem.fileSuffix
       }
     case MESSAGE_TYPE.OUTLINK:
-      return chatItem.name || ''
+      // 换行过滤
+      return chatItem.name.replace(/[\r\n]/g, ' ') || ''
     default:
       return ``
   }
