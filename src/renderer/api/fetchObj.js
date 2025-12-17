@@ -538,8 +538,8 @@ export default {
   },
   updateWelcomeMessage: {
     method: 'post',
-    url: '/v1/user/updateWelcomeMessageIsEnabled',
-    glbUrl: '/v1/user/updateWelcomeMessageIsEnabled'
+    url: '/v1/user/modifyWelcomeMessage',
+    glbUrl: '/v1/user/modifyWelcomeMessage'
   },
   updateUserWelcomeConfig: {
     method: 'post',

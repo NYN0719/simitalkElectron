@@ -45,7 +45,7 @@
             >
                 <div class="title">
                     <div class="text">
-                        <el-checkbox :model-value="item.isEnabled" @click.native.prevent="toggleMessageEnabled(item)" class="round-checkbox">
+                        <el-checkbox :model-value="item.isEnabled" @click.native.prevent="toggleMessageEnabled(item)" class="round-checkbox" v-if="item.type === 'text'">
                             <template v-if="item.type === 'text'">{{ getI18nPath('textMessage', { index: index + 1 }) }}</template>
                             <template v-else-if="item.type === 'image'">{{ getI18nPath('imageMessage', { index: index + 1 }) }}</template>
                             <template v-else-if="item.type === 'video'">{{ getI18nPath('videoMessage', { index: index + 1 }) }}</template>
