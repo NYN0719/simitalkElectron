@@ -621,7 +621,7 @@ export default {
           file: "文件",
           outLink: "外部轉發消息",
           recentlyChat: "最近聊天",
-          preview: '點擊圖片/視頻可預覽',
+          preview:'點擊可預覽',
           personalCard: "個人名片",
         },
         friendList: {
