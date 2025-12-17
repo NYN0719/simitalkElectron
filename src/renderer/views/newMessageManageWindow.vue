@@ -38,6 +38,7 @@
             </div>
         </div>
         <div class="messageList">
+            <div class="listCount">{{ messageList.length }}/50</div>
             <div
                 v-for="(item, index) in messageList"
                 :key="item.id"
@@ -45,17 +46,17 @@
             >
                 <div class="title">
                     <div class="text">
-                        <el-checkbox :model-value="item.isEnabled" @click.native.prevent="toggleMessageEnabled(item)" class="round-checkbox">
+                        <el-checkbox :model-value="item.isEnabled" @click.native.prevent="toggleMessageEnabled(item)" class="round-checkbox" v-if="item.type === 'text'">
                             <template v-if="item.type === 'text'">{{ getI18nPath('textMessage', { index: index + 1 }) }}</template>
                             <template v-else-if="item.type === 'image'">{{ getI18nPath('imageMessage', { index: index + 1 }) }}</template>
                             <template v-else-if="item.type === 'video'">{{ getI18nPath('videoMessage', { index: index + 1 }) }}</template>
                         </el-checkbox>
                     </div>
                     <div class="operates">
-                        <div class="operate-item" @click="moveUp(index)" v-if="index > 0">
+                        <div class="operate-item" @click="moveUp(index)" v-if="false && index > 0">
                             <img src="@/assets/images/settings/up.png" alt="上" />
                         </div>
-                        <div class="operate-item" @click="moveDown(index)" v-if="index < messageList.length - 1">
+                        <div class="operate-item" @click="moveDown(index)" v-if="false && index < messageList.length - 1">
                             <img src="@/assets/images/settings/down.png" alt="下"/>
                         </div>
                         <div class="operate-item" @click="editMessage(item)" v-if="item.type === 'text'">
@@ -131,7 +132,7 @@
     </div>
 
     <!-- 关键词回复 Tab 内容 -->
-    <div v-show="activeTab === 'keyword'" class="tab-content" style="padding-top: 20px;">
+    <div v-show="activeTab === 'keyword'" class="tab-content">
         <div class="setting-section">
             <div class="setting-group">
                 <div class="setting-item">
@@ -146,6 +147,7 @@
             </div>
         </div>
         <div class="keywordList">
+            <div class="listCount">{{ keywordList.length }}/50</div>
             <div
                 v-for="(item, index) in keywordList"
                 :key="item.id"
@@ -158,8 +160,8 @@
                         <div class="operate-btn confirm-btn" @click="saveKeywordRule(item)">
                             {{ getI18nPath('confirm') }}
                         </div>
-                        <div class="operate-btn delete-btn-edit" @click="deleteKeywordRule(item)">
-                            {{ item.isNew ? getI18nPath('cancel') : getI18nPath('delete') }}
+                        <div class="operate-btn delete-btn-edit" @click="cancelEdit">
+                            {{ getI18nPath('cancel') }}
                         </div>
                     </div>
                     <!-- 查看模式的操作栏 -->
@@ -238,13 +240,12 @@
                                 <!-- 视频上传 -->
                                 <div v-else-if="item.replyType === 'video'" class="media-upload-wrapper">
                                     <div v-if="item.replyVideoUrl" class="media-preview video">
-                                        <video :src="item.replyVideoUrl" class="preview-thumb" :poster="item.replyVideoCover"></video>
-                                        <div class="video-play-overlay">
-                                            <svg width="40" height="40" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <circle cx="30" cy="30" r="30" fill="rgba(0, 0, 0, 0.5)"/>
-                                                <path d="M23 18L43 30L23 42V18Z" fill="white"/>
-                                            </svg>
-                                        </div>
+                                        <video 
+                                            class="preview-thumb" 
+                                            :src="item.localUrl?`file://${item.localUrl}`:item.replyVideoUrl" 
+                                            :poster="item.localVideoImage?item.localVideoImage.startsWith('/')?`file://${item.localVideoImage}`:`${item.localVideoImage}`:item.replyVideoImage"
+                                        ></video>
+                                        
                                         <div class="media-actions">
                                             <span class="action-btn" @click="selectKeywordVideo(item)">{{ getI18nPath('reSelect') }}</span>
                                             <span class="action-btn delete" @click="clearKeywordMedia(item)">{{ getI18nPath('delete') }}</span>
@@ -283,9 +284,9 @@
                                     <!-- 视频已加载 -->
                                     <div v-else-if="item.localUrl || item.localVideoImage" class="static-video-wrapper" @click="openKeywordMediaViewer(item)">
                                         <video 
-                                            :src="`file://${item.localUrl}`" 
+                                            :src="item.localUrl?`file://${item.localUrl}`:item.replyVideoUrl" 
                                             class="static-video" 
-                                            :poster="`file://${item.localVideoImage}`"
+                                            :poster="item.localVideoImage?`file://${item.localVideoImage}`:item.replyVideoImage"
                                         ></video>
                                         <div class="video-play-overlay">
                                             <svg width="30" height="30" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -523,8 +524,8 @@ const getKeywordReplyList = async () => {
                     downloadKeywordFile(item.id, item.videoUrl);
                 }
             } else {
-                // 文本类型
-                baseItem.replyContent = item.content || '';
+                // 文本类型 - 参考欢迎语的换行处理逻辑，将转义字符串还原为真实换行符
+                baseItem.replyContent = item.content ? item.content.replace(/\\n/g, "\n") : '';
             }
             
             return baseItem;
@@ -688,7 +689,8 @@ const handleKeywordVideoSelect = async (event) => {
             currentKeywordItem.videoSize = file.size;
             currentKeywordItem.videoImageWidth = videoImageWidth;
             currentKeywordItem.videoImageHeight = videoImageHeight;
-            saveKeywordRule(currentKeywordItem);
+            currentKeywordItem.localVideoImage = cover;
+            // saveKeywordRule(currentKeywordItem);
         }
     } catch (error) {
         console.error('上传视频失败:', error);
@@ -707,6 +709,11 @@ const clearKeywordMedia = (item) => {
     item.replyVideoCover = '';
 };
 
+const cancelEdit = () => {
+    editingKeywordId.value = null;
+    currentKeywordItem = null;
+};
+
 // 保存关键词规则
 const saveKeywordRule = async (item) => {
     if(!item.ruleName){
@@ -717,7 +724,7 @@ const saveKeywordRule = async (item) => {
         $message.error(getI18nPath('keywordNotEmpty'));
         return;
     }
-    if (!item.replyContent) {
+    if (item.replyType === 'text' && !item.replyContent) {
         $message.error(getI18nPath('replyContentNotEmpty'));
         return;
     }
@@ -740,8 +747,8 @@ const saveKeywordRule = async (item) => {
 
     // 根据消息类型添加对应的参数
     if (messageType === 0) {
-        // 文本消息
-        submitData.content = item.replyContent;
+        // 文本消息 - 参考欢迎语的换行处理逻辑，将真实换行符转换为转义字符串
+        submitData.content = item.replyContent.replace(/\n/g, "\\n");
     } else if (messageType === 1) {
         // 图片消息 - 参考欢迎语的图片参数
         submitData.imageUrl = item.imageUrl;
@@ -976,7 +983,7 @@ const addTextMessage = () => {
         type: "text",
         content: "",
         isEditing: true,
-        isEnabled: true, // 默认启用
+        isEnabled: false,
     };
     messageList.value.push(newMessage);
 
@@ -1204,8 +1211,20 @@ const addWelcomeMessage = async (data) => {
 };
 
 const getWelcomeMessageList = async () => {
-    const res = await useAsyncData("getWelcomeMessageList", {pageNum:1,pageSize:100});
+    let res = await useAsyncData("getWelcomeMessageList", {pageNum:1,pageSize:100});
     if(res.resultCode === "200"){
+        const isFirst = res.content.data.list.every(item=> item.isEnabled === 0);
+        if(isFirst){
+            await useAsyncData("unCheckWelcomeMessage");
+            await proxy.$confirm(
+                getI18nPath('unCheckConfirm'),
+                {
+                    confirmButtonText: getI18nPath('confirm'),
+                    type: 'warning',
+                }
+            );
+            res = await useAsyncData("getWelcomeMessageList", {pageNum:1,pageSize:100});
+        }
         let newMessageList = res.content.data.list.map(item=>{
             return {
                 ...item,
@@ -1412,7 +1431,7 @@ const copyText = async () => {
 </script>
 
 <style scoped lang="less">
-
+.listCount{color: #999; text-align: right; margin-bottom: 15px;}
 .pageTitle {
     display: flex;
     align-items: center;
@@ -1694,7 +1713,7 @@ const copyText = async () => {
               .static-content {
                   border-radius: 4px;
                   color: #333;
-                  padding: 8px 12px;
+                  padding: 0px 12px;
                   word-break: break-all;
                   white-space: pre-wrap;
                   display: -webkit-box;
@@ -1814,6 +1833,7 @@ const copyText = async () => {
 
 .messageList {
     padding: 20px;
+    padding-top: 0;
     height: calc(100vh - 200px);
     overflow-y: auto;
     
