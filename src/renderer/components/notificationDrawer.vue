@@ -16,7 +16,6 @@ const tabList = [
   { label: "全部", value: "all" },
   { label: "互动通知", value: "互动通知" },
   { label: "社区通知", value: "社区通知" },
-  { label: "好友申请", value: "好友申请" },
 ];
 const notices = ref([
   {
@@ -187,6 +186,7 @@ const closeDrawer = () => {
   left: 66px;
   top: 100px;
   z-index: 2000;
+  -webkit-app-region: no-drag;
 }
 .notice-header {
   padding: 12px 12px 8px;
