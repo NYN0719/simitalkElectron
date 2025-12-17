@@ -261,6 +261,9 @@ export default {
             //系統通知
             know: "知道了",
           },
+          chatItemOutLink: {
+            unknownReferrer: "未知來源",
+          },
         },
         message: {
           articleHebingMsg: {
@@ -318,6 +321,9 @@ export default {
           voiceHebingMsg: {
             voice: "[語音]",
           },
+          outLinkHebingMsg: {
+            unknownReferrer: '未知來源'
+          }
         },
         aboutUsModel: {
           //關於SimiTalk彈窗
@@ -621,6 +627,10 @@ export default {
           file: "文件",
           outLink: "外部轉發消息",
           recentlyChat: "最近聊天",
+          recentForwardDone: '完成',
+          recentForwardDelete: '移除',
+          createChat: '建立聊天',
+          address: '通訊錄',
           preview: '點擊可預覽',
           personalCard: "個人名片",
         },

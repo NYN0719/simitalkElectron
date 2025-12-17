@@ -1,3 +1,5 @@
+
+
 export default {
   message: {
     main: {
@@ -261,6 +263,9 @@ export default {
             //系统通知
             know: "知道了",
           },
+          chatItemOutLink: {
+            unknownReferrer: "未知来源",
+          },
         },
         message: {
           articleHebingMsg: {
@@ -318,6 +323,9 @@ export default {
           voiceHebingMsg: {
             voice: "[语音]",
           },
+          outLinkHebingMsg:{
+            unknownReferrer:'未知来源'
+          }
         },
         aboutUsModel: {
           //关于私米弹窗
@@ -612,7 +620,12 @@ export default {
           forwardSuccess: "转发成功",
           file: "文件",
           outLink: "外部转发消息",
+          recentForward:'最近转发',
           recentlyChat: "最近聊天",
+          recentForwardDone:'完成',
+          recentForwardDelete:'移除',
+          createChat:'创建聊天',
+          address:'通讯录',
           preview: "点击可预览",
           personalCard: "个人名片",
         },
