@@ -1472,6 +1472,10 @@ export default {
           autoReplyDisabled: "Автоответ по ключевым словам выключен",
           enabledMessages: "Включенные сообщения",
           disabledMessages: "Отключенные сообщения",
+          ruleNameNotEmpty: "Название правила не может быть пустым",
+          keywordNotEmpty: "Ключевое слово не может быть пустым",
+          replyContentNotEmpty: "Содержание ответа не может быть пустым",
+          ruleExist: "Правило уже существует",
         },
       },
       composables: {

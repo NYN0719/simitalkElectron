@@ -709,7 +709,18 @@ const clearKeywordMedia = (item) => {
 
 // 保存关键词规则
 const saveKeywordRule = async (item) => {
-    if (!item.ruleName && !item.keyword && !item.replyContent) return; // 如果都为空则不保存
+    if(!item.ruleName){
+        $message.error(getI18nPath('ruleNameNotEmpty'));
+        return;
+    }
+    if(!item.keyword){
+        $message.error(getI18nPath('keywordNotEmpty'));
+        return;
+    }
+    if (!item.replyContent) {
+        $message.error(getI18nPath('replyContentNotEmpty'));
+        return;
+    }
 
     // 根据 replyType 设置 messageType
     let messageType = 0; // 默认为文本
@@ -773,22 +784,14 @@ const saveKeywordRule = async (item) => {
         editingKeywordId.value = null; // 保存后退出编辑模式
         // 刷新列表或者更新当前项ID
         getKeywordReplyList();
+    }else if(res.resultCode === "ER634"){
+        $message.error(getI18nPath('ruleExist'));
     }
 };
 
 // 删除关键词规则
 const deleteKeywordRule = async (item) => {
     try {
-        await proxy.$confirm(
-            getI18nPath('confirmDeleteRule'),
-            getI18nPath('deleteConfirmTitle'),
-            {
-                confirmButtonText: getI18nPath('confirm'),
-                cancelButtonText: getI18nPath('cancel'),
-                type: 'warning',
-            }
-        );
-
         if (!item.id) {
              // 如果是还没保存到后端的新项，直接从数组移除
             const index = keywordList.value.indexOf(item);
@@ -798,6 +801,16 @@ const deleteKeywordRule = async (item) => {
             editingKeywordId.value = null; // 清除编辑状态
             return;
         }
+
+        await proxy.$confirm(
+            getI18nPath('confirmDeleteRule'),
+            getI18nPath('deleteConfirmTitle'),
+            {
+                confirmButtonText: getI18nPath('confirm'),
+                cancelButtonText: getI18nPath('cancel'),
+                type: 'warning',
+            }
+        );
 
         const res = await useAsyncData("deleteKeywordReply", { id: item.id });
         if (res.resultCode === "200") {

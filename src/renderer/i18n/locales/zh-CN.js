@@ -1477,6 +1477,10 @@ export default {
           autoReplyDisabled: "关键词自动回复已关闭",
           enabledMessages: "已启用的消息",
           disabledMessages: "未启用的消息",
+          ruleNameNotEmpty: "规则名称不能为空",
+          keywordNotEmpty: "关键词不能为空",
+          replyContentNotEmpty: "回复内容不能为空",
+          ruleExist: "规则已存在",
         },
       },
       composables: {
