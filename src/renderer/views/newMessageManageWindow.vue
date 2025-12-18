@@ -428,6 +428,7 @@ const autoReplySwitchValue = ref(false); // 关键词自动回复开关
 const messageList = ref([]);
 const keywordList = ref([]); // 关键词列表
 const editingKeywordId = ref(null); // 正在编辑的关键词ID
+const editingKeywordBackup = ref(null); // 编辑前的关键词备份
 const keywordPageNum = ref(1); // 关键词分页页码
 const keywordPageSize = ref(50); // 关键词分页每页数量
 const keywordTotal = ref(0); // 关键词总数
@@ -566,6 +567,7 @@ const handleAddKeywordRule = () => {
     };
     keywordList.value.push(newRule); // 添加到列表末尾
     editingKeywordId.value = null; // 新项目用isNew标记，不需要设置editingKeywordId
+    editingKeywordBackup.value = null; // 新增不需要备份
     
     // 等待DOM更新后滚动到底部
     nextTick(() => {
@@ -584,8 +586,21 @@ const editKeywordRule = (item) => {
     // 关闭其他正在编辑的元素
     // 移除所有未保存的新规则
     keywordList.value = keywordList.value.filter(rule => !rule.isNew);
+    
+    // 如果之前有正在编辑的项且未保存（通过cancelEdit或者切换编辑项触发），这里其实应该先还原之前的（如果是切换的情况）
+    // 但目前的逻辑是互斥的，点击编辑会先触发上面的清理。
+    // 为了防止异常，如果存在备份，说明上一个编辑没有正常关闭，应该先还原
+    if (editingKeywordId.value && editingKeywordBackup.value) {
+        const prevIndex = keywordList.value.findIndex(k => k.id === editingKeywordId.value);
+        if (prevIndex > -1) {
+             keywordList.value[prevIndex] = JSON.parse(JSON.stringify(editingKeywordBackup.value));
+        }
+    }
+
     // 设置当前编辑ID
     editingKeywordId.value = item.id;
+    // 备份当前数据
+    editingKeywordBackup.value = JSON.parse(JSON.stringify(item));
 };
 
 // 当前正在操作的关键词项
@@ -713,7 +728,16 @@ const clearKeywordMedia = (item) => {
 };
 
 const cancelEdit = () => {
+    // 如果是编辑已有规则，还原数据
+    if (editingKeywordId.value && editingKeywordBackup.value) {
+        const index = keywordList.value.findIndex(item => item.id === editingKeywordId.value);
+        if (index > -1) {
+            keywordList.value[index] = JSON.parse(JSON.stringify(editingKeywordBackup.value));
+        }
+    }
+    
     editingKeywordId.value = null;
+    editingKeywordBackup.value = null;
     currentKeywordItem = null;
     keywordList.value = keywordList.value.filter(item => !item.isNew);
 };
@@ -801,6 +825,7 @@ const saveKeywordRule = async (item) => {
     if (res && res.resultCode === "200") {
         item.isNew = false;
         editingKeywordId.value = null; // 保存后退出编辑模式
+        editingKeywordBackup.value = null; // 清除备份
         // 刷新列表或者更新当前项ID
         getKeywordReplyList();
     }else if(res.resultCode === "ER634"){
@@ -1587,7 +1612,7 @@ const copyText = async () => {
              .form-item {
                  margin-bottom: 15px;
                  display: flex;
-                 align-items: flex-start;
+                 align-items: center;
 
                  &.reply-content{
                     flex-flow: column;
