@@ -640,6 +640,7 @@ const handleKeywordImageSelect = async (event) => {
     try {
         uploadingMask.value = true;
         const res = await uploadImge(file);
+        currentKeywordItem.localUrl = file.path;
         if (res.resultCode == "200") {
             // 参考欢迎语的图片参数,保存完整的图片信息
             currentKeywordItem.replyImageUrl = res.content.fileUrl;
@@ -654,7 +655,7 @@ const handleKeywordImageSelect = async (event) => {
             currentKeywordItem.smallImageHeight = res.content.thumbnailFileHeight;
             currentKeywordItem.reduceImageWidth = res.content.reduceFileWidth;
             currentKeywordItem.reduceImageHeight = res.content.reduceFileHeight;
-            saveKeywordRule(currentKeywordItem);
+            // saveKeywordRule(currentKeywordItem);
         }
     } catch (error) {
         console.error('上传图片失败:', error);
@@ -702,6 +703,8 @@ const handleKeywordVideoSelect = async (event) => {
             fileName: file.name,
             chunkSize: 5 * 1024 * 1024,
         });
+
+        currentKeywordItem.localUrl = cover;
         
         if (result.success) {
             // 参考欢迎语的视频参数,保存完整的视频信息
