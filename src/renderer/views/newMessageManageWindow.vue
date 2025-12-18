@@ -1251,7 +1251,7 @@ const getWelcomeMessageList = async () => {
     let res = await useAsyncData("getWelcomeMessageList", {pageNum:1,pageSize:100});
     if(res.resultCode === "200"){
         const isFirst = res.content.data.list.length>1 && res.content.data.list.every(item=> item.isEnabled);
-        if(true || isFirst){
+        if(isFirst){
             await useAsyncData("unCheckWelcomeMessage");
             await proxy.$confirm(
                 getI18nPath('unCheckConfirm'),
@@ -1758,6 +1758,7 @@ const copyText = async () => {
                   -webkit-line-clamp: 3;
                   line-clamp: 3;
                   overflow: hidden;
+                  line-height: initial;
               }
               
               .type-label {
