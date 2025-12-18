@@ -429,7 +429,7 @@ const messageList = ref([]);
 const keywordList = ref([]); // 关键词列表
 const editingKeywordId = ref(null); // 正在编辑的关键词ID
 const keywordPageNum = ref(1); // 关键词分页页码
-const keywordPageSize = ref(10); // 关键词分页每页数量
+const keywordPageSize = ref(50); // 关键词分页每页数量
 const keywordTotal = ref(0); // 关键词总数
 const popupPosition = ref({ x: 0, y: 0 });
 const imageInputRef = ref(null);
@@ -549,6 +549,9 @@ const handleKeywordPageChange = (val) => {
 
 // 新增关键词规则
 const handleAddKeywordRule = () => {
+    const isAdding = keywordList.value.find(item => item.isNew);
+    if(isAdding) return;
+    if(editingKeywordId.value != null) return;
     // 关闭所有正在编辑的元素
     editingKeywordId.value = null;
     // 移除所有未保存的新规则
@@ -712,6 +715,7 @@ const clearKeywordMedia = (item) => {
 const cancelEdit = () => {
     editingKeywordId.value = null;
     currentKeywordItem = null;
+    keywordList.value = keywordList.value.filter(item => !item.isNew);
 };
 
 // 保存关键词规则
@@ -726,6 +730,14 @@ const saveKeywordRule = async (item) => {
     }
     if (item.replyType === 'text' && !item.replyContent) {
         $message.error(getI18nPath('replyContentNotEmpty'));
+        return;
+    }
+    if(item.replyType === 'image' && !item.imageUrl){
+        $message.error(getI18nPath('replyImageNotEmpty'));
+        return;
+    }
+    if(item.replyType === 'video' && !item.videoUrl){
+        $message.error(getI18nPath('replyVideoNotEmpty'));
         return;
     }
 
@@ -1213,7 +1225,7 @@ const addWelcomeMessage = async (data) => {
 const getWelcomeMessageList = async () => {
     let res = await useAsyncData("getWelcomeMessageList", {pageNum:1,pageSize:100});
     if(res.resultCode === "200"){
-        const isFirst = res.content.data.list.every(item=> item.isEnabled === 0);
+        const isFirst = res.content.data.list.every(item=> item.isEnabled);
         if(isFirst){
             await useAsyncData("unCheckWelcomeMessage");
             await proxy.$confirm(
@@ -1596,7 +1608,6 @@ const copyText = async () => {
                      font-size: 14px;
                      color: #333;
                      min-width: 80px;
-                     padding-top: 8px;
                      flex-shrink: 0;
                  }
                  
