@@ -25,7 +25,7 @@
           <div class="recentForward" v-if="recentForwardUsers.length > 0 && displayMode === 'recent'"> 
             <div class="recentForwardTitle">       
               <div class="recentTitle">
-                {{getI18nPath('recentlyChat')}}
+                {{getI18nPath('recentForward')}}
               </div>
               <div class="recentDelete" @click="toggleRemoveMode">
                 {{ isRemoveMode ? getI18nPath('recentForwardDone') : getI18nPath('recentForwardDelete') }}
