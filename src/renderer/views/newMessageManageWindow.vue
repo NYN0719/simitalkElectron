@@ -497,7 +497,7 @@ const getKeywordReplyList = async () => {
     if (res.resultCode === "200") {
         // 将后端返回的数据转换为前端使用的格式
         const list = res.content?.data.list || [];
-        let localMessageList = await getUserState("welcomeMessageList") || [];
+        let localMessageList = keywordList.value;
         
         keywordList.value = list.map(item => {
             const baseItem = {
@@ -511,9 +511,12 @@ const getKeywordReplyList = async () => {
                 // 图片类型 - 参考欢迎语逻辑,检查本地文件并下载
                 baseItem.replyImageUrl = item.imageUrl || item.reduceImageUrl || item.smallImageUrl;
                 const localItem = localMessageList.find(localItem => localItem.id === item.id);
+                
                 if(!localItem || (localItem && localItem.imageUrl != item.imageUrl)){
                     baseItem.localUrl = null;
                     downloadKeywordFile(item.id, item.reduceImageUrl || item.imageUrl);
+                }else{
+                    baseItem.localUrl = localItem.localUrl;
                 }
                 
                 
@@ -528,11 +531,14 @@ const getKeywordReplyList = async () => {
                 }
                 
                 const localItem = localMessageList.find(localItem => localItem.id === item.id);
-                if(!localItem || (localItem.videoUrl != item.videoUrl)){
+                if(!localItem || (localItem && localItem.videoUrl != item.videoUrl)){
                     baseItem.localUrl = null;
                     baseItem.localVideoImage = null;
                     downloadKeywordFile(item.id, item.videoImageUrl, "localVideoImage");
                     downloadKeywordFile(item.id, item.videoUrl);
+                }else{
+                    baseItem.localUrl = localItem.localUrl;
+                    baseItem.localVideoImage = localItem.localVideoImage;
                 }
                 
             } else {
