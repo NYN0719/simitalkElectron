@@ -550,6 +550,12 @@ const handleKeywordPageChange = (val) => {
 
 // 新增关键词规则
 const handleAddKeywordRule = () => {
+    // 检查是否达到上限（使用总数而不是当前页数量）
+    if (keywordTotal.value >= 50) {
+        $message.error(getI18nPath('maxLimitReached'));
+        return;
+    }
+    
     const isAdding = keywordList.value.find(item => item.isNew);
     if(isAdding) return;
     if(editingKeywordId.value != null) return;
@@ -634,6 +640,7 @@ const handleKeywordImageSelect = async (event) => {
     try {
         uploadingMask.value = true;
         const res = await uploadImge(file);
+        currentKeywordItem.localUrl = file.path;
         if (res.resultCode == "200") {
             // 参考欢迎语的图片参数,保存完整的图片信息
             currentKeywordItem.replyImageUrl = res.content.fileUrl;
@@ -648,7 +655,7 @@ const handleKeywordImageSelect = async (event) => {
             currentKeywordItem.smallImageHeight = res.content.thumbnailFileHeight;
             currentKeywordItem.reduceImageWidth = res.content.reduceFileWidth;
             currentKeywordItem.reduceImageHeight = res.content.reduceFileHeight;
-            saveKeywordRule(currentKeywordItem);
+            // saveKeywordRule(currentKeywordItem);
         }
     } catch (error) {
         console.error('上传图片失败:', error);
@@ -696,6 +703,8 @@ const handleKeywordVideoSelect = async (event) => {
             fileName: file.name,
             chunkSize: 5 * 1024 * 1024,
         });
+
+        currentKeywordItem.localUrl = cover;
         
         if (result.success) {
             // 参考欢迎语的视频参数,保存完整的视频信息
@@ -1016,6 +1025,12 @@ const selectMessageType = (type) => {
 
 // 添加文本消息
 const addTextMessage = () => {
+    // 检查是否达到上限
+    if (messageList.value.length >= 50) {
+        $message.error(getI18nPath('maxLimitReached'));
+        return;
+    }
+    
     const newMessage = {
         type: "text",
         content: "",
@@ -1382,8 +1397,6 @@ const closeMediaViewer = () => {
 // 判断文本是否超过3行
 const isLongText = (content) => {
     if (!content) return false;
-    // 粗略估算：假设平均每行50-60个字符，3行就是150-180个字符
-    // 考虑到换行符，设置一个合理的阈值
     return content.length > 150 || content.split('\n').length > 3;
 };
 
