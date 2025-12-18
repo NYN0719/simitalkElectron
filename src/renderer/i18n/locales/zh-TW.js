@@ -1501,6 +1501,7 @@ export default {
           unCheckConfirm: "新版本欢迎语功能保存后，将不再一次性发布多条欢迎语内容",
           replyImageNotEmpty: "回覆圖片不能為空",
           replyVideoNotEmpty: "回覆影片不能為空",
+          maxLimitReached: "已達到上限,最多可添加50個",
         },
 
       },

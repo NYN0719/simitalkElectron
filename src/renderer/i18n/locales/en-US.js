@@ -1572,6 +1572,7 @@ export default {
           unCheckConfirm: "New version welcome message function will no longer publish multiple welcome messages at once after saving",
           replyImageNotEmpty: "Reply image cannot be empty",
           replyVideoNotEmpty: "Reply video cannot be empty",
+          maxLimitReached: "Limit reached, maximum 50 items allowed",
         },
       },
       composables: {

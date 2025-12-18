@@ -550,6 +550,12 @@ const handleKeywordPageChange = (val) => {
 
 // 新增关键词规则
 const handleAddKeywordRule = () => {
+    // 检查是否达到上限（使用总数而不是当前页数量）
+    if (keywordTotal.value >= 50) {
+        $message.error(getI18nPath('maxLimitReached'));
+        return;
+    }
+    
     const isAdding = keywordList.value.find(item => item.isNew);
     if(isAdding) return;
     if(editingKeywordId.value != null) return;
@@ -1016,6 +1022,12 @@ const selectMessageType = (type) => {
 
 // 添加文本消息
 const addTextMessage = () => {
+    // 检查是否达到上限
+    if (messageList.value.length >= 50) {
+        $message.error(getI18nPath('maxLimitReached'));
+        return;
+    }
+    
     const newMessage = {
         type: "text",
         content: "",
@@ -1382,8 +1394,6 @@ const closeMediaViewer = () => {
 // 判断文本是否超过3行
 const isLongText = (content) => {
     if (!content) return false;
-    // 粗略估算：假设平均每行50-60个字符，3行就是150-180个字符
-    // 考虑到换行符，设置一个合理的阈值
     return content.length > 150 || content.split('\n').length > 3;
 };
 
