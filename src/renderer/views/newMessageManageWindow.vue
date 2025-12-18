@@ -791,6 +791,9 @@ const clearKeywordMedia = (item) => {
     item.replyImageUrl = '';
     item.replyVideoUrl = '';
     item.replyVideoCover = '';
+    item.imageUrl = '';
+    item.videoUrl = '';
+    item.videoImageUrl = '';
 };
 
 const cancelEdit = () => {
@@ -810,6 +813,7 @@ const cancelEdit = () => {
 
 // 保存关键词规则
 const saveKeywordRule = async (item) => {
+    console.log(item)
     if(!item.ruleName){
         $message.error(getI18nPath('ruleNameNotEmpty'));
         return;
