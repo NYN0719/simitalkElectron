@@ -266,14 +266,15 @@ const convertMessageToForwardFormat = async (msg) => {
       } catch (e) {
         videoData = msg.Video || msg
       }
-      let videoLocalUrl = videoData.localUrl || msg.localUrl || "";
+      let videoLocalUrl = msg.localUrl || videoData.localUrl || "";
       forwardMsg.localUrl = videoLocalUrl;
+
       forwardMsg.msgContent = JSON.stringify({
         fileName: videoData.fileName || msg.fileName || "",
         fileSize: videoData.fileSize || msg.fileSize || 0,
         fileSuffix: videoData.fileSuffix || msg.fileSuffix || "",
         fileType: videoData.fileType || msg.fileType || "",
-        videoImageLocalUrl: videoData.videoImageLocalUrl || msg.videoImageLocalUrl || "",
+        videoImageLocalUrl: msg.videoImageLocalUrl || videoData.videoImageLocalUrl || "",
         videoImageUrl: videoData.videoImageUrl || videoData.videoImage || msg.videoImageUrl || "",
         localUrl: videoLocalUrl,
         fileURL: videoData.fileURL || videoData.fileUrl || videoData.video || "",

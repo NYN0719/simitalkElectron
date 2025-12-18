@@ -1249,7 +1249,8 @@ const getVideoImageUrl = (item) => {
   try {
     if (item.msgType === 13) {
       const msgContent = JSON.parse(item.msgContent);
-      return msgContent.videoImageLocalUrl || msgContent.videoImageUrl;
+      const result= msgContent.videoImageLocalUrl|| msgContent.videoImageUrl;
+      return result;
     }
     return null;
   } catch (e) {
