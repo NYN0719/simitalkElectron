@@ -2488,7 +2488,7 @@ watch(recentForwardUsers, () => {
   color: #000;
   text-align: center;
   cursor: pointer;
-  margin-top: 10px;
+  margin-top: 20px;
   span{
     color: #000;
     font-size: calc(var(--el-font-size-base) *.8);
