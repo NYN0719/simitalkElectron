@@ -226,7 +226,7 @@
                                 <!-- 图片上传 -->
                                 <div v-else-if="item.replyType === 'image'" class="media-upload-wrapper">
                                     <div v-if="item.replyImageUrl" class="media-preview">
-                                        <img :src="item.replyImageUrl" alt="预览" class="preview-thumb" />
+                                        <img :src="item.localUrl?`file://${item.localUrl}`:item.replyImageUrl" alt="预览" class="preview-thumb" />
                                         <div class="media-actions">
                                             <span class="action-btn" @click="selectKeywordImage(item)">{{ getI18nPath('reSelect') }}</span>
                                             <span class="action-btn delete" @click="clearKeywordMedia(item)">{{ getI18nPath('delete') }}</span>
