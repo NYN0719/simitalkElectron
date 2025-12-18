@@ -155,6 +155,9 @@
       :forwardType="forwardType"
       @submitForwardComplete="handleSubmitForwardComplete"
     ></forwardSession>
+    
+    <!-- 合并转发预览对话框 -->
+    <hebingMsg v-if="chatStore.hebingMsgData.show" />
    
   </div>
 </template>
@@ -177,9 +180,12 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { createMessage } from "@/common/plugins/globalMessage";
 import forwardSession from "@/components/forwardSession.vue"; // 转发
+import hebingMsg from "@/components/message/hebingMsg.vue"; // 合并转发预览
 import { debounce } from "@/common/utils";
 import { getUserState } from "@/store/userStore";
 import CollectCard from "./collectCard.vue";
+import { useChatStore } from "@/store/pinia";
+const chatStore = useChatStore();
 const oldCompatibleType = ['0','1','2','3','4','5']
 function formatBytes(bytes,fix = 2) {
    if (bytes >= 1024 * 1024 * 1024) {

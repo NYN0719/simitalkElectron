@@ -2258,8 +2258,8 @@ function startVoiceCall(){
     }
     div {
       img {
-        width: 24px;
-        height: 24px;
+        width: 26px;
+        height: 26px;
         margin-left: 15px;
         cursor: pointer;
       }

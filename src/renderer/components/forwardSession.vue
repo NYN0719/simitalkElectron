@@ -25,7 +25,7 @@
           <div class="recentForward" v-if="recentForwardUsers.length > 0 && displayMode === 'recent'"> 
             <div class="recentForwardTitle">       
               <div class="recentTitle">
-                {{getI18nPath('recentlyChat')}}
+                {{getI18nPath('recentForward')}}
               </div>
               <div class="recentDelete" @click="toggleRemoveMode">
                 {{ isRemoveMode ? getI18nPath('recentForwardDone') : getI18nPath('recentForwardDelete') }}
@@ -281,7 +281,7 @@
                       <img
                         :src="`file://${getVideoImageUrl(item)}`"
                         fit="cover"
-                        style="width: 108px; height: 108px; object-fit: cover; border-radius: 4px;"
+                        style="width: 120px; height: 120px; object-fit: cover; border-radius: 4px;"
                         @error="handleVideoImageError"
                       />
                       <div class="video-play-icon">
@@ -299,14 +299,11 @@
                         <img v-if="getFileTypeIcon(item)" :src="getFileTypeIcon(item)" alt="" />
                       </div>
                       <div class="content-file-info">
-                        <p class="filename" v-if="item && item.fileName" :title="item.fileName">
-                          {{ safeFormatString(item.fileName, 20) }}
+                        <p class="filename" v-if="getFileName(item)" :title="getFileName(item)">
+                          {{ safeFormatString(getFileName(item), 20) }}
                         </p>
-                        <p class="filesize" v-if="item && item.fileSize && Number(item.fileSize) > 0">
-                          {{ formatBytes(Number(item.fileSize)) }}
-                        </p>
-                        <p class="filesize" v-else-if="item && item.fileSize">
-                          {{ item.fileSize }}
+                        <p class="filesize" v-if="getFileSize(item)">
+                          {{ formatBytes(Number(getFileSize(item))) }}
                         </p>
                       </div>
                     </div>
@@ -606,13 +603,12 @@ const handleCheckIconClick = (user) => {
 
 // 点击最近转发用户
 const toggleRecentUser = (user) => {
-
-  // 在好友列表中找到对应的用户
+  // 在好友列表中找到对应的用户（获取最新状态）
   const friends = friendList.value;
-  let found = false;
+  let matchedFriend = null;
   
   friends.forEach((ele) => {
-    const matchedFriend = ele.data.find((res) => {
+    const found = ele.data.find((res) => {
       if (user.userId) {
         return user.userId === res.userId;
       } else if (user.id) {
@@ -621,41 +617,44 @@ const toggleRecentUser = (user) => {
       return false;
     });
     
-    if (matchedFriend) {
-      found = true;
-      
-      // 检查用户是否已经在选中列表中
-      const isSelected = selectList.value.some(item => {
-        if (user.userId) {
-          return item.userId === user.userId;
-        } else {
-          return item.id === user.id;
-        }
-      });
-      // 根据当前选中状态来决定操作
-      if (isSelected) {
-        // 如果已选中，则取消选中
-        selectList.value = selectList.value.filter((item) => {
-          if (user.userId) {
-            return item.userId !== user.userId;
-          } else {
-            return item.id !== user.id;
-          }
-        });
-      } else {
-        // 如果未选中，则选中
-        selectList.value.push(matchedFriend);
-      }
-      // 强制触发响应式更新
-      nextTick(() => {
-        console.log('DOM 已更新');
-      });
+    if (found) {
+      matchedFriend = found;
     }
   });
   
-  if (!found) {
-    createMessage('该用户不在好友列表中');
+  // 使用找到的用户（最新状态）或原始用户数据
+  const userToUse = matchedFriend || user;
+  
+  // 检查用户是否已经在选中列表中
+  const isSelected = selectList.value.some(item => {
+    if (user.userId) {
+      return item.userId === user.userId;
+    } else if (user.id) {
+      return item.id === user.id;
+    }
+    return false;
+  });
+  
+  // 根据当前选中状态来决定操作
+  if (isSelected) {
+    // 如果已选中，则取消选中
+    selectList.value = selectList.value.filter((item) => {
+      if (user.userId) {
+        return item.userId !== user.userId;
+      } else {
+        return item.id !== user.id;
+      }
+      return true;
+    });
+  } else {
+    // 如果未选中，则选中（使用最新数据或原始数据）
+    selectList.value.push(userToUse);
   }
+  
+  // 强制触发响应式更新
+  nextTick(() => {
+    console.log('DOM 已更新');
+  });
 };
 
 // 切换移除模式
@@ -706,7 +705,79 @@ const isNameTooLong = (name) => {
 
 // 获取文件类型图标
 const getFileTypeIcon = (item) => {
-  return getFileTypeImagesByUrlOrType(item?.fileURL, item?.fileType);
+  let fileURL = item?.fileURL;
+  let fileType = item?.fileType;
+  
+  // 如果没有直接的字段，尝试从 msgContent 解析
+  if (!fileURL || !fileType) {
+    try {
+      if (typeof item.msgContent === 'string') {
+        const parsed = JSON.parse(item.msgContent);
+        fileURL = fileURL || parsed.fileURL;
+        fileType = fileType || parsed.fileType;
+      }
+    } catch (e) {
+      // 解析失败，使用原值
+    }
+  }
+  
+  return getFileTypeImagesByUrlOrType(fileURL, fileType);
+};
+
+// 获取文件名（支持从 msgContent 解析）
+const getFileName = (item) => {
+  if (item.fileName) return item.fileName;
+  
+  // 尝试从 msgContent 解析
+  try {
+    if (typeof item.msgContent === 'string') {
+      const parsed = JSON.parse(item.msgContent);
+      return parsed.fileName || '';
+    }
+  } catch (e) {
+    // 解析失败，返回空
+  }
+  return '';
+};
+
+// 获取文件大小（支持从 msgContent 解析）
+const getFileSize = (item) => {
+  if (item.fileSize && typeof item.fileSize === 'number') return item.fileSize;
+  
+  // 尝试从 msgContent 解析
+  try {
+    if (typeof item.msgContent === 'string') {
+      const parsed = JSON.parse(item.msgContent);
+      const fileSize = parsed.fileSize;
+      
+      // 如果 fileSize 是字符串（如 "678.46 KB"），需要解析回字节数
+      if (typeof fileSize === 'string') {
+        // 移除单位，提取数字
+        const match = fileSize.match(/([\d.]+)\s*(KB|MB|GB|B)?/i);
+        if (match) {
+          const value = parseFloat(match[1]);
+          const unit = (match[2] || 'B').toUpperCase();
+          
+          // 转换回字节
+          switch (unit) {
+            case 'GB':
+              return value * 1024 * 1024 * 1024;
+            case 'MB':
+              return value * 1024 * 1024;
+            case 'KB':
+              return value * 1024;
+            default:
+              return value;
+          }
+        }
+      }
+      
+      return fileSize || 0;
+    }
+  } catch (e) {
+    // 解析失败，返回 0
+  }
+  return 0;
 };
 
 // 安全的格式化文件名
@@ -780,7 +851,14 @@ const handlePreviewMergedForward = () => {
 const parseOutLinkContent = (item) => {
   try {
     if (item.msgContent) {
-      return JSON.parse(item.msgContent);
+      const parsed = JSON.parse(item.msgContent);
+      // 如果 referrer 是 Unknown 或不存在，尝试使用 sendUserName
+      if (!parsed.referrer || parsed.referrer === 'Unknown') {
+        if (item.sendUserName) {
+          parsed.referrer = item.sendUserName;
+        }
+      }
+      return parsed;
     }
     return {};
   } catch (e) {
@@ -904,7 +982,17 @@ const emit = defineEmits(["update:forwardSessionShow", "submitForwardComplete"])
 
 // 计算属性：判断是否应该显示预览按钮
 const shouldShowPreviewBtn = computed(() => {
-  // 除了文本消息（msgType 0）外，其他所有类型都显示预览按钮
+  // 逐条转发不显示预览按钮
+  if (forwardMsgType.value === FORWARD_MSG_TYPE.ONE_BY_ONE) {
+    return false;
+  }
+  
+  // 合并转发：直接显示预览按钮
+  if (forwardMsgType.value === FORWARD_MSG_TYPE.MERGED) {
+    return true;
+  }
+  
+  // 单条转发：除了文本消息（msgType 0）外，其他所有类型都显示预览按钮
   return props.forwardMsgList.some(item => 
     item.msgType !== 0 && item.msgType !== 25 // 排除文本消息和引用消息（引用消息会转为文本）
   );
@@ -952,7 +1040,13 @@ const getFirstArticleMessage = () => {
 
 // 处理预览点击 - 根据消息类型选择合适的预览方式
 const handlePreviewClick = () => {
-  // 优先级：图片 > 视频 > 合并转发 > 文件 > 外链 > 文章
+  // 如果是合并转发类型，直接调用合并转发预览
+  if (forwardMsgType.value === FORWARD_MSG_TYPE.MERGED) {
+    handlePreviewMergedForward();
+    return;
+  }
+  
+  // 优先级：图片 > 视频 > 合并转发消息 > 文件 > 外链 > 文章
   if (hasImageMessage.value) {
     handlePreviewImage(getFirstImageMessage());
   } else if (hasVideoMessage.value) {
@@ -1470,6 +1564,35 @@ const forwardMsgType = computed(() => {
 });
 // 合并转发消息 给组件展示使用
 const mergedForwardMsg = ref(null);
+
+// 辅助函数：解析文件大小（支持字符串格式如 "678.46 KB"）
+const parseFileSize = (fileSize) => {
+  if (typeof fileSize === 'number') return fileSize;
+  
+  if (typeof fileSize === 'string') {
+    // 如果是字符串（如 "678.46 KB"），需要解析回字节数
+    const match = fileSize.match(/([\d.]+)\s*(KB|MB|GB|B)?/i);
+    if (match) {
+      const value = parseFloat(match[1]);
+      const unit = (match[2] || 'B').toUpperCase();
+      
+      // 转换回字节
+      switch (unit) {
+        case 'GB':
+          return value * 1024 * 1024 * 1024;
+        case 'MB':
+          return value * 1024 * 1024;
+        case 'KB':
+          return value * 1024;
+        default:
+          return value;
+      }
+    }
+  }
+  
+  return 0;
+};
+
 const getMergedForwardMsg = async () => {
   const messageList = props.forwardMsgList.sort(
     (a, b) => a.msgTime - b.msgTime
@@ -1512,20 +1635,37 @@ const getMergedForwardMsg = async () => {
     
     // 为文件消息添加完整的数据结构
     if (item.msgType === 5) {
+      // 尝试从 msgContent 解析文件信息
+      let fileInfo = {};
+      try {
+        if (typeof item.msgContent === 'string') {
+          fileInfo = JSON.parse(item.msgContent);
+        } else if (item.msgContent) {
+          fileInfo = item.msgContent;
+        }
+      } catch (e) {
+        console.error('解析文件消息 msgContent 失败:', e);
+      }
+      
+      // 解析文件大小（支持字符串格式）
+      const rawFileSize = item.fileSize || fileInfo.fileSize || 0;
+      const parsedFileSize = parseFileSize(rawFileSize);
+      
       target.msgContentJson = {
-        fileName: item.fileName,
-        fileSize: item.fileSize,
-        fileType: item.fileType,
-        fileState: item.fileState || 1,
-        localUrl: item.localUrl,
-        percentage: item.percentage || 100,
+        fileName: item.fileName || fileInfo.fileName || '',
+        fileSize: parsedFileSize,
+        fileType: item.fileType || fileInfo.fileType || '',
+        fileState: item.fileState || fileInfo.fileState || 1,
+        localUrl: item.localUrl || fileInfo.localUrl || '',
+        percentage: item.percentage || fileInfo.percentage || 100,
+        fileURL: item.fileURL || fileInfo.fileURL || '',
       };
       target.File = {
-        uri: item.fileURL,
-        fileName: item.fileName,
-        fileSize: item.fileSize,
+        uri: item.fileURL || fileInfo.fileURL || '',
+        fileName: item.fileName || fileInfo.fileName || '',
+        fileSize: parsedFileSize,
       };
-      target.fileURL = item.fileURL;
+      target.fileURL = item.fileURL || fileInfo.fileURL || '';
     }
     
     // 为图片消息添加数据
@@ -1927,7 +2067,7 @@ onMounted(async () => {
 
 .contentClass {
   margin-top: 10px;
-  padding: 10px 0;
+  // padding: 10px 0;
   min-height: 30px;
   border-top: solid 1px #ffffff;
 }
@@ -1952,7 +2092,7 @@ onMounted(async () => {
   box-sizing: border-box;
   background-color: #fff;
   border: 1px solid #e4e7ed;
-  border-radius: 4px;
+  border-radius: 12px;
 
   .content-file-info {
     display: flex;
@@ -1993,7 +2133,7 @@ onMounted(async () => {
 
 .video-content {
   text-align: center;
-  margin-top: 0px;
+  margin-top: 10px;
   
   .video-thumbnail {
     position: relative;
@@ -2084,6 +2224,7 @@ onMounted(async () => {
 }
 .forwardMessageClass{
   border: #f2f2f2 solid 1px;
+  margin-top: 10px;
 }
 
 .userInfoCard{
@@ -2209,6 +2350,7 @@ onMounted(async () => {
   color: #000;
   text-align: center;
   cursor: pointer;
+  margin-top: 10px;
   span{
     color: #000;
     font-size: calc(var(--el-font-size-base) *.8);
