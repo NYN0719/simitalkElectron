@@ -629,6 +629,7 @@ export default {
           preview: "点击可预览",
           personalCard: "个人名片",
           unknownReferrer: '未知来源',
+          downloadPreview:'请下载后预览',
         },
         friendList: {
           //好友列表
@@ -1498,6 +1499,7 @@ export default {
           unCheckConfirm: "新版本欢迎语功能保存后，将不再一次性发布多条欢迎语内容",
           replyImageNotEmpty: "回复图片不能为空",
           replyVideoNotEmpty: "回复视频不能为空",
+          maxLimitReached: "已达到上限，最多可添加50个",
         },
       },
       composables: {

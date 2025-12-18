@@ -272,14 +272,18 @@
                                         class="static-image"
                                         @click="openKeywordMediaViewer(item)"
                                     />
-                                    <span v-else>-</span>
+                                    <!-- 图片加载中 -->
+                                    <div v-else class="video-loading">
+                                        <div class="video-loading-spinner"></div>
+                                        
+                                    </div>
                                 </div>
                                 <!-- 视频显示 - 参考欢迎语逻辑使用本地文件和加载状态 -->
                                 <div v-else-if="item.replyType === 'video'" class="static-media">
                                     <!-- 视频加载中 -->
                                     <div v-if="videoLoadingSet.has(item.id)" class="video-loading">
                                         <div class="video-loading-spinner"></div>
-                                        <div class="video-loading-text">{{ getI18nPath('videoLoading') }}</div>
+                                        
                                     </div>
                                     <!-- 视频已加载 -->
                                     <div v-else-if="item.localUrl || item.localVideoImage" class="static-video-wrapper" @click="openKeywordMediaViewer(item)">
@@ -295,7 +299,11 @@
                                             </svg>
                                         </div>
                                     </div>
-                                    <span v-else>-</span>
+                                    <!-- 视频未加载时显示加载状态 -->
+                                    <div v-else class="video-loading">
+                                        <div class="video-loading-spinner"></div>
+                                        <div class="video-loading-text">{{ getI18nPath('videoLoading') }}</div>
+                                    </div>
                                 </div>
                             </template>
                         </div>
@@ -502,28 +510,31 @@ const getKeywordReplyList = async () => {
             if (item.messageType === 1) {
                 // 图片类型 - 参考欢迎语逻辑,检查本地文件并下载
                 baseItem.replyImageUrl = item.imageUrl || item.reduceImageUrl || item.smallImageUrl;
-                baseItem.localUrl = localMessageList.find(localItem => localItem.id === item.id)?.localUrl;
-                if (!baseItem.localUrl) {
+                const localItem = localMessageList.find(localItem => localItem.id === item.id);
+                if(!localItem || (localItem && localItem.imageUrl != item.imageUrl)){
+                    baseItem.localUrl = null;
                     downloadKeywordFile(item.id, item.reduceImageUrl || item.imageUrl);
                 }
+                
+                
             } else if (item.messageType === 13) {
                 // 视频类型 - 参考欢迎语逻辑,检查本地文件并下载
                 baseItem.replyVideoUrl = item.videoUrl;
                 baseItem.replyVideoCover = item.videoImageUrl;
-                baseItem.localUrl = localMessageList.find(localItem => localItem.id === item.id)?.localUrl;
-                baseItem.localVideoImage = localMessageList.find(localItem => localItem.id === item.id)?.localVideoImage;
                 
                 // 如果视频或封面未下载,添加到加载状态
                 if (!baseItem.localVideoImage || !baseItem.localUrl) {
                     videoLoadingSet.value.add(item.id);
                 }
                 
-                if (!baseItem.localVideoImage) {
+                const localItem = localMessageList.find(localItem => localItem.id === item.id);
+                if(!localItem || (localItem.videoUrl != item.videoUrl)){
+                    baseItem.localUrl = null;
+                    baseItem.localVideoImage = null;
                     downloadKeywordFile(item.id, item.videoImageUrl, "localVideoImage");
-                }
-                if (!baseItem.localUrl) {
                     downloadKeywordFile(item.id, item.videoUrl);
                 }
+                
             } else {
                 // 文本类型 - 参考欢迎语的换行处理逻辑，将转义字符串还原为真实换行符
                 baseItem.replyContent = item.content ? item.content.replace(/\\n/g, "\n") : '';
@@ -531,7 +542,6 @@ const getKeywordReplyList = async () => {
             
             return baseItem;
         });
-        keywordTotal.value = res.content?.total || 0;
     }
 };
 
@@ -550,6 +560,12 @@ const handleKeywordPageChange = (val) => {
 
 // 新增关键词规则
 const handleAddKeywordRule = () => {
+    // 检查是否达到上限（使用总数而不是当前页数量）
+    if (keywordList.value.length >= 50) {
+        $message.error(getI18nPath('maxLimitReached'));
+        return;
+    }
+    
     const isAdding = keywordList.value.find(item => item.isNew);
     if(isAdding) return;
     if(editingKeywordId.value != null) return;
@@ -634,6 +650,7 @@ const handleKeywordImageSelect = async (event) => {
     try {
         uploadingMask.value = true;
         const res = await uploadImge(file);
+        currentKeywordItem.localUrl = file.path;
         if (res.resultCode == "200") {
             // 参考欢迎语的图片参数,保存完整的图片信息
             currentKeywordItem.replyImageUrl = res.content.fileUrl;
@@ -648,7 +665,6 @@ const handleKeywordImageSelect = async (event) => {
             currentKeywordItem.smallImageHeight = res.content.thumbnailFileHeight;
             currentKeywordItem.reduceImageWidth = res.content.reduceFileWidth;
             currentKeywordItem.reduceImageHeight = res.content.reduceFileHeight;
-            saveKeywordRule(currentKeywordItem);
         }
     } catch (error) {
         console.error('上传图片失败:', error);
@@ -696,6 +712,8 @@ const handleKeywordVideoSelect = async (event) => {
             fileName: file.name,
             chunkSize: 5 * 1024 * 1024,
         });
+
+        currentKeywordItem.localUrl = cover;
         
         if (result.success) {
             // 参考欢迎语的视频参数,保存完整的视频信息
@@ -708,7 +726,6 @@ const handleKeywordVideoSelect = async (event) => {
             currentKeywordItem.videoImageWidth = videoImageWidth;
             currentKeywordItem.videoImageHeight = videoImageHeight;
             currentKeywordItem.localVideoImage = cover;
-            // saveKeywordRule(currentKeywordItem);
         }
     } catch (error) {
         console.error('上传视频失败:', error);
@@ -1016,6 +1033,12 @@ const selectMessageType = (type) => {
 
 // 添加文本消息
 const addTextMessage = () => {
+    // 检查是否达到上限
+    if (messageList.value.length >= 50) {
+        $message.error(getI18nPath('maxLimitReached'));
+        return;
+    }
+    
     const newMessage = {
         type: "text",
         content: "",
@@ -1260,7 +1283,7 @@ const getWelcomeMessageList = async () => {
                     showCancelButton: false,
                     type: 'warning',
                 }
-            );
+            ).catch(() => {});
             res = await useAsyncData("getWelcomeMessageList", {pageNum:1,pageSize:100});
         }
         let newMessageList = res.content.data.list.map(item=>{
@@ -1382,8 +1405,6 @@ const closeMediaViewer = () => {
 // 判断文本是否超过3行
 const isLongText = (content) => {
     if (!content) return false;
-    // 粗略估算：假设平均每行50-60个字符，3行就是150-180个字符
-    // 考虑到换行符，设置一个合理的阈值
     return content.length > 150 || content.split('\n').length > 3;
 };
 
@@ -1758,6 +1779,7 @@ const copyText = async () => {
                   -webkit-line-clamp: 3;
                   line-clamp: 3;
                   overflow: hidden;
+                  line-height: initial;
               }
               
               .type-label {
@@ -1797,6 +1819,29 @@ const copyText = async () => {
                           left: 50%;
                           transform: translate(-50%, -50%);
                           pointer-events: none;
+                      }
+                  }
+                  
+                  .video-loading {
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      justify-content: center;
+                      min-height: 150px;
+                      gap: 15px;
+
+                      .video-loading-spinner {
+                          width: 40px;
+                          height: 40px;
+                          border: 3px solid rgba(64, 158, 255, 0.2);
+                          border-top-color: #409eff;
+                          border-radius: 50%;
+                          animation: spin 1s linear infinite;
+                      }
+
+                      .video-loading-text {
+                          font-size: 14px;
+                          color: #666;
                       }
                   }
               }
