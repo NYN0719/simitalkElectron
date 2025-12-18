@@ -257,11 +257,15 @@
                                     </div>
                                 </div>
                             </template>
-                            <!-- 查看模式 -->
                             <template v-else>
                                 <!-- 文本显示 -->
                                 <div v-if="item.replyType === 'text' || !item.replyType" class="static-content">
-                                    {{ item.replyContent || '-' }}
+                                    <div :class="['text-content', { 'text-collapsed': !expandedMessages.has(item.id) }]" @contextmenu="(e) => handleContextMenu(e, item)">
+                                        {{ item.replyContent || '-' }}
+                                    </div>
+                                    <div v-if="isLongText(item.replyContent)" class="expand-toggle" @click="toggleExpand(item.id)">
+                                        {{ expandedMessages.has(item.id) ? getI18nPath('collapse') : getI18nPath('expandMore') }}
+                                    </div>
                                 </div>
                                 <!-- 图片显示 - 参考欢迎语逻辑使用本地文件 -->
                                 <div v-else-if="item.replyType === 'image'" class="static-media">
@@ -1827,12 +1831,35 @@ const copyText = async () => {
                   padding: 0px 12px;
                   word-break: break-all;
                   white-space: pre-wrap;
-                  display: -webkit-box;
-                  -webkit-box-orient: vertical;
-                  -webkit-line-clamp: 3;
-                  line-clamp: 3;
-                  overflow: hidden;
                   line-height: initial;
+                  
+                  .text-content {
+                      word-break: break-all;
+                      white-space: pre-wrap;
+                      line-height: 1.5;
+                      user-select: text;
+                      -webkit-user-select: text;
+                      
+                      &.text-collapsed {
+                          display: -webkit-box;
+                          -webkit-box-orient: vertical;
+                          -webkit-line-clamp: 3;
+                          line-clamp: 3;
+                          overflow: hidden;
+                      }
+                  }
+                  
+                  .expand-toggle {
+                      color: #409eff;
+                      cursor: pointer;
+                      font-size: 13px;
+                      margin-top: 5px;
+                      transition: color 0.3s;
+                      text-align: right;
+                      &:hover {
+                          color: #66b1ff;
+                      }
+                  }
               }
               
               .type-label {
