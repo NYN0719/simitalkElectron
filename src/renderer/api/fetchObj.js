@@ -599,5 +599,17 @@ export default {
     method: 'post',
     url: '/notice/read',
     glbUrl: '/notice/read'
+  },
+  // 设置评论是否通知
+  setCommentNotice: {
+    method: 'post', 
+    url: '/v1/user/setCommentNotice',
+    glbUrl: '/v1/user/setCommentNotice'
+  },
+  // 设置点赞是否通知 
+  setLikeNotice: {
+    method: 'post', 
+    url: '/v1/user/setLikeNotice',
+    glbUrl: '/v1/user/setLikeNotice'
   }
 }
