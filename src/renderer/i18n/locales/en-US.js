@@ -637,6 +637,7 @@ export default {
           personalCard: "Personal card",
           unknownReferrer: 'Unknown',
            downloadPreview:'Please Download First',
+           voiceCallMsg:'[voice call]'
         },
         friendList: {
           //Friend list

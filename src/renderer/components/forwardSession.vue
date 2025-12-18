@@ -294,6 +294,9 @@
                   <div v-if="item.msgType == 2" class="contentClass">
                     {{ getI18nPath("voiceMsg") }}
                   </div>
+                  <div v-if="item.msgType == 131" class="contentClass">
+                    {{ getI18nPath("voiceCallMsg") }}
+                  </div>
                   <div v-if="item.msgType == 13" class="contentClass video-content" @click="handlePreviewVideo(item)" style="cursor: pointer;">
                     <div v-if="getVideoImageUrl(item)" class="video-thumbnail">
                       <img
@@ -1045,9 +1048,12 @@ const shouldShowPreviewBtn = computed(() => {
     return true;
   }
   
-  // 单条转发：除了文本消息（msgType 0）外，其他所有类型都显示预览按钮
+  // 单条转发：除了文本消息（msgType 0）、语音消息（msgType 2）、语音通话（msgType 131）外，其他所有类型都显示预览按钮
   return props.forwardMsgList.some(item => 
-    item.msgType !== 0 && item.msgType !== 25 // 排除文本消息和引用消息（引用消息会转为文本）
+    item.msgType !== 0 && // 排除文本消息
+    item.msgType !== 2 && // 排除语音消息
+    item.msgType !== 25 && // 排除引用消息（引用消息会转为文本）
+    item.msgType !== 131 // 排除语音通话消息
   );
 });
 
