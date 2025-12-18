@@ -2286,7 +2286,7 @@ background-color: rgba(0, 0, 0, 0.8) !important;
 .out-link-card-logo {
   width: 38px;
   height: 38px;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .out-link-source {
