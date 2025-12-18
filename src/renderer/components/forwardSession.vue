@@ -847,7 +847,7 @@ const handleFileClick = async (item) => {
   if (!item || !item.localUrl) {
     createMessage({
       type: "warning",
-      message: getI18nPath("pleaseDownloadFirst") || "请下载后预览",
+      message: getI18nPath("downloadPreview"),
     });
     return;
   }
@@ -865,14 +865,14 @@ const handleFileClick = async (item) => {
     } else {
       createMessage({
         type: "warning",
-        message: getI18nPath("pleaseDownloadFirst") || "请下载后预览",
+        message: getI18nPath("downloadPreview"),
       });
     }
   } catch (error) {
     console.error("打开文件失败:", error);
     createMessage({
-      type: "error",
-      message: getI18nPath("openFileFailed") || "打开文件失败",
+      type: "warning",
+      message: getI18nPath("openFileFailed"),
     });
   }
 };
@@ -2488,7 +2488,7 @@ watch(recentForwardUsers, () => {
   color: #000;
   text-align: center;
   cursor: pointer;
-  margin-top: 10px;
+  margin-top: 20px;
   span{
     color: #000;
     font-size: calc(var(--el-font-size-base) *.8);

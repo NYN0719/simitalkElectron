@@ -637,7 +637,8 @@ export default {
           personalCard: "Личная карта",
           unknownReferrer: 'Неизвестный источник',
           downloadPreview:'Пожалуйста, просмотрите результат после загрузки',
-           voiceCallMsg:'[голосовой вызов]'
+          voiceCallMsg:'[голосовой вызов]',
+          openFileFailed:'Не удалось открыть файл',
         },
         friendList: {
           //好友列表
