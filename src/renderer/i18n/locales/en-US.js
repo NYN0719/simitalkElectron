@@ -636,8 +636,9 @@ export default {
           preview: "Click to preview",
           personalCard: "Personal card",
           unknownReferrer: 'Unknown',
-           downloadPreview:'Please Download First',
-           voiceCallMsg:'[voice call]'
+          downloadPreview:'Please Download First',
+          voiceCallMsg:'[voice call]',
+          openFileFailed:'Open File Failed',
         },
         friendList: {
           //Friend list

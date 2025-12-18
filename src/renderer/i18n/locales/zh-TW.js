@@ -636,7 +636,8 @@ export default {
           personalCard: "個人名片",
           unknownReferrer: '未知來源',
           downloadPreview:'請下載後預覽',
-          voiceCallMsg:'[語音通話]'
+          voiceCallMsg:'[語音通話]',
+          openFileFailed:'開啟檔案失敗',
         },
         friendList: {
           //好友列表
