@@ -31,7 +31,15 @@
                 {{ isRemoveMode ? getI18nPath('recentForwardDone') : getI18nPath('recentForwardDelete') }}
               </div>
             </div>
-            <div class="recentForwardItem" ref="recentForwardRef">
+            <div class="recentForwardContainer">
+              <img 
+                v-if="canScrollLeft"
+                :src="recentLeft" 
+                alt="left"
+                class="scroll-button scroll-left"
+                @click="scrollLeft"
+              />
+              <div class="recentForwardItem" ref="recentForwardRef" @scroll="checkScrollButtons">
               <div 
                 v-for="user in recentForwardUsers" 
                 :key="user.uniqueKey"
@@ -53,6 +61,8 @@
                       v-if="isRemoveMode"
                       :src="recentClose" 
                       alt="remove"
+                      width="18px"
+                      height="18px"
                     />
                     <img 
                       v-else
@@ -78,7 +88,15 @@
                 </el-tooltip>
               </div>
             </div>
+            <img 
+              v-if="canScrollRight"
+              :src="recentRight" 
+              alt="right"
+              class="scroll-button scroll-right"
+              @click="scrollRight"
+            />
           </div>
+        </div>
           <div class="recentChat" v-if="displayMode === 'recent'">
             <div class="recentChatList"> {{ getI18nPath('recentlyChat') }}</div>
             <div class="goChat" @click="openAddressBook">{{getI18nPath('createChat')}}</div>
@@ -450,6 +468,8 @@ const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import recentForward1 from "@/assets/images/recentForward1.png";
 import recentForward2 from "@/assets/images/recentForward2.png";
 import recentClose from "@/assets/images/recentClose.png";
+import recentLeft from "@/assets/images/recentLeft.png";
+import recentRight from "@/assets/images/recentRight.png";
 // 导入外链默认图标
 import defaultOutLinkLogo from '@/assets/outlink.png';
 import { PREVIEW_SOURCE } from "@/constants/index";
@@ -524,6 +544,39 @@ const recentForwardUsers = ref([]);
 const MAX_RECENT_USERS = 20;
 // 移除模式状态
 const isRemoveMode = ref(false);
+
+// 滚动相关
+const canScrollLeft = ref(false);
+const canScrollRight = ref(false);
+
+// 检查是否可以滚动
+const checkScrollButtons = () => {
+  if (!recentForwardRef.value) return;
+  
+  const container = recentForwardRef.value;
+  canScrollLeft.value = container.scrollLeft > 0;
+  canScrollRight.value = container.scrollLeft < (container.scrollWidth - container.clientWidth - 1);
+};
+
+// 向左滚动
+const scrollLeft = () => {
+  if (!recentForwardRef.value) return;
+  recentForwardRef.value.scrollBy({
+    left: -200,
+    behavior: 'smooth'
+  });
+  setTimeout(checkScrollButtons, 300);
+};
+
+// 向右滚动
+const scrollRight = () => {
+  if (!recentForwardRef.value) return;
+  recentForwardRef.value.scrollBy({
+    left: 200,
+    behavior: 'smooth'
+  });
+  setTimeout(checkScrollButtons, 300);
+};
 
 
 // 显示模式：'recent' 最近聊天模式，'contacts' 通讯录模式
@@ -1737,7 +1790,18 @@ const getMergedForwardMsg = async () => {
 onMounted(async () => {
   mergedForwardMsg.value = await getMergedForwardMsg();
   await loadRecentForwardUsers();
+  // 延迟检查滚动按钮状态，确保 DOM 已渲染
+  nextTick(() => {
+    setTimeout(checkScrollButtons, 100);
+  });
 });
+
+// 监听最近转发用户列表变化，更新滚动按钮状态
+watch(recentForwardUsers, () => {
+  nextTick(() => {
+    setTimeout(checkScrollButtons, 100);
+  });
+}, { deep: true });
 </script>
 
 <style scoped lang="less">
@@ -1806,12 +1870,38 @@ onMounted(async () => {
     cursor: pointer;
   }
 }
+.recentForwardContainer {
+  position: relative;
+  width: 100%;
+}
+
+.scroll-button {
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  z-index: 10;
+}
+
+.scroll-left {
+  left: 0;
+    width: 18px;
+  height: 18px;
+}
+
+.scroll-right {
+  right: 0;
+  width: 18px;
+  height: 18px;
+}
+
 .recentForwardItem{ //最近转发item
   display: flex;
   gap: 0px;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 8px 0;
+  scroll-behavior: smooth;
   
   /* 完全隐藏滚动条 */
   scrollbar-width: none; /* Firefox */
@@ -1849,8 +1939,8 @@ onMounted(async () => {
       
       .recent-user-check-icon {
         position: absolute;
-        top: -5px;
-        right: -4px;
+        top: 0px;
+        right: 0px;
         width: 16px;
         height: 16px;
         z-index: 1;
