@@ -539,7 +539,6 @@ const getKeywordReplyList = async () => {
             
             return baseItem;
         });
-        keywordTotal.value = res.content?.total || 0;
     }
 };
 
@@ -559,7 +558,7 @@ const handleKeywordPageChange = (val) => {
 // 新增关键词规则
 const handleAddKeywordRule = () => {
     // 检查是否达到上限（使用总数而不是当前页数量）
-    if (keywordTotal.value >= 50) {
+    if (keywordList.value.length >= 50) {
         $message.error(getI18nPath('maxLimitReached'));
         return;
     }
