@@ -205,6 +205,9 @@ const OBJECTTYPE = {
    * 系统通知
    */
   SYSTEM_NOTICE: 200,
+  /**  * 订阅通知 点赞，评论等
+   */
+  SUBSCRIPTION_NOTICE: 201,
 }
 const API_IP_LIST = import.meta.env.VITE_APP_TYPE === 'global' ? [
   "https://api.simitalk.chat",

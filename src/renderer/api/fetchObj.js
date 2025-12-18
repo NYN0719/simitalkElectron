@@ -587,5 +587,17 @@ export default {
     method: 'post',
     url: '/v1/voice/heartbeat',
     glbUrl: '/v1/voice/heartbeat'
+  },
+  //  获取系统通知列表
+  getSubscribeNoticeList: {
+    method: 'post',
+    url: '/notice/page',
+    glbUrl: '/notice/page'
+  },
+  // 标记系统通知为已读
+  subscribeNoticeRead: {
+    method: 'post',
+    url: '/notice/read',
+    glbUrl: '/notice/read'
   }
-};
+}

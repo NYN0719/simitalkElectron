@@ -1,6 +1,7 @@
 <script setup>
 import { computed, defineProps, defineEmits ,ref ,watch } from "vue";
 import { ElTabs, ElTabPane } from "element-plus";
+import { useAsyncData } from "@/api";
 
 const props = defineProps({
   modelValue: {
@@ -115,10 +116,36 @@ const handleBackdropClick = (event) => {
   }
 };
 
-watch(visible, (newVal) => {
-  if (!newVal) {
-    activeTab.value = "all";
+
+const getNoticeListByType = async (type="all") => {
+  const params = {page:1, size:99999};
+  if(type !== 'all'){
+    params.type = type;
   }
+ const data = await useAsyncData("getSubscribeNoticeList", params);
+//  if(data.res)
+  console.log("获取通知列表", data);  
+};
+const readNoticeById = async (id) => {
+  const params = {id};
+  const data = await useAsyncData("subscribeNoticeRead", params);
+  console.log("标记通知为已读", data);  
+};
+const handleClickNotice = (section) => {
+  console.log("点击通知项", section);
+};
+
+watch(visible, (newVal) => {
+  if (newVal) {
+    activeTab.value = "all";
+    getNoticeListByType(activeTab.value);
+  }
+},{
+  immediate: true
+});
+
+watch(activeTab, (newVal) => {
+  getNoticeListByType(newVal);
 });
 
 </script>
@@ -147,6 +174,7 @@ watch(visible, (newVal) => {
                 class="notice-item"
                 v-for="(item, idx) in section.items"
                 :key="`${section.title}-${idx}`"
+                @click="handleClickNotice(section)"
               >
                 <div class="icon-col">
                   <span class="dot" v-if="item.unread"></span>
