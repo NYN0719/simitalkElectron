@@ -1250,13 +1250,14 @@ const addWelcomeMessage = async (data) => {
 const getWelcomeMessageList = async () => {
     let res = await useAsyncData("getWelcomeMessageList", {pageNum:1,pageSize:100});
     if(res.resultCode === "200"){
-        const isFirst = res.content.data.list.every(item=> item.isEnabled);
+        const isFirst = res.content.data.list.length>1 && res.content.data.list.every(item=> item.isEnabled);
         if(isFirst){
             await useAsyncData("unCheckWelcomeMessage");
             await proxy.$confirm(
                 getI18nPath('unCheckConfirm'),
                 {
                     confirmButtonText: getI18nPath('confirm'),
+                    showCancelButton: false,
                     type: 'warning',
                 }
             );
