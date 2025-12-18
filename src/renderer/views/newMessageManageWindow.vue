@@ -314,7 +314,7 @@
                 {{ getI18nPath('noKeywordContentTips') }}
             </div>
             <!-- 分页 -->
-            <div class="pagination-wrapper" v-if="keywordTotal > 0">
+            <!-- <div class="pagination-wrapper" v-if="keywordTotal > 0">
                 <el-pagination
                     v-model:current-page="keywordPageNum"
                     v-model:page-size="keywordPageSize"
@@ -324,7 +324,7 @@
                     @size-change="handleKeywordSizeChange"
                     @current-change="handleKeywordPageChange"
                 />
-            </div>
+            </div> -->
         </div>
     </div>
 
@@ -423,6 +423,10 @@ const api = window.api;
 
 const { getI18nPath } = useI18nPath("message.renderer.views.newMessageManageWindow");
 
+// 关键词回复缓存存储键
+const KEYWORD_CACHE_KEY = 'keywordReplyList';
+const KEYWORD_TOTAL_CACHE_KEY = 'keywordReplyTotal';
+
 const activeTab = ref('welcome');
 const switchTab = (tab) => {
     activeTab.value = tab;
@@ -490,64 +494,103 @@ const disabledMessages = computed(() => {
 
 // 获取关键词回复列表
 const getKeywordReplyList = async () => {
+    // Step 1: 从本地缓存加载并优先显示
+    const cachedList = await getUserState(KEYWORD_CACHE_KEY) || [];
+    const cachedTotal = await getUserState(KEYWORD_TOTAL_CACHE_KEY) || 0;
+    
+    if (cachedList.length > 0) {
+        keywordList.value = cachedList;
+        keywordTotal.value = cachedTotal;
+    }
+    
+    // Step 2: 从服务器获取最新数据
     const res = await useAsyncData("getAutoReply", {
         pageNum: keywordPageNum.value,
         pageSize: keywordPageSize.value,
     });
+    
     if (res.resultCode === "200") {
-        // 将后端返回的数据转换为前端使用的格式
-        const list = res.content?.data.list || [];
-        let localMessageList = keywordList.value;
+        const serverList = res.content?.data.list || [];
+        keywordTotal.value = res.content?.data.total || 0;
         
-        keywordList.value = list.map(item => {
+        // Step 3: 对比并合并数据
+        const updatedList = serverList.map(serverItem => {
             const baseItem = {
-                ...item,
+                ...serverItem,
                 // 根据 messageType 设置 replyType
-                replyType: item.messageType === 1 ? 'image' : item.messageType === 13 ? 'video' : 'text',
+                replyType: serverItem.messageType === 1 ? 'image' 
+                         : serverItem.messageType === 13 ? 'video' 
+                         : 'text',
             };
             
-            // 参考欢迎语的数据结构,根据类型设置相应的字段
-            if (item.messageType === 1) {
-                // 图片类型 - 参考欢迎语逻辑,检查本地文件并下载
-                baseItem.replyImageUrl = item.imageUrl || item.reduceImageUrl || item.smallImageUrl;
-                const localItem = localMessageList.find(localItem => localItem.id === item.id);
+            // 查找本地缓存中的对应项
+            const cachedItem = cachedList.find(c => c.id === serverItem.id);
+            
+            // 根据类型处理不同的字段
+            if (serverItem.messageType === 1) {
+                // 图片类型 - 检查 URL 是否变更
+                baseItem.replyImageUrl = serverItem.imageUrl || serverItem.reduceImageUrl || serverItem.smallImageUrl;
                 
-                if(!localItem || (localItem && localItem.imageUrl != item.imageUrl)){
+                // 检查 URL 是否变更
+                const urlChanged = !cachedItem || cachedItem.imageUrl !== serverItem.imageUrl;
+                
+                if (urlChanged) {
+                    // URL 变更，需要重新下载
                     baseItem.localUrl = null;
-                    downloadKeywordFile(item.id, item.reduceImageUrl || item.imageUrl);
-                }else{
-                    baseItem.localUrl = localItem.localUrl;
+                    downloadKeywordFile(serverItem.id, serverItem.reduceImageUrl || serverItem.imageUrl);
+                } else {
+                    // URL 未变更，使用缓存的本地路径
+                    baseItem.localUrl = cachedItem.localUrl;
                 }
+            } else if (serverItem.messageType === 13) {
+                // 视频类型 - 检查 URL 是否变更
+                baseItem.replyVideoUrl = serverItem.videoUrl;
+                baseItem.replyVideoCover = serverItem.videoImageUrl;
                 
+                // 检查视频 URL 和封面 URL 是否变更
+                const videoUrlChanged = !cachedItem || cachedItem.videoUrl !== serverItem.videoUrl;
+                const coverUrlChanged = !cachedItem || cachedItem.videoImageUrl !== serverItem.videoImageUrl;
                 
-            } else if (item.messageType === 13) {
-                // 视频类型 - 参考欢迎语逻辑,检查本地文件并下载
-                baseItem.replyVideoUrl = item.videoUrl;
-                baseItem.replyVideoCover = item.videoImageUrl;
-                
-                // 如果视频或封面未下载,添加到加载状态
-                if (!baseItem.localVideoImage || !baseItem.localUrl) {
-                    videoLoadingSet.value.add(item.id);
+                if (videoUrlChanged || coverUrlChanged) {
+                    // 添加到加载状态
+                    videoLoadingSet.value.add(serverItem.id);
+                    
+                    if (coverUrlChanged) {
+                        baseItem.localVideoImage = null;
+                        downloadKeywordFile(serverItem.id, serverItem.videoImageUrl, "localVideoImage");
+                    } else {
+                        baseItem.localVideoImage = cachedItem.localVideoImage;
+                    }
+                    
+                    if (videoUrlChanged) {
+                        baseItem.localUrl = null;
+                        downloadKeywordFile(serverItem.id, serverItem.videoUrl);
+                    } else {
+                        baseItem.localUrl = cachedItem.localUrl;
+                    }
+                } else {
+                    // URL 均未变更，使用缓存
+                    baseItem.localUrl = cachedItem.localUrl;
+                    baseItem.localVideoImage = cachedItem.localVideoImage;
+                    
+                    // 如果都已缓存，从加载状态中移除
+                    if (baseItem.localUrl && baseItem.localVideoImage) {
+                        videoLoadingSet.value.delete(serverItem.id);
+                    }
                 }
-                
-                const localItem = localMessageList.find(localItem => localItem.id === item.id);
-                if(!localItem || (localItem && localItem.videoUrl != item.videoUrl)){
-                    baseItem.localUrl = null;
-                    baseItem.localVideoImage = null;
-                    downloadKeywordFile(item.id, item.videoImageUrl, "localVideoImage");
-                    downloadKeywordFile(item.id, item.videoUrl);
-                }else{
-                    baseItem.localUrl = localItem.localUrl;
-                    baseItem.localVideoImage = localItem.localVideoImage;
-                }
-                
             } else {
                 // 文本类型 - 参考欢迎语的换行处理逻辑，将转义字符串还原为真实换行符
-                baseItem.replyContent = item.content ? item.content.replace(/\\n/g, "\n") : '';
+                baseItem.replyContent = serverItem.content ? serverItem.content.replace(/\\n/g, "\n") : '';
             }
             
             return baseItem;
         });
+        
+        keywordList.value = updatedList;
+        
+        // Step 4: 保存到本地缓存
+        await setUserState(KEYWORD_CACHE_KEY, updatedList);
+        await setUserState(KEYWORD_TOTAL_CACHE_KEY, keywordTotal.value);
     }
 };
 
@@ -1365,18 +1408,18 @@ const downloadKeywordFile = async (id, url, key) => {
             
             keywordList.value = [...keywordList.value];
             
-            // 保存到本地存储，参考欢迎语的逻辑
-            let localMessageList = await getUserState("welcomeMessageList") || [];
-            const existingIndex = localMessageList.findIndex(m => m.id === id);
+            // 保存到本地存储 - 使用正确的关键词缓存存储键
+            let localList = await getUserState(KEYWORD_CACHE_KEY) || [];
+            const existingIndex = localList.findIndex(m => m.id === id);
             if (existingIndex >= 0) {
-                localMessageList[existingIndex][key || "localUrl"] = localUrl;
+                localList[existingIndex][key || "localUrl"] = localUrl;
             } else {
-                localMessageList.push({
+                localList.push({
                     id: id,
                     [key || "localUrl"]: localUrl
                 });
             }
-            await setUserState("welcomeMessageList", localMessageList);
+            await setUserState(KEYWORD_CACHE_KEY, localList);
         }
     }
 };
