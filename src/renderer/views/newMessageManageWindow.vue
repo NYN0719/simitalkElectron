@@ -272,14 +272,18 @@
                                         class="static-image"
                                         @click="openKeywordMediaViewer(item)"
                                     />
-                                    <span v-else>-</span>
+                                    <!-- 图片加载中 -->
+                                    <div v-else class="video-loading">
+                                        <div class="video-loading-spinner"></div>
+                                        
+                                    </div>
                                 </div>
                                 <!-- 视频显示 - 参考欢迎语逻辑使用本地文件和加载状态 -->
                                 <div v-else-if="item.replyType === 'video'" class="static-media">
                                     <!-- 视频加载中 -->
                                     <div v-if="videoLoadingSet.has(item.id)" class="video-loading">
                                         <div class="video-loading-spinner"></div>
-                                        <div class="video-loading-text">{{ getI18nPath('videoLoading') }}</div>
+                                        
                                     </div>
                                     <!-- 视频已加载 -->
                                     <div v-else-if="item.localUrl || item.localVideoImage" class="static-video-wrapper" @click="openKeywordMediaViewer(item)">
@@ -295,7 +299,11 @@
                                             </svg>
                                         </div>
                                     </div>
-                                    <span v-else>-</span>
+                                    <!-- 视频未加载时显示加载状态 -->
+                                    <div v-else class="video-loading">
+                                        <div class="video-loading-spinner"></div>
+                                        <div class="video-loading-text">{{ getI18nPath('videoLoading') }}</div>
+                                    </div>
                                 </div>
                             </template>
                         </div>
@@ -1811,6 +1819,29 @@ const copyText = async () => {
                           left: 50%;
                           transform: translate(-50%, -50%);
                           pointer-events: none;
+                      }
+                  }
+                  
+                  .video-loading {
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      justify-content: center;
+                      min-height: 150px;
+                      gap: 15px;
+
+                      .video-loading-spinner {
+                          width: 40px;
+                          height: 40px;
+                          border: 3px solid rgba(64, 158, 255, 0.2);
+                          border-top-color: #409eff;
+                          border-radius: 50%;
+                          animation: spin 1s linear infinite;
+                      }
+
+                      .video-loading-text {
+                          font-size: 14px;
+                          color: #666;
                       }
                   }
               }
