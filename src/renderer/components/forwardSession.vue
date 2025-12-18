@@ -1795,20 +1795,20 @@ onMounted(async () => {
   margin-top: 6px;
   
   .recentTitle {
-    font-size: 14px;
-    color: #000;
+    font-size: 16px;
+    color: #1a1a1a;
     font-weight: 500;
   }
   
   .recentDelete {
     font-size: 14px;
-    color: #999;
+    color: #5B6B92;
     cursor: pointer;
   }
 }
 .recentForwardItem{ //最近转发item
   display: flex;
-  gap: 12px;
+  gap: 0px;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 8px 0;
@@ -1910,6 +1910,16 @@ onMounted(async () => {
   width: 100%;
   margin-bottom: 8px;
 }
+   .goChat{
+    font-size: 14px;
+    color: #5B6B92;
+    cursor: pointer;
+  }
+  .recentChatList{
+    color: #1a1a1a;
+    font-size: 16px;
+    font-weight: 500;
+  }
 .contentFrientMsg {
   padding: 0 54px;
   border-left: #ffffff 1px solid;
