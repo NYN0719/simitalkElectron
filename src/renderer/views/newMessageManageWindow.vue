@@ -510,28 +510,31 @@ const getKeywordReplyList = async () => {
             if (item.messageType === 1) {
                 // 图片类型 - 参考欢迎语逻辑,检查本地文件并下载
                 baseItem.replyImageUrl = item.imageUrl || item.reduceImageUrl || item.smallImageUrl;
-                baseItem.localUrl = localMessageList.find(localItem => localItem.id === item.id)?.localUrl;
-                if (!baseItem.localUrl) {
+                const localItem = localMessageList.find(localItem => localItem.id === item.id);
+                if(!localItem || (localItem && localItem.imageUrl != item.imageUrl)){
+                    baseItem.localUrl = null;
                     downloadKeywordFile(item.id, item.reduceImageUrl || item.imageUrl);
                 }
+                
+                
             } else if (item.messageType === 13) {
                 // 视频类型 - 参考欢迎语逻辑,检查本地文件并下载
                 baseItem.replyVideoUrl = item.videoUrl;
                 baseItem.replyVideoCover = item.videoImageUrl;
-                baseItem.localUrl = localMessageList.find(localItem => localItem.id === item.id)?.localUrl;
-                baseItem.localVideoImage = localMessageList.find(localItem => localItem.id === item.id)?.localVideoImage;
                 
                 // 如果视频或封面未下载,添加到加载状态
                 if (!baseItem.localVideoImage || !baseItem.localUrl) {
                     videoLoadingSet.value.add(item.id);
                 }
                 
-                if (!baseItem.localVideoImage) {
+                const localItem = localMessageList.find(localItem => localItem.id === item.id);
+                if(!localItem || (localItem.videoUrl != item.videoUrl)){
+                    baseItem.localUrl = null;
+                    baseItem.localVideoImage = null;
                     downloadKeywordFile(item.id, item.videoImageUrl, "localVideoImage");
-                }
-                if (!baseItem.localUrl) {
                     downloadKeywordFile(item.id, item.videoUrl);
                 }
+                
             } else {
                 // 文本类型 - 参考欢迎语的换行处理逻辑，将转义字符串还原为真实换行符
                 baseItem.replyContent = item.content ? item.content.replace(/\\n/g, "\n") : '';
@@ -662,7 +665,6 @@ const handleKeywordImageSelect = async (event) => {
             currentKeywordItem.smallImageHeight = res.content.thumbnailFileHeight;
             currentKeywordItem.reduceImageWidth = res.content.reduceFileWidth;
             currentKeywordItem.reduceImageHeight = res.content.reduceFileHeight;
-            // saveKeywordRule(currentKeywordItem);
         }
     } catch (error) {
         console.error('上传图片失败:', error);
@@ -724,7 +726,6 @@ const handleKeywordVideoSelect = async (event) => {
             currentKeywordItem.videoImageWidth = videoImageWidth;
             currentKeywordItem.videoImageHeight = videoImageHeight;
             currentKeywordItem.localVideoImage = cover;
-            // saveKeywordRule(currentKeywordItem);
         }
     } catch (error) {
         console.error('上传视频失败:', error);
