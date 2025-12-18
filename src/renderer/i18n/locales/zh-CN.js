@@ -323,8 +323,8 @@ export default {
           voiceHebingMsg: {
             voice: "[语音]",
           },
-          outLinkHebingMsg:{
-            unknownReferrer:'未知来源'
+          outLinkHebingMsg: {
+            unknownReferrer: '未知来源'
           }
         },
         aboutUsModel: {
@@ -620,15 +620,15 @@ export default {
           forwardSuccess: "转发成功",
           file: "文件",
           outLink: "外部转发消息",
-          recentForward:'最近转发',
+          recentForward: '最近转发',
           recentlyChat: "最近聊天",
-          recentForwardDone:'完成',
-          recentForwardDelete:'移除',
-          createChat:'创建聊天',
-          address:'通讯录',
+          recentForwardDone: '完成',
+          recentForwardDelete: '移除',
+          createChat: '创建聊天',
+          address: '通讯录',
           preview: "点击可预览",
           personalCard: "个人名片",
-          unknownReferrer:'未知来源',
+          unknownReferrer: '未知来源',
         },
         friendList: {
           //好友列表
@@ -1494,8 +1494,10 @@ export default {
           ruleNameNotEmpty: "规则名称不能为空",
           keywordNotEmpty: "关键词不能为空",
           replyContentNotEmpty: "回复内容不能为空",
-          ruleExist: "规则已存在",
+          ruleExist: "关键词已存在",
           unCheckConfirm: "新版本欢迎语功能保存后，将不再一次性发布多条欢迎语内容",
+          replyImageNotEmpty: "回复图片不能为空",
+          replyVideoNotEmpty: "回复视频不能为空",
         },
       },
       composables: {

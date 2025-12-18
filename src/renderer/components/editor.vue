@@ -1819,7 +1819,7 @@ function startVoiceCall(){
         <div class="tool-right">
           <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.png" alt="" @click="startVoiceCall" />
           <!-- <img
-            src="../assets/images/svg/videocall.svg"
+            src="../assets/images/svg/videocall.png"
             alt="视频通话"
             @click="voiceCall('video')"
           /> -->

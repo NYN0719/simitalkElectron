@@ -325,8 +325,8 @@ export default {
           voiceHebingMsg: {
             voice: "[Voice]",
           },
-          outLinkHebingMsg:{
-            unknownReferrer:'Unknown'
+          outLinkHebingMsg: {
+            unknownReferrer: 'Unknown'
           }
         },
         aboutUsModel: {
@@ -624,19 +624,19 @@ export default {
           friendMsg: "Leave a message for friend",
           cancel: "Cancel",
           confirm: "Confirm",
-        forwardSuccess: "Forward successful",
-        file: "File",
-        outLink: "Out forward message",
-        recentForward: 'Recent forwards',
-        recentlyChat: "Recently chatting",
-        recentForwardDone:'Done',
-        recentForwardDelete:'Remove',
-        createChat:'Create Chat',
-        address:'Contacts',
-        preview: "Click to preview",
-        personalCard: "Personal card",
-        unknownReferrer:'Unknown',
-      },
+          forwardSuccess: "Forward successful",
+          file: "File",
+          outLink: "Out forward message",
+          recentForward: 'Recent forwards',
+          recentlyChat: "Recently chatting",
+          recentForwardDone: 'Done',
+          recentForwardDelete: 'Remove',
+          createChat: 'Create Chat',
+          address: 'Contacts',
+          preview: "Click to preview",
+          personalCard: "Personal card",
+          unknownReferrer: 'Unknown',
+        },
         friendList: {
           //Friend list
           haveGroupList: "Groups I leader",
@@ -1568,8 +1568,10 @@ export default {
           ruleNameNotEmpty: "Rule name cannot be empty",
           keywordNotEmpty: "Keyword cannot be empty",
           replyContentNotEmpty: "Reply content cannot be empty",
-          ruleExist: "Rule already exists",
+          ruleExist: "Keyword already exists",
           unCheckConfirm: "New version welcome message function will no longer publish multiple welcome messages at once after saving",
+          replyImageNotEmpty: "Reply image cannot be empty",
+          replyVideoNotEmpty: "Reply video cannot be empty",
         },
       },
       composables: {

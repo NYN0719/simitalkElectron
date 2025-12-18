@@ -1057,7 +1057,7 @@ onUnmounted(() => {
           </li>
           <li @click="startVoiceCall">
             <img
-              src="../assets/images/svg/call.svg"
+              src="../assets/images/svg/call.png"
               alt=""
               class="icon-operating"
             />

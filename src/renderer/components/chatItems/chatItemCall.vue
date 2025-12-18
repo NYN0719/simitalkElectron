@@ -2,7 +2,7 @@
   <div>
     <!-- 语音通话/视频通话消息 -->
     <div :class="`${chatItem.msgBelong === 0 ? 'self' : ''} content-call`" @click="startVoiceCall">
-      <img :class="{'reject': getRejectStatus(),icon:true}" src="../../assets/images/svg/call.svg" alt=""  /> {{ getRenderText(chatItem.msgContent) }}
+      <img :class="{'reject': getRejectStatus(),icon:true}" src="../../assets/images/svg/call.png" alt=""  /> {{ getRenderText(chatItem.msgContent) }}
     </div>
   </div>
 </template>
