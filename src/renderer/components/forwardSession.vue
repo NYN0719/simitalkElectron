@@ -294,6 +294,9 @@
                   <div v-if="item.msgType == 2" class="contentClass">
                     {{ getI18nPath("voiceMsg") }}
                   </div>
+                  <div v-if="item.msgType == 131" class="contentClass">
+                    {{ getI18nPath("voiceCallMsg") }}
+                  </div>
                   <div v-if="item.msgType == 13" class="contentClass video-content" @click="handlePreviewVideo(item)" style="cursor: pointer;">
                     <div v-if="getVideoImageUrl(item)" class="video-thumbnail">
                       <img
@@ -842,9 +845,9 @@ const safeFormatString = (str, length) => {
 // 处理文件点击事件
 const handleFileClick = async (item) => {
   if (!item || !item.localUrl) {
-    ElMessage({
+    createMessage({
       type: "warning",
-      message: getI18nPath("noFileTips") || "文件不存在",
+      message: getI18nPath("pleaseDownloadFirst") || "请下载后预览",
     });
     return;
   }
@@ -860,14 +863,14 @@ const handleFileClick = async (item) => {
         throw new Error(openResult.error);
       }
     } else {
-      ElMessage({
-        type: "error",
-        message: getI18nPath("noFileTips") || "文件不存在",
+      createMessage({
+        type: "warning",
+        message: getI18nPath("pleaseDownloadFirst") || "请下载后预览",
       });
     }
   } catch (error) {
     console.error("打开文件失败:", error);
-    ElMessage({
+    createMessage({
       type: "error",
       message: getI18nPath("openFileFailed") || "打开文件失败",
     });
@@ -1045,9 +1048,12 @@ const shouldShowPreviewBtn = computed(() => {
     return true;
   }
   
-  // 单条转发：除了文本消息（msgType 0）外，其他所有类型都显示预览按钮
+  // 单条转发：除了文本消息（msgType 0）、语音消息（msgType 2）、语音通话（msgType 131）外，其他所有类型都显示预览按钮
   return props.forwardMsgList.some(item => 
-    item.msgType !== 0 && item.msgType !== 25 // 排除文本消息和引用消息（引用消息会转为文本）
+    item.msgType !== 0 && // 排除文本消息
+    item.msgType !== 2 && // 排除语音消息
+    item.msgType !== 25 && // 排除引用消息（引用消息会转为文本）
+    item.msgType !== 131 // 排除语音通话消息
   );
 });
 
@@ -1176,7 +1182,13 @@ const getUrl = async (localUrl) => {
   }
 };
 const handlePreviewImage = async (item) => {
-  if (!item || !item.localUrl) return;
+  if (!item || !item.localUrl) {
+    createMessage({
+      type: "warning",
+      message: getI18nPath("downloadPreview") ,
+    });
+    return;
+  }
   try {
     const result = await window.api.checkFileExists(item.localUrl);
     if (result && result.exists) {
@@ -1187,11 +1199,27 @@ const handlePreviewImage = async (item) => {
         nowSession: JSON.parse(JSON.stringify(nowSession?.value ?? nowSession)),
         source: PREVIEW_SOURCE.CHAT,
       });
+    } else {
+      createMessage({
+        type: "warning",
+         message: getI18nPath("downloadPreview") ,
+      });
     }
-  } catch (e) {}
+  } catch (e) {
+    createMessage({
+      type: "warning",
+      message: getI18nPath("downloadPreview") ,
+    });
+  }
 };
 const handlePreviewVideo = async (item) => {
-  if (!item || !item.localUrl) return;
+  if (!item || !item.localUrl) {
+    createMessage({
+      type: "warning",
+      message: getI18nPath("downloadPreview") ,
+    });
+    return;
+  }
   try {
     const result = await window.api.checkFileExists(item.localUrl);
     if (result && result.exists) {
@@ -1202,8 +1230,18 @@ const handlePreviewVideo = async (item) => {
         nowSession: JSON.parse(JSON.stringify(nowSession?.value ?? nowSession)),
         source: PREVIEW_SOURCE.CHAT,
       });
+    } else {
+      createMessage({
+        type: "warning",
+         message: getI18nPath("downloadPreview") ,
+      });
     }
-  } catch (e) {}
+  } catch (e) {
+    createMessage({
+      type: "warning",
+      message: getI18nPath("downloadPreview") ,
+    });
+  }
 };
 
 // 获取视频缩略图URL

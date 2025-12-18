@@ -629,6 +629,8 @@ export default {
           preview: "点击可预览",
           personalCard: "个人名片",
           unknownReferrer: '未知来源',
+          downloadPreview:'请下载后预览',
+          voiceCallMsg:'[语音通话]'
         },
         friendList: {
           //好友列表
