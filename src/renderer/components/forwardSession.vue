@@ -842,9 +842,9 @@ const safeFormatString = (str, length) => {
 // 处理文件点击事件
 const handleFileClick = async (item) => {
   if (!item || !item.localUrl) {
-    ElMessage({
+    createMessage({
       type: "warning",
-      message: getI18nPath("noFileTips") || "文件不存在",
+      message: getI18nPath("pleaseDownloadFirst") || "请下载后预览",
     });
     return;
   }
@@ -860,14 +860,14 @@ const handleFileClick = async (item) => {
         throw new Error(openResult.error);
       }
     } else {
-      ElMessage({
-        type: "error",
-        message: getI18nPath("noFileTips") || "文件不存在",
+      createMessage({
+        type: "warning",
+        message: getI18nPath("pleaseDownloadFirst") || "请下载后预览",
       });
     }
   } catch (error) {
     console.error("打开文件失败:", error);
-    ElMessage({
+    createMessage({
       type: "error",
       message: getI18nPath("openFileFailed") || "打开文件失败",
     });
@@ -1176,7 +1176,13 @@ const getUrl = async (localUrl) => {
   }
 };
 const handlePreviewImage = async (item) => {
-  if (!item || !item.localUrl) return;
+  if (!item || !item.localUrl) {
+    createMessage({
+      type: "warning",
+      message: getI18nPath("downloadPreview") ,
+    });
+    return;
+  }
   try {
     const result = await window.api.checkFileExists(item.localUrl);
     if (result && result.exists) {
@@ -1187,11 +1193,27 @@ const handlePreviewImage = async (item) => {
         nowSession: JSON.parse(JSON.stringify(nowSession?.value ?? nowSession)),
         source: PREVIEW_SOURCE.CHAT,
       });
+    } else {
+      createMessage({
+        type: "warning",
+         message: getI18nPath("downloadPreview") ,
+      });
     }
-  } catch (e) {}
+  } catch (e) {
+    createMessage({
+      type: "warning",
+      message: getI18nPath("downloadPreview") ,
+    });
+  }
 };
 const handlePreviewVideo = async (item) => {
-  if (!item || !item.localUrl) return;
+  if (!item || !item.localUrl) {
+    createMessage({
+      type: "warning",
+      message: getI18nPath("downloadPreview") ,
+    });
+    return;
+  }
   try {
     const result = await window.api.checkFileExists(item.localUrl);
     if (result && result.exists) {
@@ -1202,8 +1224,18 @@ const handlePreviewVideo = async (item) => {
         nowSession: JSON.parse(JSON.stringify(nowSession?.value ?? nowSession)),
         source: PREVIEW_SOURCE.CHAT,
       });
+    } else {
+      createMessage({
+        type: "warning",
+         message: getI18nPath("downloadPreview") ,
+      });
     }
-  } catch (e) {}
+  } catch (e) {
+    createMessage({
+      type: "warning",
+      message: getI18nPath("downloadPreview") ,
+    });
+  }
 };
 
 // 获取视频缩略图URL

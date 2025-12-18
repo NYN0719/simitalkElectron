@@ -636,6 +636,7 @@ export default {
           preview: "Click to preview",
           personalCard: "Personal card",
           unknownReferrer: 'Unknown',
+           downloadPreview:'Please Download First',
         },
         friendList: {
           //Friend list

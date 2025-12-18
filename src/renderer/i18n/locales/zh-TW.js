@@ -635,6 +635,7 @@ export default {
           preview: '點擊可預覽',
           personalCard: "個人名片",
           unknownReferrer: '未知來源',
+          downloadPreview:'請下載後預覽',
         },
         friendList: {
           //好友列表

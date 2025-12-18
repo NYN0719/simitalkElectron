@@ -636,6 +636,7 @@ export default {
           preview: 'Кликните, чтобы предварительно просмотреть',
           personalCard: "Личная карта",
           unknownReferrer: 'Неизвестный источник',
+          downloadPreview:'Пожалуйста, просмотрите результат после загрузки',
         },
         friendList: {
           //好友列表
