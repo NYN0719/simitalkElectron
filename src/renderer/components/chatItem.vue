@@ -642,6 +642,7 @@ const addFriend = () => {
                   v-else-if="chatItem.msgType === MESSAGE_TYPE.OUTLINK"
                   :chatItem="chatItem"
                   :multiSelect="chatStore.multiSelect"
+                  style="width: 240px;"
                 />
                 <!-- 特殊处理 -->
                 <div v-else-if="chatItem.msgType == 30 && !messages?.length">
