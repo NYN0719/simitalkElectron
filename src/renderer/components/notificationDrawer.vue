@@ -15,8 +15,8 @@ const visible = computed(() => props.modelValue);
 const activeTab = ref("all");
 const tabList = [
   { label: "全部", value: "all" },
-  { label: "互动通知", value: "互动通知" },
-  { label: "社区通知", value: "社区通知" },
+  { label: "互动通知", value: "3" },
+  { label: "社区通知", value: "2" },
 ];
 const notices = ref([
   {
