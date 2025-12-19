@@ -97,6 +97,7 @@ const friendReqNum = computed(() => {
 
 // 通知抽屉
 const showNoticeDrawer = ref(false);
+const hasUnreadNotice = ref(false); // 是否有未读订阅通知
 const openNoticeDrawer = () => {
   showNoticeDrawer.value = !showNoticeDrawer.value;
 };
@@ -255,6 +256,18 @@ onMounted(() => {
     setState({}, "selectedfriend");
     setState(false, "sessionListFoldStatus");
   });
+
+  // 监听订阅通知消息
+  ipcRenderer.on('subscription-notice', (event, message) => {
+    console.log('收到订阅通知:', message);
+    if (message.messageType === 1) {
+      // 有新的未读订阅消息
+      hasUnreadNotice.value = true;
+    } else if (message.messageType === 2) {
+      // 消息都已读
+      hasUnreadNotice.value = false;
+    }
+  });
 });
 const getIconUrl = (activeIcon, inactiveIcon, index) => {
   if(navInd.value == index){
@@ -274,6 +287,7 @@ onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
   // 清理 IPC 监听器
   ipcRenderer.removeAllListeners('execute-logout');
+  ipcRenderer.removeAllListeners('subscription-notice');
 });
 </script>
 <template>
@@ -309,6 +323,7 @@ onBeforeUnmount(() => {
           class="icon-nav"
           @click.stop="openNoticeDrawer"
         />
+        <span class="notice-dot" v-if="hasUnreadNotice"></span>
       </li>
       <li>
         <img
@@ -417,6 +432,16 @@ onBeforeUnmount(() => {
         font-size: calc(var(--global-font-size) * 0.625);
         text-align: center;
         line-height: 16px;
+        transform: translate(50%, -50%);
+      }
+      .notice-dot {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #ff0000;
         transform: translate(50%, -50%);
       }
     }

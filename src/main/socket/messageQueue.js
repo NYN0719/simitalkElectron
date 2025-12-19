@@ -255,6 +255,8 @@ export default class MessageQueue {
                 break;
             case OBJECTTYPE.SUBSCRIPTION_NOTICE:
                 console.log('订阅通知 :', message)
+                // 通知渲染进程更新红点状态
+                notifyRenderer('subscription-notice', message)
                 break;
             default:
                 // console.log('❌ 未处理的消息类型:', message.objectType);

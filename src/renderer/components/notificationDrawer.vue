@@ -18,90 +18,9 @@ const tabList = [
   { label: "互动通知", value: "3" },
   { label: "社区通知", value: "2" },
 ];
-const notices = ref([
-  {
-    title: "重要通知",
-    items: [
-      {
-        type: "官方",
-        unread: true,
-        desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean euismod bibendum laoreet. Proin",
-        time: "10:30",
-      },
-      {
-        type: "官方",
-        unread: true,
-        desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean euismod bibendum laoreet. Proin",
-        time: "5小时前",
-      },
-    ],
-  },
-  {
-    title: "今天",
-    items: [
-      {
-        type: "社区通知",
-        unread: false,
-        desc: "您向【社区名称】申请的群聊绑定已通过",
-        time: "5小时前",
-      },
-      {
-        type: "互动通知",
-        unread: false,
-        desc: "【用户名】点赞了您的帖子 帖子内容帖子内容帖子内容帖子内容帖…",
-        time: "5小时前",
-        withImage: true,
-      },
-      {
-        type: "好友申请",
-        unread: false,
-        desc: "【用户名】点赞了您的帖子 帖子内容帖子内容帖子内容帖子内容帖…",
-        time: "5小时前",
-        withImage: true,
-      },
-    ],
-  },
-  {
-    title: "本周",
-    items: [
-      {
-        type: "社区通知",
-        unread: false,
-        desc: "您向【社区名称】申请的群聊绑定已通过",
-        time: "1天前",
-      },
-      {
-        type: "用户头像",
-        unread: false,
-        desc: "【用户名】点赞了您的帖子 帖子内容帖子内容帖子内容帖子内容帖…",
-        time: "1天前",
-        withImage: true,
-      },
-    ],
-  },
-  {
-    title: "更早",
-    items: [
-      {
-        type: "用户头像",
-        unread: false,
-        desc: "【用户名】点赞了您的帖子 帖子内容帖子内容帖子内容帖子内容帖…",
-        time: "2天前",
-        withImage: true,
-      },
-    ],
-  },
-]);
+const notices = ref([]);
 const filteredNotices = computed(() => {
-  if (activeTab.value === "all") return notices.value;
-  return notices.value
-    .map((section) => {
-      const items = section.items.filter(
-        (item) => item.type === activeTab.value
-      );
-      return { ...section, items };
-    })
-    .filter((section) => section.items.length > 0);
+  return notices.value;
 });
 const closeDrawer = () => {
   emit("update:modelValue", false);
@@ -117,24 +36,177 @@ const handleBackdropClick = (event) => {
 };
 
 
+// 判断时间分组
+const getTimeGroup = (msgTime) => {
+  const now = new Date();
+  const msgDate = new Date(msgTime);
+  
+  // 重置时间到当天0点，用于比较日期
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const msgDateStart = new Date(msgDate.getFullYear(), msgDate.getMonth(), msgDate.getDate());
+  
+  // 计算时间差（天数）
+  const diffTime = todayStart - msgDateStart;
+  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+  
+  if (diffDays === 0) {
+    return '今天';
+  } else if (diffDays < 7) {
+    return '本周';
+  } else {
+    return '更早';
+  }
+};
+
+// 格式化时间显示
+const formatNoticeTime = (msgTime) => {
+  const now = new Date();
+  const msgDate = new Date(msgTime);
+  const diffMs = now - msgDate;
+  const diffMins = Math.floor(diffMs / (1000 * 60));
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  
+  if (diffMins < 1) {
+    return '刚刚';
+  } else if (diffMins < 60) {
+    return `${diffMins}分钟前`;
+  } else if (diffHours < 24) {
+    return `${diffHours}小时前`;
+  } else if (diffDays < 7) {
+    return `${diffDays}天前`;
+  } else {
+    // 超过7天显示具体日期
+    const month = msgDate.getMonth() + 1;
+    const day = msgDate.getDate();
+    return `${month}月${day}日`;
+  }
+};
+
 const getNoticeListByType = async (type="all") => {
   const params = {page:1, size:99999};
   if(type !== 'all'){
     params.type = type;
   }
- const data = await useAsyncData("getSubscribeNoticeList", params);
-//  if(data.res)
-  console.log("获取通知列表", data);  
-};
-const readNoticeById = async (id) => {
-  const params = {id};
-  const data = await useAsyncData("subscribeNoticeRead", params);
-  console.log("标记通知为已读", data);  
-};
-const handleClickNotice = (section) => {
-  console.log("点击通知项", section);
+  const res = await useAsyncData("getSubscribeNoticeList", params);
+  if(res.resultCode == '200'){
+    console.log("获取通知列表", res?.content?.data.list);
+    const rawList = res?.content?.data.list || [];
+    
+    // 按时间分组
+    const groupedData = {
+      '今天': [],
+      '本周': [],
+      '更早': []
+    };
+    
+    rawList.forEach(item => {
+      const group = getTimeGroup(item.msgTime);
+      const processedItem = {
+        ...item,
+        desc: getNoticeContent(item),
+        time: formatNoticeTime(item.msgTime)
+      };
+      groupedData[group].push(processedItem);
+    });
+    
+    // 转换为数组格式，只包含有数据的分组
+    const result = [];
+    ['今天', '本周', '更早'].forEach(title => {
+      if (groupedData[title].length > 0) {
+        result.push({
+          title,
+          items: groupedData[title]
+        });
+      }
+    });
+    
+    notices.value = result;
+  }
 };
 
+const readNoticeById = async (item) => {
+  const params = {id: item.id};
+  const data = await useAsyncData("subscribeNoticeRead", params);
+  item.isRead = 1;
+};
+
+const handleClickNotice = (item) => {
+  // 标记为已读
+  if (!item.isRead) {
+    readNoticeById(item);
+  }
+};
+
+// noticeScene场景: 1好友申请 2聊天 3群聊绑定成功 4群聊绑定失败 5评论 6回评 7点赞 8被关注 9社区解散 10被社区踢 11帖子被删 12大V 13被设置管理员 14群聊绑定申请 15被冻结 16后台推送 17被禁止申请好友 18封号
+const getNoticeContent = item => {
+  let content = '';
+  const userName = item.otherHeadNick || item.otherUserName || '';
+  const communityName = item.communityName || '';
+  const articleContent = item.articleContent || '';
+  const commentContent = item.commentContent || '';
+  
+  switch(item.noticeScene){
+    case 1: // 好友申请
+      content = `【${userName}】请求添加您为好友`;
+      break;
+    case 2: // 聊天
+      content = item.noticeInfo || '您有新的聊天消息';
+      break;
+    case 3: // 群聊绑定成功
+      content = `您向【${communityName}】申请的群聊绑定已通过`;
+      break;
+    case 4: // 群聊绑定失败
+      content = `您向【${communityName}】申请的群聊绑定已被拒绝`;
+      break;
+    case 5: // 评论
+      content = `【${userName}】评论了您的帖子`;
+      break;
+    case 6: // 回评
+      content = `【${userName}】回复了您的评论`;
+      break;
+    case 7: // 点赞
+      content = `【${userName}】点赞了您的帖子`;
+      break;
+    case 8: // 被关注
+      content = `【${userName}】关注了您`;
+      break;
+    case 9: // 社区解散
+      content = `社区【${communityName}】已解散`;
+      break;
+    case 10: // 被社区踢
+      content = `您已被移出社区【${communityName}】`;
+      break;
+    case 11: // 帖子被删
+      content = `您的帖子已被删除`;
+      break;
+    case 12: // 大V
+      content = `恭喜您成为大V用户`;
+      break;
+    case 13: // 被设置管理员
+      content = `您已被设置为社区【${communityName}】的管理员`;
+      break;
+    case 14: // 群聊绑定申请
+      content = `【${userName}】申请将群聊绑定到社区【${communityName}】`;
+      break;
+    case 15: // 被冻结
+      content = `您的账号已被冻结`;
+      break;
+    case 16: // 后台推送
+      content = item.noticeInfo || item.extraInfo || '系统通知';
+      break;
+    case 17: // 被禁止申请好友
+      content = `您已被禁止申请好友`;
+      break;
+    case 18: // 封号
+      content = `您的账号已被封禁`;
+      break;
+    default:
+      content = item.noticeInfo || item.extraInfo || '';
+  }
+  
+  return content;
+};
 watch(visible, (newVal) => {
   if (newVal) {
     activeTab.value = "all";
@@ -168,28 +240,39 @@ watch(activeTab, (newVal) => {
             </el-tabs>
           </header>
           <div class="notice-body">
-            <template v-for="section in filteredNotices" :key="section.title">
+            <template v-for="section in notices" :key="section.title">
               <div class="section-title">{{ section.title }}</div>
               <div
-                class="notice-item"
+                class="notice-item-wrapper"
                 v-for="(item, idx) in section.items"
                 :key="`${section.title}-${idx}`"
-                @click="handleClickNotice(section)"
               >
-                <div class="icon-col">
-                  <span class="dot" v-if="item.unread"></span>
-                  <div class="avatar">
-                    <span>{{ item.type }}</span>
+                <div class="notice-item" @click="handleClickNotice(item)">
+                  <div class="notice-main">
+                    <div class="icon-col">
+                      <span class="dot" :style="{ visibility: item.isRead === 0 ? 'visible' : 'hidden' }"></span>
+                      <div class="avatar">
+                        <img v-if="item.otherHeadUrl" :src="item.otherHeadUrl" class="avatar-img" alt="">
+                        <span v-else>{{ item.otherUserNick?.charAt(0) || '通' }}</span>
+                      </div>
+                    </div>
+                    <div class="content-col">
+                      <div class="desc">{{ item.desc }}</div>
+                      <div class="meta">
+                        <span class="time">{{ item.time }}</span>
+                      </div>
+                    </div>
+                    <div class="thumb" v-if="item.articlePicList && item.articlePicList.length > 0">
+                      <img :src="item.articlePicList[0]" class="thumb-img" alt="">
+                    </div>
                   </div>
-                </div>
-                <div class="content-col">
-                  <div class="desc">{{ item.desc }}</div>
-                  <div class="meta">
-                    <span class="time">{{ item.time }}</span>
+                  <!-- 评论和点赞的内容预览区域 -->
+                  <div class="notice-preview" v-if="[5, 6, 7].includes(item.noticeScene) && item.articleContent">
+                    <div class="preview-content">
+                      <span class="preview-at">@{{ item.otherUserNick || item.otherUserName }}</span>
+                      <p class="preview-text">{{ item.articleContent }}</p>
+                    </div>
                   </div>
-                </div>
-                <div class="thumb" v-if="item.withImage">
-                  <div class="thumb-img"></div>
                 </div>
               </div>
             </template>
@@ -265,68 +348,118 @@ watch(activeTab, (newVal) => {
   }
 }
 .notice-body {
-  padding: 14px 18px 16px;
+  padding: 0 16px 16px;
   overflow-y: auto;
   flex: 1;
 }
 .section-title {
-  font-weight: 700;
-  color: #666;
-  margin: 10px 0 8px;
+  font-weight: 600;
+  font-size: 16px;
+  color: #333;
+  margin: 16px 0 12px;
+  padding: 0 4px;
+}
+.notice-item-wrapper {
+  margin-bottom: 12px;
 }
 .notice-item {
-  display: grid;
-  grid-template-columns: 66px 1fr 76px;
-  align-items: center;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  &:hover {
+    opacity: 0.85;
+  }
+}
+.notice-main {
+  display: flex;
+  align-items: flex-start;
   gap: 10px;
-  padding: 10px 8px;
-  border-radius: 10px;
+  padding: 12px;
+  border-radius: 8px;
   background: #f8f9fb;
-  margin-bottom: 10px;
 }
 .icon-col {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 6px;
+  flex-shrink: 0;
+  padding-top: 2px;
   .dot {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: #ef3a3a;
+    background: #ff4d4f;
+    flex-shrink: 0;
+    margin-top: 6px;
   }
   .avatar {
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    border: 1px solid #cfd2d8;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
+    font-size: 14px;
+    font-weight: 500;
     color: #666;
     background: #fff;
+    overflow: hidden;
+    flex-shrink: 0;
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
   }
 }
 .content-col {
+  flex: 1;
+  min-width: 0;
   .desc {
-    font-size: 13px;
-    color: #434343;
-    line-height: 1.4;
+    font-size: 14px;
+    color: #333;
+    line-height: 1.5;
+    word-break: break-word;
   }
   .meta {
-    margin-top: 8px;
+    margin-top: 6px;
     color: #999;
     font-size: 12px;
   }
 }
 .thumb {
-  display: flex;
-  justify-content: flex-end;
+  flex-shrink: 0;
   .thumb-img {
     width: 60px;
     height: 60px;
-    background: linear-gradient(135deg, #a7d4ff 0%, #5da2f4 100%);
-    border-radius: 8px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #f5f5f5;
+  }
+}
+.notice-preview {
+  margin-top: 8px;
+  padding: 12px;
+  background: #f0f2f5;
+  border-radius: 6px;
+  .preview-content {
+    .preview-at {
+      font-size: 13px;
+      color: #666;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .preview-text {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.5;
+      margin: 0;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
   }
 }
 </style>
