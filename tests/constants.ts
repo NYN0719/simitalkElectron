@@ -44,7 +44,18 @@ export const SELECTORS = {
   },
   // 聊天相关
   CHAT: {
-    CHAT_ITEM: '.chat-item'
+    CHAT_ITEM: '.chat-item',
+    MESSAGE_ITEM: '.message-item, .chat-item'
+  },
+  // 转发相关
+  FORWARD: {
+    CONTEXT_MENU: '.context-menu',
+    MENU_ITEM: '.menu-item',
+    FORWARD_DIALOG: '.forward-session-dialog, .forward-dialog',
+    CONTACT_LIST: '.forward-contact-list, .session-list',
+    CONTACT_ITEM: '.session-item, .contact-item',
+    CONFIRM_BTN: '.forward-confirm-btn, .btn-confirm, button',
+    MERGED_FORWARD_MSG: '.merged-forward-message, .hebing-message'
   }
 };
 
