@@ -295,10 +295,11 @@ watch(
 
       const insertContent = lastUserNick + " ";
 
-      // 如果有保存的 Range，使用它
-      if (savedAtRange) {
-        try {
-          const selection = window.getSelection();
+      try {
+        const selection = window.getSelection();
+        
+        // 如果有保存的 Range,使用它
+        if (savedAtRange) {
           selection.removeAllRanges();
           selection.addRange(savedAtRange.cloneRange());
           
@@ -307,18 +308,43 @@ watch(
           
           // 清除保存的 Range
           savedAtRange = null;
-        } catch (error) {
-          console.error('使用保存的 Range 失败:', error);
+        } else {
+          // 如果没有保存的 Range,在当前光标位置插入
+          // 这种情况可能发生在从草稿恢复或其他非 @ 触发的场景
+          console.warn('savedAtRange 为 null,使用当前光标位置插入');
+          
+          // 确保编辑器有焦点
+          editor.focus();
+          
+          // 获取当前光标位置
+          if (selection.rangeCount > 0) {
+            // 在当前位置插入用户名
+            document.execCommand('insertText', false, insertContent);
+          } else {
+            // 如果没有光标位置,在编辑器末尾插入
+            const range = document.createRange();
+            range.selectNodeContents(editor);
+            range.collapse(false);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            document.execCommand('insertText', false, insertContent);
+          }
         }
+      } catch (error) {
+        console.error('插入用户名失败:', error, {
+          lastUserNick,
+          hasSavedAtRange: !!savedAtRange,
+          selectionRangeCount: window.getSelection().rangeCount
+        });
       }
       
-      // 确保DOM更新后设置光标位置
+      // 确保DOM更新后设置光标位置并重置标志位
       nextTick(() => {
         // 确保编辑器获得焦点
         editor.focus();
+        // 在 DOM 更新完成后才重置标志位
+        isInserting = false;
       });
-
-      isInserting = false;
     }
   }
 );
