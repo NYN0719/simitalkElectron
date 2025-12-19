@@ -63,6 +63,11 @@ export const TEST_CONFIG = {
   // 测试文件列表（按执行顺序）
   TEST_FILES: [
     {
+      name: 'register.test.ts',
+      enabled: true,
+      description: '初始化测试'
+    },
+    {
       name: 'login.test.ts',
       enabled: true,
       description: '登录测试'
@@ -74,7 +79,7 @@ export const TEST_CONFIG = {
     },
     {
       name: 'message.test.ts',
-      enabled: false,
+      enabled: true,
       description: '消息测试（文本、图片、视频、文件）'
     }
   ]
