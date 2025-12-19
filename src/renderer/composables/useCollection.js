@@ -1002,6 +1002,7 @@ function getMsgType(chatItem, nowSession) {
   switch (chatItem.msgType) {
     case MESSAGE_TYPE.TEXT: // 文本消息
     case MESSAGE_TYPE.QUOTE: // 引用
+    case MESSAGE_TYPE.VOICECALL: // 名片
       return nowSession.thirdType == 0 ? '9' : '10' // 聊天记录类型
     case MESSAGE_TYPE.IMAGE: // 图片
       return '6' // 图片类型
@@ -1114,6 +1115,10 @@ function getChatContent(chatItem, nowSession, userInfo) {
       chatData.Voice = parseMsgContent.voiceURL
       chatData.VoiceTime = parseMsgContent.voiceTime
       chatData.VoiceSize = parseMsgContent.voiceSize
+      break
+    case MESSAGE_TYPE.VOICECALL: // 语音通话
+      chatData.messageType = MESSAGE_TYPE.TEXT
+      chatData.text = getI18nPath('voiceCall')
       break
     default:
       chatData.text = '[不支持的消息类型]'

@@ -1052,7 +1052,10 @@ export default {
           },
           MessageTypes: {
             ChatItem: {
-              textTitle: "Cloud Collection",
+              textTitle: "Облачная коллекция",
+            },
+            voiceItem:{
+              textTitle: "Облачная коллекция",
             }
           }
         },
@@ -1502,6 +1505,7 @@ export default {
           chatMessages: "История чата {friendName} с {userName}",
           groupChatMessages: "История чата группы",
           collectFailed: "Не удалось добавить в избранное",
+          voiceCall: "Голосовой звонок"
         },
       },
       utils: {

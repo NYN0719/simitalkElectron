@@ -1045,6 +1045,9 @@ export default {
           MessageTypes: {
             ChatItem: {
               textTitle: "Cloud Collection",
+            },
+            voiceItem:{
+              textTitle: "Cloud Collection",
             }
           }
         },
@@ -1583,6 +1586,7 @@ export default {
           chatMessages: "Chat history between {friendName} and {userName}",
           groupChatMessages: "Group chat history",
           collectFailed: "Collection failed",
+          voiceCall: "Voice call record",
         },
       },
       utils: {

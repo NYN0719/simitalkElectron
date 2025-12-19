@@ -1029,6 +1029,9 @@ export default {
           MessageTypes: {
             ChatItem: {
               textTitle: "雲收藏",
+            },
+            voiceItem:{
+              textTitle: "雲收藏",
             }
           }
         },
@@ -1513,6 +1516,7 @@ export default {
           chatMessages: '{friendName}與{userName}的聊天記錄',
           groupChatMessages: '群聊的聊天記錄',
           collectFailed: "收藏失敗",
+          voiceCall: "語音通話"
         },
       },
       utils: {
