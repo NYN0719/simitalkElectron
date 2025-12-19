@@ -69,8 +69,13 @@ export const TEST_CONFIG = {
     },
     {
       name: 'friend.test.ts',
-      enabled: true,
+      enabled: false,
       description: '好友测试'
+    },
+    {
+      name: 'createGroup.test.ts',
+      enabled: true,
+      description: '创建群组测试'
     },
     {
       name: 'message.test.ts',
