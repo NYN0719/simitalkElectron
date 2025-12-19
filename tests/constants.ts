@@ -44,7 +44,18 @@ export const SELECTORS = {
   },
   // 聊天相关
   CHAT: {
-    CHAT_ITEM: '.chat-item'
+    CHAT_ITEM: '.chat-item',
+    MESSAGE_ITEM: '.message-item, .chat-item'
+  },
+  // 转发相关
+  FORWARD: {
+    CONTEXT_MENU: '.context-menu',
+    MENU_ITEM: '.menu-item',
+    FORWARD_DIALOG: '.forward-session-dialog, .forward-dialog',
+    CONTACT_LIST: '.forward-contact-list, .session-list',
+    CONTACT_ITEM: '.session-item, .contact-item',
+    CONFIRM_BTN: '.forward-confirm-btn, .btn-confirm, button',
+    MERGED_FORWARD_MSG: '.merged-forward-message, .hebing-message'
   }
 };
 
@@ -58,29 +69,64 @@ export const TEST_RESOURCES = {
 /**
  * 测试执行配置
  * 定义了测试文件的执行顺序和是否启用
+ * 
+ * 使用方式：
+ * 1. 运行所有启用的测试：yarn test
+ * 2. 只运行指定测试文件：TEST_FILE=login.test.ts yarn test
+ * 3. 只运行指定测试文件：TEST_FILE=friend.test.ts yarn test
  */
-export const TEST_CONFIG = {
-  // 测试文件列表（按执行顺序）
-  TEST_FILES: [
-    {
-      name: 'login.test.ts',
+
+// 从环境变量获取要运行的测试文件
+const TEST_FILE = process.env.TEST_FILE;
+
+// 默认测试文件配置
+const DEFAULT_TEST_FILES = [
+  {
+      name: 'register.test.ts',
       enabled: true,
-      description: '登录测试'
+      description: '初始化测试'
     },
-    {
-      name: 'friend.test.ts',
-      enabled: false,
-      description: '好友测试'
-    },
+  {
+    name: 'login.test.ts',
+    enabled: true,
+    description: '登录测试'
+  },
+  {
+    name: 'friend.test.ts',
+    enabled: false,
+    description: '好友测试'
+  },
     {
       name: 'createGroup.test.ts',
       enabled: true,
       description: '创建群组测试'
     },
-    {
-      name: 'message.test.ts',
-      enabled: false,
-      description: '消息测试（文本、图片、视频、文件）'
-    }
-  ]
+  {
+    name: 'message.test.ts',
+    enabled: false,
+    description: '消息测试（文本、图片、视频、文件）'
+  },
+  {
+    name: 'forWardMessage.ts',
+    enabled: false,
+    description: '转发消息测试'
+  }
+];
+
+// 根据环境变量决定启用哪些测试文件
+const getTestFiles = () => {
+  if (TEST_FILE) {
+    // 如果指定了 TEST_FILE，只启用该文件
+    return DEFAULT_TEST_FILES.map(file => ({
+      ...file,
+      enabled: file.name === TEST_FILE
+    }));
+  }
+  // 否则使用默认配置
+  return DEFAULT_TEST_FILES;
+};
+
+export const TEST_CONFIG = {
+  // 测试文件列表（按执行顺序）
+  TEST_FILES: getTestFiles()
 };
