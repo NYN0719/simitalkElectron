@@ -1052,7 +1052,10 @@ export default {
           },
           MessageTypes: {
             ChatItem: {
-              textTitle: "Cloud Collection",
+              textTitle: "Облачная коллекция",
+            },
+            voiceItem:{
+              textTitle: "Облачная коллекция",
             }
           }
         },

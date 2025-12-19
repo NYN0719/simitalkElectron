@@ -1045,6 +1045,9 @@ export default {
           MessageTypes: {
             ChatItem: {
               textTitle: "Cloud Collection",
+            },
+            voiceItem:{
+              textTitle: "Cloud Collection",
             }
           }
         },

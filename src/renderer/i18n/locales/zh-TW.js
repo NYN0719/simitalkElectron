@@ -1029,6 +1029,9 @@ export default {
           MessageTypes: {
             ChatItem: {
               textTitle: "雲收藏",
+            },
+            voiceItem:{
+              textTitle: "雲收藏",
             }
           }
         },
