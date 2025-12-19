@@ -417,6 +417,7 @@ import useI18nPath from "@/hook/useI18n";
 import { uploadImge, useAsyncData,uploadFile } from "@/api";
 import { getUserState, setUserState, setUserStateSync } from "@/store/userStore";
 import base64ToFile from "@/common/utils/base64ToFile";
+import { useGlobalAppShortcuts } from "@/composables/useAppShortcuts";
 
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
@@ -426,6 +427,9 @@ import { createMessage } from "@/common/plugins/globalMessage";
 const api = window.api;
 
 const { getI18nPath } = useI18nPath("message.renderer.views.newMessageManageWindow");
+
+// 初始化快捷键系统,使截图等快捷键在此窗口中可用
+useGlobalAppShortcuts();
 
 // 关键词回复缓存存储键
 const KEYWORD_CACHE_KEY = 'keywordReplyList';
