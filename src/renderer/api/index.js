@@ -146,7 +146,7 @@ function useAsyncData(type, args,controller) {
     const resFetch = await resFetchParam(Object.assign({}, fetchObj[type]), args)
     const url = await getState('apiIp')
     const signal = controller ? controller.signal : null
-    $axios({ ...resFetch, baseURL: url,signal })
+    $axios({ baseURL: url, ...resFetch, signal })
       .then(res => {
         if(type === "userRefreshToken"){
           console.log("userRefreshToken response:",res);

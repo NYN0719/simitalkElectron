@@ -231,7 +231,7 @@ watch(activeTab, (newVal) => {
   overflow: hidden;
   border-right: 1px solid #e5e5e5;
   position: fixed;
-  left: 66px;
+  left: 64px;
   top: 100px;
   z-index: 2000;
   -webkit-app-region: no-drag;
