@@ -82,6 +82,11 @@ const TEST_FILE = process.env.TEST_FILE;
 // 默认测试文件配置
 const DEFAULT_TEST_FILES = [
   {
+      name: 'register.test.ts',
+      enabled: true,
+      description: '初始化测试'
+    },
+  {
     name: 'login.test.ts',
     enabled: true,
     description: '登录测试'
