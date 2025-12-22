@@ -550,13 +550,13 @@ async function cancelCall({force = false} = {}){
         clearInterval(timeInterval);
         timeInterval = null;
     }
-    if(isAccept.value || time.value > 0){
+    if(rtc.localAudioTrack && (isAccept.value || time.value > 0)){
         rtc.localAudioTrack.close();
         await rtc.client.leave();
         
     }
     
-    if(rtc.client){
+    if(rtc.client && rtc.localAudioTrack){
         rtc.localAudioTrack.close();
         await rtc.client.leave();
     }

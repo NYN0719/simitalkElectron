@@ -270,6 +270,9 @@ function setCursorPosition(editor, targetPosition) {
   }
 }
 
+// 保存输入 @ 时的 Range 对象
+let savedAtRange = null;
+
 // 监听函数
 watch(
   () => chatStore.callListArr.length,
@@ -290,49 +293,58 @@ watch(
         return;
       }
 
-      const content = editor.innerText || "";
       const insertContent = lastUserNick + " ";
 
-      // 使用lastLineCursor.value和lastCursorPosition1.value来定位插入位置
-      const lines = content.split("\n");
-      let insertPosition = 0;
-      const targetLine = Math.min(lastLineCursor.value, lines.length);
-
-      // 计算到目标行的位置
-      for (let i = 0; i < targetLine - 1; i++) {
-        insertPosition += lines[i].length + 1;
-      }
-
-      // 在当前行添加光标位置
-      if (targetLine > 0 && lines[targetLine - 1]) {
-        insertPosition += Math.min(
-          lastCursorPosition1.value,
-          lines[targetLine - 1].length
-        );
-      }
-      // 使用 DOM 操作而不是直接修改 innerHTML，以保持撤销历史
-      // 先设置光标到插入位置
-      setCursorPosition(editor, insertPosition);
-      
-      // 使用 insertText 命令插入文本，这样可以保持撤销历史
-      document.execCommand('insertText', false, insertContent);
-      
-      // 确保DOM更新后保存光标位置
-      nextTick(() => {
-        // 计算新的光标位置（在插入的内容之后）
-        const finalPosition = insertPosition + insertContent.length;
+      try {
+        const selection = window.getSelection();
         
-        // 保存新的光标位置，以便下次插入时使用
-        lastCursorPosition1.value =
-          finalPosition -
-          (lines.slice(0, targetLine - 1).join("\n").length +
-            (targetLine > 1 ? targetLine - 1 : 0));
-
+        // 如果有保存的 Range,使用它
+        if (savedAtRange) {
+          selection.removeAllRanges();
+          selection.addRange(savedAtRange.cloneRange());
+          
+          // 在 @ 后面插入用户名
+          document.execCommand('insertText', false, insertContent);
+          
+          // 清除保存的 Range
+          savedAtRange = null;
+        } else {
+          // 如果没有保存的 Range,在当前光标位置插入
+          // 这种情况可能发生在从草稿恢复或其他非 @ 触发的场景
+          console.warn('savedAtRange 为 null,使用当前光标位置插入');
+          
+          // 确保编辑器有焦点
+          editor.focus();
+          
+          // 获取当前光标位置
+          if (selection.rangeCount > 0) {
+            // 在当前位置插入用户名
+            document.execCommand('insertText', false, insertContent);
+          } else {
+            // 如果没有光标位置,在编辑器末尾插入
+            const range = document.createRange();
+            range.selectNodeContents(editor);
+            range.collapse(false);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            document.execCommand('insertText', false, insertContent);
+          }
+        }
+      } catch (error) {
+        console.error('插入用户名失败:', error, {
+          lastUserNick,
+          hasSavedAtRange: !!savedAtRange,
+          selectionRangeCount: window.getSelection().rangeCount
+        });
+      }
+      
+      // 确保DOM更新后设置光标位置并重置标志位
+      nextTick(() => {
         // 确保编辑器获得焦点
         editor.focus();
+        // 在 DOM 更新完成后才重置标志位
+        isInserting = false;
       });
-
-      isInserting = false;
     }
   }
 );
@@ -708,35 +720,71 @@ const scrollToBottom = () => {
 // 滚动到光标位置
 const scrollToCursor = () => {
   if (!editor.value || !editorScrollContainer.value) return;
-  
+
   const selection = window.getSelection();
   if (!selection.rangeCount) return;
-  
-  // 直接使用 Range 的 getBoundingClientRect 方法获取光标位置
-  // 这种方法不会修改 DOM,因此不会影响撤销历史
+
   const range = selection.getRangeAt(0);
-  const rangeRect = range.getBoundingClientRect();
   const containerRect = editorScrollContainer.value.getBoundingClientRect();
-  
+
+  // 优先使用 getClientRects 的最后一个矩形，更接近实际光标位置
+  let clientRects = Array.from(range.getClientRects());
+  let targetRect = clientRects.length > 0 ? clientRects[clientRects.length - 1] : range.getBoundingClientRect();
+
+  // 如果得到的矩形无效（高度为0且位置为0），尝试插入临时标记计算位置
+  if (
+    (!targetRect || (targetRect.height === 0 && targetRect.top === 0 && targetRect.bottom === 0))
+  ) {
+    try {
+      const marker = document.createElement('span');
+      marker.style.display = 'inline-block';
+      marker.style.width = '1px';
+      marker.style.height = '1em';
+      marker.style.opacity = '0';
+      marker.style.pointerEvents = 'none';
+      range.insertNode(marker);
+
+      const markerRect = marker.getBoundingClientRect();
+
+      // 恢复光标到标记之后并移除标记
+      range.setStartAfter(marker);
+      range.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      if (marker.parentNode) marker.parentNode.removeChild(marker);
+
+      targetRect = markerRect;
+    } catch (e) {
+      // 获取不到有效矩形则不进行滚动，避免误将视图滚到顶部
+      return;
+    }
+  }
+
   // 计算光标在滚动容器中的绝对位置
-  const cursorTopInContainer = rangeRect.top - containerRect.top + editorScrollContainer.value.scrollTop;
-  const cursorBottomInContainer = cursorTopInContainer + rangeRect.height;
-  
+  const cursorTopInContainer = targetRect.top - containerRect.top + editorScrollContainer.value.scrollTop;
+  const cursorBottomInContainer = cursorTopInContainer + targetRect.height;
+
   // 获取滚动容器的可视区域
   const viewTop = editorScrollContainer.value.scrollTop;
   const viewBottom = viewTop + editorScrollContainer.value.clientHeight;
-  
-  // 判断是否需要滚动
-  const margin = 20; // 边距
-  
+
+  // 边距
+  const margin = 20;
+
+  // 向下滚动：光标在可视区域下方
   if (cursorBottomInContainer > viewBottom - margin) {
-    // 光标在可视区域下方，向下滚动
     const newScrollTop = cursorBottomInContainer - editorScrollContainer.value.clientHeight + margin;
-    editorScrollContainer.value.scrollTop = Math.min(newScrollTop, editorScrollContainer.value.scrollHeight - editorScrollContainer.value.clientHeight);
-  } else if (cursorTopInContainer < viewTop + margin) {
-    // 光标在可视区域上方，向上滚动
-    const newScrollTop = cursorTopInContainer - margin;
-    editorScrollContainer.value.scrollTop = Math.max(newScrollTop, 0);
+    editorScrollContainer.value.scrollTop = Math.min(
+      newScrollTop,
+      editorScrollContainer.value.scrollHeight - editorScrollContainer.value.clientHeight
+    );
+    return;
+  }
+
+  // 向上滚动：光标在可视区域上方（仅在有有效位置信息时执行）
+  if (cursorTopInContainer < viewTop + margin) {
+    const newScrollTop = Math.max(cursorTopInContainer - margin, 0);
+    editorScrollContainer.value.scrollTop = newScrollTop;
   }
 };
 const insertNodeAtCaret = (node) => {
@@ -1340,12 +1388,13 @@ const handleInput = (event) => {
     showSuggestions.value = true; // 显示建议框
     selectedUserIndex.value = 0; // 重置选中索引
     fetchUserInfo(nowSession.value);
-    // 检查是否已经有连续的@@，如果有则不再触发
-    // const lastTwoChars = content.slice(-2);
-    // if (lastTwoChars !== "@@") {
-
-    //   focusShow.value = false;
-    // }
+    
+    // 在输入 @ 时保存当前光标的 Range
+    const selection = window.getSelection();
+    if (selection.rangeCount > 0) {
+      // 克隆当前的 Range 并保存
+      savedAtRange = selection.getRangeAt(0).cloneRange();
+    }
   } else {
     showSuggestions.value = false; // 如果不是"@"，则隐藏建议
   }
@@ -1774,14 +1823,14 @@ function startVoiceCall(){
     >
       <div class="tool">
         <div class="tool-left">
-          <img src="../assets/images/svg/emoji.svg" alt="" @click="openEmoji" />
+          <img src="../assets/images/svg/emoji.png" alt="" @click="openEmoji" />
           <img
-            src="../assets/images/svg/folder.svg"
+            src="../assets/images/svg/folder.png"
             alt=""
             @click="triggerFileInput"
           />
           <img
-            src="../assets/images/svg/jq.svg"
+            src="../assets/images/svg/jq.png"
             :alt="
               isMac
                 ? getI18nPath('screenShotMac')
@@ -1794,9 +1843,9 @@ function startVoiceCall(){
 
         </div>
         <div class="tool-right">
-          <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.svg" alt="" @click="startVoiceCall" />
+          <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.png" alt="" @click="startVoiceCall" />
           <!-- <img
-            src="../assets/images/svg/videocall.svg"
+            src="../assets/images/svg/videocall.png"
             alt="视频通话"
             @click="voiceCall('video')"
           /> -->
@@ -2235,8 +2284,8 @@ function startVoiceCall(){
     }
     div {
       img {
-        width: 21px;
-        height: 21px;
+        width: 26px;
+        height: 26px;
         margin-left: 15px;
         cursor: pointer;
       }

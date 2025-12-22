@@ -10,7 +10,7 @@
       </div>
       <div class="source">
         <img :src="getReferrerIcon(false)" alt="" class="source-icon">
-        <p>{{ parseMsgContent.referrer || 'Unknown'}}</p>
+        <p>{{ (!parseMsgContent.referrer || parseMsgContent.referrer === 'Unknown') ? (getI18nPath('unknownReferrer')) : parseMsgContent.referrer }}</p>
       </div>
   </div>
 </template>
@@ -18,8 +18,9 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import defaultLogo from '@/assets/outlink.png'
-
-const logo = ref(defaultLogo)
+const logoLoadFailed = ref(false)
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -34,35 +35,39 @@ const parseMsgContent = ref({})
 
 // 动态获取 referrer 图标的通用方法
 const getReferrerIcon = (useDefaultLogo = false) => {
-  let referrer = parseMsgContent.value.referrer || 'Unknown';
-  
-  // 特殊处理：当 referrer 为 Unknown 且需要大图时，直接返回 defaultLogo
-  if (referrer === 'Unknown' && useDefaultLogo) {
-    return defaultLogo;
+  // 当用于卡片大图时，优先尝试使用外链自带的 logo
+  if (useDefaultLogo) {
+    const userLogo = parseMsgContent.value.logo;
+    if (userLogo && !logoLoadFailed.value) {
+      return userLogo;
+    }
   }
-  
+  let referrer = parseMsgContent.value.referrer || 'Unknown';
+
   // 特殊处理：今日头条使用 news_Icon
   if (referrer === '今日头条') {
     referrer = 'news_Icon';
   }
-  
+  // 当 referrer 为 Unknown 且用于大图时，直接返回 defaultLogo
+  if (referrer === 'Unknown' && useDefaultLogo) {
+    return defaultLogo;
+  }
+
   try {
     // 尝试加载对应的图标，如果不存在会抛出错误
     return new URL(`../../assets/images/outlinkIcon/${referrer}.png`, import.meta.url).href;
   } catch (error) {
-    // 如果图标不存在，根据参数返回不同的默认图片
+    // 兜底：getReferrerIcon(true) 使用 defaultLogo；否则使用 Unknown 图标
     if (useDefaultLogo) {
-      return new URL('../../assets/outlink.png', import.meta.url).href;
-    } else {
-      return new URL('../../assets/images/outlinkIcon/Unknown.png', import.meta.url).href;
+      return defaultLogo;
     }
+    return new URL('../../assets/images/outlinkIcon/Unknown.png', import.meta.url).href;
   }
 };
 
 
 onMounted(() => {
   parseMsgContent.value = props.chatItem.msgContent ? JSON.parse(props.chatItem.msgContent) : {};
-  logo.value = parseMsgContent.value.logo || defaultLogo
 })
 const handleOutLinkClick = (event) => {
   if (props.multiSelect) {
@@ -73,7 +78,8 @@ const handleOutLinkClick = (event) => {
   }
 };
 const handleLogoError = () => {
-  logo.value = defaultLogo
+  // 标记自带 logo 加载失败，触发使用 referrer 图标的降级逻辑
+  logoLoadFailed.value = true
 }
 
 </script>
@@ -124,7 +130,7 @@ const handleLogoError = () => {
       .card-logo {
         width: 38px;
         height: 38px;
-        object-fit: contain;
+        object-fit: cover;
       }
     }
     .source{

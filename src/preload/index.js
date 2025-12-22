@@ -116,6 +116,9 @@ const api = {
   getFriendListOriginal: () => ipcRenderer.invoke('get-friend-list-original'),
   getFriendList: () => ipcRenderer.invoke('get-friend-list'),
   getGroupListOriginal: () => ipcRenderer.invoke('get-group-list-original'),
+  // 最近转发用户
+  getRecentForwardUsers: () => ipcRenderer.invoke('get-recent-forward-users'),
+  saveRecentForwardUsers: (users) => ipcRenderer.invoke('save-recent-forward-users', users),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

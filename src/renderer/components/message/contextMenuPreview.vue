@@ -41,7 +41,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from "vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { MESSAGE_TYPE, FORWARD_MSG_TYPE, MESSAGE_MAX_LENGTH } from "@/constants";
@@ -103,11 +103,56 @@ const forwardSessionShow = ref(false);
 const forwardMsgList = ref([]);
 const forwardType = ref(FORWARD_MSG_TYPE.SINGLE);
 
-const show = (x, y) => {
-  showMenu.value = true;
+const show = async (x, y) => {
+  // 先设置初始位置并显示
   menuPosition.value = {
     top: `${y}px`,
     left: `${x}px`,
+  };
+  showMenu.value = true;
+  
+  // 等待DOM渲染完成
+  await nextTick();
+  
+  // 获取菜单元素
+  const menuElement = document.querySelector('.context-menu');
+  if (!menuElement) return;
+  
+  // 获取实际的菜单尺寸
+  const menuRect = menuElement.getBoundingClientRect();
+  const menuWidth = menuRect.width;
+  const menuHeight = menuRect.height;
+  
+  // 获取视口尺寸
+  const windowWidth = window.innerWidth;
+  const windowHeight = window.innerHeight;
+  
+  // 计算最终位置，处理边界情况
+  let finalX = x;
+  let finalY = y;
+  
+  // 右侧边界检查
+  if (x + menuWidth > windowWidth) {
+    finalX = x - menuWidth;
+    // 如果左侧也放不下，则贴着右侧边缘
+    if (finalX < 0) {
+      finalX = windowWidth - menuWidth - 10;
+    }
+  }
+  
+  // 底部边界检查
+  if (y + menuHeight > windowHeight) {
+    finalY = y - menuHeight;
+    // 如果上方也放不下，则贴着底部边缘
+    if (finalY < 0) {
+      finalY = windowHeight - menuHeight - 10;
+    }
+  }
+  
+  // 更新位置，确保不小于10px
+  menuPosition.value = {
+    top: `${Math.max(10, finalY)}px`,
+    left: `${Math.max(10, finalX)}px`,
   };
 };
 
@@ -221,14 +266,15 @@ const convertMessageToForwardFormat = async (msg) => {
       } catch (e) {
         videoData = msg.Video || msg
       }
-      let videoLocalUrl = videoData.localUrl || msg.localUrl || "";
+      let videoLocalUrl = msg.localUrl || videoData.localUrl || "";
       forwardMsg.localUrl = videoLocalUrl;
+
       forwardMsg.msgContent = JSON.stringify({
         fileName: videoData.fileName || msg.fileName || "",
         fileSize: videoData.fileSize || msg.fileSize || 0,
         fileSuffix: videoData.fileSuffix || msg.fileSuffix || "",
         fileType: videoData.fileType || msg.fileType || "",
-        videoImageLocalUrl: videoData.videoImageLocalUrl || msg.videoImageLocalUrl || "",
+        videoImageLocalUrl: msg.videoImageLocalUrl || videoData.videoImageLocalUrl || "",
         videoImageUrl: videoData.videoImageUrl || videoData.videoImage || msg.videoImageUrl || "",
         localUrl: videoLocalUrl,
         fileURL: videoData.fileURL || videoData.fileUrl || videoData.video || "",
@@ -249,6 +295,7 @@ const convertMessageToForwardFormat = async (msg) => {
         content: linkData.content || linkData.url || msg.content || "",
         name: linkData.name || msg.name || "",
         logo: linkData.logo || msg.logo || "",
+        referrer: linkData.referrer || msg.referrer || "",
       });
       break;
     case MESSAGE_TYPE.ARTICLE: // 文章

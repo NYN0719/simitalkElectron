@@ -95,6 +95,12 @@ const onlyOneText = computed(() => {
   }
   return false;
 });
+const onlyOne = computed(() => {
+  if (parseChatContent.value.length === 1) {
+    return true;
+  }
+  return false;
+});
 const firstItemData = computed(() => {
   return parseChatContent.value[0];
 });
@@ -128,7 +134,7 @@ const handleClick = () => {
   // 打开新的聊天预览窗口
   ipcRenderer.send("open-chat-preview-window", {
     chatId: props.item.id,
-    title: onlyOneText.value ? getI18nPath('textTitle') : props.item.fileName
+    title: onlyOne.value ? getI18nPath('textTitle') : props.item.fileName
   });
 };
 
