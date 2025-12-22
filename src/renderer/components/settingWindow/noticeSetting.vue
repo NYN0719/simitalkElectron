@@ -136,6 +136,7 @@
 import { ref, onMounted, computed } from "vue";
 import { getState, setState } from "@/store";
 import useI18nPath from "@/hook/useI18n";
+import { useAsyncData } from "@/api";
 
 const { getI18nPath } = useI18nPath('message.renderer.views.SetupWindow');
 const notificationSound = ref(false);
@@ -207,26 +208,34 @@ const getDetailSetting = async () => {
 
 // 处理订阅通知父开关
 const handleSubscriptionChange = async (value) => {
-  commentNotification.value = value;
-  likeNotification.value = value;
+  const params = { flag: value ? 1 : 0 };
+  await useAsyncData('setMasterSwitch', params);
+  getSubscriptionSettings();
 };
 
 // 处理评论通知开关
 const handleCommentNotificationChange = async (value) => {
- 
+  const params = { flag: value ? 1 : 0 };
+  await useAsyncData('setCommentNotice', params);
+  getSubscriptionSettings();
 };
 
 // 处理点赞通知开关
 const handleLikeNotificationChange = async (value) => {
-  
+  const params = { flag: value ? 1 : 0 };
+  await useAsyncData('setLikeNotice', params);
+  getSubscriptionSettings();
 };
 
 // 获取订阅通知设置
 const getSubscriptionSettings = async () => {
-  // 从接口获取订阅通知设置
-  // subscriptionEnabled.value = state.subscriptionEnabled == 1 ? true : false;
-  // commentNotification.value = state.commentNotification == 1 ? true : false;
-  // likeNotification.value = state.likeNotification == 1 ? true : false;
+  const res = await useAsyncData('getUserConfig', {});
+  if (res && res.resultCode=='200') {
+    const noticeConfig = res.content.data;
+    subscriptionEnabled.value = noticeConfig.masterSwitch == 1 ? true : false;
+    commentNotification.value = noticeConfig.commentNoticeSwitch == 1 ? true : false;
+    likeNotification.value = noticeConfig.likeNoticeSwitch == 1 ? true : false;
+  }
 };
 
 // 初始化所有设置

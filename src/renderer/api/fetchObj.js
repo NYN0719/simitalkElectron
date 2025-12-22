@@ -593,27 +593,28 @@ export default {
     method: 'post',
     url: '/notice/page',
     glbUrl: '/notice/page',
-    baseURL:import.meta.env.VITE_TEST_API_URL
   },
   // 标记系统通知为已读
   subscribeNoticeRead: {
     method: 'post',
     url: '/notice/read',
     glbUrl: '/notice/read',
-    baseURL:import.meta.env.VITE_TEST_API_URL
   },
   // 设置评论是否通知
   setCommentNotice: {
     method: 'post', 
     url: '/v1/user/setCommentNotice',
     glbUrl: '/v1/user/setCommentNotice',
-    baseURL:import.meta.env.VITE_TEST_API_URL
   },
   // 设置点赞是否通知 
   setLikeNotice: {
     method: 'post', 
     url: '/v1/user/setLikeNotice',
     glbUrl: '/v1/user/setLikeNotice',
-    baseURL:import.meta.env.VITE_TEST_API_URL
-  }
+  },
+  setMasterSwitch: {
+    method: 'post', 
+    url: '/v1/user/setMasterSwitch',
+    glbUrl: '/v1/user/setMasterSwitch',
+  },
 }
