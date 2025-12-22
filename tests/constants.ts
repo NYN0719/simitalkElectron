@@ -83,12 +83,12 @@ const TEST_FILE = process.env.TEST_FILE;
 const DEFAULT_TEST_FILES = [
   {
       name: 'register.test.ts',
-      enabled: true,
+      enabled: false,
       description: '初始化测试'
     },
   {
     name: 'login.test.ts',
-    enabled: true,
+    enabled: false,
     description: '登录测试'
   },
   {
@@ -96,11 +96,11 @@ const DEFAULT_TEST_FILES = [
     enabled: false,
     description: '好友测试'
   },
-    {
-      name: 'createGroup.test.ts',
-      enabled: true,
-      description: '创建群组测试'
-    },
+  {
+    name: 'createGroup.test.ts',
+    enabled: false,
+    description: '创建群组测试'
+  },
   {
     name: 'message.test.ts',
     enabled: false,
@@ -110,7 +110,12 @@ const DEFAULT_TEST_FILES = [
     name: 'forWardMessage.ts',
     enabled: false,
     description: '转发消息测试'
-  }
+  },
+  {
+    name:'collect.test.ts',
+    enabled: true,
+    description: '收藏测试'
+  },
 ];
 
 // 根据环境变量决定启用哪些测试文件
