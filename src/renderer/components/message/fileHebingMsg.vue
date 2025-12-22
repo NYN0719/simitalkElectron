@@ -1,16 +1,6 @@
 <template>
-  <div class="fileMsg"  @click="handleFileClick">
-    <!-- {{ msg }} -->
-    <!-- 暂不支持的消息类型 -->
-    <div class="fileMsg_left">
-      <div class="fileMsg_left_top">
-        {{ formatString(msg.msgContentJson.fileName, 20) }}
-      </div>
-      <div class="fileMsg_left_bot">
-        {{ formatBytes(msg.msgContentJson.fileSize) }}
-      </div>
-    </div>
-    <div class="fileMsg_right">
+  <div class="content-file"  @click="handleFileClick">
+    <div class="img-filetype">
       <img
         :src="getFileTypeImage"
         alt=""
@@ -58,6 +48,21 @@
         </el-progress>
       </div>
     </div>
+    <div class="content-file-info">
+      <p class="filename" v-if="msg.msgContentJson?.fileName">
+        {{ formatString(msg.msgContentJson.fileName, 20) }}
+      </p>
+      <p class="filename" v-else-if="msg.File?.fileName">
+        {{ formatString(msg.File.fileName, 20) }}
+      </p>
+      <p class="filename" v-else>
+        未知文件
+      </p>
+      
+      <p class="filesize" v-if="getFileSize > 0">
+        {{ formatBytes(getFileSize) }}
+      </p>
+    </div>
   </div>
 </template>
 
@@ -80,6 +85,41 @@ const props = defineProps({
     type: Object
   }
 });
+
+// 解析文件大小（支持字符串格式如 "678.46 KB"）
+const parseFileSize = (fileSize) => {
+  if (typeof fileSize === 'number') return fileSize;
+  
+  if (typeof fileSize === 'string') {
+    // 如果是字符串（如 "678.46 KB"），需要解析回字节数
+    const match = fileSize.match(/([\d.]+)\s*(KB|MB|GB|B)?/i);
+    if (match) {
+      const value = parseFloat(match[1]);
+      const unit = (match[2] || 'B').toUpperCase();
+      
+      // 转换回字节
+      switch (unit) {
+        case 'GB':
+          return value * 1024 * 1024 * 1024;
+        case 'MB':
+          return value * 1024 * 1024;
+        case 'KB':
+          return value * 1024;
+        default:
+          return value;
+      }
+    }
+  }
+  
+  return 0;
+};
+
+// 获取文件大小（解析后的数字）
+const getFileSize = computed(() => {
+  const size = props.msg.msgContentJson?.fileSize || props.msg.File?.fileSize;
+  return parseFileSize(size);
+});
+
 const colors = [
   { color: "#f56c6c", percentage: 25 },
   { color: "#f56c6c", percentage: 50 },
@@ -87,7 +127,9 @@ const colors = [
   { color: "#f56c6c", percentage: 100 },
 ];
 const getFileTypeImage = computed(() => {
-  return getFileTypeImagesByUrlOrType(props.msg.fileURL,props.msg.msgContentJson.fileType);
+  const fileURL = props.msg.fileURL || props.msg.File?.uri || props.msg.msgContentJson?.fileURL;
+  const fileType = props.msg.msgContentJson?.fileType || props.msg.File?.type;
+  return getFileTypeImagesByUrlOrType(fileURL, fileType);
 });
 const handleFileClick = async () => {
   const percentage = props.msg.msgContentJson.percentage??0
@@ -162,38 +204,56 @@ const pauseFileSync = (item) => {
 </script>
 
 <style scoped lang="less">
-.fileMsg {
-  margin: 10px 0;
+.content-file {
   display: flex;
-  max-width: 200px;
+  flex-direction: row-reverse;
+  align-items: flex-start;
   justify-content: space-between;
-  background: #fff;
+  z-index: 1;
+  width: 200px;
   padding: 12px;
-  border-radius: 10px;
+  box-sizing: border-box;
+  background-color: #fff;
+  border: 1px solid #e4e7ed;
+  border-radius: 12px;
+  margin: 10px 0;
   cursor: pointer;
-  .fileMsg_left {
+
+  .content-file-info {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     justify-content: space-between;
-    font-size: calc(var(--global-font-size) * 0.9375);
-    color: #333;
-    .fileMsg_left_top {
+    margin-right: 20px;
+    
+    .filename {
+      font-size: calc(var(--global-font-size) * 0.9375);
+      color: #191919;
+      line-height: 20px;
+      margin-bottom: 10px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: break-spaces;
     }
+
+    .filesize {
+      font-size: var(--global-font-size);
+      color: #b2b2b2;
+    }
   }
-  .fileMsg_right {
+
+  .img-filetype {
     width: 35px;
     height: 46px;
-    background: #fff;
-    flex-wrap: 1;
     position: relative;
     cursor: pointer;
+    flex-shrink: 0;
+    
     img {
       width: 100%;
       height: 100%;
     }
+    
     .percentage-box {
       width: 100%;
       height: 100%;

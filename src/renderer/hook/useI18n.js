@@ -1,4 +1,6 @@
 import i18n from "@/i18n/index";
+import { formatTimeDiff } from "@/common/utils/time";
+
 // 自定义翻译格式，根据接口code，返回不同的翻译
 const code2TranslateConfig  = {
   200: {
@@ -85,6 +87,18 @@ const code2TranslateConfig  = {
     "en_US": "Join time has not expired, cannot reapply",
     "zh_TW": "加入時間還未過期，不能重新申請",
     "ru": "Время присоединения не истекло, нельзя повторно подать заявку",
+  },
+  ER630:{
+    "zh_CN": (data) => `您已被限制，暂时不能添加好友，请${data}后再试`,
+    "en_US": (data) => `You have been restricted, you cannot add friends temporarily, please try again after ${data}`,
+    "zh_TW": (data) => `您已被限制，暫時不能添加好友，請${data}後再試`,
+    "ru": (data) => `Вы были ограничены, вы не можете добавлять друзей временно, пожалуйста, попробуйте снова через ${data}`,
+    render: function(str,data) {
+      // 提取数字
+      const time = formatTimeDiff(data);
+      const language = localStorage.getItem("language") || "zh_CN";
+      return this[language](time);
+    },
   }
 }
 const useI18nPath = (currentPath) => {
@@ -103,10 +117,10 @@ const useI18nPath = (currentPath) => {
   };
   const language = localStorage.getItem("language") || "zh_CN";
   // 自定义翻译格式，根据接口code，返回不同的翻译
-  const code2Translate = (code,str) => {
+  const code2Translate = (code,str,data) => {
     if(code2TranslateConfig[code]){
       if(code2TranslateConfig[code].render){
-        return code2TranslateConfig[code].render(str)
+        return code2TranslateConfig[code].render(str,data)
       }
       return code2TranslateConfig[code][language]
     }

@@ -115,7 +115,7 @@ export default {
           changeFriendTagFailed: "Failed to change friend tag",
           changeFriendTagSuccess: "Friend tag changed successfully",
         },
-        chatList:{
+        chatList: {
           unreadMsg: `unread messages`,
           newMsg: `new messages`,
           systemNoticeAllRead: "All read",
@@ -265,6 +265,9 @@ export default {
             //System notice
             know: "Got it",
           },
+          chatItemOutLink: {
+            unknownReferrer: "Unknown",
+          },
         },
         message: {
           articleHebingMsg: {
@@ -322,6 +325,9 @@ export default {
           voiceHebingMsg: {
             voice: "[Voice]",
           },
+          outLinkHebingMsg: {
+            unknownReferrer: 'Unknown'
+          }
         },
         aboutUsModel: {
           //About SimiTalk popup
@@ -419,11 +425,11 @@ export default {
           deleteSuccess: "Deleted successfully",
           success: "Success",
           failed: "Failed",
-          done:'Done',
-          cutAnnouncement:'cut',
-          pasteAnnouncement:'paste',
-          pasteSuccess:'Paste successful',
-          pasteFailed:'Paste failed'
+          done: 'Done',
+          cutAnnouncement: 'cut',
+          pasteAnnouncement: 'paste',
+          pasteSuccess: 'Paste successful',
+          pasteFailed: 'Paste failed'
         },
         chatItem: {
           //Group messages
@@ -621,9 +627,18 @@ export default {
           forwardSuccess: "Forward successful",
           file: "File",
           outLink: "Out forward message",
+          recentForward: 'Recent forwards',
           recentlyChat: "Recently chatting",
-          preview: "Click image/video to preview",
+          recentForwardDone: 'Done',
+          recentForwardDelete: 'Remove',
+          createChat: 'Create Chat',
+          address: 'Contacts',
+          preview: "Click to preview",
           personalCard: "Personal card",
+          unknownReferrer: 'Unknown',
+          downloadPreview:'Please Download First',
+          voiceCallMsg:'[voice call]',
+          openFileFailed:'Open File Failed',
         },
         friendList: {
           //Friend list
@@ -721,9 +736,9 @@ export default {
           dismissGroup: "Dismiss group chat",
           exitGroup: "Exit group chat",
           groupNameLengthLimit: "Group chat name cannot exceed 36 characters",
-          notReg:'NotReg',
-          deleteGroup:'Delete group chat',
-          deletePeople:'Delete',
+          notReg: 'NotReg',
+          deleteGroup: 'Delete group chat',
+          deletePeople: 'Delete',
           groupManagement: 'Group Management',
           groupCommunity: "Community",
           communityBind: "Bind",
@@ -736,10 +751,10 @@ export default {
           groupSettings: 'Group Management Settings',
           muteManagement: 'Mute Management',
           disbandGroup: 'Disband Group',
-          newInviteGroup:'New Request to Join Group',
-          groupNameNoChange:'Modify group name?',
-          submit:'Modify',
-          cancel:'Cancel',
+          newInviteGroup: 'New Request to Join Group',
+          groupNameNoChange: 'Modify group name?',
+          submit: 'Modify',
+          cancel: 'Cancel',
           createGroup: "Start group chat",
           addFriend: "Add friend",
           communityRevoke: "Revoke binding",
@@ -788,7 +803,6 @@ export default {
           confirm: "Confirm",
           reportReasonTips: "Please fill in the detailed complaint reason (2-1000 characters)",
           submitting: "Submitting...",
-          singleImageLimit: "Only one image can be uploaded",
         },
         SaveFileDialog: {
           title: "Tips",
@@ -922,7 +936,7 @@ export default {
           send: "Send",
           save: "Save",
           startVoiceCall: "Voice Call",
-          netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
+          netWorkTip: 'Current network is unavailable, cannot voice chat, please check network settings and try again',
           tags: "Tags",
           noTag: "No Tags",
         },
@@ -1039,8 +1053,11 @@ export default {
             all: "All Collections",
             noData: "No data",
           },
-          MessageTypes:{
-            ChatItem:{
+          MessageTypes: {
+            ChatItem: {
+              textTitle: "Cloud Collection",
+            },
+            voiceItem:{
               textTitle: "Cloud Collection",
             }
           }
@@ -1083,23 +1100,23 @@ export default {
           exitGroup: "Exit group",
           deleteContact: "Delete contact",
         },
-        authBadge:{
-          officialAuth:'official certification',
+        authBadge: {
+          officialAuth: 'official certification',
         },
         startGroupChat: {
-          search:'Support search by remark, nickname,ID',
-          choseFriend:'Selected group members',
-          cancel:'Cancel',
-          confirm:'Confirm',
-          creatChatSuces:'Create group successfully',
-          creatChatFail:'Create group failed',
-          pleaseSelectFriends:'Please select friends',
+          search: 'Support search by remark, nickname,ID',
+          choseFriend: 'Selected group members',
+          cancel: 'Cancel',
+          confirm: 'Confirm',
+          creatChatSuces: 'Create group successfully',
+          creatChatFail: 'Create group failed',
+          pleaseSelectFriends: 'Please select friends',
         },
         settingWindow: {
           newFriendSetting: {
             friendsAndPrivacy: "Friends & Privacy",
             friendsAndPrivacyDesc: "Friend request verification method",
-            newFriendWelcome: "New Friend Welcome Message",
+            newFriendWelcome: "Auto Reply Setting",
             newFriendWelcomeDesc: "Welcome message sent to new friends",
             manage: "Manage",
           },
@@ -1109,11 +1126,11 @@ export default {
             autoReject: "Auto reject",
           },
         },
-        protocolModal:{
-          groupCurrenPersonNum:'Group members',
-          groupDesc:'Group chat open invitation confirmation, scan code to join is currently not supported',
-          joinGroup:'Join group',
-          addFriend:'Add friend'
+        protocolModal: {
+          groupCurrenPersonNum: 'Group members',
+          groupDesc: 'Group chat open invitation confirmation, scan code to join is currently not supported',
+          joinGroup: 'Join group',
+          addFriend: 'Add friend'
         }
       },
       hook: {
@@ -1260,6 +1277,12 @@ export default {
           saveSuccess: "Save success",
         },
         SetupWindow: {
+          subscriptionNotification: "Subscription Notification",
+          subscriptionNotificationDesc: "Enable to receive notifications for comments and likes",
+          commentNotification: "Comment Notification",
+          commentNotificationDesc: "Push notification when there is a new comment",
+          likeNotification: "Like Notification",
+          likeNotificationDesc: "Push notification when there is a new like",
           set: "Settings",
           tipsVoice: "Notification Sound",
           newMsgVoice: "New message notification sound",
@@ -1526,7 +1549,9 @@ export default {
           title: "Welcome Message Settings",
           addNew: "Add",
           enableWelcome: "Enable New Friend Welcome Message",
-          enableWelcomeDesc: "When enabled, all welcome messages will be automatically sent when a new friend is successfully added",
+          enableWelcomeDesc: "When enabled, you will automatically send your configured content to friends who add you when a new friend is successfully added",
+          enableAutoReply: "Enable Keyword Auto-Reply",
+          enableAutoReplyDesc: "Configure keyword trigger switches for each newly added friend",
           textMessage: "Text Message (No.{index})",
           imageMessage: "Image Message (No.{index})",
           videoMessage: "Video Message (No.{index})",
@@ -1552,6 +1577,33 @@ export default {
           copySuccess: "Copy successful",
           copyFailed: "Copy failed",
           noContentTips: "No auto reply content, add welcome message now!",
+          welcomeTab: "Welcome Message",
+          keywordTab: "Keyword Reply",
+          ruleName: "Rule Name",
+          keyword: "Keyword",
+          replyContent: "Reply Content",
+          addRule: "Add Rule",
+          textReply: "Text",
+          imageReply: "Image",
+          videoReply: "Video",
+          selectImage: "Select Image",
+          selectVideo: "Select Video",
+          reSelect: "Reselect",
+          confirmDeleteRule: "Are you sure you want to delete this keyword reply rule?",
+          noKeywordContentTips: "No keyword reply rules yet, add them now!",
+          delete: "Delete",
+          autoReplyEnabled: "Keyword auto-reply enabled",
+          autoReplyDisabled: "Keyword auto-reply disabled",
+          enabledMessages: "Enabled Messages",
+          disabledMessages: "Disabled Messages",
+          ruleNameNotEmpty: "Rule name cannot be empty",
+          keywordNotEmpty: "Keyword cannot be empty",
+          replyContentNotEmpty: "Reply content cannot be empty",
+          ruleExist: "Keyword already exists",
+          unCheckConfirm: "New version welcome message function will no longer publish multiple welcome messages at once after saving",
+          replyImageNotEmpty: "Reply image cannot be empty",
+          replyVideoNotEmpty: "Reply video cannot be empty",
+          maxLimitReached: "Limit reached, maximum 50 items allowed",
         },
         communityList: {
           title: "Select Community",
@@ -1570,6 +1622,7 @@ export default {
           chatMessages: "Chat history between {friendName} and {userName}",
           groupChatMessages: "Group chat history",
           collectFailed: "Collection failed",
+          voiceCall: "Voice call record",
         },
       },
       utils: {
@@ -1614,6 +1667,9 @@ export default {
         "Your account has been logged in on other devices, if you are not the person who logged in, please change your password!",
       logoutWarnTitle: "Warning",
       logoutWarnConfirm: "Confirm",
+      day: "Day",
+      hour: "Hour",
+      minute: "Minute",
     },
   },
 };

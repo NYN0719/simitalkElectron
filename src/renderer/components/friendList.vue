@@ -184,6 +184,7 @@ const selectFriend = async (item) => {
 
   const obj = JSON.parse(JSON.stringify(item));
   selectedfriend.value = item;
+
   setState(obj, "selectedfriend");
 
   if(!selectedfriend.value.userId) return;
@@ -272,13 +273,25 @@ async function editMarkName() {
   await nextTick();
   markNameInputRef.value?.focus();
 }
+const handleBlur = async () => {
+  await nextTick();
+  setTimeout(()=>{
+    inputMarkName.value = false;
+  },100)
+}
 //更新好友备注
-const updateFriendMarkName = async () => {
+const updateFriendMarkName = async (event) => {
+  if (event.isComposing) {
+    return;
+  }
   const global = await getState();
+  const { markName,userNick} = selectedfriend.value
+  const userMarkName = selectFriendMarkName.value?selectFriendMarkName.value:userNick?userNick:''
+
   const reData = {
     userId: global.userInfo.id,
     friendUserId: selectedfriend.value.userId,
-    friendMarkName: selectedfriend.value.markName,
+    friendMarkName: userMarkName,
   };
   await useAsyncData("userUpdateFriendMarkName", reData);
   inputMarkName.value = false;
@@ -289,14 +302,16 @@ const updateFriendMarkName = async () => {
   friendList.value = userFiendListObj.content.data;
   ipcRenderer.send("createFriendTables", userFiendListObj?.content.data);
   // 更新 selectedfriend 的状态
+  selectedfriend.value.markName = userMarkName
+
   const updatedSelectedFriend = {
-    ...selectedfriend.value,
-    markName: selectedfriend.value.markName, // 更新备注名称
+    ...JSON.parse(JSON.stringify(selectedfriend.value)),
+    markName: userMarkName, // 更新备注名称
   };
   setState(updatedSelectedFriend, "selectedfriend"); // 存储更新后的 selectedfriend
   sessionList.value.forEach((ele) => {
     if (selectedfriend.value.userId == ele.thirdID) {
-      ele.sessionName = selectedfriend.value.markName;
+      ele.sessionName = userMarkName;
       chatStore.setNowSession(ele);
     }
   });
@@ -757,6 +772,29 @@ const getLabelNames = (labels) => {
   }
   return labelNames;
 };
+const selectFriendMarkName = ref('')
+const handleEditNickNameClick = () => {
+  if(!inputMarkName.value){
+    inputMarkName.value = true;
+    selectFriendMarkName.value = selectedfriend.value.markName || selectedfriend.value.userNick 
+  }
+};
+
+// 点击头像预览
+const handleAvatarClick = () => {
+  if (!selectedfriend.value.userHeadUrl) return;
+  
+  // 使用聊天中的图片预览组件
+  window.electron.ipcRenderer.send('open-media-preview', {
+    module: 'userCard',
+    files: [selectedfriend.value.userHeadUrl],
+    type: 'image',
+    nowSession: {
+      thirdID: selectedfriend.value.userId,
+      thirdType: 0,
+    },
+  });
+};
 
 onMounted(() => {
   ipcRenderer.on("refreshAddressBook", refreshAddressBook);
@@ -908,6 +946,7 @@ onUnmounted(() => {
               class="img-info-header"
               :url="selectedfriend.userHeadUrl"
               :name="`user-${selectedfriend.userId}`"
+              @click="handleAvatarClick"
             />
             <div class="friend-info-box">
               <div class="friend-info-box-top">
@@ -953,21 +992,21 @@ onUnmounted(() => {
           </li>
           <li
             style="align-items: center"
-            @click="!inputMarkName && (inputMarkName = true)"
             :style="{ cursor: inputMarkName ? 'default' : 'pointer' }"
           >
-            <p class="friend-info-title">{{ getI18nPath("remark") }}</p>
+            <p class="friend-info-title"  >{{ getI18nPath("remark") }}</p>
             <el-input
-              v-model="selectedfriend.markName"
+              v-model="selectFriendMarkName"
               :placeholder="getI18nPath('inputRemark')"
               class="remark-input"
               v-if="inputMarkName"
-              @blur="updateFriendMarkName"
+              @blur="handleBlur"
               @input="handleInput"
+              @keydown.enter="updateFriendMarkName"
               ref="markNameInputRef"
               @click.stop
             />
-            <p class="friend-info-value" v-else>
+            <p class="friend-info-value mark-value" v-else @click="handleEditNickNameClick">
               <span v-if="selectedfriend.markName">{{
                 selectedfriend.markName
               }}</span>
@@ -977,13 +1016,13 @@ onUnmounted(() => {
               size="16"
               v-show="!inputMarkName"
               style="margin-left: auto; cursor: pointer"
+              @click="handleEditNickNameClick"
               ><Edit
             /></el-icon>
             <div
               class="updateBtn"
-              @mousedown.prevent="updateFriendMarkName"
               v-show="inputMarkName"
-              @click.stop
+              @click="updateFriendMarkName"
             >
               {{ getI18nPath("save") }}
             </div>
@@ -1018,7 +1057,7 @@ onUnmounted(() => {
           </li>
           <li @click="startVoiceCall">
             <img
-              src="../assets/images/svg/call.svg"
+              src="../assets/images/svg/call.png"
               alt=""
               class="icon-operating"
             />
@@ -1366,6 +1405,12 @@ onUnmounted(() => {
             border-radius: 16px;
             flex-shrink: 0;
             object-fit: cover;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+            
+            &:hover {
+              opacity: 0.8;
+            }
           }
           .friend-info-box {
             display: flex;
@@ -1423,6 +1468,9 @@ onUnmounted(() => {
               overflow: hidden;
               text-overflow: ellipsis;
             }
+          }
+          .mark-value{
+            flex:1
           }
           .updateBtn {
             color: #3d8af5;

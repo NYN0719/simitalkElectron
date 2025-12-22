@@ -1,7 +1,7 @@
 appId: com.simitalk-global.app
 afterSign: ./scripts/notarize.js
 productName: SimiTalk
-buildVersion: 1.0.8
+buildVersion: 1.0.10
 directories:
   buildResources: build
 files:
@@ -25,6 +25,7 @@ nsis:
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
   oneClick: false
+  perMachine: true
   allowToChangeInstallationDirectory: true
   include: build/installer-global.nsh
 mac:

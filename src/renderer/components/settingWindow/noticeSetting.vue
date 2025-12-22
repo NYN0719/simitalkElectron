@@ -73,6 +73,62 @@
         </button>
       </div>
     </div>
+    <!-- 订阅通知 -->
+    <div class="setting-group subscription-setting">
+      <!-- 订阅通知父开关 -->
+      <div class="setting-item subscription-parent">
+        <div class="setting-info">
+          <span class="setting-label">
+            {{ getI18nPath("subscriptionNotification") }}
+          </span>
+          <span class="setting-desc">
+            {{ getI18nPath("subscriptionNotificationDesc") }}
+          </span>
+        </div>
+        <el-switch
+          v-model="subscriptionEnabled"
+          @change="handleSubscriptionChange"
+          class="setting-control"
+        />
+      </div>
+      <div class="subscription-setting-divider"></div>
+      <!-- 子开关容器 -->
+      <div class="subscription-children">
+        <!-- 评论通知子开关 -->
+        <div class="setting-item child-setting-item">
+          <div class="setting-info">
+            <span class="setting-label">
+              {{ getI18nPath("commentNotification") }}
+            </span>
+            <span class="setting-desc">
+              {{ getI18nPath("commentNotificationDesc") }}
+            </span>
+          </div>
+          <el-switch
+            v-model="commentNotification"
+            @change="handleCommentNotificationChange"
+            class="setting-control"
+          />
+        </div>
+
+        <!-- 点赞通知子开关 -->
+        <div class="setting-item child-setting-item">
+          <div class="setting-info">
+            <span class="setting-label">
+              {{ getI18nPath("likeNotification") }}
+            </span>
+            <span class="setting-desc">
+              {{ getI18nPath("likeNotificationDesc") }}
+            </span>
+          </div>
+          <el-switch
+            v-model="likeNotification"
+            @change="handleLikeNotificationChange"
+            class="setting-control"
+          />
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -80,11 +136,16 @@
 import { ref, onMounted, computed } from "vue";
 import { getState, setState } from "@/store";
 import useI18nPath from "@/hook/useI18n";
+import { useAsyncData } from "@/api";
 
 const { getI18nPath } = useI18nPath('message.renderer.views.SetupWindow');
 const notificationSound = ref(false);
-
 const notificationDetail = ref(1);
+
+// 订阅通知相关状态
+const subscriptionEnabled = ref(false);
+const commentNotification = ref(false);
+const likeNotification = ref(false);
 
 // 检查是否为 macOS
 const isMacOS = computed(() => {
@@ -145,11 +206,44 @@ const getDetailSetting = async () => {
   notificationDetail.value = state.notificationDetail !== undefined ? state.notificationDetail : 1;
 };
 
+// 处理订阅通知父开关
+const handleSubscriptionChange = async (value) => {
+  const params = { flag: value ? 1 : 0 };
+  await useAsyncData('setMasterSwitch', params);
+  getSubscriptionSettings();
+};
+
+// 处理评论通知开关
+const handleCommentNotificationChange = async (value) => {
+  const params = { flag: value ? 1 : 0 };
+  await useAsyncData('setCommentNotice', params);
+  getSubscriptionSettings();
+};
+
+// 处理点赞通知开关
+const handleLikeNotificationChange = async (value) => {
+  const params = { flag: value ? 1 : 0 };
+  await useAsyncData('setLikeNotice', params);
+  getSubscriptionSettings();
+};
+
+// 获取订阅通知设置
+const getSubscriptionSettings = async () => {
+  const res = await useAsyncData('getUserConfig', {});
+  if (res && res.resultCode=='200') {
+    const noticeConfig = res.content.data;
+    subscriptionEnabled.value = noticeConfig.masterSwitch == 1 ? true : false;
+    commentNotification.value = noticeConfig.commentNoticeSwitch == 1 ? true : false;
+    likeNotification.value = noticeConfig.likeNoticeSwitch == 1 ? true : false;
+  }
+};
+
 // 初始化所有设置
 const initSettings = async () => {
   await Promise.all([
     getSoundSetting(),
-    getDetailSetting()
+    getDetailSetting(),
+    getSubscriptionSettings()
   ]);
 };
 
@@ -261,6 +355,47 @@ onMounted(() => {
       transition: all 0.2s;
       font-weight: 500;
     }
+
+    
+  }
+}
+
+// 订阅通知区域样式
+.subscription-setting {
+  margin-bottom: 20px;
+  margin-top: 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+  &:hover{
+     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+  .setting-item {
+    box-shadow: none;
+    &:hover {
+      box-shadow: none;
+    }
+  }
+  .child-setting-item {
+    padding: 12px 20px;
+    margin-bottom: 0;
+  }
+  .subscription-parent {
+    box-shadow: none;
+    margin-bottom: 0;
+    padding: 20px 20px 12px;
+  }
+  .subscription-setting-divider{
+    height: 1px;
+    background: #e8e8e8;
+    margin: 4px auto;
+    width: calc(100% - 40px);
+  }
+  .subscription-children {
+    margin-bottom: 10px;
   }
 }
 </style>

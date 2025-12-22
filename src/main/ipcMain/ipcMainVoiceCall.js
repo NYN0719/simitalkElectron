@@ -352,7 +352,8 @@ export async function handleVoiceCallMessage(message) {
                 return;
             }
 
-            const isSelfMsg = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
+            const prefix = import.meta.env.VITE_ENVIRMENT_NAME === "development" ? `simiTest` : `simi`;
+            const isSelfMsg = message.messageBody.channelName.split("-")[0].replace(prefix, '') == userInfo.id;
             if (isSelfMsg) {
                 return;
             }

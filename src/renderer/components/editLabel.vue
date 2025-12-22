@@ -141,6 +141,6 @@ const initLabels = async () => {
 
 <style>
 .edit-label-popover{
-    z-index: 3100!important; 
+    z-index: 13100!important; 
 }
 </style>

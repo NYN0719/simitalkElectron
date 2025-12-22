@@ -11,6 +11,8 @@
 import { ref, computed } from "vue";
 import CollectCard from "../collectCard.vue";
 const { ipcRenderer } = window.electron;
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   item: {
     type: Object,
@@ -29,7 +31,7 @@ const handleVoiceClick = () => {
   // 打开新的聊天预览窗口
   ipcRenderer.send("open-chat-preview-window", {
     chatId: props.item.id,
-    title: props.item.fileName,
+    title: getI18nPath('textTitle') 
   });
 };
 

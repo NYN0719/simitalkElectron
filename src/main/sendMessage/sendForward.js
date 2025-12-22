@@ -130,6 +130,10 @@ async function sendMergedForward(data) {
     } else if(quoteData && typeof quoteData === 'object' && quoteData !== null) {
       // 如果 quoteData 已经是对象，直接设置 revoked
       quoteData.revoked = item?.revoked??false
+      // 兼容移动端
+      if(quoteData.text&&Array.isArray(quoteData.text)&&item.quotedMsgInfo){
+        quoteData.text = item.quotedMsgInfo.msgContent
+      }
     } else {
       // 如果 quoteData 为空或无效，初始化为空对象
       quoteData = {}

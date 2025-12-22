@@ -55,11 +55,19 @@ class I18nMissingChecker {
    * 移除代码中的注释内容
    */
   removeComments(content) {
-    // 移除单行注释 //
-    let result = content.replace(/\/\/.*$/gm, '');
+    let result = content;
     
-    // 移除多行注释 /* */
-    result = result.replace(/\/\*[\s\S]*?\*\//g, '');
+    // 1. 先移除单行注释 // (但保留 http:// 和 https://)
+    result = result.replace(/([^:])\/\/.*$/gm, '$1');
+    
+    // 2. 移除多行注释 /* */ (使用更精确的匹配，避免匹配 <style> 标签中的注释)
+    // 只在 <script> 标签内移除注释
+    const scriptTagRegex = /<script[^>]*>([\s\S]*?)<\/script>/gi;
+    result = result.replace(scriptTagRegex, (match, scriptContent) => {
+      // 在 script 标签内容中移除多行注释
+      const cleanedScript = scriptContent.replace(/\/\*[\s\S]*?\*\//g, '');
+      return match.replace(scriptContent, cleanedScript);
+    });
     
     return result;
   }
@@ -75,8 +83,9 @@ class I18nMissingChecker {
       const contentWithoutComments = this.removeComments(content);
       
       // 查找 useI18nPath 的调用，检查参数
-      const useI18nPathMatch = contentWithoutComments.match(/useI18nPath\(['"`]?([^'"`\s\)]+)['"`]?\)/);
-      const useI18nPathParam = useI18nPathMatch ? useI18nPathMatch[1] : null;
+      // 支持: useI18nPath(__I18N_PATH__) 或 useI18nPath('param') 或 useI18nPath("param")
+      const useI18nPathMatch = contentWithoutComments.match(/useI18nPath\((['"`]?)([^'"`\)]+)\1\)/);
+      const useI18nPathParam = useI18nPathMatch ? useI18nPathMatch[2] : null;
       
       // 检查参数是否是 __I18N_PATH__
       const isDynamicPath = useI18nPathParam === '__I18N_PATH__';
@@ -133,8 +142,9 @@ class I18nMissingChecker {
       const contentWithoutComments = this.removeComments(content);
       
       // 查找 useI18nPath 的调用，检查参数
-      const useI18nPathMatch = contentWithoutComments.match(/useI18nPath\(['"`]?([^'"`\s\)]+)['"`]?\)/);
-      const useI18nPathParam = useI18nPathMatch ? useI18nPathMatch[1] : null;
+      // 支持: useI18nPath(__I18N_PATH__) 或 useI18nPath('param') 或 useI18nPath("param")
+      const useI18nPathMatch = contentWithoutComments.match(/useI18nPath\((['"`]?)([^'"`\)]+)\1\)/);
+      const useI18nPathParam = useI18nPathMatch ? useI18nPathMatch[2] : null;
       const isDynamicPath = useI18nPathParam === '__I18N_PATH__';
       
       const keysFound = this.parseVueFileForKeys(fullPath);

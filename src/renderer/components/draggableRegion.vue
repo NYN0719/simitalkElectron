@@ -18,6 +18,7 @@ import { getFriendListAndGroupList,getGroupList } from "@/common/utils/init";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import notificationList from "@/components/notificationList.vue";
+import NotificationDrawer from "@/components/notificationDrawer.vue";
 import EditProfile from "./editProfile.vue";
 import aboutUsModel from "./aboutUsModel.vue";
 import setingUp from "./setUp.vue";
@@ -26,7 +27,6 @@ import CommonAvatarImage from "./commonAvatarImage.vue";
 const { ipcRenderer } = window.electron;
 
 const menuRef = ref(null);
-
 
 watch(
   () => eventBus.callB,
@@ -64,6 +64,7 @@ const toggleNav = (ind) => {
   chatStore.setNavInd(ind);
   chatStore.getChaList({ thirdID: nowSession.value.thirdID, isFirst: true });
   chatStore.clearUnreadInfo(nowSession.value.thirdID);
+  closeNoticeDrawer();
   if (ind == 2) {
     getFriendListAndGroupList();
     setState({}, "selectedfriend");
@@ -111,6 +112,17 @@ const openCommunityManagement = async () => {
 const friendReqNum = computed(() => {
   return ref(chatStore.friendRequestNum).value;
 });
+
+// 通知抽屉
+const showNoticeDrawer = ref(false);
+const hasUnreadNotice = ref(false); // 是否有未读订阅通知
+const openNoticeDrawer = () => {
+  showNoticeDrawer.value = !showNoticeDrawer.value;
+};
+const closeNoticeDrawer = () => {
+  showNoticeDrawer.value = false;
+};
+
 
 // 获取用户个人信息
 const userInfo = ref({});
@@ -262,9 +274,28 @@ onMounted(() => {
     setState({}, "selectedfriend");
     setState(false, "sessionListFoldStatus");
   });
+
+  // 监听订阅通知消息
+  ipcRenderer.on('subscription-notice', (event, message) => {
+    console.log('收到订阅通知:', message);
+    if (message.messageType === 1) {
+      // 有新的未读订阅消息
+      hasUnreadNotice.value = true;
+    } else if (message.messageType === 2) {
+      // 消息都已读
+      hasUnreadNotice.value = false;
+    }
+  });
 });
 const getIconUrl = (activeIcon, inactiveIcon, index) => {
   if(navInd.value == index){
+    return new URL(`../assets/images/${activeIcon}`, import.meta.url).href;
+  }else{
+    return new URL(`../assets/images/${inactiveIcon}`, import.meta.url).href;
+  }
+}
+const getNoticeIconUrl = (activeIcon, inactiveIcon) => {
+  if(showNoticeDrawer.value){
     return new URL(`../assets/images/${activeIcon}`, import.meta.url).href;
   }else{
     return new URL(`../assets/images/${inactiveIcon}`, import.meta.url).href;
@@ -274,6 +305,7 @@ onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
   // 清理 IPC 监听器
   ipcRenderer.removeAllListeners('execute-logout');
+  ipcRenderer.removeAllListeners('subscription-notice');
 });
 </script>
 <template>
@@ -300,6 +332,16 @@ onBeforeUnmount(() => {
           class="icon-nav"
           @click="navInd === 2?'':toggleNav(2)"
         />
+      </li>
+      <!-- 通知 -->
+      <li>
+        <img
+          :src="getNoticeIconUrl('notice-active.png', 'notice.png')"
+          alt=""
+          class="icon-nav"
+          @click.stop="openNoticeDrawer"
+        />
+        <span class="notice-dot" v-if="hasUnreadNotice"></span>
       </li>
       <li>
         <img
@@ -357,6 +399,10 @@ onBeforeUnmount(() => {
       v-model:setUpModelShow="setUpModelShow"></setingUp>
     </div>
 
+    <NotificationDrawer
+      v-model="showNoticeDrawer"
+      @close="closeNoticeDrawer"
+    />
    
     <!-- 搜索并添加好友弹窗 -->
   </div>
@@ -416,6 +462,16 @@ onBeforeUnmount(() => {
         font-size: calc(var(--global-font-size) * 0.625);
         text-align: center;
         line-height: 16px;
+        transform: translate(50%, -50%);
+      }
+      .notice-dot {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #ff0000;
         transform: translate(50%, -50%);
       }
     }

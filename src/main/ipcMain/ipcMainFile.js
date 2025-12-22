@@ -127,14 +127,30 @@ ipcMain.on(`pause-upload-file`, async (event, data) => {
     console.log("暂停上传");
     fileSliceUploaderMap.get(clientMsgID).cancelOrPause();
   } else {
-    console.error("暂停上传上传失败");
-    // myWindow.webContents.send("update-message-state", {
-    //   clientMsgID: clientMsgID,
-    //   fileState: 0, // 0表示未上传状态
-    //   percentage: 0,
-    //   thirdID: thirdID,
-    //   thirdType: thirdType,
-    // });
+    console.log("上传实例不存在（可能是应用重启后），直接更新状态为暂停");
+    // 应用重启后，上传实例不存在，直接更新数据库状态为暂停
+    try {
+      const msgContentString = data.msgContent;
+      const msgContent = JSON.parse(msgContentString);
+      msgContent.fileState = 2; // 设置为暂停状态
+      data.msgContent = JSON.stringify(msgContent);
+      
+      updateDataChat({
+        thirdID: thirdID,
+        clientMsgID: clientMsgID,
+        msgContent: data.msgContent,
+        ...data
+      });
+      
+      updateFileToChatOrGroup({
+        thirdID,
+        thirdType,
+        clientMsgID,
+        msgContent: JSON.stringify(msgContent)
+      });
+    } catch (error) {
+      console.error("更新暂停状态失败:", error);
+    }
   }
 });
 /**
@@ -143,7 +159,8 @@ ipcMain.on(`pause-upload-file`, async (event, data) => {
  */
 ipcMain.on(`continue-upload-file`, async (event, data) => {
   const { clientMsgID } = data;
-  const fileSliceUploader = new FileSliceUploader(data.fileURL);
+  // Use localUrl (local file path) instead of fileURL (remote OSS URL)
+  const fileSliceUploader = new FileSliceUploader(data.localUrl || data.fileURL);
   fileSliceUploaderMap.set(clientMsgID, fileSliceUploader);
   fileSliceUploader.resume(data);
 });
@@ -221,6 +238,7 @@ ipcMain.on("pause-down-flie", async (event, arg) => {
       fileSliceDownloaderMap.delete(clientMsgID);
     } else {
       if(isForward){
+        console.log("转发消息下载实例不存在（可能是应用重启后），直接更新状态为暂停");
         // 转发数据
         // 根据originClientMsgID，找到外层的数据，然后更新
         const originMsgs = await getDataFromTable({id:originClientMsgID,sessionID:thirdID})
@@ -231,8 +249,8 @@ ipcMain.on("pause-down-flie", async (event, arg) => {
                 e.originClientMsgID = originClientMsgID
                 if(e._id === clientMsgID){
                     let msgContent = JSON.parse(e.msgContent)
-                    msgContent.fileState = 0
-                    msgContent.percentage = 0
+                    msgContent.fileState = 2 // 设置为暂停状态
+                    // 保持当前进度不变，不重置为0
                     e.msgContent = JSON.stringify(msgContent),
                     e.msgContentJson = msgContent
                 }
@@ -252,12 +270,12 @@ ipcMain.on("pause-down-flie", async (event, arg) => {
             })
          }
       }else{
+        console.log("下载实例不存在（可能是应用重启后），直接更新状态为暂停");
         const msgContentString = arg.msgContent;
         const msgContent = JSON.parse(msgContentString);
-        arg.fileState = 0;
-        arg.percentage = 0;
-        msgContent.fileState = 0;
-        msgContent.percentage = 0;
+        arg.fileState = 2; // 设置为暂停状态
+        msgContent.fileState = 2; // 设置为暂停状态
+        // 保持当前进度不变，不重置为0
         arg.msgContent = JSON.stringify(msgContent);
         updateDataChat({
           thirdID: arg.thirdID,
@@ -272,7 +290,8 @@ ipcMain.on("pause-down-flie", async (event, arg) => {
           msgContent: JSON.stringify(msgContent)
         });
       }
-      throw new Error("下载实例不存在，暂停失败");
+      // 不再抛出错误，因为状态已经正确更新
+      console.log("下载状态已更新为暂停");
     }
   } catch (error) {
     // myWindow.webContents.send("update-download-state", {

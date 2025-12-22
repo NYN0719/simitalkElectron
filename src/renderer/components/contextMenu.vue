@@ -37,7 +37,7 @@ const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
 });
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
 const menuRef = ref(null);
 import useTranslate from "@/hook/useTranslate";
 import { collectMessage, canCollectMessage } from "@/composables/useCollection";
@@ -440,6 +440,9 @@ const showForward = computed(() => {
   // 支持 msgType = 131
   if (msg.msgType === 131) return true;
 
+  // 支持文章消息 msgType = 69 待揭开，社区文章支持被转发
+ // if (msg.msgType === 69) return true;
+
   // 过滤掉不支持的类型
   const unsupportedTypes = [6, 2, 11];
   if (unsupportedTypes.includes(msg.msgType)) return false;
@@ -647,10 +650,6 @@ const addFriendSend = async () => {
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
     createMessage(getI18nPath('sendSuccess'))
-    // ElMessage({
-    //   type: "success",
-    //   message: "已发送",
-    // });
     sendMessage({
       messageType: 21,
       targetID: chatItemObj.value.userId,
@@ -658,11 +657,7 @@ const addFriendSend = async () => {
     });
     sendMoudleType.value = false;
   } else {
-    createMessage(userAddFriendObj.resultDesc)
-    // ElMessage({
-    //   type: "error",
-    //   message: userAddFriendObj.resultDesc,
-    // });
+    createMessage(code2Translate(userAddFriendObj.resultCode,userAddFriendObj.resultDesc,userAddFriendObj.content.data))
   }
 };
 const multiSelect = () => {

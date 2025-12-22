@@ -10,7 +10,7 @@
           {{ chatItem.contentPreview || chatItem.content }}
         </p>
         <img
-          src="@/assets/images/img_article.png"
+          :src="articleImage"
           alt=""
           class="article-img"
         />
@@ -32,6 +32,8 @@
 import { computed } from "vue";
 import { createMessage } from "@/common/plugins/globalMessage";
 import useI18nPath from "@/hook/useI18n";
+import simitalkImg from '@/assets/images/simitalk.png';
+
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
@@ -44,7 +46,6 @@ const props = defineProps({
   }
 });
 
-
 // 处理文章点击
 const handleArticleClick = () => {
   if (props.multiSelect) {
@@ -52,6 +53,14 @@ const handleArticleClick = () => {
   }
   return tostClick();
 };
+
+// 计算文章图片
+const articleImage = computed(() => {
+  if (props.chatItem.thumbnailImagesPreview && props.chatItem.thumbnailImagesPreview.length > 0) {
+    return props.chatItem.thumbnailImagesPreview[0];
+  }
+  return simitalkImg;
+});
 
 const parsedData = computed(() => {
   // 调试：打印原始数据
@@ -94,7 +103,7 @@ const tostClick = () => {
   justify-content: center;
   cursor: pointer;
   max-width: 220px;
-  min-width: 180px;
+  min-width: 220px;
 
   .article-info {
     display: flex;
@@ -103,7 +112,7 @@ const tostClick = () => {
     width: 100%;
 
     .article-preview {
-      min-width: 120px;
+      // min-width: 120px;
       max-width: 160px;
       height: 48px;
       font-size: var(--global-font-size);
@@ -137,7 +146,7 @@ const tostClick = () => {
     .article-userheader {
       width: 16px;
       height: 16px;
-      border-radius: 50%;
+      border-radius: 12px;
     }
 
     .article-username {
