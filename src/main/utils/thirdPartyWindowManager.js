@@ -146,12 +146,16 @@ class ThirdPartyWindowManager {
       return;
     }
 
-    // 获取新的模式
+    // 获取新的模式（登录后应该是 'normal'）
     const mode = await this.getCommunityMode();
 
+    // 构建新的URL
     const newUrl = await this.buildCommunityUrl(mode, options);
 
-    windowManager.createWindow(windowKey, this.getWindowOptions("community"), "", {}, newUrl);
+    // 刷新窗口内容，加载新的URL
+    window.loadURL(newUrl);
+    
+    console.log(`✅ 社区窗口已更新为 ${mode} 模式，URL: ${newUrl}`);
   }
 
   /**
