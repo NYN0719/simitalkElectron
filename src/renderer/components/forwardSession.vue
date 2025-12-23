@@ -8,7 +8,7 @@
       :show-close="false"
       @close="cancle"
     >
-      <div class="content">
+      <div class="content" id="forwardDialog">
         <div class="contentFrientList" v-loading="pageLoading">
           <el-input
             ref="searchInputRef"
@@ -260,6 +260,7 @@
           getI18nPath("cancel")
         }}</el-button>
         <el-button
+          id="forwardConfirmBtn"
           type="primary"
           @click="submit"
           :loading="loading"

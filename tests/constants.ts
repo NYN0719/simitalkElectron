@@ -47,14 +47,17 @@ export const SELECTORS = {
     CHAT_ITEM: '.chat-item',
     MESSAGE_ITEM: '.message-item, .chat-item'
   },
+  SESSION:{
+    CURRENT_SESSION: '.main-box-top-title'
+  },
   // 转发相关
   FORWARD: {
     CONTEXT_MENU: '.context-menu',
-    MENU_ITEM: '.menu-item',
-    FORWARD_DIALOG: '.forward-session-dialog, .forward-dialog',
-    CONTACT_LIST: '.forward-contact-list, .session-list',
-    CONTACT_ITEM: '.session-item, .contact-item',
-    CONFIRM_BTN: '.forward-confirm-btn, .btn-confirm, button',
+    MENU_ITEM: 'li',
+    FORWARD_DIALOG: '#forwardDialog',
+    CONTACT_LIST: '.frientListArr',
+    CONTACT_ITEM: '.contentListItem',
+    CONFIRM_BTN: '#forwardConfirmBtn',
     MERGED_FORWARD_MSG: '.merged-forward-message, .hebing-message'
   }
 };

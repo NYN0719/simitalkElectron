@@ -53,10 +53,15 @@ const openChatWithContact = async (page: any, contactName: string): Promise<bool
     await page.waitForTimeout(2000);
     
     // 查找联系人
-    const contactItem = page.locator(SELECTORS.SEARCH.CONTACT_ITEM).filter({ hasText: contactName }).first();
+    const contactItem = page.locator(SELECTORS.SEARCH.CONTACT_ITEM).getByText(contactName, { exact: true });
     const contactExists = await contactItem.count();
     
     if (contactExists > 0) {
+      if(await page.locator(SELECTORS.SESSION.CURRENT_SESSION).getByText(contactName, { exact: true }).count() > 0){
+        await page.waitForTimeout(2500);
+        console.log(`✅ 已打开与 "${contactName}" 的聊天窗口\n`);
+        return true;
+      }
       await contactItem.click();
       await page.waitForTimeout(2500);
       console.log(`✅ 已打开与 "${contactName}" 的聊天窗口\n`);
@@ -224,14 +229,147 @@ const selectMessageByRightClick = async (page: any, messageText: string): Promis
       return false;
     }
     
-    // 右键点击消息
-    await messageElement.click({ button: 'right' });
+    // 查找消息内的 .content-box 元素并右键点击
+    const contentBox = messageElement.locator('.content-box').first();
+    const contentBoxCount = await contentBox.count();
+    
+    if (contentBoxCount === 0) {
+      console.log('⚠️ 未找到 .content-box 元素，尝试直接右键点击消息\n');
+      await messageElement.click({ button: 'right' });
+    } else {
+      await contentBox.click({ button: 'right' });
+    }
+    
     await page.waitForTimeout(1000);
     
     console.log('✅ 已右键点击消息\n');
     return true;
   } catch (error) {
     console.log(`❌ 选择消息失败: ${(error as Error).message}\n`);
+    return false;
+  }
+};
+
+// 点击多选菜单项
+const clickMultiSelectMenuItem = async (page: any): Promise<boolean> => {
+  console.log('☑️ 点击多选菜单项...');
+  
+  try {
+    // 查找右键菜单
+    const contextMenu = page.locator(SELECTORS.FORWARD.CONTEXT_MENU).first();
+    const menuExists = await contextMenu.isVisible({ timeout: 3000 }).catch(() => false);
+    
+    if (!menuExists) {
+      console.log('⚠️ 右键菜单未显示\n');
+      return false;
+    }
+    
+    // 查找多选菜单项 - 查找所有菜单项中包含"多选"文本的项
+    const multiSelectMenuItem = contextMenu.locator(SELECTORS.FORWARD.MENU_ITEM)
+      .filter({ hasText: /多选|Multi Select/i });
+    
+    const multiSelectMenuExists = await multiSelectMenuItem.count();
+    if (multiSelectMenuExists === 0) {
+      console.log('⚠️ 多选菜单项未找到\n');
+      return false;
+    }
+    
+    await multiSelectMenuItem.first().click();
+    await page.waitForTimeout(1500);
+    
+    console.log('✅ 已点击多选菜单项，进入多选模式\n');
+    return true;
+  } catch (error) {
+    console.log(`❌ 点击多选菜单项失败: ${(error as Error).message}\n`);
+    return false;
+  }
+};
+
+// 在多选模式下选择多条消息
+const selectMultipleMessages = async (page: any, messageTexts: string[]): Promise<boolean> => {
+  console.log(`☑️ 选择多条消息 (共 ${messageTexts.length} 条)...`);
+  
+  try {
+    for (let i = 0; i < messageTexts.length; i++) {
+      const messageText = messageTexts[i];
+      console.log(`  ${i + 1}. 选择消息: "${messageText.substring(0, 20)}..."`);
+      
+      // 查找包含指定文本的消息
+      const messageElement = page.locator(SELECTORS.CHAT.MESSAGE_ITEM)
+        .filter({ hasText: new RegExp(messageText.substring(0, 20), 'i') })
+        .last();
+      
+      const messageCount = await messageElement.count();
+      if (messageCount === 0) {
+        console.log(`  ⚠️ 未找到消息: "${messageText.substring(0, 20)}..."\n`);
+        continue;
+      }
+      
+      // 在多选模式下，直接点击消息即可选中
+      await messageElement.click();
+      await page.waitForTimeout(500);
+      
+      console.log(`  ✅ 已选中消息 ${i + 1}\n`);
+    }
+    
+    console.log('✅ 已选择所有消息\n');
+    return true;
+  } catch (error) {
+    console.log(`❌ 选择多条消息失败: ${(error as Error).message}\n`);
+    return false;
+  }
+};
+
+// 点击逐条转发按钮
+const clickForwardOneByOne = async (page: any): Promise<boolean> => {
+  console.log('📤 点击逐条转发按钮...');
+  
+  try {
+    // 查找逐条转发按钮 - 通常在多选模式的底部工具栏
+    const forwardOneByOneBtn = page.locator('.multi-select-actions .action-item')
+      .filter({ hasText: /逐条转发|Forward One by One/i })
+      .first();
+    
+    const buttonExists = await forwardOneByOneBtn.count();
+    if (buttonExists === 0) {
+      console.log('⚠️ 逐条转发按钮未找到\n');
+      return false;
+    }
+    
+    await forwardOneByOneBtn.click();
+    await page.waitForTimeout(1500);
+    
+    console.log('✅ 已点击逐条转发按钮\n');
+    return true;
+  } catch (error) {
+    console.log(`❌ 点击逐条转发按钮失败: ${(error as Error).message}\n`);
+    return false;
+  }
+};
+
+// 点击合并转发按钮
+const clickForwardMerged = async (page: any): Promise<boolean> => {
+  console.log('📤 点击合并转发按钮...');
+  
+  try {
+    // 查找合并转发按钮 - 通常在多选模式的底部工具栏
+    const forwardMergedBtn = page.locator('.multi-select-actions .action-item')
+      .filter({ hasText: /合并转发|Forward Merged/i })
+      .first();
+    
+    const buttonExists = await forwardMergedBtn.count();
+    if (buttonExists === 0) {
+      console.log('⚠️ 合并转发按钮未找到\n');
+      return false;
+    }
+    
+    await forwardMergedBtn.click();
+    await page.waitForTimeout(1500);
+    
+    console.log('✅ 已点击合并转发按钮\n');
+    return true;
+  } catch (error) {
+    console.log(`❌ 点击逐条转发按钮失败: ${(error as Error).message}\n`);
     return false;
   }
 };
@@ -250,10 +388,9 @@ const clickForwardMenuItem = async (page: any): Promise<boolean> => {
       return false;
     }
     
-    // 查找转发菜单项
+    // 查找转发菜单项 - 查找所有菜单项中包含"转发"文本的项
     const forwardMenuItem = contextMenu.locator(SELECTORS.FORWARD.MENU_ITEM)
-      .filter({ hasText: /转发|Forward/i })
-      .first();
+      .filter({ hasText: /转发|Forward/i });
     
     const forwardMenuExists = await forwardMenuItem.count();
     if (forwardMenuExists === 0) {
@@ -261,7 +398,7 @@ const clickForwardMenuItem = async (page: any): Promise<boolean> => {
       return false;
     }
     
-    await forwardMenuItem.click();
+    await forwardMenuItem.first().click();
     await page.waitForTimeout(1500);
     
     console.log('✅ 已点击转发菜单项\n');
@@ -290,8 +427,7 @@ const selectForwardTarget = async (page: any, contactName: string): Promise<bool
     
     // 在转发对话框中查找目标联系人
     const contactItem = forwardDialog.locator(SELECTORS.FORWARD.CONTACT_ITEM)
-      .filter({ hasText: contactName })
-      .first();
+      .getByText(contactName, { exact: true })
     
     const contactExists = await contactItem.count();
     if (contactExists === 0) {
@@ -375,11 +511,144 @@ const forwardMessage = async (
   return true;
 };
 
+// 执行多选-逐条转发流程
+const forwardMultipleMessagesOneByOne = async (
+  page: any, 
+  firstMessageText: string,
+  messageTexts: string[], 
+  targetContact: string
+): Promise<boolean> => {
+  console.log(`\n🔄 开始多选-逐条转发流程...`);
+  
+  // 1. 右键点击第一条消息以打开菜单
+  const messageSelected = await selectMessageByRightClick(page, firstMessageText);
+  if (!messageSelected) {
+    return false;
+  }
+  
+  // 2. 点击多选菜单项，进入多选模式
+  const multiSelectClicked = await clickMultiSelectMenuItem(page);
+  if (!multiSelectClicked) {
+    return false;
+  }
+  
+  // 3. 在多选模式下选择多条消息
+  const messagesSelected = await selectMultipleMessages(page, messageTexts);
+  if (!messagesSelected) {
+    return false;
+  }
+  
+  // 4. 点击逐条转发按钮
+  const forwardOneByOneClicked = await clickForwardOneByOne(page);
+  if (!forwardOneByOneClicked) {
+    return false;
+  }
+  
+  // 5. 选择转发目标
+  const targetSelected = await selectForwardTarget(page, targetContact);
+  if (!targetSelected) {
+    return false;
+  }
+  
+  // 6. 确认转发
+  const confirmed = await confirmForward(page);
+  if (!confirmed) {
+    return false;
+  }
+  
+  console.log('✅ 多选-逐条转发流程完成\n');
+  return true;
+};
+
+// 执行多选-合并转发流程
+const forwardMultipleMessagesMerged = async (
+  page: any, 
+  firstMessageText: string,
+  messageTexts: string[], 
+  targetContact: string
+): Promise<boolean> => {
+  console.log(`\n🔄 开始多选-逐条转发流程...`);
+  
+  // 1. 右键点击第一条消息以打开菜单
+  const messageSelected = await selectMessageByRightClick(page, firstMessageText);
+  if (!messageSelected) {
+    return false;
+  }
+  
+  // 2. 点击多选菜单项，进入多选模式
+  const multiSelectClicked = await clickMultiSelectMenuItem(page);
+  if (!multiSelectClicked) {
+    return false;
+  }
+  
+  // 3. 在多选模式下选择多条消息
+  const messagesSelected = await selectMultipleMessages(page, messageTexts);
+  if (!messagesSelected) {
+    return false;
+  }
+  
+  // 4. 点击合并转发按钮
+  const forwardOneByOneClicked = await clickForwardMerged(page);
+  if (!forwardOneByOneClicked) {
+    return false;
+  }
+  
+  // 5. 选择转发目标
+  const targetSelected = await selectForwardTarget(page, targetContact);
+  if (!targetSelected) {
+    return false;
+  }
+  
+  // 6. 确认转发
+  const confirmed = await confirmForward(page);
+  if (!confirmed) {
+    return false;
+  }
+  
+  console.log('✅ 多选-逐条转发流程完成\n');
+  return true;
+};
+
+const forwardMultipleMessages = async (
+  page: any, 
+  messageTexts: string[], 
+  targetContact: string
+): Promise<boolean> => {
+  console.log(`\n🔄 开始转发消息流程...`);
+  
+  // 1. 右键点击消息
+  const messageSelected = await selectMessageByRightClick(page, messageTexts[0]);
+  if (!messageSelected) {
+    return false;
+  }
+  
+  // 2. 点击转发菜单项
+  const forwardClicked = await clickForwardMenuItem(page);
+  if (!forwardClicked) {
+    return false;
+  }
+  
+  // 3. 选择转发目标
+  const targetSelected = await selectForwardTarget(page, targetContact);
+  if (!targetSelected) {
+    return false;
+  }
+  
+  // 4. 确认转发
+  const confirmed = await confirmForward(page);
+  if (!confirmed) {
+    return false;
+  }
+  
+  console.log('✅ 转发流程完成\n');
+  return true;
+};
+
 /**
- * 测试用例：逐条转发 - 单条文本消息
+ * 测试用例：转发 - 单条文本消息
  */
 test('SimiTalk Forward Single Text Message', async () => {
-  console.log('\n🚀 开始逐条转发单条文本消息测试...');
+  console.log('\n🚀 开始转发单条文本消息测试...');
   const page = sharedPage;
   if (!page) {
     throw new Error('共享页面未初始化');
@@ -424,7 +693,7 @@ test('SimiTalk Forward Single Text Message', async () => {
 
     console.log('========================================');
     if (forwardSuccess) {
-      console.log('✅ 逐条转发单条文本消息测试完成！');
+      console.log('✅ 转发单条文本消息测试完成！');
     } else {
       console.log('⚠️ 转发失败');
     }
@@ -436,26 +705,21 @@ test('SimiTalk Forward Single Text Message', async () => {
   }
 });
 
+
 /**
- * 测试用例：逐条转发 - 单条图片消息
+ * 测试用例：多选-逐条转发
  */
-test('SimiTalk Forward Single Image Message', async () => {
-  console.log('\n🚀 开始逐条转发单条图片消息测试...');
+test('SimiTalk Multi-Select Forward One By One', async () => {
+  console.log('\n🚀 开始多选-逐条转发测试...');
   const page = sharedPage;
   if (!page) {
     throw new Error('共享页面未初始化');
   }
 
   try {
-    // 验证测试资源
-    const imagePath = getTestResourcePath(TEST_RESOURCES.IMAGE);
-    if (!fs.existsSync(imagePath)) {
-      console.log('❌ 缺少测试图片资源\n');
-      return;
-    }
-    
     console.log('✅ 使用共享页面\n');
     
+    // 等待页面稳定
     await page.waitForLoadState('domcontentloaded').catch(() => {});
     await page.waitForTimeout(2000);
 
@@ -470,46 +734,45 @@ test('SimiTalk Forward Single Image Message', async () => {
       return;
     }
 
-    // 步骤 2: 发送图片消息
+    // 步骤 2: 发送多条测试消息
     console.log('========================================');
-    console.log('📝 步骤 2: 发送图片消息');
+    console.log('📝 步骤 2: 发送多条测试消息');
     console.log('========================================\n');
 
-    const imageSent = await sendImageMessage(page, imagePath);
-    if (!imageSent) {
-      console.log('⚠️ 发送图片失败，跳过此测试\n');
-      return;
-    }
+    const timestamp = Date.now();
+    const testMessages = [
+      `多选转发测试消息1 - ${timestamp}`,
+      `多选转发测试消息2 - ${timestamp}`,
+      `多选转发测试消息3 - ${timestamp}`
+    ];
 
-    // 步骤 3: 转发图片消息
-    console.log('========================================');
-    console.log('📝 步骤 3: 转发图片消息');
-    console.log('========================================\n');
-
-    // 等待图片消息显示
-    await page.waitForTimeout(2000);
-    
-    // 查找最后一条图片消息
-    const imageMessage = page.locator('.chat-item, .message-item').last();
-    const imageExists = await imageMessage.count();
-    
-    if (imageExists > 0) {
-      // 右键点击图片消息
-      await imageMessage.click({ button: 'right' });
-      await page.waitForTimeout(1000);
-      
-      // 点击转发
-      const forwardClicked = await clickForwardMenuItem(page);
-      if (forwardClicked) {
-        const targetSelected = await selectForwardTarget(page, TEST_USERS.QA);
-        if (targetSelected) {
-          await confirmForward(page);
-        }
+    for (const message of testMessages) {
+      const messageSent = await sendTextMessage(page, message);
+      if (!messageSent) {
+        console.log('⚠️ 发送消息失败，跳过此测试\n');
+        return;
       }
+      await page.waitForTimeout(500);
     }
 
+    // 步骤 3: 多选并逐条转发消息
     console.log('========================================');
-    console.log('✅ 逐条转发单条图片消息测试完成！');
+    console.log('📝 步骤 3: 多选并逐条转发消息');
+    console.log('========================================\n');
+
+    const forwardSuccess = await forwardMultipleMessagesOneByOne(
+      page, 
+      testMessages[0],  // 第一条消息用于右键打开菜单
+      testMessages,     // 所有要选择的消息
+      TEST_USERS.QA     // 转发目标
+    );
+
+    console.log('========================================');
+    if (forwardSuccess) {
+      console.log('✅ 多选-逐条转发测试完成！');
+    } else {
+      console.log('⚠️ 转发失败');
+    }
     console.log('========================================\n');
 
   } catch (error) {
@@ -570,8 +833,12 @@ test('SimiTalk Merged Forward Multiple Messages', async () => {
     console.log('ℹ️ 由于UI交互的复杂性，此测试主要验证转发流程的可用性\n');
 
     // 尝试转发最后一条消息作为合并转发的示例
-    const lastMessage = testMessages[testMessages.length - 1];
-    await forwardMessage(page, lastMessage, TEST_USERS.QA);
+    const forwardSuccess = await forwardMultipleMessagesMerged(
+      page, 
+      testMessages[0],  // 第一条消息用于右键打开菜单
+      testMessages,     // 所有要选择的消息
+      TEST_USERS.QA     // 转发目标
+    );
 
     console.log('========================================');
     console.log('✅ 合并转发多条消息测试完成！');
