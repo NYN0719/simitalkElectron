@@ -1,13 +1,14 @@
 
-import { Notification, app, nativeImage,systemPreferences } from "electron";
+import { Notification, app, nativeImage, systemPreferences } from "electron";
 import path from "path";
 import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 import { getI18nMainPath } from "./i18n";
 import { MESSAGETYPE } from "../constant";
 import FriendManager from "../SQLite/friendManager";
 import SessionManager from "../SQLite/sessionManager";
-import { getSessionContent,aesDecrypt } from "../utils"
+import { getSessionContent, aesDecrypt } from "../utils"
 import { getState, store } from "../ele-store"
+import { myWindow } from "../index";
 
 /**
  * 系统通知工具类
@@ -84,10 +85,10 @@ class SystemNotification {
             const { userInfo } = getState();
             const isFromSelf = message.sendUserId === userInfo.id || message.userId === userInfo.id || message.friendUserId === userInfo.id;
 
-            if(message.messageType == MESSAGETYPE.NEWFRIEND) {
+            if (message.messageType == MESSAGETYPE.NEWFRIEND) {
                 return;
             }
-            
+
             if (isFromSelf) {
                 return; // 不显示自己发送的消息通知
             }
@@ -107,10 +108,10 @@ class SystemNotification {
                 return;
             }
 
-            
+
             // 获取会话信息和发送者信息
             const { senderName, sessionName, avatar } = await this.extractMessageInfo(message);
-            
+
             // 格式化消息内容
             let formattedContent = "";
             switch (message.messageType) {
@@ -126,22 +127,22 @@ class SystemNotification {
                 case MESSAGETYPE.BANADMIN:
                 case MESSAGETYPE.USERMUTE:
                 case MESSAGETYPE.GROUPAVATAR:
-                
+
                     break
                 case MESSAGETYPE.TEXT:
                     formattedContent = aesDecrypt(message.messageBody.clientMessageId, message.messageBody.clientMessageContent[0]);
                     break;
                 default:
-                    formattedContent = await getSessionContent(message,{});
+                    formattedContent = await getSessionContent(message, {});
             }
 
-            if(!formattedContent) {
+            if (!formattedContent) {
                 return;
             }
 
             // 根据通知详情设置确定通知内容
             const notificationContent = await this.formatNotificationContent(message, senderName, sessionName, formattedContent);
-            
+
             const { title, body } = notificationContent;
 
             // 显示通知，传递消息信息用于点击跳转
@@ -166,24 +167,24 @@ class SystemNotification {
     isMainWindowMinimized() {
         try {
             const { BrowserWindow } = require('electron');
-            const mainWindow = BrowserWindow.getAllWindows().find(win => 
-                win.webContents.getURL().includes('home') || 
+            const mainWindow = BrowserWindow.getAllWindows().find(win =>
+                win.webContents.getURL().includes('home') ||
                 win.webContents.getURL().includes('start') ||
                 !win.webContents.getURL().includes('preview') &&
                 !win.webContents.getURL().includes('setup') &&
                 !win.webContents.getURL().includes('tray')
             );
-            
+
             if (!mainWindow) {
                 return true; // 没有找到主窗口，需要推送通知
             }
-            
+
             // 检查窗口是否不可见（最小化或关闭）
             const isMinimizedOrHidden = mainWindow.isMinimized() || !mainWindow.isVisible();
-            
+
             // 检查窗口是否聚焦
             const isFocused = mainWindow.isFocused();
-            
+
             // 在 macOS 上，如果窗口可见但没有聚焦，也需要推送通知
             // 在其他系统上，只检查窗口是否最小化或隐藏
             if (process.platform === 'darwin') {
@@ -206,18 +207,18 @@ class SystemNotification {
         try {
             // store 已通过静态导入获得
             const userSessionSettings = store.get('userSessionSettiongs');
-            
+
             if (!userSessionSettings || !userSessionSettings.disturbSetting) {
                 return false; // 如果没有设置，默认不开启免打扰
             }
 
             const { disturbSetting } = userSessionSettings;
             const isGroup = message.chartType == 1;
-            
+
             if (isGroup) {
                 // 群聊消息
                 const groupId = message.groupId;
-                
+
                 if (groupId && disturbSetting.openDisturbGroups) {
                     const isInDisturbList = disturbSetting.openDisturbGroups.includes(Number(groupId));
                     return isInDisturbList;
@@ -225,13 +226,13 @@ class SystemNotification {
             } else {
                 // 私聊消息
                 const friendId = message.sendUserId || message.clientTableId || message.friendUserId;
-                
+
                 if (friendId && disturbSetting.openDisturbFriends) {
                     const isInDisturbList = disturbSetting.openDisturbFriends.includes(Number(friendId));
                     return isInDisturbList;
                 }
             }
-            
+
             return false;
         } catch (error) {
             console.error('检查消息免打扰设置失败:', error);
@@ -300,17 +301,17 @@ class SystemNotification {
 
         try {
             const isGroup = message.chartType === 1;
-            
+
             if (isGroup) {
                 // 群聊消息
                 const session = await SessionManager.getSessionByThirdID(message.groupId);
-                if(session[0]) sessionName = session[0].sessionName;
+                if (session[0]) sessionName = session[0].sessionName;
             } else {
                 // 私聊消息
                 const friendId = message.clientTableId || message.sendUserId || message.friendUserId;
-                
+
                 const friend = await FriendManager.getFriendByUserId(friendId);
-                
+
                 if (friend) {
                     senderName = friend.markName || friend.userNick || friend.userName;
                     sessionName = senderName; // 私聊时会话名称就是好友名称
@@ -321,7 +322,7 @@ class SystemNotification {
         }
 
         return {
-            senderName: senderName ,
+            senderName: senderName,
             sessionName: sessionName,
         };
     }
@@ -354,14 +355,14 @@ class SystemNotification {
         }
 
         const id = options.id || this.generateId();
-        
+
         // 防重复：如果已存在相同ID的通知，先关闭它
         if (this.notifications.has(id)) {
             this.notifications.get(id).close();
         }
 
         const notificationOptions = {
-            title: title|| "SimiTalk",
+            title: title || "SimiTalk",
             body: body || "",
             // icon: options.icon || this.defaultIcon,
             silent: options.silent !== undefined ? options.silent : this.config.silent,
@@ -369,7 +370,7 @@ class SystemNotification {
             timeoutType: options.timeout ? 'default' : 'never',
             ...options
         };
-        
+
         const notification = new Notification(notificationOptions);
         this.notifications.set(id, notification);
 
@@ -379,7 +380,7 @@ class SystemNotification {
         });
 
         notification.on('click', () => {
-            
+
             if (options.onClick) {
                 options.onClick(notification);
             } else {
@@ -425,18 +426,18 @@ class SystemNotification {
     handleNotificationClick(message, senderName, sessionName) {
         try {
             this.focusMainWindow();
-            
+
             // 根据消息类型跳转到对应会话
             // chartType: 1=群聊, 2=私聊 (使用chartType字段)
             if (message.chartType === 1) {
                 this.navigateToGroupChat(message.groupId, sessionName);
             } else if (message.chartType === 0) {
                 // 尝试多个可能的ID字段
-                const friendId = message.sendUserId 
-                
+                const friendId = message.sendUserId
+
                 this.navigateToPrivateChat(friendId, senderName);
             }
-            
+
         } catch (error) {
             console.error('处理通知点击失败:', error);
             // 如果出错，至少激活主窗口
@@ -453,16 +454,16 @@ class SystemNotification {
         try {
             // 确保ID是字符串格式
             const normalizedId = String(groupId);
-            
+
             const data = {
                 type: 'group',
                 id: normalizedId,
                 name: sessionName || '群聊'
             };
-            
+
             // 通知渲染进程跳转到群聊
             notifyRenderer('navigate-to-session', data);
-            
+
         } catch (error) {
             console.error('跳转到群聊失败:', error);
         }
@@ -475,22 +476,22 @@ class SystemNotification {
      */
     navigateToPrivateChat(friendId, senderName) {
         try {
-            
+
             // 检查ID是否有效
             if (!friendId || friendId === 'undefined' || friendId === undefined) {
                 console.error('好友ID无效，无法跳转到私聊');
                 return;
             }
-            
+
             // 确保ID是字符串格式
             const normalizedId = String(friendId);
-            
+
             const data = {
                 type: 'private',
                 id: normalizedId,
                 name: senderName || '私聊'
             };
-            
+
             // 通知渲染进程跳转到私聊
             notifyRenderer('navigate-to-session', data);
         } catch (error) {
@@ -504,38 +505,32 @@ class SystemNotification {
     focusMainWindow() {
         try {
             const { BrowserWindow } = require('electron');
-            const mainWindow = BrowserWindow.getAllWindows().find(win => 
-                win.webContents.getURL().includes('home') || 
-                win.webContents.getURL().includes('start') ||
-                !win.webContents.getURL().includes('preview') &&
-                !win.webContents.getURL().includes('setup') &&
-                !win.webContents.getURL().includes('tray')
-            );
-            
+            const mainWindow = myWindow;
+
             if (mainWindow && !mainWindow.isDestroyed()) {
                 // 如果窗口最小化，先恢复
                 if (mainWindow.isMinimized()) {
                     mainWindow.restore();
                 }
-                
+
                 // 显示窗口
                 if (!mainWindow.isVisible()) {
                     mainWindow.show();
                 }
-                
+
                 // 聚焦窗口
                 mainWindow.focus();
-                
+
                 // 在 macOS 上，确保应用程序在 Dock 中激活
                 if (process.platform === 'darwin') {
                     const { app } = require('electron');
                     app.focus();
                 }
-                
+
             } else {
                 console.warn('未找到主窗口');
             }
-            
+
             // 同时通知渲染进程
             notifyRenderer('focus-main-window', {});
         } catch (error) {
@@ -585,9 +580,9 @@ class SystemNotification {
      */
     async processQueue() {
         if (this.isProcessing || this.queue.length === 0) return;
-        
+
         this.isProcessing = true;
-        
+
         while (this.queue.length > 0) {
             const notificationData = this.queue.shift();
             try {
@@ -598,7 +593,7 @@ class SystemNotification {
                 console.error("显示队列通知失败:", error);
             }
         }
-        
+
         this.isProcessing = false;
     }
 
@@ -642,13 +637,13 @@ class SystemNotification {
      */
     isRateLimited() {
         if (!this.rateLimit) return false;
-        
+
         const now = Date.now();
         // 清理过期的通知记录
         this.rateLimit.notifications = this.rateLimit.notifications.filter(
             time => now - time < this.rateLimit.window
         );
-        
+
         return this.rateLimit.notifications.length >= this.rateLimit.max;
     }
 
@@ -670,7 +665,7 @@ class SystemNotification {
             this.addToQueue({ title, body, options });
             return null;
         }
-        
+
         this.recordNotification();
         return this.show(title, body, options);
     }
