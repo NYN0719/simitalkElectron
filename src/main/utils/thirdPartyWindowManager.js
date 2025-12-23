@@ -234,6 +234,10 @@ class ThirdPartyWindowManager {
         urlObj.searchParams.set('openAdmin', true);
         urlObj.searchParams.set('communityId', options.communityId);
       }
+      // 添加刷新参数
+      if(options.refresh){
+        urlObj.searchParams.set('refresh', true);
+      }
       return urlObj.toString();
     } catch (error) {
       // 如果URL解析失败，使用原始逻辑
