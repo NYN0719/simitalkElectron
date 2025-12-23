@@ -169,7 +169,7 @@
 
         <div class="info-item">
           <span class="label">操作时间：</span>
-          <span class="content">{{ selectedLog.createTime || '--' }}</span>
+          <span class="content">{{ formatTime(selectedLog.createTime) || '--' }}</span>
         </div>
 
         <div class="info-item">
@@ -206,6 +206,19 @@
         </div>
       </div>
 
+      <post-content
+        v-if="selectedLog.communityIndex"
+        :content-preview="selectedLog.communityIndex?.mainBodyPreview || ''"
+        :content="selectedLog.communityIndex?.mainBody || ''"
+        :topics="selectedLog.communityIndex?.hotWords || []"
+        :thumbnail-images="selectedLog.communityIndex?.imagesPreview || []"
+        :images="selectedLog.communityIndex?.imagesPreview || []"
+        :group-head-url="selectedLog.communityIndex?.groupHeadUrl"
+        :group-name="selectedLog.communityIndex?.groupName"
+        :group-curren-person-num="selectedLog.communityIndex?.groupCurrenPersonNum"
+        :process-text-with-links="()=>null"
+      />
+
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="detailVisible = false">我知道了</el-button>
@@ -221,6 +234,7 @@ import { ElMessage } from 'element-plus'
 import { useAsyncData } from '@/api'
 import { REPORT_REASONS } from '@/constants'
 import { formatTime } from '@/utils/formatTime'
+import postContent from '@/components/overView/components/postContent.vue'
 
 const props = defineProps({
   communityId: {
