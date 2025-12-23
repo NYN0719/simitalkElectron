@@ -738,6 +738,7 @@ export default {
           communityUnbound: "未綁定",
           communityBindSuccess: "綁定申請成功",
           communityUnbindSuccess: "解綁成功",
+          communityUnbindConfirm: "確定要解綁社區嗎？",
           communityOperateFailed: "操作失敗",
           inviteConfirmation: '邀請確認',
           groupSettings: '群組管理設置',

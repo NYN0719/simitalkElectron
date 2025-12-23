@@ -312,7 +312,7 @@ const bindCommunity = async (payload = {}) => {
       createMessage(getI18nPath("communityBindSuccess"));
       refreshMoredrawerObj();
     } else {
-     createMessage(code2Translate(res?.resultCode,getI18nPath("communityOperateFailed")))
+     createMessage(code2Translate(res?.resultCode,getI18nPath("communityOperateFailed"),res.content))
     }
   } catch (error) {
     console.error("groupBindCommunity error", error);
@@ -327,9 +327,21 @@ const unbindCommunity = async () => {
     return;
   }
   if (communityActionLoading.value) return;
-  communityActionLoading.value = true;
 
   try {
+    await ElMessageBox.confirm(getI18nPath("communityUnbindConfirm"), {
+      confirmButtonText: getI18nPath("confirm"),
+      cancelButtonText: getI18nPath("cancel"),
+      center: true,
+      customClass: "group-name-confirm-dialogFriendList",
+      lockScroll: false,
+      modal: true,
+      distinguishCancelAndClose: true,
+      dangerouslyUseHTMLString: false,
+      showClose: false,
+    });
+
+    communityActionLoading.value = true;
     const params = {
       groupId: nowSession.value.thirdID,
       communityId: communityInfo.value.communityId
@@ -342,8 +354,10 @@ const unbindCommunity = async () => {
       createMessage(code2Translate(res?.resultCode,getI18nPath("communityOperateFailed")))
     }
   } catch (error) {
-    console.error("groupBindCommunity unbind error", error);
-    createMessage(getI18nPath("communityOperateFailed"));
+    if (error !== 'cancel' && error !== 'close') {
+      console.error("groupBindCommunity unbind error", error);
+      createMessage(getI18nPath("communityOperateFailed"));
+    }
   } finally {
     communityActionLoading.value = false;
   }

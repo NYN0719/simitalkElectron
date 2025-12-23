@@ -746,6 +746,7 @@ export default {
           communityUnbound: "Not bound",
           communityBindSuccess: "Community bind request success",
           communityUnbindSuccess: "Community unbind success",
+          communityUnbindConfirm: "Are you sure you want to unbind the community?",
           communityOperateFailed: "Community action failed",
           inviteConfirmation: 'Invite Confirmation',
           groupSettings: 'Group Management Settings',

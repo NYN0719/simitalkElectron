@@ -83,10 +83,37 @@ const code2TranslateConfig  = {
     "ru": "Уже подана заявка на связь с сообществом",
   },
   ER619:{
-    "zh_CN":"加入时间还未过期，不能重新申请",
-    "en_US": "Join time has not expired, cannot reapply",
-    "zh_TW": "加入時間還未過期，不能重新申請",
-    "ru": "Время присоединения не истекло, нельзя повторно подать заявку",
+    "zh_CN": {
+      withHours: (hours, minutes) => `剩余解封时间为${hours}小时${minutes}分钟`,
+      onlyMinutes: (minutes) => `剩余解封时间为${minutes}分钟`,
+    },
+    "en_US": {
+      withHours: (hours, minutes) => `Remaining unlock time is ${hours} hours ${minutes} minutes`,
+      onlyMinutes: (minutes) => `Remaining unlock time is ${minutes} minutes`,
+    },
+    "zh_TW": {
+      withHours: (hours, minutes) => `剩餘解封時間為${hours}小時${minutes}分鐘`,
+      onlyMinutes: (minutes) => `剩餘解封時間為${minutes}分鐘`,
+    },
+    "ru": {
+      withHours: (hours, minutes) => `Оставшееся время разблокировки ${hours} часов ${minutes} минут`,
+      onlyMinutes: (minutes) => `Оставшееся время разблокировки ${minutes} минут`,
+    },
+    render: function(str, data) {
+      // 从 data 中获取 unlockRemainingTime（秒数）
+      const totalSeconds = data?.unlockRemainingTime || 0;
+      // 计算小时和分钟
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const language = localStorage.getItem("language") || "zh_CN";
+      
+      // 大于等于1小时，显示小时和分钟；否则只显示分钟
+      if (hours >= 1) {
+        return this[language].withHours(hours, minutes);
+      } else {
+        return this[language].onlyMinutes(minutes);
+      }
+    },
   },
   ER630:{
     "zh_CN": (data) => `您已被限制，暂时不能添加好友，请${data}后再试`,
