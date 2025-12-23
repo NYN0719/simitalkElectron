@@ -219,6 +219,12 @@ class ThirdPartyWindowManager {
         }
       }
       urlObj.searchParams.set('lang', getH5Lang(lang));
+       // 处理isRedirect选项
+      if(options.isRedirect) {
+        const communityParams = options.communityParams
+        urlObj.searchParams.set('communityParams', JSON.stringify(communityParams || {}));
+        urlObj.searchParams.set('isRedirect', true);
+      }
       return urlObj.toString();
     } catch (error) {
       // 如果URL解析失败，使用原始逻辑

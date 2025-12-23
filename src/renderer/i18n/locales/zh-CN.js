@@ -1,5 +1,4 @@
 
-
 export default {
   message: {
     main: {
@@ -1106,7 +1105,38 @@ export default {
           groupDesc: '群聊开启邀请确认，暂不支持扫码加入',
           joinGroup: '加入群聊',
           addFriend: '添加好友'
-        }
+        },
+        notificationDrawer: {
+          tabAll: "全部",
+          tabInteraction: "互动通知",
+          tabCommunity: "社区通知",
+          timeToday: "今天",
+          timeThisWeek: "本周",
+          timeEarlier: "更早",
+          timeJustNow: "刚刚",
+          timeMinutesAgo: "{minutes}分钟前",
+          timeHoursAgo: "{hours}小时前",
+          timeDaysAgo: "{days}天前",
+          timeMonthDay: "{month}月{day}日",
+          scene1: "【{userName}】请求添加您为好友",
+          scene2: "您有新的聊天消息",
+          scene3: "您向【{communityName}】申请的群聊绑定已通过",
+          scene4: "您向【{communityName}】申请的群聊绑定已被拒绝",
+          scene5: "【{userName}】评论了您的帖子",
+          scene6: "【{userName}】回复了您的评论",
+          scene7: "【{userName}】点赞了您的帖子",
+          scene8: "【{userName}】关注了您",
+          scene9: "社区【{communityName}】已解散",
+          scene10: "您已被移出社区【{communityName}】",
+          scene11: "您的帖子已被删除",
+          scene12: "您已被设置为大V用户",
+          scene13: "您已被设置为社区【{communityName}】的管理员",
+          scene14: "【{userName}】申请将群聊绑定到社区【{communityName}】",
+          scene15: "您的账号已被冻结",
+          scene16: "系统通知",
+          scene17: "您已被禁止申请好友",
+          scene18: "您的账号已被封禁",
+        },
       },
       hook: {
         useBlack: {

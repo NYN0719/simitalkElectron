@@ -61,6 +61,10 @@ const thirdPartyAPI = {
   openProtocolModal: (encryptedData) => {
     return ipcRenderer.invoke('open-protocol-modal', encryptedData)
   },
+  // 直接暴露 ipcRenderer 的方法到顶层
+  ipcRendererOn: (channel, listener) => {
+    return ipcRenderer.on(channel, listener);
+  },
 }
 
 // 使用contextBridge将Electron API和自定义的主进程方法API暴露给渲染进程页面。

@@ -2,6 +2,9 @@
 import { computed, defineProps, defineEmits ,ref ,watch } from "vue";
 import { ElTabs, ElTabPane } from "element-plus";
 import { useAsyncData } from "@/api";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { ipcRenderer } = window.electron;
 
 const props = defineProps({
   modelValue: {
@@ -13,11 +16,11 @@ const props = defineProps({
 const emit = defineEmits(["update:modelValue", "close"]);
 const visible = computed(() => props.modelValue);
 const activeTab = ref("all");
-const tabList = [
-  { label: "全部", value: "all" },
-  { label: "互动通知", value: "3" },
-  { label: "社区通知", value: "2" },
-];
+const tabList = computed(() => [
+  { label: getI18nPath('tabAll'), value: "all" },
+  { label: getI18nPath('tabInteraction'), value: "3" },
+  { label: getI18nPath('tabCommunity'), value: "2" },
+]);
 const notices = ref([]);
 const filteredNotices = computed(() => {
   return notices.value;
@@ -50,11 +53,11 @@ const getTimeGroup = (msgTime) => {
   const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
   
   if (diffDays === 0) {
-    return '今天';
+    return getI18nPath('timeToday');
   } else if (diffDays < 7) {
-    return '本周';
+    return getI18nPath('timeThisWeek');
   } else {
-    return '更早';
+    return getI18nPath('timeEarlier');
   }
 };
 
@@ -68,18 +71,18 @@ const formatNoticeTime = (msgTime) => {
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
   
   if (diffMins < 1) {
-    return '刚刚';
+    return getI18nPath('timeJustNow');
   } else if (diffMins < 60) {
-    return `${diffMins}分钟前`;
+    return getI18nPath('timeMinutesAgo', { minutes: diffMins });
   } else if (diffHours < 24) {
-    return `${diffHours}小时前`;
+    return getI18nPath('timeHoursAgo', { hours: diffHours });
   } else if (diffDays < 7) {
-    return `${diffDays}天前`;
+    return getI18nPath('timeDaysAgo', { days: diffDays });
   } else {
     // 超过7天显示具体日期
     const month = msgDate.getMonth() + 1;
     const day = msgDate.getDate();
-    return `${month}月${day}日`;
+    return getI18nPath('timeMonthDay', { month, day });
   }
 };
 
@@ -90,14 +93,13 @@ const getNoticeListByType = async (type="all") => {
   }
   const res = await useAsyncData("getSubscribeNoticeList", params);
   if(res.resultCode == '200'){
-    console.log("获取通知列表", res?.content?.data.list);
     const rawList = res?.content?.data.list || [];
     
     // 按时间分组
     const groupedData = {
-      '今天': [],
-      '本周': [],
-      '更早': []
+      [getI18nPath('timeToday')]: [],
+      [getI18nPath('timeThisWeek')]: [],
+      [getI18nPath('timeEarlier')]: []
     };
     
     rawList.forEach(item => {
@@ -112,7 +114,7 @@ const getNoticeListByType = async (type="all") => {
     
     // 转换为数组格式，只包含有数据的分组
     const result = [];
-    ['今天', '本周', '更早'].forEach(title => {
+    [getI18nPath('timeToday'), getI18nPath('timeThisWeek'), getI18nPath('timeEarlier')].forEach(title => {
       if (groupedData[title].length > 0) {
         result.push({
           title,
@@ -131,12 +133,43 @@ const readNoticeById = async (item) => {
   item.isRead = 1;
 };
 
-const handleClickNotice = (item) => {
+const handleClickNotice = async (item) => {
   // 标记为已读
   if (!item.isRead) {
     readNoticeById(item);
   }
+  // 根据 noticeType 和 noticeScene 判断是否需要打开社区窗口
+  // noticeType: 2-社区通知，3-互动通知
+  // noticeScene: 5-评论, 6-回评, 7-点赞 (这些需要跳转到帖子详情)
+  const needOpenCommunity = [2,3].includes(item.noticeType) && [5, 6, 7,12,13].includes(item.noticeScene);
+  
+  if (needOpenCommunity) {
+    try {
+      // 打开社区窗口，通过 URL 参数传递所有信息
+      // thirdPartyWindowManager 会将这些参数添加到 URL 查询字符串中
+      await ipcRenderer.invoke('open-community-window', {
+        isRedirect: true,
+        communityParams:{
+          communityId: item.communityId,
+          articleId: item.articleId,
+          noticeType: item.noticeType,
+          noticeScene: item.noticeScene,
+          commentId: item.commentId,
+          extraField: item.extraField
+        }
+      });
+    } catch (error) {
+      console.error('打开社区窗口失败:', error);
+    }
+  }
 };
+
+// 获取头像URL
+const getAvatarUrl = (item) => {
+  // noticeType: 2-社区通知，3-互动通知
+  return item.noticeType === 2 ? item.communityHeadUrl : item.otherHeadUrl;
+};
+
 
 // noticeScene场景: 1好友申请 2聊天 3群聊绑定成功 4群聊绑定失败 5评论 6回评 7点赞 8被关注 9社区解散 10被社区踢 11帖子被删 12大V 13被设置管理员 14群聊绑定申请 15被冻结 16后台推送 17被禁止申请好友 18封号
 const getNoticeContent = item => {
@@ -148,58 +181,58 @@ const getNoticeContent = item => {
   
   switch(item.noticeScene){
     case 1: // 好友申请
-      content = `【${userName}】请求添加您为好友`;
+      content = getI18nPath('scene1', { userName });
       break;
     case 2: // 聊天
-      content = item.noticeInfo || '您有新的聊天消息';
+      content = item.noticeInfo || getI18nPath('scene2');
       break;
     case 3: // 群聊绑定成功
-      content = `您向【${communityName}】申请的群聊绑定已通过`;
+      content = getI18nPath('scene3', { communityName });
       break;
     case 4: // 群聊绑定失败
-      content = `您向【${communityName}】申请的群聊绑定已被拒绝`;
+      content = getI18nPath('scene4', { communityName });
       break;
     case 5: // 评论
-      content = `【${userName}】评论了您的帖子`;
+      content = getI18nPath('scene5', { userName });
       break;
     case 6: // 回评
-      content = `【${userName}】回复了您的评论`;
+      content = getI18nPath('scene6', { userName });
       break;
     case 7: // 点赞
-      content = `【${userName}】点赞了您的帖子`;
+      content = getI18nPath('scene7', { userName });
       break;
     case 8: // 被关注
-      content = `【${userName}】关注了您`;
+      content = getI18nPath('scene8', { userName });
       break;
     case 9: // 社区解散
-      content = `社区【${communityName}】已解散`;
+      content = getI18nPath('scene9', { communityName });
       break;
     case 10: // 被社区踢
-      content = `您已被移出社区【${communityName}】`;
+      content = getI18nPath('scene10', { communityName });
       break;
     case 11: // 帖子被删
-      content = `您的帖子已被删除`;
+      content = getI18nPath('scene11');
       break;
     case 12: // 大V
-      content = `恭喜您成为大V用户`;
+      content = getI18nPath('scene12');
       break;
     case 13: // 被设置管理员
-      content = `您已被设置为社区【${communityName}】的管理员`;
+      content = getI18nPath('scene13', { communityName });
       break;
     case 14: // 群聊绑定申请
-      content = `【${userName}】申请将群聊绑定到社区【${communityName}】`;
+      content = getI18nPath('scene14', { userName, communityName });
       break;
     case 15: // 被冻结
-      content = `您的账号已被冻结`;
+      content = getI18nPath('scene15');
       break;
     case 16: // 后台推送
-      content = item.noticeInfo || item.extraInfo || '系统通知';
+      content = item.noticeInfo || item.extraInfo || getI18nPath('scene16');
       break;
     case 17: // 被禁止申请好友
-      content = `您已被禁止申请好友`;
+      content = getI18nPath('scene17');
       break;
     case 18: // 封号
-      content = `您的账号已被封禁`;
+      content = getI18nPath('scene18');
       break;
     default:
       content = item.noticeInfo || item.extraInfo || '';
@@ -252,8 +285,12 @@ watch(activeTab, (newVal) => {
                     <div class="icon-col">
                       <span class="dot" :style="{ visibility: item.isRead === 0 ? 'visible' : 'hidden' }"></span>
                       <div class="avatar">
-                        <img v-if="item.otherHeadUrl" :src="item.otherHeadUrl" class="avatar-img" alt="">
-                        <span v-else>{{ item.otherUserNick?.charAt(0) || '通' }}</span>
+                        <img 
+                          v-if="getAvatarUrl(item)" 
+                          :src="getAvatarUrl(item)" 
+                          class="avatar-img" 
+                          alt=""
+                        >
                       </div>
                     </div>
                     <div class="content-col">
@@ -394,7 +431,7 @@ watch(activeTab, (newVal) => {
   .avatar {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
