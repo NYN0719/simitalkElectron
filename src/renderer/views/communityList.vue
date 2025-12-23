@@ -201,6 +201,7 @@ const handleDialogCancel = () => {
 const handleDialogConfirm = () => {
   if (submitting.value) return;
   const reason = (applyReason.value || "").trim();
+
   if (!reason) {
     reasonError.value = getI18nPath("applyReasonRequired");
     return;
@@ -216,7 +217,7 @@ const handleDialogConfirm = () => {
   const payload = {
     communityId: item.id,
     communityName: item.name,
-    reason,
+    reason: reason.replace(/\n/g, " "),
   };
   ipc.send("community-selected-from-window", payload);
   ipc.send("close-community-select-window");
