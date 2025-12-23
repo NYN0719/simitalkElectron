@@ -253,27 +253,29 @@ const communityInfo = computed(() => {
   };
 });
 const communityActionLoading = ref(false);
-// auditStatus：0-待审核 1-审核通过已绑定 2-审核拒绝 3-已解绑
-const hasCommunityBound = computed(() => communityInfo.value.auditStatus === 1);
+// auditStatus：0-待审核 1-审核通过已绑定 2-审核拒绝 3-已解绑 4 -撤销绑定 null-已绑定(需配合communityId和communityName判断)
+const hasCommunityBound = computed(() => {
+  return communityInfo.value.auditStatus === 1 || 
+    (communityInfo.value.auditStatus === null && 
+     communityInfo.value.communityId && 
+     communityInfo.value.communityName);
+});
 const isCommunityPending = computed(() => communityInfo.value.auditStatus === 0);
-const communityDisplayName = computed(() =>{
-   const status = communityInfo.value.auditStatus;
-   let name = communityInfo.value.communityName
-   if(status===1){
-    return name
-   }
-   
-  return getI18nPath("noBindRelation")
-}
-
-);
-// 按钮文案：0-撤销 1-解绑 2/3-绑定
+const communityDisplayName = computed(() => {
+  const status = communityInfo.value.auditStatus;
+  let name = communityInfo.value.communityName;
+  if (status === 1 || (status === null && communityInfo.value.communityId && name)) {
+    return name;
+  }
+  return getI18nPath("noBindRelation");
+});
+// 按钮文案：0-撤销 1/null(有communityId和communityName)-解绑 2/3/4-绑定
 const communityButtonText = computed(() => {
   const status = communityInfo.value.auditStatus;
   if (status === 0) {
     return getI18nPath("communityRevoke");
   }
-  if (status === 1) {
+  if (status === 1 || (status === null && communityInfo.value.communityId && communityInfo.value.communityName)) {
     return getI18nPath("communityUnbind");
   }
   return getI18nPath("communityBind");
@@ -375,13 +377,13 @@ const revokeBindingCommunity = async () => {
 const handleCommunityButtonClick = () => {
   if (communityActionLoading.value) return;
   const status = communityInfo.value.auditStatus;
-  // 1 已绑定：走解绑
-  if (status === 1) {
+  // 1 已绑定或 null+有communityId和communityName：走解绑
+  if (status === 1 || (status === null && communityInfo.value.communityId && communityInfo.value.communityName)) {
     unbindCommunity();
   } else if (status === 0) {
     revokeBindingCommunity();
   } else {
-    // 2/3 或其它：视为未绑定，走绑定流程
+    // 2/3/4 或其它：视为未绑定，走绑定流程
     openCommunitySelect();
   }
 };
@@ -1707,12 +1709,14 @@ const handleClickOutside = (event) => {
 };
 onMounted(() => {
   document.addEventListener("click", handleClickOutside);
+  // 先移除可能存在的旧监听器，避免重复注册
+  ipcRenderer.removeAllListeners("community-selected", communitySelectedHandler);
   ipcRenderer.on("community-selected", communitySelectedHandler);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
-  ipcRenderer.removeListener("community-selected", communitySelectedHandler);
+  ipcRenderer.removeAllListeners("community-selected", communitySelectedHandler);
 });
 
 const handleCreateGroup = () => {
