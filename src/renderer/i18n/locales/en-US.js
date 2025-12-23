@@ -1112,6 +1112,37 @@ export default {
           creatChatFail: 'Create group failed',
           pleaseSelectFriends: 'Please select friends',
         },
+        notificationDrawer: {
+          tabAll: "All",
+          tabInteraction: "Interactions",
+          tabCommunity: "Community",
+          timeToday: "Today",
+          timeThisWeek: "This Week",
+          timeEarlier: "Earlier",
+          timeJustNow: "Just now",
+          timeMinutesAgo: "{minutes} minutes ago",
+          timeHoursAgo: "{hours} hours ago",
+          timeDaysAgo: "{days} days ago",
+          timeMonthDay: "{month}/{day}",
+          scene1: "【{userName}】sent you a friend request",
+          scene2: "You have new chat messages",
+          scene3: "Your group chat binding request to【{communityName}】has been approved",
+          scene4: "Your group chat binding request to【{communityName}】has been rejected",
+          scene5: "【{userName}】commented on your post",
+          scene6: "【{userName}】replied to your comment",
+          scene7: "【{userName}】liked your post",
+          scene8: "【{userName}】followed you",
+          scene9: "Community【{communityName}】has been disbanded",
+          scene10: "You have been removed from community【{communityName}】",
+          scene11: "Your post has been deleted",
+          scene12: "You have been set as a VIP user",
+          scene13: "You have been set as an admin of community【{communityName}】",
+          scene14: "【{userName}】requested to bind the group chat to community【{communityName}】",
+          scene15: "Your account has been frozen",
+          scene16: "System notification",
+          scene17: "You have been banned from sending friend requests",
+          scene18: "Your account has been banned",
+        },
         settingWindow: {
           newFriendSetting: {
             friendsAndPrivacy: "Friends & Privacy",
@@ -1131,7 +1162,10 @@ export default {
           groupDesc: 'Group chat open invitation confirmation, scan code to join is currently not supported',
           joinGroup: 'Join group',
           addFriend: 'Add friend'
-        }
+        },
+        notificationDrawer: {
+         
+        },
       },
       hook: {
         useBlack: {
