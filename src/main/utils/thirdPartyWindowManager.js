@@ -238,6 +238,11 @@ class ThirdPartyWindowManager {
       if(options.refresh){
         urlObj.searchParams.set('refresh', true);
       }
+      // 打开个人中心
+      if(options.openPersonalCenter){
+        urlObj.searchParams.set('openPersonalCenter', true);
+        urlObj.searchParams.set('userId', options.userId);
+      }
       return urlObj.toString();
     } catch (error) {
       // 如果URL解析失败，使用原始逻辑

@@ -109,7 +109,17 @@ const openCommunityManagement = async () => {
     console.error('打开社区管理失败:', error);
   }
 };
-
+const openPersonManagement = async () => {
+  try {
+    const result = await ipcRenderer.invoke('open-community-window',{
+      openPersonalCenter: true,
+      userId: userInfo.value.id
+    });
+    
+  } catch (error) {
+    console.error('打开个人中心失败:', error);
+  }
+};
 const friendReqNum = computed(() => {
   return ref(chatStore.friendRequestNum).value;
 });
@@ -365,6 +375,10 @@ onBeforeUnmount(() => {
      <div class="community-management" @click="openCommunityManagement">
         <img src="../assets/images/community-management.png" alt="">
      </div>
+     <!-- 个人中心 -->
+     <div class="personal-center" @click="openPersonManagement">
+        <img src="../assets/images/personal-center.png" alt="">
+     </div>
     <div class="img-menu" ref="menu">
       <img
         src="../assets/images/svg/menu.svg"
@@ -479,10 +493,24 @@ onBeforeUnmount(() => {
   }
   .community-management {
     position: absolute;
+    bottom: 120px;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    app-region: no-drag;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  .personal-center {
+    position: absolute;
     bottom: 80px;
     z-index: 2;
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
     cursor: pointer;
     app-region: no-drag;
     img {
