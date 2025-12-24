@@ -103,29 +103,37 @@ const reasonIdList = [
 const submit = async () => {
   loading.value = true;
   try {
+    // 确保 thirdType 是数字类型
+    const thirdType = Number(props.nowSession.thirdType);
+    
     let data = {
-      articleType: props.nowSession.thirdType == 2 ? "0" : (props.nowSession.thirdType == 0 ? "3" : "4"), // 举报类型 0 社区 1 博客 2评论 3 用户 4群组
-      extendReason: textarea.value, // 扩展举报原因
+      articleType: thirdType === 2 ? "0" : (thirdType === 0 ? "3" : "4"), // 举报类型 0 社区 1 博客 2评论 3 用户 4群组
+      reportReason: textarea.value, // 举报原因
       fileUrl: imgList.value, // 举报的图片
     };
     
+    // 添加 reportTitle 参数（从 reasonIdList 中获取对应的 value）
+    const reasonItem = reasonIdList.find(item => item.name === reportName.value);
+    if (reasonItem) {
+      data.reportTitle = reasonItem.value;
+    }
+    
     // 根据举报类型添加对应的ID字段
-    if (props.nowSession.thirdType == 2) {
+    if (thirdType === 2) {
       // 社区内容举报
       data.articleId = props.nowSession.thirdID;
       // 如果是子社区帖子，添加 communityId 和 reasonId
       if (props.nowSession.isSubCommunity && props.nowSession.communityId) {
         data.communityId = props.nowSession.communityId;
         // 根据选择的举报标题映射 reasonId
-        const reasonItem = reasonIdList.find(item => item.name === reportName.value);
         if (reasonItem) {
           data.reasonId = reasonItem.value;
         }
       }
-    } else if (props.nowSession.thirdType == 0) {
+    } else if (thirdType === 0) {
       // 用户举报
       data.byReportUser = props.nowSession.thirdID;
-    } else if (props.nowSession.thirdType == 1) {
+    } else if (thirdType === 1) {
       // 群组举报
       data.byReportGroup = props.nowSession.thirdID;
     }
@@ -135,7 +143,6 @@ const submit = async () => {
     }
     // 只返回响应数据，不调用API
     if(props.nowSession.onlyReponseData){
-      const reasonItem = reasonIdList.find(item => item.name === reportName.value);
       if (reasonItem) {
         data.reasonId = reasonItem.value;
       }
@@ -151,7 +158,7 @@ const submit = async () => {
     }
     // 根据不同场景选择对应的接口
     let apiName;
-    if (props.nowSession.thirdType == 2 && props.nowSession.isSubCommunity) {
+    if (thirdType === 2 && props.nowSession.isSubCommunity) {
       // 子社区帖子举报 - 使用子社区举报接口
       apiName = "communityReport";
     } else if (props.nowSession.isAdminDelete) {
