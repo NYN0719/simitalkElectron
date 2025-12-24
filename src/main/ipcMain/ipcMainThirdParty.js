@@ -216,9 +216,17 @@ ipcMain.handle('get-video-info', async (event, data) => {
   }
   try {
     if (/bilibili|kuaishou|douyin/.test(url)) {
-      return await video_spider(url);
+      const data = await video_spider(url);
+      return {
+        success: true,
+        data,
+      }
     } else if (/youtube|youtu.be|tiktok|x.com/.test(url)) {
-      return await video_spider_overseas(url);
+      const data = await video_spider_overseas(url);
+      return {
+        success: true,
+        data,
+      }
     }
   } catch (error) {
     return {
