@@ -65,6 +65,10 @@ const thirdPartyAPI = {
   ipcRendererOn: (channel, listener) => {
     return ipcRenderer.on(channel, listener);
   },
+  // 获取好友列表
+  getFriendList: () => {
+    return ipcRenderer.invoke('get-friend-list')
+  }
 }
 
 // 使用contextBridge将Electron API和自定义的主进程方法API暴露给渲染进程页面。
