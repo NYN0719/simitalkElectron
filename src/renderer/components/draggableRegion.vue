@@ -100,6 +100,7 @@ const openCommunityManagement = async () => {
   try {
     const result = await ipcRenderer.invoke('open-community-window', {
       module: 'admin',
+      refresh: true
     });
     if (!result?.success) {
       throw new Error(result?.error || 'failed to open community management');

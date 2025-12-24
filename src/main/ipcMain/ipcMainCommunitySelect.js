@@ -32,36 +32,51 @@ const communitySelectWindowOptions = {
   },
 };
 
-// 打开社区选择窗口
-ipcMain.on("open-community-select-window", (event, data) => {
-  const win = windowManager.createWindow(
-    "community-select-window",
-    communitySelectWindowOptions,
-    "communityList",
-    data || {}
-  );
+// 标记是否已经注册过监听器
+let listenersRegistered = false;
 
-  if (win) {
-    win.show();
-    win.focus();
+// 注册监听器函数
+function registerListeners() {
+  if (listenersRegistered) {
+    return;
   }
-});
+  listenersRegistered = true;
 
-// 关闭社区选择窗口
-ipcMain.on("close-community-select-window", () => {
-  const win = windowManager.getWindow("community-select-window");
-  if (win && !win.isDestroyed()) {
-    win.close();
-  }
-});
+  // 打开社区选择窗口
+  ipcMain.on("open-community-select-window", (event, data) => {
+    const win = windowManager.createWindow(
+      "community-select-window",
+      communitySelectWindowOptions,
+      "communityList",
+      data || {}
+    );
 
-// 社区选择窗口内部选择完成后，通知主窗口转发给主界面
-ipcMain.on("community-selected-from-window", (event, payload) => {
-  const mainWindow = windowManager.getMainWindow();
-  if (!mainWindow || mainWindow.isDestroyed()) return;
-  try {
-    mainWindow.webContents.send("community-selected", payload || {});
-  } catch (e) {
-    console.error("forward community-selected fail", e);
-  }
-});
+    if (win) {
+      win.show();
+      win.focus();
+    }
+  });
+
+  // 关闭社区选择窗口
+  ipcMain.on("close-community-select-window", () => {
+    const win = windowManager.getWindow("community-select-window");
+    if (win && !win.isDestroyed()) {
+      win.close();
+    }
+  });
+
+  // 社区选择窗口内部选择完成后，通知主窗口转发给主界面
+  ipcMain.on("community-selected-from-window", (event, payload) => {
+    console.log("2323232");
+    const mainWindow = windowManager.getMainWindow();
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    try {
+      mainWindow.webContents.send("community-selected", payload || {});
+    } catch (e) {
+      console.error("forward community-selected fail", e);
+    }
+  });
+}
+
+// 立即注册监听器
+registerListeners();

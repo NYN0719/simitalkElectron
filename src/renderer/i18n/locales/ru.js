@@ -739,6 +739,7 @@ export default {
           communityUnbound: "Не привязано",
           communityBindSuccess: "Заявка на привязку выполнена успешно",
           communityUnbindSuccess: "Привязка снята",
+          communityUnbindConfirm: "Вы уверены, что хотите отвязать сообщество?",
           communityOperateFailed: "Не удалось выполнить операцию",
           inviteConfirmation: 'Подтверждение приглашения',
           groupSettings: 'Настройки управления группой',

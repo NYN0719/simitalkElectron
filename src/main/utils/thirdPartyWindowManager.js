@@ -229,6 +229,15 @@ class ThirdPartyWindowManager {
         urlObj.searchParams.set('communityParams', JSON.stringify(communityParams || {}));
         urlObj.searchParams.set('isRedirect', true);
       }
+      // 处理openAdmin选项 打开管理模块，并定位到对应社区
+      if(options.openAdmin){
+        urlObj.searchParams.set('openAdmin', true);
+        urlObj.searchParams.set('communityId', options.communityId);
+      }
+      // 添加刷新参数
+      if(options.refresh){
+        urlObj.searchParams.set('refresh', true);
+      }
       return urlObj.toString();
     } catch (error) {
       // 如果URL解析失败，使用原始逻辑
