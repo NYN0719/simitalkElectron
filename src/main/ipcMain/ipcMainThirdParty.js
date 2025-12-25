@@ -1,6 +1,11 @@
-import { ipcMain } from 'electron';
+import { ipcMain, app } from 'electron';
 import thirdPartyWindowManager from '../utils/thirdPartyWindowManager';
 import { getState } from '../ele-store';
+import video_spider from '../utils/video_spider';
+import video_spider_overseas from '../utils/video_spider_overseas';
+import axios from 'axios';
+import fs from 'fs';
+import path from 'path';
 
 /**
  * 打开社区窗口（游客模式/正常模式共用）
@@ -12,10 +17,10 @@ ipcMain.handle('open-community-window', async (event, options = {}) => {
     let window;
     if (module === 'admin') {
       window = await thirdPartyWindowManager.createAdminWindow(options);
-    } else if(module === 'community') {
+    } else if (module === 'community') {
       window = await thirdPartyWindowManager.createCommunityWindow(options);
     }
-    
+
     return {
       success: true,
       windowId: window.id
@@ -59,10 +64,10 @@ ipcMain.handle('open-admin-module', async (event, options = {}) => {
         code: 'AUTH_REQUIRED'
       };
     }
-    
+
     // 创建管理模块窗口
     const window = await thirdPartyWindowManager.createAdminWindow(options);
-    
+
     return {
       success: true,
       windowId: window.id
@@ -108,7 +113,7 @@ ipcMain.handle('get-user-info', async (event) => {
 ipcMain.handle('navigate-to-chat', async (event, data) => {
   try {
     const { userId, userInfo } = data || {};
-    
+
     if (!userId) {
       return {
         success: false,
@@ -118,8 +123,8 @@ ipcMain.handle('navigate-to-chat', async (event, data) => {
 
     // 获取主窗口
     const { BrowserWindow } = require('electron');
-    const mainWindow = BrowserWindow.getAllWindows().find(win => 
-      win.webContents.getURL().includes('index.html') || 
+    const mainWindow = BrowserWindow.getAllWindows().find(win =>
+      win.webContents.getURL().includes('index.html') ||
       !win.webContents.getURL().includes('community')
     );
 
@@ -160,9 +165,9 @@ ipcMain.handle('navigate-to-chat', async (event, data) => {
 ipcMain.handle('open-protocol-modal', async (event, encryptedData) => {
   try {
     const { chatId, groupChatId, groupId, friendId, userId } = encryptedData || {};
-    
+
     // 至少需要一个加密的ID
-    if (friendId ) {
+    if (friendId) {
       return {
         success: false,
         error: '缺少加密的用户ID或群组ID'
@@ -171,8 +176,8 @@ ipcMain.handle('open-protocol-modal', async (event, encryptedData) => {
 
     // 获取主窗口
     const { BrowserWindow } = require('electron');
-    const mainWindow = BrowserWindow.getAllWindows().find(win => 
-      win.webContents.getURL().includes('index.html') || 
+    const mainWindow = BrowserWindow.getAllWindows().find(win =>
+      win.webContents.getURL().includes('index.html') ||
       !win.webContents.getURL().includes('community')
     );
 
@@ -201,5 +206,67 @@ ipcMain.handle('open-protocol-modal', async (event, encryptedData) => {
       success: false,
       error: error.message
     };
+  }
+});
+
+ipcMain.handle('get-video-info', async (event, data) => {
+  const { url } = data || {};
+  if (!url) {
+    return {
+      success: false,
+      error: '缺少视频路径'
+    };
+  }
+  try {
+    if (/bilibili|kuaishou|douyin/.test(url)) {
+      const data = await video_spider(url);
+      if (data.platform.includes("bilibili")) {
+        // 使用 axios 下载图片到用户下载文件夹
+        const downloadPath = path.join(
+          app.getPath("userData"),
+          'downloads',
+          `${new Date().getFullYear() + "-" + (new Date().getMonth() + 1)}`,
+        );
+        const fileName = `${data.video_id}.jpg`;
+        const savePath = path.join(downloadPath, fileName);
+
+        // 确保下载目录存在
+        if (!fs.existsSync(downloadPath)) {
+          fs.mkdirSync(downloadPath, { recursive: true });
+        }
+
+        console.log('photoUrl', data.photo_url);
+        // 下载图片
+        const response = await axios.get(data.photo_url, {
+          responseType: 'arraybuffer'
+        });
+
+        // 保存文件
+        fs.writeFileSync(savePath, Buffer.from(response.data));
+        data.localPhotoUrl = savePath;
+      }
+      return {
+        success: true,
+        data,
+      }
+    } else if (/youtube|youtu.be|tiktok|x.com/.test(url)) {
+      const data = await video_spider_overseas(url);
+      return {
+        success: true,
+        data,
+      }
+    }
+  } catch (error) {
+    console.error('抓取失败:', error);
+    return {
+      success: false,
+      error: '抓取失败'
+    };
+  }
+
+
+  return {
+    success: false,
+    error: '不支持的视频类型'
   }
 });

@@ -41,7 +41,7 @@ const foldedLength = ref(28);
 // 检查消息是否包含URL链接
 const hasUrls = computed(() => {
   if (!props.chatItem.msgContent) return false;
-  const urlRegex = /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/g;
+  const urlRegex = /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF@]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF@]+)*)?/g;
   return urlRegex.test(props.chatItem.msgContent);
 });
 
@@ -51,8 +51,9 @@ const formattedMessage = computed(() => {
   }
 
   // 链接正则表达式，匹配http/https开头的链接
+  // 链接正则表达式，排除后续 @mention 的内容
   const urlRegex =
-    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/g;
+    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF@]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF@]+)*)?/g;
 
   // 替换文本中的链接为可点击的HTML
   const formattedText = props.chatItem.msgContent.replace(urlRegex, (url) => {

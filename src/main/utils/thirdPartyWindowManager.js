@@ -27,7 +27,7 @@ const WINDOW_CONFIGS = {
     titleBarStyle: 'hidden', // macOS 隐藏标题栏但保留红绿灯
     titleBarOverlay: process.platform !== 'darwin' ? {
       color: '#00000000',
-      symbolCorlor:'#000000',
+      symbolCorlor: '#000000',
       height: 30
     } : {
       color: 'transparent',
@@ -44,7 +44,7 @@ const WINDOW_CONFIGS = {
     titleBarStyle: 'hidden', // macOS 隐藏标题栏但保留红绿灯
     titleBarOverlay: process.platform !== 'darwin' ? {
       color: '#00000000',
-      symbolCorlor:'#000000',
+      symbolCorlor: '#000000',
       height: 30
     } : {
       color: 'transparent',
@@ -154,7 +154,7 @@ class ThirdPartyWindowManager {
 
     // 刷新窗口内容，加载新的URL
     window.loadURL(newUrl);
-    
+
     console.log(`✅ 社区窗口已更新为 ${mode} 模式，URL: ${newUrl}`);
   }
 
@@ -187,6 +187,8 @@ class ThirdPartyWindowManager {
       show: false,
       autoHideMenuBar: true,
       fullscreenable: false,
+      resizable: process.env.NODE_ENV === 'development',
+      maxWidth: process.env.NODE_ENV === 'development' ? 1920 : config.maxWidth,
     };
   }
 
@@ -223,20 +225,25 @@ class ThirdPartyWindowManager {
         }
       }
       urlObj.searchParams.set('lang', getH5Lang(lang));
-       // 处理isRedirect选项
-      if(options.isRedirect) {
+      // 处理isRedirect选项
+      if (options.isRedirect) {
         const communityParams = options.communityParams
         urlObj.searchParams.set('communityParams', JSON.stringify(communityParams || {}));
         urlObj.searchParams.set('isRedirect', true);
       }
       // 处理openAdmin选项 打开管理模块，并定位到对应社区
-      if(options.openAdmin){
+      if (options.openAdmin) {
         urlObj.searchParams.set('openAdmin', true);
         urlObj.searchParams.set('communityId', options.communityId);
       }
       // 添加刷新参数
-      if(options.refresh){
+      if (options.refresh) {
         urlObj.searchParams.set('refresh', true);
+      }
+      // 打开个人中心
+      if (options.openPersonalCenter) {
+        urlObj.searchParams.set('openPersonalCenter', true);
+        urlObj.searchParams.set('userId', options.userId);
       }
       return urlObj.toString();
     } catch (error) {

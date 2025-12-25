@@ -1,4 +1,4 @@
-import { contextBridge,ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
 // 自定义的主进程方法API
 const thirdPartyAPI = {
   getToken: () => {
@@ -12,18 +12,18 @@ const thirdPartyAPI = {
   },
   uploadFile: (data) => {
     return ipcRenderer.invoke('start-common-upload-file', {
-      uploadId: data.uploadId||Date.now(),
+      uploadId: data.uploadId || Date.now(),
       filePath: data.filePath,
       fileName: data.fileName,
-      chunkSize: data.chunkSize||5 * 1024 * 1024,
+      chunkSize: data.chunkSize || 5 * 1024 * 1024,
     });
   },
   uploadImage: (data) => {
     return ipcRenderer.invoke('upload-image-for-h5', {
-      uploadId: data.uploadId||Date.now(),
+      uploadId: data.uploadId || Date.now(),
       filePath: data.filePath,
       fileName: data.fileName,
-      chunkSize: data.chunkSize||5 * 1024 * 1024,
+      chunkSize: data.chunkSize || 5 * 1024 * 1024,
     });
   },
   reportWindow: (data) => {
@@ -35,7 +35,7 @@ const thirdPartyAPI = {
         callback(response);
       });
     }
-  },  
+  },
   forwardWindow: (data) => {
     ipcRenderer.send('forward-window', data)
   },
@@ -65,6 +65,13 @@ const thirdPartyAPI = {
   ipcRendererOn: (channel, listener) => {
     return ipcRenderer.on(channel, listener);
   },
+  getVideoInfo: (data) => {
+    return ipcRenderer.invoke('get-video-info', data)
+  },
+  // 获取好友列表
+  getFriendList: () => {
+    return ipcRenderer.invoke('get-friend-list')
+  }
 }
 
 // 使用contextBridge将Electron API和自定义的主进程方法API暴露给渲染进程页面。
