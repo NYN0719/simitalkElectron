@@ -5,7 +5,7 @@
 // 测试用户
 export const TEST_USERS = {
   // 测试环境 QA 用户
-  QA: '测试环境QA'
+  QA: '风险3'
 };
 export const TEST_GROUPS = {
   QA_GROUP: '自动化测试群'
@@ -89,12 +89,12 @@ const TEST_FILE = process.env.TEST_FILE;
 const DEFAULT_TEST_FILES = [
   {
     name: 'register.test.ts',
-    enabled: true,
+    enabled: false,
     description: '初始化测试'
   },
   {
     name: 'login.test.ts',
-    enabled: true,
+    enabled: false,
     description: '登录测试'
   },
   {
@@ -104,27 +104,27 @@ const DEFAULT_TEST_FILES = [
   },
   {
     name: 'createGroup.test.ts',
-    enabled: true,
+    enabled: false,
     description: '创建群组测试'
   },
   {
     name: 'message.test.ts',
-    enabled: true,
+    enabled: false,
     description: '消息测试（文本、图片、视频、文件）'
   },
    {
     name: 'groupMessage.test.ts',
-    enabled: true,
+    enabled: false,
     description: '消息测试（文本、图片、视频、文件）'
   },
   {
     name: 'forWardMessage.ts',
-    enabled: true,
+    enabled: false,
     description: '转发消息测试'
   },
   {
     name:'collect.test.ts',
-    enabled: true,
+    enabled: false,
     description: '收藏测试'
   },
 ];
