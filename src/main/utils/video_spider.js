@@ -109,7 +109,7 @@ async function urlSpider(url) {
                 collectedCount: collectedCount,
                 publishTime: publishTime,
                 spiderTime: nowTime,
-                platform: 'dy'
+                platform: 'douyin.com'
             };
         } catch (err) {
             console.error("Douyin spider error:", err);
@@ -213,7 +213,7 @@ async function urlSpider(url) {
                 viewCount: viewCount,
                 publishTime: publishTime,
                 spiderTime: nowTime,
-                platform: 'ks'
+                platform: 'kuaishou.com'
             };
 
             return item;
@@ -366,7 +366,7 @@ async function urlSpider(url) {
                 publishTime: pagetime,
                 spiderTime: nowTime,
                 caption: caption.replace(/\n|\r|\t|\xa0/g, ' ').trim(),
-                platform: 'bilibili'
+                platform: 'bilibili.com'
             };
         } catch (err) {
             console.error("Bilibili spider error:", err);

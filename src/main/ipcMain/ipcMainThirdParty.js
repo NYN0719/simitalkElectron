@@ -1,8 +1,11 @@
-import { ipcMain } from 'electron';
+import { ipcMain, app } from 'electron';
 import thirdPartyWindowManager from '../utils/thirdPartyWindowManager';
 import { getState } from '../ele-store';
 import video_spider from '../utils/video_spider';
 import video_spider_overseas from '../utils/video_spider_overseas';
+import axios from 'axios';
+import fs from 'fs';
+import path from 'path';
 
 /**
  * 打开社区窗口（游客模式/正常模式共用）
@@ -217,6 +220,31 @@ ipcMain.handle('get-video-info', async (event, data) => {
   try {
     if (/bilibili|kuaishou|douyin/.test(url)) {
       const data = await video_spider(url);
+      if (data.platform.includes("bilibili")) {
+        // 使用 axios 下载图片到用户下载文件夹
+        const downloadPath = path.join(
+          app.getPath("userData"),
+          'downloads',
+          `${new Date().getFullYear() + "-" + (new Date().getMonth() + 1)}`,
+        );
+        const fileName = `${data.video_id}.jpg`;
+        const savePath = path.join(downloadPath, fileName);
+
+        // 确保下载目录存在
+        if (!fs.existsSync(downloadPath)) {
+          fs.mkdirSync(downloadPath, { recursive: true });
+        }
+
+        console.log('photoUrl', data.photo_url);
+        // 下载图片
+        const response = await axios.get(data.photo_url, {
+          responseType: 'arraybuffer'
+        });
+
+        // 保存文件
+        fs.writeFileSync(savePath, Buffer.from(response.data));
+        data.localPhotoUrl = savePath;
+      }
       return {
         success: true,
         data,
@@ -229,6 +257,7 @@ ipcMain.handle('get-video-info', async (event, data) => {
       }
     }
   } catch (error) {
+    console.error('抓取失败:', error);
     return {
       success: false,
       error: '抓取失败'
