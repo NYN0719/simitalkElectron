@@ -36,12 +36,13 @@ class WindowManager {
     customUrl = "",
     extra = {}
   ) {
+    const shouldOpenDevTools = import.meta.env.VITE_OPEN_DEVTOOLS === 'true';
     const {
       fromPool = false,
       showOnReady = !fromPool,
       reusePreloaded = !fromPool,
       registerWindow = !fromPool,
-      openDevTools = is.dev && !fromPool,
+      openDevTools = shouldOpenDevTools && !fromPool,
     } = extra;
 
     const hasQuery = query && Object.keys(query).length > 0;
@@ -105,7 +106,7 @@ class WindowManager {
         preload: join(__dirname, "../preload/index.js"),
         sandbox: false,
         webSecurity: false,
-        devTools: is.dev ? true : false,
+        devTools: import.meta.env.VITE_OPEN_DEVTOOLS === 'true',
         nodeIntegration: true,
         nodeIntegrationInWorker: true,
         autoplayPolicy: 'no-user-gesture-required',
@@ -395,7 +396,8 @@ class WindowManager {
     window.center();
     window.focus();
 
-    if (openDevTools && !window.webContents.isDevToolsOpened() && is.dev) {
+    const shouldOpenDevTools = import.meta.env.VITE_OPEN_DEVTOOLS === 'true';
+    if (openDevTools && !window.webContents.isDevToolsOpened() && shouldOpenDevTools) {
       window.webContents.openDevTools();
     }
 

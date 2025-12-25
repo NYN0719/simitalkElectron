@@ -413,7 +413,11 @@ function createWindow() {
     notifyRenderer("windowBlur", {});
   });
   //
-  mainWindow.webContents.openDevTools({ mode: "bottom" });
+  // 根据环境变量决定是否打开开发者工具
+  const shouldOpenDevTools = import.meta.env.VITE_OPEN_DEVTOOLS === 'true';
+  if (shouldOpenDevTools) {
+    mainWindow.webContents.openDevTools({ mode: "bottom" });
+  }
 
   mainWindow.on("close", (event) => {
     if (!app.isQuiting) {
@@ -443,6 +447,7 @@ function createWindow() {
   }
 
   globalShortcut.register("CommandOrControl+Shift+i", function () {
+    // 允许通过快捷键强制打开（即使环境变量设置为 false）
     mainWindow.webContents.openDevTools({ mode: "bottom" });
   });
   // 删除这些全局快捷键注册代码
