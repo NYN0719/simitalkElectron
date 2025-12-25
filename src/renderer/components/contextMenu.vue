@@ -441,7 +441,7 @@ const showForward = computed(() => {
   if (msg.msgType === 131) return true;
 
   // 支持文章消息 msgType = 69 待揭开，社区文章支持被转发
- // if (msg.msgType === 69) return true;
+  if (msg.msgType === 69) return true;
 
   // 过滤掉不支持的类型
   const unsupportedTypes = [6, 2, 11];
