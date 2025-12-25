@@ -187,6 +187,7 @@ class ChatManager {
     messageTranslateStatus: "INTEGER",
     callIdList: "VARCHAR",
     isUnread: "INTEGER",
+    thumbnailImagesPreview: "VARCHAR", // 文章消息的缩略图列表（JSON字符串）
     // 用户信息快照字段
     senderUserName: "VARCHAR",
     senderUserNick: "VARCHAR",
@@ -273,8 +274,8 @@ class ChatManager {
   async insertChatData(item: ChatDataStruct): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       const sql = `INSERT OR REPLACE INTO ${this.tableName} 
-                (sessionID,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList,isUnread,senderUserName,senderUserNick,senderUserGroupNick,senderUserMarkName,senderUserHeadUrl,senderIsDeputyGroupMaster,senderIsGroupMaster) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+                (sessionID,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList,isUnread,thumbnailImagesPreview,senderUserName,senderUserNick,senderUserGroupNick,senderUserMarkName,senderUserHeadUrl,senderIsDeputyGroupMaster,senderIsGroupMaster) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
       const params = [
         item.sessionID,
         item.chatType,
@@ -290,6 +291,7 @@ class ChatManager {
         item.messageTranslateStatus,
         item.callIdList || "",
         item.msgBelong == 0 ? 0 : item?.isUnread || 0,
+        (item as any).thumbnailImagesPreview || null,
         item.senderUserName || "",
         item.senderUserNick || "",
         item.senderUserGroupNick || "",
