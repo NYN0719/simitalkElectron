@@ -135,3 +135,6 @@ pnpm-lock.yaml
 /.idea/
 i18n-equal-report.json
 i18n-missing-report.json
+test-results
+playwright-report
+tests/screenshots

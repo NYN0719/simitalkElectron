@@ -7,6 +7,9 @@ export const TEST_USERS = {
   // 测试环境 QA 用户
   QA: '测试环境QA'
 };
+export const TEST_GROUPS = {
+  QA_GROUP: '自动化测试群'
+};
 
 // 测试等待时间（毫秒）
 export const WAIT_TIMES = {
@@ -85,33 +88,38 @@ const TEST_FILE = process.env.TEST_FILE;
 // 默认测试文件配置
 const DEFAULT_TEST_FILES = [
   {
-      name: 'register.test.ts',
-      enabled: false,
-      description: '初始化测试'
-    },
+    name: 'register.test.ts',
+    enabled: true,
+    description: '初始化测试'
+  },
   {
     name: 'login.test.ts',
-    enabled: false,
+    enabled: true,
     description: '登录测试'
   },
   {
     name: 'friend.test.ts',
-    enabled: false,
+    enabled: true,
     description: '好友测试'
   },
   {
     name: 'createGroup.test.ts',
-    enabled: false,
+    enabled: true,
     description: '创建群组测试'
   },
   {
     name: 'message.test.ts',
-    enabled: false,
+    enabled: true,
+    description: '消息测试（文本、图片、视频、文件）'
+  },
+   {
+    name: 'groupMessage.test.ts',
+    enabled: true,
     description: '消息测试（文本、图片、视频、文件）'
   },
   {
     name: 'forWardMessage.ts',
-    enabled: false,
+    enabled: true,
     description: '转发消息测试'
   },
   {
