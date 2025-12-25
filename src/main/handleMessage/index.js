@@ -261,6 +261,24 @@ export async function handleAddGroup(msg,isHistory){
   }
   refreshGroupList();
   await setSession(data);
+  
+  // 广播加入群聊成功事件到所有窗口
+  const { BrowserWindow } = await import('electron');
+  const global = await getState();
+  const userInfo = global.userInfo;
+  
+  // 只有当前用户加入群聊时才广播
+  if (userInfo && msg.sendUserId === userInfo.id) {
+    const allWindows = BrowserWindow.getAllWindows();
+    
+    allWindows.forEach((window) => {
+      if (!window.isDestroyed()) {
+        window.webContents.send('group-join-success', {
+          groupId: msg.groupId
+        });
+      }
+    });
+  }
 }
 
 export async function handleExitGroup(msg){
