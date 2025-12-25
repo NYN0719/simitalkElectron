@@ -103,6 +103,16 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
 }
 
 export async function modifyChatItem(item, nowSession,userInfo,) {
+  // 解析 thumbnailImagesPreview（从数据库读取的是 JSON 字符串）
+  if (item.thumbnailImagesPreview && typeof item.thumbnailImagesPreview === 'string') {
+    try {
+      item.thumbnailImagesPreview = JSON.parse(item.thumbnailImagesPreview);
+    } catch (e) {
+      console.error('解析 thumbnailImagesPreview 失败:', e);
+      item.thumbnailImagesPreview = [];
+    }
+  }
+  
   if (item.msgBelong === 1) {
     const friendInfo = await FriendManager.getFriendByUserId(item.senderID)||{}
     item.avatar = friendInfo.userHeadUrl;
@@ -222,6 +232,16 @@ export const getChat = async (
 export const userInfoCache = new Map();
 
 async function modifyGroupItem(item, nowSession,userInfo) {
+  // 解析 thumbnailImagesPreview（从数据库读取的是 JSON 字符串）
+  if (item.thumbnailImagesPreview && typeof item.thumbnailImagesPreview === 'string') {
+    try {
+      item.thumbnailImagesPreview = JSON.parse(item.thumbnailImagesPreview);
+    } catch (e) {
+      console.error('解析 thumbnailImagesPreview 失败:', e);
+      item.thumbnailImagesPreview = [];
+    }
+  }
+  
   if (item.senderID === userInfo.id) {
     item.avatar = userInfo.userHeadUrl;
     item.nickName = userInfo.userName;

@@ -228,6 +228,25 @@ class OutLinkMsg extends BaseMsg {
         }
     }
 }
+
+// 文章消息
+class ArticleMsg extends BaseMsg {
+    messageType = 69;
+    msgContent;
+    constructor(data) {
+        super(data);
+        this.msgContent = data.msgContent;
+        this.messageBody = {
+            ...this.messageBody,
+            messageContent: data.msgContent
+        }
+        // 如果有 thumbnailImagesPreview，添加到 messageBody
+        if (data.thumbnailImagesPreview && data.thumbnailImagesPreview.length > 0) {
+            this.messageBody.thumbnailImagesPreview = data.thumbnailImagesPreview;
+        }
+    }
+}
+
 //消息控制
 class MessageManager {
     message = null;
@@ -265,6 +284,10 @@ class MessageManager {
             //转发消息
             case 30:
                 message = new ForwardMessage(data);
+                break;
+            // 文章消息
+            case 69:
+                message = new ArticleMsg(data);
                 break;
             //外部转发消息
             case 70:

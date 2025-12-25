@@ -228,6 +228,7 @@ const isJsonString = (str) => {
 }
 export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
   const { msgType } = msgData;
+  
   try {
     if(msgData.msgContent && isJsonString(msgData.msgContent)){
       const msgContentDataParse = JSON.parse(msgData.msgContent);
@@ -238,6 +239,17 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
       console.log("pushDataChat 解析失败", error);
     }
   }
+  
+  // 解析 thumbnailImagesPreview（从数据库读取的是 JSON 字符串）
+  if (msgData.thumbnailImagesPreview && typeof msgData.thumbnailImagesPreview === 'string') {
+    try {
+      msgData.thumbnailImagesPreview = JSON.parse(msgData.thumbnailImagesPreview);
+    } catch (e) {
+      console.error('解析 thumbnailImagesPreview 失败:', e);
+      msgData.thumbnailImagesPreview = [];
+    }
+  }
+  
   if (msgType === 0) {
     msgData.msgContent = msgData.msgContent.replace(/\*\\n/g, "\n");
   } else if (msgType === 25) {

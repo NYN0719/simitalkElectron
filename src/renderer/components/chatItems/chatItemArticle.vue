@@ -30,10 +30,10 @@
 
 <script setup>
 import { computed } from "vue";
-import { createMessage } from "@/common/plugins/globalMessage";
 import useI18nPath from "@/hook/useI18n";
 import simitalkImg from '@/assets/images/simitalk.png';
 
+const { ipcRenderer } = window.electron;
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
@@ -47,29 +47,58 @@ const props = defineProps({
 });
 
 // 处理文章点击
-const handleArticleClick = () => {
+const handleArticleClick = async () => {
   if (props.multiSelect) {
-    return null;
+    return;
   }
-  return tostClick();
+  
+  // 获取文章链接和ID
+  const articleUrl = parsedData.value.content;
+  const articleId = parsedData.value.articleId;
+  
+  if (!articleId && !articleUrl) {
+    return;
+  }
+  
+  try {
+    // 优先使用 articleId，如果没有则从 URL 中提取
+    let finalArticleId = articleId;
+    if (!finalArticleId && articleUrl) {
+      // 从 URL 中提取 articleId，例如：http://xxx/articledetail/123456
+      const match = articleUrl.match(/articledetail\/(\d+)/);
+      if (match && match[1]) {
+        finalArticleId = match[1];
+      }
+    }
+    
+    // 打开社区窗口并跳转到文章详情页
+    await ipcRenderer.invoke('open-community-window', {
+      articleId: finalArticleId
+    });
+  } catch (error) {
+    console.error('打开文章详情失败:', error);
+  }
 };
 
 // 计算文章图片
 const articleImage = computed(() => {
+  // 优先使用 chatItem 上的 thumbnailImagesPreview（从数据库读取的）
   if (props.chatItem.thumbnailImagesPreview && props.chatItem.thumbnailImagesPreview.length > 0) {
     return props.chatItem.thumbnailImagesPreview[0];
   }
+  
+  // 其次使用 msgContent 中解析出的 thumbnailImagesPreview
+  if (parsedData.value.thumbnailImagesPreview && parsedData.value.thumbnailImagesPreview.length > 0) {
+    return parsedData.value.thumbnailImagesPreview[0];
+  }
+  
   return simitalkImg;
 });
 
 const parsedData = computed(() => {
-  // 调试：打印原始数据
   try {
     // 尝试解析 msgContent
     const data = JSON.parse(props.chatItem.msgContent);
-    
-    // 注意：userHeadUrl 和 userNick 应该来自文章内容本身（文章作者信息）
-    // 而不是发送这条消息的人的信息，所以不要从 chatItem 获取
     
     // 判断 messageType 是否为 25，并进行替换
     if (data.quoteData?.messageType === 25) {
@@ -89,10 +118,6 @@ const parsedData = computed(() => {
     };
   }
 });
-
-const tostClick = () => {
-  createMessage(getI18nPath('SeeArticleTips'));
-};
 </script>
 
 <style scoped lang="less">

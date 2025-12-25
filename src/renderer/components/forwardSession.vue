@@ -541,8 +541,8 @@ const normalizeBlank = (text) => {
 };
 const chatStore = useChatStore();
 const tooltipvisible = ref(false);
-// 获取当前会话列表
-const sessionList = ref(props.sessionListData.length > 0 ? props.sessionListData : chatStore.sessionList);
+// 获取当前会话列表 - 改为 computed 以响应 chatStore 的变化
+const sessionList = computed(() => props.sessionListData.length > 0 ? props.sessionListData : chatStore.sessionList);
 const selectedListRef = ref(null);
 const recentForwardRef = ref(null);
 
@@ -1458,6 +1458,7 @@ const filteredList = computed(() => {
       // 都不在会话列表中，保持原顺序
       return 0;
     });
+    
     return result;
   } else {
     // 如果没有会话列表，使用默认排序（按名称排序）
@@ -1526,10 +1527,22 @@ const submitForwardOneByOne = async () => {
   
   //获取转发消息
   const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
-  // 使用独立副本，避免修改 props
-  const messageList = JSON.parse(JSON.stringify(props.forwardMsgList));
+  // 使用独立副本，避免修改 props - 先转为纯对象再复制
+  const messageList = props.forwardMsgList.map(msg => {
+    // 将 Proxy 对象转为纯对象
+    const plainMsg = JSON.parse(JSON.stringify(msg));
+    // 手动恢复 thumbnailImagesPreview（因为它可能在序列化时丢失）
+    if (msg.thumbnailImagesPreview) {
+      plainMsg.thumbnailImagesPreview = Array.isArray(msg.thumbnailImagesPreview) 
+        ? [...msg.thumbnailImagesPreview] 
+        : msg.thumbnailImagesPreview;
+    }
+    return plainMsg;
+  });
+  
   for (let i = 0; i < messageList.length; i++) {
-    const { msgContent, msgType, localUrl } = messageList[i];
+    const { msgContent, msgType, localUrl, thumbnailImagesPreview } = messageList[i];
+    
     // 获取转发消息的类型和内容
     sendForwardMessage.messageList.push([]);
     selectList.value.forEach((ele, index) => {
@@ -1538,6 +1551,7 @@ const submitForwardOneByOne = async () => {
         msgType,
         msgContent,
         localUrl,
+        thumbnailImagesPreview: thumbnailImagesPreview || [], // 确保是纯数组
       };
       if (ele.markName || ele.userNick) {
         // 好友聊天
@@ -1548,6 +1562,7 @@ const submitForwardOneByOne = async () => {
         data.chartType = 1;
         data.targetID = ele.id;
       }
+      
       // const message = getMessage(data);
       if (msgType === 25) {
         data.msgType = 0;
@@ -1569,6 +1584,7 @@ const submitForwardOneByOne = async () => {
       sendForwardMessage.messageList[i].push(message);
     });
   }
+  
   //发送消息（逐条转发）
   messageManager.sendMessage(sendForwardMessage);
 
@@ -1597,7 +1613,7 @@ const submitForwardOneByOne = async () => {
   }
   // 清空留言
   leaveMessage.value = "";
-  cancle();
+  cancle(); // 暂时注释，方便查看日志
   chatStore.setMultiSelect(false);
   ElMessage({
     type: "success",

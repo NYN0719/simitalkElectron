@@ -14,6 +14,7 @@ import { fileMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
 import { MESSAGETYPE } from "../constant.js";
 import { sendVideoMsg } from "./sendVideoMsg.js";
 import { getOutLinkMsg,insertOutLinkChart,updateOutLinkSession } from "./sendOutLink.js";
+import { getArticleMsg, insertArticleChart, updateArticleSession } from "./sendArticleMsg.js";
 import { store } from "../ele-store";
 import sendHeBingMessage from "./sendHeBingMessage.js";
 import { msgRiskInfoToEarlywarningKeyword } from "../sensitiveWordsManager";
@@ -55,7 +56,11 @@ async function sendForwardOneByOne(data) {
           await insertOutLinkChart(value[i]);
           await updateOutLinkSession(value[i]);
           value[i] = getOutLinkMsg(value[i]);
-        }else if (value[i].messageType === MESSAGETYPE.CARD) {
+        } else if (value[i].messageType === MESSAGETYPE.ARTICLE) {
+          await insertArticleChart(value[i]);
+          await updateArticleSession(value[i]);
+          value[i] = getArticleMsg(value[i]);
+        } else if (value[i].messageType === MESSAGETYPE.CARD) {
           const visitingCard = JSON.parse(value[i].msgContent);
           const localData = {...value[i]};
           localData.msgContent = JSON.stringify({
