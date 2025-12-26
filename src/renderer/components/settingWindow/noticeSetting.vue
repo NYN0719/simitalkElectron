@@ -74,7 +74,7 @@
       </div>
     </div>
     <!-- 订阅通知 -->
-    <div class="setting-group subscription-setting">
+    <div v-if="false" class="setting-group subscription-setting">
       <!-- 订阅通知父开关 -->
       <div class="setting-item subscription-parent">
         <div class="setting-info">
@@ -243,7 +243,7 @@ const initSettings = async () => {
   await Promise.all([
     getSoundSetting(),
     getDetailSetting(),
-    getSubscriptionSettings()
+    // getSubscriptionSettings()
   ]);
 };
 
