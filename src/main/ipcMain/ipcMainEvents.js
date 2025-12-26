@@ -747,7 +747,9 @@ ipcMain.on("send-join-group-message", async (event, messageData) => {
     console.error('发送加入群聊消息失败:', error);
   }
 });
-
+ipcMain.on('refresh-group-list-to-main', () => {
+  notifyRenderer('refresh-group-list', {});
+});
 export {
   notifyRenderer,
   createFriendTables,
