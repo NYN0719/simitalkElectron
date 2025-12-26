@@ -6,7 +6,7 @@ import thirdPartyWindowManager from "../utils/thirdPartyWindowManager";
 const forwardWindowOptions = {
     width: 600,
     height: 600,
-    maxWidth: 700,
+    maxWidth: 600,
     maxHeight: 600,
     minWidth: 600,
     minHeight: 500,

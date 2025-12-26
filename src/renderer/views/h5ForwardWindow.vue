@@ -2,7 +2,7 @@
   <div class="h5-forward-window">
     <div class="toolbar">
       <div class="toolbar-center">
-        <span class="title">{{ getI18nPath("forwardTo") }}</span>
+        <!-- <span class="title">{{ getI18nPath("forwardTo") }}</span> -->
       </div>
       <div class="toolbar-right">
         <div class="close-btn" @click="handleClose">
