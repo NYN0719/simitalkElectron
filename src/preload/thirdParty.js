@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
+
 // 自定义的主进程方法API
 const thirdPartyAPI = {
   getToken: () => {
@@ -71,6 +72,10 @@ const thirdPartyAPI = {
   // 获取好友列表
   getFriendList: () => {
     return ipcRenderer.invoke('get-friend-list')
+  },
+  refreshGroupList: () => {
+    // 通知主进程 刷新群组列表
+    ipcRenderer.send('refresh-group-list-to-main');
   }
 }
 
