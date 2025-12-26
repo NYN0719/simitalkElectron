@@ -217,13 +217,21 @@ ipcMain.handle('get-video-info', async (event, data) => {
       error: '缺少视频路径'
     };
   }
+  console.log(url);
+  // url = '3.89 复制打开抖音，看看【老舅（舅是生活的作品】你们就说这结果是不是一样的。# 老舅拿捏了我的喜怒... https://v.douyin.com/TFAFzTDF5bE/ CHV:/ 04/30 O@x.fo'
   try {
-    if (/bilibili|kuaishou|douyin/.test(url)) {
+    if (/bilibili|kuaishou|douyin|b23/.test(url)) {
       const data = await video_spider(url);
+      if (!data) {
+        return {
+          success: false,
+          error: '抓取失败'
+        };
+      }
       if (data.platform.includes("bilibili")) {
         // 使用 axios 下载图片到用户下载文件夹
         const downloadPath = path.join(
-          app.getPath("userData"),
+          userDataPath,
           'downloads',
           `${new Date().getFullYear() + "-" + (new Date().getMonth() + 1)}`,
         );
@@ -234,8 +242,6 @@ ipcMain.handle('get-video-info', async (event, data) => {
         if (!fs.existsSync(downloadPath)) {
           fs.mkdirSync(downloadPath, { recursive: true });
         }
-
-        console.log('photoUrl', data.photo_url);
         // 下载图片
         const response = await axios.get(data.photo_url, {
           responseType: 'arraybuffer'

@@ -9,10 +9,10 @@ async function restoreUrl(text) {
     const patternChi = /[\u4e00-\u9fa5]+/;  // Match any Chinese characters
     const match = patternChi.test(text);
 
-    if (match || text.includes('com/f')) {
+    if (true) {
         const pattern = /https?:\/\/(?:[-\w.]|(?:%[\da-fA-F]{2}))+[/\w .-]*\/?\??(?:[-\w&=]*#?)?/;
         const oriUrl = text.match(pattern)[0];
-        console.log(oriUrl)
+        // console.log('oriUrl', oriUrl)
         const httpHeaders = {
             'Accept': '*/*',
             'Connection': 'keep-alive',
