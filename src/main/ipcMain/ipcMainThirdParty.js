@@ -231,7 +231,7 @@ ipcMain.handle('get-video-info', async (event, data) => {
       if (data.platform.includes("bilibili")) {
         // 使用 axios 下载图片到用户下载文件夹
         const downloadPath = path.join(
-          userDataPath,
+          app.getPath("userData"),
           'downloads',
           `${new Date().getFullYear() + "-" + (new Date().getMonth() + 1)}`,
         );
