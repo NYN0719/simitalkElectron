@@ -1011,11 +1011,54 @@ const getArticleImage = (item) => {
 };
 
 // 处理文章预览点击
-const handleArticlePreview = (item) => {
-  ElMessage({
-    type: "info",
-    message: getI18nPath("SeeArticleTips") ,
-  });
+const handleArticlePreview = async (item) => {
+  try {
+    // 解析文章消息内容
+    let parsedData = {};
+    try {
+      if (typeof item.msgContent === 'string') {
+        parsedData = JSON.parse(item.msgContent);
+      } else {
+        parsedData = item.msgContent || {};
+      }
+    } catch (e) {
+      console.error('解析文章消息失败:', e);
+      parsedData = {};
+    }
+    
+    // 获取文章链接和ID
+    const articleUrl = parsedData.content;
+    const articleId = parsedData.articleId;
+    
+    if (!articleId && !articleUrl) {
+      ElMessage({
+        type: "warning",
+        message: getI18nPath("articleInfoMissing") || "文章信息缺失",
+      });
+      return;
+    }
+    
+    // 优先使用 articleId，如果没有则从 URL 中提取
+    let finalArticleId = articleId;
+    if (!finalArticleId && articleUrl) {
+      // 从 URL 中提取 articleId，例如：http://xxx/articledetail/123456
+      const match = articleUrl.match(/articledetail\/(\d+)/);
+      if (match && match[1]) {
+        finalArticleId = match[1];
+      }
+    }
+    
+    // 打开社区窗口并跳转到文章详情页
+    await window.electron.ipcRenderer.invoke('open-community-window', {
+      articleId: finalArticleId
+    });
+  } catch (error) {
+    console.error('打开文章详情失败:', error);
+    ElMessage({
+      type: "error",
+      message: getI18nPath("openArticleFailed") || "打开文章失败",
+    });
+  }
 };
 
 // 获取好友列表
