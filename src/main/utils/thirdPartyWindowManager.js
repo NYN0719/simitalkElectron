@@ -7,7 +7,7 @@ const langMap2H5 = {
   'zh_CN': 'zh',
   'zh_TW': 'tw',
   'en_US': 'en',
-  'ru': 'zh',
+  'ru': 'ru',
 }
 const getH5Lang = (lang) => {
   return langMap2H5[lang] || 'zh';
