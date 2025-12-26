@@ -30,11 +30,10 @@ function removeEmojis(text) {
 
 async function restoreUrl(text) {
     const chinesePattern = /[\u4e00-\u9fa5]+/;
-    const urlPattern = /https?:\/\/(?:[-\w.]|(?:%[\da-fA-F]{2}))+[/\w .-]*\/?\??(?:[-\w&=]*#?)?/;
+    const urlPattern = /https?:\/\/[^\s]+/;
 
     let url = text;
-
-    if (chinesePattern.test(text)) {
+    if (true) {
         const matches = text.match(urlPattern);
         if (matches && matches.length > 0) {
             const oriUrl = matches[0];

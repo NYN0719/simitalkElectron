@@ -147,8 +147,10 @@ const handleProtocolShowModal = async (event, data) => {
   // 检查是否包含 groupChatId 或 chatId
   const hasGroupChatId = data.groupChatId || data.groupId;
   const hasChatId = data.friendId || data.chatId || data.userId;
+  // 不加密的真实 ID
+  const realGroupId = data.realGroupId
   // 如果都不包含，不处理
-  if (!hasGroupChatId && !hasChatId) {
+  if (!hasGroupChatId && !hasChatId&& !realGroupId) {
     return;
   }
   // 确保切换到聊天页面
@@ -156,8 +158,8 @@ const handleProtocolShowModal = async (event, data) => {
   try {
     const userInfo = await getUserInfo();
     // 处理群聊协议
-    if (hasGroupChatId) {
-      const groupId = checkDecryptKeyIsRight(hasGroupChatId)
+    if (hasGroupChatId||realGroupId) {
+      const groupId = realGroupId?realGroupId:checkDecryptKeyIsRight(hasGroupChatId)
       if(!groupId){
         return
       }
