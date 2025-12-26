@@ -213,6 +213,12 @@ export default {
     url: "/v1/group/dissGroup",
     glbUrl: "/v1/group/dissolve",
   },
+  // 转让群主
+  transferGroupOwner: {
+    method: "post",
+    url: "/v1/group/transferGroupOwner",
+    glbUrl: "/v1/group/transferOwnership",
+  },
   // 管理员踢人
   kickOutGroupUser: {
     method: "post",
@@ -630,7 +636,7 @@ export default {
     url: '/v1/shequ/deleteByAdmin',
     glbUrl: '/v1/shequ/deleteByAdmin'
   },
-  
+
   // 标记广告
   markAdvertisement: {
     method: 'post',
@@ -651,18 +657,18 @@ export default {
   },
   // 设置评论是否通知
   setCommentNotice: {
-    method: 'post', 
+    method: 'post',
     url: '/v1/user/setCommentNotice',
     glbUrl: '/v1/user/setCommentNotice',
   },
   // 设置点赞是否通知 
   setLikeNotice: {
-    method: 'post', 
+    method: 'post',
     url: '/v1/user/setLikeNotice',
     glbUrl: '/v1/user/setLikeNotice',
   },
   setMasterSwitch: {
-    method: 'post', 
+    method: 'post',
     url: '/v1/user/setMasterSwitch',
     glbUrl: '/v1/user/setMasterSwitch',
   },
@@ -693,5 +699,10 @@ export default {
   unCheckWelcomeMessage: {
     method: 'post',
     glbUrl: '/v1/user/unCheckWelcomeMessage'
+  },
+  // 设置群组转让
+  transferGroup: {
+    method: 'post',
+    glbUrl: '/v1/group/transfer'
   },
 };

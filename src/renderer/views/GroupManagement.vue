@@ -35,10 +35,12 @@ import InviteConfirmation from '@/components/groupManagement/InviteConfirmation.
 import GroupSettings from '@/components/groupManagement/GroupSettings.vue';
 import MuteManagement from '@/components/groupManagement/MuteManagement.vue';
 import DisbandGroup from '@/components/groupManagement/DisbandGroup.vue';
+import TransferOwnership from '@/components/groupManagement/TransferOwnership.vue';
 import useI18nPath from "@/hook/useI18n";
 const { ipcRenderer } = window.electron;
 import mute from '@/assets/mute.png'
 import account from '@/assets/account.png'
+import switchIcon from '@/assets/zr.png'
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const route = useRoute();
 
@@ -61,6 +63,7 @@ const tabs = computed(() => {
     { name: 'inviteConfirmation', img: account, component: InviteConfirmation },
     { name: 'groupSettings', icon: 'Setting', component: GroupSettings },
     { name: 'muteManagement', img: mute, component: MuteManagement },
+    { name: 'transferOwnership', img: switchIcon, component: TransferOwnership },
     { name: 'disbandGroup', icon: 'CircleClose', component: DisbandGroup }
   ];
   }

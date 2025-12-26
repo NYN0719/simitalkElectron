@@ -99,6 +99,7 @@ export default {
         muteOther: "[Вы заблокировали участника]",
         unmuteOther: "[Вы разблокировали участника]",
         youReceivedMessage: "Вы получили сообщение",
+        becameGroupOwner: "[{user} стал владельцем группы]",
       },
       socket: {
         messageQueue: {
@@ -452,6 +453,7 @@ export default {
           cancelMute: 'Вы разблокировали',
           becomeAdmin: '{user} стал администратором',
           cancelAdmin: '{user} был удален из администраторов',
+          becameGroupOwner: '{user} стал владельцем группы',
           muteMyself: 'Вы заблокированы',
           cancelMuteMyself: 'Ваша блокировка снята',
           inviteTips: 'Приглашение в группу отправлено администратору и модераторам, пожалуйста, дождитесь подтверждения',
@@ -636,9 +638,9 @@ export default {
           preview: 'Кликните, чтобы предварительно просмотреть',
           personalCard: "Личная карта",
           unknownReferrer: 'Неизвестный источник',
-          downloadPreview:'Пожалуйста, просмотрите результат после загрузки',
-          voiceCallMsg:'[голосовой вызов]',
-          openFileFailed:'Не удалось открыть файл',
+          downloadPreview: 'Пожалуйста, просмотрите результат после загрузки',
+          voiceCallMsg: '[голосовой вызов]',
+          openFileFailed: 'Не удалось открыть файл',
         },
         friendList: {
           //好友列表
@@ -745,6 +747,7 @@ export default {
           groupSettings: 'Настройки управления группой',
           muteManagement: 'Управление блокировкой',
           disbandGroup: 'Распустить группу',
+          transferOwnership: 'Передать права владельца',
           newInviteGroup: 'Новые заявки на вступление в группу',
           groupNameNoChange: 'Изменить название группы?',
           submit: 'Изменить',
@@ -998,6 +1001,18 @@ export default {
             confirm: 'Подтвердить',
             cancel: 'Отмена',
           },
+          TransferOwnership: {
+            transferOwnership: "Передать права владельца",
+            introduction: "Выберите участника группы, которому хотите передать права владельца. После передачи вы станете обычным участником.",
+            tips: "Внимание: Это действие нельзя отменить!",
+            search: "Поиск участников группы",
+            deputyMaster: "Администратор",
+            transferBtn: "Передать права владельца",
+            transferConfirmTips: "Вы уверены, что хотите передать права владельца {userName}? После передачи вы станете обычным участником.",
+            transferSuccess: "Права владельца успешно переданы",
+            confirm: "Подтвердить",
+            cancel: "Отмена",
+          },
         },
         userMenuDropdown: {
           recommendCard: "Рекомендовать карту другу",
@@ -1066,7 +1081,7 @@ export default {
             ChatItem: {
               textTitle: "Облачная коллекция",
             },
-            voiceItem:{
+            voiceItem: {
               textTitle: "Облачная коллекция",
             }
           }
@@ -1442,6 +1457,7 @@ export default {
           groupSettings: "Настройки управления группой",
           muteManagement: "Управление блокировкой",
           disbandGroup: "Распустить группу",
+          transferOwnership: "Передать права владельца",
         },
         ChatMessagesPreview: {
           noSupportMsgType: "Этот тип сообщения пока не поддерживается",

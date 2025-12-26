@@ -98,6 +98,7 @@ export default {
         unmuteOther: "[您取消禁言了成員]",
         youReceivedMessage: "你收到了一條消息",
         noNetwork: "當前網路不可用，無法語音聊天，檢查網路設置後再試",
+        becameGroupOwner: "[{user}成為了群主]",
       },
       socket: {
         messageQueue: {
@@ -451,6 +452,7 @@ export default {
           cancelMute: '您取消禁言了',
           becomeAdmin: '{user}成為管理员',
           cancelAdmin: '{user}被移除管理员',
+          becameGroupOwner: '{user}成為了群主',
           muteMyself: '您已被禁言',
           cancelMuteMyself: '您已被取消禁言',
           inviteTips: '群聊邀請已發送給群主及管理員，請等待群主及群管理員的確認',
@@ -635,9 +637,9 @@ export default {
           preview: '點擊可預覽',
           personalCard: "個人名片",
           unknownReferrer: '未知來源',
-          downloadPreview:'請下載後預覽',
-          voiceCallMsg:'[語音通話]',
-          openFileFailed:'開啟檔案失敗',
+          downloadPreview: '請下載後預覽',
+          voiceCallMsg: '[語音通話]',
+          openFileFailed: '開啟檔案失敗',
         },
         friendList: {
           //好友列表
@@ -744,6 +746,7 @@ export default {
           groupSettings: '群組管理設置',
           muteManagement: '禁言管理',
           disbandGroup: '解散該群聊',
+          transferOwnership: '轉讓群主',
           newInviteGroup: '新邀請進群申請',
           groupNameNoChange: '修改群名稱？',
           submit: '修改',
@@ -998,6 +1001,18 @@ export default {
             confirm: '確認',
             cancel: '取消',
           },
+          TransferOwnership: {
+            transferOwnership: "轉讓群主",
+            introduction: "選擇一位群成員將群主身份轉讓給他，轉讓後你將成為普通群成員。",
+            tips: "注意：轉讓群主後將無法撤銷！",
+            search: "搜索群成員",
+            deputyMaster: "管理員",
+            transferBtn: "轉讓群主",
+            transferConfirmTips: "確定將群主轉讓給 {userName} 嗎？轉讓後你將成為普通群成員。",
+            transferSuccess: "轉讓群主成功",
+            confirm: "確定",
+            cancel: "取消",
+          },
         },
         collect: {
           index: {
@@ -1042,7 +1057,7 @@ export default {
             ChatItem: {
               textTitle: "雲收藏",
             },
-            voiceItem:{
+            voiceItem: {
               textTitle: "雲收藏",
             }
           }
@@ -1248,14 +1263,14 @@ export default {
             forgetPwdTips3: '2查看垃圾短信箱，防止验证码被误判；',
             forgetPwdTips4: '3.檢查網路情況，確保您的手機處於正常網路下',
             resetPwd: "重置密碼",
-            newPwdTips:'請輸入6-16位新密碼',
-            confirmPwdTips:'請確認新密碼',
-            resetDone:'完成',
-            nextBtn:'下一步',
-            pwdNotMatch:'密碼不一致',
-            loginPwd:'密碼登入',
-             back:'回上一頁',
-            noFixPhone:'目前手機號無法修改',
+            newPwdTips: '請輸入6-16位新密碼',
+            confirmPwdTips: '請確認新密碼',
+            resetDone: '完成',
+            nextBtn: '下一步',
+            pwdNotMatch: '密碼不一致',
+            loginPwd: '密碼登入',
+            back: '回上一頁',
+            noFixPhone: '目前手機號無法修改',
             community: "社區",
             guestMode: "遊客模式",
             communityOpenError: "打開社區失敗",
@@ -1452,6 +1467,7 @@ export default {
           groupSettings: '群組管理設置',
           muteManagement: '禁言管理',
           disbandGroup: '解散該群聊',
+          transferOwnership: '轉讓群主',
         },
         ChatMessagesPreview: {
           noSupportMsgType: '暫不支持該消息類型',
