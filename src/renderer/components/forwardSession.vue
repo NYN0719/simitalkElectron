@@ -2040,7 +2040,7 @@ watch(recentForwardUsers, () => {
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: 65px;
+    // min-width: 65px;
     cursor: pointer;
     padding: 4px 0px;
     border-radius: 8px;
@@ -2055,6 +2055,7 @@ watch(recentForwardUsers, () => {
       width: 40px;
       height: 40px;
       margin-bottom: 4px;
+      overflow: visible;
       
       // 头像图片容器需要圆角裁剪
       :deep(.el-image),
@@ -2064,12 +2065,18 @@ watch(recentForwardUsers, () => {
       
       .recent-user-check-icon {
         position: absolute;
-        top: 0px;
-        right: 0px;
-        width: 16px;
-        height: 16px;
+        top: -6px;
+        right: -6px;
+        width: 20px;
+        height: 20px;
         z-index: 1;
         cursor: pointer;
+        border-radius: 50%;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
         
         img {
           width: 100%;
