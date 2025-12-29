@@ -36,8 +36,8 @@ const WINDOW_CONFIGS = {
   admin: {
     width: 1400,
     height: 900,
-    minWidth: 1260,
-    minHeight: 700,
+    minWidth: 900,
+    minHeight: 600,
     title: '管理模块',
     frame: true,
     autoHideMenuBar: true,
