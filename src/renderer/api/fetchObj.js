@@ -694,4 +694,10 @@ export default {
     method: 'post',
     glbUrl: '/v1/user/unCheckWelcomeMessage'
   },
+
+  //转发社区帖子+1统计
+  countOfForwardToDialogue:{
+    method: 'post',
+    glbUrl: '/v1/shequ/countOfForwardToDialogue'
+  }
 };

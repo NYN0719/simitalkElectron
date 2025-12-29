@@ -1552,11 +1552,53 @@ const contactFilteredList = computed(() => {
   return fList;
 });
 
+// 调用社区帖子转发统计接口
+const callForwardCountApi = async () => {
+  try {
+    // 检查转发消息列表中是否包含文章类型（msgType 69）
+    const articleMsg = props.forwardMsgList.find(msg => msg.msgType === 69);
+    
+    if (articleMsg) {
+      // 解析文章内容获取 articleId
+      let articleId = null;
+      
+      try {
+        const parsedContent = typeof articleMsg.msgContent === 'string' 
+          ? JSON.parse(articleMsg.msgContent) 
+          : articleMsg.msgContent;
+        
+        articleId = parsedContent.articleId;
+        
+        // 如果没有直接的 articleId，尝试从 URL 中提取
+        if (!articleId && parsedContent.content) {
+          const match = parsedContent.content.match(/articledetail\/(\d+)/);
+          if (match && match[1]) {
+            articleId = match[1];
+          }
+        }
+      } catch (e) {
+        console.warn('解析文章内容失败:', e);
+      }
+      
+      // 如果获取到 articleId，调用统计接口
+      if (articleId) {
+        await useAsyncData('countOfForwardToDialogue', { articleId });
+      }
+    }
+  } catch (error) {
+    console.warn('调用转发统计接口失败:', error);
+    // 不阻断转发流程，只记录错误
+  }
+};
+
 const submit = async () => {
   // 将选中的用户添加到最近转发列表
   selectList.value.forEach(user => {
     addToRecentForward(user);
   });
+  
+  // 调用社区帖子转发统计接口
+  await callForwardCountApi();
   
   if (forwardMsgType.value == FORWARD_MSG_TYPE.MERGED) {
     submitForwardMerged();
