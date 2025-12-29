@@ -32,6 +32,7 @@ const reportIndex = ref(null);
 const reportName = ref(null);
 const textarea = ref("");
 const loading = ref(false);
+const reportLoading = ref(true);
 const reportClick = async (item, index) => {
   reportIndex.value = index;
   reportName.value = item.name;
@@ -46,17 +47,25 @@ const isDisabled = computed(() => {
   }
 });
 const getReportList = async () => {
-  const reportReasonRes = await useAsyncData("reportReasonList", {
-    systemLanguage:
-      locale.value == "zh_CN"
-        ? "zh-CN"
-        : locale.value == "zh_TW"
-          ? "zh-Hant-tw"
-          : locale.value == "ru"
-            ? "ru"
-            : "en-us",
-  });
-  reportList.value = reportReasonRes.content.data;
+  reportLoading.value = true;
+  try {
+    const reportReasonRes = await useAsyncData("reportReasonList", {
+      systemLanguage:
+        locale.value == "zh_CN"
+          ? "zh-CN"
+          : locale.value == "zh_TW"
+            ? "zh-Hant-tw"
+            : locale.value == "ru"
+              ? "ru"
+              : "en-us",
+    });
+    reportList.value = reportReasonRes?.content?.data || [];
+  } catch (error) {
+    console.error("获取举报原因失败", error);
+    reportList.value = [];
+  } finally {
+    reportLoading.value = false;
+  }
 };
 getReportList();
 
@@ -260,10 +269,16 @@ onMounted(async () => {
 </script>
 <template>
   <div class="reportItem">
-    <div class="content">
+    <div class="content" v-if="!reportLoading">
       <div class="contentFrientList">
         <div class="reportMsgtitle">{{ getI18nPath("reportReson") }}</div>
-        <div class="reportItemClass">
+        <el-empty
+          v-if="!reportList.length"
+          :description="getI18nPath('noReportReason') || '暂无举报原因'"
+          image-size="100"
+          class="report-empty"
+        />
+        <div v-else class="reportItemClass">
           <div
             v-for="(item, index) in reportList"
             :key="index"
@@ -302,6 +317,38 @@ onMounted(async () => {
           </el-upload>
         </div>
       </div>
+    </div>
+    <div class="content skeleton-container" v-else>
+      <el-skeleton animated>
+        <template #template>
+          <div class="skeleton-section">
+            <div class="skeleton-title"></div>
+            <div class="skeleton-chip-group">
+              <el-skeleton-item
+                v-for="n in 6"
+                :key="`chip-${n}`"
+                variant="button"
+                class="skeleton-chip"
+              />
+            </div>
+          </div>
+          <div class="skeleton-section">
+            <div class="skeleton-title"></div>
+            <el-skeleton-item variant="rect" class="skeleton-textarea" />
+          </div>
+          <div class="skeleton-section">
+            <div class="skeleton-title"></div>
+            <div class="skeleton-upload">
+              <el-skeleton-item
+                v-for="n in 3"
+                :key="`upload-${n}`"
+                variant="image"
+                class="skeleton-upload-thumb"
+              />
+            </div>
+          </div>
+        </template>
+      </el-skeleton>
     </div>
     <div class="dialog-footer">
       <el-button @click="cancle">{{ getI18nPath("cancel") }}</el-button>
@@ -345,6 +392,47 @@ onMounted(async () => {
   padding: 20px;
   // height: calc(100% - 70px);
   overflow: hidden;
+}
+.report-empty {
+  margin: 16px 0 24px;
+}
+.skeleton-container {
+  justify-content: center;
+  padding: 20px;
+}
+.skeleton-section {
+  margin-bottom: 24px;
+}
+.skeleton-title {
+  width: 160px;
+  height: 18px;
+  border-radius: 10px;
+  background: #efefef;
+  margin-bottom: 12px;
+}
+.skeleton-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.skeleton-chip {
+  width: 120px;
+  height: 36px;
+  border-radius: 8px;
+}
+.skeleton-textarea {
+  width: 100%;
+  height: 150px;
+  border-radius: 16px;
+}
+.skeleton-upload {
+  display: flex;
+  gap: 12px;
+}
+.skeleton-upload-thumb {
+  width: 90px;
+  height: 90px;
+  border-radius: 12px;
 }
 .reportItemClass {
   display: flex;
