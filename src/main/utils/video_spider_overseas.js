@@ -1,7 +1,6 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
 const emojiRegex = require('emoji-regex');
-const { HttpsProxyAgent } = require('https-proxy-agent');
 const { execSync } = require('child_process');
 
 // Proxy configuration - using local proxy at 127.0.0.1:7890

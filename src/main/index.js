@@ -706,15 +706,29 @@ if (!gotTheLock) {
     }
 
     // Windows 处理协议调用（应用已运行时）
+    // 当用户尝试运行第二个实例时，唤起第一个实例的窗口
     app.on('second-instance', (event, commandLine, workingDirectory) => {
       const url = commandLine.find(arg => arg.startsWith(`${protocolName}://`));
       if (url) {
         handleProtocolCall(url);
       }
-      // 显示窗口
-      if (myWindow) {
-        if (myWindow.isMinimized()) myWindow.restore();
+      // 显示并聚焦窗口
+      if (myWindow && !myWindow.isDestroyed()) {
+        // 如果窗口被最小化，先恢复
+        if (myWindow.isMinimized()) {
+          myWindow.restore();
+        }
+        // 如果窗口不可见，显示它
+        if (!myWindow.isVisible()) {
+          myWindow.show();
+        }
+        // 聚焦窗口（Windows 上需要）
         myWindow.focus();
+        // 在 Windows 上，可能需要额外的操作来确保窗口置顶
+        if (process.platform === 'win32') {
+          myWindow.setAlwaysOnTop(true);
+          myWindow.setAlwaysOnTop(false);
+        }
       }
     });
 

@@ -5,6 +5,56 @@ import { is } from "@electron-toolkit/utils";
 import { myWindow } from "../index";
 import os from "os";
 
+/**
+ * 根据屏幕可用空间调整窗口尺寸
+ * 解决高DPI缩放（如Windows 150%）导致窗口超出屏幕的问题
+ * @param {Object} options - 原始窗口配置
+ * @returns {Object} - 调整后的窗口配置
+ */
+function adjustWindowSizeForScreen(options) {
+  try {
+    const primaryDisplay = screen.getPrimaryDisplay();
+    const { width: screenWidth, height: screenHeight } = primaryDisplay.workAreaSize;
+    
+    // 为窗口边框和任务栏预留空间（约5%的边距）
+    const maxAvailableWidth = Math.floor(screenWidth * 0.95);
+    const maxAvailableHeight = Math.floor(screenHeight * 0.95);
+    
+    // 调整窗口尺寸，确保不超出屏幕
+    const adjustedWidth = Math.min(options.width || 800, maxAvailableWidth);
+    const adjustedHeight = Math.min(options.height || 600, maxAvailableHeight);
+    
+    // 调整最小尺寸，确保在高DPI下也能正常显示
+    const adjustedMinWidth = options.minWidth 
+      ? Math.min(options.minWidth, maxAvailableWidth) 
+      : undefined;
+    const adjustedMinHeight = options.minHeight 
+      ? Math.min(options.minHeight, maxAvailableHeight) 
+      : undefined;
+    
+    // 调整最大尺寸
+    const adjustedMaxWidth = options.maxWidth 
+      ? Math.min(options.maxWidth, maxAvailableWidth) 
+      : undefined;
+    const adjustedMaxHeight = options.maxHeight 
+      ? Math.min(options.maxHeight, maxAvailableHeight) 
+      : undefined;
+    
+    return {
+      ...options,
+      width: adjustedWidth,
+      height: adjustedHeight,
+      ...(adjustedMinWidth !== undefined && { minWidth: adjustedMinWidth }),
+      ...(adjustedMinHeight !== undefined && { minHeight: adjustedMinHeight }),
+      ...(adjustedMaxWidth !== undefined && { maxWidth: adjustedMaxWidth }),
+      ...(adjustedMaxHeight !== undefined && { maxHeight: adjustedMaxHeight }),
+    };
+  } catch (error) {
+    console.warn('调整窗口尺寸失败，使用原始配置:', error);
+    return options;
+  }
+}
+
 class WindowManager {
   constructor() {
     this.windows = new Map();
@@ -126,7 +176,7 @@ class WindowManager {
     };
 
     // 合并配置，确保 webPreferences 也进行深度合并
-    const windowOptions = {
+    let windowOptions = {
       ...defaultOptions,
       ...options,
       webPreferences: {
@@ -134,6 +184,9 @@ class WindowManager {
         ...(options.webPreferences || {}),
       },
     };
+    
+    // 根据屏幕可用空间调整窗口尺寸，避免在高DPI缩放下超出屏幕
+    windowOptions = adjustWindowSizeForScreen(windowOptions);
 
     if (!fromPool && reusePreloaded) {
       const pooledWindow = this._consumePreloadedWindow(name);

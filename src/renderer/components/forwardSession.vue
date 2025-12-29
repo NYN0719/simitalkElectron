@@ -50,7 +50,7 @@
                   <CommonAvatarImage
                     :url="user.userHeadUrl || user.groupHeadUrl"
                     :name="user.userId ? `user-${user.userId}` : `group-${user.id}`"
-                    style="width: 100%; height: 100%"
+                    style="width: 100%; height: 100%;object-fit: cover;"
                   />
                   <!-- 移除模式显示关闭图标，否则显示选中状态图标 -->
                   <div 
@@ -2082,7 +2082,9 @@ watch(recentForwardUsers, () => {
     display: flex;
     flex-direction: column;
     align-items: center;
-    // min-width: 65px;
+    width: 72px;
+    min-width: 72px;
+    flex: 0 0 72px;
     cursor: pointer;
     padding: 4px 0px;
     border-radius: 8px;
@@ -2223,6 +2225,7 @@ watch(recentForwardUsers, () => {
 .header {
   border-radius: 12px;
   margin-bottom: 12px;
+  object-fit: cover;
 }
 .contentListItem {
   display: flex;

@@ -6,6 +6,7 @@ import video_spider_overseas from '../utils/video_spider_overseas';
 import axios from 'axios';
 import fs from 'fs';
 import path from 'path';
+import { myWindow } from "../index.js"
 
 /**
  * 打开社区窗口（游客模式/正常模式共用）
@@ -122,11 +123,7 @@ ipcMain.handle('navigate-to-chat', async (event, data) => {
     }
 
     // 获取主窗口
-    const { BrowserWindow } = require('electron');
-    const mainWindow = BrowserWindow.getAllWindows().find(win =>
-      win.webContents.getURL().includes('index.html') ||
-      !win.webContents.getURL().includes('community')
-    );
+    const mainWindow = myWindow
 
     if (!mainWindow) {
       return {
@@ -175,11 +172,7 @@ ipcMain.handle('open-protocol-modal', async (event, encryptedData) => {
     }
 
     // 获取主窗口
-    const { BrowserWindow } = require('electron');
-    const mainWindow = BrowserWindow.getAllWindows().find(win =>
-      win.webContents.getURL().includes('index.html') ||
-      !win.webContents.getURL().includes('community')
-    );
+    const mainWindow = myWindow
 
     if (!mainWindow) {
       return {
