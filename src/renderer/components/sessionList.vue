@@ -188,6 +188,7 @@ const selectSession = async (items) => {
     const copyItems = {...items};
     delete copyItems.draft;
     updateSessionobj(copyItems);
+     // 获取用户或群组信息
     emit('getUserOrGroupInfo')
   }
 }

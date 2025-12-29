@@ -103,7 +103,7 @@ async function setSession(item, length,forceAdd) {
       }else{
         sessionName = thirdID
         setTimeout(() => {
-          updateSessionInfo(userId,newItem.groupId)
+          updateSessionInfo(userId,newItem.groupId, thirdID)
         }, 2000);
       }
 
@@ -273,22 +273,23 @@ export { setSession, notifyRendererSession, updateSessionToTableAndNotifyRendere
  * @param {*} groupId 
  * @returns 
  */
-async function updateSessionInfo(userId,groupId){
+async function updateSessionInfo(userId,groupId,thirdID){
   const sessionArr = await SessionManager.getSessionByThirdID(thirdID);
   const sessionObj = sessionArr && sessionArr[0] ? sessionArr[0] : null;
 
-  const groupInfoObj = await useAsyncData("simpleGroupInfo", {
-    userId:userId,
+  const groupInfoObj = await useAsyncData("groupPKAndSKInfo", {
     groupId: groupId,
   })
   if(groupInfoObj?.resultCode==200){
-    const groupInfo = groupInfoObj?.content?.groupInfo
+
+    const groupInfo = groupInfoObj?.content?.groupPkAndSKInfo
 
     if (!groupInfo) {
       return;
     }
 
     sessionObj.sessionName = groupInfo.groupName;
+    sessionObj.sessionPic = groupInfo.groupHeadUrl;
 
     await SessionManager.updateSessionByThirdID(sessionObj.thirdID,sessionObj)
     await notifyRendererSession()

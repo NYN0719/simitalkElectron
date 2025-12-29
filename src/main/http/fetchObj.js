@@ -357,4 +357,10 @@ export default {
     url: '/v1/user/isFriend',
     glbUrl: '/v1/user/checkFriend'
   },
+  //获取群基本信息（公钥私钥） /v1/group/groupPKAndSKInfo
+  groupPKAndSKInfo:{
+    method: 'get',
+    url: '/v1/group/groupPKAndSKInfo',
+    glbUrl: '/v1/group/groupKeyInfo'
+  }
 };
