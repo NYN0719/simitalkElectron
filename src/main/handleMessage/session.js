@@ -65,12 +65,12 @@ async function setSession(item, length,forceAdd) {
       sessionObj.unreadNum--
     }
     if(!sessionObj.sessionPic){
-      const groupInfoObj = await useAsyncData("groupKeyInfo", {
+      const groupInfoObj = await useAsyncData("simpleGroupInfo", {
+        userId:userId,
         groupId: newItem.groupId,
-        userId,
       })
-      if(groupInfoObj?.content?.groupPkAndSKInfo){
-         sessionObj.sessionPic = groupInfoObj.content.groupPkAndSKInfo.groupHeadUrl 
+      if(groupInfoObj?.content?.groupInfo){
+         sessionObj.sessionPic = groupInfoObj.content.groupInfo.groupHeadUrl 
       }else{
         sessionObj.sessionPic= sessionPic
       }
@@ -89,13 +89,13 @@ async function setSession(item, length,forceAdd) {
     // 如果不存在会话对象，插入新会话信息到表中
     if (newItem.chartType === 1) {
       // const groupInfo = await getGroupInfo(newItem.groupId)
-      const groupInfoObj = await useAsyncData("groupKeyInfo", {
+      const groupInfoObj = await useAsyncData("simpleGroupInfo", {
+        userId:userId,
         groupId: newItem.groupId,
-        userId,
       })
       let groupInfo = null
       if(groupInfoObj?.resultCode==200){
-         groupInfo = groupInfoObj?.content?.groupPkAndSKInfo
+         groupInfo = groupInfoObj?.content?.groupInfo
       }
       if (groupInfo) {
         sessionPic = groupInfo.groupHeadUrl 
@@ -273,35 +273,24 @@ export { setSession, notifyRendererSession, updateSessionToTableAndNotifyRendere
  * @param {*} groupId 
  * @returns 
  */
-async function updateSessionInfo(userId, groupId) {
-  try {
-    if (!groupId) return;
-    const sessionArr = await SessionManager.getSessionByThirdID(groupId);
-    const sessionObj = sessionArr && sessionArr[0] ? sessionArr[0] : null;
-    if (!sessionObj) return;
+async function updateSessionInfo(userId,groupId){
+  const sessionArr = await SessionManager.getSessionByThirdID(thirdID);
+  const sessionObj = sessionArr && sessionArr[0] ? sessionArr[0] : null;
 
-    const groupInfoObj = await useAsyncData("groupKeyInfo", {
-      groupId,
-      ...(userId ? { userId } : {}),
-    });
-    if (groupInfoObj?.resultCode !== 200) return;
-    const groupInfo = groupInfoObj?.content?.groupPkAndSKInfo;
-    if (!groupInfo) return;
+  const groupInfoObj = await useAsyncData("simpleGroupInfo", {
+    userId:userId,
+    groupId: groupId,
+  })
+  if(groupInfoObj?.resultCode==200){
+    const groupInfo = groupInfoObj?.content?.groupInfo
 
-    let updated = false;
-    if (groupInfo.groupName && sessionObj.sessionName !== groupInfo.groupName) {
-      sessionObj.sessionName = groupInfo.groupName;
-      updated = true;
+    if (!groupInfo) {
+      return;
     }
-    if (groupInfo.groupHeadUrl && sessionObj.sessionPic !== groupInfo.groupHeadUrl) {
-      sessionObj.sessionPic = groupInfo.groupHeadUrl;
-      updated = true;
-    }
-    if (!updated) return;
 
-    await SessionManager.updateSessionByThirdID(sessionObj.thirdID, sessionObj);
-    await notifyRendererSession();
-  } catch (error) {
-    console.error('updateSessionInfo failed:', error);
-  }
+    sessionObj.sessionName = groupInfo.groupName;
+
+    await SessionManager.updateSessionByThirdID(sessionObj.thirdID,sessionObj)
+    await notifyRendererSession()
+  } 
 }
