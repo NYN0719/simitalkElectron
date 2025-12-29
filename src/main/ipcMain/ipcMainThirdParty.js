@@ -172,11 +172,7 @@ ipcMain.handle('open-protocol-modal', async (event, encryptedData) => {
     }
 
     // 获取主窗口
-    const { BrowserWindow } = require('electron');
-    const mainWindow = BrowserWindow.getAllWindows().find(win =>
-      win.webContents.getURL().includes('index.html') ||
-      !win.webContents.getURL().includes('community')
-    );
+    const mainWindow = myWindow
 
     if (!mainWindow) {
       return {
