@@ -151,6 +151,7 @@ const handleVideoError = (event) => {
         font-weight: bold;
         white-space: normal;
         user-select: text;
+        line-height: 1.5;
     }
     .configTitle{
         font-size: 16px;
