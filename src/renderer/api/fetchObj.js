@@ -115,6 +115,13 @@ export default {
     url: "/v1/group/simpleGroupInfo",
     glbUrl: "/v1/group/getGroupInfo",
   },
+  // 群已解散获取群详情信息
+  groupKeyInfo: {
+    // 获取群详情
+    method: "get",
+    url: "/v1/group/groupPKAndSKInfo",
+    glbUrl: "/v1/group/groupKeyInfo",
+  },
   groupUpdateGroupSetting: {
     method: "post",
     url: "/v1/group/updateGroupSetting",
