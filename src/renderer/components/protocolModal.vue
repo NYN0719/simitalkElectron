@@ -144,9 +144,32 @@ const checkDecryptKeyIsRight = (key)=>{
 }
 // 处理协议显示遮罩层事件
 const handleProtocolShowModal = async (event, data) => {
+  console.log("收到协议显示弹窗事件:", data);
   // 检查是否包含 groupChatId 或 chatId
   const hasGroupChatId = data.groupChatId || data.groupId;
   const hasChatId = data.friendId || data.chatId || data.userId;
+  // 处理社区协议跳转（社区主）
+  if(data?.type === 'communityHome' && data.communityHomeId){
+    try {
+      await ipcRenderer.invoke('open-community-window', {
+        communityHomeId: data.communityHomeId,
+      });
+    } catch (invokeError) {
+      console.error('open-community-home-window 调用失败:', invokeError);
+    }
+    return;
+  }
+  // 优先处理社区详情协议跳转
+  if (data?.type === 'community' && data.communityId) {
+    try {
+      await ipcRenderer.invoke('open-community-window', {
+        articleId: data.communityId,
+      });
+    } catch (invokeError) {
+      console.error('open-community-window 调用失败:', invokeError);
+    }
+    return;
+  }
   // 不加密的真实 ID
   const realGroupId = data.realGroupId
   // 如果都不包含，不处理

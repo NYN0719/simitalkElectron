@@ -176,13 +176,21 @@ function handleProtocolCall(url) {
         // 打开创建群组功能
         myWindow.webContents.send('protocol-create-group', params);
         break;
-
+        // 社区详情
       case 'community':
         // 处理 simitalk://community?communityId=1998655972570071040
         const communityId = params.communityId;
         if (communityId) {
           // 发送显示社区事件
           sendProtocolMessage({ communityId, type: 'community' });
+        }
+        break;
+        // 社区主
+        case 'communityHome':
+        const communityHomeId = params.communityHomeId;
+        if (communityHomeId) {
+          // 发送显示社区事件
+          sendProtocolMessage({ communityHomeId, type: 'communityHome' });
         }
         break;
 

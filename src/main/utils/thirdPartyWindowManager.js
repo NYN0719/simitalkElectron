@@ -206,6 +206,7 @@ class ThirdPartyWindowManager {
     if (options.articleId) {
       baseUrl += `articledetail/${options.articleId}`;
     }
+
     // 根据模式设置source参数
     // guest模式对应source=6（游客模式），normal模式对应source=2（正常模式）
     const sourceValue = mode === 'normal' ? '2' : '6';
@@ -244,6 +245,10 @@ class ThirdPartyWindowManager {
       if (options.openPersonalCenter) {
         urlObj.searchParams.set('openPersonalCenter', true);
         urlObj.searchParams.set('userId', options.userId);
+      }
+      // 处理社区主参数
+      if( options.communityHomeId){
+        urlObj.searchParams.set('communityHomeId', options.communityHomeId);
       }
       return urlObj.toString();
     } catch (error) {
