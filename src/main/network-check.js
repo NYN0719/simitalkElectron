@@ -13,9 +13,28 @@ function setState(newGlobal, attribute) {
     throw error;
   }
 }
+const getCheckPath = (type = "api") => {
+  let path = type === "api" ? "/v1/base/check" : "/base/check";
+  if (import.meta.env.VITE_APP_TYPE === "global") {
+    path = type === "api" ? "/v1/basics/check" : "/base/check";
+  }
+  return path;
+};
+
+const buildHealthCheckUrl = (baseUrl) => {
+  try {
+    return new URL(getCheckPath("api"), baseUrl).toString();
+  } catch (error) {
+    console.warn("健康检查URL构建失败，使用回退逻辑:", error);
+    const normalizedBase = (baseUrl || "").replace(/\/$/, "");
+    return `${normalizedBase}${getCheckPath("api")}`;
+  }
+};
+
 // 启动网络监听
-const startNetworkService = function (url) {
-  const networkService = new NetworkService(url);
+const startNetworkService = function (baseUrl) {
+  const healthCheckUrl = buildHealthCheckUrl(baseUrl);
+  const networkService = new NetworkService(healthCheckUrl, 30000);
   networkService.on('networkChanged', async (isOnline) => {
       notifyRenderer('network-status-changed', isOnline);
       // 网络状态改变，停止上传或者下载，删除任务
@@ -38,11 +57,7 @@ const startNetworkService = function (url) {
   });
 }
 const requests = function (list,type="api") {
-  let path = type === "api" ? "/v1/base/check" : "/base/check";
-  // socket path 无变化
-  if(import.meta.env.VITE_APP_TYPE === 'global'){
-    path = type === "api"? '/v1/basics/check': '/base/check'
-  }
+  const path = getCheckPath(type);
   return list.map((url) => {
     return new Promise((resolve) => {
       axios({
