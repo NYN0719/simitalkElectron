@@ -20,9 +20,7 @@ async function handleTextMessage(msgItem, isHistory) {
     //chartType=0 私聊
     try {
       await ChatManager.insertChatData(msgData);
-      if (!isHistory) {
-        pushDataChat({ thirdID: msgData.sessionID, thirdType: msgItem.chartType, msgData})
-      }
+      pushDataChat({ thirdID: msgData.sessionID, thirdType: msgItem.chartType, msgData})
     //  只翻译好友消息
      if(msgData.msgBelong === 1){
       const listMap = await userStore.getState('sessionListMap') ?? {}
@@ -64,9 +62,7 @@ async function handleTextMessage(msgItem, isHistory) {
       }
    }
     await ChatManager.insertChatData(msgData);
-    if (!isHistory) {
-      pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
-    }
+    pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
 
   } catch (error) {
     console.error(`handleTextMessage  insertOrReplaceGroupChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
