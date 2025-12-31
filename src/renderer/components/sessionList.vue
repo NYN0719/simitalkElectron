@@ -288,7 +288,7 @@ onUnmounted(() => {
 defineExpose({currentUnreadNum,selectSession})
 </script>
 <template>
-<div class="sessionListContain">
+<div class="sessionListContain" v-custom-scroll>
   <ul class="session-list topList" v-if="isTopListFold">
     <SessionListItem
       v-for="item in topSessionUnReadList"

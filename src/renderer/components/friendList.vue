@@ -809,8 +809,8 @@ onUnmounted(() => {
 });
 </script>
 <template>
-  <div class="friendList">
-    <div class="list-box" :style="{ width: `${sidebarWidth}px` }">
+  <div class="friendList"  >
+    <div class="list-box"  :style="{ width: `${sidebarWidth}px` }">
       <ul class="friend-list">
         <div class="sidebar-top">
           <SearchComponent />
@@ -818,8 +818,8 @@ onUnmounted(() => {
             <img src="../assets/images/addfriend.png" alt="" />
           </div> -->
         </div>
-
-        <!-- 群组分组折叠（独立控制） -->
+        <div v-custom-scroll class="sidebar-scroll" :style="{ height: `calc(100vh - 50px)` }">
+           <!-- 群组分组折叠（独立控制） -->
         <li v-for="item in groupListData" :key="item.title">
           <p
             class="list-title"
@@ -929,6 +929,7 @@ onUnmounted(() => {
             </div>
           </div>
         </li>
+        </div>
       </ul>
     </div>
     <div class="drag-bar" :style="{ width: `${dragBarwidth}px` }">
@@ -1313,7 +1314,7 @@ onUnmounted(() => {
       content: "";
       position: absolute;
       top: 0;
-      left: -8px;
+      left: -4px;
       width: 18px;
       height: 100%;
       background-color: transparent;

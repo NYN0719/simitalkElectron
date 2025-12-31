@@ -2423,7 +2423,7 @@ const handleAddFriend = () => {
       content: "";
       position: absolute;
       top: 0;
-      left: -8px;
+      left: -4px;
       width: 18px;
       height: 100%;
       background-color: transparent;

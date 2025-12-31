@@ -22,8 +22,10 @@ import '@/common/utils/forwardSessionSync' // h5转发窗口同步用的文件
 import i18n from './i18n/index'
 import { getState } from '@/store';
 import userAuthUtil from '@/common/utils/userAuth'
-const app = createApp(App)
+import customScroll from '@/common/directives/customScroll'
 
+const app = createApp(App)
+app.directive('custom-scroll', customScroll)
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
 	app.component(key, component)
 }
