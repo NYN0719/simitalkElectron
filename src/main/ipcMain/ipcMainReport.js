@@ -42,8 +42,11 @@ ipcMain.on("open-report-window", (event, data) => {
   );
   
   if (reportWindow) {
-    reportWindow.show();
-    reportWindow.focus();
+    reportWindow.once("ready-to-show", () => {
+      if (!reportWindow.isDestroyed()) {
+        reportWindow.focus();
+      }
+    });
   }
 });
 
@@ -66,7 +69,10 @@ ipcMain.on("report-window", (event, data) => {
   );
   
   if (reportWindow) {
-    reportWindow.show();
-    reportWindow.focus();
+    reportWindow.once("ready-to-show", () => {
+      if (!reportWindow.isDestroyed()) {
+        reportWindow.focus();
+      }
+    });
   }
 });
