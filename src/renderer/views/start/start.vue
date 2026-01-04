@@ -1435,7 +1435,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
       .login-title-container {
         position: relative;
         width: 100%;
-        margin-bottom: 36px;
+        // margin-bottom: 36px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1444,12 +1444,12 @@ const onCheckAccountExist = async (phone, countryCode) => {
         font-weight: 500;
         font-size: calc(var(--global-font-size) * 1.125);
         color: #1a1a1a;
-        margin-bottom: 0;
+        margin-bottom: 36px;
       }
       .guest-mode-btn {
         position: absolute;
         right: 0;
-        top: 50%;
+        top: 15%;
         transform: translateY(-50%);
         font-family: PingFang SC;
         font-weight: 400;
