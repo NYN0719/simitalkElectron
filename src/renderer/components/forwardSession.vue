@@ -2045,21 +2045,21 @@ watch(recentForwardUsers, () => {
 .scroll-button {
   position: absolute;
   top: 42%;
-  transform: translateY(-50%);
+  transform: translateY(-58%);
   cursor: pointer;
   z-index: 10;
 }
 
 .scroll-left {
-  left: 0;
-    width: 18px;
-  height: 18px;
+  left: -12px;
+    width: 20px;
+  height: 20px;
 }
 
 .scroll-right {
-  right: 0;
-  width: 18px;
-  height: 18px;
+  right: -12px;
+  width: 20px;
+  height: 20px;
 }
 
 .recentForwardItem{ //最近转发item
