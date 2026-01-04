@@ -244,7 +244,8 @@ class ThirdPartyWindowManager {
       // 打开个人中心
       if (options.openPersonalCenter) {
         urlObj.searchParams.set('openPersonalCenter', true);
-        urlObj.searchParams.set('userId', options.userId);
+        // 为了和个人中心的userId 区分，这里使用accountId参数
+        urlObj.searchParams.set('accountId', options.userId);
       }
       // 处理社区主参数
       if( options.communityHomeId){
