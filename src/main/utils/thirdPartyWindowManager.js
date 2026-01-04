@@ -15,9 +15,9 @@ const getH5Lang = (lang) => {
 // 窗口配置
 const WINDOW_CONFIGS = {
   community: {
-    width: 450,
+    width: 560,
     height: 800,
-    maxWidth: 450,
+    maxWidth: 560,
     maxHeight: 800,
     minWidth: 400,
     minHeight: 600,
