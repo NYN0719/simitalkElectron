@@ -199,6 +199,8 @@ const handleProtocolShowModal = async (event, data) => {
         const res = await useAsyncData("getH5ToGroupInfo", reData);
         if (res?.resultCode == 200) {
           objectInfo.value = res?.content;
+          // groupState 0正常 1解散 2冻结
+          // userGroupState  -1不在群，0在群，1被踢，2主动退出
           if (res?.content?.userGroupState == 0) {
             // 如果会话列表中不存在，创建新会话
             await chatStore.changeNowSession({
