@@ -270,6 +270,7 @@ export default {
           articleHebingMsg: {
             //文章合并转发
             article: "[文章]",
+            SeeArticleTips: "请前往手机端查看",
           },
           contextMenuHebing: {
             copy: "复制",
@@ -631,6 +632,8 @@ export default {
           downloadPreview:'请下载后预览',
           voiceCallMsg:'[语音通话]',
           openFileFailed:'打开文件失败',
+          articleInfoMissing: '文章信息缺失',
+          openArticleFailed: '打开文章失败',
         },
         friendList: {
           //好友列表
@@ -787,6 +790,7 @@ export default {
           confirm: "确定",
           reportReasonTips: "请填写详细投诉原因（2-1000字）",
           submitting: "提交中...",
+          noReportReason: "暂无举报原因",
         },
         SaveFileDialog: {
           title: "提示",
@@ -1163,6 +1167,9 @@ export default {
         },
       },
       views: {
+        h5ForwardWindow: {
+          forwardTo: "转发到",
+        },
         TrayHover: {
           ignore: "暂不处理",
         },

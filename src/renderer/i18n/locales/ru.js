@@ -270,6 +270,7 @@ export default {
           articleHebingMsg: {
             //文章合并转发
             article: "[Статья]",
+            SeeArticleTips: "Пожалуйста, перейдите в мобильное приложение для просмотра",
           },
           contextMenuHebing: {
             copy: "Копировать",
@@ -639,6 +640,8 @@ export default {
           downloadPreview:'Пожалуйста, просмотрите результат после загрузки',
           voiceCallMsg:'[голосовой вызов]',
           openFileFailed:'Не удалось открыть файл',
+          articleInfoMissing: 'Информация о статье отсутствует',
+          openArticleFailed: 'Не удалось открыть статью',
         },
         friendList: {
           //好友列表
@@ -794,6 +797,7 @@ export default {
           confirm: "Подтвердить",
           reportReasonTips: "Пожалуйста, заполните подробную причину жалобы (2-1000 символов)",
           submitting: "Отправка...",
+          noReportReason: "Причина жалобы отсутствует",
         },
         SaveFileDialog: {
           title: "Подсказка",
@@ -1159,6 +1163,9 @@ export default {
         },
       },
       views: {
+        h5ForwardWindow: {
+          forwardTo: "Переслать в",
+        },
         TrayHover: {
           ignore: "Пока не обрабатывать",
         },

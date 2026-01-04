@@ -269,6 +269,7 @@ export default {
           articleHebingMsg: {
             //文章合併轉發
             article: "[文章]",
+            SeeArticleTips: "請前往手機端查看",
           },
           contextMenuHebing: {
             copy: "複製",
@@ -638,6 +639,8 @@ export default {
           downloadPreview:'請下載後預覽',
           voiceCallMsg:'[語音通話]',
           openFileFailed:'開啟檔案失敗',
+          articleInfoMissing: '文章資訊缺失',
+          openArticleFailed: '開啟文章失敗',
         },
         friendList: {
           //好友列表
@@ -794,6 +797,7 @@ export default {
           confirm: "確定",
           reportReasonTips: "請填寫詳細投訴原因（2-1000字）",
           submitting: "提交中...",
+          noReportReason: "暫無舉報原因",
         },
         SaveFileDialog: {
           //保存視窗
@@ -1169,6 +1173,9 @@ export default {
         },
       },
       views: {
+        h5ForwardWindow: {
+          forwardTo: "轉發到",
+        },
         TrayHover: {
           ignore: "暫不處理",
         },

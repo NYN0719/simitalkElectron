@@ -273,6 +273,7 @@ export default {
           articleHebingMsg: {
             //Article merged forward
             article: "[Article]",
+            SeeArticleTips: "Please view on mobile",
           },
           contextMenuHebing: {
             copy: "Copy",
@@ -638,6 +639,9 @@ export default {
           unknownReferrer: 'Unknown',
           downloadPreview:'Please Download First',
           voiceCallMsg:'[voice call]',
+          openFileFailed:'Failed to open file',
+          articleInfoMissing: 'Article information is missing',
+          openArticleFailed: 'Failed to open article',
           openFileFailed:'Open File Failed',
         },
         friendList: {
@@ -804,6 +808,7 @@ export default {
           confirm: "Confirm",
           reportReasonTips: "Please fill in the detailed complaint reason (2-1000 characters)",
           submitting: "Submitting...",
+          noReportReason: "No report reason",
         },
         SaveFileDialog: {
           title: "Tips",
@@ -1164,9 +1169,6 @@ export default {
           joinGroup: 'Join group',
           addFriend: 'Add friend'
         },
-        notificationDrawer: {
-         
-        },
       },
       hook: {
         useBlack: {
@@ -1196,6 +1198,9 @@ export default {
         },
       },
       views: {
+        h5ForwardWindow: {
+          forwardTo: "Forward to",
+        },
         TrayHover: {
           ignore: "Ignore",
         },
