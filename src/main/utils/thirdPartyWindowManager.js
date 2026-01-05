@@ -24,6 +24,7 @@ const WINDOW_CONFIGS = {
     title: '社区',
     frame: true,
     autoHideMenuBar: true,
+    resizable: false,
     titleBarStyle: 'hidden', // macOS 隐藏标题栏但保留红绿灯
     titleBarOverlay: process.platform !== 'darwin' ? {
       color: '#00000000',
@@ -42,6 +43,7 @@ const WINDOW_CONFIGS = {
     frame: true,
     autoHideMenuBar: true,
     maximizable: true,
+    resizable: true,
     titleBarStyle: 'hidden', // macOS 隐藏标题栏但保留红绿灯
     titleBarOverlay: process.platform !== 'darwin' ? {
       color: '#00000000',
@@ -188,7 +190,6 @@ class ThirdPartyWindowManager {
       show: false,
       autoHideMenuBar: true,
       fullscreenable: false,
-      resizable: process.env.NODE_ENV === 'development',
       maxWidth: process.env.NODE_ENV === 'development' ? 1920 : config.maxWidth,
     };
   }
