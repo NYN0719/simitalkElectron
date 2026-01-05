@@ -16,9 +16,9 @@ function adjustWindowSizeForScreen(options) {
     const primaryDisplay = screen.getPrimaryDisplay();
     const { width: screenWidth, height: screenHeight } = primaryDisplay.workAreaSize;
     
-    // 为窗口边框和任务栏预留空间（约5%的边距）
-    const maxAvailableWidth = Math.floor(screenWidth * 0.95);
-    const maxAvailableHeight = Math.floor(screenHeight * 0.95);
+    // 为窗口边框和任务栏预留空间（约5%的边距）原本0.95
+    const maxAvailableWidth = Math.floor(screenWidth * 1);
+    const maxAvailableHeight = Math.floor(screenHeight * 1);
     
     // 调整窗口尺寸，确保不超出屏幕
     const adjustedWidth = Math.min(options.width || 800, maxAvailableWidth);
@@ -128,8 +128,10 @@ class WindowManager {
     if (!fromPool && this.windows.has(name)) {
       const existingWindow = this.windows.get(name);
       if (!existingWindow.isDestroyed()) {
+        // 调整窗口大小以适配屏幕（防止高DPI缩放下超出屏幕）
+        const adjustedOptions = adjustWindowSizeForScreen(options);
         // 重置窗口大小
-        existingWindow.setSize(options.width, options.height);
+        existingWindow.setSize(adjustedOptions.width, adjustedOptions.height);
        if (customUrl) {
         existingWindow.webContents.send("update-window-url", customUrl);
        } else {
@@ -435,7 +437,9 @@ class WindowManager {
     this.windows.set(name, window);
     window.__wmFromPool = false;
     if (windowOptions?.width && windowOptions?.height) {
-      window.setBounds({ width: windowOptions.width, height: windowOptions.height });
+      // 调整窗口大小以适配屏幕（防止高DPI缩放下超出屏幕）
+      const adjustedOptions = adjustWindowSizeForScreen(windowOptions);
+      window.setBounds({ width: adjustedOptions.width, height: adjustedOptions.height });
     }
     if (windowOptions?.backgroundColor) {
       window.setBackgroundColor(windowOptions.backgroundColor);

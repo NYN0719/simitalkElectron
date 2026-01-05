@@ -34,13 +34,14 @@ const WINDOW_CONFIGS = {
     },
   },
   admin: {
-    width: 1400,
+    width: 1300,
     height: 900,
     minWidth: 900,
     minHeight: 600,
     title: '管理模块',
     frame: true,
     autoHideMenuBar: true,
+    maximizable: true,
     titleBarStyle: 'hidden', // macOS 隐藏标题栏但保留红绿灯
     titleBarOverlay: process.platform !== 'darwin' ? {
       color: '#00000000',
