@@ -2607,8 +2607,9 @@ const handleAddFriend = () => {
       .main-box-content {
         width: 100%;
         flex: 1;
-        overflow-y: scroll;
+        overflow-y: auto;
         background-color: #f3f3f3;
+        margin-right: 2px;
       }
     }
   }
