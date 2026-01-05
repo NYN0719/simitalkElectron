@@ -223,8 +223,9 @@ class ThirdPartyWindowManager {
         if (global && global.token) {
           urlObj.searchParams.set('token', global.token);
         }
+        // 为了和社区个人中心的userId 区分，这里使用accountId参数，accountId 对应用户ID,会被h5端识别
         if (global && global.userInfo && global.userInfo.id) {
-          urlObj.searchParams.set('userId', global.userInfo.id);
+          urlObj.searchParams.set('accountId', global.userInfo.id);
         }
       }
       urlObj.searchParams.set('lang', getH5Lang(lang));
@@ -246,8 +247,7 @@ class ThirdPartyWindowManager {
       // 打开个人中心
       if (options.openPersonalCenter) {
         urlObj.searchParams.set('openPersonalCenter', true);
-        // 为了和个人中心的userId 区分，这里使用accountId参数
-        urlObj.searchParams.set('accountId', options.userId);
+        urlObj.searchParams.set('userId', options.userId);
       }
       // 处理社区主参数
       if( options.communityHomeId){
