@@ -108,7 +108,7 @@ const handleTransfer = async () => {
   if (!selectedUser.value) return;
   
   const userName = selectedUser.value.markName || selectedUser.value.userMarkName || selectedUser.value.userNick;
-  const msg = getI18nPath("transferConfirmTips").replace('{userName}', userName);
+  const msg = getI18nPath("transferConfirmTips",{userName});
   
   ElMessageBox.confirm(msg, {
     confirmButtonText: getI18nPath("confirm"),
@@ -122,6 +122,12 @@ const handleTransfer = async () => {
     showClose: false,
   }).then(async () => {
     const userInfo = await getUserInfo();
+    if(selectedUser.value.userWordsState === 1){
+      await useAsyncData('updateUserWordsState', {
+        groupId: props.groupId,
+        userIdList: filteredUserList.value.filter(item=> item.userWordsState ===1 && item.userId != selectedUser.value.userId).map(item=> item.userId)
+      })
+    }
     const res = await useAsyncData('transferGroup', {
       groupId: props.groupId,
       targetUserId: selectedUser.value.userId
@@ -274,6 +280,7 @@ onMounted(() => {
               overflow: hidden;
               text-overflow: ellipsis;
               white-space: nowrap;
+              line-height: normal;
             }
 
             .user-role {

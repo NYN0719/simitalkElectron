@@ -476,6 +476,7 @@ watch(activeTab, (newVal) => {
 .notice-preview {
   margin-top: 8px;
   padding: 12px;
+  padding-left: 26px;
   background: #f0f2f5;
   border-radius: 6px;
   .preview-content {

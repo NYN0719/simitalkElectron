@@ -349,8 +349,7 @@ onBeforeUnmount(() => {
         <img
           :src="getNoticeIconUrl('notice-active.png', 'notice.png')"
           alt=""
-          class="icon-nav"
-          style="width: 36px; height: 36px;"
+          class="icon-nav2"
           @click.stop="openNoticeDrawer"
         />
         <span class="notice-dot" v-if="hasUnreadNotice"></span>
@@ -465,6 +464,10 @@ onBeforeUnmount(() => {
       .icon-nav {
         width: 32px;
         height: 32px;
+      }
+      .icon-nav2 {
+        width: 38px;
+        height: 38px;
       }
       .unread {
         position: absolute;
