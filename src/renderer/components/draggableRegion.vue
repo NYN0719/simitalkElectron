@@ -350,6 +350,7 @@ onBeforeUnmount(() => {
           :src="getNoticeIconUrl('notice-active.png', 'notice.png')"
           alt=""
           class="icon-nav"
+          style="width: 36px; height: 36px;"
           @click.stop="openNoticeDrawer"
         />
         <span class="notice-dot" v-if="hasUnreadNotice"></span>
