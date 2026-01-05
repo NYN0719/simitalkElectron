@@ -1156,13 +1156,15 @@ export default {
           scene9: "Community【{communityName}】has been disbanded",
           scene10: "You have been removed from community【{communityName}】",
           scene11: "Your post has been deleted",
-          scene12: "You have been set as a VIP user",
-          scene13: "You have been set as an admin of community【{communityName}】",
+          scene12: "You have been set as a VIP user in【{communityName}】",
+          scene13: "You have been set as an admin in【{communityName}】",
           scene14: "【{userName}】requested to bind the group chat to community【{communityName}】",
           scene15: "Your account has been frozen",
           scene16: "System notification",
           scene17: "You have been banned from sending friend requests",
           scene18: "Your account has been banned",
+          articleDeleted: "This article has been deleted",
+          commentDeleted: "This comment has been deleted",
         },
         settingWindow: {
           newFriendSetting: {

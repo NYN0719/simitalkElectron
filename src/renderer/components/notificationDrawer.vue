@@ -5,6 +5,7 @@ import { useAsyncData } from "@/api";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
+import { createMessage } from '@/common/plugins/globalMessage'
 
 const props = defineProps({
   modelValue: {
@@ -133,11 +134,42 @@ const readNoticeById = async (item) => {
   item.isRead = 1;
 };
 
+// 判断是否为支持的通知类型
+// 支持的类型：5-评论, 6-回评, 7-点赞, 12-大V, 13-设置管理员
+const isSupportedNoticeType = (noticeScene) => {
+  return [5, 6, 7, 12, 13].includes(noticeScene);
+};
+
 const handleClickNotice = async (item) => {
+  // 如果是不支持的通知类型，不做任何处理
+  if (!isSupportedNoticeType(item.noticeScene)) {
+    return;
+  }
+  
   // 标记为已读
   if (!item.isRead) {
     readNoticeById(item);
   }
+  
+  // 判断文章或评论是否已被删除
+  // noticeScene: 5-评论, 6-回评 (需要检查评论是否被删除)
+  if ([5, 6].includes(item.noticeScene) && item.commentDelete) {
+    createMessage(getI18nPath('commentDeleted'));
+    return;
+  }
+  
+  // noticeScene: 7-点赞 (需要检查文章是否被删除)
+  if (item.noticeScene === 7 && item.articleDelete) {
+    createMessage(getI18nPath('articleDeleted'));
+    return;
+  }
+  
+  // 其他场景也检查文章删除状态
+  if ([5, 6, 12, 13].includes(item.noticeScene) && item.articleDelete) {
+    createMessage(getI18nPath('articleDeleted'));
+    return;
+  }
+  
   // 根据 noticeType 和 noticeScene 判断是否需要打开社区窗口
   // noticeType: 2-社区通知，3-互动通知
   // noticeScene: 5-评论, 6-回评, 7-点赞 (这些需要跳转到帖子详情)
@@ -166,6 +198,10 @@ const handleClickNotice = async (item) => {
 
 // 获取头像URL
 const getAvatarUrl = (item) => {
+  // 如果是不支持的通知类型，使用notice.png
+  if (!isSupportedNoticeType(item.noticeScene)) {
+    return new URL('@/assets/images/notice.png', import.meta.url).href;
+  }
   // noticeType: 2-社区通知，3-互动通知
   return item.noticeType === 2 ? item.communityHeadUrl : item.otherHeadUrl;
 };
@@ -173,6 +209,11 @@ const getAvatarUrl = (item) => {
 
 // noticeScene场景: 1好友申请 2聊天 3群聊绑定成功 4群聊绑定失败 5评论 6回评 7点赞 8被关注 9社区解散 10被社区踢 11帖子被删 12大V 13被设置管理员 14群聊绑定申请 15被冻结 16后台推送 17被禁止申请好友 18封号
 const getNoticeContent = item => {
+  // 如果是不支持的通知类型，返回固定文案
+  if (!isSupportedNoticeType(item.noticeScene)) {
+    return '暂不支持该通知类型';
+  }
+  
   let content = '';
   const userName = item.otherHeadNick || item.otherUserName || '';
   const communityName = item.communityName || '';
@@ -193,7 +234,8 @@ const getNoticeContent = item => {
       content = getI18nPath('scene4', { communityName });
       break;
     case 5: // 评论
-      content = getI18nPath('scene5', { userName });
+    // 换行显示评论内容
+      content = getI18nPath('scene5', { userName })+`\n${commentContent}`;
       break;
     case 6: // 回评
       content = getI18nPath('scene6', { userName });
@@ -214,7 +256,7 @@ const getNoticeContent = item => {
       content = getI18nPath('scene11');
       break;
     case 12: // 大V
-      content = getI18nPath('scene12');
+      content = getI18nPath('scene12', { communityName });
       break;
     case 13: // 被设置管理员
       content = getI18nPath('scene13', { communityName });
@@ -280,7 +322,7 @@ watch(activeTab, (newVal) => {
                 v-for="(item, idx) in section.items"
                 :key="`${section.title}-${idx}`"
               >
-                <div class="notice-item" @click="handleClickNotice(item)">
+                <div class="notice-item" :class="{ 'notice-item-disabled': !isSupportedNoticeType(item.noticeScene) }" @click="handleClickNotice(item)">
                   <div class="notice-main">
                     <div class="icon-col">
                       <span class="dot" :style="{ visibility: item.isRead === 0 ? 'visible' : 'hidden' }"></span>
@@ -306,7 +348,7 @@ watch(activeTab, (newVal) => {
                   <!-- 评论和点赞的内容预览区域 -->
                   <div class="notice-preview" v-if="[5, 6, 7].includes(item.noticeScene) && item.articleContent">
                     <div class="preview-content">
-                      <span class="preview-at">@{{ item.otherUserNick || item.otherUserName }}</span>
+                      <span class="preview-at">@{{ item.articleUserNick }}</span>
                       <p class="preview-text">{{ item.articleContent }}</p>
                     </div>
                   </div>
@@ -405,6 +447,15 @@ watch(activeTab, (newVal) => {
   &:hover {
     opacity: 0.85;
   }
+  &.notice-item-disabled {
+    cursor: not-allowed;
+    &:hover {
+      opacity: 1;
+    }
+    .notice-main {
+      opacity: 0.6;
+    }
+  }
 }
 .notice-main {
   display: flex;
@@ -456,6 +507,7 @@ watch(activeTab, (newVal) => {
     color: #333;
     line-height: 1.5;
     word-break: break-word;
+    white-space: pre-wrap;
   }
   .meta {
     margin-top: 6px;
