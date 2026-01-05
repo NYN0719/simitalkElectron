@@ -345,7 +345,7 @@ onBeforeUnmount(() => {
         />
       </li>
       <!-- 通知 -->
-      <!-- <li>
+      <li>
         <img
           :src="getNoticeIconUrl('notice-active.png', 'notice.png')"
           alt=""
@@ -353,7 +353,7 @@ onBeforeUnmount(() => {
           @click.stop="openNoticeDrawer"
         />
         <span class="notice-dot" v-if="hasUnreadNotice"></span>
-      </li> -->
+      </li>
       <li>
         <img
           :src="getIconUrl('collect-select.png', 'collect.png', 3)"
