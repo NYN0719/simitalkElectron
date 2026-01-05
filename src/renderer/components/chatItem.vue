@@ -383,6 +383,12 @@ function getGroupDuptyMsg(){
     return ''
   }
 }
+
+function getGroupTransferMsg(){
+  const data = JSON.parse(props.chatItem.msgContent);
+  return getI18nPath('becameGroupOwner', { user: data?.userNick })
+}
+
 // 非国际化语言，别人发的，显示翻译按钮
 const isNotViewLanguage = computed(()=>{
   let msgContent = props.chatItem.msgContent
@@ -466,6 +472,9 @@ const addFriend = () => {
     </div>
     <div v-else-if="chatItem.msgType === LOCALMESSAGE.NOT_FRIEND" class="chat-item-revoke" >
       <p>{{getI18nPath('notFriend')}} <span @click="addFriend" class="not-friend-msg">{{getI18nPath('addFriend')}}</span></p>
+    </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.GROUPTRANSFER" class="chat-item-revoke">
+      <p>{{ getGroupTransferMsg() }}</p>
     </div>
     <div
       v-else-if="

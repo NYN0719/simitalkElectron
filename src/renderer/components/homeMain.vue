@@ -1521,6 +1521,10 @@ onMounted(async () => {
     sessionGG(nowSession.value);
   });
 
+  ipcRenderer.on("transfer-owner", (event, data) => {
+    getGroupInfoWithUserList();
+  });
+
   // 监听群公告刷新事件
   ipcRenderer.on("refresh-group-notice", () => {
     // 重新获取群公告数据
@@ -2603,8 +2607,9 @@ const handleAddFriend = () => {
       .main-box-content {
         width: 100%;
         flex: 1;
-        overflow-y: scroll;
+        overflow-y: auto;
         background-color: #f3f3f3;
+        margin-right: 2px;
       }
     }
   }
