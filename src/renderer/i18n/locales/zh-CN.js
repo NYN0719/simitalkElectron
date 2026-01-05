@@ -99,6 +99,7 @@ export default {
         muteOther: "[您禁言了成员]",
         unmuteOther: "[您取消禁言了成员]",
         youReceivedMessage: "你收到了一条消息",
+        becameGroupOwner: "[{user}成为了群主]",
       },
       socket: {
         messageQueue: {
@@ -443,6 +444,7 @@ export default {
           cancelMute: "您取消禁言了",
           becomeAdmin: "{user}成为管理员",
           cancelAdmin: "{user}被移除管理员",
+          becameGroupOwner: "{user}成为了群主",
           muteMyself: "您已被禁言",
           cancelMuteMyself: "您已被取消禁言",
           inviteTips:
@@ -741,6 +743,7 @@ export default {
           groupSettings: '群组管理设置',
           muteManagement: '禁言管理',
           disbandGroup: '解散该群聊',
+          transferOwnership: '转让群主',
           newInviteGroup: '新邀请进群申请',
           groupNameNoChange: '修改群名称？',
           submit: '修改',
@@ -997,6 +1000,18 @@ export default {
             confirm: "确定",
             cancel: "取消",
           },
+          TransferOwnership: {
+            transferOwnership: "转让群主",
+            introduction: "选择一位群成员将群主身份转让给他，转让后你将成为普通群成员。",
+            tips: "注意：转让群主后将无法撤销！",
+            search: "搜索群成员",
+            deputyMaster: "管理员",
+            transferBtn: "确认转让",
+            transferConfirmTips: "确定将群主转让给 {userName} 吗？转让后你将成为普通群成员。",
+            transferSuccess: "转让群主成功",
+            confirm: "确定",
+            cancel: "取消",
+          },
         },
         collect: {
           index: {
@@ -1041,7 +1056,7 @@ export default {
             ChatItem: {
               textTitle: "云收藏",
             },
-            voiceItem:{
+            voiceItem: {
               textTitle: "云收藏",
             }
           }
@@ -1455,6 +1470,7 @@ export default {
           groupSettings: "群组管理设置",
           muteManagement: "禁言管理",
           disbandGroup: "解散该群聊",
+          transferOwnership: "转让群主",
         },
         ChatMessagesPreview: {
           noSupportMsgType: "暂不支持该消息类型",

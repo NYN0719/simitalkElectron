@@ -99,6 +99,7 @@ export default {
         unmuteOther: "[You unmuted members]",
         youReceivedMessage: "You received a message",
         noNetwork: "Current network is unavailable, cannot voice chat, please check network settings and try again",
+        becameGroupOwner: "[{user} became the group owner]",
       },
       socket: {
         messageQueue: {
@@ -449,6 +450,7 @@ export default {
           cancelMute: "You unmuted",
           becomeAdmin: "{user} became an admin",
           cancelAdmin: "{user} was removed from admin",
+          becameGroupOwner: "{user} became the group owner",
           muteMyself: "You were muted",
           cancelMuteMyself: "You were unmuted",
           inviteTips:
@@ -756,6 +758,7 @@ export default {
           groupSettings: 'Group Management Settings',
           muteManagement: 'Mute Management',
           disbandGroup: 'Disband Group',
+          transferOwnership: 'Transfer Ownership',
           newInviteGroup: 'New Request to Join Group',
           groupNameNoChange: 'Modify group name?',
           submit: 'Modify',
@@ -765,7 +768,7 @@ export default {
           communityRevoke: "Revoke binding",
           noBindRelation: "No binding relationship",
           communityPending: "Pending",
-          communityRevokeSuccess: "Revoke binding success", 
+          communityRevokeSuccess: "Revoke binding success",
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -1019,6 +1022,18 @@ export default {
             confirm: "Confirm",
             cancel: "Cancel",
           },
+          TransferOwnership: {
+            transferOwnership: "Transfer Ownership",
+            introduction: "Select a group member to transfer ownership to. After the transfer, you will become a regular member.",
+            tips: "Note: This action cannot be undone!",
+            search: "Search group members",
+            deputyMaster: "Administrator",
+            transferBtn: "Transfer Ownership",
+            transferConfirmTips: "Are you sure you want to transfer ownership to {userName}? You will become a regular member after the transfer.",
+            transferSuccess: "Ownership transferred successfully",
+            confirm: "Confirm",
+            cancel: "Cancel",
+          },
         },
         collect: {
           index: {
@@ -1063,7 +1078,7 @@ export default {
             ChatItem: {
               textTitle: "Cloud Collection",
             },
-            voiceItem:{
+            voiceItem: {
               textTitle: "Cloud Collection",
             }
           }
@@ -1531,6 +1546,7 @@ export default {
           groupSettings: "Management Settings",
           muteManagement: "Mute Management",
           disbandGroup: "Disband Group",
+          transferOwnership: "Transfer Ownership",
         },
         ChatMessagesPreview: {
           noSupportMsgType: "This message type is not supported",
