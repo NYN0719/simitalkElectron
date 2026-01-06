@@ -471,7 +471,7 @@ onBeforeUnmount(() => {
     left: 0;
     z-index: 2;
     li {
-      margin-bottom: 24px;
+      margin-bottom: 12px;
       cursor: pointer;
       position: relative;
       .img-head {
@@ -480,8 +480,8 @@ onBeforeUnmount(() => {
         border-radius: 12px;
       }
       .icon-nav {
-        width: 32px;
-        height: 32px;
+        width: 38px;
+        height: 38px;
       }
       .icon-nav2 {
         width: 38px;
@@ -515,47 +515,77 @@ onBeforeUnmount(() => {
   }
   .community-management {
     position: absolute;
-    bottom: 120px;
+    bottom: 132px;
     z-index: 2;
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     app-region: no-drag;
-    img {
+    .nav-item {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
     }
   }
   .personal-center {
     position: absolute;
-    bottom: 80px;
+    bottom: 84px;
     z-index: 2;
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     app-region: no-drag;
-    img {
+    .nav-item {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
     }
   }
   .img-menu {
     app-region: no-drag;
-    width: 26px;
-    height: 26px;
+    width: 44px;
+    height: 44px;
     position: absolute;
     bottom: 32px;
-    // left: 19px;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 2;
-    align-items: normal;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    
-    img {
+    .nav-item {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
     }
     .badge {
       display: flex;
@@ -566,8 +596,8 @@ onBeforeUnmount(() => {
       background-color: #ff0000;
       border-radius: 50%;
       position: absolute;
-      top: 2px;
-      right: -2px;
+      top: 6px;
+      right: 6px;
     }
     .menu-list-edit {
       position: absolute;
@@ -703,39 +733,42 @@ onBeforeUnmount(() => {
 /* Sidebar hover background + tooltip */
 .nav-item {
   position: relative;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 10px;
+  padding: 4px; /* give inner space so background looks larger */
 }
 .nav-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
 .nav-item:hover {
-  background: rgba(0,0,0,0.05);
+  background: rgba(0,0,0,0.05); /* bluish hover like messaging app */
 }
 .nav-item::after {
   content: attr(data-title);
   position: absolute;
-  left: 42px;
+  left: 56px;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(0,0,0,0.8);
+  background: rgba(0,0,0,0.85);
   color: #fff;
-  padding: 6px 8px;
-  border-radius: 4px;
+  padding: 8px 10px;
+  border-radius: 6px;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 13px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.08s ease;
+  transition: opacity 0.06s ease, transform 0.06s ease;
+  transform-origin: left center;
   z-index: 9999;
 }
 .nav-item:hover::after {
   opacity: 1;
+  transform: translateY(-50%) translateX(0);
 }
 </style>
