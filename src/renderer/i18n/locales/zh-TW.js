@@ -539,6 +539,13 @@ export default {
           newFriend: "新消息通知",
           aboutSimi: "關於SimiTalk",
           set: "設置",
+          chat: "聊天",
+          contacts: "聯絡人",
+          notification: "通知",
+          favorites: "收藏",
+          community: "社群",
+          communityManagement: "社群管理",
+          personalCenter: "個人中心"
         },
         editor: {
           //發送框

@@ -171,77 +171,39 @@ const handleNavigateToUserChat = async (event, data) => {
     
     chatStore.setNavInd(1);
     
-    // 查找是否已存在该用户的会话
-    const existingSession = chatStore.sessionList.find(session => {
-      return String(session.thirdID) === String(userId) && session.thirdType === 0;
+    // 查询本地好友信息
+    const friendInfo = await window.api?.getFriendByUserId(userId);
+    
+    if (!friendInfo) {
+      // 如果本地没有好友信息，提示用户
+      createMessage('对方暂不是你好友', 'warning');
+      return;
+    }
+    
+    const sessionName = friendInfo.markName || friendInfo.nickName;
+    // 确保 sessionPic 不为空字符串，使用默认头像或者空格
+    let sessionPic = friendInfo.headUrl || '';
+    
+    // 如果头像为空，使用一个空格或默认值，避免被过滤
+    if (!sessionPic || sessionPic.trim() === '') {
+      sessionPic = ' '; // 使用空格而不是空字符串
+    }
+    
+    // 直接调用 changeNowSession，就像 friendList 中的 sendMsg 一样
+    await chatStore.changeNowSession({
+      thirdID: userId,
+      chartType: 0,
+      sessionPic: sessionPic,
+      sessionName: sessionName
     });
     
-    if (existingSession) {
-      // 如果会话已存在，直接切换到该会话
-      if (chatStore.changeNowSession) {
-        await chatStore.changeNowSession({
-          thirdID: existingSession.thirdID,
-          chartType: existingSession.thirdType,
-          sessionPic: existingSession.sessionPic,
-          sessionName: existingSession.sessionName
-        });
-      } else {
-        chatStore.setNowSession(Object.assign({ ID: 9999 }, existingSession));
-        await chatStore.getChaList({ thirdID: existingSession.thirdID, isFirst: true });
+    // 等待会话列表更新后，滚动到目标会话
+    setTimeout(() => {
+      const sessionElement = document.querySelector(`[data-session-id="${userId}"]`);
+      if (sessionElement) {
+        sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-    } else {
-      // 如果会话不存在，通过userId查询本地数据库获取用户信息
-      try {
-        // 查询本地好友信息
-        const friendInfo = await window.api?.getFriendByUserId(userId);
-        
-        let sessionName = `用户${userId}`;
-        let sessionPic = '';
-        
-        if (friendInfo) {
-          // 使用本地数据库中的好友信息
-          sessionName = friendInfo.markName || friendInfo.nickName ;
-          sessionPic = friendInfo.headUrl || '';
-        } else {
-          // 如果本地没有好友信息，提示用户
-          createMessage('对方暂不是你好友', 'warning');
-          return;
-        }
-        
-        const sessionItem = {
-          thirdID: userId,
-          sessionName: sessionName,
-          thirdType: 0, // 私聊
-          sessionPic: sessionPic,
-          sessionContent: '',
-          sessionTime: new Date().getTime(),
-          unreadNum: 0,
-          show: 0
-        };
-        
-        // 插入会话到数据库
-        if (ipcRenderer) {
-          ipcRenderer.send('insertOrReplaceSessionToTable', sessionItem);
-        }
-        
-        // 切换到新会话
-        if (chatStore.changeNowSession) {
-          await chatStore.changeNowSession({
-            thirdID: userId,
-            chartType: 0,
-            sessionPic: sessionItem.sessionPic,
-            sessionName: sessionItem.sessionName
-          });
-        } else {
-          chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-          await chatStore.getChaList({ thirdID: userId, isFirst: true });
-        }
-      } catch (error) {
-        // 查询失败，提示用户
-        createMessage('对方暂不是你好友', 'warning');
-        return;
-      }
-    }
+    }, 300);
   } catch (error) {
     // 静默处理错误
   }
