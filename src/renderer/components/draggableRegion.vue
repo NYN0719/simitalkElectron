@@ -482,21 +482,21 @@ onBeforeUnmount(() => {
         border-radius: 12px;
       }
       .icon-nav {
-        width: 26px;
-        height: 26px;
-      }
-      .icon-shequ{
-        width: 22px;
-        height: 22px;
-      }
-      .icon-nav2 {
         width: 30px;
         height: 30px;
       }
+      .icon-shequ{
+        width: 26px;
+        height: 26px;
+      }
+      .icon-nav2 {
+        width: 36px;
+        height: 36px;
+      }
       .unread {
         position: absolute;
-        top: 4px;
-        right: 4px;
+        top: 8px;
+        right: 8px;
         width: 16px;
         height: 16px;
         border-radius: 50%;
@@ -523,8 +523,8 @@ onBeforeUnmount(() => {
     position: absolute;
     bottom: 132px;
     z-index: 2;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
@@ -567,8 +567,8 @@ onBeforeUnmount(() => {
       box-sizing: border-box;
     }
     img {
-      width: 28px;
-      height: 28px;
+      width: 34px;
+      height: 34px;
       object-fit: contain;
     }
   }
