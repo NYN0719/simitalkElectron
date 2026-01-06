@@ -2090,9 +2090,9 @@ watch(recentForwardUsers, () => {
     border-radius: 8px;
     transition: background-color 0.2s ease;
     
-    &:hover {
-      background-color: #f5f7fa;
-    }
+    // &:hover {
+    //   background-color: #f5f7fa;
+    // }
     
     .recent-user-avatar {
       position: relative;
