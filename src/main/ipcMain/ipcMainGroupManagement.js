@@ -9,6 +9,7 @@ const groupManagementWindowOptions = {
   backgroundColor: '#f5f5f5',
   frame: true,
   autoHideMenuBar: true,
+  fullscreenable: false,
   titleBarStyle: 'hidden',
   titleBarOverlay: process.platform !== "darwin" ? {
     color: "#00000000",
