@@ -379,7 +379,7 @@
           </p>
           <p v-else>{{ chatItem.qutamsg }}</p>
         </div>
-        <div class="qutedata" v-else >
+        <div class="qutedata" v-else-if="parsedData.quoteData?.messageType == 71">
           <div>
           {{ getI18nPath("noSupportMsgType") }}
           </div>
