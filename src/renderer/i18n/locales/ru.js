@@ -540,6 +540,13 @@ export default {
           newFriend: "Уведомления",
           aboutSimi: "О SimiTalk",
           set: "Настройки",
+          chat: "Чат",
+          contacts: "Контакты",
+          notification: "Уведомления",
+          favorites: "Избранное",
+          community: "Сообщество",
+          communityManagement: "Управление сообществом",
+          personalCenter: "Личный центр"
         },
         editor: {
           //发送框

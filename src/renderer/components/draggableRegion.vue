@@ -336,8 +336,9 @@ onBeforeUnmount(() => {
       <li>
         <img
           :src="getIconUrl('chaticon-chat.png', 'chaticon.png', 1)"
-          alt=""
+          alt="聊天"
           class="icon-nav"
+          :title="getI18nPath('chat')"
           @click="navInd === 1?jumpUnreadSession():toggleNav(1)"
         />
         <i class="unread" v-if="unreadNum > 0">{{
@@ -347,8 +348,9 @@ onBeforeUnmount(() => {
       <li>
         <img
           :src="getIconUrl('txl_click-chat.png', 'txl_click.png', 2)"
-          alt=""
+          alt="通讯录"
           class="icon-nav"
+          :title="getI18nPath('contacts') || '通讯录'"
           @click="navInd === 2?'':toggleNav(2)"
         />
       </li>
@@ -356,8 +358,9 @@ onBeforeUnmount(() => {
       <li>
         <img
           :src="getNoticeIconUrl('notice-active.png', 'notice.png')"
-          alt=""
+          alt="通知"
           class="icon-nav2"
+          :title="getI18nPath('notification') || '通知'"
           @click.stop="openNoticeDrawer"
         />
         <span class="notice-dot" v-if="hasUnreadNotice"></span>
@@ -365,28 +368,30 @@ onBeforeUnmount(() => {
       <li>
         <img
           :src="getIconUrl('collect-select.png', 'collect.png', 3)"
-          alt=""
+          alt="收藏"
           class="icon-nav"
+          :title="getI18nPath('favorites') || '收藏'"
           @click="navInd === 3?'':toggleNav(3)"
         />
       </li>
       <li>
         <img
           :src="getIconUrl('shequ.png', 'shequ.png', 4)"
-          alt=""
+          alt="社区"
           class="icon-nav"
+          :title="getI18nPath('community') || '社区'"
           @click="navInd === 4?'':toggleNav(4)"
         />
       </li>
     </ul>
     <!-- 社区管理 -->
-     <div class="community-management" @click="openCommunityManagement">
-        <img src="../assets/images/community-management.png" alt="">
-     </div>
+      <div class="community-management" @click="openCommunityManagement">
+        <img src="../assets/images/community-management.png" alt="社区管理" :title="getI18nPath('communityManagement') || '社区管理'">
+      </div>
      <!-- 个人中心 -->
-     <div class="personal-center" @click="openPersonManagement">
-        <img src="../assets/images/personal-center.png" alt="">
-     </div>
+      <div class="personal-center" @click="openPersonManagement">
+        <img src="../assets/images/personal-center.png" alt="个人中心" :title="getI18nPath('personalCenter') || '个人中心'">
+      </div>
     <div class="img-menu" ref="menu">
       <img
         src="../assets/images/svg/menu.svg"
