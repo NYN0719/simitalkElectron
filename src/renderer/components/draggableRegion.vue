@@ -334,65 +334,75 @@ onBeforeUnmount(() => {
         <CommonAvatarImage  class="img-head" :url="userInfo.userHeadUrl" :name='`user-${userInfo.id}`' />
       </li>
       <li>
-        <img
-          :src="getIconUrl('chaticon-chat.png', 'chaticon.png', 1)"
-          alt=""
-          class="icon-nav"
-          @click="navInd === 1?jumpUnreadSession():toggleNav(1)"
-        />
+        <div class="nav-item" :data-title="getI18nPath('chat') || '聊天'" @click="navInd === 1?jumpUnreadSession():toggleNav(1)">
+          <img
+            :src="getIconUrl('chaticon-chat.png', 'chaticon.png', 1)"
+            alt="聊天"
+            class="icon-nav"
+          />
+        </div>
         <i class="unread" v-if="unreadNum > 0">{{
           unreadNum <= 99 ? unreadNum : "···"
         }}</i>
       </li>
       <li>
-        <img
-          :src="getIconUrl('txl_click-chat.png', 'txl_click.png', 2)"
-          alt=""
-          class="icon-nav"
-          @click="navInd === 2?'':toggleNav(2)"
-        />
+        <div class="nav-item" :data-title="getI18nPath('contacts') || '通讯录'" @click="navInd === 2?'':toggleNav(2)">
+          <img
+            :src="getIconUrl('txl_click-chat.png', 'txl_click.png', 2)"
+            alt="通讯录"
+            class="icon-nav"
+          />
+        </div>
       </li>
       <!-- 通知 -->
       <li>
-        <img
-          :src="getNoticeIconUrl('notice-active.png', 'notice.png')"
-          alt=""
-          class="icon-nav2"
-          @click.stop="openNoticeDrawer"
-        />
-        <span class="notice-dot" v-if="hasUnreadNotice"></span>
+        <div class="nav-item" :data-title="getI18nPath('notification') || '通知'" @click.stop="openNoticeDrawer">
+          <img
+            :src="getNoticeIconUrl('notice-active.png', 'notice.png')"
+            alt="通知"
+            class="icon-nav2"
+          />
+          <span class="notice-dot" v-if="hasUnreadNotice"></span>
+        </div>
       </li>
       <li>
-        <img
-          :src="getIconUrl('collect-select.png', 'collect.png', 3)"
-          alt=""
-          class="icon-nav"
-          @click="navInd === 3?'':toggleNav(3)"
-        />
+        <div class="nav-item" :data-title="getI18nPath('favorites') || '收藏'" @click="navInd === 3?'':toggleNav(3)">
+          <img
+            :src="getIconUrl('collect-select.png', 'collect.png', 3)"
+            alt="收藏"
+            class="icon-nav"
+          />
+        </div>
       </li>
       <li>
-        <img
-          :src="getIconUrl('shequ.png', 'shequ.png', 4)"
-          alt=""
-          class="icon-nav"
-          @click="navInd === 4?'':toggleNav(4)"
-        />
+        <div class="nav-item" :data-title="getI18nPath('community') || '社区'" @click="navInd === 4?'':toggleNav(4)">
+          <img
+            :src="getIconUrl('shequ.png', 'shequ.png', 4)"
+            alt="社区"
+            class="icon-nav"
+          />
+        </div>
       </li>
     </ul>
     <!-- 社区管理 -->
-     <div class="community-management" @click="openCommunityManagement">
-        <img src="../assets/images/community-management.png" alt="">
-     </div>
+      <div class="community-management" @click="openCommunityManagement">
+        <div class="nav-item" :data-title="getI18nPath('communityManagement') || '社区管理'">
+          <img src="../assets/images/community-management.png" alt="社区管理" />
+        </div>
+      </div>
      <!-- 个人中心 -->
-     <div class="personal-center" @click="openPersonManagement">
-        <img src="../assets/images/personal-center.png" alt="">
-     </div>
+      <div class="personal-center" @click="openPersonManagement">
+        <div class="nav-item" :data-title="getI18nPath('personalCenter') || '个人中心'">
+          <img src="../assets/images/personal-center.png" alt="个人中心" />
+        </div>
+      </div>
     <div class="img-menu" ref="menu">
-      <img
-        src="../assets/images/svg/menu.svg"
-        @click="setMsgShow = !setMsgShow"
-      />
-      <span class="badge" v-if="friendReqNum > 0"></span>
+      <div class="nav-item" :data-title="getI18nPath('set') || '设置'" @click="setMsgShow = !setMsgShow">
+        <img
+          src="../assets/images/svg/menu.svg"
+        />
+        <span class="badge" v-if="friendReqNum > 0"></span>
+      </div>
       <div class="menu-list-edit" v-if="setMsgShow">
         <div @click="handleSelect('1')">
           {{ getI18nPath('editProfile') }}
@@ -688,5 +698,44 @@ onBeforeUnmount(() => {
     top: 10px;
     right: 15px;
   }
+}
+
+/* Sidebar hover background + tooltip */
+.nav-item {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+.nav-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nav-item:hover {
+  background: rgba(0,0,0,0.05);
+}
+.nav-item::after {
+  content: attr(data-title);
+  position: absolute;
+  left: 42px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 6px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.08s ease;
+  z-index: 9999;
+}
+.nav-item:hover::after {
+  opacity: 1;
 }
 </style>

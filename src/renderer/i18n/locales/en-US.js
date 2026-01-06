@@ -538,6 +538,13 @@ export default {
           newFriend: "New message",
           aboutSimi: "About SimiTalk",
           set: "Settings",
+          chat: "Chat",
+          contacts: "Contacts",
+          notification: "Notification",
+          favorites: "Favorites",
+          community: "Community",
+          communityManagement: "Community Management",
+          personalCenter: "Personal Center"
         },
         editor: {
           //Send box

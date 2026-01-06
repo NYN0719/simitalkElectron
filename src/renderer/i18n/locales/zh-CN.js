@@ -369,6 +369,15 @@ export default {
           operationTooFrequent: "操作太频繁，请稍后重试！",
           pleaseQuestion: "请输入问题描述",
         },
+        sidebar: {
+          chat: "聊天",
+          contacts: "通讯录",
+          notification: "通知",
+          favorites: "收藏",
+          community: "社区",
+          communityManagement: "社区管理",
+          personalCenter: "个人中心"
+        },
         addFriend: {
           //通讯录 搜索添加好友
           addMyselfFriend: "不能添加自己为好友",
@@ -532,6 +541,13 @@ export default {
           newFriend: "新消息通知",
           aboutSimi: "关于私米",
           set: "设置",
+          chat: "聊天",
+          contacts: "通讯录",
+          notification: "通知",
+          favorites: "收藏",
+          community: "社区",
+          communityManagement: "社区管理",
+          personalCenter: "个人中心"
         },
         editor: {
           //发送框
