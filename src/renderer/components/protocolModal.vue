@@ -210,6 +210,14 @@ const handleProtocolShowModal = async (event, data) => {
               sessionName: objectInfo.value?.groupName,
             });
             visible.value = false;
+            
+            // 等待会话列表更新后，滚动到目标会话
+            setTimeout(() => {
+              const sessionElement = document.querySelector(`[data-session-id="${groupId}"]`);
+              if (sessionElement) {
+                sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }, 300);
           } else {
             console.log("不在群显示弹框是否加入");
             // 不在群显示弹框是否加入
@@ -244,6 +252,14 @@ const handleProtocolShowModal = async (event, data) => {
               sessionName: res?.markName||res?.userNick,
             });
           visible.value = false;
+          
+          // 等待会话列表更新后，滚动到目标会话
+          setTimeout(() => {
+            const sessionElement = document.querySelector(`[data-session-id="${userId}"]`);
+            if (sessionElement) {
+              sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }, 300);
         } else {
             // 如果本地没有这个好友，显示添加好友弹窗
             // 需要从服务器获取用户信息
@@ -299,6 +315,15 @@ const handleOpen = async () => {
         sessionPic: objectInfo.value?.groupHeadUrl,
         sessionName: objectInfo.value?.groupName,
       });
+      
+      // 等待会话列表更新后，滚动到目标会话
+      setTimeout(() => {
+        const sessionElement = document.querySelector(`[data-session-id="${id.value}"]`);
+        if (sessionElement) {
+          sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 300);
+      
       // 发送加入群组的 socket 消息
       const time = Date.now();
       ipcRenderer.send("inviteUserIntoGroup", {
@@ -345,6 +370,14 @@ const handleOpen = async () => {
           sessionPic: targetSession.sessionPic,
           sessionName: targetSession.sessionName,
         });
+        
+        // 等待会话列表更新后，滚动到目标会话
+        setTimeout(() => {
+          const sessionElement = document.querySelector(`[data-session-id="${targetSession.thirdID}"]`);
+          if (sessionElement) {
+            sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 300);
       }
     } else {
       addFriendShow.value = true;
