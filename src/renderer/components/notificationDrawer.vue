@@ -86,13 +86,17 @@ const formatNoticeTime = (msgTime) => {
     return getI18nPath('timeMonthDay', { month, day });
   }
 };
-
+const loading = ref(false);
 const getNoticeListByType = async (type="all") => {
   const params = {page:1, size:99999};
   if(type !== 'all'){
     params.type = type;
   }
-  const res = await useAsyncData("getSubscribeNoticeList", params);
+  notices.value = [];
+  loading.value = true;
+  try {
+    const res = await useAsyncData("getSubscribeNoticeList", params);
+  loading.value = false;
   if(res.resultCode == '200'){
     const rawList = res?.content?.data.list || [];
     
@@ -123,8 +127,10 @@ const getNoticeListByType = async (type="all") => {
         });
       }
     });
-    
     notices.value = result;
+  }
+  }finally {
+    loading.value = false;
   }
 };
 
@@ -315,7 +321,7 @@ watch(activeTab, (newVal) => {
             </el-tabs>
           </header>
           <div class="notice-body" v-custom-scroll>
-            <div>
+            <div v-loading="loading" style="min-height: 200px;">
               <template v-for="section in notices" :key="section.title">
               <div class="section-title">{{ section.title }}</div>
               <div
