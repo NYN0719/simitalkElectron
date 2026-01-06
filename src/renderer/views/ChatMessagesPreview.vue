@@ -4,7 +4,7 @@
             <h2>{{ chatTitle }}</h2>
         </div>
 
-        <div class="hebing-messages" v-loading="loading">
+        <div class="hebing-messages" v-loading="loading" v-custom-scroll>
             <template v-if="messages.length">
                 <div v-for="(msg, index) in messages" :key="index" class="message-item">
                     <div class="message-header-left" v-if="!isSameUserAsPrevious(index)">
