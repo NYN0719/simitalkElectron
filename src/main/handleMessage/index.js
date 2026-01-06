@@ -463,6 +463,7 @@ async function identifyMessageType(item, isHistory) {
     case MESSAGETYPE.USERMUTE:
       // 群禁言
       await handleUserMuteMessage(item);
+      break;
     case MESSAGETYPE.TRANSFER_OWNER:
       // 群主转让群主
       await handleTransferOwnerMessage(item);

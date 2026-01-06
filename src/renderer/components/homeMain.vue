@@ -3063,10 +3063,10 @@ const handleAddFriend = () => {
 }
 .userHead {
   position: relative;
-  .header {
+}
+ .header {
     object-fit: cover;
   }
-}
 .notActive {
   width: 100%;
   // width: 38px;
