@@ -15,7 +15,7 @@
         </div>
        </div>
     </div>
-    <div class="invite-list">
+    <div class="invite-list" v-custom-scroll>
       <div class="left-title">
         {{getI18nPath('toBeConfirmed')}}
       </div>
@@ -465,7 +465,9 @@ onMounted(() => {
   padding: 10px 20px;
 }
 
-
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
 
 .container{
   display: flex;

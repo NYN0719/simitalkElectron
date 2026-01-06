@@ -52,6 +52,7 @@ function checkChange(val, i) {
 
 // 点击整行切换复选框状态
 function toggleCheckbox(data) {
+  if(data.isDeputyGroupMaster == 1) return;
   data.checkBox = !data.checkBox;
   checkChange(data);
 }
@@ -155,7 +156,7 @@ watch(
               </el-icon>
             </template>
           </el-input>
-          <div class="frientListArr">
+          <div class="frientListArr" v-custom-scroll>
             <RecycleScroller
               class="scroller"
               :items="filteredList"
@@ -249,6 +250,9 @@ watch(
   </div>
 </template>
 <style scoped lang="less">
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}  
 .mt-10 {
   margin-bottom: 20px;
 }
@@ -341,7 +345,7 @@ watch(
 .frientListArr {
   flex: 1;
   overflow-x: hidden;
-  overflow-y: auto;
+  overflow-y: hidden;
 }
 
 .selectFriient {
@@ -437,7 +441,7 @@ watch(
   margin-left: var(--gap);
   padding-right: var(--safe);
   box-sizing: border-box;
-  width: calc(100% - var(--chk) - var(--avatar) - var(--gap) - var(--safe));
+  //  width: calc(100% - var(--chk) - var(--avatar) - var(--gap) - var(--safe));
 }
 
 // 让认证用户徽章在 flex 容器中正确伸缩
@@ -473,7 +477,7 @@ watch(
   flex: 0 0 auto !important;
   min-width: 0 !important;
   overflow: visible !important;
-  padding-right: var(--safe) !important;
+  // padding-right: var(--safe) !important;
   box-sizing: border-box !important;
   // width: calc(100% - var(--avatar) - var(--gap) - var(--safe)) !important; /* label 内不含复选框本体 */
 }
@@ -483,6 +487,11 @@ watch(
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
   max-width: 100% !important;
+}
+
+.auth-container{
+  width: fit-content!important;
+  flex:0 0 auto!important;
 }
 </style>
 <style lang="less">

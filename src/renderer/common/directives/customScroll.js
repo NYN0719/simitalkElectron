@@ -41,7 +41,6 @@ const customScrollDirective = {
           }, 100);
           return;
         }
-        console.log('初始化自定义滚动条指令',el,binding);
         initScrollbar(el, binding);
       });
     });
