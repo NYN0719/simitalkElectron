@@ -261,6 +261,7 @@ export default {
           chatItemSystemNotice: {
             //系統通知
             know: "知道了",
+            forward: "轉發",
           },
           chatItemOutLink: {
             unknownReferrer: "未知來源",
@@ -638,9 +639,9 @@ export default {
           preview: '點擊可預覽',
           personalCard: "個人名片",
           unknownReferrer: '未知來源',
-          downloadPreview:'請下載後預覽',
-          voiceCallMsg:'[語音通話]',
-          openFileFailed:'開啟檔案失敗',
+          downloadPreview: '請下載後預覽',
+          voiceCallMsg: '[語音通話]',
+          openFileFailed: '開啟檔案失敗',
           articleInfoMissing: '文章資訊缺失',
           openArticleFailed: '開啟文章失敗',
         },

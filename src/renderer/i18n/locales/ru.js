@@ -262,6 +262,7 @@ export default {
           chatItemSystemNotice: {
             //系统通知
             know: "Понятно",
+            forward: "Переслать",
           },
           chatItemOutLink: {
             unknownReferrer: "Неизвестно",
@@ -639,9 +640,9 @@ export default {
           preview: 'Кликните, чтобы предварительно просмотреть',
           personalCard: "Личная карта",
           unknownReferrer: 'Неизвестный источник',
-          downloadPreview:'Пожалуйста, просмотрите результат после загрузки',
-          voiceCallMsg:'[голосовой вызов]',
-          openFileFailed:'Не удалось открыть файл',
+          downloadPreview: 'Пожалуйста, просмотрите результат после загрузки',
+          voiceCallMsg: '[голосовой вызов]',
+          openFileFailed: 'Не удалось открыть файл',
           articleInfoMissing: 'Информация о статье отсутствует',
           openArticleFailed: 'Не удалось открыть статью',
         },

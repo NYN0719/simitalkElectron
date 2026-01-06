@@ -21,10 +21,22 @@
                     <el-icon><VideoPlay v-if="!imageError" /><Loading v-else-if="loading" class="loading" /></el-icon>
                 </div>
             </div>
-            <div class="title">{{ msgContent.title }}</div>
-            <div class="mainBody">{{ msgContent.mainBody }}</div>
+            <div class="title" @contextmenu.prevent="showContextMenu($event, 'title')">{{ msgContent.title }}</div>
+            <div class="mainBody" @contextmenu.prevent="showContextMenu($event, 'mainBody')">{{ msgContent.mainBody }}</div>
         </div>
         <div class="button" @click="handleRead" v-if="chatItem.isUnread == 1">{{ getI18nPath('know') }}</div>
+    </div>
+    <!-- 右键菜单 -->
+    <div v-if="contextMenuVisible" class="context-menu-overlay" @click="hideContextMenu">
+        <div 
+            class="context-menu" 
+            :style="{ top: contextMenuPosition.y + 'px', left: contextMenuPosition.x + 'px' }"
+            @click.stop
+        >
+            <ul>
+                <li @click="forwardText">{{ getI18nPath('forward') }}</li>
+            </ul>
+        </div>
     </div>
 </template>
 <script setup>
@@ -123,6 +135,56 @@ const handleVideoError = (event) => {
     event.target.src = new URL("@/assets/images/emptyVideo.png", import.meta.url).href;
     event.target.style.objectFit = 'none';
 }
+
+// 右键菜单相关
+const contextMenuVisible = ref(false);
+const contextMenuPosition = ref({ x: 0, y: 0 });
+const currentContextType = ref(''); // 'title' 或 'mainBody'
+
+const showContextMenu = (event, type) => {
+    currentContextType.value = type;
+    contextMenuPosition.value = {
+        x: event.clientX,
+        y: event.clientY
+    };
+    contextMenuVisible.value = true;
+};
+
+const hideContextMenu = () => {
+    contextMenuVisible.value = false;
+    currentContextType.value = '';
+};
+
+// 转发文本
+const forwardText = () => {
+    // 获取要转发的文本内容
+    let textContent = '';
+    if (currentContextType.value === 'title') {
+        textContent = msgContent.value.title || '';
+    } else if (currentContextType.value === 'mainBody') {
+        textContent = msgContent.value.mainBody || '';
+    }
+    
+    if (!textContent) {
+        hideContextMenu();
+        return;
+    }
+    
+    // 构造转发消息对象，msgType=0 表示文本消息
+    const forwardMsg = {
+        msgType: 0, // 文本消息类型
+        msgContent: textContent,
+        clientMsgID: props.chatItem.clientMsgID + '_forward_' + Date.now(),
+        msgTime: props.chatItem.msgTime,
+        senderID: props.chatItem.senderID,
+        msgBelong: 1, // 表示接收的消息
+    };
+    
+    // 调用 store 的转发功能
+    chatStore.setForwardMsgList([forwardMsg], 'single');
+    
+    hideContextMenu();
+};
 </script>
 <style scoped lang="less">
 .time{
@@ -235,5 +297,36 @@ const handleVideoError = (event) => {
     text-align: center;
     border-top: 1px solid rgba(115, 115, 115, 0.3);
     margin-bottom: 0!important;
+}
+.context-menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
+}
+.context-menu {
+    position: fixed;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    min-width: 100px;
+    z-index: 10000;
+    ul {
+        list-style: none;
+        margin: 0;
+        padding: 6px 0;
+        li {
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            transition: background-color 0.2s;
+            &:hover {
+                background-color: #f5f5f5;
+            }
+        }
+    }
 }
 </style>
