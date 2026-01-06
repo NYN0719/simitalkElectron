@@ -314,8 +314,9 @@ watch(activeTab, (newVal) => {
               />
             </el-tabs>
           </header>
-          <div class="notice-body">
-            <template v-for="section in notices" :key="section.title">
+          <div class="notice-body" v-custom-scroll>
+            <div>
+              <template v-for="section in notices" :key="section.title">
               <div class="section-title">{{ section.title }}</div>
               <div
                 class="notice-item-wrapper"
@@ -359,6 +360,7 @@ watch(activeTab, (newVal) => {
                 </div>
               </div>
             </template>
+            </div>
           </div>
         </div>
       </div>

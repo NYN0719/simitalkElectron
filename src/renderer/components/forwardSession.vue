@@ -1972,6 +1972,9 @@ watch(recentForwardUsers, () => {
 </script>
 
 <style scoped lang="less">
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
 .friendBox {
   border-radius: 12px;
 }

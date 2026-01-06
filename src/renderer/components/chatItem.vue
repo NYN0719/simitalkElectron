@@ -706,12 +706,13 @@ const addFriend = () => {
   .multiple-box {
     display: flex;
     justify-content: center;
-    padding: 10px 12px;
+    // 右边差8px 为了滚动条留出位置
+    padding: 10px 4px 10px 12px;
     justify-content: flex-start;
     box-sizing: border-box;
     .checkbox-container {
       width: 32px;
-      .chat-item-checkbox {
+      .chat-item-checkbox { 
         margin: 6px 5px 0 5px;
         .el-checkbox__inner {
           width: 20px;

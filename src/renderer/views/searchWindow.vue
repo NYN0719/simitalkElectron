@@ -23,7 +23,7 @@
         </div>
         <div class="bottom" >
             <template v-if="countList.length&&searchText">
-              <ul class="personList">
+              <ul class="personList" v-custom-scroll>
                 <li v-for="item in countList" :key="item.id" @click="searchDetailList(item)" :class="{ current: selected && item.id === selected.id }">
                     <CommonAvatar :url="item.avatar" :name="`${item.type}-${item.id}`" />
                     <div>
@@ -48,7 +48,7 @@
                     </div>
                 </li>
               </ul>
-                <div class="historyList" >
+                <div class="historyList" style="margin-right: 4px;">
                     <div v-if="selected && selected.id" class="topInfo">
                         <div>{{ historyList.length }}{{ getI18nPath('number') }}"<span :title="searchText" style="color:#3988FF;white-space: nowrap;text-overflow: ellipsis; max-width: 250px; overflow: hidden;">{{searchText}}</span>"{{ getI18nPath('aboutMsg') }}</div>
                         <div class="changeSession" @click="changeSession">{{ getI18nPath('insert') }} <el-icon><ArrowRight /></el-icon></div>
@@ -229,6 +229,9 @@ function locate(item){
 </script>
 
 <style scoped lang="less">
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
 .searchContainer {
     .top { 
         display: flex; align-items: center; justify-content: center; height: 80px;
@@ -312,7 +315,6 @@ function locate(item){
     }
 
     .historyList{
-        
         background: #f3f3f3;  width: calc(100% - 200px); padding: 0 0 10px; overflow-x: hidden; overflow-y: auto; user-select: text;
         .topInfo{
             display: flex; justify-content: space-between; align-items: center; color: #737373; font-size: calc(var(--global-font-size) * 0.875); padding: 20px 16px 20px 20px; position: sticky; top: 0; background: #f3f3f3; z-index: 1;

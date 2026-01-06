@@ -18,7 +18,7 @@
         prefix-icon="Search"
       />
     </div>
-      <div class="user-list">
+      <div class="user-list" v-custom-scroll>
         <RecycleScroller 
           class="scroller" 
           :items="filteredUserList" 
