@@ -60,6 +60,7 @@ import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
 import { ElMessageBox } from "element-plus";
 import { createMessage } from "@/common/plugins/globalMessage";
+import { RecycleScroller } from "vue-virtual-scroller";
 
 
 const { ipcRenderer } = window.electron;
@@ -121,13 +122,13 @@ const handleTransfer = async () => {
     dangerouslyUseHTMLString: false,
     showClose: false,
   }).then(async () => {
-    const userInfo = await getUserInfo();
-    if(selectedUser.value.userWordsState === 1){
-      await useAsyncData('updateUserWordsState', {
-        groupId: props.groupId,
-        userIdList: filteredUserList.value.filter(item=> item.userWordsState ===1 && item.userId != selectedUser.value.userId).map(item=> item.userId)
-      })
-    }
+    // const userInfo = await getUserInfo();
+    // if(selectedUser.value.userWordsState === 1){
+    //   await useAsyncData('updateUserWordsState', {
+    //     groupId: props.groupId,
+    //     userIdList: filteredUserList.value.filter(item=> item.userWordsState ===1 && item.userId != selectedUser.value.userId).map(item=> item.userId)
+    //   })
+    // }
     const res = await useAsyncData('transferGroup', {
       groupId: props.groupId,
       targetUserId: selectedUser.value.userId
@@ -319,6 +320,13 @@ onMounted(() => {
         }
       }
     }
+  }
+}
+
+:deep{
+  .vue-recycle-scroller{
+    height: 100%;
+    overflow-y: auto;
   }
 }
 </style>

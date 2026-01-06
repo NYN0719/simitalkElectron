@@ -285,6 +285,11 @@ export async function handleOfflineMessage(message) {
 
 export async function handleVoiceCallMessage(message) {
     console.log('Handling voice call message:', message);
+    sendMsg({
+        objectType: 3,
+        chartType: 0,
+        messageId: message.messageBody.messageId,
+    });
     let callData = {};
     const { userInfo } = getState();
 
@@ -405,7 +410,11 @@ export async function handleVoiceCallMessage(message) {
             };
             await ChatManager.insertChatData({ ...msgData, sessionID: thirdID, chatType: 0 })
             pushDataChat({ msgData, thirdID: message.clientTableId, isSelf: false })
-            await setSession(message, 1, true);
+            if (isSelf) {
+                await setSession(message, 0, true);
+            } else {
+                await setSession(message, 1, true);
+            }
             if (voiceCall && (voiceCall.thirdID === thirdID || voiceCall.thirdID === message.sendUserId)) {
                 voiceCall.clearTimeoutTimer();
                 voiceCall.window && voiceCall.window.destroy();
@@ -446,8 +455,14 @@ export async function handleVoiceCallMessage(message) {
                 await voiceCall.updateLocalData(callData);
                 voiceCall = null;
             }
+            if (message.messageBody.channelName.split("-")[0].includes(userInfo.id)) {
+                await setSession(message, 0, true);
+                // console.log("self message");
+            } else {
+                await setSession(message);
+            }
 
-            await setSession(message);
+
             break;
     }
 }
@@ -604,7 +619,7 @@ class VoiceCall {
             //文本消息内容
             msgContent: JSON.stringify(content),
         };
-        await ChatManager.insertChatData({ ...msgData, sessionID: this.thirdID, chatType: 0 })
+        await ChatManager.insertChatData({ ...msgData, sessionID: this.thirdID, chatType: 0, isUnread: this.isSelf ? 0 : 1 })
         pushDataChat({ msgData, thirdID: this.thirdID, isSelf: this.isSelf })
         // const newData = await ChatManager.getChatDataByClientMsgID(this.messageId);
         // updateDataChat({

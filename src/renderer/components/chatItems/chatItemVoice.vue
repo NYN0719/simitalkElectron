@@ -94,7 +94,7 @@ const playvoice = () => {
   align-items: center;
   justify-content: flex-start;
   cursor: pointer;
-
+  cursor: pointer;
   .icon-voice {
     width: 16px;
     height: 16px;
@@ -107,10 +107,14 @@ const playvoice = () => {
     font-size: var(--global-font-size);
     line-height: 20px;
     margin-left: 5px;
+    cursor: pointer;
+    
   }
 }
 .voice-time {
   font-size: var(--global-font-size);
   line-height: 20px;
+  cursor: pointer;
+  user-select: text;
 }
 </style> 
