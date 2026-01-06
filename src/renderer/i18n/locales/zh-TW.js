@@ -1164,6 +1164,7 @@ export default {
           scene18: "您的賬號已被封禁",
           articleDeleted: "該文章已被刪除",
           commentDeleted: "該評論已被刪除",
+          unsupportedNoticeType: "暫不支持該通知類型",
         },
       },
       hook: {
