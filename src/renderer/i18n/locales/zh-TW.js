@@ -538,7 +538,7 @@ export default {
           editProfile: "編輯個人資料",
           newFriend: "新消息通知",
           aboutSimi: "關於SimiTalk",
-          set: "設置",
+          set: "更多",
           chat: "聊天",
           contacts: "聯絡人",
           notification: "通知",

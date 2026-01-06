@@ -537,7 +537,7 @@ export default {
           editProfile: "Edit profile",
           newFriend: "New message",
           aboutSimi: "About SimiTalk",
-          set: "Settings",
+          set: "More",
           chat: "Chat",
           contacts: "Contacts",
           notification: "Notification",

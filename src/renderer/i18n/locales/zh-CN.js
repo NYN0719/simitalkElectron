@@ -540,7 +540,7 @@ export default {
           editProfile: "编辑个人资料",
           newFriend: "新消息通知",
           aboutSimi: "关于私米",
-          set: "设置",
+          set: "更多",
           chat: "聊天",
           contacts: "通讯录",
           notification: "通知",

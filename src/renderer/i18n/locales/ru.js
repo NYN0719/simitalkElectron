@@ -539,7 +539,7 @@ export default {
           editProfile: "Редактировать",
           newFriend: "Уведомления",
           aboutSimi: "О SimiTalk",
-          set: "Настройки",
+          set: "Ещё",
           chat: "Чат",
           contacts: "Контакты",
           notification: "Уведомления",

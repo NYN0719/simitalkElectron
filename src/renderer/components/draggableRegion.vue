@@ -381,7 +381,7 @@ onBeforeUnmount(() => {
           <img
             :src="getIconUrl('shequ.png', 'shequ.png', 4)"
             alt="社区"
-            class="icon-nav"
+            class="icon-nav icon-shequ"
           />
         </div>
       </li>
@@ -399,7 +399,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
     <div class="img-menu" ref="menu">
-      <div class="nav-item" :data-title="getI18nPath('set') || '设置'" @click="setMsgShow = !setMsgShow">
+      <div class="nav-item" :data-title="getI18nPath('set') || '更多'" @click="setMsgShow = !setMsgShow">
         <img
           src="../assets/images/svg/menu.svg"
         />
@@ -482,12 +482,16 @@ onBeforeUnmount(() => {
         border-radius: 12px;
       }
       .icon-nav {
-        width: 38px;
-        height: 38px;
+        width: 26px;
+        height: 26px;
+      }
+      .icon-shequ{
+        width: 22px;
+        height: 22px;
       }
       .icon-nav2 {
-        width: 38px;
-        height: 38px;
+        width: 30px;
+        height: 30px;
       }
       .unread {
         position: absolute;
@@ -505,8 +509,8 @@ onBeforeUnmount(() => {
       }
       .notice-dot {
         position: absolute;
-        top: 4px;
-        right: 4px;
+        top: 8px;
+        right: 8px;
         width: 8px;
         height: 8px;
         border-radius: 50%;
@@ -519,8 +523,8 @@ onBeforeUnmount(() => {
     position: absolute;
     bottom: 132px;
     z-index: 2;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
@@ -531,12 +535,13 @@ onBeforeUnmount(() => {
     .nav-item {
       width: 100%;
       height: 100%;
-      padding: 4px;
-      border-radius: 10px;
+      padding: 2px;
+      border-radius: 8px;
+      box-sizing: border-box;
     }
     img {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       object-fit: contain;
     }
   }
@@ -544,8 +549,8 @@ onBeforeUnmount(() => {
     position: absolute;
     bottom: 84px;
     z-index: 2;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
@@ -553,15 +558,17 @@ onBeforeUnmount(() => {
     justify-content: center;
     cursor: pointer;
     app-region: no-drag;
+   
     .nav-item {
       width: 100%;
       height: 100%;
-      padding: 4px;
+      padding: 2px;
       border-radius: 10px;
+      box-sizing: border-box;
     }
     img {
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
       object-fit: contain;
     }
   }
@@ -583,6 +590,7 @@ onBeforeUnmount(() => {
       height: 100%;
       padding: 4px;
       border-radius: 10px;
+      box-sizing: border-box;
     }
     img {
       width: 24px;
@@ -735,8 +743,8 @@ onBeforeUnmount(() => {
 /* Sidebar hover background + tooltip */
 .nav-item {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
