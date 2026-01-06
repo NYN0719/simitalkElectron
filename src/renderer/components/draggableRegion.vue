@@ -399,7 +399,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
     <div class="img-menu" ref="menu">
-      <div class="nav-item" :data-title="getI18nPath('set') || '更多'" @click="setMsgShow = !setMsgShow">
+      <div class="nav-item" :data-title="getI18nPath('more') || '更多'" @click="setMsgShow = !setMsgShow">
         <img
           src="../assets/images/svg/menu.svg"
         />
