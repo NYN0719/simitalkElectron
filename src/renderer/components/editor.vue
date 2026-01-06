@@ -1710,6 +1710,12 @@ watch(
   () => quoteObj.value,
   (newVal, oldVal) => {
     updateDraft();
+    // 当引用对象有值时，聚焦到输入框
+    if (newVal && Object.keys(newVal).length > 0 && editor.value) {
+      nextTick(() => {
+        editor.value.focus();
+      });
+    }
   }
 );
 const updateDraft = function () {

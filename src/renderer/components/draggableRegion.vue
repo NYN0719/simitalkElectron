@@ -275,9 +275,17 @@ const handleClickOutside = (event) => {
     setMsgShow.value = false; // 点击菜单外部时关闭菜单
   }
 };
+// 查询未读通知，第一次需要查询，防止切换账号后未读状态不正确
+const queryUnread = async () => {
+  const res = await useAsyncData("queryUnread")
+  if (res.resultCode === "200") {
+    const count = res.content.count
+    hasUnreadNotice.value = count > 0
+  }
+};
 onMounted(() => {
   document.addEventListener("click", handleClickOutside);
-  
+  queryUnread();
   // 监听来自设置窗口的退出登录请求
   ipcRenderer.on('execute-logout', () => {
     logoutFunction();

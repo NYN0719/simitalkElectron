@@ -710,4 +710,8 @@ export default {
     method: 'post',
     glbUrl: '/v1/group/transfer'
   },
+  queryUnread:{
+    method: 'post',
+    glbUrl: '/notice/queryUnread'
+  }
 };

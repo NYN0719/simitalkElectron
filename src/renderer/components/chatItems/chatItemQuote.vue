@@ -101,52 +101,8 @@
             </span>
           </p>
           <img
-            v-if="
-              parsedData.quoteData?.File.type == 0 && isQuoteMessageNotDeleted
-            "
-            src="../../assets/images/filetype/filetype_0.png"
-            alt=""
-          />
-          <img
-            v-if="
-              parsedData.quoteData?.File.type == 1 && isQuoteMessageNotDeleted
-            "
-            src="../../assets/images/filetype/filetype_1.png"
-            alt=""
-          />
-          <img
-            v-if="
-              parsedData.quoteData?.File.type == 2 && isQuoteMessageNotDeleted
-            "
-            src="../../assets/images/filetype/filetype_2.png"
-            alt=""
-          />
-          <img
-            v-if="
-              parsedData.quoteData?.File.type == 3 && isQuoteMessageNotDeleted
-            "
-            src="../../assets/images/filetype/filetype_3.png"
-            alt=""
-          />
-          <img
-            v-if="
-              parsedData.quoteData?.File.type == 4 && isQuoteMessageNotDeleted
-            "
-            src="../../assets/images/filetype/filetype_4.png"
-            alt=""
-          />
-          <img
-            v-if="
-              parsedData.quoteData?.File.type == 5 && isQuoteMessageNotDeleted
-            "
-            src="../../assets/images/filetype/filetype_5.png"
-            alt=""
-          />
-          <img
-            v-if="
-              parsedData.quoteData?.File.type == 6 && isQuoteMessageNotDeleted
-            "
-            src="../../assets/images/filetype/filetype_6.png"
+            v-if="isQuoteMessageNotDeleted && quoteFileIcon"
+            :src="quoteFileIcon"
             alt=""
           />
         </div>
@@ -423,6 +379,11 @@
           </p>
           <p v-else>{{ chatItem.qutamsg }}</p>
         </div>
+        <div class="qutedata" v-else >
+          <div>
+          {{ getI18nPath("noSupportMsgType") }}
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -440,6 +401,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { PREVIEW_SOURCE } from "@/constants/index";
+import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
 
 const props = defineProps({
   chatItem: {
@@ -565,6 +527,27 @@ const parsedQutamsg = computed(() => {
   } catch (e) {
     return null;
   }
+});
+
+const quoteFileIcon = computed(() => {
+  if (!isQuoteMessageNotDeleted.value) {
+    return "";
+  }
+  const fileData = parsedData.value?.quoteData?.File || {};
+  const fileUrl =
+    fileData.fileUrl ||
+    fileData.fileURL ||
+    fileData.url ||
+    fileData.localUrl ||
+    props.chatItem?.quotedMsgInfo?.fileURL ||
+    "";
+  const fileType =
+    fileData.type ??
+    props.chatItem?.quotedMsgInfo?.fileType ??
+    props.chatItem?.quotedMsgInfo?.fileSuffixType ??
+    props.chatItem?.quotedMsgInfo?.fileSuffix;
+
+  return getFileTypeImagesByUrlOrType(fileUrl, fileType);
 });
 
 const formattedQuoteText = computed(() => {
