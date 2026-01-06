@@ -95,6 +95,9 @@ onMounted(() => {
 </script>
 
 <style scoped lang="less">
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}  
 .group-management {
   padding: 0;
   height: 100vh;

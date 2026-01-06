@@ -459,7 +459,7 @@ export async function handleVoiceCallMessage(message) {
                 await setSession(message, 0, true);
                 // console.log("self message");
             } else {
-                await setSession(message);
+                await setSession(message,1,true);
             }
 
 

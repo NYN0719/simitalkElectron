@@ -1976,7 +1976,7 @@ const handleAddFriend = () => {
         :modal-class="noDrawerTransition ? 'no-transition' : ''"
         append-to="#main-chat-contain"
       >
-        <div class="moredrawer" v-if="!groupDetails">
+        <div class="moredrawer" v-if="!groupDetails" >
           <template v-if="!showGroupUserListDialog">
             <div class="moredrawer-input">
               <el-input
@@ -1987,7 +1987,8 @@ const handleAddFriend = () => {
                 v-if="nowSession.thirdType === 1"
               />
             </div>
-            <div class="group-info" v-if="nowSession.thirdType === 1">
+            <div v-custom-scroll class="moredrawer-content">
+              <div class="group-info" v-if="nowSession.thirdType === 1">
               <div class="group-number">
                 {{ getI18nPath("groupMember") }}
               </div>
@@ -2296,6 +2297,8 @@ const handleAddFriend = () => {
             <p class="moredrawer-btn" @click="clearMsg()">
               {{ getI18nPath("cleanMsgHistory") }}
             </p>
+            </div>
+          
           </template>
           <template v-else>
             <div
@@ -2618,7 +2621,9 @@ const handleAddFriend = () => {
     width: 100%;
     line-height: 1.1; //部分文字显示不全，yg等字母会被遮住底部一点，增加行高；或者更换字体也可
     app-region: no-drag;
-
+    .moredrawer-content{
+      height: calc(100vh - 160px);
+    }
     /* overflow-x: hidden; */
     .moredrawer-input {
       padding: 20px 18px 0;
@@ -3058,10 +3063,10 @@ const handleAddFriend = () => {
 }
 .userHead {
   position: relative;
-  .header {
+}
+ .header {
     object-fit: cover;
   }
-}
 .notActive {
   width: 100%;
   // width: 38px;

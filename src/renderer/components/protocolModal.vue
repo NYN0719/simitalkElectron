@@ -395,6 +395,7 @@ onUnmounted(() => {
     height: 100px;
     border-radius: 15px;
     margin-bottom: 10px;
+    object-fit: cover;
   }
   .protocol-content-title {
     font-size: 16px;

@@ -52,6 +52,7 @@ function checkChange(val, i) {
 
 // 点击整行切换复选框状态
 function toggleCheckbox(data) {
+  if(data.isDeputyGroupMaster == 1) return;
   data.checkBox = !data.checkBox;
   checkChange(data);
 }
@@ -155,7 +156,7 @@ watch(
               </el-icon>
             </template>
           </el-input>
-          <div class="frientListArr">
+          <div class="frientListArr" v-custom-scroll>
             <RecycleScroller
               class="scroller"
               :items="filteredList"
@@ -249,6 +250,9 @@ watch(
   </div>
 </template>
 <style scoped lang="less">
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}  
 .mt-10 {
   margin-bottom: 20px;
 }
@@ -341,7 +345,7 @@ watch(
 .frientListArr {
   flex: 1;
   overflow-x: hidden;
-  overflow-y: auto;
+  overflow-y: hidden;
 }
 
 .selectFriient {
@@ -483,6 +487,11 @@ watch(
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
   max-width: 100% !important;
+}
+
+.auth-container{
+  width: fit-content!important;
+  flex:0 0 auto!important;
 }
 </style>
 <style lang="less">

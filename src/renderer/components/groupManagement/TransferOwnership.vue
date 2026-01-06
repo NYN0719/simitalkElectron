@@ -18,7 +18,7 @@
         prefix-icon="Search"
       />
     </div>
-      <div class="user-list">
+      <div class="user-list" v-custom-scroll>
         <RecycleScroller 
           class="scroller" 
           :items="filteredUserList" 
@@ -40,7 +40,18 @@
             <div class="user-info">
               <CommonAvatarImage class="user-avatar" :url="item.userHeadUrl" :name="`user-${item.userId}`" />
               <div class="user-detail">
-                <span class="user-name">{{ item.markName || item.userMarkName || item.userNick }}</span>
+                <div>
+                  <authBadge 
+                    :nickname="item.markName || item.nickName || item.userNick"
+                    :user-id="item.userId"
+                    type="user"
+                    :border-radius="4"
+                    custom-padding="1px 2px"
+                    :icon-size="12"
+                    class="chat-item-auth-badge"
+                  />
+                </div>
+                
                 <span class="user-role" v-if="item.isDeputyGroupMaster">{{ getI18nPath('deputyMaster') }}</span>
               </div>
             </div>
@@ -61,7 +72,7 @@ import { getUserInfo } from "@/store";
 import { ElMessageBox } from "element-plus";
 import { createMessage } from "@/common/plugins/globalMessage";
 import { RecycleScroller } from "vue-virtual-scroller";
-
+import authBadge from "@/components/authBadge.vue";
 
 const { ipcRenderer } = window.electron;
 const { getI18nPath, code2Translate } = useI18nPath(__I18N_PATH__);
@@ -123,12 +134,12 @@ const handleTransfer = async () => {
     showClose: false,
   }).then(async () => {
     // const userInfo = await getUserInfo();
-    // if(selectedUser.value.userWordsState === 1){
-    //   await useAsyncData('updateUserWordsState', {
-    //     groupId: props.groupId,
-    //     userIdList: filteredUserList.value.filter(item=> item.userWordsState ===1 && item.userId != selectedUser.value.userId).map(item=> item.userId)
-    //   })
-    // }
+    if(selectedUser.value.userWordsState === 1){
+      await useAsyncData('updateUserWordsState', {
+        groupId: props.groupId,
+        userIdList: filteredUserList.value.filter(item=> item.userWordsState ===1 && item.userId != selectedUser.value.userId).map(item=> item.userId)
+      })
+    }
     const res = await useAsyncData('transferGroup', {
       groupId: props.groupId,
       targetUserId: selectedUser.value.userId

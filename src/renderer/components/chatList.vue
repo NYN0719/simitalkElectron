@@ -366,6 +366,7 @@ function readAllSystemNotice(){
   overflow: hidden;
   box-sizing: border-box;
   position: relative;
+  padding-right: 4px;
 }
 ::-webkit-scrollbar {
 	width: 8px; /* 滚动条宽度 */

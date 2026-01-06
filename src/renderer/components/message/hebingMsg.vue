@@ -191,6 +191,9 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="less">
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
 .hebing-dialog {
   background: #F3F3F3 !important;
   :deep(.el-dialog__header) {

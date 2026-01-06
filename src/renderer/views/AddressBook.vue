@@ -1046,6 +1046,9 @@ onMounted(async () => {
 </script>
 
 <style scoped lang="less">
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
 .address-book {
   height: 100vh;
   background-color: #f5f5f5;
@@ -1292,7 +1295,7 @@ onMounted(async () => {
       .contact-list {
         flex: 1;
         overflow-y: auto;
-      
+        padding-right: 4px;
         .list-header {
           display: flex;
           align-items: center;
