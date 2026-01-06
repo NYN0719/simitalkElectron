@@ -224,47 +224,6 @@ const CONSTANTS = {
   }
 };
 
-// 辅助函数：创建会话项
-const createSessionItem = (groupId, groupInfo = null) => ({
-  thirdID: groupId,
-  sessionName: groupInfo?.groupName,
-  thirdType: CONSTANTS.CHAT_TYPE.GROUP,
-  sessionPic: groupInfo?.groupHeadUrl,
-  sessionContent: '',
-  sessionTime: new Date().getTime(),
-  unreadNum: 0,
-  show: 0
-});
-
-// 辅助函数：切换到会话
-const switchToSession = async (session) => {
-  chatStore.setNowSession(Object.assign({ ID: 9999 }, session));
-  await chatStore.getChaList({ thirdID: session.thirdID, isFirst: true });
-};
-
-// 辅助函数：更新会话到数据库和列表
-const updateSessionToStore = (sessionItem) => {
-  // 保存到数据库
-  if (ipcRenderer) {
-    ipcRenderer.send('insertOrReplaceSessionToTable', sessionItem);
-  }
-  
-  // 更新会话列表
-  const existingIndex = chatStore.sessionList.findIndex(s => s.thirdID === sessionItem.thirdID);
-  if (existingIndex >= 0) {
-    chatStore.sessionList[existingIndex] = { ...chatStore.sessionList[existingIndex], ...sessionItem };
-  } else {
-    chatStore.sessionList.unshift(sessionItem);
-  }
-};
-
-// 辅助函数：查找群聊会话
-const findGroupSession = (groupId) => {
-  return chatStore.sessionList.find(session => 
-    String(session.thirdID) === String(groupId) && session.thirdType === 1
-  );
-};
-
 // 辅助函数：检查结果码是否成功
 const isSuccessResult = (resultCode) => {
   return CONSTANTS.RESULT_CODE.SUCCESS.includes(resultCode);
@@ -348,72 +307,6 @@ const sendJoinGroupMessage = async (groupId, userId, groupInfo, userInfo, fullGr
   }
 };
 
-// 辅助函数：验证现有会话是否有效
-const verifyExistingSession = async (existingSession, groupId, userId) => {
-  try {
-    const verifyResult = await useAsyncData("getGroupInfo", { groupId, userId });
-    
-    if (isSuccessResult(verifyResult?.resultCode)) {
-      return { isValid: true, groupInfo: null };
-    } else {
-      // 删除无效会话并返回获取到的群组信息
-      const sessionIndex = chatStore.sessionList.findIndex(s => s.thirdID === existingSession.thirdID);
-      if (sessionIndex >= 0) {
-        chatStore.sessionList.splice(sessionIndex, 1);
-      }
-      return { 
-        isValid: false, 
-        groupInfo: verifyResult?.content?.groupInfo || verifyResult?.content 
-      };
-    }
-  } catch (error) {
-    console.log('验证群组状态失败:', error);
-    return { isValid: false, groupInfo: null };
-  }
-};
-
-// 辅助函数：处理加入群聊成功后的逻辑
-const handleJoinSuccess = async (groupId, userId, userInfo, groupInfo) => {
-  // 获取完整群组信息
-  const fullGroupInfo = await safeGetGroupInfo(groupId, userId);
-  const finalGroupInfo = fullGroupInfo || groupInfo;
-  
-  // 发送socket消息
-  await sendJoinGroupMessage(groupId, userId, finalGroupInfo, userInfo, fullGroupInfo);
-  
-  // 检查是否自动添加了会话
-  const newSession = findGroupSession(groupId);
-  if (newSession) {
-    await switchToSession(newSession);
-    return;
-  }
-  
-  // 创建新会话
-  const sessionItem = createSessionItem(groupId, finalGroupInfo);
-  updateSessionToStore(sessionItem);
-  await switchToSession(sessionItem);
-  
-  // 防止名称被覆盖
-  if (chatStore.nowSession.sessionName !== sessionItem.sessionName) {
-    chatStore.nowSession.sessionName = sessionItem.sessionName;
-    chatStore.nowSession.sessionPic = sessionItem.sessionPic;
-    updateSessionToStore(sessionItem);
-  }
-};
-
-// 辅助函数：处理加入群聊失败的情况
-const handleJoinFailure = async (joinResult, groupId) => {
-  if (isInviteConfirmResult(joinResult?.resultCode)) {
-    createMessage(joinResult?.resultDesc || '群主开启了邀请确认模式');
-  } else {
-    console.error('加入群聊失败:', joinResult?.resultMsg || '未知错误');
-    // 创建临时会话
-    const sessionItem = createSessionItem(groupId);
-    updateSessionToStore(sessionItem);
-    await switchToSession(sessionItem);
-  }
-};
-
 // 处理从社区H5跳转到群聊的请求
 const handleSwitchToGroupChat = async (event, data) => {
   const { groupId } = data;
@@ -438,16 +331,36 @@ const handleSwitchToGroupChat = async (event, data) => {
     }
     
     // 检查现有会话
-    const existingSession = findGroupSession(groupId);
-    let cachedGroupInfo = null;
+    const existingSession = chatStore.sessionList.find(session => 
+      String(session.thirdID) === String(groupId) && session.thirdType === 1
+    );
     
     if (existingSession) {
-      const { isValid, groupInfo } = await verifyExistingSession(existingSession, groupId, global.userInfo.id);
-      if (isValid) {
-        await switchToSession(existingSession);
-        return;
+      // 验证会话是否有效
+      try {
+        const verifyResult = await useAsyncData("getGroupInfo", { groupId, userId: global.userInfo.id });
+        
+        if (isSuccessResult(verifyResult?.resultCode)) {
+          // 会话有效，直接切换
+          await chatStore.changeNowSession({
+            thirdID: groupId,
+            chartType: 1,
+            sessionPic: existingSession.sessionPic,
+            sessionName: existingSession.sessionName
+          });
+          
+          // 等待会话列表更新后，滚动到目标会话
+          setTimeout(() => {
+            const sessionElement = document.querySelector(`[data-session-id="${groupId}"]`);
+            if (sessionElement) {
+              sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }, 300);
+          return;
+        }
+      } catch (error) {
+        console.log('验证群组状态失败:', error);
       }
-      cachedGroupInfo = groupInfo;
     }
     
     // 预获取群聊信息
@@ -461,15 +374,41 @@ const handleSwitchToGroupChat = async (event, data) => {
       });
       
       if (isSuccessResult(joinResult?.resultCode)) {
-        await handleJoinSuccess(groupId, global.userInfo.id, global.userInfo, groupInfo || cachedGroupInfo);
+        // 加入成功，获取完整群组信息
+        const fullGroupInfo = await safeGetGroupInfo(groupId, global.userInfo.id);
+        const finalGroupInfo = fullGroupInfo || groupInfo;
+        
+        // 发送socket消息
+        await sendJoinGroupMessage(groupId, global.userInfo.id, finalGroupInfo, global.userInfo, fullGroupInfo);
+        
+        // 确保 sessionPic 不为空
+        let sessionPic = finalGroupInfo?.groupHeadUrl || '';
+        if (!sessionPic || sessionPic.trim() === '') {
+          sessionPic = ' ';
+        }
+        
+        // 使用 changeNowSession 切换到群聊
+        await chatStore.changeNowSession({
+          thirdID: groupId,
+          chartType: 1,
+          sessionPic: sessionPic,
+          sessionName: finalGroupInfo?.groupName || `群聊${groupId}`
+        });
+        
+        // 等待会话列表更新后，滚动到目标会话
+        setTimeout(() => {
+          const sessionElement = document.querySelector(`[data-session-id="${groupId}"]`);
+          if (sessionElement) {
+            sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 300);
+      } else if (isInviteConfirmResult(joinResult?.resultCode)) {
+        createMessage(joinResult?.resultDesc || '群主开启了邀请确认模式');
       } else {
-        await handleJoinFailure(joinResult, groupId);
+        console.error('加入群聊失败:', joinResult?.resultMsg || '未知错误');
       }
     } catch (error) {
       console.error('加入群聊接口调用失败:', error);
-      const sessionItem = createSessionItem(groupId);
-      updateSessionToStore(sessionItem);
-      await switchToSession(sessionItem);
     }
   } catch (error) {
     console.error('跳转群聊失败:', error);

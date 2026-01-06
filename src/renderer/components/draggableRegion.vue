@@ -58,7 +58,9 @@ const nowSession = computed(() => {
 const toggleNav = (ind) => {
   if(ind == 4){
     // 打开社区窗口
-    ipcRenderer.invoke('open-community-window');
+    ipcRenderer.invoke('open-community-window', {
+      home: true
+    });
     return;
   }
   chatStore.setNavInd(ind);

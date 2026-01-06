@@ -195,6 +195,100 @@ class ThirdPartyWindowManager {
   }
 
   /**
+   * 构建通知跳转URL
+   * 根据通知类型和场景构建完整的跳转路径
+   * @param {string} baseUrl - 基础URL
+   * @param {Object} urlObj - URL对象（包含已有参数）
+   * @param {Object} communityParams - 社区参数
+   * @returns {string} 构建好的完整URL
+   */
+  buildNotificationRedirectUrl(baseUrl, urlObj, communityParams) {
+    const { noticeType, noticeScene, communityId, articleId, commentId } = communityParams || {};
+    urlObj.searchParams.set('communityParams', JSON.stringify(communityParams || {}));
+    urlObj.searchParams.set('isRedirect', true);
+    // 判断跳转类型
+    const getRedirectType = (noticeType, noticeScene) => {
+      if (noticeType == 2) {
+        // 社区通知
+        if ([9, 10, 11, 12, 15, 16].includes(noticeScene)) {
+          return 'communityHome'; // 跳转到社区首页
+        } 
+        return 'communityHome'; // 跳转到社区首页
+      } else if (noticeType == 3) {
+        // 互动通知
+        if ([5, 6, 7].includes(noticeScene)) {
+          return 'articleDetail'; // 跳转到帖子详情
+        }
+      }
+      return null; // 不需要跳转
+    };
+    const redirectType = getRedirectType(noticeType, noticeScene);
+    // 根据跳转类型构建路径
+    if (redirectType === 'communityHome') {
+      // 重新构建URL，替换路径为 communityHome
+      const newBaseUrl = baseUrl.replace(/\/[^/]*$/, '/communityHome');
+      const newUrlObj = new URL(newBaseUrl);
+      // 复制已有的参数
+      urlObj.searchParams.forEach((value, key) => {
+        newUrlObj.searchParams.set(key, value);
+      });
+      // 添加 communityId 参数
+      if (communityId) {
+        newUrlObj.searchParams.set('communityId', communityId);
+      }
+      // 跳转过去的，统一返回主页面
+      newUrlObj.searchParams.set('routeName', '/');
+      return newUrlObj.toString();
+    }  else if (redirectType === 'articleDetail' && articleId) {
+      // 跳转到帖子详情
+      const newBaseUrl = baseUrl.replace(/\/[^/]*$/, `/articledetail/${articleId}`);
+      const newUrlObj = new URL(newBaseUrl);
+      urlObj.searchParams.forEach((value, key) => {
+        newUrlObj.searchParams.set(key, value);
+      });
+      if (commentId) {
+        newUrlObj.searchParams.set('commentId', commentId);
+      }
+      // 添加时间戳参数强制刷新
+      newUrlObj.searchParams.set('_t', Date.now());
+       // 跳转过去的，统一返回主页面
+      newUrlObj.searchParams.set('routeName', '/');
+      return newUrlObj.toString();
+    }
+
+    // 如果没有匹配的跳转类型，返回null，使用原来的逻辑
+    return null;
+  }
+
+  /**
+   * 构建个人中心跳转URL
+   * @param {string} baseUrl - 基础URL
+   * @param {Object} urlObj - URL对象（包含已有参数）
+   * @param {Object} options - 选项参数
+   * @returns {string} 构建好的完整URL
+   */
+  buildPersonalCenterUrl(baseUrl, urlObj, options) {
+    const newBaseUrl = baseUrl.replace(/\/[^/]*$/, '/communityAdmin');
+    const newUrlObj = new URL(newBaseUrl);
+    
+    // 复制已有的参数
+    urlObj.searchParams.forEach((value, key) => {
+      newUrlObj.searchParams.set(key, value);
+    });
+    newUrlObj.searchParams.set('openPersonalCenter', true);
+    newUrlObj.searchParams.set('userId', options.userId);
+    // 添加 userId 和 communityId 参数
+    if (options.userId) {
+      newUrlObj.searchParams.set('userId', options.userId);
+    }
+    // 默认社区ID为1
+    newUrlObj.searchParams.set('communityId', options.communityId || '1');
+    newUrlObj.searchParams.set('routeName', '/');
+    
+    return newUrlObj.toString();
+  }
+
+  /**
    * 构建第三方社区URL（用于iframe）
    */
   async buildThirdPartyUrl(mode, options = {}) {
@@ -229,11 +323,18 @@ class ThirdPartyWindowManager {
         }
       }
       urlObj.searchParams.set('lang', getH5Lang(lang));
-      // 处理isRedirect选项
+      // 直走社区首页
+      if(options.home){
+        urlObj.searchParams.set('home', true);
+      }
+      // 处理isRedirect选项 - 根据通知类型直接构建完整路径
       if (options.isRedirect) {
-        const communityParams = options.communityParams
-        urlObj.searchParams.set('communityParams', JSON.stringify(communityParams || {}));
-        urlObj.searchParams.set('isRedirect', true);
+        const communityParams = options.communityParams;
+        // 使用专门的方法处理通知跳转URL构建
+        const redirectUrl = this.buildNotificationRedirectUrl(baseUrl, urlObj, communityParams);
+        if (redirectUrl) {
+          return redirectUrl;
+        }       
       }
       // 处理openAdmin选项 打开管理模块，并定位到对应社区
       if (options.openAdmin) {
@@ -244,10 +345,9 @@ class ThirdPartyWindowManager {
       if (options.refresh) {
         urlObj.searchParams.set('refresh', true);
       }
-      // 打开个人中心
+      // 打开个人中心 - 使用专门的方法处理
       if (options.openPersonalCenter) {
-        urlObj.searchParams.set('openPersonalCenter', true);
-        urlObj.searchParams.set('userId', options.userId);
+        return this.buildPersonalCenterUrl(baseUrl, urlObj, options);
       }
       // 处理社区主参数
       if( options.communityHomeId){
