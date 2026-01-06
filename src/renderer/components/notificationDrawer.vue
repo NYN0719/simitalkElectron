@@ -141,14 +141,14 @@ const isSupportedNoticeType = (noticeScene) => {
 };
 
 const handleClickNotice = async (item) => {
-  // 如果是不支持的通知类型，不做任何处理
-  if (!isSupportedNoticeType(item.noticeScene)) {
-    return;
-  }
-  
   // 标记为已读
   if (!item.isRead) {
     readNoticeById(item);
+  }
+  
+  // 如果是不支持的通知类型，只标记已读，不做其他处理
+  if (!isSupportedNoticeType(item.noticeScene)) {
+    return;
   }
   
   // 判断文章或评论是否已被删除
@@ -211,7 +211,7 @@ const getAvatarUrl = (item) => {
 const getNoticeContent = item => {
   // 如果是不支持的通知类型，返回固定文案
   if (!isSupportedNoticeType(item.noticeScene)) {
-    return '暂不支持该通知类型';
+    return getI18nPath('unsupportedNoticeType');
   }
   
   let content = '';
@@ -322,7 +322,7 @@ watch(activeTab, (newVal) => {
                 v-for="(item, idx) in section.items"
                 :key="`${section.title}-${idx}`"
               >
-                <div class="notice-item" :class="{ 'notice-item-disabled': !isSupportedNoticeType(item.noticeScene) }" @click="handleClickNotice(item)">
+                <div class="notice-item" @click="handleClickNotice(item)">
                   <div class="notice-main">
                     <div class="icon-col">
                       <span class="dot" :style="{ visibility: item.isRead === 0 ? 'visible' : 'hidden' }"></span>
@@ -341,15 +341,19 @@ watch(activeTab, (newVal) => {
                         <span class="time">{{ item.time }}</span>
                       </div>
                     </div>
-                    <div class="thumb" v-if="item.articlePicList && item.articlePicList.length > 0">
-                      <img :src="item.articlePicList[0]" class="thumb-img" alt="">
-                    </div>
+                   
                   </div>
                   <!-- 评论和点赞的内容预览区域 -->
                   <div class="notice-preview" v-if="[5, 6, 7].includes(item.noticeScene) && item.articleContent">
                     <div class="preview-content">
-                      <span class="preview-at">@{{ item.articleUserNick }}</span>
-                      <p class="preview-text">{{ item.articleContent }}</p>
+                      <div>
+                        <span class="preview-at">@{{ item.articleUserNick }}</span>
+                       <p class="preview-text">{{ item.articleContent }}</p>
+                      </div>
+                      
+                       <div class="thumb" v-if="item.articlePicList && item.articlePicList.length > 0">
+                        <img :src="item.articlePicList[0]" class="thumb-img" alt="">
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -532,6 +536,8 @@ watch(activeTab, (newVal) => {
   background: #f0f2f5;
   border-radius: 6px;
   .preview-content {
+    display: flex;
+    justify-content: space-between;
     .preview-at {
       font-size: 13px;
       color: #666;

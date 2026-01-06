@@ -1154,6 +1154,7 @@ export default {
           scene18: "Ваш аккаунт был заблокирован",
           articleDeleted: "Эта статья удалена",
           commentDeleted: "Этот комментарий удалён",
+          unsupportedNoticeType: "Этот тип уведомления пока не поддерживается",
         },
       },
       hook: {

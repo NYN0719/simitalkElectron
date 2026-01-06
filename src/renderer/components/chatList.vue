@@ -367,6 +367,9 @@ function readAllSystemNotice(){
   box-sizing: border-box;
   position: relative;
 }
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
 
 .unread-reminder,.newMsg-reminder {
   position: absolute;

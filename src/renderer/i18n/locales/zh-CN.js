@@ -1158,6 +1158,7 @@ export default {
           scene18: "您的账号已被封禁",
           articleDeleted: "该文章已被删除",
           commentDeleted: "该评论已被删除",
+          unsupportedNoticeType: "暂不支持该通知类型",
         },
       },
       hook: {

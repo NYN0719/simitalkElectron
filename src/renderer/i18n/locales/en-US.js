@@ -1165,6 +1165,7 @@ export default {
           scene18: "Your account has been banned",
           articleDeleted: "This article has been deleted",
           commentDeleted: "This comment has been deleted",
+          unsupportedNoticeType: "This notification type is not supported yet",
         },
         settingWindow: {
           newFriendSetting: {
