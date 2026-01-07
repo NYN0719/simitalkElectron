@@ -587,7 +587,12 @@ watch(activeTab, (newVal) => {
 }
 .empty-state .empty-icon {
   font-size: 28px;
-  margin-bottom: 12px;
+  margin-bottom: 20px;
+  img{
+    width: 90px;
+    height: 100px;
+  }
+
 }
 .empty-state .empty-text {
   font-size: 14px;
