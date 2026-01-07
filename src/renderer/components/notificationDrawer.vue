@@ -320,10 +320,10 @@ watch(activeTab, (newVal) => {
               />
             </el-tabs>
           </header>
-          <div class="notice-body" v-custom-scroll>
-            <div v-loading="loading"  class="emptyClass">
-              <template v-if="!loading && (!notices || notices.length === 0)">
-                <div class="empty-state">
+          <div class="notice-body" v-custom-scroll v-loading="loading">
+            <div>
+              <template v-if="!loading && (!notices || notices.length == 0)">
+                <div class="empty-state emptyClass" >
                   <div class="empty-icon">
                     <img src="@/assets/emptyNotice.png" alt="">
                   </div>
@@ -597,10 +597,20 @@ watch(activeTab, (newVal) => {
 .empty-state .empty-text {
   font-size: 14px;
 }
+
+/* Ensure element-plus loading mask centers inside notice-body */
+.notice-body .el-loading-mask {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.notice-body .el-loading-mask .el-loading-spinner {
+  margin: 0 !important;
+}
 .emptyClass{
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  // display: flex;
+  // align-items: center;
+  // justify-content: center;
   // flex-direction: column;
   min-height: 300px;
 }
