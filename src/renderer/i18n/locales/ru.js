@@ -549,6 +549,11 @@ export default {
           communityManagement: "Управление сообществом",
           personalCenter: "Личный центр"
         },
+        collectWindow: {
+          sendCollectTo: "Отправить коллекцию",
+          cancel: "Отмена",
+          send: "Отправить"
+        },
         editor: {
           //发送框
           uploadImageFailTips: "Не удалось загрузить изображение",

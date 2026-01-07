@@ -98,6 +98,12 @@ let isPinYin = false;
 const handleCompositionStart = () => {
   isPinYin = true;
 };
+
+// 打开收藏窗口
+const openCollect = () => {
+  const sessionName = nowSession.value?.sessionName || '';
+  ipcRenderer.send('open-collect-window', { sessionName });
+};
 const handleCompositionEnd = (event) => {
   isPinYin = false;
   if (nowSession.value?.thirdType == 0) return;
@@ -1830,6 +1836,7 @@ function startVoiceCall(){
       <div class="tool">
         <div class="tool-left">
           <img src="../assets/images/svg/emoji.png" alt="" @click="openEmoji" />
+          <img src="../assets/images/svg/collect.png" alt="" @click="openCollect" />
           <img
             src="../assets/images/svg/folder.png"
             alt=""

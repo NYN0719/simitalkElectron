@@ -550,6 +550,11 @@ export default {
           communityManagement: "社区管理",
           personalCenter: "个人中心"
         },
+        collectWindow: {
+          sendCollectTo: "发送收藏给",
+          cancel: "取消",
+          send: "发送"
+        },
         editor: {
           //发送框
           uploadImageFailTips: "图片上传失败",

@@ -548,6 +548,11 @@ export default {
           communityManagement: "社群管理",
           personalCenter: "個人中心"
         },
+        collectWindow: {
+          sendCollectTo: "發送收藏給",
+          cancel: "取消",
+          send: "發送"
+        },
         editor: {
           //發送框
           uploadImageFailTips: "圖片上傳失敗",

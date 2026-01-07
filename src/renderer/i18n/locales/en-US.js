@@ -547,6 +547,11 @@ export default {
           communityManagement: "Community Management",
           personalCenter: "Personal Center"
         },
+        collectWindow: {
+          sendCollectTo: "Send collection to",
+          cancel: "Cancel",
+          send: "Send"
+        },
         editor: {
           //Send box
           uploadImageFailTips: "Image upload failed",
