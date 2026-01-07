@@ -321,51 +321,61 @@ watch(activeTab, (newVal) => {
             </el-tabs>
           </header>
           <div class="notice-body" v-custom-scroll>
-            <div v-loading="loading" style="min-height: 200px;">
-              <template v-for="section in notices" :key="section.title">
-              <div class="section-title">{{ section.title }}</div>
-              <div
-                class="notice-item-wrapper"
-                v-for="(item, idx) in section.items"
-                :key="`${section.title}-${idx}`"
-              >
-                <div class="notice-item" @click="handleClickNotice(item)">
-                  <div class="notice-main">
-                    <div class="icon-col">
-                      <span class="dot" :style="{ visibility: item.isRead === 0 ? 'visible' : 'hidden' }"></span>
-                      <div class="avatar">
-                        <img 
-                          v-if="getAvatarUrl(item)" 
-                          :src="getAvatarUrl(item)" 
-                          class="avatar-img" 
-                          alt=""
-                        >
-                      </div>
-                    </div>
-                    <div class="content-col">
-                      <div class="desc">{{ item.desc }}</div>
-                      <div class="meta">
-                        <span class="time">{{ item.time }}</span>
-                      </div>
-                    </div>
-                   
+            <div v-loading="loading"  class="emptyClass">
+              <template v-if="!loading && (!notices || notices.length === 0)">
+                <div class="empty-state">
+                  <div class="empty-icon">
+                    <img src="@/assets/emptyNotice.png" alt="">
                   </div>
-                  <!-- 评论和点赞的内容预览区域 -->
-                  <div class="notice-preview" v-if="[5, 6, 7].includes(item.noticeScene) && item.articleContent">
-                    <div class="preview-content">
-                      <div>
-                        <span class="preview-at">@{{ item.articleUserNick }}</span>
-                       <p class="preview-text">{{ item.articleContent }}</p>
-                      </div>
-                      
-                       <div class="thumb" v-if="item.articlePicList && item.articlePicList.length > 0">
-                        <img :src="item.articlePicList[0]" class="thumb-img" alt="">
-                      </div>
-                    </div>
-                  </div>
+                  <div class="empty-text">{{ getI18nPath('noNotificationsDesc') || '暂无通知' }}</div>
                 </div>
-              </div>
-            </template>
+              </template>
+              <template v-else>
+                <template v-for="section in notices" :key="section.title">
+                  <div class="section-title">{{ section.title }}</div>
+                  <div
+                    class="notice-item-wrapper"
+                    v-for="(item, idx) in section.items"
+                    :key="`${section.title}-${idx}`"
+                  >
+                    <div class="notice-item" @click="handleClickNotice(item)">
+                      <div class="notice-main">
+                        <div class="icon-col">
+                          <span class="dot" :style="{ visibility: item.isRead === 0 ? 'visible' : 'hidden' }"></span>
+                          <div class="avatar">
+                            <img 
+                              v-if="getAvatarUrl(item)" 
+                              :src="getAvatarUrl(item)" 
+                              class="avatar-img" 
+                              alt=""
+                            >
+                          </div>
+                        </div>
+                        <div class="content-col">
+                          <div class="desc">{{ item.desc }}</div>
+                          <div class="meta">
+                            <span class="time">{{ item.time }}</span>
+                          </div>
+                        </div>
+                       
+                      </div>
+                      <!-- 评论和点赞的内容预览区域 -->
+                      <div class="notice-preview" v-if="[5, 6, 7].includes(item.noticeScene) && item.articleContent">
+                        <div class="preview-content">
+                          <div>
+                            <span class="preview-at">@{{ item.articleUserNick }}</span>
+                           <p class="preview-text">{{ item.articleContent }}</p>
+                          </div>
+                          
+                           <div class="thumb" v-if="item.articlePicList && item.articlePicList.length > 0">
+                            <img :src="item.articlePicList[0]" class="thumb-img" alt="">
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+              </template>
             </div>
           </div>
         </div>
@@ -565,6 +575,29 @@ watch(activeTab, (newVal) => {
       overflow: hidden;
     }
   }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+  color: #999;
+}
+.empty-state .empty-icon {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+.empty-state .empty-text {
+  font-size: 14px;
+}
+.emptyClass{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  // flex-direction: column;
+  min-height: 300px;
 }
 </style>
 

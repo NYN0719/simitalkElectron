@@ -116,6 +116,10 @@ export default {
           changeFriendTagFailed: "Failed to change friend tag",
           changeFriendTagSuccess: "Friend tag changed successfully",
         },
+        notificationDrawer: {
+          noNotifications: "No notifications",
+          noNotificationsDesc: "You currently have no new notifications"
+        },
         chatList: {
           unreadMsg: `unread messages`,
           newMsg: `new messages`,
@@ -1174,6 +1178,7 @@ export default {
           articleDeleted: "This article has been deleted",
           commentDeleted: "This comment has been deleted",
           unsupportedNoticeType: "This notification type is not supported yet",
+          noNotificationsDesc: "No notifications available",
         },
         settingWindow: {
           newFriendSetting: {
