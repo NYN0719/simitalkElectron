@@ -257,8 +257,8 @@ function logoutFunction() {
   }, 100);
 }
 
-function formatBytes(bytes,fix = 2) {
-  if(isNaN(bytes)){
+function formatBytes(bytes, fix = 2) {
+  if (isNaN(bytes)) {
     return bytes
   }
   bytes = Number(bytes)
@@ -396,11 +396,11 @@ function isMsgCanSelect(chatItem) {
     (msgType === MESSAGE_TYPE.IMAGE && msgState !== 3 && chatItem.localUrl) ||
     msgType === MESSAGE_TYPE.QUOTE ||
     (msgType === MESSAGE_TYPE.FILE && fileState === 1) ||
-    (msgType === MESSAGE_TYPE.VIDEO && fileState === 1)|| 
-    msgType === MESSAGE_TYPE.OUTLINK || 
+    (msgType === MESSAGE_TYPE.VIDEO && fileState === 1) ||
+    msgType === MESSAGE_TYPE.OUTLINK ||
     msgType === MESSAGE_TYPE.VOICECALL ||
-    msgType === MESSAGE_TYPE.VOICE 
-   // msgType === MESSAGE_TYPE.ARTICLE 选中支持社区文章
+    msgType === MESSAGE_TYPE.VOICE
+    // msgType === MESSAGE_TYPE.ARTICLE 选中支持社区文章
   ) {
     return true;
   }
@@ -439,25 +439,25 @@ export function encodeFileUrl(filePath) {
       filePath = filePath.replace('file://', '');
     }
   }
-  
+
   // 统一处理路径分隔符：将Windows的反斜杠转换为正斜杠
   let normalizedPath = filePath.replace(/\\/g, '/');
-  
+
   // Windows绝对路径处理：如果是盘符开头（如 C:/），在前面添加斜杠
   if (/^[A-Za-z]:/.test(normalizedPath)) {
     normalizedPath = '/' + normalizedPath;
   }
-  
+
   // 对路径进行 URI 编码，但保留路径分隔符
   const encodedPath = normalizedPath.split('/').map(segment => {
     // 空字符串不需要编码（路径开头的斜杠会产生空字符串）
     return segment === '' ? '' : encodeURIComponent(segment);
   }).join('/');
-  
+
   return `file://${encodedPath}`;
 }
 
-export function getChatItemContent(chatItem){
+export function getChatItemContent(chatItem) {
   let type = chatItem.msgType
   if (type === undefined) {
     type = chatItem.messageType
@@ -520,6 +520,8 @@ export function getChatItemContent(chatItem){
       }
     case MESSAGE_TYPE.VOICECALL:
       return $t('message.main.utils.voiceCall')
+    case MESSAGE_TYPE.SYSTEM_FORWARD:
+      return $t('message.main.utils.systemForward')
     default:
       return $t('message.main.utils.newMsg')
   }

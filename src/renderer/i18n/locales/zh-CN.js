@@ -66,6 +66,7 @@ export default {
         other: "其他",
       },
       utils: {
+        systemForward: '[官方内容介绍]',
         onCall: "正在通话中",
         notFriend: "对方不是好友",
         noNetwork: "当前网络不可用，无法语音聊天，检查网络设置后再试",

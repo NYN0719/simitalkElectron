@@ -12,7 +12,9 @@ import sendAddFriendMsg from "./sendAddFriendMsg";
 import sendGroupAnnouncement from "./sendGroupAnnouncement";
 import sendChangeGroupNameMsg from "./sendChangeGroupNameMsg ";
 import sendCardMsg from "./sendCardMsg";
-ipcMain.handle("sendMessage",async (event, arg) => {
+import sendSystemForwardMsg from "./sendSystemForwardMsg";
+
+ipcMain.handle("sendMessage", async (event, arg) => {
   switch (arg.messageType) {
     case MESSAGETYPE.TEXT:
       return sendTextMsg(arg);
@@ -48,6 +50,9 @@ ipcMain.handle("sendMessage",async (event, arg) => {
       return sendBanAdminMsg(arg);
     case MESSAGETYPE.CARD:
       return sendCardMsg(arg);
+      break;
+    case MESSAGETYPE.SYSTEM_FORWARD:
+      return sendSystemForwardMsg(arg);
       break;
   }
 });

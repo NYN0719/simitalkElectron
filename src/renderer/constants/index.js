@@ -117,6 +117,10 @@ const MESSAGE_TYPE = {
    */
   OUTLINK: 70,
   /**
+   * 系统转发
+   */
+  SYSTEM_FORWARD: 71,
+  /**
    * 群禁言
    */
   USERMUTE: 27,

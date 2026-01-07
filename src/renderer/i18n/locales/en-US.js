@@ -66,6 +66,7 @@ export default {
         other: "Other",
       },
       utils: {
+        systemForward: '[System forward]',
         onCall: "On call",
         notFriend: "The other party is not a friend",
         removeChat: "Withdrew a message",

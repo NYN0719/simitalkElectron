@@ -65,6 +65,7 @@ export default {
         other: "其他",
       },
       utils: {
+        systemForward: "[系統轉發]",
         onCall: "正在通話中",
         notFriend: "對方不是好友",
         removeChat: "撤回了一條消息",

@@ -28,6 +28,7 @@ import TranslateContent from "./translateContent.vue";
 import ChatTranslateBtn from "@/components/chatTranslateBtn.vue";
 import ChatItemOutLink from "./chatItems/chatItemOutLink.vue";  
 import ChatItemSystemNotice from "./chatItems/chatItemSystemNotice.vue";
+import ChatItemSystemForward from "./chatItems/chatItemSystemForward.vue"
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import useI18nPath from "@/hook/useI18n";
 import { createMessage } from "@/common/plugins/globalMessage";
@@ -192,6 +193,7 @@ const contentTextStyle = computed(() => {
       MESSAGE_TYPE.VIDEO,
       MESSAGE_TYPE.FORWARD,
       MESSAGE_TYPE.OUTLINK,
+      MESSAGE_TYPE.SYSTEM_FORWARD
     ].includes(chatItem.msgType) &&
     chatItem.msgBelong === 0
   ) {
@@ -658,6 +660,11 @@ const addFriend = () => {
                   :chatItem="chatItem"
                   :multiSelect="chatStore.multiSelect"
                   style="width: 240px;"
+                />
+                <ChatItemSystemForward 
+                  v-else-if="chatItem.msgType === MESSAGE_TYPE.SYSTEM_FORWARD"
+                  :chatItem="chatItem"
+                  :multiSelect="chatStore.multiSelect"
                 />
                 <!-- 特殊处理 -->
                 <div v-else-if="chatItem.msgType == 30 && !messages?.length">

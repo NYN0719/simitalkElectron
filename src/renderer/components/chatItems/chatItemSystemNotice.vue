@@ -6,7 +6,7 @@
                 {{ systemNoticeConfig.name }}
                 <img :src="systemNoticeConfig.iconUrl" class="icon" />
             </div>
-            <div v-if="msgContent.images.length > 0" class="images" @click="previewImages">
+            <div v-if="msgContent.images.length > 0" class="images" @click="previewImages" @contextmenu.prevent="showContextMenu($event, 'images')">
                 <!-- <img :src="msgContent.localUrls && msgContent.localUrls.length > 0 && msgContent.localUrls[0] ? `file://${msgContent.localUrls[0]}` : ''" @error="handleImageError" />
                 <span class="image-count" v-if="msgContent.localUrls && msgContent.localUrls.length > 1">{{ msgContent.localUrls.length }}</span> -->
                 <img :src="msgContent.images && msgContent.images.length > 0 && msgContent.images[0] ? msgContent.images[0] : ''" />
@@ -15,7 +15,7 @@
                     <el-icon><Loading v-if="loading" class="loading" /></el-icon>
                 </div>
             </div>
-            <div v-if="msgContent.videoCover" :cover="msgContent.videoCover" class="videos" @click="previewImages">
+            <div v-if="msgContent.videoCover" :cover="msgContent.videoCover" class="videos" @click="previewImages" @contextmenu.prevent="showContextMenu($event, 'video')">
                 <img :src="msgContent.videoCover ? msgContent.videoCover : ''" />
                 <div class="mask" v-if="msgContent.videoCover">
                     <el-icon><VideoPlay v-if="!imageError" /><Loading v-else-if="loading" class="loading" /></el-icon>
@@ -45,6 +45,7 @@ import { PREVIEW_SOURCE } from '@/constants/index';
 import { formatTimestamp } from '@/common/utils';
 import { useChatStore } from "@/store/pinia";
 import useI18nPath from "@/hook/useI18n";
+import { MESSAGE_TYPE } from '@/constants/index';
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
@@ -139,7 +140,7 @@ const handleVideoError = (event) => {
 // 右键菜单相关
 const contextMenuVisible = ref(false);
 const contextMenuPosition = ref({ x: 0, y: 0 });
-const currentContextType = ref(''); // 'title' 或 'mainBody'
+const currentContextType = ref(''); // 'title', 'mainBody', 'images' 或 'video'
 
 const showContextMenu = (event, type) => {
     currentContextType.value = type;
@@ -155,30 +156,51 @@ const hideContextMenu = () => {
     currentContextType.value = '';
 };
 
-// 转发文本
+// 转发
 const forwardText = () => {
-    // 获取要转发的文本内容
-    let textContent = '';
-    if (currentContextType.value === 'title') {
-        textContent = msgContent.value.title || '';
-    } else if (currentContextType.value === 'mainBody') {
-        textContent = msgContent.value.mainBody || '';
-    }
+    let forwardMsg;
     
-    if (!textContent) {
-        hideContextMenu();
-        return;
+    if (currentContextType.value === 'images' || currentContextType.value === 'video') {
+        // 图片或视频区域转发：转发完整的系统通知数据
+        const forwardData = {
+            images: msgContent.value.images || [],
+            videoCover: msgContent.value.videoCover || '',
+            video: msgContent.value.video || '',
+            title: msgContent.value.title || '',
+            mainBody: msgContent.value.mainBody || ''
+        };
+        
+        forwardMsg = {
+            msgType: MESSAGE_TYPE.SYSTEM_FORWARD, // 图片/视频消息类型
+            msgContent: JSON.stringify(forwardData),
+            clientMsgID: props.chatItem.clientMsgID + '_forward_' + Date.now(),
+            msgTime: props.chatItem.msgTime,
+            senderID: props.chatItem.senderID,
+            msgBelong: 1, // 表示接收的消息
+        };
+    } else {
+        // 文本区域转发：转发标题或正文
+        let textContent = '';
+        if (currentContextType.value === 'title') {
+            textContent = msgContent.value.title || '';
+        } else if (currentContextType.value === 'mainBody') {
+            textContent = msgContent.value.mainBody || '';
+        }
+        
+        if (!textContent) {
+            hideContextMenu();
+            return;
+        }
+        
+        forwardMsg = {
+            msgType: 0, // 文本消息类型
+            msgContent: textContent,
+            clientMsgID: props.chatItem.clientMsgID + '_forward_' + Date.now(),
+            msgTime: props.chatItem.msgTime,
+            senderID: props.chatItem.senderID,
+            msgBelong: 1, // 表示接收的消息
+        };
     }
-    
-    // 构造转发消息对象，msgType=0 表示文本消息
-    const forwardMsg = {
-        msgType: 0, // 文本消息类型
-        msgContent: textContent,
-        clientMsgID: props.chatItem.clientMsgID + '_forward_' + Date.now(),
-        msgTime: props.chatItem.msgTime,
-        senderID: props.chatItem.senderID,
-        msgBelong: 1, // 表示接收的消息
-    };
     
     // 调用 store 的转发功能
     chatStore.setForwardMsgList([forwardMsg], 'single');
@@ -308,23 +330,28 @@ const forwardText = () => {
 }
 .context-menu {
     position: fixed;
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    background-color: #f7f7f7;
+    border: 0.6px solid #cccbcb;
+    border-radius: 4px;
+    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
     min-width: 100px;
     z-index: 10000;
+    padding: 6px 0;
+    overflow: hidden;
     ul {
         list-style: none;
         margin: 0;
-        padding: 6px 0;
+        padding: 0;
         li {
-            padding: 8px 16px;
+            padding: 8px 14px;
             cursor: pointer;
-            font-size: 14px;
-            color: #333;
-            transition: background-color 0.2s;
+            font-size: calc(var(--global-font-size) * 0.875);
+            color: #1a1a1a;
+            margin: 0 6px;
+            border-radius: 4px;
             &:hover {
-                background-color: #f5f5f5;
+                background-color: #054ea8d0;
+                color: #fff;
             }
         }
     }

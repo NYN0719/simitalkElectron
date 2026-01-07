@@ -29,6 +29,7 @@ import { createGroupTables } from "../ipcMain/ipcMainEvents.js"
 import { notifyRendererSession } from "./session";
 import SystemNotification from "../utils/notification.js";
 import { handleSystemNoticeMessage } from "../ipcMain/ipcMainSystemNotice.js";
+import { genMsgData } from './msgDataFactory'
 
 /**
  * 并行处理好友消息的函数。
@@ -371,6 +372,16 @@ async function handleTransferOwnerMessage(item) {
   createGroupTables('', data?.content?.data || [])
 }
 
+async function handleSystemForwardMessage(item) {
+  console.log('handleSystemForwardMessage', item)
+  let msgData = Object.assign(await genMsgData(item), {
+    msgContent: item.messageBody.messageContent
+  })
+  await ChatManager.insertChatData(msgData)
+  await pushDataChat({ thirdID: msgData.sessionID, thirdType: msgData.chatType, msgData: msgData })
+  notifyRendererSession()
+}
+
 /**
  * 根据消息类型识别并处理消息。
  * @param {Object} item - 消息对象，包含消息类型和消息内容。
@@ -466,6 +477,11 @@ async function identifyMessageType(item, isHistory) {
     case MESSAGETYPE.TRANSFER_OWNER:
       // 群主转让群主
       await handleTransferOwnerMessage(item);
+      break;
+
+    case MESSAGETYPE.SYSTEM_FORWARD:
+      // 官方消息转发
+      await handleSystemForwardMessage(item);
       break;
 
     default:
