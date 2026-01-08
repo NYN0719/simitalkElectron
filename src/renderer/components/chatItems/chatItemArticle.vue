@@ -178,6 +178,9 @@ const parsedData = computed(() => {
       font-size:12px;
       color: #191919;
       margin-left: 5px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
     }
   }
 }
