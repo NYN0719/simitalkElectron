@@ -155,16 +155,49 @@ const friendList = ref([]);
 const groupList = ref([]);
 //被选中好友、群
 const selectedfriend = ref({});
+// 新的好友列表（好友请求列表）
+const newFriendsList = ref([]);
+
+// 好友请求状态常量
+const FRIEND_REQUEST_STATE = {
+  PENDING: 0,    // 待验证
+  ACCEPTED: 1,   // 已同意
+  REJECTED: 2    // 已拒绝
+};
+
+// 好友请求操作类型
+const FRIEND_REQUEST_ACTION = {
+  ACCEPT: 1,     // 同意
+  REJECT: 2      // 拒绝
+};
+
+// 好友请求来源映射
+const FRIEND_REQUEST_SOURCE_MAP = {
+  1: getI18nPath('groupAdd'),
+  2: getI18nPath('cardAdd'),
+  3: getI18nPath('idAdd'),
+  4: getI18nPath('qrAdd'),
+  5: getI18nPath('communityAdd'),
+  6: getI18nPath('friednAdd'),
+  7: getI18nPath('iphoneAdd'),
+  8: getI18nPath('adressBookAdd')
+};
+
 const initFriendList = async () => {
-  const fiendListObj = await window.api.getFriendListOriginal();
-  const groupListObj = await window.api.getGroupListOriginal();
-  const selectedfriendObj = await getState("selectedfriend");
-  if (fiendListObj && fiendListObj.length > 0) {
-    friendList.value = fiendListObj;
-  }
-  if (groupListObj && groupListObj.length > 0) {
-    groupList.value = groupListObj;
-  }
+  // 并行加载所有数据
+  const [fiendListObj, groupListObj, selectedfriendObj] = await Promise.all([
+    window.api.getFriendListOriginal(),
+    window.api.getGroupListOriginal(),
+    getState("selectedfriend"),
+  ]);
+  
+  // 加载好友请求列表
+  await getFriendReqList();
+  
+  // 所有数据加载完成后，一次性更新
+  friendList.value = fiendListObj || [];
+  groupList.value = groupListObj || [];
+  
   if (selectedfriendObj && (selectedfriendObj.userId || selectedfriendObj.id)) {
     selectedfriend.value = selectedfriendObj;
   }
@@ -359,6 +392,152 @@ const groupListData = computed(() => {
     })
     .filter((group) => group.data.length > 0); // 过滤掉空的数据组
 });
+
+// 获取好友请求列表（用于刷新）
+const getFriendReqList = async () => {
+  try {
+    const userInfo = await getUserInfo();
+    const reData = {
+      userId: userInfo.id,
+    };
+    const userFriendReqListObj = await useAsyncData("userFriendReqList", reData);
+    
+    if (userFriendReqListObj.resultCode == "200") {
+      const data = userFriendReqListObj.content.data || [];
+      const reqStateZeroElements = data.filter(element => element.reqState == FRIEND_REQUEST_STATE.PENDING);
+      chatStore.setFriendRequestNum(reqStateZeroElements.length);
+      
+      // 一次性赋值，避免中间状态
+      newFriendsList.value = data;
+    } else {
+      newFriendsList.value = []; // 失败时设置为空数组
+    }
+  } catch (error) {
+    console.error('获取好友请求列表失败:', error);
+    newFriendsList.value = []; // 失败时设置为空数组
+  }
+};
+
+// 待验证的好友请求数量（计算属性，避免重复计算）
+const pendingFriendRequestCount = computed(() => {
+  return newFriendsList.value.filter(item => item.reqState == FRIEND_REQUEST_STATE.PENDING).length;
+});
+
+// 验证好友请求
+const handleFriendReq = async (id, type) => {
+  try {
+    // 如果是拒绝操作，先弹出确认对话框
+    if (type == FRIEND_REQUEST_ACTION.REJECT) {
+      try {
+        await ElMessageBox.confirm(
+         getI18nPath('refuseTips'),
+         getI18nPath('tips'),
+          {
+            confirmButtonText: getI18nPath('refuse'),
+            cancelButtonText:  getI18nPath('cancel'),
+            type: 'warning',
+          }
+        );
+      } catch (error) {
+        // 用户点击取消，直接返回
+        return;
+      }
+    }
+    
+    const global = await getState();
+    const reData = {
+      userId: global.userInfo.id,
+      friendUserId: id,
+      verifyState: type, //验证状态(1:同意，2:拒绝)
+    };
+
+    const userVerifyFriendObj = await useAsyncData("userVerifyFriend", reData);
+    if (userVerifyFriendObj.resultCode == "200") {
+      // 更新 selectedfriend 的状态（如果当前选中的是这个用户）
+      if (selectedfriend.value && selectedfriend.value.userId == id) {
+        selectedfriend.value.reqState = type;
+      }
+      
+      // 刷新好友请求列表
+      await getFriendReqList();
+      
+      if (type == FRIEND_REQUEST_ACTION.ACCEPT) {
+        createMessage(getI18nPath("addFriendSuccess"));
+        // 刷新好友列表（复用 global）
+        const friendListReData = {
+          userId: global.userInfo.id,
+        };
+        const userFriendListObj = await useAsyncData("userFiendList", friendListReData);
+        friendList.value = userFriendListObj.content.data;
+        ipcRenderer.send("createFriendTables", userFriendListObj?.content.data);
+      } else {
+        createMessage(getI18nPath("refuseFriendSuccess"));
+      }
+    } else {
+      createMessage(getI18nPath("addFriendFail"));
+    }
+  } catch (error) {
+    console.error("处理好友请求失败:", error);
+    createMessage(getI18nPath("addFriendFail"));
+  }
+};
+
+/**
+ * 将好友请求数据转换为 selectedfriend 格式
+ * @param {Object} requestItem - 好友请求数据
+ * @param {Object} userInfo - 用户详细信息
+ * @returns {Object} 转换后的 selectedfriend 数据
+ */
+const convertFriendRequestToSelectedFriend = (requestItem, userInfo) => {
+  return {
+    userId: requestItem.requestUserId,
+    userNick: requestItem.userNick,
+    userHeadUrl: requestItem.userHeadUrl,
+    markName: '',
+    labels: userInfo.labels || [],
+    userSignature: userInfo.userSignature || '',
+    userName: userInfo.userName || '',
+    // 添加好友请求特有的字段
+    reqContent: requestItem.reqContent,
+    reqState: requestItem.reqState,
+    reqSource: requestItem.reqSource,
+    isNewFriendRequest: true, // 标记这是一个好友请求
+  };
+};
+
+// 选择新好友请求，展示详情
+const selectNewFriend = async (item) => {
+  try {
+    // 获取用户详细信息
+    const res = await useAsyncData("userUserInfo", {
+      userId: item.requestUserId,
+    });
+    
+    if (res.resultCode == 200) {
+      // 将好友请求数据转换为 selectedfriend 格式
+      const friendData = convertFriendRequestToSelectedFriend(item, res.content.data);
+      
+      selectedfriend.value = friendData;
+      setState(friendData, "selectedfriend");
+    } else {
+      createMessage(getI18nPath("getUserInfoFail") || "获取用户信息失败");
+    }
+  } catch (error) {
+    console.error("获取好友请求详情失败:", error);
+    createMessage(getI18nPath("getUserInfoFail") || "获取用户信息失败");
+  }
+};
+
+/**
+ * 根据好友请求来源代码获取来源文本
+ * @param {number} reqSource - 来源代码
+ *   1: 群聊, 2: 名片, 3: ID, 4: 二维码
+ *   5: 博客, 6: 朋友验证, 7: 手机号, 8: 通讯录
+ * @returns {string} 来源文本描述
+ */
+const getReqSourceText = (reqSource) => {
+  return FRIEND_REQUEST_SOURCE_MAP[reqSource] || '通过其他方式添加';
+};
 
 function addFriendClick() {
   // 打开“添加好友”独立窗口
@@ -643,7 +822,7 @@ const GROUP_COLLAPSE_KEY = "groupCollapseState";
 
 // 初始化 groupCollapse
 const getDefaultGroupCollapse = () => {
-  const obj = { friend: true };
+  const obj = { friend: true, newFriends: true };
   groupListData.value.forEach((item) => {
     obj[item.title] = true;
   });
@@ -796,14 +975,21 @@ const handleAvatarClick = () => {
   });
 };
 
+// 监听 WebSocket 好友请求通知，实时刷新列表
+const handleFriendRequestNotification = async () => {
+  await getFriendReqList();
+};
+
 onMounted(() => {
   ipcRenderer.on("refreshAddressBook", refreshAddressBook);
+  ipcRenderer.on("send-friend-request", handleFriendRequestNotification);
   // 添加全局点击事件监听器
   document.addEventListener("click", handleGlobalClick);
 });
 
 onUnmounted(() => {
   ipcRenderer.removeListener("refreshAddressBook", refreshAddressBook);
+  ipcRenderer.removeListener("send-friend-request", handleFriendRequestNotification);
   // 移除全局点击事件监听器
   document.removeEventListener("click", handleGlobalClick);
 });
@@ -819,6 +1005,83 @@ onUnmounted(() => {
           </div> -->
         </div>
         <div v-custom-scroll class="sidebar-scroll" :style="{ height: `calc(100vh - 50px)` }">
+        <!-- 新的好友分组折叠 -->
+        <li>
+          <p
+            class="list-title"
+            v-if="newFriendsList.length > 0"
+            @click="groupCollapse.newFriends = !groupCollapse.newFriends"
+            style="cursor: pointer"
+          >
+            <span>
+              <el-icon v-if="groupCollapse.newFriends" color="#BABABA" size="18"
+                ><ArrowDown
+              /></el-icon>
+              <el-icon v-else color="#BABABA" size="18"><ArrowRight /></el-icon>
+            </span>
+            {{ getI18nPath('newFriend') }}
+            <span 
+              v-if="pendingFriendRequestCount > 0"
+              class="grouplength grouplength-badge"
+            >
+              {{ pendingFriendRequestCount }}
+            </span>
+          </p>
+          <div v-show="groupCollapse.newFriends && newFriendsList.length > 0" class="new-friends-list">
+            <div
+              class="new-friend-item"
+              :class="{ 'new-friend-item-active': selectedfriend.userId === item.requestUserId }"
+              v-for="item in newFriendsList"
+              :key="item.id"
+              @click="selectNewFriend(item)"
+            >
+              <div class="new-friend-avatar-wrapper">
+                <CommonAvatarImage
+                  class="new-friend-avatar"
+                  :url="item.userHeadUrl"
+                  :name="`user-${item.requestUserId}`"
+                />
+                <span v-if="item.reqState == 0" class="new-friend-badge">1</span>
+              </div>
+              <div class="new-friend-content">
+                <authBadge
+                  :nickname="item.userNick"
+                  :userId="item.requestUserId"
+                  type="user"
+                  class="new-friend-name"
+                />
+                <p class="new-friend-message">{{ item.reqContent }}</p>
+              </div>
+              <el-button
+                type="info"
+                link
+                disabled
+                class="new-friend-btn"
+                v-if="item.reqState == FRIEND_REQUEST_STATE.PENDING"
+              >
+                {{ getI18nPath("verifyed") }}
+              </el-button>
+              <el-button
+                type="info"
+                link
+                disabled
+                class="new-friend-btn"
+                v-if="item.reqState == FRIEND_REQUEST_STATE.ACCEPTED"
+              >
+                {{ getI18nPath("added") }}
+              </el-button>
+              <el-button
+                type="info"
+                link
+                disabled
+                class="new-friend-btn"
+                v-if="item.reqState == FRIEND_REQUEST_STATE.REJECTED"
+              >
+                {{ getI18nPath("refused") }}
+              </el-button>
+            </div>
+          </div>
+        </li>
            <!-- 群组分组折叠（独立控制） -->
         <li v-for="item in groupListData" :key="item.title">
           <p
@@ -942,7 +1205,7 @@ onUnmounted(() => {
     >
       <div class="friend-box" v-if="selectedfriend.userId">
         <ul class="friend-info-list">
-          <li>
+          <li :class="{ 'no-border': selectedfriend.isNewFriendRequest && (selectedfriend.reqState == FRIEND_REQUEST_STATE.PENDING || selectedfriend.reqState == FRIEND_REQUEST_STATE.REJECTED) && selectedfriend.reqContent }">
             <CommonAvatarImage
               class="img-info-header"
               :url="selectedfriend.userHeadUrl"
@@ -964,7 +1227,7 @@ onUnmounted(() => {
                   class="friend-menu-btn"
                   @click="toggleFriendMenu($event)"
                   @click.stop
-                  v-if="selectedfriend.artificialType != 2"
+                  v-if="selectedfriend.artificialType != 2 && !(selectedfriend.isNewFriendRequest && (selectedfriend.reqState == FRIEND_REQUEST_STATE.PENDING || selectedfriend.reqState == FRIEND_REQUEST_STATE.REJECTED))"
                 >
                   <el-icon><MoreFilled /></el-icon>
                   <UserMenuDropdown
@@ -994,6 +1257,7 @@ onUnmounted(() => {
           <li
             style="align-items: center"
             :style="{ cursor: inputMarkName ? 'default' : 'pointer' }"
+            v-if="!selectedfriend.isNewFriendRequest || (selectedfriend.reqState !== 0 && selectedfriend.reqState !== 2)"
           >
             <p class="friend-info-title"  >{{ getI18nPath("remark") }}</p>
             <el-input
@@ -1028,7 +1292,19 @@ onUnmounted(() => {
               {{ getI18nPath("save") }}
             </div>
           </li>
-          <li>
+          <!-- 好友请求消息预览 -->
+          <li v-if="selectedfriend.isNewFriendRequest && (selectedfriend.reqState == FRIEND_REQUEST_STATE.PENDING || selectedfriend.reqState == FRIEND_REQUEST_STATE.REJECTED) && selectedfriend.reqContent" class="friend-req-message-container">
+            <div class="friend-req-message-card">
+              <span class="friend-req-username">{{ selectedfriend.userNick }}：</span>
+              <span class="friend-req-content">{{ selectedfriend.reqContent }}</span>
+            </div>
+          </li>
+          <!-- 好友请求来源信息 -->
+          <li v-if="selectedfriend.isNewFriendRequest && (selectedfriend.reqState == FRIEND_REQUEST_STATE.PENDING || selectedfriend.reqState == FRIEND_REQUEST_STATE.REJECTED)">
+            <p class="friend-info-title">来源：</p>
+            <p class="friend-info-value">{{ getReqSourceText(selectedfriend.reqSource) }}</p>
+          </li>
+          <li v-if="!selectedfriend.isNewFriendRequest || (selectedfriend.reqState !== 0 && selectedfriend.reqState !== 2)">
             <p class="friend-info-title">{{ getI18nPath("labels") }}：</p>
             <p class="friend-info-value">
               <div v-if="selectedfriend.labels && selectedfriend.labels.length > 0" class="tag-names" :title="getLabelNames(selectedfriend.labels)">{{ getLabelNames(selectedfriend.labels) }}</div>
@@ -1048,22 +1324,53 @@ onUnmounted(() => {
           </li> -->
         </ul>
         <ul class="friend-operating-list">
-          <li @click="sendMsg(0)">
-            <img
-              src="../assets/images/xiaoxi.png"
-              alt=""
-              class="icon-operating"
-            />
-            <p>{{ getI18nPath("sendMsg") }}</p>
-          </li>
-          <li @click="startVoiceCall">
-            <img
-              src="../assets/images/svg/call.png"
-              alt=""
-              class="icon-operating"
-            />
-            <p>{{ getI18nPath('startVoiceCall') }}</p>
-          </li>
+          <!-- 好友请求待处理状态：显示拒绝和同意按钮 -->
+          <template v-if="selectedfriend.isNewFriendRequest && selectedfriend.reqState == FRIEND_REQUEST_STATE.PENDING">
+            <div class="friend-request-actions">
+              <el-button
+                class="btn-refuse"
+                @click="handleFriendReq(selectedfriend.userId, FRIEND_REQUEST_ACTION.REJECT)"
+              >
+                {{ getI18nPath("refuse") }}
+              </el-button>
+              <el-button
+                class="btn-accept"
+                @click="handleFriendReq(selectedfriend.userId, FRIEND_REQUEST_ACTION.ACCEPT)"
+              >
+                {{ getI18nPath("accept") }}
+              </el-button>
+            </div>
+          </template>
+          <!-- 已拒绝状态：显示"已拒绝"文本 -->
+          <template v-else-if="selectedfriend.isNewFriendRequest && selectedfriend.reqState == FRIEND_REQUEST_STATE.REJECTED">
+            <div class="friend-request-rejected">
+              <el-button
+                type="info"
+                disabled
+              >
+                {{ getI18nPath("refused") }}
+              </el-button>
+            </div>
+          </template>
+          <!-- 正常好友状态：显示发消息和语音通话 -->
+          <template v-else-if="!selectedfriend.isNewFriendRequest || selectedfriend.reqState == FRIEND_REQUEST_STATE.ACCEPTED">
+            <li @click="sendMsg(0)">
+              <img
+                src="../assets/images/xiaoxi.png"
+                alt=""
+                class="icon-operating"
+              />
+              <p>{{ getI18nPath("sendMsg") }}</p>
+            </li>
+            <li @click="startVoiceCall">
+              <img
+                src="../assets/images/svg/call.png"
+                alt=""
+                class="icon-operating"
+              />
+              <p>{{ getI18nPath('startVoiceCall') }}</p>
+            </li>
+          </template>
           <!-- <li @click="voiceCall">
             <img
               src="../assets/images/dianhua.png"
@@ -1213,7 +1520,7 @@ onUnmounted(() => {
           font-weight: 500;
           margin-bottom: 8px;
           display: flex;
-          justify-content: space-between;
+          // justify-content: space-between;
           align-items: center;
         }
         .friend-list-box {
@@ -1400,6 +1707,10 @@ onUnmounted(() => {
           padding: 20px 0;
           box-sizing: border-box;
           border-bottom: 1px solid #ebebeb;
+          
+          &.no-border {
+            border-bottom: none;
+          }
           .img-info-header {
             width: 65px;
             height: 65px;
@@ -1479,12 +1790,108 @@ onUnmounted(() => {
             margin-left: 15px;
           }
         }
+        // 好友请求消息卡片样式
+        .friend-req-message-container {
+          display: block;
+          width: 100%;
+          padding: 20px 0;
+          
+          .friend-req-message-card {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 12px 16px;
+            width: 100%;
+            box-sizing: border-box;
+            line-height: 1.6;
+            
+            .friend-req-username {
+              font-size: calc(var(--global-font-size) * 0.9375);
+              color: #1a1a1a;
+              font-weight: 500;
+            }
+            
+            .friend-req-content {
+              font-size: calc(var(--global-font-size) * 0.9375);
+              color: #1a1a1a;
+              white-space: pre-wrap;
+              word-wrap: break-word;
+              word-break: break-word;
+            }
+          }
+        }
       }
       .friend-operating-list {
         width: 100%;
         display: flex;
         align-items: center;
         justify-content: space-around;
+        
+        // 好友请求操作按钮容器
+        .friend-request-actions {
+          width: 100%;
+          display: flex;
+          gap: 16px;
+          padding: 0 20px;
+          
+          .el-button {
+            flex: 1;
+            height: 40px;
+            font-size: 14px;
+            border-radius: 8px;
+          }
+          
+          .btn-refuse {
+            color: #000000;
+            background-color: #D9D9D9;
+            border-color: #D9D9D9;
+            
+            &:hover {
+              color: #000000;
+              background-color: #c4c4c4;
+              border-color: #c4c4c4;
+            }
+            
+            &:active {
+              color: #000000;
+              background-color: #b8b8b8;
+              border-color: #b8b8b8;
+            }
+          }
+          
+          .btn-accept {
+            color: #FFFFFF;
+            background-color: #3D8AF5;
+            border-color: #3D8AF5;
+            
+            &:hover {
+              background-color: #5c9ef6;
+              border-color: #5c9ef6;
+            }
+            
+            &:active {
+              background-color: #2a7ae4;
+              border-color: #2a7ae4;
+            }
+          }
+        }
+        
+        .friend-request-rejected {
+          width: 100%;
+          display: flex;
+          justify-content: center;
+          padding: 0 20px;
+          
+          .el-button {
+            width: 40%;
+            height: 40px;
+            font-size: 14px;
+            border-radius: 8px;
+            color: #000000;
+            background-color: #D9D9D9;
+            border-color: #D9D9D9;
+          }
+        }
+        
         li {
           display: flex;
           flex-direction: column;
@@ -1573,9 +1980,123 @@ onUnmounted(() => {
     color: #7b7b7b;
     margin-right: 15px;
   }
+  
+  .grouplength-badge {
+    background: #ff4d4f;
+    color: #fff;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 .empty-detail{
   app-region: drag;
+}
+
+// 新的好友列表样式
+.new-friends-list {
+  // padding: 0 10px;
+  
+  .new-friend-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    
+    &:hover {
+      background-color: #dedede;
+    }
+    
+    &.new-friend-item-active {
+      background-color: #dedede;
+    }
+    
+    .new-friend-avatar-wrapper {
+      position: relative;
+      flex-shrink: 0;
+      
+      .new-friend-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        margin-right: 10px;
+        object-fit: cover;
+      }
+      
+      .new-friend-badge {
+        position: absolute;
+        top: -4px;
+        right: 6px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        background: #ff4d4f;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 16px;
+        text-align: center;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+    }
+    
+    .new-friend-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      min-width: 0;
+      
+      .new-friend-name {
+        color: #000;
+        font-size: 14px;
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        width: fit-content;
+      }
+      
+      .new-friend-message {
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 18px;
+        color: #737373;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        margin-top: 2px;
+      }
+    }
+    
+    .new-friend-btn,
+    .new-friend-btn-primary {
+      margin-left: 8px;
+      flex-shrink: 0;
+      height: 28px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+    
+    .new-friend-btn {
+      background: #f3f3f3;
+      color: #000;
+      border: none;
+      
+      &:disabled {
+        background: transparent;
+        color: #999;
+      }
+    }
+  }
 }
 </style>
 <style>

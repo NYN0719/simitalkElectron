@@ -354,6 +354,7 @@ onBeforeUnmount(() => {
             alt="通讯录"
             class="icon-nav"
           />
+          <span class="contacts-badge" v-if="friendReqNum > 0">{{ friendReqNum }}</span>
         </div>
       </li>
       <!-- 通知 -->
@@ -409,10 +410,10 @@ onBeforeUnmount(() => {
         <div @click="handleSelect('1')">
           {{ getI18nPath('editProfile') }}
         </div>
-        <div @click="handleSelect('3')" class="notifiBase">
+        <!-- <div @click="handleSelect('3')" class="notifiBase">
          {{ getI18nPath('newFriend') }}
           <span class="notifiBaseNum" v-if="friendReqNum >0"></span>
-        </div>
+        </div> -->
         <div @click="handleSelect('6')">
           {{ getI18nPath('set') }}
         </div>
@@ -516,6 +517,26 @@ onBeforeUnmount(() => {
         border-radius: 50%;
         background-color: #ff0000;
         transform: translate(50%, -50%);
+      }
+      .contacts-badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 8px;
+        background-color: #ff4d4f;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 16px;
+        text-align: center;
+        transform: translate(50%, -50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
       }
     }
   }
