@@ -704,6 +704,18 @@ function startVoiceCall() {
   });
 }
 
+// 打开个人中心
+const openPersonManagement = async () => {
+  try {
+    const result = await ipcRenderer.invoke('open-community-window', {
+      openPersonalCenter: true,
+      userId: selectedfriend.value.userId
+    });
+  } catch (error) {
+    console.error('打开个人中心失败:', error);
+  }
+};
+
 function toggleFriendMenu(event) {
   // 阻止事件冒泡，防止触发全局点击事件
   if (event) {
@@ -1058,11 +1070,19 @@ onUnmounted(() => {
           </li>
           <li @click="startVoiceCall">
             <img
-              src="../assets/images/svg/call.png"
+              src="../assets/images/dianhua.png"
               alt=""
               class="icon-operating"
             />
             <p>{{ getI18nPath('startVoiceCall') }}</p>
+          </li>
+          <li @click="openPersonManagement">
+            <img
+              src="../assets/images/personal-center.png"
+              alt=""
+              class="icon-operating"
+            />
+            <p>{{ getI18nPath("personalCenter") }}</p>
           </li>
           <!-- <li @click="voiceCall">
             <img

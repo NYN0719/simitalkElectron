@@ -375,6 +375,18 @@ const handleAvatarClick = async () => {
     },
   });
 };
+
+// 打开个人中心
+const openPersonManagement = async () => {
+  try {
+    const result = await ipcRenderer.invoke('open-community-window', {
+      openPersonalCenter: true,
+      userId: userInfoCardObj.value.userInfo.userId
+    });
+  } catch (error) {
+    console.error('打开个人中心失败:', error);
+  }
+};
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
@@ -401,7 +413,7 @@ const handleAvatarClick = async () => {
           @update:reportShow="reportShow = $event"
         />
       </div>
-      <ul class="userinfo-list">
+      <ul class="userinfo-list" :class="{ 'is-me': userInfoCardObj.userInfo.isMe }">
         <div class="userinfo-list-top">
           <li>
             <CommonAvatarImage
@@ -543,12 +555,13 @@ const handleAvatarClick = async () => {
           <p class="userinfo-value">0个</p>
         </li> -->
       </ul>
-      <div v-if="!userInfoCardObj.userInfo.isMe">
+      <div>
         <ul
           class="friend-operating-list"
-          v-if="userInfoCardObj.userInfo.isFriend"
+          :class="{ 'is-me': userInfoCardObj.userInfo.isMe }"
+          v-if="userInfoCardObj.userInfo.isFriend || userInfoCardObj.userInfo.isMe"
         >
-          <li @click="sendMsg(0, userInfoCardObj.userInfo)">
+          <li @click="sendMsg(0, userInfoCardObj.userInfo)" v-if="!userInfoCardObj.userInfo.isMe">
             <img
               src="../assets/images/xiaoxi.png"
               alt=""
@@ -556,13 +569,21 @@ const handleAvatarClick = async () => {
             />
             <p>{{ getI18nPath("sendMsg") }}</p>
           </li>
-          <li @click="startVoiceCall()">
+          <li @click="startVoiceCall()" v-if="!userInfoCardObj.userInfo.isMe">
             <img
               src="../assets/images/svg/call.png"
               alt=""
               class="icon-operating"
             />
             <p>{{getI18nPath('startVoiceCall')}}</p>
+          </li>
+          <li @click="openPersonManagement">
+            <img
+              src="../assets/images/personal-center.png"
+              alt=""
+              class="icon-operating"
+            />
+            <p>{{ getI18nPath("personalCenter") }}</p>
           </li>
           <!-- <li>
           <img src="../assets/images/dianhua.png" alt="" class="icon-operating">
@@ -575,7 +596,7 @@ const handleAvatarClick = async () => {
         </ul>
         <p
           class="add-friend-btn"
-          v-if="!userInfoCardObj.userInfo.isFriend"
+          v-if="!userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe"
           @click="sendFriendFun"
         >
           {{ getI18nPath("addFriend") }}
@@ -672,6 +693,11 @@ const handleAvatarClick = async () => {
       width: 100%;
       padding: 20px 26px 20px;
       box-sizing: border-box;
+      
+      &.is-me {
+        padding: 20px 26px 15px;
+      }
+      
       li {
         display: flex;
         align-items: center;
@@ -771,6 +797,16 @@ const handleAvatarClick = async () => {
       align-items: center;
       padding-bottom: 20px;
       justify-content: center;
+      
+      &.is-me {
+        padding-bottom: 10px;
+        
+        li .icon-operating {
+          width: 22px;
+          height: 22px;
+        }
+      }
+      
       li {
         display: flex;
         flex-direction: column;

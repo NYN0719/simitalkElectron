@@ -393,6 +393,9 @@ export default {
           noRemark: "暫無備註",
           label: "標籤",
           notAcceptFriendReq: "對方暫不接受好友請求",
+          sendMsg:'發訊息',
+          startVoiceCall:'語音通話',
+          personalCenter:'個人中心'
         },
         addFriendReqDialog: {
           addFriendTittle: "發送好友申請信息",
@@ -685,6 +688,7 @@ export default {
           totalLengthTips: "總計不能超過20個字符",
           noTag: "無標籤",
           labels: "標籤",
+          personalCenter: "個人中心",
         },
         groupFileList: {
           //群組文件
@@ -925,7 +929,7 @@ export default {
           sended: "已發送",
           copySuccess: "複製成功",
           name: "暱稱",
-          chainlessId: "無鏈ID：",
+          chainlessId: "無鏈ID",
           remark: "備註",
           iuputRemark: "請輸入備註名",
           sign: "個性簽名",
@@ -943,6 +947,7 @@ export default {
           netWorkTip: '當前網路不可用，無法語音聊天，檢查網路設置後再試',
           tags: "標籤",
           noTag: "無標籤",
+          personalCenter: "個人中心",
         },
         virtuaScroller: {},
         WarnComponent: {

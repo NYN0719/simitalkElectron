@@ -63,7 +63,34 @@
                     {{ item.labels && item.labels.length > 0 ? item.labels.map(label => label.labelName).join(', ') : getI18nPath('noLabel') }}
                   </div>
                 </div>
-                <div class="line" v-if="item.isFriend == 1"></div>
+                
+              <!-- 已是好友时显示操作列表 -->
+              <ul class="friend-operating-list" v-if="item.isFriend == 1" :class="{ 'is-me': userInfo.id === item.userId }">
+                <li @click="goSendMsg(item)" v-if="userInfo.id !== item.userId">
+                  <img
+                    src="../assets/images/xiaoxi.png"
+                    alt=""
+                    class="icon-operating"
+                  />
+                  <p>{{ getI18nPath("sendMsg") }}</p>
+                </li>
+                <li @click="startVoiceCall(item)" v-if="userInfo.id !== item.userId">
+                  <img
+                    src="../assets/images/dianhua.png"
+                    alt=""
+                    class="icon-operating"
+                  />
+                  <p>{{ getI18nPath('startVoiceCall') }}</p>
+                </li>
+                <li @click="openPersonManagement(item)">
+                  <img
+                    src="../assets/images/personal-center.png"
+                    alt=""
+                    class="icon-operating"
+                  />
+                  <p>{{ getI18nPath("personalCenter") }}</p>
+                </li>
+              </ul>
         
               <el-button
                 v-if="item.isFriend == 0 && userInfo.id !== item.userId"
@@ -72,14 +99,6 @@
                 @click="openAddFriendDialog(item)"
               >
                 {{ getI18nPath('addFriend') }}
-              </el-button>
-              <el-button
-                v-else-if="userInfo.id !== item.userId"
-                round
-                class="notification-btn"
-                @click="goSendMsg(item)"
-              >
-                {{ getI18nPath('goChat') }}
               </el-button>
             </div>
         </div>
@@ -141,11 +160,14 @@ import useI18nPath from "@/hook/useI18n";
 import authBadge from "@/components/authBadge.vue";
 import {getFriendList} from "@/common/utils/init";
 import { createMessage } from "@/common/plugins/globalMessage";
+import { useOnline } from "@/store/store";
 
 const chatStore = useChatStore();
 const { getNowSessionItem } = useNowSession();
 const { getI18nPath, code2Translate } = useI18nPath('message.renderer.components.addFriend');
 const ipcRenderer = window.electron?.ipcRenderer;
+const useOnlineStore = useOnline();
+const online = useOnlineStore.getterIsOnline;
 
 // 获取用户个人信息
 const userInfo = ref({});
@@ -276,6 +298,28 @@ const addFriendSend = async () => {
     ElMessage.error(getI18nPath("notAcceptFriendReq"));
   }else {
     createMessage(code2Translate(userAddFriendObj.resultCode,userAddFriendObj.resultDesc,userAddFriendObj.content.data))
+  }
+};
+
+// 语音通话
+const startVoiceCall = (item) => {
+  if (!online.value) {
+    return createMessage(getI18nPath("netWorkTip"));
+  }
+  ipcRenderer?.send("voice-call-start", {
+    thirdID: item.userId,
+  });
+};
+
+// 打开个人中心
+const openPersonManagement = async (item) => {
+  try {
+    const result = await ipcRenderer.invoke('open-community-window', {
+      openPersonalCenter: true,
+      userId: item.userId
+    });
+  } catch (error) {
+    console.error('打开个人中心失败:', error);
   }
 };
 </script>
@@ -426,6 +470,45 @@ const addFriendSend = async () => {
                 border: none;
                 padding: 20px;
                 margin-top: 15px;
+            }
+            
+            // 好友操作列表样式
+            .friend-operating-list {
+              width: 100%;
+              display: flex;
+              align-items: center;
+              padding-bottom: 20px;
+              padding-top: 10px;
+              justify-content: space-between;
+              
+              &.is-me {
+                padding-bottom: 10px;
+                
+                li .icon-operating {
+                  width: 24px;
+                  height: 24px;
+                }
+              }
+              
+              li {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                margin: 0 25px;
+                
+                .icon-operating {
+                  width: 22px;
+                  height: 22px;
+                  margin-bottom: 7px;
+                }
+                
+                p {
+                  font-size: calc(var(--global-font-size) * 0.725);
+                  color: #5b6b92;
+                }
+              }
             }
         }
         .searInput {

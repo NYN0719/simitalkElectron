@@ -356,17 +356,6 @@ onBeforeUnmount(() => {
           />
         </div>
       </li>
-      <!-- 通知 -->
-      <li>
-        <div class="nav-item" :data-title="getI18nPath('notification') || '通知'" @click.stop="openNoticeDrawer">
-          <img
-            :src="getNoticeIconUrl('notice-active.png', 'notice.png')"
-            alt="通知"
-            class="icon-nav2"
-          />
-          <span class="notice-dot" v-if="hasUnreadNotice"></span>
-        </div>
-      </li>
       <li>
         <div class="nav-item" :data-title="getI18nPath('favorites') || '收藏'" @click="navInd === 3?'':toggleNav(3)">
           <img
@@ -386,6 +375,17 @@ onBeforeUnmount(() => {
         </div>
       </li>
     </ul>
+    <!-- 通知 -->
+    <div class="notification-section">
+      <div class="nav-item" :data-title="getI18nPath('notification') || '通知'" @click.stop="openNoticeDrawer">
+        <img
+          :src="getNoticeIconUrl('notice-active.png', 'notice.png')"
+          alt="通知"
+          class="icon-nav2"
+        />
+        <span class="notice-dot" v-if="hasUnreadNotice"></span>
+      </div>
+    </div>
     <!-- 社区管理 -->
       <div class="community-management" @click="openCommunityManagement">
         <div class="nav-item" :data-title="getI18nPath('communityManagement') || '社区管理'">
@@ -393,11 +393,11 @@ onBeforeUnmount(() => {
         </div>
       </div>
      <!-- 个人中心 -->
-      <div class="personal-center" @click="openPersonManagement">
+      <!-- <div class="personal-center" @click="openPersonManagement">
         <div class="nav-item" :data-title="getI18nPath('personalCenter') || '个人中心'">
           <img src="../assets/images/personal-center.png" alt="个人中心" />
         </div>
-      </div>
+      </div> -->
     <div class="img-menu" ref="menu">
       <div class="nav-item" :data-title="getI18nPath('more') || '更多'" @click="setMsgShow = !setMsgShow">
         <img
@@ -519,9 +519,48 @@ onBeforeUnmount(() => {
       }
     }
   }
+  .notification-section {
+    position: absolute;
+    bottom: 130px;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    app-region: no-drag;
+    .nav-item {
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      border-radius: 8px;
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-nav2 {
+      width: 36px;
+      height: 36px;
+    }
+    .notice-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #ff0000;
+      transform: translate(50%, -50%);
+    }
+  }
   .community-management {
     position: absolute;
-    bottom: 132px;
+    bottom: 75px;
     z-index: 2;
     width: 44px;
     height: 44px;
