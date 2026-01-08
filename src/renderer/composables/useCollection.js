@@ -299,25 +299,23 @@ export function useCollection() {
   }
 
   // 处理多选转发收藏
-  const handleMultiForwardCollection = async () => {
+  const handleMultiForwardCollection = async (multiCollectList) => {
     try {
-      const multiCollectList = collections.value.reduce((acc, item) => {
-        if(item.isSelected){
-          acc.push(item)
-        }
-        return acc
-      }, [])
       if(multiCollectList.length === 0){
         createMessage('请至少选择一条收藏')
         return
       }
       // 逐条转发
-      forwardType.value = FORWARD_MSG_TYPE.ONE_BY_ONE
+      forwardType.value = FORWARD_MSG_TYPE.MULTI_ONE_BY_ONE
       forwardSessionShow.value = true
       forwardMsgList.value = []
       for(let i = 0; i < multiCollectList.length; i++){
-        let msg = await genForwardMsg(multiCollectList[i],false)
-        forwardMsgList.value.push(...msg)
+        let data = await genForwardMsg(multiCollectList[i],false)
+        let msg = {
+          isMerged:(multiCollectList[i].fileType==='9'||multiCollectList[i].fileType==='10')&&data.length>1,
+          data,
+        }
+        forwardMsgList.value.push(msg)
       }
     } catch (error) {
       console.error('处理多选转发收藏失败:', error)

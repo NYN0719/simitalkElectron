@@ -322,11 +322,11 @@ function getMessage(data) {
             break;
         //引用    
         case 25:
-            message = new SendQuoteMsg(data);
+            message = new QuoteMsg(data);
             break;
         //转发消息
         case 30:
-            message = new SendForwardMessage(data);
+            message = new ForwardMessage(data);
             break;
         //外部转发消息
         case 70:

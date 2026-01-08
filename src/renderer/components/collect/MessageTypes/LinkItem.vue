@@ -41,6 +41,9 @@ const handleLogoError = () => {
 onMounted(() => {
   logo.value = props.item.linkIconUrl;
 });
+defineExpose({
+  handleClick,
+});
 </script>
 
 <style lang="less" scoped>

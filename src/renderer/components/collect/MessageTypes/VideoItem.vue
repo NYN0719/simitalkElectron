@@ -201,6 +201,9 @@ onMounted(async () => {
     downloadVideoImage();
   }
 });
+defineExpose({
+  handleClick,
+});
 </script>
 
 <style lang="less" scoped>

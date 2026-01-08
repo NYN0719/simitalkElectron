@@ -553,7 +553,8 @@ export default {
         collectWindow: {
           sendCollectTo: "发送收藏给",
           cancel: "取消",
-          send: "发送"
+          send: "发送",
+          selectedCount: "已选{count}条"
         },
         editor: {
           //发送框
@@ -1052,12 +1053,16 @@ export default {
             collectFileSum: "已用",
             notSupport: "暂不支持该类型",
             syncing: "内容同步中",
+            openFailed: "打开失败",
+            maxSelectCount: "超出最大选中数量99条",
           },
           collectCard: {
             unknownUser: "未知用户",
           },
           CollectionContextMenu: {
+            open: "打开",
             forward: "转发",
+            multiSelect: "多选",
             delete: " 删除",
             deleteTips: "确定要删除这条收藏吗？",
             cancel: "取消",

@@ -7,19 +7,19 @@
 
     <!-- 收藏组件内容 -->
     <div class="collect-content-wrapper">
-      <Collect />
+      <Collect ref="collectRef" source="editor" />
     </div>
 
     <!-- 底部操作按钮 -->
     <div class="footer-actions">
       <el-button @click="handleCancel">{{ getI18nPath('cancel') }}</el-button>
-      <el-button type="primary" @click="handleSend">{{ getI18nPath('send') }}</el-button>
+      <el-button type="primary" :disabled="selectedCount === 0" @click="handleSend">{{ getI18nPath('send') }} {{ selectedCount>1?'('+selectedCount+')':'' }}</el-button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import Collect from '@/components/collect/index.vue';
 import useI18nPath from "@/hook/useI18n";
@@ -30,6 +30,13 @@ const route = useRoute();
 
 // 接收者名称
 const receiverName = ref('');
+// Collect 组件引用
+const collectRef = ref(null);
+
+// 计算选中的数量
+const selectedCount = computed(() => {
+  return collectRef.value?.selectedCollections?.length || 0;
+});
 
 onMounted(() => {
   // 从 URL 参数获取接收者信息
@@ -90,10 +97,17 @@ const handleSend = () => {
 .footer-actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: 12px;
   padding: 16px 24px;
   background-color: #ffffff;
   border-top: 1px solid #e0e0e0;
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+  
+  .selected-count {
+    margin-left: 8px;
+    font-size: 14px;
+    color: #666;
+  }
 }
 </style>

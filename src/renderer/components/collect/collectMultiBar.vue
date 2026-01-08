@@ -6,12 +6,12 @@
         <span>转发</span>
       </li>
     </div>
-    <div class="collect-multi-bar-item">
+    <!-- <div class="collect-multi-bar-item">
       <li class="action-icon" @click="deleteItem">
         <img src="@/assets/images/forward/delete.png" />
         <span>删除</span>
       </li>
-    </div>
+    </div> -->
     <div class="collect-multi-bar-item close-box" @click="cancel">
         <el-icon><Close /></el-icon>
     </div>

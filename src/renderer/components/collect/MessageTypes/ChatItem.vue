@@ -145,6 +145,9 @@ const parseFirstChatMessage = (firstChatMessage) => {
     return [];
   }
 };
+defineExpose({
+  handleClick,
+});
 </script>
 
 <style lang="less" scoped>

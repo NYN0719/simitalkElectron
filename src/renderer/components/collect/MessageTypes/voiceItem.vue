@@ -1,5 +1,5 @@
 <template>
-  <CollectCard @click="handleVoiceClick" :item="item">
+  <CollectCard @click="handleClick" :item="item">
     <div class="content-voice">
       <p class="voice-time">{{ `${voiceData.VoiceTime + "″"}` }}</p>
       <img src="@/assets/images/collect/audio.png" alt="" class="icon-voice" />
@@ -8,25 +8,24 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, inject } from "vue";
 import CollectCard from "../collectCard.vue";
 const { ipcRenderer } = window.electron;
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const multiSelectShow = inject("multiSelectShow", ref(false));
+
 const props = defineProps({
   item: {
     type: Object,
     required: true,
   },
-  multiSelect: {
-    type: Boolean,
-    default: false,
-  },
 });
 
-const handleVoiceClick = () => {
-  if (props.multiSelect) {
-    return null;
+const handleClick = () => {
+ // 如果处于多选状态，直接返回
+  if (multiSelectShow.value) {
+    return;
   }
   // 打开新的聊天预览窗口
   ipcRenderer.send("open-chat-preview-window", {
@@ -37,6 +36,9 @@ const handleVoiceClick = () => {
 
 const voiceData = computed(() => {
   return JSON.parse(props.item.chatContent)?.[0] || {};
+});
+defineExpose({
+  handleClick,
 });
 </script>
 

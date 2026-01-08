@@ -138,6 +138,9 @@ watch(
 onMounted(() => {
   checkLocalFileExist();
 });
+defineExpose({
+  handleClick,
+});
 </script>
 
 <style lang="less" scoped>

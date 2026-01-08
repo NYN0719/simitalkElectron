@@ -124,6 +124,9 @@ onMounted(async () => {
     startDownFile();
   }
 });
+defineExpose({
+  handleClick,
+});
 </script>
 
 <style lang="less" scoped>

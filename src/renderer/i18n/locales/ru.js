@@ -552,7 +552,8 @@ export default {
         collectWindow: {
           sendCollectTo: "Отправить коллекцию",
           cancel: "Отмена",
-          send: "Отправить"
+          send: "Отправить",
+          selectedCount: "Выбрано: {count}"
         },
         editor: {
           //发送框
@@ -1072,12 +1073,16 @@ export default {
             collectFileSum: "Использовано",
             notSupport: "Не поддерживается",
             syncing: "Содержимое синхронизируется",
+            openFailed: "Не удалось открыть",
+            maxSelectCount: "Превышено максимальное количество 99 элементов",
           },
           collectCard: {
             unknownUser: "Неизвестный пользователь",
           },
           CollectionContextMenu: {
+            open: "Открыть",
             forward: "Переслать",
+            multiSelect: "Множественный выбор",
             delete: " Удалить",
             deleteTips: "Подтвердить удаление этого избранного?",
             cancel: "Отмена",

@@ -5,17 +5,22 @@
     :style="{ left: position.x + 'px', top: position.y + 'px' }"
     @click.stop
   >
-    <div class="menu-item" @click="handleForward">
-      <span>{{ getI18nPath('forward') }}</span>
+    <!-- 打开选项：只在 editor 模式显示 -->
+    <div v-if="source === 'editor'" class="menu-item" @click="handleOpen">
+      <span>{{ getI18nPath('open') }}</span>
     </div>
-    <!-- 二期不支持 -->
-    <!-- <div class="menu-item" @click="handleMultiSelect">
-      <span>多选</span>
-    </div> -->
-    <div class="menu-item delete" @click="handleDelete">
-      <span>{{ getI18nPath('delete') }}</span>
-    </div>
-   
+    <!-- 以下选项：只在非 editor 模式显示 -->
+    <template v-if="source !== 'editor'">
+      <div class="menu-item" @click="handleForward">
+        <span>{{ getI18nPath('forward') }}</span>
+      </div>
+      <div class="menu-item" @click="handleMultiSelect">
+        <span>{{ getI18nPath('multiSelect') }}</span>
+      </div>
+      <div class="menu-item delete" @click="handleDelete">
+        <span>{{ getI18nPath('delete') }}</span>
+      </div>
+    </template>
   </div>
   
   <!-- 遮罩层，点击关闭菜单 -->
@@ -36,10 +41,14 @@ const props = defineProps({
   item: {
     type: Object,
     default: null
+  },
+  source: {
+    type: String,
+    default: 'collect'
   }
 })
 
-const emit = defineEmits(['delete', 'forward', 'close','multiSelect'])
+const emit = defineEmits(['delete', 'forward', 'close', 'multiSelect', 'open'])
 
 // 菜单显示状态和位置
 const visible = ref(false)
@@ -71,6 +80,12 @@ const hide = () => {
   visible.value = false
   position.x = 0
   position.y = 0
+}
+
+// 处理打开
+const handleOpen = () => {
+  emit('open', props.item)
+  hide()
 }
 
 // 处理转发
