@@ -1197,6 +1197,7 @@ export default {
           disappearMsg: "該消息可能被刪除或撤回",
           checkWordsFail: "敏感詞檢查失敗",
           managerRevoke: "該消息已被群管理撤回",
+          messageNotExist: "該消息不存在",
         },
       },
       views: {

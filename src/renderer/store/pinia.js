@@ -20,6 +20,8 @@ import { updateChatMsgToTable } from "@/common/utils/ipcRender/ipcRenderChat";
 import { FORWARD_MSG_TYPE } from "@/constants";
 const { ipcRenderer } = window.electron;
 import { getFriendList } from "@/common/utils/init";
+import { createMessage } from '@/common/plugins/globalMessage'
+
 export const useChatStore = defineStore("SimiTalk", () => {
   const translateMsgMap = ref({});
   const userInfo = ref({});
@@ -176,6 +178,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
       }else if(thirdType === 2){
         list = await getSystemNotice(params);
       }
+      if(data.locateMsgId && list.length == 0){
+        getNowSessionLatestChatList();
+        createMessage(getI18nPath("messageNotExist"), "warning");
+        return;
+      }
       if(data.isFirst ){
         getUnReadInfo({...params,thirdType}).then((unreadInfo) => {
           if(unreadInfo.thirdID == nowSession.value.thirdID){
@@ -220,18 +227,19 @@ export const useChatStore = defineStore("SimiTalk", () => {
     const params = {
       thirdID,
       latest:true,
-      pageSize: chatList.value.length + 1 > 30 ? 20 : chatList.value.length + 1,
+      pageSize: chatList.value.length + 1 > 30 ? 20 : Math.max(20,chatList.value.length + 1),
       beforeOrAfter: "before",
       forcePage: true,
     };
 
     let list = [];
+    
     if (thirdType === 0) {
       list = await getChat(params);
     } else if (thirdType === 1) {
       list = await getGroupChat(params);
     }
-
+    console.log("getNowSessionLatestChatList", list);
     if (list && list.length) {
       chatList.value = [...list];
       eventBus.emit("scrollToBottom");

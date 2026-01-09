@@ -1226,6 +1226,7 @@ export default {
           checkWordsFail: "Sensitive word check failed",
           managerRevoke:
             "This message has been revoked by the group administrator",
+          messageNotExist: "This message does not exist",
         },
       },
       views: {

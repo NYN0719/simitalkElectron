@@ -1749,6 +1749,17 @@ const handleAddFriend = () => {
   // 打开好友通知窗口
   ipcRenderer.send("open-addfriend-window");
 };
+
+const locateMsg = (msgId) => {
+  console.log(msgId);
+  chatStore.changeNowSession({
+    thirdID: nowSession.value.thirdID,
+    chartType: nowSession.value.chartType,
+    sessionPic: nowSession.value.sessionPic,
+    sessionName: nowSession.value.sessionName,
+    locateMsgId: msgId+"123",
+  })
+};
 </script>
 <template>
   <div class="homemain">
@@ -1885,43 +1896,91 @@ const handleAddFriend = () => {
             />
             <span>{{ getI18nPath("newInviteGroup") }}</span>
           </div>
-          <el-tooltip
-            effect="tooltip_customized"
-            placement="bottom"
-            popper-class="sub-poper-class"
-            v-if="nowSession.thirdType === 1 && groupLog?.length > 0"
-          >
-            <div class="notice">
+          <div class="topmessageAndNotice">
+            <el-tooltip
+              effect="tooltip_customized"
+              placement="bottom"
+              popper-class="sub-poper-class"
+              v-if="false"
+            >
+              <div class="topmessage">
+                <div
+                  style="background: #fff"
+                  v-for="(item, index) in groupLog"
+                  :key="index"
+                  v-show="index < 1"
+                >
+                  <img src="../assets/images/session/icon_message.png" alt="" />
+                  <span>这是消息内容</span>
+                </div>
+              </div>
+              <template #content>
+                <div class="topmessage topmessageList">
+                  <div class="tipItem" @click="locateMsg('e7fb60ffc02d45b18fa19aef1efe1eb5')">
+                    <img src="../assets/images/session/icon_message.png" alt="" />
+                    <span>这是消息内容</span>
+                    <span class="remove">移除</span>
+                  </div>
+                  <div class="tipItem">
+                    <img src="../assets/images/session/icon_message.png" alt="" />
+                    <span >这是消息内容</span>
+                  </div class="tipItem">
+                  <div class="tipItem">
+                    <img src="../assets/images/session/icon_message.png" alt="" />
+                    <span>这是消息内容</span>
+                  </div>
+                </div>
+              </template>
+            </el-tooltip>
+            <div class="topmessage" v-else>
               <div
                 style="background: #fff"
                 v-for="(item, index) in groupLog"
                 :key="index"
-                v-show="index < 1"
               >
-                <img src="../assets/images/icon@2x.png" alt="" />
-                <span class="noticeMsg">
-                  {{ item.groupNotice.replace(/\\n/g, "\n") }}</span
-                >
-                <span class="sumNotice"
-                  >{{ getI18nPath("all") }} {{ groupLog.length }}
-                  {{ getI18nPath("number") }}</span
-                >
+                <img src="../assets/images/session/icon_message.png" alt="" />
+                <span>这是消息内容</span>
               </div>
             </div>
-            <template #content>
-              <div class="notice" style="margin-bottom: 10px">
+            <el-tooltip
+              effect="tooltip_customized"
+              placement="bottom"
+              popper-class="sub-poper-class"
+              v-if="nowSession.thirdType === 1 && groupLog?.length > 0"
+            >
+              <div class="notice">
                 <div
+                  style="background: #fff"
                   v-for="(item, index) in groupLog"
                   :key="index"
-                  class="tipItem"
-                  @click="announcementClick(2, item)"
+                  v-show="index < 1"
                 >
-                  <img src="../assets/images/icon@2x.png" alt="" />
-                  <span> {{ item.groupNotice.replace(/\\n/g, "\n") }}</span>
+                  <img src="../assets/images/session/icon_notice.png" alt="" />
+                  <span class="noticeMsg">
+                    {{ item.groupNotice.replace(/\\n/g, "\n") }}</span
+                  >
+                  <span class="sumNotice"
+                    >{{ getI18nPath("all") }} {{ groupLog.length }}
+                    {{ getI18nPath("number") }}</span
+                  >
                 </div>
               </div>
-            </template>
-          </el-tooltip>
+              <template #content>
+                <div class="notice noticeList" style="margin-bottom: 10px">
+                  <div
+                    v-for="(item, index) in groupLog"
+                    :key="index"
+                    class="tipItem"
+                    @click="announcementClick(2, item)"
+                  >
+                    <img src="../assets/images/icon@2x.png" alt="" />
+                    <span> {{ item.groupNotice.replace(/\\n/g, "\n") }}</span>
+                  </div>
+                </div>
+              </template>
+            </el-tooltip>
+            
+          </div>
         </div>
         <div id="main-chat-contain">
           <ChatWarning
@@ -2973,13 +3032,14 @@ const handleAddFriend = () => {
   }
 }
 
-.notice {
+.notice,.topmessage {
   border-radius: 4px;
-  width: 300px;
+  max-width: 300px;
   max-height: 300px;
   overflow-y: scroll;
   app-region: no-drag;
   cursor: pointer;
+  flex-grow: 1;
 
   div {
     display: flex;
@@ -3015,6 +3075,7 @@ const handleAddFriend = () => {
     border-radius: 4px;
     margin-top: 10px;
     cursor: pointer;
+    display: flex;
     span {
       white-space: nowrap;
       /* 确保文本在一行内显示 */
@@ -3022,6 +3083,10 @@ const handleAddFriend = () => {
       /* 超出部分隐藏 */
       text-overflow: ellipsis;
       /* 使用省略号表示文本溢出 */
+    }
+    .remove {
+      margin-left: auto;
+      color: #3988ff;
     }
   }
 }
@@ -3281,6 +3346,16 @@ const handleAddFriend = () => {
 .no-transition :deep(.el-drawer) {
   transition: none !important;
   animation: none !important;
+}
+
+.topmessageAndNotice{
+  display: flex;
+  gap: 10px;
+  padding-right: 20px;
+}
+
+.noticeList,.topmessageList{
+  width: 300px;
 }
 </style>
 <style>
