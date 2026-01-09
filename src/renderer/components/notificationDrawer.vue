@@ -221,7 +221,7 @@ const getNoticeContent = item => {
   }
   
   let content = '';
-  const userName = item.otherHeadNick || item.otherUserName || '';
+  const userName = (item.otherHeadNick || '') ;
   const communityName = item.communityName || '';
   const articleContent = item.articleContent || '';
   const commentContent = item.commentContent || '';
@@ -312,7 +312,7 @@ watch(activeTab, (newVal) => {
         <div class="notice-panel" @click.stop>
           <div class="noticeHeader">{{ getI18nPath('title') }}</div>
           <header class="notice-header">
-            <el-tabs v-model="activeTab" class="tabs" >
+            <el-tabs v-model="activeTab" class="tabs">
               <el-tab-pane
                 v-for="tab in tabList"
                 :key="tab.value"
@@ -342,10 +342,11 @@ watch(activeTab, (newVal) => {
                     v-for="(item, idx) in section.items"
                     :key="`${section.title}-${idx}`"
                   >
+                    <span class="dot" :style="{ visibility: item.isRead === 0 ? 'visible' : 'hidden' }"></span>
+
                     <div class="notice-item" @click="handleClickNotice(item)">
                       <div class="notice-main">
                         <div class="icon-col">
-                          <span class="dot" :style="{ visibility: item.isRead === 0 ? 'visible' : 'hidden' }"></span>
                           <div class="avatar">
                             <img 
                               v-if="getAvatarUrl(item)" 
@@ -366,7 +367,7 @@ watch(activeTab, (newVal) => {
                       <!-- 评论和点赞的内容预览区域 -->
                       <div class="notice-preview" v-if="[5, 6, 7].includes(item.noticeScene) && item.articleContent">
                         <div class="preview-content">
-                          <div>
+                          <div class="text-content">
                             <span class="preview-at">@{{ item.articleUserNick }}</span>
                            <p class="preview-text">{{ item.articleContent }}</p>
                           </div>
@@ -454,7 +455,7 @@ watch(activeTab, (newVal) => {
       display: flex;
       align-items: center;
       // flex: 1;
-      width: 33.3%;
+      width: 33.3%!important;
       padding: 0;
       height: 36px;
       line-height: 36px;
@@ -463,6 +464,18 @@ watch(activeTab, (newVal) => {
       color: #444;
       text-align: left;
       justify-content: center;
+    }
+    
+    // 第一个靠左对齐
+    :deep(.el-tabs__item:nth-child(2)) {
+      justify-content: flex-start!important;
+      padding-left: 20px!important;
+    }
+    
+    // 最后一个靠右对齐
+    :deep(.el-tabs__item:last-child) {
+      justify-content: flex-end!important;
+      padding-right: 20px!important;
     }
     :deep(.el-tabs__item.is-active) {
       color: #2f7cf6;
@@ -489,7 +502,6 @@ watch(activeTab, (newVal) => {
   }
 }
 .notice-body {
-  padding: 0 16px 16px;
   overflow-y: auto;
   flex: 1;
 }
@@ -497,11 +509,25 @@ watch(activeTab, (newVal) => {
   font-weight: 600;
   font-size: 16px;
   color: #333;
-  margin: 16px 0 12px;
-  padding: 0 4px;
+  margin: 16px 0 0px;
+  padding: 0 20px;
 }
 .notice-item-wrapper {
-  margin-bottom: 12px;
+  border-bottom: 1px solid #f0f0f0;
+  position: relative;
+  padding: 12px 20px 20px;
+
+   .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #ff4d4f;
+    flex-shrink: 0;
+    margin-top: 6px;
+    position: absolute;
+    left: 8px;
+    top: 26px;
+  }
 }
 .notice-item {
   cursor: pointer;
@@ -523,28 +549,17 @@ watch(activeTab, (newVal) => {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 12px;
-  border-radius: 8px;
-  background: #f8f9fb;
 }
 .icon-col {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
   flex-shrink: 0;
   padding-top: 2px;
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #ff4d4f;
-    flex-shrink: 0;
-    margin-top: 6px;
-  }
+ 
   .avatar {
     width: 40px;
     height: 40px;
-    border-radius: 12px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -579,6 +594,8 @@ watch(activeTab, (newVal) => {
 }
 .thumb {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
   .thumb-img {
     width: 60px;
     height: 60px;
@@ -589,13 +606,15 @@ watch(activeTab, (newVal) => {
 }
 .notice-preview {
   margin-top: 8px;
-  padding: 12px;
-  padding-left: 26px;
-  background: #f0f2f5;
-  border-radius: 6px;
+  // padding: 12px;
+  // padding-left: 26px;
+  background: #F1F1F1;
   .preview-content {
     display: flex;
     justify-content: space-between;
+    .text-content {
+     padding: 8px;
+    }
     .preview-at {
       font-size: 13px;
       color: #666;
@@ -606,11 +625,11 @@ watch(activeTab, (newVal) => {
     .preview-text {
       font-size: 13px;
       color: #666;
-      line-height: 1.5;
+      line-height: 1;
       margin: 0;
       word-break: break-word;
       display: -webkit-box;
-      -webkit-line-clamp: 3;
+      -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
