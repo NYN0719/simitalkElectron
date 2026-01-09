@@ -1627,7 +1627,8 @@ export default {
           chatMessages: '{friendName}與{userName}的聊天記錄',
           groupChatMessages: '群聊的聊天記錄',
           collectFailed: "收藏失敗",
-          voiceCall: "語音通話"
+          voiceCall: "語音通話",
+          selectAtLeastOne: "請至少選擇一條收藏",
         },
       },
       utils: {

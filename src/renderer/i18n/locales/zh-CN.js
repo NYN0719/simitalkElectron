@@ -1633,6 +1633,7 @@ export default {
           groupChatMessages: "群聊的聊天记录",
           collectFailed: "收藏失败",
           voiceCall: "语音通话",
+          selectAtLeastOne: "请至少选择一条收藏",
         },
       },
       utils: {

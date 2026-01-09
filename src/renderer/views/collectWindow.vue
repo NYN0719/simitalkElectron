@@ -36,7 +36,7 @@ const { getI18nPath:getI18nPath2 } = useI18nPath('message.renderer.components.fo
 const {
   handleMultiForwardCollection,
 } = useCollection()
-const { ipcRenderer } = window.electron;
+const { ipcRenderer } = window.electron
 const route = useRoute();
 const chatStore = useChatStore();
 
@@ -216,6 +216,9 @@ const sendForwardMerged = async (propsData) => {
   flex-direction: column;
   background-color: #f5f5f5;
   overflow: hidden;
+  :deep(.main-header){
+    -webkit-app-region: no-drag;
+  }
 }
 
 .header-title {
@@ -223,7 +226,6 @@ const sendForwardMerged = async (propsData) => {
   border-bottom: 1px solid #e0e0e0;
   height: 40px;
   line-height: 40px;
-  app-region: drag;
   h3 {
     margin: 0;
     font-size: 16px;
@@ -256,6 +258,10 @@ const sendForwardMerged = async (propsData) => {
     margin-left: 8px;
     font-size: 14px;
     color: #666;
+  }
+  .el-button {
+    min-width: 100px;
+    height: 36px;
   }
 }
 </style>

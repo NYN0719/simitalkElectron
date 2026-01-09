@@ -302,7 +302,7 @@ export function useCollection() {
   const handleMultiForwardCollection = async (multiCollectList) => {
     try {
       if(multiCollectList.length === 0){
-        createMessage('请至少选择一条收藏')
+        createMessage(getI18nPath('selectAtLeastOne'))
         return
       }
       // 逐条转发
@@ -333,7 +333,7 @@ export function useCollection() {
         return acc
       }, [])
       if(collectIds.length === 0){
-        createMessage('请至少选择一条收藏')
+        createMessage(getI18nPath('selectAtLeastOne'))
         return
       }
       await ElMessageBox.confirm('确定要删除选中的收藏吗？', '提示', {

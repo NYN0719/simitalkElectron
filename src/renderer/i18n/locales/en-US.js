@@ -1700,6 +1700,7 @@ export default {
           groupChatMessages: "Group chat history",
           collectFailed: "Collection failed",
           voiceCall: "Voice call record",
+          selectAtLeastOne: "Please select at least one collection",
         },
       },
       utils: {

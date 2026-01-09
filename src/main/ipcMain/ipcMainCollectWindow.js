@@ -2,21 +2,19 @@ const { ipcMain } = require("electron");
 import windowManager from "../utils/windowManager";
 
 const collectWindowOptions = {
-  width: 1000,
+  width: 900,
   height: 700,
   minWidth: 900,
   minHeight: 600,
-  minimizable: true,
-  maximizable: true,
+  minimizable: false, // 禁用最小化
+  maximizable: false, // 禁用最大化
+  closable: true, // 允许关闭
   backgroundColor: "#f5f5f5",
-  frame: true,
+  frame: false, // 无边框，隐藏默认窗口控制按钮
   autoHideMenuBar: true,
   titleBarStyle: "hidden",
   fullscreenable: false,
-  titleBarOverlay: process.platform !== "darwin"
-    ? { color: "#00000000", height: 30 }
-    : { color: "transparent" },
-  resizable: true,
+  resizable: false, // 禁用调整大小
   webPreferences: {
     nodeIntegration: true,
     contextIsolation: true,
@@ -26,9 +24,19 @@ const collectWindowOptions = {
 
 // 监听打开收藏窗口请求
 ipcMain.on("open-collect-window", (event, data) => {
+  // 获取主窗口
+  const parentWindow = windowManager.getMainWindow();
+  
+  // 创建模态窗口选项
+  const modalOptions = {
+    ...collectWindowOptions,
+    parent: parentWindow, // 设置父窗口
+    modal: true, // 设置为模态窗口
+  };
+  
   const collectWindow = windowManager.createWindow(
     "collect-window",
-    collectWindowOptions,
+    modalOptions,
     "collect",
     data || {}
   );
@@ -37,6 +45,13 @@ ipcMain.on("open-collect-window", (event, data) => {
     collectWindow.once("ready-to-show", () => {
       if (!collectWindow.isDestroyed()) {
         collectWindow.focus();
+      }
+    });
+    
+    // 窗口关闭时自动恢复主窗口
+    collectWindow.on("closed", () => {
+      if (parentWindow && !parentWindow.isDestroyed()) {
+        parentWindow.focus();
       }
     });
   }

@@ -1617,7 +1617,8 @@ export default {
           chatMessages: "История чата {friendName} с {userName}",
           groupChatMessages: "История чата группы",
           collectFailed: "Не удалось добавить в избранное",
-          voiceCall: "Голосовой звонок"
+          voiceCall: "Голосовой звонок",
+          selectAtLeastOne: "Пожалуйста, выберите хотя бы одну коллекцию",
         },
       },
       utils: {
