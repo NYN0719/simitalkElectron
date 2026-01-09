@@ -1749,6 +1749,14 @@ const handleAddFriend = () => {
   // 打开好友通知窗口
   ipcRenderer.send("open-addfriend-window");
 };
+
+const openHistory = () => {
+  // 打开聊天记录
+  console.log("打开聊天记录");
+  ipcRenderer.send("open-history-window",{
+    sessionId: nowSession.value.thirdID,
+  });
+};
 </script>
 <template>
   <div class="homemain">
@@ -1861,14 +1869,17 @@ const handleAddFriend = () => {
                 :showAuthText="true"
               />
             </p>
-            <img
-              v-if="nowSession.thirdType != 2"
-              src="../assets/images/icon_more.png"
-              alt=""
-              class="icon_more"
-              @click="showMore"
-              :style="{ marginTop: !isMac ? '10px' : '0px' }"
-            />
+            <div class="rightOprates">
+              <img class="history" src="../assets/images/chat.png" alt="" @click="openHistory" />
+              <img
+                v-if="nowSession.thirdType != 2"
+                src="../assets/images/icon_more.png"
+                alt=""
+                class="icon_more"
+                @click="showMore"
+                :style="{ marginTop: !isMac ? '10px' : '0px' }"
+              />
+            </div>
           </div>
           <div
             class="group-invite-tips"
@@ -2569,7 +2580,19 @@ const handleAddFriend = () => {
 
           color: #1a1a1a;
         }
+        .rightOprates{
+          margin-left: auto;
+          display: flex;
+          align-items: center;
+          gap: 10px;
 
+          .history{
+            cursor: pointer;
+            width: 24px;
+            height: 24px;
+            app-region: no-drag;
+          }
+        }
         .icon_more {
           width: 24px;
           height: 24px;

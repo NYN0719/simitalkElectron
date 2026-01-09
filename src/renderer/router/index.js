@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import Start from '@/views/start/start.vue'
 import Home from '@/views/home/home.vue'
 import Search from '@/views/searchWindow.vue';
+import sessionHistory from '../views/sessionHistory.vue';
 import MediaPreview from '@/views/MediaPreview.vue';
 import QrCodePreview from '@/views/QrCodePreview.vue';
 import VoiceCall from '@/views/voiceCall.vue';
@@ -18,6 +19,7 @@ const routes = [
 	{ path: '/login', name: 'login', component: Start, exact: true },
 	{ path: '/home', name: 'home', component: Home, exact: true },
 	{ path: '/searchWindow', name: 'searchWindow', component: Search, exact: true },
+	{ path: '/sessionHistory', name: 'sessionHistory', component: sessionHistory, exact: true },
 	// 空hash，则跳转至Login页面
 	// { path: '', redirect: 'login' },
 	// 未匹配，则跳转至404页面
