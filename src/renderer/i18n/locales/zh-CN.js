@@ -1139,9 +1139,11 @@ export default {
         },
         protocolModal: {
           groupCurrenPersonNum: '群成员',
-          groupDesc: '群聊开启邀请确认，暂不支持扫码加入',
+          groupDesc: '群聊开启邀请确认，请申请后入群',
           joinGroup: '加入群聊',
-          addFriend: '添加好友'
+          addFriend: '添加好友',
+          applyGroup: '申请加入',
+          applySuccess: '申请已发送，等待管理员审核',
         },
         notificationDrawer: {
           tabAll: "全部",

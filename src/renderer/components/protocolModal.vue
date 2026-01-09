@@ -35,9 +35,8 @@
         <el-button
           type="primary"
           @click="handleOpen"
-          :disabled="objectInfo?.groupUserReport"
         >
-          {{ getI18nPath('joinGroup') }}
+          {{ getI18nPath('applyGroup') }}
         </el-button>
       </div>
     </div>
@@ -75,6 +74,7 @@ import AddFriendReqDialog from "@/components/addFriendReqDialog.vue";
 import { getGroupList } from "@/common/utils/init";
 import {MESSAGE_TYPE} from "../constants/index";
 import { messageIdGenerator } from "@/common/utils/encrypt";
+import { createMessage } from "@/common/plugins/globalMessage";
 
 
 const { ipcRenderer } = window.electron;
@@ -92,6 +92,7 @@ const id = ref(null); // 解密后的ID
 const objectInfo = ref({}); // 对象信息
 const isRequesting = ref(false); // 防止重复请求
 const addFriendShow = ref(false); // 添加好友弹窗显示状态
+const posterUserId = ref(null); // 社区传递过来的发帖用户ID
 
 // AES 解密函数 - 使用固定的 KEY 和 IV (AES/CBC/PKCS5Padding)
 const decryptWithFixedKey = (encryptedText) => {
@@ -145,6 +146,12 @@ const checkDecryptKeyIsRight = (key)=>{
 // 处理协议显示遮罩层事件
 const handleProtocolShowModal = async (event, data) => {
   console.log("收到协议显示弹窗事件:", data);
+  
+  // 保存 posterUserId（如果存在）
+  if (data.posterUserId) {
+    posterUserId.value = data.posterUserId;
+  }
+  
   // 检查是否包含 groupChatId 或 chatId
   const hasGroupChatId = data.groupChatId || data.groupId;
   const hasChatId = data.friendId || data.chatId || data.userId;
@@ -293,16 +300,35 @@ const handleOpen = async () => {
 
   // 如果是群组，处理加入群聊
   if (type.value === 'group') {
-    // 如果开启了邀请确认，不允许直接加入
-    if (objectInfo.value?.groupUserReport) {
+    const userInfo = await getUserInfo();
+    
+    // 检查用户是否被踢出群聊
+    if (objectInfo.value?.userGroupState === 1) {
+      createMessage(getI18nPath('kickedOutGroup'));
       return;
     }
     
-    const userInfo = await getUserInfo();
+    // 如果开启了邀请确认，发送申请加入请求
+    if (objectInfo.value?.groupUserReport) {
+      // 使用 v1/group/newMember 接口
+      const res = await useAsyncData("addUser", {
+        userId:  posterUserId.value ? [posterUserId.value] : [], // 当前用户的 ID，社区传递的 posterUserId，发帖人id
+        groupId: id.value, // 群组 ID（从解密后的 groupId）
+        userList: userInfo.id, //登录的id 受邀人的id
+      });
+      if (res?.resultCode == 200) {
+        visible.value = false;
+        // 显示提示消息
+        createMessage(getI18nPath('applySuccess'));
+      }
+      return;
+    }
+    
+    // 未开启邀请确认，直接加入
     const res = await useAsyncData("joinToTheGroup", {
       beInvitedUserId: userInfo.id,
       groupId: id.value,
-      joinGroupType: 2,
+      joinGroupType: 2, // 2 表示直接加入
     });
     // 同步群信息
     await getGroupList()
@@ -455,7 +481,7 @@ onUnmounted(() => {
   }
   .protocol-content-groupUserReport {
     font-size: 14px;
-    color: red;
+    color: 000;
     margin-bottom: 10px;
     font-family: "PingFang SC";
   }
