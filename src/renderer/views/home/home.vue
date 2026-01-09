@@ -7,6 +7,7 @@ import contextMenu from "@/components/contextMenu.vue";
 import userInfoCard from "@/components/userInfoCard.vue";
 import prviewDialong from "@/components/prviewDialong.vue";
 import Collect from "@/components/collect/index.vue";
+import NotificationDrawer from "@/components/notificationDrawer.vue";
 import { useChatStore } from "@/store/pinia";
 import { useWhiteListStore } from "@/store/whiteList";
 import { setState, getState } from "@/store";
@@ -20,7 +21,28 @@ import useTranslate from "@/hook/useTranslate";
 import { useGlobalAppShortcuts } from "@/composables/useAppShortcuts";
 import forwardSession from "@/components/forwardSession.vue";
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath(__I18N_PATH__);// 监听网络状态变化 
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
+// 通知抽屉
+const showNoticeDrawer = ref(false);
+const hasUnreadNotice = ref(false); // 是否有未读订阅通知
+const openNoticeDrawer = () => {
+  showNoticeDrawer.value = !showNoticeDrawer.value;
+};
+const closeNoticeDrawer = () => {
+  showNoticeDrawer.value = false;
+};
+
+// 查询未读通知，第一次需要查询，防止切换账号后未读状态不正确
+const queryUnread = async () => {
+  const res = await useAsyncData("queryUnread")
+  if (res.resultCode === "200") {
+    const count = res.content.count
+    hasUnreadNotice.value = count > 0
+  }
+};
+
+// 监听网络状态变化 
 ipcRenderer.on('network-status-changed', (event, isOnline) => {
   // 存储到pinia
   useOnlineStore.setIsOnline(isOnline);
@@ -118,6 +140,8 @@ const initTranslateLanguage = async () => {
 };
 onMounted(() => {
   initTranslateLanguage()
+  queryUnread();
+  
   if (process.env.NODE_ENV === 'development') {
     ipcRenderer.send("get-session-list");
   }
@@ -132,6 +156,19 @@ onMounted(() => {
       sessionName: sessionData.sessionName
     });
   });
+  
+  // 监听订阅通知消息
+  ipcRenderer.on('subscription-notice', (event, message) => {
+    console.log('收到订阅通知:', message);
+    if (message.messageType === 1) {
+      // 有新的未读订阅消息
+      hasUnreadNotice.value = true;
+    } else if (message.messageType === 2) {
+      // 消息都已读
+      hasUnreadNotice.value = false;
+    }
+  });
+  
   document.removeEventListener("click", handleLinkClick);
   document.addEventListener("click", handleLinkClick);
 })
@@ -139,6 +176,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleLinkClick);
+  ipcRenderer.removeAllListeners('subscription-notice');
 });
 // 处理链接点击的函数
 const handleLinkClick = async (event) => {
@@ -176,7 +214,10 @@ const handleLinkClick = async (event) => {
 
 <template>
   <div class="home">
-    <draggable-region></draggable-region>
+    <draggable-region 
+      :hasUnreadNotice="hasUnreadNotice"
+      @open-notice-drawer="openNoticeDrawer"
+    ></draggable-region>
     <home-main v-show="navIndex === 1"></home-main>
     <friend-list v-if="navIndex === 2"></friend-list>
     <Collect v-if="navIndex === 3"></Collect>
@@ -189,6 +230,11 @@ const handleLinkClick = async (event) => {
       v-model:forwardSessionShow="forwardSessionShow"
       :forwardMsgList="forwardMsgList"
     ></forwardSession>
+    <!-- 通知抽屉 -->
+    <NotificationDrawer
+      v-model="showNoticeDrawer"
+      @close="closeNoticeDrawer"
+    />
   </div>
 </template>
 

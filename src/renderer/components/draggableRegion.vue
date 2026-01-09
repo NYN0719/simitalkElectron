@@ -18,13 +18,21 @@ import { getFriendListAndGroupList,getGroupList } from "@/common/utils/init";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import notificationList from "@/components/notificationList.vue";
-import NotificationDrawer from "@/components/notificationDrawer.vue";
 import EditProfile from "./editProfile.vue";
 import aboutUsModel from "./aboutUsModel.vue";
 import setingUp from "./setUp.vue";
 import eventBus from "../hook/eventBus.js";
 import CommonAvatarImage from "./commonAvatarImage.vue";
 const { ipcRenderer } = window.electron;
+
+const props = defineProps({
+  hasUnreadNotice: {
+    type: Boolean,
+    default: false
+  }
+});
+
+const emit = defineEmits(['open-notice-drawer']);
 
 const menuRef = ref(null);
 
@@ -66,7 +74,7 @@ const toggleNav = (ind) => {
   chatStore.setNavInd(ind);
   chatStore.getChaList({ thirdID: nowSession.value.thirdID, isFirst: true });
   chatStore.clearUnreadInfo(nowSession.value.thirdID);
-  closeNoticeDrawer();
+  emit('open-notice-drawer'); // 关闭通知抽屉
   if (ind == 2) {
     getFriendListAndGroupList();
     setState({}, "selectedfriend");
@@ -126,16 +134,10 @@ const friendReqNum = computed(() => {
   return ref(chatStore.friendRequestNum).value;
 });
 
-// 通知抽屉
-const showNoticeDrawer = ref(false);
-const hasUnreadNotice = ref(false); // 是否有未读订阅通知
+// 打开通知抽屉
 const openNoticeDrawer = () => {
-  showNoticeDrawer.value = !showNoticeDrawer.value;
+  emit('open-notice-drawer');
 };
-const closeNoticeDrawer = () => {
-  showNoticeDrawer.value = false;
-};
-
 
 // 获取用户个人信息
 const userInfo = ref({});
@@ -277,35 +279,15 @@ const handleClickOutside = (event) => {
     setMsgShow.value = false; // 点击菜单外部时关闭菜单
   }
 };
-// 查询未读通知，第一次需要查询，防止切换账号后未读状态不正确
-const queryUnread = async () => {
-  const res = await useAsyncData("queryUnread")
-  if (res.resultCode === "200") {
-    const count = res.content.count
-    hasUnreadNotice.value = count > 0
-  }
-};
 onMounted(() => {
   document.addEventListener("click", handleClickOutside);
-  queryUnread();
+  
   // 监听来自设置窗口的退出登录请求
   ipcRenderer.on('execute-logout', () => {
     logoutFunction();
     chatStore.setLastSelectedThirdID(0);
     setState({}, "selectedfriend");
     setState(false, "sessionListFoldStatus");
-  });
-
-  // 监听订阅通知消息
-  ipcRenderer.on('subscription-notice', (event, message) => {
-    console.log('收到订阅通知:', message);
-    if (message.messageType === 1) {
-      // 有新的未读订阅消息
-      hasUnreadNotice.value = true;
-    } else if (message.messageType === 2) {
-      // 消息都已读
-      hasUnreadNotice.value = false;
-    }
   });
 });
 const getIconUrl = (activeIcon, inactiveIcon, index) => {
@@ -326,7 +308,6 @@ onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
   // 清理 IPC 监听器
   ipcRenderer.removeAllListeners('execute-logout');
-  ipcRenderer.removeAllListeners('subscription-notice');
 });
 </script>
 <template>
@@ -356,17 +337,6 @@ onBeforeUnmount(() => {
           />
         </div>
       </li>
-      <!-- 通知 -->
-      <li>
-        <div class="nav-item" :data-title="getI18nPath('notification') || '通知'" @click.stop="openNoticeDrawer">
-          <img
-            src="../assets/images/notice.png"
-            alt="通知"
-            class="icon-nav2"
-          />
-          <span class="notice-dot" v-if="hasUnreadNotice"></span>
-        </div>
-      </li>
       <li>
         <div class="nav-item" :data-title="getI18nPath('favorites') || '收藏'" @click="navInd === 3?'':toggleNav(3)">
           <img
@@ -386,6 +356,16 @@ onBeforeUnmount(() => {
         </div>
       </li>
     </ul>
+    <!-- 通知 -->
+    <div class="notification-icon" @click.stop="openNoticeDrawer">
+      <div class="nav-item" :data-title="getI18nPath('notification') || '通知'">
+        <img
+          src="../assets/images/notice.png"
+          alt="通知"
+        />
+        <span class="notice-dot" v-if="hasUnreadNotice"></span>
+      </div>
+    </div>
     <!-- 社区管理 -->
       <div class="community-management" @click="openCommunityManagement">
         <div class="nav-item" :data-title="getI18nPath('communityManagement') || '社区管理'">
@@ -433,11 +413,6 @@ onBeforeUnmount(() => {
       <setingUp  v-if="setUpModelShow"
       v-model:setUpModelShow="setUpModelShow"></setingUp>
     </div>
-
-    <NotificationDrawer
-      v-model="showNoticeDrawer"
-      @close="closeNoticeDrawer"
-    />
    
     <!-- 搜索并添加好友弹窗 -->
   </div>
@@ -454,12 +429,13 @@ onBeforeUnmount(() => {
   position: relative;
   flex-shrink: 0;
   app-region: drag;
+  z-index: 10;
   .draggable-region {
     width: 100%;
     height: 50%;
     -webkit-app-region: drag;
     position: relative;
-    z-index: 1;
+    z-index: 10;
   }
   .menu-list {
     app-region: no-drag;
@@ -519,12 +495,48 @@ onBeforeUnmount(() => {
       }
     }
   }
+  .notification-icon {
+    position: absolute;
+    bottom: 180px;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    app-region: no-drag;
+    .nav-item {
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      border-radius: 8px;
+      box-sizing: border-box;
+      position: relative;
+    }
+    img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+    .notice-dot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #ff0000;
+    }
+  }
   .community-management {
     position: absolute;
     bottom: 132px;
     z-index: 2;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;

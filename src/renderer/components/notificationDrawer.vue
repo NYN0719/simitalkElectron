@@ -304,10 +304,9 @@ watch(activeTab, (newVal) => {
 </script>
 
 <template>
-  <teleport to="body">
-    <transition name="notice-drawer">
-      <!-- 背景遮罩层（透明但能响应点击） -->
-      <div v-if="visible" class="notice-backdrop" @click="handleBackdropClick">
+  <transition name="notice-drawer">
+    <!-- 背景遮罩层（透明但能响应点击） -->
+    <div v-if="visible" class="notice-backdrop" @click="handleBackdropClick">
         <!-- 实际的通知面板 -->
         <div class="notice-panel" @click.stop>
           <div class="noticeHeader">{{ getI18nPath('title') }}</div>
@@ -385,53 +384,60 @@ watch(activeTab, (newVal) => {
           </div>
         </div>
       </div>
-    </transition>
-  </teleport>
+  </transition>
 </template>
 
 <style scoped lang="less">
-.notice-drawer-enter-active,
+.notice-drawer-enter-active {
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
 .notice-drawer-leave-active {
-  transition: opacity 0.1s ease, transform 0.1s ease;
+  transition: transform 0.3s cubic-bezier(0.55, 0, 0.55, 0.2);
 }
 .notice-drawer-enter-from,
 .notice-drawer-leave-to {
-  opacity: 0;
-  transform: translateX(-10px);
+  transform: translateX(-100%);
 }
 
 // 背景遮罩层
 .notice-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1999;
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
   background: transparent;
   pointer-events: auto;
   -webkit-app-region: no-drag;
+  z-index: 8;
 }
 .noticeHeader{
   padding: 20px 20px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
 }
 
 .notice-panel {
   width: 360px;
   background: #fff;
-  box-shadow: 4px 0 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.08);
   display: flex;
   flex-direction: column;
-  height:calc(100% - 200px);
+  height: 100%;
   overflow: hidden;
-  border-right: 1px solid #e5e5e5;
-  position: fixed;
+  border-right: 1px solid #e0e0e0;
+  position: absolute;
   left: 64px;
-  top: 100px;
-  z-index: 2000;
+  top: 0;
+  bottom: 0;
   -webkit-app-region: no-drag;
   pointer-events: auto;
+  z-index: 3;
 }
 .notice-header {
   padding: 12px 0px 8px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid #d8d8d8;
   .tabs {
     :deep(.el-tabs__header) {
       margin: 0;
@@ -513,13 +519,13 @@ watch(activeTab, (newVal) => {
   padding: 0 20px;
 }
 .notice-item-wrapper {
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid #e1e1e1;
   position: relative;
   padding: 12px 20px 20px;
 
    .dot {
-    width: 5px;
-    height: 5px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: #ff4d4f;
     flex-shrink: 0;
