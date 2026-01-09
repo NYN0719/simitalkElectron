@@ -317,6 +317,7 @@ export function useCollection() {
         }
         forwardMsgList.value.push(msg)
       }
+      return forwardMsgList.value
     } catch (error) {
       console.error('处理多选转发收藏失败:', error)
     }

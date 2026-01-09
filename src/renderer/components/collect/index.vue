@@ -45,6 +45,7 @@
       <!-- 搜索结果页面 -->
       <SearchResult 
         v-if="showSearchResult"
+        ref="searchResultRef"
         :search-keyword="searchKeyword"
         :search-results="collectionList"
         :loading="loading"
@@ -250,6 +251,9 @@ const showSearchResult = computed(() => {
 const contextMenuRef = ref(null)
 const currentContextItem = ref(null)
 
+// 搜索结果组件 ref
+const searchResultRef = ref(null)
+
 // 计算属性
 const collectionList = computed(() => {
   return collections.value.map(item => ({
@@ -338,7 +342,7 @@ const handleUpdateOperateTime = async (id) => {
 
 // 处理右键菜单
 const handleContextMenu = (event, item) => {
-  if(multiSelectShow.value){
+  if(multiSelectShow.value&&props.source==='collect'){
     return
   }
   event.preventDefault()
@@ -377,6 +381,7 @@ const handleCloseContextMenu = () => {
 const multiSelectShow = ref(false)
 // 通过 provide 将 multiSelectShow 传递给子组件
 provide('multiSelectShow', multiSelectShow)
+provide('source', props.source)
 // 处理多选
 const handleMultiSelect = (item) => {
   multiSelectShow.value = true
@@ -435,6 +440,18 @@ const handleSubmitForwardComplete = () => {
   selectedCollectionsMap.value.clear()
 }
 
+// 供外部调用：直接发送选中的收藏
+const handleSendSelected = async () => {
+  if (selectedCollections.value.length === 0) {
+    createMessage('请至少选择一条收藏')
+    return false
+  }
+  
+  // 调用转发处理，生成转发消息
+  await handleMultiForwardCollection(selectedCollections.value)
+  return true
+}
+
 // 收藏组件 ref 管理
 const collectionItemRefs = ref(new Map())
 const setCollectionItemRef = (el, id) => {
@@ -447,22 +464,28 @@ const setCollectionItemRef = (el, id) => {
 
 // 处理打开收藏
 const handleOpenCollection = async (item) => {
-  console.log('打开收藏:', item)
   try {
-    // 获取对应的组件实例
-    const componentInstance = collectionItemRefs.value.get(item.id)
-    if (componentInstance && typeof componentInstance.handleClick === 'function') {
-      console.log('调用组件的 handleClick 方法')
-      componentInstance.handleClick()
+    let componentInstance
+    
+    // 判断是否在搜索结果页面
+    if (showSearchResult.value && searchResultRef.value) {
+      // 从搜索结果组件的 ref map 中获取
+      componentInstance = searchResultRef.value.searchItemRefs?.get(item.id)
     } else {
-      console.error('组件实例或 handleClick 方法不存在')
+      // 从正常列表的 ref map 中获取
+      componentInstance = collectionItemRefs.value.get(item.id)
+    }
+    
+    if (componentInstance && typeof componentInstance.openCollectItem === 'function') {
+      componentInstance.openCollectItem()
+    } else {
+      console.error('组件实例或 openCollectItem 方法不存在')
       return
     }
     // 更新操作时间
     await handleUpdateOperateTime(item.id)
   } catch (error) {
     console.error('打开收藏失败:', error)
-    createMessage(getI18nPath('openFailed') || '打开失败')
   }
 }
 const collectMaxFileSize = ref(0)
@@ -493,7 +516,11 @@ onMounted(async() => {
 defineExpose({
   selectedCollections,
   selectedIds,
-  selectedCollectionsMap
+  selectedCollectionsMap,
+  handleSendSelected,
+  forwardSessionShow,
+  forwardMsgList,
+  forwardType
 })
 
 </script>

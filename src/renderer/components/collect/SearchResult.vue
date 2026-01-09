@@ -43,22 +43,26 @@
           <!-- 图片与视频 -->
           <ImageItem
             v-if="item.fileType === '6'"
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
           />
           <VideoItem
             v-else-if="item.fileType === '12'"
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
           />
 
           <!-- 文件 -->
           <FileItem
             v-else-if="item.fileType === '7'"
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
           />
 
           <!-- 链接 -->
           <LinkItem
             v-else-if="item.fileType === '8'"
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
             @click="handleCardClick(item)"
           />
@@ -66,16 +70,19 @@
           <!-- 聊天记录 -->
           <ChatItem
             v-else-if="item.fileType === '9' || item.fileType === '10'"
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
           />
           <!-- 语音 -->
           <VoiceItem
             v-else-if="item.fileType === '13'"
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
           />
           <!-- 其他类型，使用文件组件 -->
           <FileItem
             v-else
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
           />
           </div>
@@ -92,6 +99,7 @@ import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem } from '.
 import { formatDay } from '@/common/utils/time'
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
 const props = defineProps({
   searchKeyword: {
     type: String,
@@ -116,16 +124,31 @@ const props = defineProps({
   maxSelectCount: {
     type: Number,
     default: 99
+  },
+  source: {
+    type: String,
+    default: 'collect'
   }
 })
 
 const emit = defineEmits(['item-click', 'contextmenu', 'select-item'])
 
 // 提供 multiSelectShow 给子组件
-provide('multiSelectShow', computed(() => props.multiSelectShow))
+// provide('multiSelectShow', computed(() => props.multiSelectShow))
+// provide('source', computed(() => props.source))
 
 const activeFilter = ref('all')
 const searchResultsRef = ref(null)
+
+// 搜索结果组件 ref 管理
+const searchItemRefs = ref(new Map())
+const setSearchItemRef = (el, id) => {
+  if (el) {
+    searchItemRefs.value.set(id, el)
+  } else {
+    searchItemRefs.value.delete(id)
+  }
+}
 
 // 设置筛选器
 const setActiveFilter = (filter) => {
@@ -347,6 +370,11 @@ const handleContextMenu = (event, item) => {
 }
 onMounted(() => {
   applyHighlight()
+})
+
+// 暴露给父组件
+defineExpose({
+  searchItemRefs
 })
 </script>
 

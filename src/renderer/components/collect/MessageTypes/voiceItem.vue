@@ -27,7 +27,11 @@ const handleClick = () => {
   if (multiSelectShow.value) {
     return;
   }
-  // 打开新的聊天预览窗口
+  openCollectItem();
+};
+
+const openCollectItem = () => {
+   // 打开新的聊天预览窗口
   ipcRenderer.send("open-chat-preview-window", {
     chatId: props.item.id,
     title: getI18nPath('textTitle') 
@@ -38,7 +42,7 @@ const voiceData = computed(() => {
   return JSON.parse(props.item.chatContent)?.[0] || {};
 });
 defineExpose({
-  handleClick,
+  openCollectItem,
 });
 </script>
 

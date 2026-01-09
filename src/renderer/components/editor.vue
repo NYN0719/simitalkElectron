@@ -102,7 +102,8 @@ const handleCompositionStart = () => {
 // 打开收藏窗口
 const openCollect = () => {
   const sessionName = nowSession.value?.sessionName || '';
-  ipcRenderer.send('open-collect-window', { sessionName });
+  const sessionId = nowSession.value?.thirdID || '';
+  ipcRenderer.send('open-collect-window', { sessionName, sessionId });
 };
 const handleCompositionEnd = (event) => {
   isPinYin = false;

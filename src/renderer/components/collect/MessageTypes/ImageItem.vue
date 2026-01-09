@@ -79,7 +79,9 @@ const handleClick = () => {
   if (multiSelectShow.value) {
     return;
   }
-
+  openCollectItem();
+};
+const openCollectItem = () => {
   if (!isHasAndExistLocalFile.value) {
     if (props.item.downloadStatus != DOWNLOAD_STATUS.SILENCE) {
       return;
@@ -94,8 +96,7 @@ const handleClick = () => {
       collectId: props.item.id,
       id: props.item.id,
     });
-  }
-};
+  }};
 
 const startDownFile = async () => {
   let fileName = props.item.fileName
@@ -125,7 +126,7 @@ onMounted(async () => {
   }
 });
 defineExpose({
-  handleClick,
+  openCollectItem,
 });
 </script>
 

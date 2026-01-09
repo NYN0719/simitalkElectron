@@ -83,8 +83,10 @@ const handleClick = async () => {
   if (multiSelectShow.value) {
     return;
   }
-
-  if (!isHasAndExistLocalFile.value) {
+  openCollectItem();
+};
+const openCollectItem = async() =>{
+   if (!isHasAndExistLocalFile.value) {
     if (
       props.item.downloadStatus == DOWNLOAD_STATUS.PENDING ||
       props.item.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING
@@ -116,7 +118,7 @@ const handleClick = async () => {
       throw new Error(result.error);
     }
   }
-};
+}
 const checkLocalFileExist = async () => {
   if (props.item.localUrl) {
     const result = await window.api.checkFileExists(props.item.localUrl);
@@ -137,7 +139,7 @@ onMounted(() => {
   checkLocalFileExist();
 });
 defineExpose({
-  handleClick,
+  openCollectItem,
 });
 </script>
 
