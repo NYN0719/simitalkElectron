@@ -310,14 +310,18 @@ watch(activeTab, (newVal) => {
       <div v-if="visible" class="notice-backdrop" @click="handleBackdropClick">
         <!-- 实际的通知面板 -->
         <div class="notice-panel" @click.stop>
+          <div class="noticeHeader">{{ getI18nPath('title') }}</div>
           <header class="notice-header">
             <el-tabs v-model="activeTab" class="tabs" >
               <el-tab-pane
                 v-for="tab in tabList"
                 :key="tab.value"
-                :label="tab.label"
                 :name="tab.value"
-              />
+              >
+                <template #label>
+                  <span class="tab-label">{{ tab.label }}</span>
+                </template>
+              </el-tab-pane>
             </el-tabs>
           </header>
           <div class="notice-body" v-custom-scroll v-loading="loading">
@@ -404,6 +408,9 @@ watch(activeTab, (newVal) => {
   pointer-events: auto;
   -webkit-app-region: no-drag;
 }
+.noticeHeader{
+  padding: 20px 20px 0;
+}
 
 .notice-panel {
   width: 360px;
@@ -422,29 +429,62 @@ watch(activeTab, (newVal) => {
   pointer-events: auto;
 }
 .notice-header {
-  padding: 12px 12px 8px;
+  padding: 12px 0px 8px;
   border-bottom: 1px solid #f0f0f0;
   .tabs {
     :deep(.el-tabs__header) {
       margin: 0;
     }
+    :deep(.el-tabs__nav-wrap) {
+      width: 100%;
+    }
     :deep(.el-tabs__nav-wrap::after) {
       display: none;
     }
+    :deep(.el-tabs__nav-scroll) {
+      width: 100%;
+      overflow: hidden;
+    }
+    :deep(.el-tabs__nav) {
+      display: flex;
+      width: 100%;
+      justify-content: center;
+    }
     :deep(.el-tabs__item) {
-      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      // flex: 1;
+      width: 33.3%;
+      padding: 0;
       height: 36px;
       line-height: 36px;
       font-weight: 600;
       font-size: 14px;
       color: #444;
+      text-align: left;
+      justify-content: center;
     }
     :deep(.el-tabs__item.is-active) {
       color: #2f7cf6;
     }
     :deep(.el-tabs__active-bar) {
+      display: none;
+    }
+    :deep(.el-tabs__item .tab-label) {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      height: 100%;
+    }
+    :deep(.el-tabs__item.is-active .tab-label::after) {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 6px;
       height: 2px;
       background: #2f7cf6;
+      border-radius: 1px;
     }
   }
 }
@@ -614,5 +654,6 @@ watch(activeTab, (newVal) => {
   // flex-direction: column;
   min-height: 300px;
 }
+
 </style>
 

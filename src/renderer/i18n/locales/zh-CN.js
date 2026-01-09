@@ -1177,6 +1177,7 @@ export default {
           commentDeleted: "该评论已被删除",
           unsupportedNoticeType: "暂不支持该通知类型",
           noNotificationsDesc: "暂无通知内容",
+          title: "通知信息",
         },
       },
       hook: {

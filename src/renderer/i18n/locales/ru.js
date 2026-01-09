@@ -1164,6 +1164,7 @@ export default {
           commentDeleted: "Этот комментарий удалён",
           unsupportedNoticeType: "Этот тип уведомления пока не поддерживается",
           noNotificationsDesc: "В настоящее время вы не имеете новых уведомлений",
+          title: "Уведомления в чате",
         },
       },
       hook: {

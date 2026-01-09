@@ -1179,6 +1179,7 @@ export default {
           commentDeleted: "This comment has been deleted",
           unsupportedNoticeType: "This notification type is not supported yet",
           noNotificationsDesc: "No notifications available",
+          title: "Notification Information",
         },
         settingWindow: {
           newFriendSetting: {

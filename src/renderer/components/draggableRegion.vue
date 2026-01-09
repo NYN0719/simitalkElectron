@@ -360,7 +360,7 @@ onBeforeUnmount(() => {
       <li>
         <div class="nav-item" :data-title="getI18nPath('notification') || '通知'" @click.stop="openNoticeDrawer">
           <img
-            :src="getNoticeIconUrl('notice-active.png', 'notice.png')"
+            src="../assets/images/notice.png"
             alt="通知"
             class="icon-nav2"
           />

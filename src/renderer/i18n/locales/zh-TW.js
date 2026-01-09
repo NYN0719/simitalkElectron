@@ -1174,6 +1174,7 @@ export default {
           commentDeleted: "該評論已被刪除",
           unsupportedNoticeType: "暫不支持該通知類型",
           noNotificationsDesc: "暫無通知內容",
+          title: "通知信息",
         },
       },
       hook: {
