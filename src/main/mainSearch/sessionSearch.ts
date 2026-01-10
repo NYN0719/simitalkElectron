@@ -2,6 +2,7 @@ import { BrowserWindow, ipcMain } from "electron";
 import windowManager from "../utils/windowManager";
 import sessionManager from "../SQLite/sessionManager";
 import { getDatabaseConnection } from "../SQLite/SQLiteUtils";
+import groupUserManager from "../SQLite/groupUserManager";
 
 const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development";
 
@@ -46,15 +47,18 @@ ipcMain.on("sessionHistory", (event, arg) => {
         case "getSearchResult":
             getSearchResult(arg);
             break;
+        case "getGroupUserList":
+            getGroupUserList();
+            break;
     }
 });
 
-async function getSearchResult(data){
+async function getSearchResult(data) {
     if (!sessionId) return;
     getAllChats(data);
 }
 
-async function getAllChats(data){
+async function getAllChats(data) {
     const sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime < ${data.msgTime || Date.now()} limit 5`;
     console.log('sql', sql)
     const db = await getDatabaseConnection();
@@ -75,4 +79,10 @@ async function getSessionInfo() {
         return;
     };
     searchWindow?.webContents.send("session-info", sessionInfo[0]);
+}
+
+async function getGroupUserList() {
+    if (!sessionId) return;
+    const userList = await groupUserManager.getGroupAllUsersByGroupId(sessionId)
+    searchWindow?.webContents.send("group-user-list", userList);
 }

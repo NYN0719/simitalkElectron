@@ -40,7 +40,49 @@
                 :class="{ active: activeTab === tab.key }"
                 @click="handleTabClick(tab)"
             >
-                {{ tab.label }}
+                
+                <el-popover 
+                    v-if="tab.key === 'date'" 
+                    trigger="click"
+                    :width="440"
+                >
+                    <template #reference>
+                        <span @click.prevent.stop="()=>null">{{ tab.label }}</span>
+                    </template>
+                    <CalendarPicker 
+                        :highlightedDates="['2026-01-05', '2026-01-06', '2026-01-07']"
+                        @dateClick="handleDateClick"
+                    />
+                </el-popover>
+                <el-popover 
+                    v-else-if="tab.key === 'member'" 
+                    trigger="click"
+                    :width="200"
+                    :visible="true"
+                    placement="bottom-end"
+                >
+                    <template #reference>
+                        <span @click.prevent.stop="getGroupUserList">{{ tab.label }}</span>
+                    </template>
+                    <div class="userList">
+                        <div class="user-item" v-for="user in groupUserList" :key="user.userId">
+                            <CommonAvatar :url="user.avatar" :name="user.nickName" class="avatar" />
+                            <div>
+                                <authBadge 
+                                    :nickname="user.markName || user.nickName || user.userNick"
+                                    :user-id="user.userId"
+                                    type="user"
+                                    :border-radius="4"
+                                    custom-padding="1px 2px"
+                                    :icon-size="12"
+                                    class="chat-item-auth-badge"
+                                />
+                                <div>ID:{{ user.userName }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </el-popover>
+                <span v-else>{{ tab.label }}</span>
             </div>
         </div>
 
@@ -89,6 +131,7 @@ import { ref, onMounted,watch } from "vue";
 import { dayjs } from "element-plus";
 import { Grid, Close } from "@element-plus/icons-vue";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
+import CalendarPicker from "@/components/calendarPicker.vue";
 import TextNode from "@/components/chatItemDisplay/textNode.vue";
 import ImageNode from "@/components/chatItemDisplay/imageNode.vue";
 import VideoNode from "@/components/chatItemDisplay/videoNode.vue";
@@ -102,6 +145,7 @@ import CallNode from "@/components/chatItemDisplay/callNode.vue";
 import { MESSAGE_TYPE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 import { nextTick } from "process";
+import authBadge from "@/components/authBadge.vue";
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
@@ -111,6 +155,7 @@ const activeTab = ref('');
 const selectedType = ref(null);
 const sessionName = ref('');
 const resultCount = ref(0);
+const groupUserList = ref(0);
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -138,7 +183,13 @@ onMounted(() => {
         resultList.value = resultList.value.concat(data);
     });
 
+    ipcRenderer.on("group-user-list", (e, data) => {
+        console.log(data)
+        groupUserList.value = data;
+    })
+
     getCommonList();
+    getGroupUserList();
 });
 
 function handleBottom(){
@@ -194,6 +245,21 @@ function locateToChat(item) {
             isFirst: true
         }
     });
+}
+
+function handleDateClick(dateInfo) {
+    console.log('Selected date:', dateInfo);
+    // TODO: 实现日期筛选逻辑
+    // dateInfo 包含: { date, year, month, day }
+}
+
+function getGroupUserList(){
+    ipcRenderer.send("sessionHistory", {
+        method: "getGroupUserList",
+        data:{
+            
+        }
+    })
 }
 </script>
 
@@ -400,6 +466,18 @@ function locateToChat(item) {
                 }
             }
         }
+    }
+}
+
+.user-item{
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 10px;
+    cursor: pointer;
+
+    &>img{
+        width: 32px; height: 32px;
     }
 }
 </style>
