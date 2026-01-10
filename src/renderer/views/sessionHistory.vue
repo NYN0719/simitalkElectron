@@ -44,13 +44,13 @@
                 <el-popover 
                     v-if="tab.key === 'date'" 
                     trigger="click"
-                    :width="440"
+                    :width="290"
                 >
                     <template #reference>
-                        <span @click.prevent.stop="()=>null">{{ tab.label }}</span>
+                        <span @click.prevent.stop="getActiveDays">{{ tab.label }}</span>
                     </template>
                     <CalendarPicker 
-                        :highlightedDates="['2026-01-05', '2026-01-06', '2026-01-07']"
+                        :highlightedDates="activeDates || []"
                         @dateClick="handleDateClick"
                     />
                 </el-popover>
@@ -123,18 +123,19 @@
             </div>
             <div v-else-if="selectedType.key === 'media'" class="media-container">
                 <!-- 日期分组 -->
-                <div class="date-group">
-                    <div class="date-label">今天</div>
+                <div class="date-group" v-for="(item, index) in medias" :key="index">
+                    <div class="date-label">{{ item.month }}</div>
                     <div class="media-grid">
                         <!-- 媒体项 -->
-                        <div class="media-item" v-for="(item, index) in 8" :key="index">
-                            <div class="media-thumbnail">
+                        <div class="media-item" v-for="(item, index) in item.items" :key="index">
+                            <img :src="`file://${getFileUrl(item)}`" />
+                            <div class="media-thumbnail" v-if="item.msgType === MESSAGE_TYPE.VIDEO">
                                 <!-- 视频标识 -->
                                 <div class="video-info">
                                     <svg class="video-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M17 10.5V7C17 6.44772 16.5523 6 16 6H4C3.44772 6 3 6.44772 3 7V17C3 17.5523 3.44772 18 4 18H16C16.5523 18 17 17.5523 17 17V13.5L21 16.5V7.5L17 10.5Z" fill="currentColor"/>
                                     </svg>
-                                    <span class="duration">00:09</span>
+                                    <span class="duration">{{getDuration(item)}}</span>
                                 </div>
                             </div>
                         </div>
@@ -175,6 +176,8 @@ const selectedType = ref(null);
 const sessionName = ref('');
 const resultCount = ref(0);
 const groupUserList = ref(0);
+const activeDates = ref([]);
+const medias = ref([]);
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -207,8 +210,21 @@ onMounted(() => {
         groupUserList.value = data;
     })
 
+    ipcRenderer.on("active-days", (e, data) => {
+        console.log(123,data)
+        activeDates.value = data;
+    })
+
+    ipcRenderer.on("history-images", (e, data) => {
+        console.log(123,data)
+        medias.value = data || [];
+    })
+
     getCommonList();
-    getGroupUserList();
+    // getGroupUserList();
+    // getActiveDays();
+    getImages();
+    
 });
 
 function handleBottom(){
@@ -279,6 +295,40 @@ function getGroupUserList(){
             
         }
     })
+}
+
+function getActiveDays(){
+    ipcRenderer.send("sessionHistory", {
+        method: "getActiveDays",
+        data:{
+            
+        }
+    })
+}
+
+function getImages(){
+    ipcRenderer.send("sessionHistory", {
+        method: "getImages",
+        data:{
+            
+        }
+    })
+}
+
+function getFileUrl(data){
+    const content = JSON.parse(data.msgContent);
+    if(data.msgType === MESSAGE_TYPE.IMAGE){
+        return content.localUrl;
+    }
+    if(data.msgType === MESSAGE_TYPE.VIDEO){
+        return content.videoImageLocalUrl;
+    }
+}
+
+function getDuration(data){
+    return '00:00'
+    const content = JSON.parse(data.msgContent);
+    return content.duration;
 }
 </script>
 
@@ -511,11 +561,19 @@ function getGroupUserList(){
                         cursor: pointer;
                         border-radius: 6px;
                         overflow: hidden;
+
+                        img{
+                            width: 100%;
+                            height: 100%;
+                            object-fit: cover;
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                        }
                         
                         .media-thumbnail {
                             width: 100%;
                             height: 100%;
-                            background: linear-gradient(135deg, #d23838 0%, #b82a2a 100%);
                             display: flex;
                             align-items: flex-end;
                             padding: 10px;

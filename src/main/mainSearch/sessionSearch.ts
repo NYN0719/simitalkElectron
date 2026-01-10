@@ -36,6 +36,11 @@ ipcMain.on("open-history-window", (event, arg) => {
     }, 'sessionHistory', {
         sessionId: arg.sessionId,
     })
+
+    window.on('closed', () => {
+        sessionId = null;
+        searchWindow = null;
+    })
     searchWindow = window;
 });
 
@@ -49,6 +54,12 @@ ipcMain.on("sessionHistory", (event, arg) => {
             break;
         case "getGroupUserList":
             getGroupUserList();
+            break;
+        case "getActiveDays":
+            getActiveDays();
+            break;
+        case "getImages":
+            getImages();
             break;
     }
 });
@@ -85,4 +96,49 @@ async function getGroupUserList() {
     if (!sessionId) return;
     const userList = await groupUserManager.getGroupAllUsersByGroupId(sessionId)
     searchWindow?.webContents.send("group-user-list", userList);
+}
+
+async function getActiveDays() {
+    if (!sessionId) return;
+    const sql = `SELECT DISTINCT DATE(msgTime/1000, 'unixepoch', 'localtime') AS activeDate FROM ${tableName} WHERE sessionID = ${sessionId}`;
+    const db = await getDatabaseConnection();
+    db?.all(sql, [], (err, rows) => {
+        if (err) {
+            console.error("getActiveDays error:", err);
+            return;
+        }
+        searchWindow?.webContents.send("active-days", rows.map((item: any) => item.activeDate));
+    })
+}
+
+async function getImages() {
+    if (!sessionId) return;
+    // 添加月份字段并按时间倒序排序
+    const sql = `SELECT *, strftime('%Y-%m', msgTime/1000, 'unixepoch', 'localtime') as month FROM ${tableName} WHERE sessionID = ${sessionId} AND (msgType = 1 OR msgType = 13) ORDER BY msgTime DESC`;
+    const db = await getDatabaseConnection();
+    db?.all(sql, [], (err, rows) => {
+        if (err) {
+            console.error("getImages error:", err);
+            return;
+        }
+
+        // 在后端按月份分组数据
+        const groupedData: { month: string; items: any[] }[] = [];
+        const monthMap = new Map<string, any[]>();
+
+        rows.forEach((row: any) => {
+            const month = row.month;
+            if (!monthMap.has(month)) {
+                monthMap.set(month, []);
+            }
+            monthMap.get(month)?.push(row);
+        });
+
+        // 转换为数组格式，保持月份倒序
+        monthMap.forEach((items, month) => {
+            groupedData.push({ month, items });
+        });
+
+        searchWindow?.webContents.send("history-images", groupedData);
+    })
 }

@@ -188,11 +188,10 @@ const handleDateClick = (date) => {
 
 <style scoped lang="less">
 .calendar-picker {
-    width: 380px;
+    width: 250px;
     background: #ffffff;
     border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    padding: 10px;
     
     .calendar-header {
         display: flex;
@@ -249,7 +248,7 @@ const handleDateClick = (date) => {
         }
         
         .calendar-date {
-            height: 40px;
+            height: 30px;
             display: flex;
             align-items: center;
             justify-content: center;
