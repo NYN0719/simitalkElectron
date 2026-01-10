@@ -58,7 +58,6 @@
                     v-else-if="tab.key === 'member'" 
                     trigger="click"
                     :width="200"
-                    :visible="true"
                     placement="bottom-end"
                 >
                     <template #reference>
@@ -121,6 +120,26 @@
             
             <div v-else-if="selectedType.key === 'file'">
 
+            </div>
+            <div v-else-if="selectedType.key === 'media'" class="media-container">
+                <!-- 日期分组 -->
+                <div class="date-group">
+                    <div class="date-label">今天</div>
+                    <div class="media-grid">
+                        <!-- 媒体项 -->
+                        <div class="media-item" v-for="(item, index) in 8" :key="index">
+                            <div class="media-thumbnail">
+                                <!-- 视频标识 -->
+                                <div class="video-info">
+                                    <svg class="video-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M17 10.5V7C17 6.44772 16.5523 6 16 6H4C3.44772 6 3 6.44772 3 7V17C3 17.5523 3.44772 18 4 18H16C16.5523 18 17 17.5523 17 17V13.5L21 16.5V7.5L17 10.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <span class="duration">00:09</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -462,6 +481,71 @@ function getGroupUserList(){
                     
                     &:hover {
                         background-color: rgba(57, 136, 255, 0.1);
+                    }
+                }
+            }
+        }
+        
+        // 媒体容器样式
+        .media-container {
+            padding-top: 16px;
+            
+            .date-group {
+                margin-bottom: 24px;
+                
+                .date-label {
+                    font-size: 13px;
+                    color: #999;
+                    margin-bottom: 12px;
+                    padding-left: 4px;
+                }
+                
+                .media-grid {
+                    display: grid;
+                    grid-template-columns: repeat(4, 1fr);
+                    gap: 12px;
+                    
+                    .media-item {
+                        position: relative;
+                        aspect-ratio: 1;
+                        cursor: pointer;
+                        border-radius: 6px;
+                        overflow: hidden;
+                        
+                        .media-thumbnail {
+                            width: 100%;
+                            height: 100%;
+                            background: linear-gradient(135deg, #d23838 0%, #b82a2a 100%);
+                            display: flex;
+                            align-items: flex-end;
+                            padding: 10px;
+                            position: relative;
+                            box-sizing: border-box;
+                            
+                            &:hover {
+                                opacity: 0.9;
+                            }
+                            
+                            .video-info {
+                                display: flex;
+                                align-items: center;
+                                gap: 6px;
+                                color: #ffffff;
+                                font-size: 13px;
+                                z-index: 1;
+                                
+                                .video-icon {
+                                    width: 18px;
+                                    height: 18px;
+                                    color: #ffffff;
+                                }
+                                
+                                .duration {
+                                    font-weight: 500;
+                                    letter-spacing: 0.3px;
+                                }
+                            }
+                        }
                     }
                 }
             }
