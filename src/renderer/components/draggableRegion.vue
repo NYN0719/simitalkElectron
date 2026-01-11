@@ -32,7 +32,7 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['open-notice-drawer']);
+const emit = defineEmits(['open-notice-drawer','close-notice-drawer']);
 
 const menuRef = ref(null);
 
@@ -74,12 +74,23 @@ const toggleNav = (ind) => {
   chatStore.setNavInd(ind);
   chatStore.getChaList({ thirdID: nowSession.value.thirdID, isFirst: true });
   chatStore.clearUnreadInfo(nowSession.value.thirdID);
-  emit('open-notice-drawer'); // 关闭通知抽屉
+  emit('close-notice-drawer'); // 关闭通知抽屉
   if (ind == 2) {
     getFriendListAndGroupList();
     setState({}, "selectedfriend");
   }
   _stat.push("toggleNav",ind);
+};
+// 统一处理侧边栏导航点击：先关闭通知抽屉，再执行原有行为
+const handleNavClick = (ind) => {
+  emit('close-notice-drawer');
+  if (ind === 1) {
+    if (navInd === 1 || navInd.value === 1) {
+      jumpUnreadSession();
+      return;
+    }
+  }
+  toggleNav(ind);
 };
 const jumpUnreadSession = ()=>{
   const firstNode = document.querySelector(".session-list-info-unread");
@@ -317,7 +328,7 @@ onBeforeUnmount(() => {
         <CommonAvatarImage  class="img-head" :url="userInfo.userHeadUrl" :name='`user-${userInfo.id}`' />
       </li>
       <li>
-        <div class="nav-item" :data-title="getI18nPath('chat') || '聊天'" @click="navInd === 1?jumpUnreadSession():toggleNav(1)">
+        <div class="nav-item" :data-title="getI18nPath('chat') || '聊天'" @click="handleNavClick(1)">
           <img
             :src="getIconUrl('chaticon-chat.png', 'chaticon.png', 1)"
             alt="聊天"
@@ -329,7 +340,7 @@ onBeforeUnmount(() => {
         }}</i>
       </li>
       <li>
-        <div class="nav-item" :data-title="getI18nPath('contacts') || '通讯录'" @click="navInd === 2?'':toggleNav(2)">
+        <div class="nav-item" :data-title="getI18nPath('contacts') || '通讯录'" @click="handleNavClick(2)">
           <img
             :src="getIconUrl('txl_click-chat.png', 'txl_click.png', 2)"
             alt="通讯录"
@@ -338,7 +349,7 @@ onBeforeUnmount(() => {
         </div>
       </li>
       <li>
-        <div class="nav-item" :data-title="getI18nPath('favorites') || '收藏'" @click="navInd === 3?'':toggleNav(3)">
+        <div class="nav-item" :data-title="getI18nPath('favorites') || '收藏'" @click="handleNavClick(3)">
           <img
             :src="getIconUrl('collect-select.png', 'collect.png', 3)"
             alt="收藏"
@@ -347,7 +358,7 @@ onBeforeUnmount(() => {
         </div>
       </li>
       <li>
-        <div class="nav-item" :data-title="getI18nPath('community') || '社区'" @click="navInd === 4?'':toggleNav(4)">
+        <div class="nav-item" :data-title="getI18nPath('community') || '社区'" @click="handleNavClick(4)">
           <img
             :src="getIconUrl('shequ.png', 'shequ.png', 4)"
             alt="社区"

@@ -217,6 +217,7 @@ const handleLinkClick = async (event) => {
     <draggable-region 
       :hasUnreadNotice="hasUnreadNotice"
       @open-notice-drawer="openNoticeDrawer"
+      @close-notice-drawer="closeNoticeDrawer"
     ></draggable-region>
     <home-main v-show="navIndex === 1"></home-main>
     <friend-list v-if="navIndex === 2"></friend-list>
