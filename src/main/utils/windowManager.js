@@ -100,6 +100,7 @@ class WindowManager {
       reusePreloaded = !fromPool,
       registerWindow = !fromPool,
       openDevTools = is.dev && !fromPool,
+      needLazyShow = false,
     } = extra;
 
     const hasQuery = query && Object.keys(query).length > 0;
@@ -200,6 +201,7 @@ class WindowManager {
           queryString,
           customUrl,
           openDevTools,
+          needLazyShow: needLazyShow || false,
         });
       }
     }
@@ -433,7 +435,7 @@ class WindowManager {
     return pool.filter((window) => window && !window.isDestroyed()).length;
   }
 
-  _activatePreloadedWindow({ window, name, windowOptions, queryString, customUrl, openDevTools }) {
+ async _activatePreloadedWindow({ window, name, windowOptions, queryString, customUrl, openDevTools,needLazyShow = false }) {
     this.windows.set(name, window);
     window.__wmFromPool = false;
     if (windowOptions?.width && windowOptions?.height) {
@@ -450,7 +452,10 @@ class WindowManager {
     } else {
       window.webContents.send("update-window-url", queryString);
     }
-
+    if(needLazyShow){
+      // 200ms 延迟
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
     if (window.isMinimized()) {
       window.restore();
     }
