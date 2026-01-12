@@ -543,7 +543,7 @@ const openPersonManagement = async () => {
         <li
           class="userinfo-list-bot"
           v-if="userInfoCardObj.userInfo.addCardType !== 0"
-          style="border-bottom: solid 1px #ebebeb; height: auto; padding: 5px 0"
+          style=" height: auto; padding: 5px 0"
         >
           <p class="userinfo-text">
             {{ getI18nPath("sign") }}:
@@ -554,12 +554,17 @@ const openPersonManagement = async () => {
           <p class="userinfo-title">共同群聊</p>
           <p class="userinfo-value">0个</p>
         </li> -->
+        <li class="userinfo-list-bot" @click="openPersonManagement" style="cursor: pointer;">
+          <p class="userinfo-title">{{ getI18nPath("personalCenter") }}</p>
+          <p class="center-value"></p>
+          <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
+        </li>
       </ul>
       <div>
         <ul
           class="friend-operating-list"
           :class="{ 'is-me': userInfoCardObj.userInfo.isMe }"
-          v-if="userInfoCardObj.userInfo.isFriend || userInfoCardObj.userInfo.isMe"
+          v-if="userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe"
         >
           <li @click="sendMsg(0, userInfoCardObj.userInfo)" v-if="!userInfoCardObj.userInfo.isMe">
             <img
@@ -576,14 +581,6 @@ const openPersonManagement = async () => {
               class="icon-operating"
             />
             <p>{{getI18nPath('startVoiceCall')}}</p>
-          </li>
-          <li @click="openPersonManagement">
-            <img
-              src="../assets/images/personal-center.png"
-              alt=""
-              class="icon-operating"
-            />
-            <p>{{ getI18nPath("personalCenter") }}</p>
           </li>
           <!-- <li>
           <img src="../assets/images/dianhua.png" alt="" class="icon-operating">
@@ -758,6 +755,14 @@ const openPersonManagement = async () => {
           color: #7f7f7f;
           width: 25%;
         }
+        .center-value{
+          width: 80%;
+        }
+        .icon-arrow{
+          width: 18px;
+          height: 18px;
+         
+        }
         .remark-input {
           height: 18px;
           font-size: calc(var(--global-font-size) * 0.75);
@@ -854,7 +859,7 @@ const openPersonManagement = async () => {
     min-height: 40px;
     height: auto;
     border-top: solid 1px #ebebeb;
-    border-bottom: solid 1px #ebebeb;
+    // border-bottom: solid 1px #ebebeb;
     .userinfo-text {
       margin-top: 4px;
       font-size: calc(var(--global-font-size) * 0.75);

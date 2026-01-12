@@ -63,6 +63,13 @@
                     {{ item.labels && item.labels.length > 0 ? item.labels.map(label => label.labelName).join(', ') : getI18nPath('noLabel') }}
                   </div>
                 </div>
+                <div class="line" v-if="item.isFriend == 1"></div>
+                
+                <!-- 个人中心入口 -->
+                <div class="personal-center-entry" v-if="item.isFriend == 1 && userInfo.id !== item.userId" @click="openPersonManagement(item)">
+                  <p class="entry-title">{{ getI18nPath('personalCenter') }}</p>
+                  <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
+                </div>
                 
               <!-- 已是好友时显示操作列表 -->
               <ul class="friend-operating-list" v-if="item.isFriend == 1" :class="{ 'is-me': userInfo.id === item.userId }">
@@ -81,14 +88,6 @@
                     class="icon-operating"
                   />
                   <p>{{ getI18nPath('startVoiceCall') }}</p>
-                </li>
-                <li @click="openPersonManagement(item)">
-                  <img
-                    src="../assets/images/personal-center.png"
-                    alt=""
-                    class="icon-operating"
-                  />
-                  <p>{{ getI18nPath("personalCenter") }}</p>
                 </li>
               </ul>
         
@@ -456,6 +455,36 @@ const openPersonManagement = async (item) => {
               max-width: 200px;
       
             }
+            
+            // 个人中心入口样式
+            .personal-center-entry {
+              margin-top: 20px;
+              margin-bottom: 20px;
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              width: 100%;
+              cursor: pointer;
+              padding: 0;
+              
+              &:hover {
+                opacity: 0.8;
+              }
+              
+              .entry-title {
+                font-family: PingFang SC;
+                font-weight: 400;
+                font-size: 16px;
+                color: #7F7F7F;
+                margin: 0;
+              }
+              
+              .icon-arrow {
+                width: 18px;
+                height: 18px;
+              }
+            }
+            
             .img-head {
               width: 60px;
               height: 60px;
@@ -474,7 +503,7 @@ const openPersonManagement = async (item) => {
             
             // 好友操作列表样式
             .friend-operating-list {
-              width: 100%;
+              // width: 100%;
               display: flex;
               align-items: center;
               padding-bottom: 20px;

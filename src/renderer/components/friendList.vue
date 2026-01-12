@@ -1053,6 +1053,11 @@ onUnmounted(() => {
               @labelChanged="updateFriendInfo"
             />
           </li>
+          <li @click="openPersonManagement" style="cursor: pointer;">
+            <p class="friend-info-title">{{ getI18nPath("personalCenter") }}</p>
+            <p class="center-value"></p>
+            <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
+          </li>
           <!-- 产品说先不展示 -->
           <!-- <li>
             <p class="friend-info-title">共同群聊</p>
@@ -1075,14 +1080,6 @@ onUnmounted(() => {
               class="icon-operating"
             />
             <p>{{ getI18nPath('startVoiceCall') }}</p>
-          </li>
-          <li @click="openPersonManagement">
-            <img
-              src="../assets/images/personal-center.png"
-              alt=""
-              class="icon-operating"
-            />
-            <p>{{ getI18nPath("personalCenter") }}</p>
           </li>
           <!-- <li @click="voiceCall">
             <img
@@ -1489,6 +1486,14 @@ onUnmounted(() => {
               overflow: hidden;
               text-overflow: ellipsis;
             }
+          }
+          .center-value {
+            flex: 1;
+          }
+          .icon-arrow {
+            width: 18px;
+            height: 18px;
+            margin-left: auto;
           }
           .mark-value{
             flex:1
