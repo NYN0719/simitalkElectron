@@ -20,7 +20,7 @@
                     </el-icon>
                 </template>
             </el-input>
-            <div class="searchResults" v-if="resultVisible" @mouseenter="handleSearchResultsMouseEnter" @mouseleave="handleSearchResultsMouseLeave">
+            <div class="searchResults"  v-if="resultVisible" @mouseenter="handleSearchResultsMouseEnter" @mouseleave="handleSearchResultsMouseLeave">
                 <template v-if="friendList.length > 0 || groupList.length > 0 || chatHistoryList.length > 0">
                 <dl v-if="friendList.length > 0">
                     <dt>{{ getI18nPath('contact') }}</dt>
@@ -303,6 +303,9 @@ function handleSearchResultsMouseLeave(){
         box-shadow: 0 0 10px 2px rgb(0 0 0 / 10%);
         max-height: 80vh;
         overflow: auto;
+       :deep::-webkit-scrollbar {
+            width: 8px; /* 滚动条宽度 */
+        }
         overscroll-behavior:contain;
         dl{
             padding-bottom: 15px;
