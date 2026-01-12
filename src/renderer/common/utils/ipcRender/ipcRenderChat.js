@@ -166,11 +166,15 @@ ipcRenderer.on('pushDataChat', async (event, data) => {
             chatStore.setNowGroup(nowGroup);
         }
     }
-    // 自己发的消息，或者新消息从服务端获取的，都刷新会话列表,获取最新的消息,新消息从服务端获取的不滚动到底部,自己发的滚动到底部
-    if(data.isSelf) {
-        chatStore.getNowSessionLatestChatList(data);
-        return;
-    }
+    // 只有当消息是自己发送并且目标会话是当前正在查看的会话时，才刷新并滚动到底部
+    // 如果是转发产生的本地插入（isForwarding）也不触发滚动
+        if (data.isSelf) {
+            // 如果当前处于转发期间，或该消息标记为转发产生，则不要自动滚动到底部
+            if (!data.isForwarding && !chatStore.suppressForwardAutoScroll) {
+                chatStore.getNowSessionLatestChatList(data);
+            }
+            return;
+        }
     if(!chatStore.chatListIsScrolledToBottom){
         // console.log("chatStore.unreadInfo.unreadNewMsgCount",chatStore.unreadInfo.unreadNewMsgCount)
         if(data.thirdID == chatStore.nowSession.thirdID && chatStore.nowSession.thirdType != 2){

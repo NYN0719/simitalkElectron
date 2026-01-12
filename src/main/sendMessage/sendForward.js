@@ -37,26 +37,33 @@ async function sendForwardOneByOne(data) {
       const value = messageList[y];
       for (let i = 0; i < value.length; i++) {
         if (value[i].messageType === MESSAGETYPE.TEXT) {
+          // 标记该消息为转发产生，便于渲染端在插入时避免滚动到底部
+          value[i].isForwarding = true;
           await insertChart(value[i]);
           await updateChartSession(value[i]);
           value[i] = getTextMsg(value[i]);
         } else if (value[i].messageType === MESSAGETYPE.IMAGE) {
           const data = JSON.parse(JSON.stringify(value[i]));
           // data.messageBody.imageUrl = data.localUrl
+          data.isForwarding = true;
           await insertImageChat(data);
           value[i] = getImageMsg(value[i]);
         } else if (value[i].messageType === MESSAGETYPE.FILE) {
-          //插入的是远端的了
+          // 插入的是远端的了
+          value[i].isForwarding = true;
           await insertFileChat(value[i]);
           value[i] = fileMsgToSocketMsg(value[i], true);
         } else if (value[i].messageType === MESSAGETYPE.VIDEO) {
+          value[i].isForwarding = true;
           await insertFileChat(value[i]);
           sendVideoMsg(value[i]);
         } else if (value[i].messageType === MESSAGETYPE.OUTLINK) {
+          value[i].isForwarding = true;
           await insertOutLinkChart(value[i]);
           await updateOutLinkSession(value[i]);
           value[i] = getOutLinkMsg(value[i]);
         } else if (value[i].messageType === MESSAGETYPE.ARTICLE) {
+          value[i].isForwarding = true;
           await insertArticleChart(value[i]);
           await updateArticleSession(value[i]);
           value[i] = getArticleMsg(value[i]);
@@ -70,6 +77,7 @@ async function sendForwardOneByOne(data) {
             cardID: visitingCard.userId,
             cardAccount: visitingCard.userAccount,
           })
+          localData.isForwarding = true;
           await insertChart(localData);
           await updateChartSession(localData);
           console.log('value[i]',getCardMsg(value[i]))

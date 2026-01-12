@@ -100,7 +100,7 @@ async function insertImageChat(data) {
     //插入好友消息
     try {
       await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:0})
-      pushDataChat({ msgData: { ...msgData, ...msgContent }, thirdID: data.targetID, isSelf: true })
+      pushDataChat({ msgData: { ...msgData, ...msgContent }, thirdID: data.targetID, isSelf: true, isForwarding: data.isForwarding })
     } catch (error) {
       console.error('insertImageChat insertChatToTable error', error)
     }
@@ -132,7 +132,7 @@ async function insertImageChat(data) {
 
     try {
       await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:1})
-      pushDataChat({ msgData: { ...msgData, ...msgContent }, thirdID: data.targetID, isSelf: true })
+      pushDataChat({ msgData: { ...msgData, ...msgContent }, thirdID: data.targetID, isSelf: true, isForwarding: data.isForwarding })
     } catch (error) {
       console.error('insertImageChat insertGroupChatToTable error', error)
     }

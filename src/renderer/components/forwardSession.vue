@@ -1600,12 +1600,22 @@ const submit = async () => {
   // 调用社区帖子转发统计接口
   await callForwardCountApi();
   
-  if (forwardMsgType.value == FORWARD_MSG_TYPE.MERGED) {
-    submitForwardMerged();
-  } else {
-    submitForwardOneByOne();
+  // 在发送转发前禁止自动滚动，避免在转发过程中当前会话被意外滚动
+  const chatStore = useChatStore();
+  chatStore.setSuppressForwardAutoScroll(true);
+  try {
+    if (forwardMsgType.value == FORWARD_MSG_TYPE.MERGED) {
+      await submitForwardMerged();
+    } else {
+      await submitForwardOneByOne();
+    }
+  } finally {
+    // 发送完成后短延时恢复自动滚动
+    setTimeout(() => {
+      chatStore.setSuppressForwardAutoScroll(false);
+    }, 800);
+    emit('submitForwardComplete');
   }
-  emit('submitForwardComplete')
 };
 const submitForwardOneByOne = async () => {
   const messageManager = new MessageManager();

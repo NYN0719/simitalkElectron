@@ -34,7 +34,7 @@ async function sendTextMsg(data) {
       if (data.isReStart) {
         updateDataChat({...msgData, msgState: 1,thirdID: data.targetID, isSelf: true})
       } else {
-        pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
+        pushDataChat({ msgData, thirdID: data.targetID, isSelf: true, isForwarding: data.isForwarding })
       }
 
     } catch (error) {
@@ -100,7 +100,7 @@ async function sendTextMsg(data) {
 
     try {
       await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:1})
-      pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
+      pushDataChat({ msgData, thirdID: data.targetID, isSelf: true, isForwarding: data.isForwarding })
     } catch (error) {
       console.error('sendTextMsg insertGroupChatToTable error', error)
     }

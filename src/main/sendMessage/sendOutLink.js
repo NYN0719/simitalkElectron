@@ -26,7 +26,7 @@ async function insertPersonChart(data) {
   // 插入好友消息
   try {
     await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:0})
-    await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
+    await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true, isForwarding: data.isForwarding })
   } catch (error) {
     console.error('insertPersonChart insertChatToTable error', error)
   }
@@ -51,7 +51,7 @@ async function insertGroupChat(data) {
 
   try {
     await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:1})
-    await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
+    await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true, isForwarding: data.isForwarding })
   } catch (error) {
     console.error('insertGroupChat insertGroupChatToTable error', error)
   }
