@@ -65,7 +65,7 @@
                     </template>
                     <div class="userList">
                         <div class="user-item" v-for="user in groupUserList" :key="user.userId">
-                            <CommonAvatar :url="user.avatar" :name="user.nickName" class="avatar" />
+                            <CommonAvatar :url="user.avatar" :name="`user-${user.userId}`" class="avatar" />
                             <div>
                                 <authBadge 
                                     :nickname="user.markName || user.nickName || user.userNick"
@@ -87,13 +87,18 @@
 
         <!-- 搜索结果列表 -->
         <div class="result-list">
-            <div v-if="!selectedType" ref="commonList">
+            <CustomScrollContainer
+                thumbColor="#ccc"
+                :scroll-buttons="true"
+                @scroll-to-bottom="onScrollToBottom"
+            >
+                <div v-if="!selectedType" ref="commonList">
                 <div
                     v-for="(item, index) in resultList"
                     :key="index"
                     class="result-item"
                 >
-                    <CommonAvatar :url="item.avatar" :name="`user-${item.userId}`" class="avatar" />
+                    <CommonAvatar :url="item.avatar" :name="`user-${item.senderID}`" class="avatar" />
                     <div class="content">
                         
                         <TextNode v-if="item.msgType === MESSAGE_TYPE.TEXT" :chatItem="item" />
@@ -119,7 +124,22 @@
             </div>
             
             <div v-else-if="selectedType.key === 'file'">
+                <div class="file-item" v-for="(item, index) in files" :key="index">
+                    <div class="icon">
+                        <img :src="getFileTypeImagesByUrlOrType(item.msgContent.fileURL,item.msgContent.fileType)" alt="">
+                    </div>
+                    <div class="info">
+                        <div class="basic">
+                            <div class="name">{{ item.msgContent.fileName }}</div>
+                            <div class="size">{{ item.senderID }}</div>
+                        </div>
+                        <div class="date">
+                            <span>{{ formatDate(item.msgTime) }}</span>
+                            <span>{{ item.msgContent.fileSize }}</span>
+                        </div>
+                    </div>
 
+                </div>
             </div>
             <div v-else-if="selectedType.key === 'media'" class="media-container">
                 <!-- 日期分组 -->
@@ -127,21 +147,41 @@
                     <div class="date-label">{{ item.month }}</div>
                     <div class="media-grid">
                         <!-- 媒体项 -->
-                        <div class="media-item" v-for="(item, index) in item.items" :key="index">
-                            <img :src="`file://${getFileUrl(item)}`" />
-                            <div class="media-thumbnail" v-if="item.msgType === MESSAGE_TYPE.VIDEO">
+                        <div class="media-item" v-for="(mediaItem, index) in item.items" :key="index">
+                            <img v-if="mediaItem.fileUrl" :src="`file://${mediaItem.fileUrl}`" />
+                            <img class="emptyImage" v-else :src="mediaItem.msgType === MESSAGE_TYPE.VIDEO ? emptyVideo : emptyImage" />
+                            <div class="media-thumbnail" v-if="mediaItem.msgType === MESSAGE_TYPE.VIDEO">
                                 <!-- 视频标识 -->
                                 <div class="video-info">
                                     <svg class="video-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M17 10.5V7C17 6.44772 16.5523 6 16 6H4C3.44772 6 3 6.44772 3 7V17C3 17.5523 3.44772 18 4 18H16C16.5523 18 17 17.5523 17 17V13.5L21 16.5V7.5L17 10.5Z" fill="currentColor"/>
                                     </svg>
-                                    <span class="duration">{{getDuration(item)}}</span>
+                                    <span class="duration">{{getDuration(mediaItem)}}</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <div v-else-if="selectedType.key === 'link'">
+                <div class="link-item" v-for="(item, index) in links" :key="index">
+                    <div class="icon">
+                        <img class="default" src="@/assets/collect-link.png" alt="">
+                        <img :src="item.msgContent.logo" alt="">
+                    </div>
+                    <div class="info">
+                        <div class="basic">
+                            <div class="name">{{ item.msgContent.name }}</div>
+                            <div class="size">{{ item.senderID }}</div>
+                        </div>
+                        <div class="date">
+                            <span>{{ formatDate(item.msgTime) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </CustomScrollContainer>
         </div>
     </div>
 </template>
@@ -149,6 +189,7 @@
 <script setup>
 import { ref, onMounted,watch } from "vue";
 import { dayjs } from "element-plus";
+import CustomScrollContainer from "@/components/customScrollContainer.vue";
 import { Grid, Close } from "@element-plus/icons-vue";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
 import CalendarPicker from "@/components/calendarPicker.vue";
@@ -166,6 +207,10 @@ import { MESSAGE_TYPE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 import { nextTick } from "process";
 import authBadge from "@/components/authBadge.vue";
+import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
+
+const emptyImage = new URL('@/assets/images/emptyImg.png', import.meta.url).href;
+const emptyVideo = new URL('@/assets/images/emptyVideo.png', import.meta.url).href;
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
@@ -178,6 +223,8 @@ const resultCount = ref(0);
 const groupUserList = ref(0);
 const activeDates = ref([]);
 const medias = ref([]);
+const files = ref([]);
+const links = ref([]);
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -202,6 +249,7 @@ onMounted(() => {
     });
 
     ipcRenderer.on("search-result", (e, data) => {
+        console.log('common-list',data)
         resultList.value = resultList.value.concat(data);
     });
 
@@ -211,19 +259,37 @@ onMounted(() => {
     })
 
     ipcRenderer.on("active-days", (e, data) => {
-        console.log(123,data)
+        console.log('active-days',data)
         activeDates.value = data;
     })
 
-    ipcRenderer.on("history-images", (e, data) => {
-        console.log(123,data)
-        medias.value = data || [];
+    ipcRenderer.on("history-images", async (e, data) => {
+        console.log('images',data)
+        // 预计算每个媒体项的文件URL
+        const processedData = await Promise.all((data || []).map(async (group) => {
+            const processedItems = await Promise.all(group.items.map(async (item) => {
+                const fileUrl = await getFileUrl(item);
+                return { ...item, fileUrl };
+            }));
+            return { ...group, items: processedItems };
+        }));
+        medias.value = processedData;
+    })
+
+    ipcRenderer.on("history-files", (e, data) => {
+        console.log('files',data)
+        files.value = data || [];
+    })
+
+    ipcRenderer.on("history-links", (e, data) => {
+        console.log('links',data)
+        links.value = data || [];
     })
 
     getCommonList();
     // getGroupUserList();
     // getActiveDays();
-    getImages();
+    // getImages();
     
 });
 
@@ -232,7 +298,6 @@ function handleBottom(){
 }
 
 function getCommonList(){
-    console.log('getCommonList')
     ipcRenderer.send("sessionHistory", {
         method: "getSearchResult",
         data:{
@@ -251,6 +316,33 @@ function handleTabClick(tab) {
         // 选中新的tab
         activeTab.value = tab.key;
         selectedType.value = tab;
+
+        switch(tab.key){
+            case "file":
+                getFiles();
+                break;
+            case "link":
+                getLinks();
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+function onScrollToBottom() {
+    switch(selectedType.value){
+        case null:
+            getCommonList();
+            break;
+        case "file":
+            getFiles();
+            break;
+        case "link":
+            getLinks();
+            break;
+        default:
+            break;
     }
 }
 
@@ -315,13 +407,39 @@ function getImages(){
     })
 }
 
-function getFileUrl(data){
+function getFiles(){
+    ipcRenderer.send("sessionHistory", {
+        method: "getFiles",
+        data:{
+            
+        }
+    })
+}
+
+function getLinks(){
+    ipcRenderer.send("sessionHistory", {
+        method: "getLinks",
+        data:{
+            
+        }
+    })
+}
+
+async function getFileUrl(data){
     const content = JSON.parse(data.msgContent);
+    let filePath = null;
     if(data.msgType === MESSAGE_TYPE.IMAGE){
-        return content.localUrl;
+        filePath = content.localUrl;
     }
     if(data.msgType === MESSAGE_TYPE.VIDEO){
-        return content.videoImageLocalUrl;
+        filePath = content.videoImageLocalUrl;
+    }
+    if(!filePath) return false;
+    try {
+        const res = await window.api.checkFileExists(filePath);
+        return res.exists ? filePath : false;
+    } catch (e) {
+        return false;
     }
 }
 
@@ -456,8 +574,8 @@ function getDuration(data){
     
     .result-list {
         flex: 1;
-        overflow-y: auto;
-        padding: 0 20px;
+        overflow-y: hidden;
+        padding: 0;
         background-color: #f7f7f7;
         
         .result-item {
@@ -561,6 +679,7 @@ function getDuration(data){
                         cursor: pointer;
                         border-radius: 6px;
                         overflow: hidden;
+                        background: rgba(0, 0, 0, 0.4);
 
                         img{
                             width: 100%;
@@ -569,6 +688,16 @@ function getDuration(data){
                             position: absolute;
                             top: 0;
                             left: 0;
+                        }
+
+                        .emptyImage{
+                            width: 30px;
+                            height: 30px;
+                            object-fit: cover;
+                            position: absolute;
+                            top: 50%;
+                            left: 50%;
+                            transform: translate(-50%, -50%);
                         }
                         
                         .media-thumbnail {
@@ -608,18 +737,75 @@ function getDuration(data){
                 }
             }
         }
+
+        .file-item{
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+            padding: 10px 0;
+
+            .icon{
+                width: 32px; height: 32px;
+                img{
+                    height: 100%;
+                }
+            }
+            .info{
+                height: 40px; border-bottom: 1px solid #ccc; flex-grow: 1; display: flex; justify-content: space-between;
+                .basic,.date{gap: 4px; display: flex; flex-direction: column; color: #ccc;}
+                .basic{
+                    .name{ color: #000;}
+                }
+            }
+        }
+
+        .link-item{
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+            padding: 10px 0;
+            
+
+            .icon{
+                width: 32px; height: 32px; position: relative; text-align: center;              
+                img{
+                    height: 100%; position: relative; z-index: 1;
+                }
+                .default{
+                    position: absolute; top: 0; left: 0; z-index: 0;
+                }
+                
+            }
+            .info{
+                height: 40px; border-bottom: 1px solid #ccc; flex-grow: 1; display: flex; justify-content: space-between;
+                .basic,.date{gap: 4px; display: flex; flex-direction: column; color: #ccc;}
+                .basic{
+                    .name{ color: #000; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+                }
+            }
+        }
     }
 }
 
-.user-item{
-    display: flex;
-    align-items: center;
-    margin-bottom: 12px;
-    gap: 10px;
-    cursor: pointer;
+.userList{
+    max-height: calc(100vh - 200px); overflow: auto;
+    .user-item{
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+        gap: 10px;
+        cursor: pointer;
 
-    &>img{
-        width: 32px; height: 32px;
+        &>img{
+            width: 32px; height: 32px; border-radius: 5px;
+        }
     }
+}
+
+:global(.custom-scroll-container){
+    padding: 0 20px;
+    box-sizing: border-box;    
 }
 </style>

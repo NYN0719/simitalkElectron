@@ -61,6 +61,12 @@ ipcMain.on("sessionHistory", (event, arg) => {
         case "getImages":
             getImages();
             break;
+        case "getFiles":
+            getFiles();
+            break;
+        case "getLinks":
+            getLinks();
+            break;
     }
 });
 
@@ -141,4 +147,43 @@ async function getImages() {
 
         searchWindow?.webContents.send("history-images", groupedData);
     })
+}
+
+async function getFiles() {
+    if (!sessionId) return;
+    const sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgType = 5 ORDER BY msgTime DESC`;
+
+    const db = await getDatabaseConnection();
+    db?.all(sql, [], (err, rows) => {
+        if (err) {
+            console.error("getFiles error:", err);
+            return;
+        }
+        searchWindow?.webContents.send("history-files", parseMsgContent(rows));
+    })
+}
+
+async function getLinks(){
+    if (!sessionId) return;
+    const sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgType = 70 ORDER BY msgTime DESC`;
+    const db = await getDatabaseConnection();
+    db?.all(sql, [], (err, rows) => {
+        if (err) {
+            console.error("getLinks error:", err);
+            return;
+        }
+        searchWindow?.webContents.send("history-links", parseMsgContent(rows));
+    })
+}
+
+
+function parseMsgContent(rows){
+    rows.forEach((item: any) => {
+        try {
+            item.msgContent = JSON.parse(item.msgContent);
+        } catch (e) {
+            console.error("getFiles error:", e);
+        }
+    })
+    return rows;
 }

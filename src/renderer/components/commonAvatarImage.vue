@@ -5,6 +5,7 @@
         class="avatar-image"
         alt=""
         draggable="false"
+        loading="lazy"
     />
 </template>
 
