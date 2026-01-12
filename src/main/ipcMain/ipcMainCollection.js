@@ -6,9 +6,41 @@ import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 import { getChatPreviewWindow } from './ipcMainChatPreview'
 import { userStore } from "../ipcMain/ipcMainUserStore";
 import { fileSliceDownloaderMap } from "../ipcMain/ipcMainFile";
+import windowManager from '../utils/windowManager.js'
+import { myWindow } from '../index'
+
 function notifyChatPreviewRenderer(methodName, data) {
   const chatWindow = getChatPreviewWindow();
   chatWindow?.webContents.send(methodName, data);
+}
+
+/**
+ * 专门用于收藏相关的通知
+ * 会发送到主窗口和所有收藏相关窗口（collect 窗口）
+ */
+function notifyCollectionRenderers(methodName, data) {
+  const delivered = new Set();
+  
+  // 发送到主窗口
+  try {
+    if (myWindow && !myWindow.isDestroyed()) {
+      myWindow.webContents.send(methodName, data);
+      delivered.add(myWindow.webContents.id);
+    }
+  } catch (e) {
+    console.error('notifyCollectionRenderers to myWindow failed', e);
+  }
+  
+  // 发送到所有 collect 窗口
+  try {
+    const collectWindow = windowManager.getWindow('collect-window');
+    if (collectWindow && !collectWindow.isDestroyed() && !delivered.has(collectWindow.webContents.id)) {
+      collectWindow.webContents.send(methodName, data);
+      delivered.add(collectWindow.webContents.id);
+    }
+  } catch (e) {
+    console.error('notifyCollectionRenderers to collect window failed', e);
+  }
 }
 const STATUS = {
   SILENCE: "silence",
@@ -162,7 +194,7 @@ ipcMain.on("startDownloadCollect", async (event, params) => {
           CollectionManager.updateCollectionById(collectId, {
             [updateStatusDbKey]: STATUS.PENDING,
           });
-          notifyRenderer("updateCollectData", {
+          notifyCollectionRenderers("updateCollectData", {
             collectId: collectId,
             [updateStatusDbKey]: STATUS.PENDING,
             progress: 1,
@@ -188,7 +220,7 @@ ipcMain.on("startDownloadCollect", async (event, params) => {
           CollectionManager.updateCollectionById(collectId, {
             [updateStatusDbKey]: STATUS.DOWNLOADING,
           });
-          notifyRenderer("updateCollectData", {
+          notifyCollectionRenderers("updateCollectData", {
             collectId: collectId,
             [updateStatusDbKey]: STATUS.DOWNLOADING,
           });
@@ -211,7 +243,7 @@ ipcMain.on("startDownloadCollect", async (event, params) => {
             chatContent: chatContent,
           });
         } else {
-          notifyRenderer("updateCollectData", {
+          notifyCollectionRenderers("updateCollectData", {
             collectId: collectId,
             [updateStatusDbKey]: STATUS.DOWNLOADING,
             progress: progress,
@@ -237,7 +269,7 @@ ipcMain.on("startDownloadCollect", async (event, params) => {
             collectId: collectId,
             chatContent: chatContent,
           });
-          notifyRenderer("updateCollectData", {
+          notifyCollectionRenderers("updateCollectData", {
             collectId: collectId,
             chatContent: JSON.stringify(chatContent),
           });
@@ -246,7 +278,7 @@ ipcMain.on("startDownloadCollect", async (event, params) => {
             [updateUrlDbKey]: finalFilePath,
             [updateStatusDbKey]: STATUS.COMPLETED,
           });
-          notifyRenderer("updateCollectData", {
+          notifyCollectionRenderers("updateCollectData", {
             collectId: collectId,
             [updateStatusDbKey]: STATUS.COMPLETED,
             [updateUrlDbKey]: finalFilePath,
@@ -273,7 +305,7 @@ ipcMain.on("startDownloadCollect", async (event, params) => {
           CollectionManager.updateCollectionById(collectId, {
             [updateStatusDbKey]: STATUS.SILENCE,
           });
-          notifyRenderer("updateCollectData", {
+          notifyCollectionRenderers("updateCollectData", {
             collectId: collectId,
             [updateStatusDbKey]: STATUS.SILENCE,
           });
@@ -313,7 +345,7 @@ ipcMain.on("pauseDownloadCollect", async (event, params) => {
         CollectionManager.updateCollectionById(collectId, {
           [updateStatusDbKey]: STATUS.PAUSED,
         });
-        notifyRenderer("updateCollectData", {
+        notifyCollectionRenderers("updateCollectData", {
           collectId: collectId,
           [updateStatusDbKey]: STATUS.PAUSED,
         });
@@ -339,7 +371,7 @@ ipcMain.on("pauseDownloadCollect", async (event, params) => {
       CollectionManager.updateCollectionById(collectId, {
         [updateStatusDbKey]: STATUS.SILENCE,
       });
-      notifyRenderer("updateCollectData", {
+      notifyCollectionRenderers("updateCollectData", {
         collectId: collectId,
         [updateStatusDbKey]: STATUS.SILENCE,
       });
