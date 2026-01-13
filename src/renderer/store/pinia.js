@@ -13,7 +13,7 @@ import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import { getState } from "@/store";
 import { getUserState, setUserState } from "@/store/userStore";
 import useI18nPath from "@/hook/useI18n";
-import { MESSAGE_TYPE, MESSAGE_TRANSLATE_STATUS } from "@/constants";
+import { MESSAGE_TYPE, MESSAGE_TRANSLATE_STATUS, PIN_MESSAGE_CONFIG, isSuccessCode } from "@/constants";
 import { useAsyncData } from "@/api";
 const { getI18nPath } = useI18nPath("message.renderer.store.pinia");
 import { updateChatMsgToTable } from "@/common/utils/ipcRender/ipcRenderChat";
@@ -68,6 +68,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const hasRevokePermission = ref(false) //当前会话的角色 0普通,1管理员,2群主
   const isGetChatListFinish = ref(true) // 获取聊天列表是否完成
   const systemNoticeConfig = ref({}); // 系统通知配置
+  const pinnedMessages = ref([]); // 置顶消息列表
   const unreadInfo = ref({
     unreadNewMsg: "", // 最新未读消息ID
     unreadNewMsgCount: 0, // 未读消息数量
@@ -125,9 +126,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
           sessionCallIds.value.add(ele.thirdID);
         }
       }
-      if (nowSession.value && ele.thirdID == nowSession.value.thirdID) {
-        setNowSession(ele);
-      }
+      // 注释掉这个自动更新 nowSession 的逻辑，避免重复调用 checkGroupPinMsg 接口
+      // 会话切换应该由用户操作触发，而不是由会话列表更新触发
+      // if (nowSession.value && ele.thirdID == nowSession.value.thirdID) {
+      //   setNowSession(ele);
+      // }
       // 最后点击时间大于sessionTime
       if (
         sessionListMap[ele.thirdID] &&
@@ -434,6 +437,27 @@ export const useChatStore = defineStore("SimiTalk", () => {
       // 通知主进程移除新消息sessionID从托盘状态
       ipcRenderer.send('remove-new-message-session', item.thirdID);
     }
+    
+    // 如果是群聊，调用 checkGroupPinMsg 接口
+    if (item.thirdType === 1 && item.thirdID) {
+      try {
+        const result = await useAsyncData('checkGroupPinMsg', {
+          groupId: item.thirdID
+        });
+        // 更新置顶消息列表
+        // 注意：resultCode 可能是字符串 "200" 或数字 200
+        if ((result?.resultCode === 200 || result?.resultCode === '200') && result?.content?.list) {
+          pinnedMessages.value = result.content.list;
+        } else {
+          pinnedMessages.value = [];
+        }
+      } catch (error) {
+        console.error('查询群聊置顶消息失败:', error);
+        pinnedMessages.value = [];
+      }
+    } else {
+      pinnedMessages.value = [];
+    }
   }
 
   function setNowGroup(item) {
@@ -596,7 +620,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     sessionName,
     locateMsgId,
   }) {
-    console.log("changeNowSession", thirdID, chartType, sessionPic, sessionName, locateMsgId)
     const existingSession = sessionList.value.some(
       (session) => session.thirdID === thirdID
     );
@@ -637,7 +660,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
       } catch (e) {
         console.log(e);
       }
-      console.log('userSessionSettiongs', JSON.stringify(userSessionSettiongs),thirdID,chartType,isTop);
 
       sessionItem = {
         thirdID: thirdID,
@@ -665,6 +687,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
       const nowGroup = await window.api.getGroupByGroupId(thirdID)
       setNowGroup(nowGroup);
       sessionItem.sessionName = nowGroup.groupName;
+      
+      // checkGroupPinMsg 接口已在 setNowSession 中调用，这里不需要重复调用
     }
 
     // sessionList.value.forEach((ele) => {
@@ -963,6 +987,55 @@ export const useChatStore = defineStore("SimiTalk", () => {
     }
     return isFriendNew==1;
   };
+  
+  // ========== 置顶消息相关公共函数 ==========
+  
+  /**
+   * 刷新置顶消息列表
+   * @param {number} groupId - 群组ID
+   */
+  const refreshPinnedMessages = async (groupId) => {
+    try {
+      const result = await useAsyncData('checkGroupPinMsg', { groupId });
+      
+      if (isSuccessCode(result?.resultCode) && result?.content?.list) {
+        pinnedMessages.value = result.content.list;
+      } else {
+        pinnedMessages.value = [];
+      }
+    } catch (error) {
+      console.error('刷新置顶消息列表失败:', error);
+      pinnedMessages.value = [];
+    }
+  };
+  
+  /**
+   * 添加置顶提示消息到聊天列表
+   * @param {string} action - 操作类型: 'pin' | 'unpin'
+   * @param {object} userInfo - 用户信息
+   * @param {number} thirdID - 会话ID
+   * @param {number} thirdType - 会话类型
+   */
+  const addPinTipMessage = (action, userInfo, thirdID, thirdType) => {
+    const tipMessage = {
+      clientMsgID: `${action}_tip_${Date.now()}`,
+      msgType: MESSAGE_TYPE.PIN_MESSAGE,
+      msgContent: action === 'pin' ? '你置顶了一条消息' : '你移除了一条置顶消息',
+      msgTime: Date.now(),
+      msgBelong: 0, // 自己发送
+      msgState: 2,
+      sessionID: thirdID,
+      chatType: thirdType,
+      senderID: userInfo.id,
+    };
+    
+    pushDataChat({
+      thirdID,
+      msgData: tipMessage,
+      isSelf: true
+    });
+  };
+  
   return {
     // State
     userInfo,
@@ -1003,6 +1076,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     isGetChatListFinish,
     isFriend,
     systemNoticeConfig,
+    pinnedMessages,
     // Actions
     setHasRevokePermission,
     setCheckSessionStatusId,
@@ -1070,5 +1144,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
     getNewMessageSessions,
     setIsFriend,
     getIsFriendFn,
+    // 置顶消息相关
+    refreshPinnedMessages,
+    addPinTipMessage,
   };
 });

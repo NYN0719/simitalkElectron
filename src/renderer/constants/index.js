@@ -97,6 +97,10 @@ const MESSAGE_TYPE = {
    */
   GROUPTRANSFER: 32,
   /**
+   * 置顶消息提示
+   */
+  PIN_MESSAGE: 33,
+  /**
    * 群主添加移除群管理员
    */
   BANADMIN: 50,
@@ -121,6 +125,16 @@ const MESSAGE_TYPE = {
    */
   USERMUTE: 27,
 };
+
+// 置顶消息配置
+const PIN_MESSAGE_CONFIG = {
+  MAX_COUNT: 5, // 最大置顶消息数量
+  REFRESH_DELAY: 500, // 刷新延迟时间（毫秒）
+};
+
+// 工具函数：判断接口返回是否成功
+const isSuccessCode = (code) => code === 200 || code === '200';
+
 const LOCALMESSAGE = {
   /**
    * 对方不是你的好友
@@ -178,4 +192,4 @@ const MESSAGE_TRANSLATE_STATUS = {
 // 消息最大长度
 const MESSAGE_MAX_LENGTH = 10922
 
-export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE, MESSAGE_TRANSLATE_STATUS, MESSAGE_MAX_LENGTH, PREVIEW_SOURCE, LOCALMESSAGE, PREVIEW_MODULE };
+export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE, MESSAGE_TRANSLATE_STATUS, MESSAGE_MAX_LENGTH, PREVIEW_SOURCE, LOCALMESSAGE, PREVIEW_MODULE, PIN_MESSAGE_CONFIG, isSuccessCode };
