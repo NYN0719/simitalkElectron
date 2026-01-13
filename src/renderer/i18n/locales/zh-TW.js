@@ -1,3 +1,4 @@
+
 export default {
   message: {
     main: {
@@ -1310,6 +1311,15 @@ export default {
           insert: "進入聊天",
         },
         MediaPreview: {
+          next: "下壹張",
+          prev: "上壹張",
+          showAllMedia: '預覽',
+          scaleToOriginal: '查看原始比例',
+          zoomOut: "縮小",
+          zoomIn: "放大",
+          rotateLeft: "向左旋轉",
+          rotateRight: "向右旋轉",
+          save: "保存",
           alreadyFirst: "已是第一張",
           alreadyLast: "已是最後一張",
           viewBigImage: "查看原圖",

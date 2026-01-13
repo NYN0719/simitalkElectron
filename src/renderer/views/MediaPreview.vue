@@ -5,28 +5,26 @@
       <!-- 仅仅预览的模块，不支持其他功能 -->
       <div class="toolbar-left" v-if="moduleName === 'preview'">
         <template v-if="mediaType === 'image'">
-          <el-icon @click="zoomOut"><ZoomOut /></el-icon>
-          <el-icon @click="zoomIn"><ZoomIn /></el-icon>
-          <el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon>
-          <el-icon @click="rotateLeft"><RefreshLeft /></el-icon>
-          <el-icon @click="rotateRight"><RefreshRight /></el-icon>
+          <div class="nav-item" :data-title="getI18nPath('zoomOut')"><el-icon @click="zoomOut"><ZoomOut /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('zoomIn')"><el-icon @click="zoomIn"><ZoomIn /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('scaleToOriginal')"><el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('rotateLeft')"><el-icon @click="rotateLeft"><RefreshLeft /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('rotateRight')"><el-icon @click="rotateRight"><RefreshRight /></el-icon></div>
         </template>
       </div>
       <div class="toolbar-left" v-else>
-        <el-icon @click="prevMedia"><Back /></el-icon>
-        <el-icon @click="nextMedia"><Right /></el-icon>
-        <el-icon @click="showAllMedia" :class="{ 'active-menu': isShowExpand }"
-          ><Menu
-        /></el-icon>
+        <div class="nav-item" :data-title="getI18nPath('prev')"><el-icon @click="prevMedia"><Back /></el-icon></div>
+        <div class="nav-item" :data-title="getI18nPath('next')"><el-icon @click="nextMedia"><Right /></el-icon></div>
+        <div class="nav-item" :data-title="getI18nPath('showAllMedia')"><el-icon @click="showAllMedia" :class="{ 'active-menu': isShowExpand }"><Menu /></el-icon></div>
         <el-divider direction="vertical" :style="{ borderColor: '#ccc' }" />
         <template v-if="mediaType === 'image'">
-          <el-icon @click="zoomOut"><ZoomOut /></el-icon>
-          <el-icon @click="zoomIn"><ZoomIn /></el-icon>
-          <el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon>
-          <el-icon @click="rotateLeft"><RefreshLeft /></el-icon>
-          <el-icon @click="rotateRight"><RefreshRight /></el-icon>
+          <div class="nav-item" :data-title="getI18nPath('zoomOut')"><el-icon @click="zoomOut"><ZoomOut /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('zoomIn')"><el-icon @click="zoomIn"><ZoomIn /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('scaleToOriginal')"><el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('rotateLeft')"><el-icon @click="rotateLeft"><RefreshLeft /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('rotateRight')"><el-icon @click="rotateRight"><RefreshRight /></el-icon></div>
         </template>
-        <el-icon @click="saveMedia"><Download /></el-icon>
+        <div class="nav-item" :data-title="getI18nPath('save')"><el-icon @click="saveMedia"><Download /></el-icon></div>
         <el-button type="primary" plain class="view-big-image" size="small"  v-if="showBigImage" @click="downLoadBigImage">{{getI18nPath('viewBigImage')}}</el-button>
       </div>
     </div>
@@ -41,6 +39,7 @@
           v-if="mediaType === 'image'"
           :src="mediaUrl"
           class="preview-media preview-image"
+          @load="onImageLoaded"
           @error="onImageError"
           :style="imageStyle"
           @mousedown="startDrag"
@@ -275,8 +274,6 @@ const selectMedia = (index) => {
   currentIndex.value = index;
   updateCurrentMedia();
 };
-
-// 更新图片样式
 const updateImageStyle = () => {
   // 根据缩放级别和拖拽状态设置不同的鼠标样式
   let cursorStyle = "zoom-in"; // 默认为放大镜
@@ -445,11 +442,9 @@ const handleWheel = (e) => {
     position.value.x -= rect.width * scaleFactor * centerOffsetX;
     position.value.y -= rect.height * scaleFactor * centerOffsetY;
   }
-  // 更新图片样式
   updateImageStyle();
-};
+};  
 
-// 媒体导航
 const prevMedia = () => {
   if (currentIndex.value === 0) {
     createMessage(getI18nPath("alreadyFirst"));
@@ -868,6 +863,7 @@ onMounted(async () => {
       -webkit-app-region: no-drag;
       &:hover {
         background: rgb(213, 213, 213);
+        padding: 0 10px;
       }
 
       &:active {
@@ -878,6 +874,44 @@ onMounted(async () => {
       color: rgb(0, 153, 255) !important;
     }
    
+    .nav-item {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      padding: 4px;
+      margin-right: 8px;
+      -webkit-app-region: no-drag;
+    }
+    /* custom mouse hint like draggableRegion */
+    .nav-item::after {
+      content: attr(data-title);
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.85);
+      color: #fff;
+      padding: 6px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.06s ease, transform 0.06s ease;
+      transform-origin: center top;
+      z-index: 9999;
+    }
+    .nav-item:hover::after {
+      opacity: 1;
+      transform: translateX(-50%);
+    }
+    .nav-item:hover::before {
+      opacity: 1;
+    }
     
     .view-big-image{
       -webkit-app-region: no-drag;

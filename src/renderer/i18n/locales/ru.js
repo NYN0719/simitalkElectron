@@ -1300,6 +1300,18 @@ export default {
           insert: 'Войти в чат'
         },
         MediaPreview: {
+          next: 'Следующее',
+          prev: 'Предыдущее',
+          showAllMedia: 'Предпросмотр',
+          scaleToOriginal: 'Оригинальный размер',
+          scaleToFit: 'Подогнать по размеру',
+          rotateClockwise: 'Повернуть по часовой стрелке',
+          rotateCounterclockwise: 'Повернуть против часовой стрелки',
+          zoomOut: 'Уменьшить',
+          zoomIn: 'Увеличить',
+          rotateLeft: 'Повернуть налево',
+          rotateRight: 'Повернуть направо',
+          save: 'Сохранить',
           alreadyFirst: 'Уже первое',
           alreadyLast: 'Уже последнее',
           viewBigImage: 'Просмотр оригинала',
