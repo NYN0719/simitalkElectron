@@ -79,7 +79,11 @@ ipcMain.on("sessionHistory", (event, arg) => {
 
 async function getSearchResult(data) {
     if (!sessionId) return;
-    const sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime < ${data.msgTime || Date.now()} ORDER BY msgTime DESC LIMIT 5`;
+    let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime < ${data.msgTime || Date.now()}`;
+    if (data.keyword) {
+        sql += ` AND msgContent LIKE '%${data.keyword}%'`;
+    }
+    sql += ` ORDER BY msgTime DESC LIMIT 5`;
     console.log('sql', sql)
     const db = await getDatabaseConnection();
     db?.all(sql, [], (err, rows) => {
@@ -93,7 +97,11 @@ async function getSearchResult(data) {
 
 async function getDateList(data){
     if (!sessionId) return;
-    const sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime > ${data.start} AND msgTime < ${data.end} ORDER BY msgTime ASC`;
+    let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime > ${data.start} AND msgTime < ${data.end}`;
+    if (data.keyword) {
+        sql += ` AND msgContent LIKE '%${data.keyword}%'`;
+    }
+    sql += ` ORDER BY msgTime ASC`;
     console.log(sql);
     const db = await getDatabaseConnection();
     db?.all(sql, [], (err, rows) => {
@@ -140,10 +148,14 @@ async function getActiveDays() {
     })
 }
 
-async function getImages() {
+async function getImages(data: any = {}) {
     if (!sessionId) return;
     // 添加月份字段并按时间倒序排序
-    const sql = `SELECT *, strftime('%Y-%m', msgTime/1000, 'unixepoch', 'localtime') as month FROM ${tableName} WHERE sessionID = ${sessionId} AND (msgType = 1 OR msgType = 13) ORDER BY msgTime DESC`;
+    let sql = `SELECT *, strftime('%Y-%m', msgTime/1000, 'unixepoch', 'localtime') as month FROM ${tableName} WHERE sessionID = ${sessionId} AND (msgType = 1 OR msgType = 13)`;
+    if (data.keyword) {
+        sql += ` AND msgContent LIKE '%${data.keyword}%'`;
+    }
+    sql += ` ORDER BY msgTime DESC`;
     const db = await getDatabaseConnection();
     db?.all(sql, [], (err, rows) => {
         if (err) {
@@ -174,9 +186,13 @@ async function getImages() {
     })
 }
 
-async function getFiles() {
+async function getFiles(data: any = {}) {
     if (!sessionId) return;
-    const sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgType = 5 ORDER BY msgTime DESC`;
+    let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgType = 5`;
+    if (data.keyword) {
+        sql += ` AND msgContent LIKE '%${data.keyword}%'`;
+    }
+    sql += ` ORDER BY msgTime DESC`;
 
     const db = await getDatabaseConnection();
     db?.all(sql, [], (err, rows) => {
@@ -188,9 +204,13 @@ async function getFiles() {
     })
 }
 
-async function getLinks(){
+async function getLinks(data: any = {}){
     if (!sessionId) return;
-    const sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgType = 70 ORDER BY msgTime DESC`;
+    let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgType = 70`;
+    if (data.keyword) {
+        sql += ` AND msgContent LIKE '%${data.keyword}%'`;
+    }
+    sql += ` ORDER BY msgTime DESC`;
     const db = await getDatabaseConnection();
     db?.all(sql, [], (err, rows) => {
         if (err) {
@@ -203,11 +223,15 @@ async function getLinks(){
 
 async function getUserData(data){
     if (!sessionId) return;
-    const sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND senderID = ${data.userId} ORDER BY msgTime DESC`;
+    let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND senderID = ${data.userId}`;
+    if (data.keyword) {
+        sql += ` AND msgContent LIKE '%${data.keyword}%'`;
+    }
+    sql += ` ORDER BY msgTime DESC`;
     const db = await getDatabaseConnection();
     db?.all(sql, [], (err, rows) => {
         if (err) {
-            console.error("getLinks error:", err);
+            console.error("getUserData error:", err);
             return;
         }
         searchWindow?.webContents.send("history-user", rows);

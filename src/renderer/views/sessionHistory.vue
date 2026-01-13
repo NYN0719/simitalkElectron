@@ -12,7 +12,7 @@
                 class="search-input"
                 placeholder="搜索"
                 clearable
-                @keyup.enter="search"
+                @input="search"
             >
                 <template #prefix>
                     <div class="prefix-container">
@@ -95,7 +95,7 @@
         </div>
 
         <!-- 搜索结果列表 -->
-        <div class="result-list">
+        <div id="historyList" class="result-list">
             <CustomScrollContainer
                 thumbColor="#a9a9a9"
                 :scroll-buttons="true"
@@ -189,6 +189,7 @@ import authBadge from "@/components/authBadge.vue";
 import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
 import { getUserInfo } from "@/store";
 import HistoryList from "../components/chatItemDisplay/historyList.vue";
+import { searchAndHighlight } from "@/common/utils";
 
 const emptyImage = new URL('@/assets/images/emptyImg.png', import.meta.url).href;
 const emptyVideo = new URL('@/assets/images/emptyVideo.png', import.meta.url).href;
@@ -297,6 +298,19 @@ onMounted(async () => {
     // getImages();
 });
 
+watch([resultList,files,medias,links,userData,dateList], (newVal, oldVal) => {
+    if(newVal.length){
+        nextTick(() => {
+            setTimeout(() => {
+                searchAndHighlight(searchText.value,document.getElementById("historyList"),(node)=>{
+                    return node.classList.contains("msgTime")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
+                });
+            }, 200);
+            
+        })
+    }
+})
+
 const groupedUserList = computed(() => {
     if (!Array.isArray(groupUserList.value)) return [];
     const grouped = groupUserList.value.reduce((groups, user) => {
@@ -361,7 +375,8 @@ function getCommonList(){
     ipcRenderer.send("sessionHistory", {
         method: "getSearchResult",
         data:{
-            msgTime: resultList.value.length>0?resultList.value[resultList.value.length - 1].msgTime : Date.now()
+            msgTime: resultList.value.length>0?resultList.value[resultList.value.length - 1].msgTime : Date.now(),
+            keyword: searchText.value || ''
         }
     });
 }
@@ -451,8 +466,40 @@ function clearSelectedType() {
 }
 
 function search() {
-    if (!searchText.value) return;
-    // TODO: 实现搜索逻辑
+    // 清空现有结果
+    resultList.value = [];
+    files.value = [];
+    medias.value = [];
+    links.value = [];
+    dateList.value = [];
+    userData.value = [];
+    
+    // 根据当前选中的类型重新查询
+    if (!selectedType.value) {
+        getCommonList();
+    } else {
+        switch(selectedType.value.key){
+            case "file":
+                getFiles();
+                break;
+            case "media":
+                getImages();
+                break;
+            case "link":
+                getLinks();
+                break;
+            case "date":
+                // 日期类型需要先选择日期
+                break;
+            case "member":
+                // 群成员类型需要先选择成员
+                break;
+            default:
+                getCommonList();
+                break;
+        }
+    }
+    
 }
 
 function formatDate(timestamp) {
@@ -490,7 +537,8 @@ function getDateList({start,end,type}){
         data:{
             start,
             end,
-            type
+            type,
+            keyword: searchText.value || ''
         }
     })
 }
@@ -518,7 +566,7 @@ function getImages(){
     ipcRenderer.send("sessionHistory", {
         method: "getImages",
         data:{
-            
+            keyword: searchText.value || ''
         }
     })
 }
@@ -527,7 +575,7 @@ function getFiles(){
     ipcRenderer.send("sessionHistory", {
         method: "getFiles",
         data:{
-            
+            keyword: searchText.value || ''
         }
     })
 }
@@ -536,17 +584,21 @@ function getLinks(){
     ipcRenderer.send("sessionHistory", {
         method: "getLinks",
         data:{
-            
+            keyword: searchText.value || ''
         }
     })
 }
 
+const selectedUserId = ref(null);
+
 function getUserData(user){
     selectedType.value = tabs.find(item=> item.key === 'member');
+    selectedUserId.value = user.userId;
     ipcRenderer.send("sessionHistory", {
         method: "getUserData",
         data:{
-            userId: user.userId
+            userId: user.userId,
+            keyword: searchText.value || ''
         }
     })
 }
