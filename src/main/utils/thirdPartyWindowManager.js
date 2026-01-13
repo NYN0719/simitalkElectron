@@ -72,7 +72,6 @@ class ThirdPartyWindowManager {
       const windowOptions = this.getWindowOptions("community");
       const mode = await this.getCommunityMode();
       const url = await this.buildCommunityUrl(mode, options);
-      console.log("222222options URL:", options);
       windowManager.preloadWindow(windowKey, windowOptions, "", {}, url, { count,needLazyShow:options.openPersonalCenter || false });
     } catch (error) {
       console.warn("预加载社区窗口失败:", error);
