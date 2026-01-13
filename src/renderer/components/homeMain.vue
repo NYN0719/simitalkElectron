@@ -1909,7 +1909,7 @@ const handleAddFriend = () => {
               </div>
             </div>
             <template #content>
-              <div class="notice" style="margin-bottom: 10px">
+              <div class="notice"  style="margin-bottom: 10px;">
                 <div
                   v-for="(item, index) in groupLog"
                   :key="index"
@@ -2977,10 +2977,12 @@ const handleAddFriend = () => {
   border-radius: 4px;
   width: 300px;
   max-height: 300px;
-  overflow-y: scroll;
+  overflow-y: auto;
   app-region: no-drag;
   cursor: pointer;
-
+  :deep::-webkit-scrollbar {
+    width: 8px; /* 滚动条宽度 */
+  }
   div {
     display: flex;
     padding: 8px 12px;
