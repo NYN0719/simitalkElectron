@@ -3,6 +3,7 @@ import windowManager from "../utils/windowManager";
 import sessionManager from "../SQLite/sessionManager";
 import { getDatabaseConnection } from "../SQLite/SQLiteUtils";
 import groupUserManager from "../SQLite/groupUserManager";
+import { pinyin } from "pinyin-pro";
 
 const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development";
 
@@ -50,33 +51,35 @@ ipcMain.on("sessionHistory", (event, arg) => {
             getSessionInfo();
             break;
         case "getSearchResult":
-            getSearchResult(arg);
+            getSearchResult(arg.data || {});
             break;
         case "getGroupUserList":
-            getGroupUserList();
+            getGroupUserList(arg.data);
             break;
         case "getActiveDays":
-            getActiveDays();
+            getActiveDays(arg.data);
             break;
         case "getImages":
-            getImages();
+            getImages(arg.data);
             break;
         case "getFiles":
-            getFiles();
+            getFiles(arg.data);
             break;
         case "getLinks":
-            getLinks();
+            getLinks(arg.data);
+            break;
+        case "getDateList":
+            getDateList(arg.data);
+            break;
+        case "getUserData":
+            getUserData(arg.data);
             break;
     }
 });
 
 async function getSearchResult(data) {
     if (!sessionId) return;
-    getAllChats(data);
-}
-
-async function getAllChats(data) {
-    const sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime < ${data.msgTime || Date.now()} limit 5`;
+    const sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime < ${data.msgTime || Date.now()} ORDER BY msgTime DESC LIMIT 5`;
     console.log('sql', sql)
     const db = await getDatabaseConnection();
     db?.all(sql, [], (err, rows) => {
@@ -85,6 +88,23 @@ async function getAllChats(data) {
             return;
         }
         searchWindow?.webContents.send("search-result", rows);
+    })
+}
+
+async function getDateList(data){
+    if (!sessionId) return;
+    const sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime > ${data.start} AND msgTime < ${data.end} ORDER BY msgTime ASC`;
+    console.log(sql);
+    const db = await getDatabaseConnection();
+    db?.all(sql, [], (err, rows) => {
+        if (err) {
+            console.error("getDateList error:", err);
+            return;
+        }
+        searchWindow?.webContents.send("history-day", {
+            rows,
+            type: data.type
+        });
     })
 }
 
@@ -101,6 +121,9 @@ async function getSessionInfo() {
 async function getGroupUserList() {
     if (!sessionId) return;
     const userList = await groupUserManager.getGroupAllUsersByGroupId(sessionId)
+    userList.forEach((item: any) => {
+        item.groupType = pinyin(item.userMarkName || item.userNick)[0].toUpperCase();
+    });
     searchWindow?.webContents.send("group-user-list", userList);
 }
 
@@ -113,7 +136,7 @@ async function getActiveDays() {
             console.error("getActiveDays error:", err);
             return;
         }
-        searchWindow?.webContents.send("active-days", rows.map((item: any) => item.activeDate));
+        searchWindow?.webContents.send("active-days", rows.map((item: any) => item.activeDate).sort((a: string, b: string) => a.localeCompare(b)));
     })
 }
 
@@ -139,6 +162,8 @@ async function getImages() {
             }
             monthMap.get(month)?.push(row);
         });
+
+        rows = parseMsgContent(rows);
 
         // 转换为数组格式，保持月份倒序
         monthMap.forEach((items, month) => {
@@ -173,6 +198,19 @@ async function getLinks(){
             return;
         }
         searchWindow?.webContents.send("history-links", parseMsgContent(rows));
+    })
+}
+
+async function getUserData(data){
+    if (!sessionId) return;
+    const sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND senderID = ${data.userId} ORDER BY msgTime DESC`;
+    const db = await getDatabaseConnection();
+    db?.all(sql, [], (err, rows) => {
+        if (err) {
+            console.error("getLinks error:", err);
+            return;
+        }
+        searchWindow?.webContents.send("history-user", rows);
     })
 }
 

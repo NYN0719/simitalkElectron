@@ -2,7 +2,7 @@
     <div class="session-history-container">
         <!-- 头部标题 -->
         <div class="header">
-            <div class="title">{{ sessionName }}的聊天记录({{ resultCount }})</div>
+            <div class="title">{{ sessionName.substring(0,20) }}<span v-if="sessionName.length>20">...</span> 的聊天记录({{ resultCount }})</div>
         </div>
 
         <!-- 搜索框 -->
@@ -45,6 +45,7 @@
                     v-if="tab.key === 'date'" 
                     trigger="click"
                     :width="290"
+                    :visible="calendarVisible"
                 >
                     <template #reference>
                         <span @click.prevent.stop="getActiveDays">{{ tab.label }}</span>
@@ -61,23 +62,31 @@
                     placement="bottom-end"
                 >
                     <template #reference>
-                        <span @click.prevent.stop="getGroupUserList">{{ tab.label }}</span>
+                        <span @click.prevent.stop="">{{ tab.label }}</span>
                     </template>
                     <div class="userList">
-                        <div class="user-item" v-for="user in groupUserList" :key="user.userId">
-                            <CommonAvatar :url="user.avatar" :name="`user-${user.userId}`" class="avatar" />
-                            <div>
-                                <authBadge 
-                                    :nickname="user.markName || user.nickName || user.userNick"
-                                    :user-id="user.userId"
-                                    type="user"
-                                    :border-radius="4"
-                                    custom-padding="1px 2px"
-                                    :icon-size="12"
-                                    class="chat-item-auth-badge"
-                                />
-                                <div>ID:{{ user.userName }}</div>
+                        <div class="group-item" v-for="group in groupedUserList" :key="group.groupType">
+                            <div class="groupType">
+                                {{ group.groupType }}
                             </div>
+                            <div class="user-item" v-for="user in group.groups" @click="getUserData(user)">
+                                <CommonAvatar :url="user.avatar" :name="`user-${user.userId}`" class="avatar" />
+                                <div>
+                                    <div class="userNick">
+                                        <authBadge 
+                                            :nickname="user.markName || user.nickName || user.userNick"
+                                            :user-id="user.userId"
+                                            type="user"
+                                            :border-radius="4"
+                                            custom-padding="1px 2px"
+                                            :icon-size="12"
+                                            class="chat-item-auth-badge"
+                                        />
+                                    </div>
+                                    <div>ID:{{ user.userName }}</div>
+                                </div>
+                            </div>
+                            
                         </div>
                     </div>
                 </el-popover>
@@ -88,39 +97,13 @@
         <!-- 搜索结果列表 -->
         <div class="result-list">
             <CustomScrollContainer
-                thumbColor="#ccc"
+                thumbColor="#a9a9a9"
                 :scroll-buttons="true"
                 @scroll-to-bottom="onScrollToBottom"
+                @scroll-to-top="onScrollToTop"
             >
-                <div v-if="!selectedType" ref="commonList">
-                <div
-                    v-for="(item, index) in resultList"
-                    :key="index"
-                    class="result-item"
-                >
-                    <CommonAvatar :url="item.avatar" :name="`user-${item.senderID}`" class="avatar" />
-                    <div class="content">
-                        
-                        <TextNode v-if="item.msgType === MESSAGE_TYPE.TEXT" :chatItem="item" />
-                        <ImageNode v-else-if="item.msgType === MESSAGE_TYPE.IMAGE" :chatItem="item" />
-                        <VideoNode v-else-if="item.msgType === MESSAGE_TYPE.VIDEO" :chatItem="item" />
-                        <FileNode v-else-if="item.msgType === MESSAGE_TYPE.FILE" :chatItem="item" />
-                        <VoiceNode v-else-if="item.msgType === MESSAGE_TYPE.VOICE" :chatItem="item" />
-                        <CardNode v-else-if="item.msgType === MESSAGE_TYPE.CARD" :chatItem="item" />
-                        <ArticleNode v-else-if="item.msgType === MESSAGE_TYPE.ARTICLE" :chatItem="item" />
-                        <ForwardNode v-else-if="item.msgType === MESSAGE_TYPE.FORWARD" :chatItem="item" />
-                        <QuoteNode v-else-if="item.msgType === MESSAGE_TYPE.QUOTE" :chatItem="item" />
-                        <CallNode v-else-if="item.msgType === MESSAGE_TYPE.VOICECALL" :chatItem="item" />
-                        <div v-else class="unsupported-message-type">
-                            {{ getI18nPath('noSupportMsgView') }} ({{ item.msgType }})
-                        </div>
-                                        
-                    </div>
-                    <div class="right-section">
-                        <div class="date">{{ formatDate(item.msgTime) }}</div>
-                        <div class="locate-btn" @click="locateToChat(item)">定位到聊天位置</div>
-                    </div>
-                </div>
+            <div v-if="!selectedType" ref="commonList">
+                <HistoryList :data="resultList" />
             </div>
             
             <div v-else-if="selectedType.key === 'file'">
@@ -131,11 +114,11 @@
                     <div class="info">
                         <div class="basic">
                             <div class="name">{{ item.msgContent.fileName }}</div>
-                            <div class="size">{{ item.senderID }}</div>
+                            <div class="userName">{{ getUserName(item.senderID) }}</div>
                         </div>
                         <div class="date">
-                            <span>{{ formatDate(item.msgTime) }}</span>
-                            <span>{{ item.msgContent.fileSize }}</span>
+                            <span class="time">{{ formatDate(item.msgTime) }}</span>
+                            <span class="fileSize">{{ item.msgContent.fileSize }}</span>
                         </div>
                     </div>
 
@@ -147,7 +130,7 @@
                     <div class="date-label">{{ item.month }}</div>
                     <div class="media-grid">
                         <!-- 媒体项 -->
-                        <div class="media-item" v-for="(mediaItem, index) in item.items" :key="index">
+                        <div class="media-item" v-for="(mediaItem, index) in item.items" :key="index" @click="showMedia(mediaItem)">
                             <img v-if="mediaItem.fileUrl" :src="`file://${mediaItem.fileUrl}`" />
                             <img class="emptyImage" v-else :src="mediaItem.msgType === MESSAGE_TYPE.VIDEO ? emptyVideo : emptyImage" />
                             <div class="media-thumbnail" v-if="mediaItem.msgType === MESSAGE_TYPE.VIDEO">
@@ -156,7 +139,7 @@
                                     <svg class="video-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M17 10.5V7C17 6.44772 16.5523 6 16 6H4C3.44772 6 3 6.44772 3 7V17C3 17.5523 3.44772 18 4 18H16C16.5523 18 17 17.5523 17 17V13.5L21 16.5V7.5L17 10.5Z" fill="currentColor"/>
                                     </svg>
-                                    <span class="duration">{{getDuration(mediaItem)}}</span>
+                                    <!-- <span class="duration">{{getDuration(mediaItem)}}</span> -->
                                 </div>
                             </div>
                         </div>
@@ -173,7 +156,7 @@
                     <div class="info">
                         <div class="basic">
                             <div class="name">{{ item.msgContent.name }}</div>
-                            <div class="size">{{ item.senderID }}</div>
+                            <div class="user">{{ getUserName(item.senderID) }}</div>
                         </div>
                         <div class="date">
                             <span>{{ formatDate(item.msgTime) }}</span>
@@ -181,33 +164,31 @@
                     </div>
                 </div>
             </div>
+            <div v-else-if="selectedType.key === 'date'" class="dateListContain">
+                <div class="dateDisplay">日期: {{ displayDate }}</div>
+                <HistoryList :data="dateList" />         
+            </div>
+            <div v-else-if="selectedType.key === 'member'">
+                <HistoryList :data="userData" />
+            </div>
         </CustomScrollContainer>
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted,watch } from "vue";
+import { ref, onMounted,watch, computed,nextTick } from "vue";
 import { dayjs } from "element-plus";
 import CustomScrollContainer from "@/components/customScrollContainer.vue";
 import { Grid, Close } from "@element-plus/icons-vue";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
 import CalendarPicker from "@/components/calendarPicker.vue";
-import TextNode from "@/components/chatItemDisplay/textNode.vue";
-import ImageNode from "@/components/chatItemDisplay/imageNode.vue";
-import VideoNode from "@/components/chatItemDisplay/videoNode.vue";
-import FileNode from "@/components/chatItemDisplay/fileNode.vue";
-import VoiceNode from "@/components/chatItemDisplay/voiceNode.vue";
-import CardNode from "@/components/chatItemDisplay/cardNode.vue";
-import ArticleNode from "@/components/chatItemDisplay/articleNode.vue";
-import ForwardNode from "@/components/chatItemDisplay/forwardNode.vue";
-import QuoteNode from "@/components/chatItemDisplay/quoteNode.vue";
-import CallNode from "@/components/chatItemDisplay/callNode.vue";
-import { MESSAGE_TYPE } from "@/constants";
+import { MESSAGE_TYPE,PREVIEW_SOURCE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
-import { nextTick } from "process";
 import authBadge from "@/components/authBadge.vue";
 import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
+import { getUserInfo } from "@/store";
+import HistoryList from "../components/chatItemDisplay/historyList.vue";
 
 const emptyImage = new URL('@/assets/images/emptyImg.png', import.meta.url).href;
 const emptyVideo = new URL('@/assets/images/emptyVideo.png', import.meta.url).href;
@@ -215,16 +196,21 @@ const emptyVideo = new URL('@/assets/images/emptyVideo.png', import.meta.url).hr
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 
+const userInfo = ref({});
 const searchText = ref('');
 const activeTab = ref('');
 const selectedType = ref(null);
 const sessionName = ref('');
 const resultCount = ref(0);
-const groupUserList = ref(0);
+const groupUserList = ref([]);
 const activeDates = ref([]);
 const medias = ref([]);
 const files = ref([]);
 const links = ref([]);
+const dateList = ref([]);
+const calendarVisible = ref(false);
+const displayDate = ref('');
+const userData = ref([]);
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -237,7 +223,9 @@ const tabs = [
 // 示例数据
 const resultList = ref([]);
 
-onMounted(() => {
+onMounted(async () => {
+    userInfo.value = await getUserInfo();
+    console.log(userInfo.value)
 
     ipcRenderer.send("sessionHistory", {
         method: "getSessionInfo",
@@ -254,7 +242,7 @@ onMounted(() => {
     });
 
     ipcRenderer.on("group-user-list", (e, data) => {
-        console.log(data)
+        console.log('user-list',data)
         groupUserList.value = data;
     })
 
@@ -286,12 +274,84 @@ onMounted(() => {
         links.value = data || [];
     })
 
+    ipcRenderer.on("history-day", (e, data) => {
+        console.log('dates',data)
+        if(data.type === "before"){
+            dateList.value = [...data.rows, ...dateList.value] || [];
+        }else{
+            dateList.value = [...dateList.value, ...data.rows] || [];
+        }
+        nextTick(()=>{
+            addDateObserver();
+        })
+    })
+
+    ipcRenderer.on("history-user", (e, data) => {
+        console.log('user',data)
+        userData.value = data || [];
+    })
+
+    getGroupUserList();
     getCommonList();
-    // getGroupUserList();
     // getActiveDays();
     // getImages();
-    
 });
+
+const groupedUserList = computed(() => {
+    if (!Array.isArray(groupUserList.value)) return [];
+    const grouped = groupUserList.value.reduce((groups, user) => {
+        let key;
+        if (user.isGroupMaster) {
+            key = '群主';
+        } else if (user.isDeputyGroupMaster) {
+            key = '管理员';
+        } else {
+            key = user.groupType || '未分组';
+        }
+        if (!groups[key]) {
+            groups[key] = [];
+        }
+        groups[key].push(user);
+        return groups;
+    }, {});
+    
+    // 定义排序优先级：群主 > 管理员 > 其他
+    const priorityOrder = ['群主', '管理员'];
+    const data = Object.keys(grouped)
+        .sort((a, b) => {
+            const aIndex = priorityOrder.indexOf(a);
+            const bIndex = priorityOrder.indexOf(b);
+            if (aIndex !== -1 && bIndex !== -1) {
+                return aIndex - bIndex;
+            }
+            if (aIndex !== -1) return -1;
+            if (bIndex !== -1) return 1;
+            return a.localeCompare(b);
+        })
+        .map(key => ({
+            groupType: key,
+            groups: grouped[key]
+        }));
+    return data;
+});
+
+let current = null
+const observer = new IntersectionObserver((entries) => {
+    const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+    if (visible[0] && visible[0].target !== current) {
+        current = visible[0].target
+        displayDate.value = visible[0].target.textContent
+    }
+}, {
+    root: document.querySelector('.result-list'),
+    threshold: 0.5
+})
+
+function addDateObserver(){
+    const items = document.querySelectorAll('.date-item .date')
+    items.forEach(item => observer.observe(item))
+
+}
 
 function handleBottom(){
     console.log("bottom")
@@ -321,6 +381,9 @@ function handleTabClick(tab) {
             case "file":
                 getFiles();
                 break;
+            case "media":
+                getImages();
+                break;
             case "link":
                 getLinks();
                 break;
@@ -331,7 +394,7 @@ function handleTabClick(tab) {
 }
 
 function onScrollToBottom() {
-    switch(selectedType.value){
+    switch(selectedType.value?selectedType.value.key:null){
         case null:
             getCommonList();
             break;
@@ -340,6 +403,42 @@ function onScrollToBottom() {
             break;
         case "link":
             getLinks();
+            break;
+        case "date":
+
+            const last = dateList.value[dateList.value.length - 1];
+            const day = dayjs(last.msgTime).format('YYYY-MM-DD');
+            const index = activeDates.value.findIndex(item => item === day);
+            if(index === activeDates.value.length-1){
+                return;
+            }
+            const nextDay = activeDates.value[index+1];
+            getDateList({
+                start: dayjs(nextDay).startOf('day').valueOf(),
+                end: dayjs(nextDay).endOf('day').valueOf(),
+                type: 'after'
+            });
+            break;
+        default:
+            break;
+    }
+}
+
+function onScrollToTop(){
+    switch(selectedType.value.key){
+        case "date":
+            const first = dateList.value[0];
+            const day = dayjs(first.msgTime).format('YYYY-MM-DD');
+            const index = activeDates.value.findIndex(item => item === day);
+            if(index === 0){
+                return;
+            }
+            const beforeDay = activeDates.value[index-1];
+            getDateList({
+                start: dayjs(beforeDay).startOf('day').valueOf(),
+                end: dayjs(beforeDay).endOf('day').valueOf(),
+                type: 'before'
+            });
             break;
         default:
             break;
@@ -361,7 +460,6 @@ function formatDate(timestamp) {
 }
 
 function locateToChat(item) {
-    console.log(item);
     ipcRenderer.send("notifyMainWindow", {
         method: "changeNowSession",
         focus: true,
@@ -376,8 +474,25 @@ function locateToChat(item) {
 
 function handleDateClick(dateInfo) {
     console.log('Selected date:', dateInfo);
-    // TODO: 实现日期筛选逻辑
-    // dateInfo 包含: { date, year, month, day }
+    calendarVisible.value = false;
+    selectedType.value = tabs.find(item=> item.key === 'date');
+    dateList.value = [];
+    getDateList({
+        start: dayjs(dateInfo.date).startOf('day').valueOf(),
+        end: dayjs(dateInfo.date).endOf('day').valueOf(),
+        type: 'after'
+    })
+}
+
+function getDateList({start,end,type}){
+    ipcRenderer.send("sessionHistory", {
+        method: "getDateList",
+        data:{
+            start,
+            end,
+            type
+        }
+    })
 }
 
 function getGroupUserList(){
@@ -390,6 +505,7 @@ function getGroupUserList(){
 }
 
 function getActiveDays(){
+    calendarVisible.value = true;
     ipcRenderer.send("sessionHistory", {
         method: "getActiveDays",
         data:{
@@ -425,8 +541,18 @@ function getLinks(){
     })
 }
 
+function getUserData(user){
+    selectedType.value = tabs.find(item=> item.key === 'member');
+    ipcRenderer.send("sessionHistory", {
+        method: "getUserData",
+        data:{
+            userId: user.userId
+        }
+    })
+}
+
 async function getFileUrl(data){
-    const content = JSON.parse(data.msgContent);
+    const content = data.msgContent;
     let filePath = null;
     if(data.msgType === MESSAGE_TYPE.IMAGE){
         filePath = content.localUrl;
@@ -443,11 +569,24 @@ async function getFileUrl(data){
     }
 }
 
-function getDuration(data){
-    return '00:00'
-    const content = JSON.parse(data.msgContent);
-    return content.duration;
+function getUserName(userId){
+    return groupUserList.value.find(item => item.userId === userId)?.userNick;
 }
+
+function showMedia(mediaItem){
+    console.log('preview-item',mediaItem)
+    window.electron.ipcRenderer.send('open-media-preview', {
+        clientMsgID: mediaItem.clientMsgID,
+        url: mediaItem.fileUrl,
+        type: 'image',
+        nowSession: {
+            thirdID: mediaItem.sessionID,
+            thirdType: mediaItem.chatType,
+        },
+        source: PREVIEW_SOURCE.CHAT,
+    });
+}
+
 </script>
 
 <style scoped lang="less">
@@ -578,82 +717,6 @@ function getDuration(data){
         padding: 0;
         background-color: #f7f7f7;
         
-        .result-item {
-            display: flex;
-            padding: 16px 0;
-            border-bottom: 1px solid transparent;
-            
-            &:hover {
-                .right-section .locate-btn {
-                    visibility: visible;
-                }
-            }
-            
-            .avatar {
-                width: 40px;
-                height: 40px;
-                border-radius: 10px;
-                flex-shrink: 0;
-                margin-right: 12px;
-            }
-            
-            .content {
-                flex: 1;
-                min-width: 0;
-                
-                .user-name {
-                    font-size: 13px;
-                    color: #666;
-                    margin-bottom: 6px;
-                }
-                
-                .message {
-                    font-size: 14px;
-                    color: #333;
-                    line-height: 1.6;
-                    word-break: break-all;
-                    white-space: pre-wrap;
-                    
-                    :deep(.link-text) {
-                        color: #3988FF;
-                        text-decoration: none;
-                        
-                        &:hover {
-                            text-decoration: underline;
-                        }
-                    }
-                }
-            }
-            
-            .right-section {
-                display: flex;
-                flex-direction: column;
-                align-items: flex-end;
-                margin-left: 16px;
-                flex-shrink: 0;
-                
-                .date {
-                    font-size: 12px;
-                    color: #999;
-                    margin-bottom: 8px;
-                }
-                
-                .locate-btn {
-                    font-size: 12px;
-                    color: #3988FF;
-                    cursor: pointer;
-                    visibility: hidden;
-                    padding: 4px 8px;
-                    border-radius: 4px;
-                    transition: background-color 0.2s;
-                    
-                    &:hover {
-                        background-color: rgba(57, 136, 255, 0.1);
-                    }
-                }
-            }
-        }
-        
         // 媒体容器样式
         .media-container {
             padding-top: 16px;
@@ -752,10 +815,13 @@ function getDuration(data){
                 }
             }
             .info{
-                height: 40px; border-bottom: 1px solid #ccc; flex-grow: 1; display: flex; justify-content: space-between;
-                .basic,.date{gap: 4px; display: flex; flex-direction: column; color: #ccc;}
+                height: 40px; border-bottom: 1px solid #a9a9a9; flex-grow: 1; display: flex; justify-content: space-between;
+                .basic,.date{gap: 6px; display: flex; flex-direction: column; color: #a9a9a9;}
                 .basic{
                     .name{ color: #000;}
+                }
+                .fileSize,.userName,.time{
+                    font-size: 12px;
                 }
             }
         }
@@ -771,7 +837,7 @@ function getDuration(data){
             .icon{
                 width: 32px; height: 32px; position: relative; text-align: center;              
                 img{
-                    height: 100%; position: relative; z-index: 1;
+                    height: 100%; position: relative; z-index: 1; max-width: 32px; object-fit: cover;
                 }
                 .default{
                     position: absolute; top: 0; left: 0; z-index: 0;
@@ -779,10 +845,16 @@ function getDuration(data){
                 
             }
             .info{
-                height: 40px; border-bottom: 1px solid #ccc; flex-grow: 1; display: flex; justify-content: space-between;
-                .basic,.date{gap: 4px; display: flex; flex-direction: column; color: #ccc;}
+                height: 40px; border-bottom: 1px solid #a9a9a9; flex-grow: 1; display: flex; justify-content: space-between;
+                .basic,.date{gap: 4px; display: flex; flex-direction: column; color: #a9a9a9;}
                 .basic{
                     .name{ color: #000; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+                    .user{
+                        font-size: 12px;
+                    }
+                }
+                .date{
+                    font-size: 12px;
                 }
             }
         }
@@ -791,16 +863,35 @@ function getDuration(data){
 
 .userList{
     max-height: calc(100vh - 200px); overflow: auto;
+    .groupType{
+        color: #9d9d9d;
+        font-size: 16px;
+        margin-bottom: 5px;
+    }
     .user-item{
         display: flex;
         align-items: center;
         margin-bottom: 12px;
         gap: 10px;
         cursor: pointer;
-
+        width: 100%;
+        .userNick{
+            max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
         &>img{
             width: 32px; height: 32px; border-radius: 5px;
         }
+    }
+}
+
+.dateListContain{
+    .dateDisplay{
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 10px 0;
+        background: #f7f7f7;
+        border-bottom: 1px solid #ccc;
     }
 }
 
