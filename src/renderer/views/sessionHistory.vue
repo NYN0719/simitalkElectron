@@ -144,6 +144,19 @@
                         <div class="media-item" v-for="(mediaItem, index) in item.items" :key="index" @click="showMedia(mediaItem)">
                             <img v-if="mediaItem.fileUrl" :src="`file://${mediaItem.fileUrl}`" />
                             <img class="emptyImage" v-else :src="mediaItem.msgType === MESSAGE_TYPE.VIDEO ? emptyVideo : emptyImage" />
+                            <!-- 下载进度显示 -->
+                            <div class="media-loading" v-if="mediaDownloading[mediaItem.clientMsgID] || (videoDownloadProgress[mediaItem.clientMsgID] !== undefined && videoDownloadProgress[mediaItem.clientMsgID] < 100)">
+                                <div v-if="videoDownloadProgress[mediaItem.clientMsgID] !== undefined" class="video-progress">
+                                    <svg class="progress-svg" viewBox="0 0 36 36">
+                                        <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
+                                        <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" stroke="#fff" stroke-width="3"
+                                            :stroke-dasharray="`${videoDownloadProgress[mediaItem.clientMsgID]}, 100`"
+                                            stroke-linecap="round"/>
+                                    </svg>
+                                    <span class="progress-text">{{ videoDownloadProgress[mediaItem.clientMsgID] }}%</span>
+                                </div>
+                                <el-icon v-else class="loading-spin"><Loading /></el-icon>
+                            </div>
                             <div class="media-thumbnail" v-if="mediaItem.msgType === MESSAGE_TYPE.VIDEO">
                                 <!-- 视频标识 -->
                                 <div class="video-info">
@@ -159,7 +172,7 @@
             </div>
 
             <div v-else-if="selectedType.key === 'link'">
-                <div class="link-item" v-for="(item, index) in links" :key="index">
+                <div class="link-item" v-for="(item, index) in links" :key="index" @click="openLink(item.msgContent.content)">
                     <div class="icon">
                         <img class="default" src="@/assets/collect-link.png" alt="">
                         <img :src="item.msgContent.logo" alt="">
@@ -192,8 +205,9 @@
 import { ref, onMounted, onUnmounted, watch, computed, nextTick, reactive } from "vue";
 import { dayjs } from "element-plus";
 import CustomScrollContainer from "@/components/customScrollContainer.vue";
-import { Grid, Close } from "@element-plus/icons-vue";
+import { Grid, Close, Loading } from "@element-plus/icons-vue";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
+import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import CalendarPicker from "@/components/calendarPicker.vue";
 import { MESSAGE_TYPE,PREVIEW_SOURCE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
@@ -226,6 +240,8 @@ const calendarVisible = ref(false);
 const displayDate = ref('');
 const userData = ref([]);
 const fileDownloadProgress = reactive({});
+const videoDownloadProgress = reactive({});
+const mediaDownloading = reactive({});
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -257,7 +273,6 @@ onMounted(async () => {
     });
 
     ipcRenderer.on("group-user-list", (e, data) => {
-        console.log('user-list',data)
         groupUserList.value = data;
     })
 
@@ -313,33 +328,78 @@ onMounted(async () => {
     
     // 监听下载进度
     ipcRenderer.on("common-download-progress", (e, data) => {
-        fileDownloadProgress[data.downloadId] = data.progress;
+        if (data.isVideo) {
+            videoDownloadProgress[data.downloadId] = data.progress;
+        } else {
+            fileDownloadProgress[data.downloadId] = data.progress;
+        }
     });
     
     // 监听下载完成
     ipcRenderer.on("common-download-complete", async (e, data) => {
-        fileDownloadProgress[data.downloadId] = 100;
-        // 延迟一下再清除进度，让用户看到100%
-        setTimeout(async () => {
-            delete fileDownloadProgress[data.downloadId];
-            // 下载完成后打开文件
-            if (data.localPath) {
-                try {
-                    const result = await window.electron.ipcRenderer.invoke('open-file', data.localPath);
-                    if (!result.success) {
-                        console.error('打开文件失败:', result.error);
+        if (data.isVideo) {
+            videoDownloadProgress[data.downloadId] = 100;
+            // 延迟一下再清除进度，让用户看到100%
+            setTimeout(async () => {
+                delete videoDownloadProgress[data.downloadId];
+                // 视频下载完成后打开预览
+                if (data.localPath) {
+                    // 查找对应的媒体项并更新状态
+                    for (const group of medias.value) {
+                        const mediaItem = group.items.find(item => item.clientMsgID === data.downloadId);
+                        if (mediaItem) {
+                            mediaItem.msgContent.localUrl = data.localPath;
+                            // 打开预览
+                            window.electron.ipcRenderer.send('open-media-preview', {
+                                clientMsgID: mediaItem.clientMsgID,
+                                url: data.localPath,
+                                type: 'video',
+                                nowSession: {
+                                    thirdID: mediaItem.sessionID,
+                                    thirdType: mediaItem.chatType,
+                                },
+                                source: PREVIEW_SOURCE.CHAT,
+                            });
+                            updateFileToChatOrGroup({
+                                thirdID: mediaItem.sessionID,
+                                thirdType: mediaItem.chatType,
+                                clientMsgID: mediaItem.clientMsgID,
+                                msgContent: JSON.stringify(mediaItem.msgContent),
+                            });
+                            break;
+                        }
                     }
-                } catch (e) {
-                    console.error('打开文件失败:', e);
                 }
-            }
-        }, 500);
+            }, 500);
+        } else {
+            fileDownloadProgress[data.downloadId] = 100;
+            // 延迟一下再清除进度，让用户看到100%
+            setTimeout(async () => {
+                delete fileDownloadProgress[data.downloadId];
+                // 下载完成后打开文件
+                if (data.localPath) {
+                    try {
+                        const result = await window.electron.ipcRenderer.invoke('open-file', data.localPath);
+                        if (!result.success) {
+                            console.error('打开文件失败:', result.error);
+                        }
+                    } catch (e) {
+                        console.error('打开文件失败:', e);
+                    }
+                }
+            }, 500);
+        }
     });
     
     // 监听下载错误
     ipcRenderer.on("common-download-error", (e, data) => {
-        delete fileDownloadProgress[data.downloadId];
-        console.error('文件下载失败:', data.error);
+        if (data.isVideo) {
+            delete videoDownloadProgress[data.downloadId];
+            console.error('视频下载失败:', data.error);
+        } else {
+            delete fileDownloadProgress[data.downloadId];
+            console.error('文件下载失败:', data.error);
+        }
     });
 });
 
@@ -347,6 +407,9 @@ onUnmounted(() => {
     ipcRenderer.removeAllListeners("common-download-progress");
     ipcRenderer.removeAllListeners("common-download-complete");
     ipcRenderer.removeAllListeners("common-download-error");
+    ipcRenderer.removeAllListeners("video-download-progress");
+    ipcRenderer.removeAllListeners("video-download-complete");
+    ipcRenderer.removeAllListeners("video-download-error");
 });
 
 watch([resultList,files,medias,links,userData,dateList], (newVal, oldVal) => {
@@ -676,12 +739,171 @@ function getUserName(userId){
     return groupUserList.value.find(item => item.userId === userId)?.userNick;
 }
 
-function showMedia(mediaItem){
+function openLink(url){
+    if(url){
+        window.open(url, '_blank');
+    }
+}
+
+async function showMedia(mediaItem){
     console.log('preview-item',mediaItem)
+    const clientMsgID = mediaItem.clientMsgID;
+    
+    // 如果正在下载中，不重复操作
+    if (mediaDownloading[clientMsgID]) {
+        return;
+    }
+    
+    // 检查文件是否存在
+    if (mediaItem.fileUrl) {
+        try {
+            const result = await window.api.checkFileExists(mediaItem.fileUrl);
+            if (result.exists) {
+                // 文件存在，直接预览
+                openMediaPreview(mediaItem);
+                return;
+            }
+        } catch (e) {
+            console.error('检查文件是否存在时出错:', e);
+        }
+    }
+    
+    // 文件不存在，需要下载
+    await downloadAndShowMedia(mediaItem);
+}
+
+async function downloadAndShowMedia(mediaItem){
+    const clientMsgID = mediaItem.clientMsgID;
+    const msgContent = mediaItem.msgContent;
+    const nowSession = {
+        thirdID: mediaItem.sessionID,
+        thirdType: mediaItem.chatType,
+    };
+    
+    // 设置下载状态
+    mediaDownloading[clientMsgID] = true;
+    
+    try {
+        if (mediaItem.msgType === MESSAGE_TYPE.IMAGE) {
+            // 下载图片
+            const result = await window.api.downloadImage({
+                msgContent: JSON.stringify(msgContent),
+                ...msgContent,
+                clientMsgID: clientMsgID,
+                thirdType: nowSession.thirdType,
+                thirdID: nowSession.thirdID,
+                groupId: nowSession.thirdID,
+            });
+            
+            if (result.success && result.localUrl) {
+                // 更新本地状态
+                mediaItem.fileUrl = result.localUrl;
+                msgContent.localUrl = result.localUrl;
+                msgContent.downloadStatus = 1;
+                
+                // 同步到数据库
+                updateFileToChatOrGroup({
+                    thirdID: nowSession.thirdID,
+                    thirdType: nowSession.thirdType,
+                    clientMsgID: clientMsgID,
+                    msgContent: JSON.stringify(msgContent),
+                });
+                
+                // 打开预览
+                openMediaPreview(mediaItem);
+            } else {
+                console.error('图片下载失败');
+                ElMessage({
+                    type: "error",
+                    message: "图片下载失败"
+                });
+            }
+        } else if (mediaItem.msgType === MESSAGE_TYPE.VIDEO) {
+            // 同时下载视频缩略图和视频文件
+            const videoImageUrl = msgContent.videoImageUrl;
+            const fileURL = msgContent.fileURL;
+            
+            // 下载缩略图
+            if (videoImageUrl) {
+                const downloadParams = {
+                    messageBody: {
+                        videoImageUrl: videoImageUrl,
+                        clientMessageId: clientMsgID,
+                    },
+                    chartType: nowSession.thirdType,
+                    clientTableId: nowSession.thirdID,
+                    groupId: nowSession.thirdType === 1 ? nowSession.thirdID : null,
+                    msgContent: JSON.stringify(msgContent),
+                };
+                const msgData = {
+                    clientMsgID: clientMsgID,
+                    msgContent: JSON.stringify(msgContent),
+                };
+                
+                const result = await window.api.downloadVideoImage(downloadParams, msgData);
+                if (result) {
+                    // 更新本地状态
+                    mediaItem.fileUrl = result;
+                    msgContent.videoImageLocalUrl = result;
+                }
+            }
+            
+            // 下载视频文件
+            if (fileURL) {
+                // 初始化下载进度
+                videoDownloadProgress[clientMsgID] = 0;
+                
+                try {
+                    const result = await window.electron.ipcRenderer.invoke('common-download-file', {
+                        downloadId: clientMsgID,
+                        fileUrl: fileURL,
+                        fileName: `${msgContent.fileName}.${msgContent.fileSuffix}`,
+                        downloadPath: 'downloads',
+                        isNeedSignature: true,
+                        isVideo: true  // 标记为视频下载
+                    });
+                    
+                    if (!result.success) {
+                        delete videoDownloadProgress[clientMsgID];
+                        console.error('视频下载失败:', result.error);
+                        ElMessage({
+                            type: "error",
+                            message: "视频下载失败"
+                        });
+                    }
+                } catch (error) {
+                    delete videoDownloadProgress[clientMsgID];
+                    console.error('视频下载请求失败:', error);
+                    ElMessage({
+                        type: "error",
+                        message: "视频下载请求失败"
+                    });
+                }
+            } else {
+                console.error('视频文件URL不存在');
+                ElMessage({
+                    type: "error",
+                    message: "视频文件不存在"
+                });
+            }
+        }
+    } catch (error) {
+        console.error('下载媒体文件时出错:', error);
+        ElMessage({
+            type: "error",
+            message: "下载失败"
+        });
+    } finally {
+        mediaDownloading[clientMsgID] = false;
+    }
+}
+
+function openMediaPreview(mediaItem){
+    const mediaType = mediaItem.msgType === MESSAGE_TYPE.VIDEO ? 'video' : 'image';
     window.electron.ipcRenderer.send('open-media-preview', {
         clientMsgID: mediaItem.clientMsgID,
-        url: mediaItem.fileUrl,
-        type: 'image',
+        url: mediaType === 'video' ? mediaItem.msgContent.localUrl : mediaItem.fileUrl,
+        type: mediaType,
         nowSession: {
             thirdID: mediaItem.sessionID,
             thirdType: mediaItem.chatType,
@@ -942,6 +1164,55 @@ async function handleFileClick(item) {
                             transform: translate(-50%, -50%);
                         }
                         
+                        .media-loading{
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 100%;
+                            background: rgba(0, 0, 0, 0.5);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            z-index: 10;
+                            
+                            .loading-spin{
+                                color: #fff;
+                                font-size: 24px;
+                                animation: loading-rotate 1s linear infinite;
+                            }
+                            
+                            .video-progress {
+                                width: 50px;
+                                height: 50px;
+                                position: relative;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                
+                                .progress-svg {
+                                    width: 100%;
+                                    height: 100%;
+                                    transform: rotate(-90deg);
+                                    
+                                    .progress-bg {
+                                        stroke-opacity: 0.3;
+                                    }
+                                    
+                                    .progress-bar {
+                                        transition: stroke-dasharray 0.3s ease;
+                                    }
+                                }
+                                
+                                .progress-text {
+                                    position: absolute;
+                                    font-size: 10px;
+                                    color: #fff;
+                                    font-weight: 500;
+                                }
+                            }
+                        }
+                        
                         .media-thumbnail {
                             width: 100%;
                             height: 100%;
@@ -1107,5 +1378,14 @@ async function handleFileClick(item) {
 :global(.custom-scroll-container){
     padding: 0 20px;
     box-sizing: border-box;    
+}
+
+@keyframes loading-rotate {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
 }
 </style>

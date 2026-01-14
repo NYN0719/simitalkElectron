@@ -468,7 +468,7 @@ ipcMain.handle("upload-image-for-h5", async (event, params) => {
 });
 
 ipcMain.handle("common-download-file", async (event, params) => {
-  const { downloadId, fileUrl, fileName, downloadPath, isNeedSignature } = params;
+  const { downloadId, fileUrl, fileName, downloadPath, isNeedSignature, isVideo } = params;
   
   // 通知所有窗口下载进度和结果的辅助函数
   const notifyAllWindows = (channel, data) => {
@@ -491,14 +491,16 @@ ipcMain.handle("common-download-file", async (event, params) => {
         notifyAllWindows("common-download-start", {
           downloadId,
           fileName,
-          status: "start"
+          status: "start",
+          isVideo
         });
       },
       downloadContinueFunc: () => {
         notifyAllWindows("common-download-continue", {
           downloadId,
           fileName,
-          status: "continue"
+          status: "continue",
+          isVideo
         });
       },
       downloadingFunc: (progress) => {
@@ -506,7 +508,8 @@ ipcMain.handle("common-download-file", async (event, params) => {
           downloadId,
           fileName,
           progress,
-          status: "downloading"
+          status: "downloading",
+          isVideo
         });
       },
       downloadComplateFunc: (localPath) => {
@@ -515,7 +518,8 @@ ipcMain.handle("common-download-file", async (event, params) => {
           fileName,
           localPath,
           status: "complete",
-          success: true
+          success: true,
+          isVideo
         });
       },
       downloadErrorFunc: (error) => {
@@ -524,7 +528,8 @@ ipcMain.handle("common-download-file", async (event, params) => {
           fileName,
           error: error.message || "下载失败",
           status: "error",
-          success: false
+          success: false,
+          isVideo
         });
       }
     });
@@ -539,7 +544,8 @@ ipcMain.handle("common-download-file", async (event, params) => {
       fileName,
       error: error.message || "下载失败",
       status: "error",
-      success: false
+      success: false,
+      isVideo
     });
     return { success: false, error: error.message };
   }
