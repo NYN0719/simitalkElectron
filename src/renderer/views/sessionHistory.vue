@@ -467,7 +467,10 @@ const observer = new IntersectionObserver((entries) => {
     const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)
     if (visible[0] && visible[0].target !== current) {
         current = visible[0].target
-        displayDate.value = visible[0].target.textContent
+        const time = visible[0].target.id;
+        if(time){
+            displayDate.value = dayjs(Number(time)).format("YYYY年MM月DD日");
+        }
     }
 }, {
     root: document.querySelector('.result-list'),
@@ -475,7 +478,7 @@ const observer = new IntersectionObserver((entries) => {
 })
 
 function addDateObserver(){
-    const items = document.querySelectorAll('.date-item .date')
+    const items = document.querySelectorAll('.date')
     items.forEach(item => observer.observe(item))
 
 }
@@ -558,6 +561,7 @@ function onScrollToTop(){
             const first = dateList.value[0];
             const day = dayjs(first.msgTime).format('YYYY-MM-DD');
             const index = activeDates.value.findIndex(item => item === day);
+            console.log("index",index,day,activeDates.value)
             if(index === 0){
                 return;
             }
@@ -634,6 +638,7 @@ function locateToChat(item) {
 
 function handleDateClick(dateInfo) {
     console.log('Selected date:', dateInfo);
+    displayDate.value = dateInfo.date;
     calendarVisible.value = false;
     selectedType.value = tabs.find(item=> item.key === 'date');
     dateList.value = [];

@@ -84,7 +84,19 @@ onMounted(async () => {
 });
 
 function formatDate(timestamp) {
-    return dayjs(timestamp).format("YYYY/MM/DD");
+    const date = dayjs(timestamp);
+    const now = dayjs();
+    
+    if (date.isSame(now, 'day')) {
+        // 今天：只显示时分
+        return date.format("HH:mm");
+    } else if (date.isSame(now, 'year')) {
+        // 今年：显示月/日 时:分
+        return date.format("MM/DD HH:mm");
+    } else {
+        // 其他年份：显示年/月/日 时:分
+        return date.format("YYYY/MM/DD HH:mm");
+    }
 }
 
 function locateToChat(item) {

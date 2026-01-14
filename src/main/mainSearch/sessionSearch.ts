@@ -97,7 +97,7 @@ async function getSearchResult(data) {
 
 async function getDateList(data){
     if (!sessionId) return;
-    let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime > ${data.start} AND msgTime < ${data.end}`;
+    let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime > ${data.start} AND msgTime < ${data.end} AND msgType != 11`;
     if (data.keyword) {
         sql += ` AND msgContent LIKE '%${data.keyword}%'`;
     }
@@ -227,7 +227,7 @@ async function getLinks(data: any = {}){
 
 async function getUserData(data){
     if (!sessionId) return;
-    let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND senderID = ${data.userId}`;
+    let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND senderID = ${data.userId} AND msgType != 11`;
     if (data.keyword) {
         sql += ` AND msgContent LIKE '%${data.keyword}%'`;
     }

@@ -20,7 +20,7 @@ import { ref, onMounted } from "vue";
 import defaultLogo from '@/assets/outlink.png'
 import useI18nPath from "@/hook/useI18n";
 
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath } = useI18nPath('message.renderer.components.chatItems.chatItemOutLink');
 const logoLoadFailed = ref(false)
 
 const props = defineProps({
