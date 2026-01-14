@@ -108,9 +108,19 @@
             </div>
             
             <div v-else-if="selectedType.key === 'file'">
-                <div class="file-item" v-for="(item, index) in files" :key="index">
+                <div class="file-item" v-for="(item, index) in files" :key="index" @click="handleFileClick(item)">
                     <div class="icon">
-                        <img :src="getFileTypeImagesByUrlOrType(item.msgContent.fileURL,item.msgContent.fileType)" alt="">
+                        <!-- 下载进度环 -->
+                        <div v-if="fileDownloadProgress[item.clientMsgID] !== undefined && fileDownloadProgress[item.clientMsgID] < 100" class="progress-ring">
+                            <svg class="progress-svg" viewBox="0 0 36 36">
+                                <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="#e6e6e6" stroke-width="3"/>
+                                <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" stroke="#3988FF" stroke-width="3"
+                                    :stroke-dasharray="`${fileDownloadProgress[item.clientMsgID]}, 100`"
+                                    stroke-linecap="round"/>
+                            </svg>
+                            <span class="progress-text">{{ fileDownloadProgress[item.clientMsgID] }}%</span>
+                        </div>
+                        <img v-else :src="getFileTypeImagesByUrlOrType(item.msgContent.fileURL,item.msgContent.fileType)" alt="">
                     </div>
                     <div class="info">
                         <div class="basic">
@@ -179,7 +189,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted,watch, computed,nextTick } from "vue";
+import { ref, onMounted, onUnmounted, watch, computed, nextTick, reactive } from "vue";
 import { dayjs } from "element-plus";
 import CustomScrollContainer from "@/components/customScrollContainer.vue";
 import { Grid, Close } from "@element-plus/icons-vue";
@@ -192,6 +202,7 @@ import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
 import { getUserInfo } from "@/store";
 import HistoryList from "../components/chatItemDisplay/historyList.vue";
 import { searchAndHighlight } from "@/common/utils";
+import { ElMessage } from "element-plus";
 
 const emptyImage = new URL('@/assets/images/emptyImg.png', import.meta.url).href;
 const emptyVideo = new URL('@/assets/images/emptyVideo.png', import.meta.url).href;
@@ -214,6 +225,7 @@ const dateList = ref([]);
 const calendarVisible = ref(false);
 const displayDate = ref('');
 const userData = ref([]);
+const fileDownloadProgress = reactive({});
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -298,6 +310,43 @@ onMounted(async () => {
     getCommonList();
     // getActiveDays();
     // getImages();
+    
+    // 监听下载进度
+    ipcRenderer.on("common-download-progress", (e, data) => {
+        fileDownloadProgress[data.downloadId] = data.progress;
+    });
+    
+    // 监听下载完成
+    ipcRenderer.on("common-download-complete", async (e, data) => {
+        fileDownloadProgress[data.downloadId] = 100;
+        // 延迟一下再清除进度，让用户看到100%
+        setTimeout(async () => {
+            delete fileDownloadProgress[data.downloadId];
+            // 下载完成后打开文件
+            if (data.localPath) {
+                try {
+                    const result = await window.electron.ipcRenderer.invoke('open-file', data.localPath);
+                    if (!result.success) {
+                        console.error('打开文件失败:', result.error);
+                    }
+                } catch (e) {
+                    console.error('打开文件失败:', e);
+                }
+            }
+        }, 500);
+    });
+    
+    // 监听下载错误
+    ipcRenderer.on("common-download-error", (e, data) => {
+        delete fileDownloadProgress[data.downloadId];
+        console.error('文件下载失败:', data.error);
+    });
+});
+
+onUnmounted(() => {
+    ipcRenderer.removeAllListeners("common-download-progress");
+    ipcRenderer.removeAllListeners("common-download-complete");
+    ipcRenderer.removeAllListeners("common-download-error");
 });
 
 watch([resultList,files,medias,links,userData,dateList], (newVal, oldVal) => {
@@ -641,6 +690,82 @@ function showMedia(mediaItem){
     });
 }
 
+async function handleFileClick(item) {
+    const localUrl = item.msgContent.localUrl;
+    const fileUrl = item.msgContent.fileURL;
+    const fileName = item.msgContent.fileName;
+    const downloadId = item.clientMsgID;
+    
+    // 如果正在下载中，不重复操作
+    if (fileDownloadProgress[downloadId] !== undefined) {
+        return;
+    }
+    
+    // 检查本地文件是否存在
+    if (localUrl) {
+        try {
+            const res = await window.api.checkFileExists(localUrl);
+            if (res.exists) {
+                // 本地文件存在，直接打开
+                console.log("尝试打开文件:", localUrl);
+                const result = await window.electron.ipcRenderer.invoke('open-file', localUrl);
+                if (result.success) {
+                    console.log("文件打开成功");
+                } else {
+                    throw new Error(result.error);
+                }
+                return;
+            }
+        } catch (e) {
+            console.error('打开文件失败:', e);
+            ElMessage({
+                type: "error",
+                message: "打开文件失败"
+            });
+            return;
+        }
+    }
+    
+    // 本地文件不存在，开始下载
+    if (!fileUrl) {
+        console.error('文件URL不存在，无法下载');
+        ElMessage({
+            type: "error",
+            message: "文件URL不存在，无法下载"
+        });
+        return;
+    }
+    
+    // 初始化下载进度
+    fileDownloadProgress[downloadId] = 0;
+    
+    try {
+        const result = await window.electron.ipcRenderer.invoke('common-download-file', {
+            downloadId,
+            fileUrl,
+            fileName,
+            downloadPath: 'downloads',
+            isNeedSignature: true
+        });
+        
+        if (!result.success) {
+            delete fileDownloadProgress[downloadId];
+            console.error('下载失败:', result.error);
+            ElMessage({
+                type: "error",
+                message: "文件下载失败"
+            });
+        }
+    } catch (error) {
+        delete fileDownloadProgress[downloadId];
+        console.error('下载请求失败:', error);
+        ElMessage({
+            type: "error",
+            message: "下载请求失败"
+        });
+    }
+}
+
 </script>
 
 <style scoped lang="less">
@@ -863,9 +988,39 @@ function showMedia(mediaItem){
             padding: 10px 0;
 
             .icon{
-                width: 32px; height: 32px;
+                width: 32px; height: 32px; position: relative;
                 img{
                     height: 100%;
+                }
+                
+                .progress-ring {
+                    width: 32px;
+                    height: 32px;
+                    position: relative;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    
+                    .progress-svg {
+                        width: 100%;
+                        height: 100%;
+                        transform: rotate(-90deg);
+                        
+                        .progress-bg {
+                            stroke-opacity: 0.3;
+                        }
+                        
+                        .progress-bar {
+                            transition: stroke-dasharray 0.3s ease;
+                        }
+                    }
+                    
+                    .progress-text {
+                        position: absolute;
+                        font-size: 8px;
+                        color: #3988FF;
+                        font-weight: 500;
+                    }
                 }
             }
             .info{
