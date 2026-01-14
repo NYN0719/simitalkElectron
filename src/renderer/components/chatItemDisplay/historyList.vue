@@ -1,29 +1,48 @@
 <template>
-<div class="chatItem" v-for="item in data" :key="item.id">
-    <CommonAvatar :url="item.avatar" :name="`user-${item.senderID}`" class="avatar" />
-    <div class="content">
-        <div class="userNick">
-            <span v-if="item.senderID !== userInfo.id">{{ item.senderUserMarkName || item.senderUserNick }}</span>
-            <span v-else>{{ userInfo.userNick }}</span>
+
+<div v-for="item in data" :key="item.id">
+    <SystemNoticeNode v-if="
+        item.msgType === MESSAGE_TYPE.REVOKE
+        || item.msgType === MESSAGE_TYPE.REVOKE_MANAGER
+        || item.msgType === MESSAGE_TYPE.CHANGEDGROUPNAME
+        || item.msgType === MESSAGE_TYPE.ADDGROUP
+        || item.msgType === MESSAGE_TYPE.INFORMEXITGROUP
+        || item.msgType === MESSAGE_TYPE.EXITGROUP
+        || item.msgType === MESSAGE_TYPE.USERMUTE
+        || item.msgType === MESSAGE_TYPE.BANADMIN
+        || item.msgType === MESSAGE_TYPE.INTOGROUP
+        || item.msgType === MESSAGE_TYPE.GROUPTRANSFER
+        " 
+        :chatItem="item" 
+    />
+    <div v-else class="chatItem" :id="item.clientMsgID">
+        <CommonAvatar :url="item.avatar" :name="`user-${item.senderID}`" class="avatar" />
+        <div class="content">
+            <div class="userNick">
+                <span v-if="item.senderID !== userInfo.id">{{ item.senderUserMarkName || item.senderUserNick }}</span>
+                <span v-else>{{ userInfo.userNick }}</span>
+            </div>
+            <div class="message">
+                <TextNode v-if="item.msgType === MESSAGE_TYPE.TEXT" :chatItem="item" />
+                <ImageNode v-else-if="item.msgType === MESSAGE_TYPE.IMAGE" :chatItem="item" />
+                <VideoNode v-else-if="item.msgType === MESSAGE_TYPE.VIDEO" :chatItem="item" />
+                <FileNode v-else-if="item.msgType === MESSAGE_TYPE.FILE" :chatItem="item" />
+                <VoiceNode v-else-if="item.msgType === MESSAGE_TYPE.VOICE" :chatItem="item" />
+                <CardNode v-else-if="item.msgType === MESSAGE_TYPE.CARD" :chatItem="item" />
+                <ArticleNode v-else-if="item.msgType === MESSAGE_TYPE.ARTICLE" :chatItem="item" />
+                <ForwardNode v-else-if="item.msgType === MESSAGE_TYPE.FORWARD" :chatItem="item" />
+                <QuoteNode v-else-if="item.msgType === MESSAGE_TYPE.QUOTE" :chatItem="item" />
+                <CallNode v-else-if="item.msgType === MESSAGE_TYPE.VOICECALL" :chatItem="item" />
+                <LinkNode v-else-if="item.msgType === MESSAGE_TYPE.OUTLINK" :chatItem="item" />
+                <div v-else class="unsupported-message-type">
+                    {{ getI18nPath('noSupportMsgView') }} ({{ item.msgType }})
+                </div>
+            </div>        
         </div>
-        <TextNode v-if="item.msgType === MESSAGE_TYPE.TEXT" :chatItem="item" />
-        <ImageNode v-else-if="item.msgType === MESSAGE_TYPE.IMAGE" :chatItem="item" />
-        <VideoNode v-else-if="item.msgType === MESSAGE_TYPE.VIDEO" :chatItem="item" />
-        <FileNode v-else-if="item.msgType === MESSAGE_TYPE.FILE" :chatItem="item" />
-        <VoiceNode v-else-if="item.msgType === MESSAGE_TYPE.VOICE" :chatItem="item" />
-        <CardNode v-else-if="item.msgType === MESSAGE_TYPE.CARD" :chatItem="item" />
-        <ArticleNode v-else-if="item.msgType === MESSAGE_TYPE.ARTICLE" :chatItem="item" />
-        <ForwardNode v-else-if="item.msgType === MESSAGE_TYPE.FORWARD" :chatItem="item" />
-        <QuoteNode v-else-if="item.msgType === MESSAGE_TYPE.QUOTE" :chatItem="item" />
-        <CallNode v-else-if="item.msgType === MESSAGE_TYPE.VOICECALL" :chatItem="item" />
-        <div v-else class="unsupported-message-type">
-            {{ getI18nPath('noSupportMsgView') }} ({{ item.msgType }})
+        <div class="right-section">
+            <div class="date" :id="item.msgTime">{{ formatDate(item.msgTime) }}</div>
+            <div class="locate-btn" @click="locateToChat(item)">定位到聊天位置</div>
         </div>
-                        
-    </div>
-    <div class="right-section">
-        <div class="date" :id="item.msgTime">{{ formatDate(item.msgTime) }}</div>
-        <div class="locate-btn" @click="locateToChat(item)">定位到聊天位置</div>
     </div>
 </div>
 </template>
@@ -42,6 +61,8 @@ import ArticleNode from "@/components/chatItemDisplay/articleNode.vue";
 import ForwardNode from "@/components/chatItemDisplay/forwardNode.vue";
 import QuoteNode from "@/components/chatItemDisplay/quoteNode.vue";
 import CallNode from "@/components/chatItemDisplay/callNode.vue";
+import LinkNode from "@/components/chatItemDisplay/outLinkNode.vue";
+import SystemNoticeNode from "@/components/chatItemDisplay/systemNotice.vue";
 import { MESSAGE_TYPE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 import { getUserInfo } from "@/store";
@@ -107,6 +128,7 @@ function locateToChat(item) {
     .content {
         flex: 1;
         min-width: 0;
+        
         
         .user-name {
             font-size: 13px;

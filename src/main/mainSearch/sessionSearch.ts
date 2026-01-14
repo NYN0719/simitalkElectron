@@ -79,7 +79,7 @@ ipcMain.on("sessionHistory", (event, arg) => {
 
 async function getSearchResult(data) {
     if (!sessionId) return;
-    let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime < ${data.msgTime || Date.now()}`;
+    let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime < ${data.msgTime || Date.now()} AND msgType != 11`;
     if (data.keyword) {
         sql += ` AND msgContent LIKE '%${data.keyword}%'`;
     }
@@ -126,7 +126,7 @@ async function getSessionInfo() {
     searchWindow?.webContents.send("session-info", sessionInfo[0]);
 }
 
-async function getGroupUserList() {
+async function getGroupUserList(data) {
     if (!sessionId) return;
     const userList = await groupUserManager.getGroupAllUsersByGroupId(sessionId)
     userList.forEach((item: any) => {
@@ -135,7 +135,7 @@ async function getGroupUserList() {
     searchWindow?.webContents.send("group-user-list", userList);
 }
 
-async function getActiveDays() {
+async function getActiveDays(data) {
     if (!sessionId) return;
     const sql = `SELECT DISTINCT DATE(msgTime/1000, 'unixepoch', 'localtime') AS activeDate FROM ${tableName} WHERE sessionID = ${sessionId}`;
     const db = await getDatabaseConnection();
@@ -150,6 +150,10 @@ async function getActiveDays() {
 
 async function getImages(data: any = {}) {
     if (!sessionId) return;
+    if (data.keyword) {
+        searchWindow?.webContents.send("history-images", []);
+        return;
+    }
     // 添加月份字段并按时间倒序排序
     let sql = `SELECT *, strftime('%Y-%m', msgTime/1000, 'unixepoch', 'localtime') as month FROM ${tableName} WHERE sessionID = ${sessionId} AND (msgType = 1 OR msgType = 13)`;
     if (data.keyword) {
@@ -175,7 +179,7 @@ async function getImages(data: any = {}) {
             monthMap.get(month)?.push(row);
         });
 
-        rows = parseMsgContent(rows);
+        rows = parseAndFilterMsgContent(rows);
 
         // 转换为数组格式，保持月份倒序
         monthMap.forEach((items, month) => {
@@ -200,7 +204,7 @@ async function getFiles(data: any = {}) {
             console.error("getFiles error:", err);
             return;
         }
-        searchWindow?.webContents.send("history-files", parseMsgContent(rows));
+        searchWindow?.webContents.send("history-files", parseAndFilterMsgContent(rows,data.keyword));
     })
 }
 
@@ -217,7 +221,7 @@ async function getLinks(data: any = {}){
             console.error("getLinks error:", err);
             return;
         }
-        searchWindow?.webContents.send("history-links", parseMsgContent(rows));
+        searchWindow?.webContents.send("history-links", parseAndFilterMsgContent(rows));
     })
 }
 
@@ -239,13 +243,25 @@ async function getUserData(data){
 }
 
 
-function parseMsgContent(rows){
+function parseAndFilterMsgContent(rows,keyword=''){
+    const result: any[] = [];
     rows.forEach((item: any) => {
         try {
             item.msgContent = JSON.parse(item.msgContent);
         } catch (e) {
             console.error("getFiles error:", e);
         }
+        if(item.msgType === 5 && keyword){
+            if(item.msgContent.fileName.includes(keyword)){
+                result.push(item);
+            }
+        }else if(item.msgType === 70 && keyword){
+            if(item.msgContent.referrer.includes(keyword)){
+                result.push(item);
+            }
+        } else{
+            result.push(item);
+        }
     })
-    return rows;
+    return result;
 }

@@ -256,7 +256,6 @@ const resultList = ref([]);
 
 onMounted(async () => {
     userInfo.value = await getUserInfo();
-    console.log(userInfo.value)
 
     ipcRenderer.send("sessionHistory", {
         method: "getSessionInfo",
