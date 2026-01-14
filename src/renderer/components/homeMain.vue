@@ -1755,6 +1755,7 @@ const openHistory = () => {
   console.log("打开聊天记录");
   ipcRenderer.send("open-history-window",{
     sessionId: nowSession.value.thirdID,
+    thirdType: nowSession.value.thirdType,
   });
 };
 </script>
@@ -1870,7 +1871,7 @@ const openHistory = () => {
               />
             </p>
             <div class="rightOprates">
-              <img class="history" src="../assets/images/chat.png" alt="" @click="openHistory" />
+              <img v-if="nowSession.thirdType != 2" class="history" src="../assets/images/chat.png" alt="" @click="openHistory" />
               <img
                 v-if="nowSession.thirdType != 2"
                 src="../assets/images/icon_more.png"
@@ -2267,6 +2268,14 @@ const openHistory = () => {
                 <div @click="reportclcik">
                   <div>
                     <p class="top-box-title">{{ getI18nPath("report") }}</p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
+                </div>
+              </div>
+              <div class="moredrawer-top-box">
+                <div style="cursor:pointer" @click="openHistory">
+                  <div>
+                    <p class="top-box-title">{{ getI18nPath("searchChatHistory") }}</p>
                   </div>
                   <img src="../assets/images/icon_arrow.png" alt="" />
                 </div>

@@ -13,7 +13,12 @@ const pageSize = 20;
 const tableName = "msgTable";
 
 ipcMain.on("open-history-window", (event, arg) => {
+    
     sessionId = arg.sessionId;
+    if(searchWindow){
+        searchWindow.webContents.reload();
+        return;
+    }
 
     const window = windowManager.createWindow('sessionHistory', {
         width: 540,
@@ -36,6 +41,11 @@ ipcMain.on("open-history-window", (event, arg) => {
         },
     }, 'sessionHistory', {
         sessionId: arg.sessionId,
+        thirdType: arg.thirdType,
+    })
+
+    window.on('ready-to-show', () => {
+        window.webContents.send('initData',arg);
     })
 
     window.on('closed', () => {
@@ -91,7 +101,7 @@ async function getSearchResult(data) {
             console.error("getAllChats error:", err);
             return;
         }
-        searchWindow?.webContents.send("search-result", rows);
+        searchWindow?.webContents.send("search-result", !data.keyword?rows:rows.filter((item: any) => checkMsgContent(item, data.keyword)));
     })
 }
 
@@ -110,7 +120,7 @@ async function getDateList(data){
             return;
         }
         searchWindow?.webContents.send("history-day", {
-            rows,
+            rows: !data.keyword?rows:rows.filter((item: any) => checkMsgContent(item, data.keyword)),
             type: data.type
         });
     })
@@ -238,7 +248,7 @@ async function getUserData(data){
             console.error("getUserData error:", err);
             return;
         }
-        searchWindow?.webContents.send("history-user", rows);
+        searchWindow?.webContents.send("history-user", !data.keyword?rows:rows.filter((item: any) => checkMsgContent(item, data.keyword)));
     })
 }
 
@@ -251,17 +261,32 @@ function parseAndFilterMsgContent(rows,keyword=''){
         } catch (e) {
             console.error("getFiles error:", e);
         }
-        if(item.msgType === 5 && keyword){
-            if(item.msgContent.fileName.includes(keyword)){
-                result.push(item);
-            }
-        }else if(item.msgType === 70 && keyword){
-            if(item.msgContent.referrer.includes(keyword)){
-                result.push(item);
-            }
-        } else{
+        if(checkMsgContent(item,keyword)){
             result.push(item);
         }
     })
     return result;
+}
+
+function checkMsgContent(chatItem,keyword){
+    try {
+        const msgContent = JSON.parse(chatItem.msgContent);
+        if(chatItem.msgType === 5){
+            if(!msgContent.fileName.includes(keyword)){
+                return false;
+            }
+        }else if(chatItem.msgType === 70){
+            if(!msgContent.referrer.includes(keyword)){
+                return false;
+            }
+        }else if(chatItem.msgType === 25){
+            if(!msgContent.text.includes(keyword)){
+                return false;
+            }
+        }
+        return true;
+    }catch (e) {
+        console.error("getFiles error:", e);
+        return true;
+    }
 }

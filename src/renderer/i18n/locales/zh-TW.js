@@ -767,7 +767,8 @@ export default {
           communityRevoke: "撤销",
           noBindRelation: "无绑定关系",
           communityPending: "申請中",
-          communityRevokeSuccess: "撤销成功",
+          communityRevokeSuccess: "撤銷成功",
+          searchChatHistory: "查找聊天記錄",
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",

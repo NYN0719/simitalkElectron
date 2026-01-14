@@ -2,7 +2,7 @@
     <div class="session-history-container">
         <!-- 头部标题 -->
         <div class="header">
-            <div class="title">{{ sessionName.substring(0,20) }}<span v-if="sessionName.length>20">...</span> 的聊天记录({{ resultCount }})</div>
+            <div class="title">{{ sessionName.substring(0,20) }}<span v-if="sessionName.length>20">...</span> 的聊天记录 <span v-if="thirdType === 1">({{ groupUserList.length }})</span></div>
         </div>
 
         <!-- 搜索框 -->
@@ -34,7 +34,7 @@
         <!-- Tab 导航 -->
         <div class="tab-nav">
             <div
-                v-for="tab in tabs"
+                v-for="tab in getTabs()"
                 :key="tab.key"
                 class="tab-item"
                 :class="{ active: activeTab === tab.key }"
@@ -242,6 +242,8 @@ const userData = ref([]);
 const fileDownloadProgress = reactive({});
 const videoDownloadProgress = reactive({});
 const mediaDownloading = reactive({});
+const thirdType = ref(null);
+const selectedDate = ref(null);
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -250,6 +252,14 @@ const tabs = [
     { key: 'date', label: '日期' },
     { key: 'member', label: '群成员' },
 ];
+
+function getTabs(){
+    if(thirdType.value === 1){
+        return tabs;
+    }else{
+        return tabs.filter(tab => tab.key !== 'member');
+    }
+}
 
 // 示例数据
 const resultList = ref([]);
@@ -263,6 +273,7 @@ onMounted(async () => {
     ipcRenderer.on("session-info", (e, data) => {
         if (data.sessionName) {
             sessionName.value = data.sessionName;
+            thirdType.value = data.thirdType;
         }
     });
 
@@ -416,7 +427,7 @@ watch([resultList,files,medias,links,userData,dateList], (newVal, oldVal) => {
         nextTick(() => {
             setTimeout(() => {
                 searchAndHighlight(searchText.value,document.getElementById("historyList"),(node)=>{
-                    return node.classList.contains("msgTime")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
+                    return node.classList.contains("msgTime") || node.classList.contains("dateDisplay")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
                 });
             }, 200);
             
@@ -606,10 +617,14 @@ function search() {
                 getLinks();
                 break;
             case "date":
-                // 日期类型需要先选择日期
+                if(selectedDate.value){
+                    handleDateClick(selectedDate.value);
+                }
                 break;
             case "member":
-                // 群成员类型需要先选择成员
+                if(selectedUserId.value){
+                    getUserData({userId: selectedUserId.value});
+                }
                 break;
             default:
                 getCommonList();
@@ -638,6 +653,7 @@ function locateToChat(item) {
 
 function handleDateClick(dateInfo) {
     console.log('Selected date:', dateInfo);
+    selectedDate.value = dateInfo;
     displayDate.value = dateInfo.date;
     calendarVisible.value = false;
     selectedType.value = tabs.find(item=> item.key === 'date');
