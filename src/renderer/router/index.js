@@ -17,6 +17,7 @@ const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
 	{ path: '/login', name: 'login', component: Start, exact: true },
 	{ path: '/home', name: 'home', component: Home, exact: true },
+	{ path: '/chatWindow', name: 'chatWindow', component: () => import('@/views/chatWindow.vue'), exact: true },
 	{ path: '/searchWindow', name: 'searchWindow', component: Search, exact: true },
 	// 空hash，则跳转至Login页面
 	// { path: '', redirect: 'login' },

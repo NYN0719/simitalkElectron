@@ -865,6 +865,7 @@ export default {
           inviteGroup: "Информация о заявке на вступление в группу",
         },
         sessionMenu: {
+          openChatInNewWindow: "Показать в отдельном окне",
           cancelPinChat: "Отменить закрепление",
           pinChat: "Закрепить",
           cancelMsgRemind: "Разрешить уведомления",

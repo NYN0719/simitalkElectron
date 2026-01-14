@@ -239,6 +239,18 @@ const cancelDelete = () => {
   emit('hide');
 };
 
+const openInNewWindow = () => {
+  if (!detail.value) return;
+  const { thirdID, thirdType, sessionName, sessionPic } = detail.value;
+  ipcRenderer.send('open-chat-window', {
+    thirdID,
+    thirdType,
+    sessionName,
+    sessionPic,
+  });
+  emit('hide');
+};
+
 const menuItems = computed(() => {
   const d = detail.value;
   if (!d) return [];
@@ -258,6 +270,12 @@ const menuItems = computed(() => {
       key: 'disturb',
       label: d.disturbSetting === 1 ? getI18nPath('cancelMsgRemind') : getI18nPath('msgRemind'),
       action: toggleDisturb,
+      isDivider: true,
+    },
+    {
+      key: 'new-window',
+      label: getI18nPath('openChatInNewWindow'),
+      action: openInNewWindow,
     },
     { key: 'hide', label: getI18nPath('hideSession'), action: hideSession,isDivider: true },
     { key: 'delete', label: getI18nPath('deleteSession'), action: openDeleteDialog, danger: true },
@@ -283,7 +301,7 @@ const handleItemClick = (item) => {
   border: 1px solid #ededed;
   user-select: none;
   .divider{
-    border-bottom: 1px solid #efefef;
+    border-bottom: 1px solid #ebebeb;
   }
 }
 

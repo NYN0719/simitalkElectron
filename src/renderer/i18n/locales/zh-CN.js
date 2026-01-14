@@ -867,6 +867,7 @@ export default {
           inviteGroup: "进群申请信息",
         },
         sessionMenu: {
+          openChatInNewWindow: "独立窗口显示",
           cancelPinChat: "取消置顶",
           pinChat: "置顶",
           cancelMsgRemind: "允许消息通知",

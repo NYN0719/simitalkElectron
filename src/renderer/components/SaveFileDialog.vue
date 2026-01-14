@@ -44,7 +44,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted,onUnmounted } from "vue";
+import { ref, onMounted, onUnmounted, watch } from "vue";
 import { MESSAGE_TYPE } from "@/constants";
 import { useChatStore } from "@/store/pinia";
 const { ipcRenderer } = window.electron;
@@ -140,7 +140,14 @@ const getFileTypeIcon = (fileName) => {
 async function handleSave() {
   try {
     const fileList = JSON.parse(JSON.stringify(filteredFiles.value));
-    await window.api.saveBatchFileToComputer(fileList);
+    const result = await window.api.saveBatchFileToComputer(fileList);
+    if (!result || result.success !== false) {
+      // 默认视为成功关闭，避免遗漏关闭事件导致弹框悬停
+      createMessage(getI18nPath('saveSuccess'));
+      handleClose();
+      chatStore.setMultiSelect(false);
+      emit("saved");
+    }
   } catch (e) {
     console.log(e);
   }
@@ -165,6 +172,15 @@ onMounted(async () => {
 onUnmounted(() => {
   ipcRenderer.removeAllListeners("save-file-result");
 });
+
+watch(
+  () => props.visible,
+  (val) => {
+    if (val) {
+      getFilteredFiles();
+    }
+  }
+);
 </script>
 
 <style scoped>

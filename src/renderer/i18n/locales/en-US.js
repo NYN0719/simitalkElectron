@@ -876,6 +876,7 @@ export default {
           inviteGroup: "Group Application Info",
         },
         sessionMenu: {
+          openChatInNewWindow: "Show in separate window",
           cancelPinChat: "Cancel pin",
           pinChat: "Pin",
           cancelMsgRemind: "Allow notifications",

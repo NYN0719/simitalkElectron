@@ -281,11 +281,16 @@ onMounted(async () => {
   window.electron.ipcRenderer.on("scrollToSession", (event, thirdID) => {
     scrollToSelectedSession(thirdID);
   });
+  window.electron.ipcRenderer.on("clear-selected-session", () => {
+    chatStore.setNowSession({});
+    chatStore.setLastSelectedThirdID(null);
+  });
 });
 
 // 在组件的 unmounted 钩子中移除事件监听
 onUnmounted(() => {
   window.electron.ipcRenderer.removeAllListeners("scrollToSession");
+  window.electron.ipcRenderer.removeAllListeners("clear-selected-session");
 });
 
 defineExpose({currentUnreadNum,selectSession})

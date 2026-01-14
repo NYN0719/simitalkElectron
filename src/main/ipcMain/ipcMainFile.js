@@ -7,7 +7,7 @@
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
  */
 import * as fs from "node:fs";
-import { ipcMain, dialog, app } from "electron";
+import { ipcMain, dialog, app, BrowserWindow } from "electron";
 import { myWindow } from "../index";
 import { getFileInfo } from "../file/index";
 import FileSliceUploader from "../file/fileSliceUploader";
@@ -46,10 +46,20 @@ ipcMain.handle("copy-file-to-downloads", async (event, sourcePath) => {
 
 ipcMain.handle("open-file-dialog", async (event, options) => {
   try {
-    const result = await dialog.showOpenDialog(myWindow, {
+    const win = BrowserWindow.fromWebContents(event.sender) || myWindow;
+    // 保证对话框与触发窗口关联，避免被主窗口遮挡
+    const wasAlwaysOnTop = win?.isAlwaysOnTop?.() || false;
+    if (win?.setAlwaysOnTop) win.setAlwaysOnTop(true, "modal-panel");
+
+    const result = await dialog.showOpenDialog(win, {
       ...options,
       properties: ["openFile", "multiSelections"],
     });
+
+    // 还原窗口置顶状态并确保回到前台
+    if (win?.setAlwaysOnTop) win.setAlwaysOnTop(wasAlwaysOnTop);
+    win?.focus?.();
+    win?.show?.();
     if (!result.canceled) {
       const files = result.filePaths.map(async (sourcePath) => {
         const fileInfo = await FileHandler.copyFileToDownloads(sourcePath);
