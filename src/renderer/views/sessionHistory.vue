@@ -95,13 +95,14 @@
         </div>
 
         <!-- 搜索结果列表 -->
-        <div id="historyList" class="result-list">
+        <div class="result-list">
             <CustomScrollContainer
                 thumbColor="#a9a9a9"
                 :scroll-buttons="true"
                 @scroll-to-bottom="onScrollToBottom"
                 @scroll-to-top="onScrollToTop"
             >
+            <div id="historyList">
             <div v-if="!selectedType" ref="commonList">
                 <HistoryList :data="resultList" />
             </div>
@@ -170,6 +171,7 @@
             </div>
             <div v-else-if="selectedType.key === 'member'">
                 <HistoryList :data="userData" />
+            </div>
             </div>
         </CustomScrollContainer>
         </div>
@@ -299,7 +301,7 @@ onMounted(async () => {
 });
 
 watch([resultList,files,medias,links,userData,dateList], (newVal, oldVal) => {
-    if(newVal.length){
+    if(newVal.length && searchText.value){
         nextTick(() => {
             setTimeout(() => {
                 searchAndHighlight(searchText.value,document.getElementById("historyList"),(node)=>{

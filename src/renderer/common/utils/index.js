@@ -346,8 +346,10 @@ export function searchAndHighlight(searchText, container, filters) {
   // 清除之前的高亮
   document.querySelectorAll('mark').forEach(mark => {
     const parent = mark.parentNode;
-    parent.replaceChild(document.createTextNode(mark.textContent), mark);
-    parent.normalize();
+    if(parent){
+      parent.replaceChild(document.createTextNode(mark.textContent), mark);
+      parent.normalize();
+    }
   });
 
   // 搜索并高亮
@@ -383,7 +385,7 @@ export function searchAndHighlight(searchText, container, filters) {
       });
 
       fragment.appendChild(document.createTextNode(node.nodeValue.slice(lastIndex)));
-      node.parentNode.replaceChild(fragment, node);
+      if(node.parentNode) node.parentNode.replaceChild(fragment, node);
     }
   });
 }
