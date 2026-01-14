@@ -278,7 +278,7 @@ onMounted(async () => {
     });
 
     ipcRenderer.on("search-result", (e, data) => {
-        console.log('common-list',data)
+        // console.log('common-list',data)
         resultList.value = resultList.value.concat(data);
     });
 
@@ -287,12 +287,12 @@ onMounted(async () => {
     })
 
     ipcRenderer.on("active-days", (e, data) => {
-        console.log('active-days',data)
+        // console.log('active-days',data)
         activeDates.value = data;
     })
 
     ipcRenderer.on("history-images", async (e, data) => {
-        console.log('images',data)
+        // console.log('images',data)
         // 预计算每个媒体项的文件URL
         const processedData = await Promise.all((data || []).map(async (group) => {
             const processedItems = await Promise.all(group.items.map(async (item) => {
@@ -305,17 +305,17 @@ onMounted(async () => {
     })
 
     ipcRenderer.on("history-files", (e, data) => {
-        console.log('files',data)
+        // console.log('files',data)
         files.value = data || [];
     })
 
     ipcRenderer.on("history-links", (e, data) => {
-        console.log('links',data)
+        // console.log('links',data)
         links.value = data || [];
     })
 
     ipcRenderer.on("history-day", (e, data) => {
-        console.log('dates',data)
+        // console.log('dates',data)
         if(data.type === "before"){
             dateList.value = [...data.rows, ...dateList.value] || [];
         }else{
@@ -327,7 +327,7 @@ onMounted(async () => {
     })
 
     ipcRenderer.on("history-user", (e, data) => {
-        console.log('user',data)
+        // console.log('user',data)   
         userData.value = data || [];
     })
 
@@ -1315,8 +1315,8 @@ async function handleFileClick(item) {
                 }
             }
             .info{
-                height: 40px; border-bottom: 1px solid #a9a9a9; flex-grow: 1; display: flex; justify-content: space-between;
-                .basic,.date{gap: 6px; display: flex; flex-direction: column; color: #a9a9a9;}
+                height: 50px; border-bottom: 1px solid #ccc; flex-grow: 1; display: flex; justify-content: space-between;
+                .basic,.date{gap: 10px; display: flex; flex-direction: column; color: #a9a9a9;}
                 .basic{
                     .name{ color: #000;}
                 }
@@ -1345,8 +1345,8 @@ async function handleFileClick(item) {
                 
             }
             .info{
-                height: 40px; border-bottom: 1px solid #a9a9a9; flex-grow: 1; display: flex; justify-content: space-between;
-                .basic,.date{gap: 4px; display: flex; flex-direction: column; color: #a9a9a9;}
+                height: 50px; border-bottom: 1px solid #ccc; flex-grow: 1; display: flex; justify-content: space-between;
+                .basic,.date{gap: 10px; display: flex; flex-direction: column; color: #a9a9a9;}
                 .basic{
                     .name{ color: #000; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
                     .user{

@@ -283,6 +283,8 @@ function checkMsgContent(chatItem,keyword){
             if(!msgContent.text.includes(keyword)){
                 return false;
             }
+        }else if(chatItem.msgType === 13 || chatItem.msgType === 1){
+            return false;
         }
         return true;
     }catch (e) {
