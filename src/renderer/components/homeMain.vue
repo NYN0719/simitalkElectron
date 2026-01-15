@@ -3204,8 +3204,9 @@ const removePinnedMessage = async (event, item) => {
 
 .notice,.topmessage {
   border-radius: 4px;
-  max-width: 300px;
-  min-width: 180px;
+  max-width: min(320px, 70vw);
+  min-width: 300px;
+  width:100%;
   max-height: 300px;
   overflow-y: auto;
   app-region: no-drag;
@@ -3223,7 +3224,7 @@ const removePinnedMessage = async (event, item) => {
     font-weight: 400;
     font-size: calc(var(--global-font-size) * 0.8125);
     color: #9e9e9e;
-
+    
     span {
       white-space: nowrap;
       /* 确保文本在一行内显示 */
@@ -3280,6 +3281,8 @@ const removePinnedMessage = async (event, item) => {
       /* 超出部分隐藏 */
       text-overflow: ellipsis;
       /* 使用省略号表示文本溢出 */
+      flex: 1;
+      min-width: 0;
     }
     .remove {
       margin-left: auto;
@@ -3553,6 +3556,7 @@ const removePinnedMessage = async (event, item) => {
   display: flex;
   gap: 10px;
   padding-right: 20px;
+  flex-wrap: wrap;
 }
 
 .banner-and-messages-container {
@@ -3563,7 +3567,7 @@ const removePinnedMessage = async (event, item) => {
 }
 
 .noticeList,.topmessageList{
-  width: 300px;
+  width: min(320px, 80vw);
 }
 </style>
 <style>
@@ -3576,7 +3580,7 @@ const removePinnedMessage = async (event, item) => {
 
 .el-popper.is-tooltip_customized .el-popper__arrow::before {
   border: 1px solid #c4c1c1;
-  background: #f3f3f3;
+  background: none !important;
 }
 
 /* 群名称修改确认对话框样式 */
