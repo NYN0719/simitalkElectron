@@ -220,7 +220,11 @@ const convertMessageToForwardFormat = async (msg) => {
     case MESSAGE_TYPE.IMAGE: // 图片
       let imageData = {};
       try {
-        imageData = msg.msgContentJson || JSON.parse(msg.msgContent || '{}');
+        if(!msg.msgContentJson&&!msg.msgContent){
+          imageData = msg
+        }else{
+         imageData = msg.msgContentJson || JSON.parse(msg.msgContent || '{}');
+        }
       } catch (e) {
         imageData = {
           imageUrl: msg.imageUrl || "",
@@ -228,15 +232,20 @@ const convertMessageToForwardFormat = async (msg) => {
           picSuffix: msg.picSuffix || "",
         };
       }
-      forwardMsg.localUrl = imageData.localUrl || msg.localUrl || "";
+      const result = await window.api.checkFileExists(msg.localUrl);
+      if (result && result.exists){
+        forwardMsg.localUrl = msg.localUrl 
+      }else{
+        forwardMsg.localUrl = imageData.localUrl || ""
+      }
       forwardMsg.msgContent = JSON.stringify({
         picWidth: imageData.picWidth || imageData.width || 200,
         picHeight: imageData.picHeight || imageData.height || 200,
         picSuffix: imageData.picSuffix || msg.picSuffix || "",
         thumbWidth: imageData.thumbWidth || imageData.width || 200,
         thumbHeight: imageData.thumbHeight || imageData.height || 200,
-        thumbURL: imageData.thumbURL || imageData.imageUrl || msg.imageUrl || "",
-        picOriginalURL: imageData.picOriginalURL || imageData.imageUrl || msg.imageUrl || "",
+        thumbURL: imageData.thumbURL || imageData.fileReduceUrl|| imageData.originalURL || imageData.imageUrl || "",
+        picOriginalURL: imageData.picOriginalURL || imageData.imageUrl || imageData.originalURL || "",
       });
       break;
     case MESSAGE_TYPE.FILE: // 文件

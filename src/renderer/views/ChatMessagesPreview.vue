@@ -66,7 +66,7 @@ import contextMenuPreview from "@/components/message/contextMenuPreview.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { chatFormatTimestamp } from "@/common/utils";
-import { ElMessage } from "element-plus";
+import { createMessage } from '@/common/plugins/globalMessage'
 
 const route = useRoute();
 const { ipcRenderer } = window.electron;
@@ -183,7 +183,7 @@ const handleLinkClick = async (event) => {
       }
     } catch (e) {
       console.error("无效的URL:", url);
-      ElMessage.error(getI18nPath('invalidLink'));
+      createMessage(getI18nPath('invalidLink'));
     }
   }
 };
