@@ -457,8 +457,13 @@ const showPassword = ref(false);
 const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value;
 };
-const goSimiTalkTop = () => {
-  window.open('https://www.simitalk.top','_blank')
+const goSimiTalkTop = (num) => {
+  if(num == 1){
+    window.open('https://www.simitalk.com','_blank')
+  }else{
+     window.open('https://www.simitalk.top/appdownload','_blank')
+  }
+  
 };
 getVersion();
 </script>
@@ -684,14 +689,12 @@ getVersion();
             {{ getI18nPath('accountFrozenDescPrefix') }}
             <span class="highlight">{{ getI18nPath('accountFrozenDescHighlight') }}</span>
             {{ getI18nPath('accountFrozenDescSuffix') }}
-            <span class="contactUs" @click="goSimiTalkTop">{{ getI18nPath('accountFrozenContact') }}</span>
+            <span class="contactUs" @click="goSimiTalkTop('1')">{{ getI18nPath('accountFrozenContact') }}</span>
         </div>
       </div>
-      <template #footer>
-        <div class="dialog-footer" style="text-align: center">
-          <el-button class="frozen-btn" type="primary" @click="accountFrozenVisible = false">{{ getI18nPath('accountFrozenConfirm') }}</el-button>
+      <div class="frozenFooter" @click="goSimiTalkTop('2')">
+         {{ getI18nPath('download') }}
         </div>
-      </template>
     </el-dialog>
 
     <div class="footer">
@@ -1066,5 +1069,13 @@ input[type="number"] {
 .contactUs{
   color: #3d8af5;
   cursor: pointer;
+}
+.frozenFooter{
+  margin-top: 20px;
+  text-align: center;
+  color: #3d8af5;
+  cursor: pointer;
+  padding-bottom: 20px;
+  font-size: 18px;
 }
 </style>

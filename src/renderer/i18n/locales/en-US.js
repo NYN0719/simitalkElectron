@@ -789,6 +789,7 @@ export default {
             accountFrozenDescSuffix: ", login has been restricted. If you disagree, please",
             accountFrozenContact: "contact us",
             accountFrozenConfirm: "Got it",
+            download: "SimiTalk international version download",
           },
         },
         

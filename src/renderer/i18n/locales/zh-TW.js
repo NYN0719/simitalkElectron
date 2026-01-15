@@ -745,6 +745,7 @@ export default{
                         accountFrozenDescSuffix: '，已被限制登錄，如有異議可',
                         accountFrozenContact: '聯繫我們',
                         accountFrozenConfirm: '我知道了',
+                        download: 'SimiTalk國際版下載',
                     },
                 },
                 searchWindow:{
