@@ -127,7 +127,8 @@
                 :item="item"
               />
               <div v-else-if="oldCompatibleType.includes(item.fileType)">
-                <OldCompatibleType :item="item" />
+                <OldCompatibleType :item="item"  
+                :ref="el => setCollectionItemRef(el, item.id)"/>
               </div>
               <div v-else>
                 <CollectCard :item="item">
