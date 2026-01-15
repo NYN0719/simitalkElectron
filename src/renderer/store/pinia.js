@@ -61,10 +61,14 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const lastSelectedThirdID = ref(null); //最后一次选中的会话id
   const updateAvatarList = ref(new Set()); //头像更新列表
   const chatListIsScrolledToBottom = ref(true); // 聊天列表虚拟列表组件引用
+   const suppressForwardAutoScroll = ref(false); // 转发时暂时禁止自动滚动到底部
   const draftList = ref([]) // 草稿列表
   const checkSessionStatusId = ref(null); // 需要检查会话状态的id
   const hasRevokePermission = ref(false) //当前会话的角色 0普通,1管理员,2群主
   const isGetChatListFinish = ref(true) // 获取聊天列表是否完成
+   const setSuppressForwardAutoScroll = (val) => {
+     suppressForwardAutoScroll.value = !!val;
+   }
   const systemNoticeConfig = ref({}); // 系统通知配置
   const unreadInfo = ref({
     unreadNewMsg: "", // 最新未读消息ID
@@ -1042,6 +1046,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
     clearTableMsgTranslateStatus,
     setAvatarImgV,
     getAvatarImgV,
+    suppressForwardAutoScroll,
+    setSuppressForwardAutoScroll,
     unreadInfo,
     updateUnreadInfo,
     clearUnreadInfo,

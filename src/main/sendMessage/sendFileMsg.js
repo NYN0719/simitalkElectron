@@ -54,7 +54,7 @@ async function insertFileChat(data) {
     //插入好友消息
     try {
       ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:0})
-      pushDataChat({ thirdID: data.targetID, msgData, isSelf: true })
+      pushDataChat({ thirdID: data.targetID, msgData, isSelf: true, isForwarding: data.isForwarding })
     } catch (error) {
       console.error('insertFileChat error', error)
     }
@@ -74,7 +74,7 @@ async function insertFileChat(data) {
   } else if (data.chartType === 1) {
     try {
       ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:1})
-      pushDataChat({ thirdID: data.targetID, msgData, isSelf: true })
+      pushDataChat({ thirdID: data.targetID, msgData, isSelf: true, isForwarding: data.isForwarding })
     } catch (error) {
       console.error('insertOrReplaceGroupChatToTable error', error)
     }

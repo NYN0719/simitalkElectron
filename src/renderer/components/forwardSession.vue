@@ -1640,15 +1640,26 @@ const submit = async () => {
   
   // 调用社区帖子转发统计接口
   await callForwardCountApi();
-  // 收藏多选转发中使用
-  if(forwardMsgType.value == FORWARD_MSG_TYPE.MULTI_ONE_BY_ONE){
+  
+ 
+  // 在发送转发前禁止自动滚动，避免在转发过程中当前会话被意外滚动
+  chatStore.setSuppressForwardAutoScroll(true);
+  try {
+    // 收藏多选转发中使用
+    if(forwardMsgType.value == FORWARD_MSG_TYPE.MULTI_ONE_BY_ONE){
     submitForwardMultiOneByOne();
-  }else if (forwardMsgType.value == FORWARD_MSG_TYPE.MERGED) {
-    submitForwardMerged();
-  } else {
-    submitForwardOneByOne();
+    }else if (forwardMsgType.value == FORWARD_MSG_TYPE.MERGED) {
+      submitForwardMerged();
+    } else {
+      submitForwardOneByOne();
+    }
+  } finally {
+    // 发送完成后短延时恢复自动滚动
+    setTimeout(() => {
+      chatStore.setSuppressForwardAutoScroll(false);
+    }, 800);
+    emit('submitForwardComplete');
   }
-  emit('submitForwardComplete')
 };
 const submitForwardMultiOneByOne = async () => {
   props.forwardMsgList.forEach(item=>{

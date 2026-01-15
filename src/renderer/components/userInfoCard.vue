@@ -533,7 +533,7 @@ const handleAvatarClick = async () => {
           v-if="userInfoCardObj.userInfo.addCardType !== 0"
           style="border-bottom: solid 1px #ebebeb; height: auto; padding: 5px 0"
         >
-          <p class="userinfo-text">
+          <p class="userinfo-text userInfoSign">
             {{ getI18nPath("sign") }}:
             {{ userInfoCardObj.userInfo.userSign || getI18nPath("notSetSign") }}
           </p>
@@ -724,6 +724,7 @@ const handleAvatarClick = async () => {
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
+
           }
         }
         .userinfo-title {
@@ -742,7 +743,7 @@ const handleAvatarClick = async () => {
         .userinfo-value {
           width: 65%;
           font-size: calc(var(--global-font-size) * 0.75);
-          color: #1a1a1a;
+          // color: #1a1a1a;
           overflow: hidden; /* 确保超出部分隐藏 */
           white-space: nowrap; /* 确保文本在一行内显示 */
           text-overflow: ellipsis; /* 使用省略号表示超出的文本 */
@@ -830,6 +831,13 @@ const handleAvatarClick = async () => {
     }
   }
 }
+.userInfoSign {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+
 :deep(.el-input__inner) {
   height: 100% !important;
 }
