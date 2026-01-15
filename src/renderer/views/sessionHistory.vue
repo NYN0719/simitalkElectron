@@ -1340,7 +1340,7 @@ async function handleFileClick(item) {
                 height: 50px; border-bottom: 1px solid #ccc; flex-grow: 1; display: flex; justify-content: space-between;
                 .basic,.date{gap: 10px; display: flex; flex-direction: column; color: #a9a9a9;}
                 .basic{
-                    .name{ color: #000;}
+                    .name{ color: #000; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
                 }
                 .fileSize,.userName,.time{
                     font-size: 12px;
