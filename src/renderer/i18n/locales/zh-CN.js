@@ -465,6 +465,7 @@ export default {
             "对方开启了朋友验证，你还不是他（她）朋友，请先发送朋友验证请求，对方验证通过后，才能聊天。",
           isFriend: "对方已经是你的好友，无法发送消息",
           addFriend: "发送朋友验证",
+          joinGroupByRecommend: "您通过推荐加入群聊",
         },
         contextMenu: {
           //消息交互&添加群好友

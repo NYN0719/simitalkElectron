@@ -462,6 +462,7 @@ export default {
             "The other party has enabled friend verification. You are not yet friends, please send a friend request first. After the other party accepts your request, you can chat.",
           isFriend: "The other party is your friend, cannot send messages",
           addFriend: "Send friend request",
+          joinGroupByRecommend: "You joined the group via recommendation",
         },
         contextMenu: {
           //Message interaction & add group friends
