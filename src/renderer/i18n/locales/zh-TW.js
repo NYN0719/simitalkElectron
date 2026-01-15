@@ -464,6 +464,7 @@ export default {
           notFriend: "对方開啟了朋友驗證，你還不是他（她）朋友，請先發送朋友驗證請求，對方驗證通過後，才能聊天。",
           isFriend: "對方已經是你的好友，無法發送消息",
           addFriend: "發送朋友驗證",
+          joinGroupByRecommend: "您通過推薦加入群聊",
         },
         contextMenu: {
           //消息交互&添加群組好友

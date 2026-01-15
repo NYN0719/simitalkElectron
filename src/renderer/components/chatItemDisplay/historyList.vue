@@ -67,7 +67,7 @@ import { MESSAGE_TYPE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 import { getUserInfo } from "@/store";
 
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath } = useI18nPath("message.renderer.views.searchWindow");
 const { ipcRenderer } = window.electron;
 
 const props = defineProps({
