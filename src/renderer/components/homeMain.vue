@@ -1803,9 +1803,16 @@ const handleAddFriend = () => {
   ipcRenderer.send("open-addfriend-window");
 };
 
-const openHistory = () => {
-  // 打开聊天记录
-  console.log("打开聊天记录");
+const openHistory = async () => {
+  // 打开聊天记录；同一会话且窗口已前台时不再刷新
+  const status = await ipcRenderer.invoke('history-window-status');
+  if (status?.open && status.sessionId === nowSession.value.thirdID) {
+    if (!status.focused) {
+      ipcRenderer.send('focus-history-window');
+    }
+    return;
+  }
+
   ipcRenderer.send("open-history-window",{
     sessionId: nowSession.value.thirdID,
     thirdType: nowSession.value.thirdType,
