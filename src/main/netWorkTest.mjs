@@ -16,6 +16,8 @@ const data = {
   "test-ws": [],
   "online-api": [],
   "test-api": [],
+  "online-ws-everage": 0,
+  "test-ws-everage": 0,
 };
 
 const pic = "https://oss-ga.simitalk.top/n/idpdeuxb29fz/b/im-private/o/im-video/202511/14/1763105014063-cu5ud-1763105013599.mp4";
@@ -61,7 +63,7 @@ export default async function startTest() {
   for (let i = 0; i < 100; i++) {
     console.log(`第${i + 1}次测试`);
     const API_TEST_URL = "http://202.46.225.104:9090";
-    const WS_TEST_URL = "ws://202.46.225.100:9090";
+    const WS_TEST_URL = "wss://sk-nlb.simitalk.top";
 
     await netWorkTest(API_TEST_URL, WS_TEST_URL, 'test');
     const ONLINE_API_TEST_URL = "https://api.simitalk.top";
@@ -69,18 +71,23 @@ export default async function startTest() {
 
     await netWorkTest(ONLINE_API_TEST_URL, ONLINE_WS_TEST_URL, 'online');
   }
+
+  data['online-ws-everage'] = data['online-ws'].reduce((a, b) => a + b, 0) / data['online-ws'].length;
+  data['test-ws-everage'] = data['test-ws'].reduce((a, b) => a + b, 0) / data['test-ws'].length;
+  // data.online-api-everage = data.online-api.reduce((a, b) => a + b, 0) / data.online-api.length;
+  // data.test-api-everage = data.test-api.reduce((a, b) => a + b, 0) / data.test-api.length;
   fs.writeFileSync(filePath, JSON.stringify(data, null, 4));
 }
 
 async function netWorkTest(API_TEST_URL, WS_TEST_URL, type) {
-  console.log("开始测试网络");
-  const startTime = Date.now();
-  const response = await useAsyncData('userUnreadmessagecount', {}, API_TEST_URL);
-  const endTime = Date.now();
-  const responseTime = endTime - startTime;
-  console.log(`API测试完成，用时 ${responseTime}ms`);
+  // console.log("开始测试网络");
+  // const startTime = Date.now();
+  // const response = await useAsyncData('userUnreadmessagecount', {}, API_TEST_URL);
+  // const endTime = Date.now();
+  // const responseTime = endTime - startTime;
+  // console.log(`API测试完成，用时 ${responseTime}ms`);
 
-  data[`${type}-api`].push(responseTime);
+  // data[`${type}-api`].push(responseTime);
   const wsStartTime = Date.now();
   await testWebSocket(WS_TEST_URL);
   const wsEndTime = Date.now();
