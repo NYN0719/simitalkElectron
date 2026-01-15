@@ -45,7 +45,7 @@ const articleImage = computed(() => {
   
   // 其次使用 msgContent 中解析出的 thumbnailImagesPreview
   if (parsedData.value.thumbnailImagesPreview && parsedData.value.thumbnailImagesPreview.length > 0) {
-    return parsedData.value.thumbnailImagesPreview[0];
+    return typeof parsedData.value.thumbnailImagesPreview === 'string' ? JSON.parse(parsedData.value.thumbnailImagesPreview)[0]: parsedData.value.thumbnailImagesPreview[0] ;
   }
   
   return simitalkImg;
