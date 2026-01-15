@@ -6,23 +6,37 @@
                 {{ systemNoticeConfig.name }}
                 <img :src="systemNoticeConfig.iconUrl" class="icon" />
             </div>
-            <div v-if="msgContent.images.length > 0" class="images" @click="previewImages">
-                <img :src="msgContent.localUrls && msgContent.localUrls.length > 0 && msgContent.localUrls[0] ? `file://${msgContent.localUrls[0]}` : ''" @error="handleImageError" />
-                <span class="image-count" v-if="msgContent.localUrls && msgContent.localUrls.length > 1">{{ msgContent.localUrls.length }}</span>
+            <div v-if="msgContent.images.length > 0" class="images" @click="previewImages" @contextmenu.prevent="showContextMenu($event, 'images')">
+                <!-- <img :src="msgContent.localUrls && msgContent.localUrls.length > 0 && msgContent.localUrls[0] ? `file://${msgContent.localUrls[0]}` : ''" @error="handleImageError" />
+                <span class="image-count" v-if="msgContent.localUrls && msgContent.localUrls.length > 1">{{ msgContent.localUrls.length }}</span> -->
+                <img :src="msgContent.images && msgContent.images.length > 0 && msgContent.images[0] ? msgContent.images[0] : ''" />
+                <span class="image-count" v-if="msgContent.images && msgContent.images.length > 1">{{ msgContent.images.length }}</span>
                 <div class="mask" v-if="loading">
                     <el-icon><Loading v-if="loading" class="loading" /></el-icon>
                 </div>
             </div>
-            <div v-if="msgContent.videoCover" :cover="msgContent.localVideoCover" class="videos" @click="previewImages">
-                <img :src="msgContent.localVideoCover ? `file://${msgContent.localVideoCover}` : ''" @error="handleVideoError" />
-                <div class="mask" v-if="msgContent.localVideoCover">
+            <div v-if="msgContent.videoCover" :cover="msgContent.videoCover" class="videos" @click="previewImages" @contextmenu.prevent="showContextMenu($event, 'video')">
+                <img :src="msgContent.videoCover ? msgContent.videoCover : ''" />
+                <div class="mask" v-if="msgContent.videoCover">
                     <el-icon><VideoPlay v-if="!imageError" /><Loading v-else-if="loading" class="loading" /></el-icon>
                 </div>
             </div>
-            <div class="title">{{ msgContent.title }}</div>
-            <div class="mainBody">{{ msgContent.mainBody }}</div>
+            <div class="title" @contextmenu.prevent="showContextMenu($event, 'title')">{{ msgContent.title }}</div>
+            <div class="mainBody" @contextmenu.prevent="showContextMenu($event, 'mainBody')">{{ msgContent.mainBody }}</div>
         </div>
         <div class="button" @click="handleRead" v-if="chatItem.isUnread == 1">{{ getI18nPath('know') }}</div>
+    </div>
+    <!-- 右键菜单 -->
+    <div v-if="contextMenuVisible" class="context-menu-overlay" @click="hideContextMenu">
+        <div 
+            class="context-menu" 
+            :style="{ top: contextMenuPosition.y + 'px', left: contextMenuPosition.x + 'px' }"
+            @click.stop
+        >
+            <ul>
+                <li @click="forwardText">{{ getI18nPath('forward') }}</li>
+            </ul>
+        </div>
     </div>
 </template>
 <script setup>
@@ -31,6 +45,7 @@ import { PREVIEW_SOURCE } from '@/constants/index';
 import { formatTimestamp } from '@/common/utils';
 import { useChatStore } from "@/store/pinia";
 import useI18nPath from "@/hook/useI18n";
+import { MESSAGE_TYPE } from '@/constants/index';
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
@@ -87,8 +102,8 @@ const handleRead = () => {
 }
 
 const previewImages = () => {
-    console.log("imageError", imageError.value)
-    if(imageError.value) {
+    // console.log("imageError", imageError.value)
+    if(false && imageError.value) {
         loading.value = true;
         ipcRenderer.send("systemNoticeDownloadFiles", {
             clientMsgID: props.chatItem.clientMsgID,
@@ -97,7 +112,7 @@ const previewImages = () => {
         return;
     };
     ipcRenderer.send("open-media-preview", {
-        files: msgContent.value.localUrls,
+        files: msgContent.value.images && msgContent.value.images.length>0 ? msgContent.value.images : [msgContent.value.video],
         nowSession: {
             thirdID: props.chatItem.thirdID,
             thirdType: props.chatItem.thirdType,    
@@ -121,6 +136,77 @@ const handleVideoError = (event) => {
     event.target.src = new URL("@/assets/images/emptyVideo.png", import.meta.url).href;
     event.target.style.objectFit = 'none';
 }
+
+// 右键菜单相关
+const contextMenuVisible = ref(false);
+const contextMenuPosition = ref({ x: 0, y: 0 });
+const currentContextType = ref(''); // 'title', 'mainBody', 'images' 或 'video'
+
+const showContextMenu = (event, type) => {
+    currentContextType.value = type;
+    contextMenuPosition.value = {
+        x: event.clientX,
+        y: event.clientY
+    };
+    contextMenuVisible.value = true;
+};
+
+const hideContextMenu = () => {
+    contextMenuVisible.value = false;
+    currentContextType.value = '';
+};
+
+// 转发
+const forwardText = () => {
+    let forwardMsg;
+    
+    if (currentContextType.value === 'images' || currentContextType.value === 'video') {
+        // 图片或视频区域转发：转发完整的系统通知数据
+        const forwardData = {
+            images: msgContent.value.images || [],
+            videoCover: msgContent.value.videoCover || '',
+            video: msgContent.value.video || '',
+            title: msgContent.value.title || '',
+            mainBody: msgContent.value.mainBody || ''
+        };
+        
+        forwardMsg = {
+            msgType: MESSAGE_TYPE.SYSTEM_FORWARD, // 图片/视频消息类型
+            msgContent: JSON.stringify(forwardData),
+            clientMsgID: props.chatItem.clientMsgID + '_forward_' + Date.now(),
+            msgTime: props.chatItem.msgTime,
+            senderID: props.chatItem.senderID,
+            msgBelong: 1, // 表示接收的消息
+        };
+    } else {
+        // 文本区域转发：转发标题或正文
+        let textContent = '';
+        if (currentContextType.value === 'title') {
+            textContent = msgContent.value.title || '';
+        } else if (currentContextType.value === 'mainBody') {
+            textContent = msgContent.value.mainBody || '';
+        }
+        
+        if (!textContent) {
+            hideContextMenu();
+            return;
+        }
+        
+        forwardMsg = {
+            msgType: 0, // 文本消息类型
+            msgContent: textContent,
+            clientMsgID: props.chatItem.clientMsgID + '_forward_' + Date.now(),
+            msgTime: props.chatItem.msgTime,
+            senderID: props.chatItem.senderID,
+            msgBelong: 1, // 表示接收的消息
+        };
+    }
+    
+    // 调用 store 的转发功能
+    chatStore.setForwardMsgList([forwardMsg], 'single');
+    
+    hideContextMenu();
+};
 </script>
 <style scoped lang="less">
 .time{
@@ -149,6 +235,7 @@ const handleVideoError = (event) => {
         font-weight: bold;
         white-space: normal;
         user-select: text;
+        line-height: 1.5;
     }
     .configTitle{
         font-size: 16px;
@@ -168,7 +255,7 @@ const handleVideoError = (event) => {
         font-size: 14px;
         color: #333;
         width: 100%;
-        white-space: normal;
+        white-space: pre-wrap;
         line-height: 1.5;
         user-select: text;
     }
@@ -232,5 +319,41 @@ const handleVideoError = (event) => {
     text-align: center;
     border-top: 1px solid rgba(115, 115, 115, 0.3);
     margin-bottom: 0!important;
+}
+.context-menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
+}
+.context-menu {
+    position: fixed;
+    background-color: #f7f7f7;
+    border: 0.6px solid #cccbcb;
+    border-radius: 4px;
+    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+    min-width: 100px;
+    z-index: 10000;
+    padding: 6px 0;
+    overflow: hidden;
+    ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        li {
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: calc(var(--global-font-size) * 0.875);
+            color: #1a1a1a;
+            margin: 0 6px;
+            border-radius: 4px;
+            &:hover {
+                background-color: #054ea8d0;
+                color: #fff;
+            }
+        }
+    }
 }
 </style>

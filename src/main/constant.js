@@ -1,93 +1,93 @@
 const MESSAGETYPE = {
-	/**
+  /**
    * 文本消息
    */
-  TEXT: 0, 
-	/**
+  TEXT: 0,
+  /**
    * 图片
    */
-  IMAGE: 1, 
-	/**
+  IMAGE: 1,
+  /**
    * 语音
    */
-  VOICE: 2, 
-	/**
+  VOICE: 2,
+  /**
    * 红包
    */
-  RED_PACKET: 4, 
+  RED_PACKET: 4,
   /**
    * 文件
    */
-	FILE: 5, 
-	/**
+  FILE: 5,
+  /**
    * 个人名片
    */
-  CARD: 6, 
-	/**
+  CARD: 6,
+  /**
    * 对方领取自己发送的红包
    */
-  RECEIVEREDENVELOPES: 8, 
-	/**
+  RECEIVEREDENVELOPES: 8,
+  /**
    * 撤回消息
    */
-  REVOKE: 9, 
-	/**
+  REVOKE: 9,
+  /**
    * 群公告
    */
-  GROUPANNOUNCEMENT: 11, 
-	/**
+  GROUPANNOUNCEMENT: 11,
+  /**
    * 加入群的消息
    */
-  ADDGROUP: 12, 
-	/**
+  ADDGROUP: 12,
+  /**
    * 视频
    */
-  VIDEO: 13, 
-	/**
+  VIDEO: 13,
+  /**
    * 主动退群给服务端发送MESSAGETYPE为14的socket
    */
-  INFORMEXITGROUP: 14, 
+  INFORMEXITGROUP: 14,
   /**
    * 群主修改了群名称
    */
-  CHANGEDGROUPNAME:15,
+  CHANGEDGROUPNAME: 15,
   /**
    * 语音通话
    */
-  VOICECALL:131,
+  VOICECALL: 131,
   /**
    * 群主开启/关闭禁言
    */
-  CHANGEDBAN:17,
+  CHANGEDBAN: 17,
   /**
    * 群主开启/关闭了副群主发言
    */
-  ADMINSPEAKS:18,
+  ADMINSPEAKS: 18,
   /**
    * 群主修改了群名称头像
    */
-  GROUPAVATAR:19,
+  GROUPAVATAR: 19,
   /**
    * 服务端通知用户退群
    */
-  EXITGROUP:20,
+  EXITGROUP: 20,
   /**
    * 新朋友
    */
-  NEWFRIEND:21,
+  NEWFRIEND: 21,
   /**
    * 引用消息
    */
-  QUOTE:25,
+  QUOTE: 25,
   /**
    * 群禁言
    */
-  USERMUTE:27,
+  USERMUTE: 27,
 
   /**
    * 群成员邀请进群提示
    */
-  INTOGROUP:28,
+  INTOGROUP: 28,
   /**
    * 管理员撤回消息
    */
@@ -95,32 +95,44 @@ const MESSAGETYPE = {
   /**
    * 合并转发消息
    */
-  FORWARD:30,
+  FORWARD: 30,
+  /**
+   * 群主转让群主
+   */
+  TRANSFER_OWNER: 32,
+  /**
+   * 置顶消息
+   */
+  PIN_MESSAGE: 33,
   /**
    * 群主添加移除群管理员
    */
-  BANADMIN:50,
+  BANADMIN: 50,
   /**
    * 文章消息
    */
-  ARTICLE:69,
+  ARTICLE: 69,
+  /**
+   * 官方消息转发
+   */
+  SYSTEM_FORWARD: 71,
   /**
    * 群解散后通知
    */
-  GROUPDISBANDS:100,
+  GROUPDISBANDS: 100,
   /**
    * 群公告显示在聊天页面中
    */
-  GROUPANNOUNCEMENTONTHECHAT:102,
+  GROUPANNOUNCEMENTONTHECHAT: 102,
   /**
    * 外链分享
    */
-  OUTLINK:70,
+  OUTLINK: 70,
 
   /**
    * 语音通话
    */
-  CALL:131
+  CALL: 131
 }
 const LOCALMESSAGE = {
   /**
@@ -132,35 +144,35 @@ const OBJECTTYPE = {
   /**
    * 未读消息
    */
-  UNREADMSG:0,
+  UNREADMSG: 0,
   /**
    * 聊天
    */
-  CHAT:1,
+  CHAT: 1,
   /**
    * 撤回
    */
-  REVOKE:2,
+  REVOKE: 2,
   /**
    * 发送消息回执
    */
-  SENDMSGCALLBACK:3,
+  SENDMSGCALLBACK: 3,
   /**
    * 上线
    */
-  ONLINE:5,
+  ONLINE: 5,
   /**
    * 下线
    */
-  OFFLINE:6,
+  OFFLINE: 6,
   /**
    * 逐条转发
    */
-  SENDMSGONEBYONE:7,
+  SENDMSGONEBYONE: 7,
   /**
    * 添加好友
    */
-  AddFRIEND:8,
+  AddFRIEND: 8,
   /**
    * 群聊邀请确认通知
    */
@@ -168,35 +180,35 @@ const OBJECTTYPE = {
   /**
    * 获取聊天室未读消息
    */
-  ROOMCHAT:21, 
+  ROOMCHAT: 21,
   /**
    *  处理电话业务
    */
-  TELSERVICE:30,
+  TELSERVICE: 30,
   /**
    * 其他设备登录
    */
-  OTHERDEVICELOGIN:40,
+  OTHERDEVICELOGIN: 40,
   /**
    * 刷新token
    */
-  REFRESHTOKEN:41,
+  REFRESHTOKEN: 41,
   /**
    * 心跳
    */
-  HEART:100,
+  HEART: 100,
   /**
    * 更新风险用户或群
    */
-  UPDATARISKUSERORGROUP:12,
+  UPDATARISKUSERORGROUP: 12,
   /** 
    * 用户设置的置顶、消息免打扰全部设置
    */
-  SESSION_SETTING_ALL:601,
+  SESSION_SETTING_ALL: 601,
   /**
    * 用户修改的单条或多条 置顶、消息免打扰设置
    */
-  SESSION_SETTING_SINGLE:602,
+  SESSION_SETTING_SINGLE: 602,
   /**
    * 已读回执
    */
@@ -205,10 +217,13 @@ const OBJECTTYPE = {
    * 系统通知
    */
   SYSTEM_NOTICE: 200,
+  /**  * 订阅通知 点赞，评论等
+   */
+  SUBSCRIPTION_NOTICE: 201,
 }
 const API_IP_LIST = import.meta.env.VITE_APP_TYPE === 'global' ? [
-  "https://api.simitalk.chat",
-  "https://api.simitalk.top",
+  "https://api.simitalk.chat/v1/basics/check",
+  "https://api.simitalk.top/v1/basics/check",
 ] : [
   "https://imapi2.simitalk.com",
   "https://imapi1.simitalk.com",
@@ -305,4 +320,4 @@ function getOssBaseUrl() {
   return OSS_WEB_URL
 }
 
-export { MESSAGETYPE,OBJECTTYPE,API_IP_LIST,SOCKET_IP_LIST,MESSAGE_TRANSLATE_STATUS,OSS_WEB_URL, initOssBaseUrl, getOssBaseUrl, switchToGlobalOssUrl, resetToChinaOssUrl, isSwitchedToGlobal, LOCALMESSAGE }
+export { MESSAGETYPE, OBJECTTYPE, API_IP_LIST, SOCKET_IP_LIST, MESSAGE_TRANSLATE_STATUS, OSS_WEB_URL, initOssBaseUrl, getOssBaseUrl, switchToGlobalOssUrl, resetToChinaOssUrl, isSwitchedToGlobal, LOCALMESSAGE }

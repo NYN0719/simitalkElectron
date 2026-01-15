@@ -120,7 +120,7 @@ function aesDecrypt(msgId, pass) {
 
   if (msgId.includes('_forword')) {
     msgId = msgId.replace('_forword', '')
-    if(msgId.includes('_')){
+    if (msgId.includes('_')) {
       msgId = msgId.split('_')[0]
     }
   }
@@ -266,12 +266,12 @@ function openFile(event, filePath) {
           reject(new Error(`Unsupported platform: ${process.platform}`));
           return;
       }
-      
+
       child.on('error', (error) => {
         console.error('打开文件失败:', error);
         reject(new Error(`打开文件失败: ${error.message}`));
       });
-      
+
       child.on('exit', (code) => {
         if (code === 0) {
           resolve();
@@ -279,7 +279,7 @@ function openFile(event, filePath) {
           reject(new Error(`打开文件失败`));
         }
       });
-      
+
       child.unref();
     } catch (error) {
       reject(new Error(`打开文件失败: ${error.message}`));
@@ -295,9 +295,9 @@ async function resolveName(item, session) {
   } else if (session.thirdType === 0) {
     return getI18nMainPath('utils.otherRemoveMsg');
   } else if (session.thirdType === 1) {
-    const groupUser = await GroupUserManager.getUserByGroupIdAndUserIds(session.thirdID,[item.senderID]);
+    const groupUser = await GroupUserManager.getUserByGroupIdAndUserIds(session.thirdID, [item.senderID]);
     if (groupUser && groupUser.length > 0) {
-     return `[${groupUser[0].userMarkName || groupUser[0].userGroupNick || groupUser[0].userNick}${getI18nMainPath('utils.removeChat')}]`
+      return `[${groupUser[0].userMarkName || groupUser[0].userGroupNick || groupUser[0].userNick}${getI18nMainPath('utils.removeChat')}]`
     } else {
       return getI18nMainPath('utils.removeMsg');
     }
@@ -339,13 +339,13 @@ async function getSessionContent(item, session) {
     case 18:
       return getI18nMainPath('utils.breakCall')
     case 14:
-      try{
+      try {
         const msgContent = JSON.parse(item.msgContent)
-        if(msgContent.outGroupMessage){
+        if (msgContent.outGroupMessage) {
           return getI18nMainPath('utils.kickout')
         }
         return getI18nMainPath('utils.voiceCall')
-      }catch(e){
+      } catch (e) {
         return getI18nMainPath('utils.voiceCall')
       }
     case MESSAGETYPE.CHANGEDBAN:
@@ -362,39 +362,52 @@ async function getSessionContent(item, session) {
       return getI18nMainPath('utils.outLink')
     case MESSAGETYPE.CALL:
       return getI18nMainPath('utils.voiceCall')
+    case MESSAGETYPE.SYSTEM_FORWARD:
+      return getI18nMainPath('utils.systemForward')
     case MESSAGETYPE.BANADMIN:
-      if(!item.msgContent) return getI18nMainPath("utils.newMsg");
+      if (!item.msgContent) return getI18nMainPath("utils.newMsg");
       const msgContent = JSON.parse(item.msgContent)
-      if(msgContent?.type==1){
+      if (msgContent?.type == 1) {
         return getI18nMainPath('utils.addDupty')
-      }else{
+      } else {
         return getI18nMainPath('utils.removeDupty')
       }
       break
-      case MESSAGETYPE.USERMUTE:
-        try {
-          if(item.msgContent){
-            let msgContent = JSON.parse(item.msgContent)
-            // 自己被禁言，或者取消禁言
-            if(msgContent.groupName){
-              if(msgContent?.userWordsState==1){
-                return getI18nMainPath('utils.muteMyself')
-              }else{
-                return getI18nMainPath('utils.unmuteMyself')
-              }
-            }else{
-              // 禁言别人
-              if(msgContent?.status==1){
-                return getI18nMainPath('utils.muteOther')
-              }else{
-                return getI18nMainPath('utils.unmuteOther')
-              }
+    case MESSAGETYPE.USERMUTE:
+      try {
+        if (item.msgContent) {
+          let msgContent = JSON.parse(item.msgContent)
+          // 自己被禁言，或者取消禁言
+          if (msgContent.groupName) {
+            if (msgContent?.userWordsState == 1) {
+              return getI18nMainPath('utils.muteMyself')
+            } else {
+              return getI18nMainPath('utils.unmuteMyself')
+            }
+          } else {
+            // 禁言别人
+            if (msgContent?.status == 1) {
+              return getI18nMainPath('utils.muteOther')
+            } else {
+              return getI18nMainPath('utils.unmuteOther')
             }
           }
-        } catch (error) {
-          console.log('error',error)
         }
-        break
+      } catch (error) {
+        console.log('error', error)
+      }
+      break
+    case MESSAGETYPE.TRANSFER_OWNER:
+      try {
+        if (item.msgContent) {
+          const msgContent = JSON.parse(item.msgContent)
+          const userNick = msgContent?.messageBody?.userNick || msgContent?.userNick || ''
+          return getI18nMainPath('utils.becameGroupOwner', { user: userNick })
+        }
+      } catch (error) {
+        console.log('TRANSFER_OWNER parse error', error)
+      }
+      return getI18nMainPath('utils.newMsg')
     default:
       return getI18nMainPath('utils.newMsg')
   }
@@ -407,7 +420,7 @@ export function closeOtherWindow() {
   // 关闭所有其他窗口
   allWindows.forEach((win) => {
     const url = win.webContents.getURL();
-    if (!url.includes("login") ) {
+    if (!url.includes("login")) {
       win.close();
     }
   });

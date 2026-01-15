@@ -19,7 +19,11 @@
         <div class="message-header-right">
           <div class="message-header-right_top">
             <div class="user-name">
-              {{ msg.user.userNick || ''  }} 
+              <authBadge 
+              :nickname="msg.user.userNick"
+              :userId="msg.user._id"
+              type="user"
+              />
             </div>
             <div class="user-time">{{ chatFormatTimestamp(msg.createdAt) }}</div>
           </div>
@@ -84,6 +88,7 @@ import contextMenuHebing from "@/components/message/contextMenuHebing.vue"; // �
 import SensitiveWordsCheck from "@/components/sensitiveWordsCheck.vue";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import outLinkHebingMsg from "@/components/message/outLinkHebingMsg.vue";
+import authBadge from "@/components/authBadge.vue";
 // import cardHebingMsg from "./cardHebingMsg.vue";
 
 // 添加上下文菜单相关变量
@@ -191,6 +196,9 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="less">
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
 .hebing-dialog {
   background: #F3F3F3 !important;
   :deep(.el-dialog__header) {

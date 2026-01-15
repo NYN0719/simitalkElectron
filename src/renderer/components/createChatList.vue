@@ -627,7 +627,7 @@ onBeforeUnmount(() => {
       :close-on-click-modal="false"
       @close="cancle"
     >
-      <div class="content" v-loading="loading">
+      <div class="content" :class="{ 'content-disabled': loading }">
         <div class="contentFrientList">
           <el-input v-model="searkey" :placeholder="getI18nPath('search')">
             <template #prefix>
@@ -714,6 +714,7 @@ onBeforeUnmount(() => {
               type="primary"
               @click="submit"
               :disabled="selectList.length == 0 || loading"
+              :loading="loading"
               >{{ getI18nPath('confirm') }}</el-button>
           </span>
         </div>
@@ -722,6 +723,9 @@ onBeforeUnmount(() => {
   </div>
 </template>
 <style scoped lang="less">
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
 .friendBox {
   border-radius: 12px;
 }
@@ -738,6 +742,11 @@ onBeforeUnmount(() => {
 .content {
   display: flex;
   height: 500px;
+}
+
+.content-disabled {
+  pointer-events: none;
+  opacity: 0.6;
 }
 
 .contentFrientList {

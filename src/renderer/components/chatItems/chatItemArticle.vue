@@ -10,18 +10,19 @@
           {{ chatItem.contentPreview || chatItem.content }}
         </p>
         <img
-          src="@/assets/images/img_article.png"
+          :src="articleImage"
           alt=""
           class="article-img"
         />
       </div>
-      <div class="article-userinfo">
+      <div class="article-userinfo" v-if="parsedData.userHeadUrl || parsedData.userNick">
         <img
-          :src="chatItem.userHeadUrl"
+          v-if="parsedData.userHeadUrl"
+          :src="parsedData.userHeadUrl"
           alt=""
           class="article-userheader"
         />
-        <p class="article-username">{{ parsedData.userNick }}</p>
+        <p class="article-username" v-if="parsedData.userNick">{{ parsedData.userNick }}</p>
       </div>
     </div>
   </div>
@@ -29,8 +30,10 @@
 
 <script setup>
 import { computed } from "vue";
-import { createMessage } from "@/common/plugins/globalMessage";
 import useI18nPath from "@/hook/useI18n";
+import simitalkImg from '@/assets/images/simitalk.png';
+
+const { ipcRenderer } = window.electron;
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
@@ -43,33 +46,78 @@ const props = defineProps({
   }
 });
 
-
 // 处理文章点击
-const handleArticleClick = () => {
+const handleArticleClick = async () => {
   if (props.multiSelect) {
-    return null;
+    return;
   }
-  return tostClick();
+  
+  // 获取文章链接和ID
+  const articleUrl = parsedData.value.content;
+  const articleId = parsedData.value.articleId;
+  
+  if (!articleId && !articleUrl) {
+    return;
+  }
+  
+  try {
+    // 优先使用 articleId，如果没有则从 URL 中提取
+    let finalArticleId = articleId;
+    if (!finalArticleId && articleUrl) {
+      // 从 URL 中提取 articleId，例如：http://xxx/articledetail/123456
+      const match = articleUrl.match(/articledetail\/(\d+)/);
+      if (match && match[1]) {
+        finalArticleId = match[1];
+      }
+    }
+    
+    // 打开社区窗口并跳转到文章详情页
+    await ipcRenderer.invoke('open-community-window', {
+      articleId: finalArticleId
+    });
+  } catch (error) {
+    console.error('打开文章详情失败:', error);
+  }
 };
+
+// 计算文章图片
+const articleImage = computed(() => {
+  // 优先使用 chatItem 上的 thumbnailImagesPreview（从数据库读取的）
+  if (props.chatItem.thumbnailImagesPreview && props.chatItem.thumbnailImagesPreview.length > 0) {
+    return props.chatItem.thumbnailImagesPreview[0];
+  }
+  
+  // 其次使用 msgContent 中解析出的 thumbnailImagesPreview
+  if (parsedData.value.thumbnailImagesPreview && parsedData.value.thumbnailImagesPreview.length > 0) {
+    return parsedData.value.thumbnailImagesPreview[0];
+  }
+  
+  return simitalkImg;
+});
 
 const parsedData = computed(() => {
   try {
+    // 尝试解析 msgContent
     const data = JSON.parse(props.chatItem.msgContent);
+    
     // 判断 messageType 是否为 25，并进行替换
     if (data.quoteData?.messageType === 25) {
-      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
+      data.text = data.text?.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
     } else {
-      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
+      data.text = data.text?.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
     }
     return data;
   } catch (e) {
-    return props.chatItem.msgContent;
+    console.error('解析文章消息失败:', e);
+    // 解析失败时，返回一个包含基本信息的对象
+    return {
+      content: props.chatItem.msgContent || '',
+      contentPreview: props.chatItem.msgContent || '',
+      userHeadUrl: '',
+      userNick: '未知作者'
+    };
   }
 });
-
-const tostClick = () => {
-  createMessage(getI18nPath('SeeArticleTips'));
-};
 </script>
 
 <style scoped lang="less">
@@ -80,7 +128,7 @@ const tostClick = () => {
   justify-content: center;
   cursor: pointer;
   max-width: 220px;
-  min-width: 180px;
+  min-width: 220px;
 
   .article-info {
     display: flex;
@@ -89,7 +137,7 @@ const tostClick = () => {
     width: 100%;
 
     .article-preview {
-      min-width: 120px;
+      // min-width: 120px;
       max-width: 160px;
       height: 48px;
       font-size: var(--global-font-size);
@@ -123,13 +171,16 @@ const tostClick = () => {
     .article-userheader {
       width: 16px;
       height: 16px;
-      border-radius: 50%;
+      border-radius: 12px;
     }
 
     .article-username {
-      font-size: var(--global-font-size);
+      font-size:12px;
       color: #191919;
       margin-left: 5px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
     }
   }
 }

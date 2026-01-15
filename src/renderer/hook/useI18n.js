@@ -1,4 +1,6 @@
 import i18n from "@/i18n/index";
+import { formatTimeDiff } from "@/common/utils/time";
+
 // 自定义翻译格式，根据接口code，返回不同的翻译
 const code2TranslateConfig  = {
   200: {
@@ -74,6 +76,57 @@ const code2TranslateConfig  = {
     "zh_TW": "用戶正在收藏文件，請稍後再試",
     "ru": "Пользователь собирает файлы, пожалуйста, попробуйте позже",
   },
+  ER618:{
+    "zh_CN": "已经申请绑定社区",
+    "en_US": "Already applied to bind community",
+    "zh_TW": "已經申請綁定社區",
+    "ru": "Уже подана заявка на связь с сообществом",
+  },
+  ER619:{
+    "zh_CN": {
+      withHours: (hours, minutes) => `剩余解封时间为${hours}小时${minutes}分钟`,
+      onlyMinutes: (minutes) => `剩余解封时间为${minutes}分钟`,
+    },
+    "en_US": {
+      withHours: (hours, minutes) => `Remaining unlock time is ${hours} hours ${minutes} minutes`,
+      onlyMinutes: (minutes) => `Remaining unlock time is ${minutes} minutes`,
+    },
+    "zh_TW": {
+      withHours: (hours, minutes) => `剩餘解封時間為${hours}小時${minutes}分鐘`,
+      onlyMinutes: (minutes) => `剩餘解封時間為${minutes}分鐘`,
+    },
+    "ru": {
+      withHours: (hours, minutes) => `Оставшееся время разблокировки ${hours} часов ${minutes} минут`,
+      onlyMinutes: (minutes) => `Оставшееся время разблокировки ${minutes} минут`,
+    },
+    render: function(str, data) {
+      // 从 data 中获取 unlockRemainingTime（秒数）
+      const totalSeconds = data?.unlockRemainingTime || 0;
+      // 计算小时和分钟
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const language = localStorage.getItem("language") || "zh_CN";
+      
+      // 大于等于1小时，显示小时和分钟；否则只显示分钟
+      if (hours >= 1) {
+        return this[language].withHours(hours, minutes);
+      } else {
+        return this[language].onlyMinutes(minutes);
+      }
+    },
+  },
+  ER630:{
+    "zh_CN": (data) => `您已被限制，暂时不能添加好友，请${data}后再试`,
+    "en_US": (data) => `You have been restricted, you cannot add friends temporarily, please try again after ${data}`,
+    "zh_TW": (data) => `您已被限制，暫時不能添加好友，請${data}後再試`,
+    "ru": (data) => `Вы были ограничены, вы не можете добавлять друзей временно, пожалуйста, попробуйте снова через ${data}`,
+    render: function(str,data) {
+      // 提取数字
+      const time = formatTimeDiff(data);
+      const language = localStorage.getItem("language") || "zh_CN";
+      return this[language](time);
+    },
+  }
 }
 const useI18nPath = (currentPath) => {
   const path = currentPath;
@@ -91,10 +144,10 @@ const useI18nPath = (currentPath) => {
   };
   const language = localStorage.getItem("language") || "zh_CN";
   // 自定义翻译格式，根据接口code，返回不同的翻译
-  const code2Translate = (code,str) => {
+  const code2Translate = (code,str,data) => {
     if(code2TranslateConfig[code]){
       if(code2TranslateConfig[code].render){
-        return code2TranslateConfig[code].render(str)
+        return code2TranslateConfig[code].render(str,data)
       }
       return code2TranslateConfig[code][language]
     }

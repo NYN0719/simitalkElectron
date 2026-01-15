@@ -144,11 +144,36 @@ const checkDecryptKeyIsRight = (key)=>{
 }
 // 处理协议显示遮罩层事件
 const handleProtocolShowModal = async (event, data) => {
+  console.log("收到协议显示弹窗事件:", data);
   // 检查是否包含 groupChatId 或 chatId
   const hasGroupChatId = data.groupChatId || data.groupId;
   const hasChatId = data.friendId || data.chatId || data.userId;
+  // 处理社区协议跳转（社区主）
+  if(data?.type === 'communityHome' && data.communityHomeId){
+    try {
+      await ipcRenderer.invoke('open-community-window', {
+        communityHomeId: data.communityHomeId,
+      });
+    } catch (invokeError) {
+      console.error('open-community-home-window 调用失败:', invokeError);
+    }
+    return;
+  }
+  // 优先处理社区详情协议跳转
+  if (data?.type === 'community' && data.communityId) {
+    try {
+      await ipcRenderer.invoke('open-community-window', {
+        articleId: data.communityId,
+      });
+    } catch (invokeError) {
+      console.error('open-community-window 调用失败:', invokeError);
+    }
+    return;
+  }
+  // 不加密的真实 ID
+  const realGroupId = data.realGroupId
   // 如果都不包含，不处理
-  if (!hasGroupChatId && !hasChatId) {
+  if (!hasGroupChatId && !hasChatId&& !realGroupId) {
     return;
   }
   // 确保切换到聊天页面
@@ -156,8 +181,8 @@ const handleProtocolShowModal = async (event, data) => {
   try {
     const userInfo = await getUserInfo();
     // 处理群聊协议
-    if (hasGroupChatId) {
-      const groupId = checkDecryptKeyIsRight(hasGroupChatId)
+    if (hasGroupChatId||realGroupId) {
+      const groupId = realGroupId?realGroupId:checkDecryptKeyIsRight(hasGroupChatId)
       if(!groupId){
         return
       }
@@ -174,6 +199,8 @@ const handleProtocolShowModal = async (event, data) => {
         const res = await useAsyncData("getH5ToGroupInfo", reData);
         if (res?.resultCode == 200) {
           objectInfo.value = res?.content;
+          // groupState 0正常 1解散 2冻结
+          // userGroupState  -1不在群，0在群，1被踢，2主动退出
           if (res?.content?.userGroupState == 0) {
             // 如果会话列表中不存在，创建新会话
             await chatStore.changeNowSession({
@@ -183,6 +210,14 @@ const handleProtocolShowModal = async (event, data) => {
               sessionName: objectInfo.value?.groupName,
             });
             visible.value = false;
+            
+            // 等待会话列表更新后，滚动到目标会话
+            setTimeout(() => {
+              const sessionElement = document.querySelector(`[data-session-id="${groupId}"]`);
+              if (sessionElement) {
+                sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }, 300);
           } else {
             console.log("不在群显示弹框是否加入");
             // 不在群显示弹框是否加入
@@ -217,6 +252,14 @@ const handleProtocolShowModal = async (event, data) => {
               sessionName: res?.markName||res?.userNick,
             });
           visible.value = false;
+          
+          // 等待会话列表更新后，滚动到目标会话
+          setTimeout(() => {
+            const sessionElement = document.querySelector(`[data-session-id="${userId}"]`);
+            if (sessionElement) {
+              sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }, 300);
         } else {
             // 如果本地没有这个好友，显示添加好友弹窗
             // 需要从服务器获取用户信息
@@ -272,6 +315,15 @@ const handleOpen = async () => {
         sessionPic: objectInfo.value?.groupHeadUrl,
         sessionName: objectInfo.value?.groupName,
       });
+      
+      // 等待会话列表更新后，滚动到目标会话
+      setTimeout(() => {
+        const sessionElement = document.querySelector(`[data-session-id="${id.value}"]`);
+        if (sessionElement) {
+          sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 300);
+      
       // 发送加入群组的 socket 消息
       const time = Date.now();
       ipcRenderer.send("inviteUserIntoGroup", {
@@ -318,6 +370,14 @@ const handleOpen = async () => {
           sessionPic: targetSession.sessionPic,
           sessionName: targetSession.sessionName,
         });
+        
+        // 等待会话列表更新后，滚动到目标会话
+        setTimeout(() => {
+          const sessionElement = document.querySelector(`[data-session-id="${targetSession.thirdID}"]`);
+          if (sessionElement) {
+            sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 300);
       }
     } else {
       addFriendShow.value = true;
@@ -368,6 +428,7 @@ onUnmounted(() => {
     height: 100px;
     border-radius: 15px;
     margin-bottom: 10px;
+    object-fit: cover;
   }
   .protocol-content-title {
     font-size: 16px;

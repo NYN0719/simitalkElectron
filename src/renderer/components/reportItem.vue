@@ -32,6 +32,7 @@ const reportIndex = ref(null);
 const reportName = ref(null);
 const textarea = ref("");
 const loading = ref(false);
+const reportLoading = ref(true);
 const reportClick = async (item, index) => {
   reportIndex.value = index;
   reportName.value = item.name;
@@ -46,43 +47,172 @@ const isDisabled = computed(() => {
   }
 });
 const getReportList = async () => {
-  const reportReasonRes = await useAsyncData("reportReasonList", {
-    systemLanguage:
-      locale.value == "zh_CN"
-        ? "zh-CN"
-        : locale.value == "zh_TW"
-          ? "zh-Hant-tw"
-          : locale.value == "ru"
-            ? "ru"
-            : "en-us",
-  });
-  reportList.value = reportReasonRes.content.data;
+  reportLoading.value = true;
+  try {
+    const reportReasonRes = await useAsyncData("reportReasonList", {
+      systemLanguage:
+        locale.value == "zh_CN"
+          ? "zh-CN"
+          : locale.value == "zh_TW"
+            ? "zh-Hant-tw"
+            : locale.value == "ru"
+              ? "ru"
+              : "en-us",
+    });
+    reportList.value = reportReasonRes?.content?.data || [];
+  } catch (error) {
+    console.error("获取举报原因失败", error);
+    reportList.value = [];
+  } finally {
+    reportLoading.value = false;
+  }
 };
 getReportList();
+
+// 子社区举报原因映射表
+const reasonIdList = [
+  {
+    name: '赌博',
+    value: 1,
+  },
+  {
+    name: '色情低俗',
+    value: 2,
+  },
+  {
+    name: '政治谣言',
+    value: 3,
+  },
+  {
+    name: '暴恐血腥',
+    value: 4,
+  },
+  {
+    name: '违法犯罪及违禁品',
+    value: 5,
+  },
+  {
+    name: '传播谣言信息',
+    value: 6,
+  },
+  {
+    name: '欺诈',
+    value: 7,
+  },
+  {
+    name: '骚扰',
+    value: 8,
+  },
+  {
+    name: '其他行为',
+    value: 9,
+  },
+];
+
 const submit = async () => {
   loading.value = true;
   try {
-    const data = {
-      articleType: props.nowSession.thirdType == 0 ? "3" : "4", // 举报类型 0 社区 1 博客 2评论 3 用户 4群组
-      reportTitle: reportName.value, // 举报标题
+    // 确保 thirdType 是数字类型
+    const thirdType = Number(props.nowSession.thirdType);
+    
+    let data = {
+      articleType: thirdType === 2 ? "0" : (thirdType === 0 ? "3" : "4"), // 举报类型 0 社区 1 博客 2评论 3 用户 4群组
       reportReason: textarea.value, // 举报原因
-      reportImages: imgList.value, // 举报的图片
-      byReportUser:
-        props.nowSession.thirdType == 0 ? props.nowSession.thirdID : "", //被举报的用户ID
-      byReportGroup:
-        props.nowSession.thirdType == 1 ? props.nowSession.thirdID : "", // 被举报的群组id
+      fileUrl: imgList.value, // 举报的图片
     };
+    
+    // 添加 reportTitle 参数（从 reasonIdList 中获取对应的 value）
+    const reasonItem = reasonIdList.find(item => item.name === reportName.value);
+    if (reasonItem) {
+      data.reportTitle = reasonItem.value;
+    }
+    
+    // 根据举报类型添加对应的ID字段
+    if (thirdType === 2) {
+      // 社区内容举报
+      data.articleId = props.nowSession.thirdID;
+      // 如果是子社区帖子，添加 communityId 和 reasonId
+      if (props.nowSession.isSubCommunity && props.nowSession.communityId) {
+        data.communityId = props.nowSession.communityId;
+        // 根据选择的举报标题映射 reasonId
+        if (reasonItem) {
+          data.reasonId = reasonItem.value;
+        }
+      }
+    } else if (thirdType === 0) {
+      // 用户举报
+      data.byReportUser = props.nowSession.thirdID;
+    } else if (thirdType === 1) {
+      // 群组举报
+      data.byReportGroup = props.nowSession.thirdID;
+    }
+    
     if (imgList.value.length == 0) {
-      delete data.reportImages;
+      delete data.fileUrl;
     }
-    if(props.thirdType == 0){
-      delete data.byReportGroup;
+    // 只返回响应数据，不调用API
+    if(props.nowSession.onlyReponseData){
+      if (reasonItem) {
+        data.reasonId = reasonItem.value;
+      }
+      window.api.dispatchRendererMessage({
+        channel: 'report-window-response',
+        payload: JSON.parse(JSON.stringify(data)),
+        target: { name: 'third-party-admin' },
+        includeSender: false,
+        fallbackToMain: true,
+      });
+      cancle();
+      return
     }
-    if(props.thirdType == 1){
-      delete data.byReportUser;
+    // 根据不同场景选择对应的接口
+    let apiName;
+    if (thirdType === 2 && props.nowSession.isSubCommunity) {
+      // 子社区帖子举报 - 使用子社区举报接口
+      apiName = "communityReport";
+    } else if (props.nowSession.isAdminDelete) {
+      // 管理员删帖 - 重新构建参数
+      const reasonItem = reasonIdList.find(item => item.name === reportName.value);
+      data = {
+        communityId: props.nowSession.communityId, // 子社区ID
+        articleId: props.nowSession.thirdID, // 帖子ID
+        extandReason: textarea.value, // 举报理由
+        reasonId: reasonItem ? reasonItem.value : null // 举报原因ID
+      };
+      // 如果上传了图片，添加 fileUrl 参数
+      if (imgList.value.length > 0) {
+        data.fileUrl = imgList.value;
+      }
+      apiName = "deleteCommunityPost";
+    } else if (props.nowSession.isMarkAd) {
+      // 标记广告 - 重新构建参数
+      const reasonItem = reasonIdList.find(item => item.name === reportName.value);
+      data = {
+        communityId: props.nowSession.communityId, // 子社区ID
+        reasonId: reasonItem ? reasonItem.value : null, // 举报原因ID
+        articleId: props.nowSession.thirdID, // 帖子ID
+        extendReason: textarea.value, // 举报理由
+        type: 'setAdSignage', // 标记广告
+      };
+      // 如果上传了图片，添加 fileUrl 参数
+      if (imgList.value.length > 0) {
+        data.fileUrl = imgList.value;
+      }
+      apiName = "markAdvertisement";
+    } else {
+      // 默认举报接口 - 包含社区帖子、用户、群组
+      apiName = "addReport";
     }
-    const reportRes = await useAsyncData("addReport", data);
-    if (reportRes.resultCode == 200) {
+    
+    let reportRes;
+    try {
+      reportRes = await useAsyncData(apiName, data);
+    } catch (apiError) {
+      createMessage('网络请求失败，请检查网络连接');
+      return;
+    }
+    
+    if (reportRes && reportRes.resultCode == 200) {
       createMessage(getI18nPath("reportSuccess"));
       // 成功时延迟3秒关闭窗口，让用户看到成功提示
       setTimeout(() => {
@@ -92,9 +222,11 @@ const submit = async () => {
         imgList.value = [];
         reportIndex.value = null;
       }, 2000);
-    } else {
+    } else if (reportRes && reportRes.resultDesc) {
       createMessage(reportRes.resultDesc);
       // 失败时不自动关闭窗口，让用户重试
+    } else {
+      createMessage('提交失败，请重试');
     }
   } catch (error) {
     console.error('举报提交失败:', error);
@@ -116,6 +248,7 @@ const handleRemove = async (response) => {
     imgList.value.splice(index, 1);
   }
 };
+
 const dialogVisible = ref(false);
 const dialogImageUrl = ref("");
 const handlepreview = async (response) => {
@@ -136,10 +269,16 @@ onMounted(async () => {
 </script>
 <template>
   <div class="reportItem">
-    <div class="content">
+    <div class="content" v-if="!reportLoading">
       <div class="contentFrientList">
         <div class="reportMsgtitle">{{ getI18nPath("reportReson") }}</div>
-        <div class="reportItemClass">
+        <el-empty
+          v-if="!reportList.length"
+          :description="getI18nPath('noReportReason') || '暂无举报原因'"
+          image-size="100"
+          class="report-empty"
+        />
+        <div v-else class="reportItemClass">
           <div
             v-for="(item, index) in reportList"
             :key="index"
@@ -179,6 +318,38 @@ onMounted(async () => {
         </div>
       </div>
     </div>
+    <div class="content skeleton-container" v-else>
+      <el-skeleton animated>
+        <template #template>
+          <div class="skeleton-section">
+            <div class="skeleton-title"></div>
+            <div class="skeleton-chip-group">
+              <el-skeleton-item
+                v-for="n in 6"
+                :key="`chip-${n}`"
+                variant="button"
+                class="skeleton-chip"
+              />
+            </div>
+          </div>
+          <div class="skeleton-section">
+            <div class="skeleton-title"></div>
+            <el-skeleton-item variant="rect" class="skeleton-textarea" />
+          </div>
+          <div class="skeleton-section">
+            <div class="skeleton-title"></div>
+            <div class="skeleton-upload">
+              <el-skeleton-item
+                v-for="n in 3"
+                :key="`upload-${n}`"
+                variant="image"
+                class="skeleton-upload-thumb"
+              />
+            </div>
+          </div>
+        </template>
+      </el-skeleton>
+    </div>
     <div class="dialog-footer">
       <el-button @click="cancle">{{ getI18nPath("cancel") }}</el-button>
       <el-button 
@@ -190,7 +361,7 @@ onMounted(async () => {
         {{ loading ? getI18nPath("submitting") : getI18nPath("confirm") }}
       </el-button>
     </div>
-    <el-dialog v-model="dialogVisible">
+    <el-dialog v-model="dialogVisible" width="80%">
       <div class="dialogImg">
         <img w-full :src="dialogImageUrl" alt="Preview Image" />
       </div>
@@ -221,6 +392,47 @@ onMounted(async () => {
   padding: 20px;
   // height: calc(100% - 70px);
   overflow: hidden;
+}
+.report-empty {
+  margin: 16px 0 24px;
+}
+.skeleton-container {
+  justify-content: center;
+  padding: 20px;
+}
+.skeleton-section {
+  margin-bottom: 24px;
+}
+.skeleton-title {
+  width: 160px;
+  height: 18px;
+  border-radius: 10px;
+  background: #efefef;
+  margin-bottom: 12px;
+}
+.skeleton-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.skeleton-chip {
+  width: 120px;
+  height: 36px;
+  border-radius: 8px;
+}
+.skeleton-textarea {
+  width: 100%;
+  height: 150px;
+  border-radius: 16px;
+}
+.skeleton-upload {
+  display: flex;
+  gap: 12px;
+}
+.skeleton-upload-thumb {
+  width: 90px;
+  height: 90px;
+  border-radius: 12px;
 }
 .reportItemClass {
   display: flex;

@@ -49,6 +49,8 @@ import {
 } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import eventBus from "../hook/eventBus.js";
 import { createMessage } from "@/common/plugins/globalMessage";
+import { PIN_MESSAGE_CONFIG, isSuccessCode } from "@/constants";
+import { formatPinnedMessageContent } from "@/utils/pinnedMessageFormatter";
 import {
   updateSessionobj,
   deleteSessionHistory,
@@ -59,7 +61,6 @@ import {
 import { useOnline } from "@/store/store";
 import useTranslate from "@/hook/useTranslate";
 import AddFriendReqDialog from "@/components/addFriendReqDialog.vue";
-import { debounce } from "@/common/utils";
 
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline;
@@ -69,8 +70,53 @@ const nowGroup = computed(() => chatStore.nowGroup);
 
 const chatHistoryloading = ref(false);
 
+// 获取置顶消息发送者的用户名
+const getPinnedMessageUserName = async (targetUserId) => {
+  if (!targetUserId || !nowSession.value.thirdID) return '';
+  
+  try {
+    // 从群成员列表中查找用户
+    const groupUsers = await ipcRenderer.invoke(
+      "getGroupAllUsersByGroupId",
+      nowSession.value.thirdID
+    );
+    
+    const user = groupUsers?.find(u => u.userId === targetUserId);
+    if (user) {
+      // 优先显示备注名，其次是昵称
+      return user.userMarkName || user.userNick || '';
+    }
+    
+    return '';
+  } catch (error) {
+    console.error('获取置顶消息用户名失败:', error);
+    return '';
+  }
+};
+
+// 格式化置顶消息显示（包含用户名）
+const formatPinnedMessageDisplay = (item) => {
+  if (!item) return '';
+  
+  const content = formatPinnedMessageContent(item.messageContent);
+  
+  // 如果有用户名缓存，直接使用
+  if (item._userName) {
+    return `${item._userName}：${content}`;
+  }
+  
+  // 异步获取用户名并缓存
+  getPinnedMessageUserName(item.targetUserId).then(userName => {
+    if (userName) {
+      item._userName = userName;
+    }
+  });
+  
+  return content;
+};
+
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
 const groupNameInputRef = ref(null);
 
 //窗口可拖动
@@ -141,6 +187,7 @@ const sessionGG = async (nowSession) => {
         userId: userInfo.id,
         groupId: nowSession.thirdID,
       };
+
       try {
         // 获取群详情
         const groupInfo = await apiController.request(
@@ -232,13 +279,11 @@ const sessionGG = async (nowSession) => {
 const chatWarningRef = ref(null);
 const submitCreateChartSuccess = (nowSession) => {
   sessionGG(nowSession);
-  if (import.meta.env.VITE_APP_TYPE !== "global") {
-    // 操作群成员,再次检查群内白名单
-    chatWarningRef.value?.getGroupInfo();
-  }
+  // 操作群成员,再次检查群内白名单
+  chatWarningRef.value?.getGroupInfo();
 };
 const showChatWarning = computed(() => {
-  return import.meta.env.VITE_APP_TYPE !== "global";
+  return true
 });
 sessionGG(nowSession.value);
 const moredrawer = ref(false);
@@ -246,6 +291,179 @@ const noDrawerTransition = ref(false);
 const searchGroupName = ref("");
 const moredrawerObj = ref({});
 const typeShow = ref(false); //群好友列表展开收缩状态
+
+const communityInfo = computed(() => {
+  return {
+    communityId: moredrawerObj.value.communityId,
+    auditStatus: moredrawerObj.value.auditStatus,
+    communityName: moredrawerObj.value.communityName,
+  };
+});
+const communityActionLoading = ref(false);
+// auditStatus：0-待审核 1-审核通过已绑定 2-审核拒绝 3-已解绑 4 -撤销绑定 null-已绑定(需配合communityId和communityName判断)
+const hasCommunityBound = computed(() => {
+  return communityInfo.value.auditStatus === 1 || 
+    (communityInfo.value.auditStatus === null && 
+     communityInfo.value.communityId && 
+     communityInfo.value.communityName);
+});
+const isCommunityPending = computed(() => communityInfo.value.auditStatus === 0);
+const communityDisplayName = computed(() => {
+  const status = communityInfo.value.auditStatus;
+  let name = communityInfo.value.communityName;
+  if (status === 1 || (status === null && communityInfo.value.communityId && name)) {
+    return name;
+  }
+  return getI18nPath("noBindRelation");
+});
+// 按钮文案：0-撤销 1/null(有communityId和communityName)-解绑 2/3/4-绑定
+const communityButtonText = computed(() => {
+  const status = communityInfo.value.auditStatus;
+  if (status === 0) {
+    return getI18nPath("communityRevoke");
+  }
+  if (status === 1 || (status === null && communityInfo.value.communityId && communityInfo.value.communityName)) {
+    return getI18nPath("communityUnbind");
+  }
+  return getI18nPath("communityBind");
+});
+
+const getCommunityIdFromSource = (source = {}) => {
+  return (
+    source?.communityId ??
+    null
+  );
+};
+
+const openCommunitySelect = () => {
+  if (!nowSession.value || nowSession.value.thirdType !== 1) return;
+  ipcRenderer.send("open-community-select-window", {
+    groupId: nowSession.value.thirdID,
+  });
+};
+
+const bindCommunity = async (payload = {}) => {
+  const targetId = getCommunityIdFromSource(payload);
+  if (!targetId) return;
+  if (!nowSession.value || nowSession.value.thirdType !== 1) return;
+  if (communityActionLoading.value) return;
+  communityActionLoading.value = true;
+  try {
+    const params = {
+      groupId: nowSession.value.thirdID,
+      communityId: targetId,
+      applyReason: payload.reason,
+    };
+    const res = await useAsyncData("groupBindCommunity", params);
+    if (res && res.resultCode == 200) {
+      createMessage(getI18nPath("communityBindSuccess"));
+      refreshMoredrawerObj();
+    } else {
+     createMessage(code2Translate(res?.resultCode,getI18nPath("communityOperateFailed"),res.content))
+    }
+  } catch (error) {
+    console.error("groupBindCommunity error", error);
+    createMessage(getI18nPath("communityOperateFailed"));
+  } finally {
+    communityActionLoading.value = false;
+  }
+};
+
+const unbindCommunity = async () => {
+  if (!nowSession.value || nowSession.value.thirdType !== 1) {
+    return;
+  }
+  if (communityActionLoading.value) return;
+
+  try {
+    await ElMessageBox.confirm(getI18nPath("communityUnbindConfirm"), {
+      confirmButtonText: getI18nPath("confirm"),
+      cancelButtonText: getI18nPath("cancel"),
+      center: true,
+      customClass: "group-name-confirm-dialogFriendList",
+      lockScroll: false,
+      modal: true,
+      distinguishCancelAndClose: true,
+      dangerouslyUseHTMLString: false,
+      showClose: false,
+    });
+
+    communityActionLoading.value = true;
+    const params = {
+      groupId: nowSession.value.thirdID,
+      communityId: communityInfo.value.communityId
+    };
+    const res = await useAsyncData("groupUnBindCommunity", params);
+    if (res && res.resultCode == 200) {
+      createMessage(getI18nPath("communityUnbindSuccess"));
+      refreshMoredrawerObj();
+    } else {
+      createMessage(code2Translate(res?.resultCode,getI18nPath("communityOperateFailed")))
+    }
+  } catch (error) {
+    if (error !== 'cancel' && error !== 'close') {
+      console.error("groupBindCommunity unbind error", error);
+      createMessage(getI18nPath("communityOperateFailed"));
+    }
+  } finally {
+    communityActionLoading.value = false;
+  }
+};
+const revokeBindingCommunity = async () => {
+  if (!nowSession.value || nowSession.value.thirdType !== 1) {
+    return;
+  }
+  if (communityActionLoading.value) return;
+  communityActionLoading.value = true;
+
+  try {
+    const params = {
+      groupId: nowSession.value.thirdID,
+      communityId: communityInfo.value.communityId
+    };
+    const res = await useAsyncData("revokeBindingCommunity", params);
+    if (res && res.resultCode == 200) {
+      createMessage(getI18nPath("communityRevokeSuccess"));
+      refreshMoredrawerObj();
+    } else {
+      createMessage(code2Translate(res?.resultCode,getI18nPath("communityOperateFailed")))
+    }
+  } catch (error) {
+    console.error("groupBindCommunity revokeBinding error", error);
+    createMessage(getI18nPath("communityOperateFailed"));
+  } finally {
+    communityActionLoading.value = false;
+  }
+};
+const handleCommunityButtonClick = () => {
+  if (communityActionLoading.value) return;
+  const status = communityInfo.value.auditStatus;
+  // 1 已绑定或 null+有communityId和communityName：走解绑
+  if (status === 1 || (status === null && communityInfo.value.communityId && communityInfo.value.communityName)) {
+    unbindCommunity();
+  } else if (status === 0) {
+    revokeBindingCommunity();
+  } else {
+    // 2/3/4 或其它：视为未绑定，走绑定流程
+    openCommunitySelect();
+  }
+};
+
+const communitySelectedHandler = (_, payload) => {
+  bindCommunity(payload || {});
+};
+// 刷新群信息
+const refreshMoredrawerObj= async () => {
+  const userInfo = await getUserInfo();
+  const reData = {
+      userId: userInfo.id,
+      groupId: nowSession.value.thirdID,
+    };
+    const res = await useAsyncData("simpleGroupInfo", reData);
+    if (res.resultCode == 200) {
+       Object.assign(moredrawerObj.value, res.content?.groupInfo);
+    }
+  }
 
 const userInfoMsg = ref({});
 const groupDetails = ref(false); // 如果不在群主内展示只展示群主名称及删除群聊按钮
@@ -432,6 +650,7 @@ const handleOverlayClick = (event) => {
 const changeGroupUserSetting = (num) => {
   // if (nowSession.value.thirdType == 0) {
   // 私聊
+  const updatedSession = { ...nowSession.value };
   if (num == 1) {
     // 置顶聊天
     const changedIsTop = nowSession.value.isTop === 1 ? 0 : 1;
@@ -441,6 +660,7 @@ const changeGroupUserSetting = (num) => {
       { isTop: changedIsTop }
     );
     updateSessionStatus({ ...nowSession.value }, { isTop: changedIsTop });
+    updatedSession.isTop = changedIsTop;
   } else {
     // 消息免打扰
     const changed = nowSession.value.disturbSetting === 1 ? 0 : 1;
@@ -450,7 +670,11 @@ const changeGroupUserSetting = (num) => {
       { disturbSetting: changed }
     );
     updateSessionStatus({ ...nowSession.value }, { disturbSetting: changed });
+    updatedSession.disturbSetting = changed;
   }
+
+  // 本地立即同步当前会话状态，避免 UI 不更新
+  chatStore.setNowSession(updatedSession);
 
   nowSession.value.unreadNum = 0;
   changeSessionTableDist(nowSession.value);
@@ -1034,7 +1258,7 @@ const delSession = async () => {
         chatStore.setNowSession({}); // 清空会话
         chatStore.setLastSelectedThirdID(null); // 清空最后选择的会话
         nowSession.value.ID = ""; // 清空会话ID
-        chatStore.clearChatList();
+        chatStore.clearChatList({ thirdID: nowSession.value.thirdID });
       } else {
         deleteSessionGroud(nowSession.value);
         moredrawer.value = false;
@@ -1140,14 +1364,13 @@ const clearUnderNum = () => {
 };
 // 获取群消息后，重新检查群组未读消息的风险检查
 const getUserOrGroupInfo = async () => {
-  if (import.meta.env.VITE_APP_TYPE === "global") {
-    return;
+  if(nowSession.value.thirdType != 2){
+    await chatWarningRef.value?.init();
   }
-  await chatWarningRef.value?.init();
   // 群组
-  if (nowSession.value.thirdType === 1) {
-    reCheckGroupMsgRisk();
-  }
+  // if (nowSession.value.thirdType === 1) {
+  //   reCheckGroupMsgRisk();
+  // }
 };
 const sessionListRef = ref(null);
 // 重新检查群组未读消息的风险检查，因为点击会话后，才能取完群内是否有白名单用户，之前插入表中的消息没有机会检查，所以未读消息风险检查需要重新检查
@@ -1351,6 +1574,10 @@ onMounted(async () => {
     sessionGG(nowSession.value);
   });
 
+  ipcRenderer.on("transfer-owner", (event, data) => {
+    getGroupInfoWithUserList();
+  });
+
   // 监听群公告刷新事件
   ipcRenderer.on("refresh-group-notice", () => {
     // 重新获取群公告数据
@@ -1497,6 +1724,11 @@ watch(
       getGroupLogFromLocal();
       getGroupInfoWithUserList();
       sessionGG(newVal);
+      
+      // 会话切换时清空待发送的文件队列，防止文件发送到错误的会话
+      if (oldVal && oldVal !== newVal) {
+        changFileValue.value = [];
+      }
     }
   },
   {
@@ -1548,10 +1780,14 @@ const handleClickOutside = (event) => {
 };
 onMounted(() => {
   document.addEventListener("click", handleClickOutside);
+  // 先移除可能存在的旧监听器，避免重复注册
+  ipcRenderer.removeAllListeners("community-selected", communitySelectedHandler);
+  ipcRenderer.on("community-selected", communitySelectedHandler);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
+  ipcRenderer.removeAllListeners("community-selected", communitySelectedHandler);
 });
 
 const handleCreateGroup = () => {
@@ -1566,6 +1802,101 @@ const handleAddFriend = () => {
   // 打开好友通知窗口
   ipcRenderer.send("open-addfriend-window");
 };
+
+const openHistory = async () => {
+  // 打开聊天记录；同一会话且窗口已前台时不再刷新
+  const status = await ipcRenderer.invoke('history-window-status');
+  if (status?.open && status.sessionId === nowSession.value.thirdID) {
+    if (!status.focused) {
+      ipcRenderer.send('focus-history-window');
+    }
+    return;
+  }
+
+  ipcRenderer.send("open-history-window",{
+    sessionId: nowSession.value.thirdID,
+    thirdType: nowSession.value.thirdType,
+  });
+};
+const locateMsg = (msgId) => {
+  // 先检查消息是否已经在当前聊天列表中
+  const loadedMsg = chatStore.chatList.find((item) => item.clientMsgID === msgId);
+  
+  if (loadedMsg) {
+    // 消息已加载，直接定位，避免重新加载导致闪烁
+    chatStore.locateClientMsgId = msgId;
+  } else {
+    // 消息未加载，需要重新加载聊天记录
+    chatStore.changeNowSession({
+      thirdID: nowSession.value.thirdID,
+      chartType: nowSession.value.thirdType,
+      sessionPic: nowSession.value.sessionPic,
+      sessionName: nowSession.value.sessionName,
+      locateMsgId: msgId,
+    });
+  }
+};
+
+// ========== 置顶消息相关 ==========
+
+// Loading 状态
+const isRemovingPin = ref(false);
+
+// 移除置顶消息
+const removePinnedMessage = async (event, item) => {
+  // 阻止事件冒泡，避免触发 locateMsg
+  event.stopPropagation();
+  
+  if (isRemovingPin.value) return; // 防止重复点击
+  
+  try {
+    // 显示确认对话框
+    await ElMessageBox.confirm('确定要移除这条消息的置顶吗？', '确认移除置顶', {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning',
+      center: true,
+      customClass: 'group-name-confirm-dialogFriendList',
+      lockScroll: false,
+      modal: true,
+      distinguishCancelAndClose: true,
+      dangerouslyUseHTMLString: false,
+      showClose: false,
+    });
+    
+    isRemovingPin.value = true;
+    
+    // 调用移除置顶接口
+    const res = await useAsyncData("unpinGroupMsg", {
+      groupId: nowSession.value.thirdID,
+      messageId: item.messageId
+    });
+    
+    if (!res) {
+      createMessage('移除置顶失败：接口无响应');
+      return;
+    }
+    
+    if (isSuccessCode(res?.resultCode)) {
+      createMessage('已移除置顶');
+      
+      // 延迟刷新，给服务端一点时间更新数据
+      setTimeout(async () => {
+        await chatStore.refreshPinnedMessages(nowSession.value.thirdID);
+      }, PIN_MESSAGE_CONFIG.REFRESH_DELAY);
+    } else {
+      createMessage(res.resultDesc || '移除置顶失败');
+    }
+  } catch (error) {
+    if (error !== 'cancel' && error !== 'close') {
+      console.error('移除置顶失败:', error);
+      createMessage('移除置顶失败');
+    }
+  } finally {
+    isRemovingPin.value = false;
+  }
+};
+
 </script>
 <template>
   <div class="homemain">
@@ -1678,67 +2009,129 @@ const handleAddFriend = () => {
                 :showAuthText="true"
               />
             </p>
-            <img
-              v-if="nowSession.thirdType != 2"
-              src="../assets/images/icon_more.png"
-              alt=""
-              class="icon_more"
-              @click="showMore"
-              :style="{ marginTop: !isMac ? '10px' : '0px' }"
-            />
-          </div>
-          <div
-            class="group-invite-tips"
-            v-if="chatStore.isGroupInviteBannerVisible(nowSession.thirdID)"
-            @click="handleBannerClick"
-            @touchstart="handleBannerClick"
-            @touchend="handleBannerClick"
-            style="app-region: no-drag"
-            :data-debug="`show: ${chatStore.isGroupInviteBannerVisible(nowSession.thirdID)}, thirdID: ${nowSession.thirdID}`"
-          >
-            <img
-              src="../assets/images/group-invite.png"
-              class="group-invite-icon"
-            />
-            <span>{{ getI18nPath("newInviteGroup") }}</span>
-          </div>
-          <el-tooltip
-            effect="tooltip_customized"
-            placement="bottom"
-            popper-class="sub-poper-class"
-            v-if="nowSession.thirdType === 1 && groupLog?.length > 0"
-          >
-            <div class="notice">
-              <div
-                style="background: #fff"
-                v-for="(item, index) in groupLog"
-                :key="index"
-                v-show="index < 1"
-              >
-                <img src="../assets/images/icon@2x.png" alt="" />
-                <span class="noticeMsg">
-                  {{ item.groupNotice.replace(/\\n/g, "\n") }}</span
-                >
-                <span class="sumNotice"
-                  >{{ getI18nPath("all") }} {{ groupLog.length }}
-                  {{ getI18nPath("number") }}</span
-                >
-              </div>
+            <div class="rightOprates">
+              <img v-if="nowSession.thirdType != 2" class="history" src="../assets/images/chat.png" alt="" @click="openHistory" />
+              <img
+                v-if="nowSession.thirdType != 2"
+                src="../assets/images/icon_more.png"
+                alt=""
+                class="icon_more"
+                @click="showMore"
+                :style="{ marginTop: !isMac ? '10px' : '0px' }"
+              />
             </div>
-            <template #content>
-              <div class="notice" style="margin-bottom: 10px">
+          </div>
+          <div class="banner-and-messages-container">
+            <div
+              class="group-invite-tips"
+              v-if="chatStore.isGroupInviteBannerVisible(nowSession.thirdID)"
+              @click="handleBannerClick"
+              @touchstart="handleBannerClick"
+              @touchend="handleBannerClick"
+              style="app-region: no-drag"
+              :data-debug="`show: ${chatStore.isGroupInviteBannerVisible(nowSession.thirdID)}, thirdID: ${nowSession.thirdID}`"
+            >
+              <img
+                src="../assets/images/group-invite.png"
+                class="group-invite-icon"
+              />
+              <span>{{ getI18nPath("newInviteGroup") }}</span>
+            </div>
+            <div class="topmessageAndNotice">
+            <el-tooltip
+              effect="tooltip_customized"
+              placement="bottom"
+              popper-class="sub-poper-class"
+              v-if="chatStore.pinnedMessages?.length > 1"
+            >
+              <div class="topmessage">
                 <div
-                  v-for="(item, index) in groupLog"
+                  style="background: #fff"
+                  v-for="(item, index) in chatStore.pinnedMessages"
                   :key="index"
-                  class="tipItem"
-                  @click="announcementClick(2, item)"
+                  v-show="index === chatStore.pinnedMessages.length - 1"
                 >
-                  <img src="../assets/images/icon@2x.png" alt="" />
-                  <span> {{ item.groupNotice.replace(/\\n/g, "\n") }}</span>
+                  <img src="../assets/images/session/icon_message.png" alt="" />
+                  <span>{{ formatPinnedMessageDisplay(item) }}</span>
+                  <span class="pinnedCount">共{{ chatStore.pinnedMessages.length }}条</span>
                 </div>
               </div>
-            </template>
-          </el-tooltip>
+              <template #content>
+                <div class="topmessage topmessageList">
+                  <div 
+                    class="tipItem" 
+                    v-for="(item, index) in [...chatStore.pinnedMessages].reverse()"
+                    :key="item.messageId"
+                    @click="locateMsg(item.messageId)"
+                  >
+                    <img src="../assets/images/session/icon_message.png" alt="" />
+                    <span>{{ formatPinnedMessageDisplay(item) }}</span>
+                    <span 
+                      class="remove" 
+                      @click="removePinnedMessage($event, item)"
+                      v-if="chatStore.hasRevokePermission"
+                    >移除</span>
+                  </div>
+                </div>
+              </template>
+            </el-tooltip>
+            <div class="topmessage" v-else-if="chatStore.pinnedMessages?.length === 1">
+              <div
+                style="background: #fff"
+                v-for="(item, index) in chatStore.pinnedMessages"
+                :key="index"
+                @click="locateMsg(item.messageId)"
+              >
+                <img src="../assets/images/session/icon_message.png" alt="" />
+                <span>{{ formatPinnedMessageDisplay(item) }}</span>
+                <span 
+                  class="remove" 
+                  style="margin-left: auto;  color: #3988ff;" 
+                  @click="removePinnedMessage($event, item)"
+                  v-if="chatStore.hasRevokePermission"
+                >移除</span>
+              </div>
+            </div>
+            <el-tooltip
+              effect="tooltip_customized"
+              placement="bottom"
+              popper-class="sub-poper-class"
+              v-if="nowSession.thirdType === 1 && groupLog?.length > 0"
+            >
+              <div class="notice">
+                <div
+                  style="background: #fff"
+                  v-for="(item, index) in groupLog"
+                  :key="index"
+                  v-show="index < 1"
+                >
+                  <img src="../assets/images/session/icon_notice.png" alt="" />
+                  <span class="noticeMsg">
+                    {{ item.groupNotice.replace(/\\n/g, "\n") }}</span
+                  >
+                  <span class="sumNotice"
+                    >{{ getI18nPath("all") }} {{ groupLog.length }}
+                    {{ getI18nPath("number") }}</span
+                  >
+                </div>
+              </div>
+              <template #content>
+                <div class="notice noticeList" style="margin-bottom: 10px">
+                  <div
+                    v-for="(item, index) in groupLog"
+                    :key="index"
+                    class="tipItem"
+                    @click="announcementClick(2, item)"
+                  >
+                    <img src="../assets/images/icon@2x.png" alt="" />
+                    <span> {{ item.groupNotice.replace(/\\n/g, "\n") }}</span>
+                  </div>
+                </div>
+              </template>
+            </el-tooltip>
+            
+          </div>
+          </div>
         </div>
         <div id="main-chat-contain">
           <ChatWarning
@@ -1746,7 +2139,7 @@ const handleAddFriend = () => {
             :thirdID="nowSession.thirdID"
             :thirdType="nowSession.thirdType"
             :groupInfoWithUserList="groupInfoWithUserList"
-            v-if="nowSession.thirdID && showChatWarning"
+            v-if="nowSession.thirdID && showChatWarning && nowSession.thirdType != 2"
           />
           <div class="netWorkCLass" v-if="!online">
             <img
@@ -1793,7 +2186,7 @@ const handleAddFriend = () => {
         :modal-class="noDrawerTransition ? 'no-transition' : ''"
         append-to="#main-chat-contain"
       >
-        <div class="moredrawer" v-if="!groupDetails">
+        <div class="moredrawer" v-if="!groupDetails" >
           <template v-if="!showGroupUserListDialog">
             <div class="moredrawer-input">
               <el-input
@@ -1804,7 +2197,8 @@ const handleAddFriend = () => {
                 v-if="nowSession.thirdType === 1"
               />
             </div>
-            <div class="group-info" v-if="nowSession.thirdType === 1">
+            <div v-custom-scroll class="moredrawer-content">
+              <div class="group-info" v-if="nowSession.thirdType === 1">
               <div class="group-number">
                 {{ getI18nPath("groupMember") }}
               </div>
@@ -1869,6 +2263,7 @@ const handleAddFriend = () => {
                   @click="showCard($event, nowSession.thirdID)"
                 >
                   <CommonAvatarImage
+                    class="header"
                     :url="nowSession.sessionPic"
                     :name="`user-${nowSession.thirdID}`"
                     alt=""
@@ -1934,6 +2329,31 @@ const handleAddFriend = () => {
                 <!-- 群组名称部分 -->
                 <template v-if="!showMoreLoading">
                   <div
+                    v-if="
+                      nowSession.thirdType === 1 && moredrawerObj.isGroupMaster
+                    "
+                    class="community-bind"
+                  >
+                    <p class="top-box-title">
+                        {{ getI18nPath("groupCommunity") }}
+                    </p>
+                    <div class="community-bind-row">
+                      <p class="community-bind-name" :class="{ 'no-bind-relation': !hasCommunityBound }">
+                        {{ communityDisplayName }}
+                        <el-tag round v-if="isCommunityPending">{{ getI18nPath("communityPending") }}</el-tag>
+                      </p>
+                      <el-link
+                        underline="never"
+                        class="community-bind-btn"
+                        :loading="communityActionLoading"
+                        @click="handleCommunityButtonClick"
+                        
+                      >
+                        {{ communityButtonText }}
+                      </el-link>
+                    </div>
+                  </div>
+                  <div
                     v-if="nowSession.thirdType === 1"
                     class="groupNameContainer"
                   >
@@ -1988,11 +2408,11 @@ const handleAddFriend = () => {
                       </p>
                       <p
                         class="top-box-content"
-                        v-if="!moredrawerObj.groupNoticeLog.noticeContent"
+                        v-if="moredrawerObj.groupNoticeLog&&!moredrawerObj.groupNoticeLog.noticeContent"
                       >
                         {{ getI18nPath("ownerNotSet") }}
                       </p>
-                      <p class="top-box-content" v-else>
+                      <p class="top-box-content" v-else-if="moredrawerObj.groupNoticeLog">
                         {{
                           moredrawerObj.groupNoticeLog.noticeContent.replace(
                             /\\n/g,
@@ -2051,6 +2471,14 @@ const handleAddFriend = () => {
                 </div>
               </div>
               <div class="moredrawer-top-box">
+                <div style="cursor:pointer" @click="openHistory">
+                  <div>
+                    <p class="top-box-title">{{ getI18nPath("searchChatHistory") }}</p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
+                </div>
+              </div>
+              <div class="moredrawer-top-box">
                 <div>
                   <div>
                     <p class="top-box-title">{{ getI18nPath("pinChat") }}</p>
@@ -2087,6 +2515,8 @@ const handleAddFriend = () => {
             <p class="moredrawer-btn" @click="clearMsg()">
               {{ getI18nPath("cleanMsgHistory") }}
             </p>
+            </div>
+          
           </template>
           <template v-else>
             <div
@@ -2166,7 +2596,7 @@ const handleAddFriend = () => {
       @open="handleProtocolOpen"
       @close="handleProtocolClose"
     />
-    <AddFriendReqDialog v-model:visible="addFriendReqDialogShow" :userId="nowSession.thirdID" />
+    <AddFriendReqDialog v-if="nowSession.thirdType != 2"  v-model:visible="addFriendReqDialogShow" :userId="nowSession.thirdID" />
   </div>
 </template>
 <style scoped lang="less">
@@ -2218,7 +2648,7 @@ const handleAddFriend = () => {
       content: "";
       position: absolute;
       top: 0;
-      left: -8px;
+      left: -4px;
       width: 18px;
       height: 100%;
       background-color: transparent;
@@ -2357,7 +2787,19 @@ const handleAddFriend = () => {
 
           color: #1a1a1a;
         }
+        .rightOprates{
+          margin-left: auto;
+          display: flex;
+          align-items: center;
+          gap: 10px;
 
+          .history{
+            cursor: pointer;
+            width: 24px;
+            height: 24px;
+            app-region: no-drag;
+          }
+        }
         .icon_more {
           width: 24px;
           height: 24px;
@@ -2374,11 +2816,10 @@ const handleAddFriend = () => {
           font-weight: 400;
           font-size: 13px;
           color: #000000;
-          width: 300px;
-          max-width: 300px;
+          // width: 300px;
+          // max-width: 300px;
           border-radius: 8px;
-          padding: 5px 0px;
-          margin-bottom: 5px;
+          padding: 5px  15px 5px 5px;
           cursor: pointer;
           /* 触摸设备优化 */
           -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
@@ -2398,8 +2839,9 @@ const handleAddFriend = () => {
       .main-box-content {
         width: 100%;
         flex: 1;
-        overflow-y: scroll;
+        overflow-y: auto;
         background-color: #f3f3f3;
+        margin-right: 2px;
       }
     }
   }
@@ -2408,7 +2850,9 @@ const handleAddFriend = () => {
     width: 100%;
     line-height: 1.1; //部分文字显示不全，yg等字母会被遮住底部一点，增加行高；或者更换字体也可
     app-region: no-drag;
-
+    .moredrawer-content{
+      height: calc(100vh - 160px);
+    }
     /* overflow-x: hidden; */
     .moredrawer-input {
       padding: 20px 18px 0;
@@ -2613,6 +3057,41 @@ const handleAddFriend = () => {
             height: 20px;
           }
         }
+        .community-bind {
+          display: block;
+          .top-box-title{
+            font-size: calc(var(--global-font-size) * 0.875);
+            color: #191919;
+            margin-bottom: 10px;
+          }
+        }
+        .community-bind-row {
+          width: 100%;
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          max-width: 100%;
+          .community-bind-name {
+            user-select: text;
+            color: #409eff;
+            flex: 1;
+            white-space: nowrap;
+            /* 确保文本在一行内显示 */
+            overflow: hidden;
+            /* 超出部分隐藏 */
+            text-overflow: ellipsis;
+            /* 使用省略号表示文本溢出 */
+          }
+          .no-bind-relation {
+            color: #7f7f7f;
+          }
+        }
+        .community-bind-btn {
+          padding: 0 8px;
+          color: #409eff;
+          font-size: 14px;
+        }
         .groupNameContainer {
           display: block;
           .top-box-title {
@@ -2723,13 +3202,18 @@ const handleAddFriend = () => {
   }
 }
 
-.notice {
+.notice,.topmessage {
   border-radius: 4px;
-  width: 300px;
+  max-width: 300px;
+  min-width: 180px;
   max-height: 300px;
-  overflow-y: scroll;
+  overflow-y: auto;
   app-region: no-drag;
   cursor: pointer;
+  :deep::-webkit-scrollbar {
+    width: 8px; /* 滚动条宽度 */
+  }
+  flex-grow: 1;
 
   div {
     display: flex;
@@ -2740,6 +3224,17 @@ const handleAddFriend = () => {
     font-size: calc(var(--global-font-size) * 0.8125);
     color: #9e9e9e;
 
+    span {
+      white-space: nowrap;
+      /* 确保文本在一行内显示 */
+      overflow: hidden;
+      /* 超出部分隐藏 */
+      text-overflow: ellipsis;
+      /* 使用省略号表示文本溢出 */
+      // flex: 1;
+      /* 允许 span 占据剩余空间 */
+    }
+
     .noticeMsg {
       white-space: nowrap;
       /* 确保文本在一行内显示 */
@@ -2747,12 +3242,24 @@ const handleAddFriend = () => {
       /* 超出部分隐藏 */
       text-overflow: ellipsis;
       /* 使用省略号表示文本溢出 */
+      width: 74%;
+    }
+
+    .pinnedCount {
+      margin-left: auto;
+      flex-shrink: 0;
+      /* 防止"共x条"被压缩 */
+      padding-left: 8px;
+      flex: none;
+      /* 不占据剩余空间 */
     }
 
     img {
       width: 18px;
       height: 18px;
       margin-right: 10px;
+      flex-shrink: 0;
+      /* 防止图标被压缩 */
     }
   }
 
@@ -2765,6 +3272,7 @@ const handleAddFriend = () => {
     border-radius: 4px;
     margin-top: 10px;
     cursor: pointer;
+    display: flex;
     span {
       white-space: nowrap;
       /* 确保文本在一行内显示 */
@@ -2772,6 +3280,14 @@ const handleAddFriend = () => {
       /* 超出部分隐藏 */
       text-overflow: ellipsis;
       /* 使用省略号表示文本溢出 */
+    }
+    .remove {
+      margin-left: auto;
+      color: #3988ff;
+      flex-shrink: 0;
+      /* 防止"移除"按钮被压缩 */
+      padding-left: 8px;
+      /* 与左侧内容保持间距 */
     }
   }
 }
@@ -2813,10 +3329,10 @@ const handleAddFriend = () => {
 }
 .userHead {
   position: relative;
-  .header {
+}
+ .header {
     object-fit: cover;
   }
-}
 .notActive {
   width: 100%;
   // width: 38px;
@@ -3031,6 +3547,23 @@ const handleAddFriend = () => {
 .no-transition :deep(.el-drawer) {
   transition: none !important;
   animation: none !important;
+}
+
+.topmessageAndNotice{
+  display: flex;
+  gap: 10px;
+  padding-right: 20px;
+}
+
+.banner-and-messages-container {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding-right: 20px;
+}
+
+.noticeList,.topmessageList{
+  width: 300px;
 }
 </style>
 <style>

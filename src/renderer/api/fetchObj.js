@@ -113,7 +113,7 @@ export default {
     // 获取群详情
     method: "get",
     url: "/v1/group/simpleGroupInfo",
-    glbUrl: "/v1/group/informationNotHaveUserSet",
+    glbUrl: "/v1/group/getGroupInfo",
   },
   groupUpdateGroupSetting: {
     method: "post",
@@ -171,6 +171,12 @@ export default {
     url: "/v2/user/reportReasonList",
     glbUrl: "/v2/user/reportCauseSet",
   },
+  //社区举报
+  communityReport: {
+    method: "post",
+    url: "/v1/shequ/report",
+    glbUrl: "/v1/shequ/report",
+  },
   // 群公告列表
   getGroupNotice: {
     method: "get",
@@ -206,6 +212,12 @@ export default {
     method: "post",
     url: "/v1/group/dissGroup",
     glbUrl: "/v1/group/dissolve",
+  },
+  // 转让群主
+  transferGroupOwner: {
+    method: "post",
+    url: "/v1/group/transferGroupOwner",
+    glbUrl: "/v1/group/transferOwnership",
   },
   // 管理员踢人
   kickOutGroupUser: {
@@ -244,6 +256,12 @@ export default {
     method: "post",
     url: '/v1/upload/uploadPrivateChatFile',
     glbUrl: '/v1/upload/transmitFileOfPrivate',
+  },
+  //上传文件
+  createCommunityFileAuth: {
+    method: "post",
+    url: '/v1/upload/createCommunityFileAuth',
+    glbUrl: '/v1/upload/createCommunityFileAuth',
   },
 
   // 创建上传文件签名, 获取上传地址,进行上传
@@ -288,7 +306,7 @@ export default {
     url: '/v1/version/upgrade',
     glbUrl: '/v1/version/check',
   },
-   // 获取预警词配置
+  // 获取预警词配置
   getEarlywarningKeywordConfig: {
     method: 'post',
     url: '/v1/earlywarningKeyword/config',
@@ -301,7 +319,8 @@ export default {
   // 获取用户信息
   getFriendInfo: {
     method: 'post',
-    url: '/v2/userfriend/friendInfo'
+    url: '/v2/userfriend/friendInfo',
+    glbUrl: '/v2/friend/friendInfo'
   },
   // 获取分组  和groupGroupInfo 接口返回内容一样，v2 做了兼容,返回值加了code，可以使用v2 
   getGroupInfo: {
@@ -314,7 +333,7 @@ export default {
     url: '/v2/userfriend/setFriendTopChat',
     glbUrl: '/v2/friend/changeTopChat'
   },
-  setFriendDisturb:{
+  setFriendDisturb: {
     method: 'post',
     url: '/v2/userfriend/setFriendDisturb',
     glbUrl: 'changeDisturb'
@@ -359,37 +378,37 @@ export default {
     url: '/v1/translate/feedbackTranslate',
     glbUrl: '/v1/translate/opinion',
   },
-  revokeGroupMessage:{
-    method:"post",
+  revokeGroupMessage: {
+    method: "post",
     url: '/v1/group/revokeGroupMessage',
     glbUrl: '/v1/group/revokeGroupMessage'
   },
-  voiceToken:{
-    method:"post",
+  voiceToken: {
+    method: "post",
     url: '/v1/voice/init',
     glbUrl: '/v1/voice/init'
   },
   // 添加群副主
-  addGroupDeputyMaster:{
-    method:"post",
+  addGroupDeputyMaster: {
+    method: "post",
     url: '/v1/group/addGroupDeputyMaster',
     glbUrl: '/v1/group/addDeputyManager'
   },
   // 删除群副主
-  delGroupDeputyMaster:{
-    method:"post",
+  delGroupDeputyMaster: {
+    method: "post",
     url: '/v1/group/delGroupDeputyMaster',
     glbUrl: '/v1/group/deleteDeputyManager'
   },
   // 更新群权限
-  updateGroupRevokePermissions:{
-    method:"post",
+  updateGroupRevokePermissions: {
+    method: "post",
     url: '/v1/group/updateGroupRevokePermissions',
     glbUrl: '/v1/group/updateGroupRevokePermissions'
   },
   // 更新用户禁言状态
-  updateUserWordsState:{
-    method:"post",
+  updateUserWordsState: {
+    method: "post",
     url: '/v1/group/updateUserWordsState',
     glbUrl: '/v1/group/setBannedFromSpeaking'
   },
@@ -402,7 +421,7 @@ export default {
   //群邀请确认变更接口----管理员端
   changeGroupInviteConfirmation: {
     method: 'post',
-    url:'/v1/group/changeClass',
+    url: '/v1/group/changeClass',
     glbUrl: '/v1/group/changeClass'
   },
   //获取群邀请列表
@@ -424,13 +443,13 @@ export default {
     url: '/v2/friend/collect',
     glbUrl: '/v2/friend/collect'
   },
-   // 删除收藏
+  // 删除收藏
   removePerFile: {
     method: 'post',
     url: '/v2/friend/removePerFile',
     glbUrl: '/v2/friend/removePerFile'
   },
-   // 修改收藏文件的操作时间
+  // 修改收藏文件的操作时间
   updateCollectOperateTime: {
     method: 'post',
     url: '/v2/friend/updateOperateTime',
@@ -475,12 +494,12 @@ export default {
   },
 
   //官方标识接口
-  getUserAuth:{ 
+  getUserAuth: {
     method: 'get',
     url: '/v1/user/getAuth',     //国内无该功能，和国外接口保持一致
     glbUrl: '/v1/user/getAuth'
   },
-  isFriend:{
+  isFriend: {
     method: 'get',
     url: '/v1/user/isFriend',
     glbUrl: '/v1/user/checkFriend'
@@ -505,7 +524,7 @@ export default {
     url: '/v1/user/changeFriendLabel',
     glbUrl: '/v1/user/changeFriendLabel'
   },
-  updateLabel:{
+  updateLabel: {
     method: 'post',
     url: '/v1/user/updateLabelName',
     glbUrl: '/v1/user/updateLabelName'
@@ -517,13 +536,13 @@ export default {
   },
   addWelcomeMessage: {
     method: 'post',
-    url: '/v1/user/addWelcomeMessage',
-    glbUrl: '/v1/user/addWelcomeMessage'
+    url: '/v1/user/createWelcomeMessage',
+    glbUrl: '/v1/user/createWelcomeMessage'
   },
   getWelcomeMessageList: {
     method: 'get',
-    url: '/v1/user/getWelcomeMessageList',
-    glbUrl: '/v1/user/getWelcomeMessageList'
+    url: '/v1/user/getWelcomeMessagePage',
+    glbUrl: '/v1/user/getWelcomeMessagePage'
   },
   deleteWelcomeMessage: {
     method: 'post',
@@ -532,15 +551,15 @@ export default {
   },
   updateWelcomeMessageSort: {
     method: 'post',
-    url: '/v1/user/updateWelcomeMessageSort',
-    glbUrl: '/v1/user/updateWelcomeMessageSort'
+    url: '/v1/user/modifyWelcomeMessage',
+    glbUrl: '/v1/user/modifyWelcomeMessage'
   },
   updateWelcomeMessage: {
     method: 'post',
-    url: '/v1/user/updateWelcomeMessage',
-    glbUrl: '/v1/user/updateWelcomeMessage'
+    url: '/v1/user/modifyWelcomeMessage',
+    glbUrl: '/v1/user/modifyWelcomeMessage'
   },
-  updateUserWelcomeConfig:{
+  updateUserWelcomeConfig: {
     method: 'post',
     url: '/v1/config/updateUserWelcomeConfig',
     glbUrl: '/v1/config/updateUserWelcomeConfig'
@@ -550,12 +569,12 @@ export default {
     url: '/v1/config/notice',
     glbUrl: '/v1/config/notice'
   },
-  getFriendAutoProcessStrategy:{
+  getFriendAutoProcessStrategy: {
     method: 'get',
     url: '/v1/user/getFriendAutoProcessStrategy',
     glbUrl: '/v1/user/getFriendAutoProcessStrategy'
   },
-  setFriendAutoProcessStrategy:{
+  setFriendAutoProcessStrategy: {
     method: 'post',
     url: '/v1/user/setFriendAutoProcessStrategy',
     glbUrl: '/v1/user/setFriendAutoProcessStrategy'
@@ -586,5 +605,129 @@ export default {
     method: 'post',
     url: '/v1/voice/heartbeat',
     glbUrl: '/v1/voice/heartbeat'
-  }
+  },
+  // 获取社区列表
+  getJoinCommunity: {
+    method: 'get',
+    url: '/community/getJoinCommunity',
+    glbUrl: '/community/getJoinCommunity'
+  },
+  // 群组绑定社区
+  groupBindCommunity: {
+    method: 'post',
+    url: '/community/groupBindCommunity',
+    glbUrl: '/community/groupBindCommunity'
+  },
+  // 群组解绑社区
+  groupUnBindCommunity: {
+    method: 'post',
+    url: '/community/groupUnBindCommunity',
+    glbUrl: '/community/groupUnBindCommunity'
+  },
+  // 撤回申请绑定社区
+  revokeBindingCommunity: {
+    method: 'post',
+    url: '/v1/group/revokeBinding',
+    glbUrl: '/v1/group/revokeBinding'
+  },
+  // 社区管理员删除帖子
+  deleteCommunityPost: {
+    method: 'post',
+    url: '/v1/shequ/deleteByAdmin',
+    glbUrl: '/v1/shequ/deleteByAdmin'
+  },
+
+  // 标记广告
+  markAdvertisement: {
+    method: 'post',
+    url: '/v1/shequ/operationAdSignage',
+    glbUrl: '/v1/shequ/operationAdSignage'
+  },
+  //  获取系统通知列表
+  getSubscribeNoticeList: {
+    method: 'post',
+    url: '/notice/page',
+    glbUrl: '/notice/page',
+  },
+  // 标记系统通知为已读
+  subscribeNoticeRead: {
+    method: 'post',
+    url: '/notice/read',
+    glbUrl: '/notice/read',
+  },
+  // 设置评论是否通知
+  setCommentNotice: {
+    method: 'post',
+    url: '/v1/user/setCommentNotice',
+    glbUrl: '/v1/user/setCommentNotice',
+  },
+  // 设置点赞是否通知 
+  setLikeNotice: {
+    method: 'post',
+    url: '/v1/user/setLikeNotice',
+    glbUrl: '/v1/user/setLikeNotice',
+  },
+  setMasterSwitch: {
+    method: 'post',
+    url: '/v1/user/setMasterSwitch',
+    glbUrl: '/v1/user/setMasterSwitch',
+  },
+  getAutoReply: {
+    method: 'get',
+    glbUrl: '/v1/user/getAutoReplyMessagePage'
+  },
+  addKeywordReply: {
+    method: 'post',
+    glbUrl: '/v1/user/addAutoReplyMessage'
+  },
+  updateKeywordReply: {
+    method: 'post',
+    glbUrl: '/v1/user/updateAutoReplyMessage'
+  },
+  deleteKeywordReply: {
+    method: 'post',
+    glbUrl: '/v1/user/deleteAutoReply'
+  },
+  updateAutoReplyConfig: {
+    method: 'post',
+    glbUrl: '/v1/config/updateUserAutoReplyConfig'
+  },
+  updateWelcomeMessageIsEnabled: {
+    method: 'post',
+    glbUrl: '/v1/user/updateWelcomeMessageIsEnabled'
+  },
+  unCheckWelcomeMessage: {
+    method: 'post',
+    glbUrl: '/v1/user/unCheckWelcomeMessage'
+  },
+  //转发社区帖子+1统计
+  countOfForwardToDialogue:{
+    method: 'post',
+    glbUrl: '/v1/shequ/countOfForwardToDialogue'
+  },
+  // 设置群组转让
+  transferGroup: {
+    method: 'post',
+    glbUrl: '/v1/group/transfer'
+  },
+  queryUnread:{
+    method: 'post',
+    glbUrl: '/notice/queryUnread'
+  },
+
+  //查询群聊消息置顶
+  checkGroupPinMsg: {
+    method: 'post',
+    glbUrl: '/v1/group/messagePin/list'
+  },
+  //群聊消息置顶
+  pinGroupMsg: {
+    method: 'post',
+    glbUrl: '/v1/group/messagePin/add'
+  },
+  // 移除群聊消息置顶
+  unpinGroupMsg: {
+    method: 'post',
+    glbUrl: '/v1/group/messagePin/remove'
+  },
 };

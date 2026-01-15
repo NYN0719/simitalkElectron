@@ -4,7 +4,7 @@
             <h2>{{ chatTitle }}</h2>
         </div>
 
-        <div class="hebing-messages" v-loading="loading">
+        <div class="hebing-messages" v-loading="loading" v-custom-scroll>
             <template v-if="messages.length">
                 <div v-for="(msg, index) in messages" :key="index" class="message-item">
                     <div class="message-header-left" v-if="!isSameUserAsPrevious(index)">
@@ -20,6 +20,7 @@
                             <div class="user-time">{{ chatFormatTimestamp(msg.createdAt) }}</div>
                         </div>
                         <div class="message-header-right_bot"
+                            @contextmenu.prevent="(e) => handleContextMenu(e, msg)"
                            >
                             <!-- 文本 -->
                             <TextHebingMsg :msg="msg" v-if="msg.messageType == 0" />
@@ -43,6 +44,13 @@
                 </div>
             </template>
         </div>
+        
+        <!-- 统一的上下文菜单 -->
+        <contextMenuPreview
+            ref="contextMenuRef"
+            :currentContextContent="currentContextContent"
+            :selectedText="selectedText"
+        />
     </div>
 </template>
 
@@ -54,9 +62,11 @@ import {
     VoiceCallHebingMsg, ArticleHebingMsg, OutLinkHebingMsg
 } from "@/components/collect/HeBingMessage/index";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import contextMenuPreview from "@/components/message/contextMenuPreview.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { chatFormatTimestamp } from "@/common/utils";
+import { createMessage } from '@/common/plugins/globalMessage'
 
 const route = useRoute();
 const { ipcRenderer } = window.electron;
@@ -65,6 +75,10 @@ const { ipcRenderer } = window.electron;
 const messages = ref([]);
 const chatTitle = ref('');// 
 const collectId = ref('');
+// 右键菜单相关
+const contextMenuRef = ref(null);
+const currentContextContent = ref({});
+const selectedText = ref('');
 // 从路由参数获取数据
 onMounted(async () => {
     const { chatId, title } = route.query;
@@ -109,13 +123,38 @@ const isSameUserAsPrevious = (currentIndex) => {
     return (currentMsg.user?.name || currentMsg.user?.userNick) === (previousMsg.user?.name || previousMsg.user?.userNick);
 };
 
+// 处理右键菜单
+const handleContextMenu = (event, msg) => {
+  // 检测是否有选中文本
+  const selection = window.getSelection();
+  const selectedTextValue = selection.toString().trim();
+  selectedText.value = selectedTextValue;
+  
+  // 设置当前消息内容，让菜单组件根据消息类型决定显示哪些菜单项
+  currentContextContent.value = msg;
+  
+  // 对于所有消息类型都显示菜单（菜单组件内部会根据消息类型决定显示哪些选项）
+  contextMenuRef.value?.show(event.clientX, event.clientY);
+};
+
+// 点击其他地方关闭菜单
+const handleClickOutside = (event) => {
+  // 检查点击是否在菜单外部
+  if (contextMenuRef.value && typeof contextMenuRef.value.hide === "function") {
+    // 调用菜单组件的hide方法
+    contextMenuRef.value.hide();
+  }
+};
+
 onMounted(() => {
   document.removeEventListener("click", handleLinkClick);
   document.addEventListener("click", handleLinkClick);
+  document.addEventListener("click", handleClickOutside);
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleLinkClick);
+  document.removeEventListener("click", handleClickOutside);
 });
 // 处理链接点击的函数
 const handleLinkClick = async (event) => {
@@ -144,7 +183,7 @@ const handleLinkClick = async (event) => {
       }
     } catch (e) {
       console.error("无效的URL:", url);
-      ElMessage.error(getI18nPath('invalidLink'));
+      createMessage(getI18nPath('invalidLink'));
     }
   }
 };

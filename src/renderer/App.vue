@@ -2,6 +2,9 @@
 import { onMounted, onUnmounted } from 'vue'
 import { useChatStore } from '@/store/pinia'
 import { useRouter } from 'vue-router'
+import { getState } from '@/store/index'
+import { useAsyncData } from '@/api'
+import { createMessage } from '@/common/plugins/globalMessage'
 import '@/common/utils/ipcRender/ipcRender'
 
 const chatStore = useChatStore()
@@ -117,7 +120,6 @@ const handleNavigateToSession = (event, data) => {
 const handleOpenChatSession = (event, data) => {
   try {
     const { thirdID, sessionItem } = data;
-    console.log('收到open-chat-session消息:', data);
     
     // 确保先跳转到聊天页面
     if (router.currentRoute.value.name !== 'home') {
@@ -153,13 +155,355 @@ const handleFocusMainWindow = () => {
   }
 }
 
+// 处理从社区H5跳转到用户对话
+const handleNavigateToUserChat = async (event, data) => {
+  try {
+    const { userId, userInfo } = data;
+    
+    if (!userId) {
+      return;
+    }
+    
+    // 确保先跳转到聊天页面
+    if (router.currentRoute.value.name !== 'home') {
+      router.push({ name: 'home' });
+    }
+    
+    chatStore.setNavInd(1);
+    
+    // 查询本地好友信息
+    const friendInfo = await window.api?.getFriendByUserId(userId);
+    
+    if (!friendInfo) {
+      // 如果本地没有好友信息，提示用户
+      createMessage('对方暂不是你好友', 'warning');
+      return;
+    }
+    
+    const sessionName = friendInfo.markName || friendInfo.nickName;
+    // 确保 sessionPic 不为空字符串，使用默认头像或者空格
+    let sessionPic = friendInfo.headUrl || '';
+    
+    // 如果头像为空，使用一个空格或默认值，避免被过滤
+    if (!sessionPic || sessionPic.trim() === '') {
+      sessionPic = ' '; // 使用空格而不是空字符串
+    }
+    
+    // 直接调用 changeNowSession，就像 friendList 中的 sendMsg 一样
+    await chatStore.changeNowSession({
+      thirdID: userId,
+      chartType: 0,
+      sessionPic: sessionPic,
+      sessionName: sessionName
+    });
+    
+    // 等待会话列表更新后，滚动到目标会话
+    setTimeout(() => {
+      const sessionElement = document.querySelector(`[data-session-id="${userId}"]`);
+      if (sessionElement) {
+        sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 300);
+  } catch (error) {
+    // 静默处理错误
+  }
+};
+// 以下是社区H5加入群组功能
+// 常量定义
+const CONSTANTS = {
+  RESULT_CODE: {
+    SUCCESS: ['200', 200],
+    INVITE_CONFIRM: ['360', 360]
+  },
+  CHAT_TYPE: {
+    GROUP: 1,
+    PRIVATE: 0
+  },
+  MESSAGE_TYPE: {
+    ADD_GROUP: 12
+  }
+};
+
+// 辅助函数：检查结果码是否成功
+const isSuccessResult = (resultCode) => {
+  return CONSTANTS.RESULT_CODE.SUCCESS.includes(resultCode);
+};
+
+// 辅助函数：检查是否需要邀请确认
+const isInviteConfirmResult = (resultCode) => {
+  return CONSTANTS.RESULT_CODE.INVITE_CONFIRM.includes(resultCode);
+};
+
+// 辅助函数：安全获取群组信息
+const safeGetGroupInfo = async (groupId, userId, apiName = "getGroupInfo") => {
+  try {
+    // 根据不同的API构建不同的参数
+    let params;
+    if (apiName === "getH5ToGroupInfo") {
+      params = { groupId }; // H5接口只需要groupId
+    } else {
+      params = { groupId, userId }; // 其他接口需要groupId和userId
+    }
+    
+    const result = await useAsyncData(apiName, params);
+    if (isSuccessResult(result?.resultCode)) {
+      return result.content?.groupInfo || result.content;
+    }
+  } catch (error) {
+    console.error(`获取群组信息失败 (${apiName}):`, error);
+  }
+  return null;
+};
+
+// 辅助函数：构建socket消息数据
+const buildJoinGroupMessage = (groupId, userId, groupOwner, userInfo) => {
+  const timestamp = Date.now();
+  return {
+    objectType: 1,
+    messageType: CONSTANTS.MESSAGE_TYPE.ADD_GROUP,
+    groupId,
+    sendUserId: userId,
+    chartType: CONSTANTS.CHAT_TYPE.GROUP,
+    msgTime: timestamp,
+    messageBody: {
+      clientMessageId: `join_${groupId}_${userId}_${timestamp}`,
+      messageId: null,
+      content: "您通过推荐加入群聊",
+      messageType: CONSTANTS.MESSAGE_TYPE.ADD_GROUP,
+      joinGroupMessage: {
+        inviteUser: {
+          userId: groupOwner?.userId || 0,
+          userGroupNick: groupOwner?.userGroupNick || groupOwner?.userNick || "群主"
+        },
+        beInviteUser: [{
+          userId,
+          userGroupNick: userInfo?.userNick
+        }]
+      }
+    }
+  };
+};
+
+// 辅助函数：发送加入群聊的socket消息
+const sendJoinGroupMessage = async (groupId, userId, groupInfo, userInfo, fullGroupInfoFromVerify = null) => {
+  try {
+    // 优先使用传入的完整群组信息
+    let fullGroupInfo = fullGroupInfoFromVerify || groupInfo;
+    
+    // 如果没有userList，重新获取
+    if (!fullGroupInfo?.userList) {
+      fullGroupInfo = await safeGetGroupInfo(groupId, userId);
+    }
+    
+    // 构建并发送消息
+    const groupOwner = fullGroupInfo?.userList?.[0];
+    const messageData = buildJoinGroupMessage(groupId, userId, groupOwner, userInfo);
+    
+    if (ipcRenderer) {
+      ipcRenderer.send('send-join-group-message', messageData);
+    }
+  } catch (error) {
+    console.error('发送加入群聊消息失败:', error);
+  }
+};
+
+// 处理从社区H5跳转到群聊的请求
+const handleSwitchToGroupChat = async (event, data) => {
+  const { groupId } = data;
+  
+  if (!groupId) {
+    console.error('群ID不能为空');
+    return;
+  }
+  
+  try {
+    // 确保在聊天页面
+    if (router.currentRoute.value.name !== 'home') {
+      await router.push({ name: 'home' });
+    }
+    chatStore.setNavInd(1);
+    
+    // 获取用户信息
+    const global = await getState();
+    if (!global?.userInfo?.id) {
+      console.error('无法获取当前用户信息');
+      return;
+    }
+    
+    // 检查现有会话
+    const existingSession = chatStore.sessionList.find(session => 
+      String(session.thirdID) === String(groupId) && session.thirdType === 1
+    );
+    
+    if (existingSession) {
+      // 验证会话是否有效
+      try {
+        const verifyResult = await useAsyncData("getGroupInfo", { groupId, userId: global.userInfo.id });
+        
+        if (isSuccessResult(verifyResult?.resultCode)) {
+          // 会话有效，直接切换
+          await chatStore.changeNowSession({
+            thirdID: groupId,
+            chartType: 1,
+            sessionPic: existingSession.sessionPic,
+            sessionName: existingSession.sessionName
+          });
+          
+          // 等待会话列表更新后，滚动到目标会话
+          setTimeout(() => {
+            const sessionElement = document.querySelector(`[data-session-id="${groupId}"]`);
+            if (sessionElement) {
+              sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }, 300);
+          return;
+        }
+      } catch (error) {
+        console.log('验证群组状态失败:', error);
+      }
+    }
+    
+    // 预获取群聊信息
+    const groupInfo = await safeGetGroupInfo(groupId, null, "getH5ToGroupInfo");
+    
+    // 尝试加入群聊
+    try {
+      const joinResult = await useAsyncData("joinToTheGroup", {
+        beInvitedUserId: global.userInfo.id,
+        groupId
+      });
+      
+      if (isSuccessResult(joinResult?.resultCode)) {
+        // 加入成功，获取完整群组信息
+        const fullGroupInfo = await safeGetGroupInfo(groupId, global.userInfo.id);
+        const finalGroupInfo = fullGroupInfo || groupInfo;
+        
+        // 发送socket消息
+        await sendJoinGroupMessage(groupId, global.userInfo.id, finalGroupInfo, global.userInfo, fullGroupInfo);
+        
+        // 确保 sessionPic 不为空
+        let sessionPic = finalGroupInfo?.groupHeadUrl || '';
+        if (!sessionPic || sessionPic.trim() === '') {
+          sessionPic = ' ';
+        }
+        
+        // 使用 changeNowSession 切换到群聊
+        await chatStore.changeNowSession({
+          thirdID: groupId,
+          chartType: 1,
+          sessionPic: sessionPic,
+          sessionName: finalGroupInfo?.groupName || `群聊${groupId}`
+        });
+        
+        // 等待会话列表更新后，滚动到目标会话
+        setTimeout(() => {
+          const sessionElement = document.querySelector(`[data-session-id="${groupId}"]`);
+          if (sessionElement) {
+            sessionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 300);
+      } else if (isInviteConfirmResult(joinResult?.resultCode)) {
+        createMessage(joinResult?.resultDesc || '群主开启了邀请确认模式');
+      } else {
+        console.error('加入群聊失败:', joinResult?.resultMsg || '未知错误');
+      }
+    } catch (error) {
+      console.error('加入群聊接口调用失败:', error);
+    }
+  } catch (error) {
+    console.error('跳转群聊失败:', error);
+  }
+};
+//以上是社区加入群组代码
+// 获取 pinia 数据（通过路径访问）
+const getPiniaDataByPath = (dataPath) => {
+  const paths = dataPath.split('.');
+  let value = chatStore;
+  for (const path of paths) {
+    if (value && typeof value === 'object' && path in value) {
+      value = value[path];
+    } else {
+      return undefined;
+    }
+  }
+  // 如果是 ref，返回其 value
+  if (value && typeof value === 'object' && 'value' in value) {
+    return value.value;
+  }
+  return value;
+};
+
+// 调用 pinia 方法
+const callPiniaMethodByPath = (methodPath, ...args) => {
+  const paths = methodPath.split('.');
+  let method = chatStore;
+  for (const path of paths) {
+    if (method && typeof method === 'object' && path in method) {
+      method = method[path];
+    } else {
+      throw new Error(`方法 ${methodPath} 不存在`);
+    }
+  }
+  if (typeof method !== 'function') {
+    throw new Error(`${methodPath} 不是一个方法`);
+  }
+  return method.apply(chatStore, args);
+};
+
+// 响应预览窗口的 pinia 数据请求
+const handleRequestPiniaData = (event, data) => {
+  const { dataPath, requestId, senderId } = data;
+  try {
+    const result = getPiniaDataByPath(dataPath);
+    // 通过主进程转发给预览窗口
+    ipcRenderer.send("response-pinia-data", {
+      result:JSON.parse(JSON.stringify(result)),
+      requestId,
+      senderId,
+    });
+  } catch (error) {
+    ipcRenderer.send("response-pinia-data", {
+      result: undefined,
+      error: error.message,
+      requestId,
+      senderId,
+    });
+  }
+};
+
+// 响应预览窗口的 pinia 方法调用请求
+const handleRequestPiniaMethod = (event, data) => {
+  const { methodPath, args, requestId, senderId } = data;
+  try {
+    const result = callPiniaMethodByPath(methodPath, ...args);
+    // 通过主进程转发给预览窗口
+    ipcRenderer.send("response-pinia-method", {
+      result,
+      requestId,
+      senderId,
+    });
+  } catch (error) {
+    ipcRenderer.send("response-pinia-method", {
+      result: undefined,
+      error: error.message,
+      requestId,
+      senderId,
+    });
+  }
+};
+
 onMounted(() => {
   // 监听通知点击跳转事件
   if (ipcRenderer) {
     ipcRenderer.on('open-chat-session', handleOpenChatSession)
     ipcRenderer.on('navigate-to-session', handleNavigateToSession)
     ipcRenderer.on('focus-main-window', handleFocusMainWindow)
-    
+    ipcRenderer.on('switch-to-group-chat', handleSwitchToGroupChat)
+    ipcRenderer.on('navigate-to-user-chat', handleNavigateToUserChat)
+    // 监听预览窗口的 pinia 数据请求
+    ipcRenderer.on('request-pinia-data', handleRequestPiniaData)
+    // 监听预览窗口的 pinia 方法调用请求
+    ipcRenderer.on('request-pinia-method', handleRequestPiniaMethod)
   }
 })
 
@@ -169,6 +513,10 @@ onUnmounted(() => {
     ipcRenderer.removeListener('open-chat-session', handleOpenChatSession)
     ipcRenderer.removeListener('navigate-to-session', handleNavigateToSession)
     ipcRenderer.removeListener('focus-main-window', handleFocusMainWindow)
+    ipcRenderer.removeListener('switch-to-group-chat', handleSwitchToGroupChat)
+    ipcRenderer.removeListener('navigate-to-user-chat', handleNavigateToUserChat)
+    ipcRenderer.removeListener('request-pinia-data', handleRequestPiniaData)
+    ipcRenderer.removeListener('request-pinia-method', handleRequestPiniaMethod)
   }
 })
 </script>

@@ -15,7 +15,7 @@ import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 import handleTelMessage from "./telMessage";
 import handleHeBingMessage from "./handleHeBingMessage";
 import handleChangeChatGroupName from "./handleChangeChatGroupName.js";
-import handleGroupManagerChange,{handleGroupManagerDupty} from "./handleGroupManagerChange";
+import handleGroupManagerChange, { handleGroupManagerDupty } from "./handleGroupManagerChange";
 import GroupUserManager from "../SQLite/groupUserManager.ts";
 import ChatManager from "../SQLite/chatManager.ts";
 import { pushDataChat } from "../ipcMain/ipcMainChat.js";
@@ -29,6 +29,7 @@ import { createGroupTables } from "../ipcMain/ipcMainEvents.js"
 import { notifyRendererSession } from "./session";
 import SystemNotification from "../utils/notification.js";
 import { handleSystemNoticeMessage } from "../ipcMain/ipcMainSystemNotice.js";
+import { genMsgData } from './msgDataFactory'
 
 /**
  * 并行处理好友消息的函数。
@@ -180,17 +181,17 @@ async function handleChatMessage(chatObj) {
       }
       chatObj.friendUserId = chatObj.finallSendUserId; //为了兼容未读消息的格式做的妥协
       // 创建好友消息表
-    } 
+    }
 
     await identifyMessageType(chatObj);
 
     if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
       await setSession(chatObj);
     }
-  }else if(chatObj.messageType == 100){
+  } else if (chatObj.messageType == 100) {
     handleSystemNoticeMessage(chatObj);
-  }else{
-    handleVoiceCallMessage(chatObj);
+  } else {
+    await handleVoiceCallMessage(chatObj);
   }
 }
 
@@ -241,10 +242,10 @@ async function handleChatRevokeMessage(chatObj) {
   await setSession(chatObj);
 }
 
-export async function handleAddGroup(msg,isHistory){
+export async function handleAddGroup(msg, isHistory) {
   const data = {
-    sessionID:msg.groupId,
-    chatType:msg.chartType,
+    sessionID: msg.groupId,
+    chatType: msg.chartType,
     clientMsgID: msg.messageBody.clientMessageId,
     serverMsgID: msg.messageBody.messageId,
     senderID: msg.sendUserId,
@@ -255,18 +256,36 @@ export async function handleAddGroup(msg,isHistory){
     msgContent: JSON.stringify(msg.messageBody),
   }
   await ChatManager.insertChatData(data);
-  await pushDataChat({ thirdID: msg.groupId, thirdType: msg.chartType, msgData:data })
-  if(!isHistory){
-    await handleGroupManagerChange(msg,true);
+  await pushDataChat({ thirdID: msg.groupId, thirdType: msg.chartType, msgData: data })
+  if (!isHistory) {
+    await handleGroupManagerChange(msg, true);
   }
   refreshGroupList();
   await setSession(data);
+
+  // 广播加入群聊成功事件到所有窗口
+  const { BrowserWindow } = await import('electron');
+  const global = await getState();
+  const userInfo = global.userInfo;
+
+  // 只有当前用户加入群聊时才广播
+  if (userInfo && msg.sendUserId === userInfo.id) {
+    const allWindows = BrowserWindow.getAllWindows();
+
+    allWindows.forEach((window) => {
+      if (!window.isDestroyed()) {
+        window.webContents.send('group-join-success', {
+          groupId: msg.groupId
+        });
+      }
+    });
+  }
 }
 
-export async function handleExitGroup(msg){
+export async function handleExitGroup(msg) {
   const data = {
-    sessionID:msg.groupId,
-    chatType:msg.chartType,
+    sessionID: msg.groupId,
+    chatType: msg.chartType,
     clientMsgID: msg.messageBody.clientMessageId,
     serverMsgID: msg.messageBody.messageId,
     senderID: msg.sendUserId,
@@ -277,15 +296,15 @@ export async function handleExitGroup(msg){
     msgContent: JSON.stringify(msg.messageBody),
   }
   await ChatManager.insertChatData(data);
-  await pushDataChat({ thirdID: msg.groupId, thirdType: msg.chartType, msgData:data })
+  await pushDataChat({ thirdID: msg.groupId, thirdType: msg.chartType, msgData: data })
   let userIDs = []
-  if(Array.isArray(msg.messageBody.outGroupMessage.userIDs)){
+  if (Array.isArray(msg.messageBody.outGroupMessage.userIDs)) {
     userIDs = msg.messageBody.outGroupMessage.userIDs
-  }else if(typeof msg.messageBody.outGroupMessage.userIDs === "string"){
+  } else if (typeof msg.messageBody.outGroupMessage.userIDs === "string") {
     userIDs = msg.messageBody.outGroupMessage.userIDs.split(",")
   }
   await GroupUserManager.deleteUserByGroupIdAndUserIds(msg.groupId, userIDs);
-  
+
   // 删除成员后，获取最新的群成员列表并通知渲染进程
   try {
     const updatedGroupUserList = await GroupUserManager.getGroupAllUsersByGroupId(msg.groupId);
@@ -309,23 +328,109 @@ async function handleUserMuteMessage(item) {
     sessionID: item.groupId,
     chatType: 1,
     clientMsgID: item.messageBody.clientMessageId,
-    serverMsgID: item.messageBody.messageId||item.messageBody.clientMessageId,
+    serverMsgID: item.messageBody.messageId || item.messageBody.clientMessageId,
     senderID: item.sendUserId,
     msgBelong: 2,
     msgType: MESSAGETYPE.USERMUTE,
     msgState: 2,
     msgTime: item.msgTime,
     msgContent: JSON.stringify(item.messageBody),
-  } 
+  }
   await ChatManager.insertChatData(chatData)
-  await pushDataChat({ thirdID: item.groupId, thirdType: 1, msgData:chatData })
+  await pushDataChat({ thirdID: item.groupId, thirdType: 1, msgData: chatData })
   notifyRendererSession()
-   // 更新数据库群列表，
+  // 更新数据库群列表，
   const global = await getState();
-  const data = await useAsyncData('groupGroupList',{
-   userId: global.userInfo.id,
+  const data = await useAsyncData('groupGroupList', {
+    userId: global.userInfo.id,
   })
-  createGroupTables('',data?.content?.data || [])
+  createGroupTables('', data?.content?.data || [])
+}
+
+async function handleTransferOwnerMessage(item) {
+  notifyRenderer("transfer-owner", item);
+  const chatData = {
+    sessionID: item.groupId,
+    chatType: 1,
+    clientMsgID: item.messageBody.clientMessageId,
+    serverMsgID: item.messageBody.messageId || item.messageBody.clientMessageId,
+    senderID: item.sendUserId,
+    msgBelong: 2,
+    msgType: MESSAGETYPE.TRANSFER_OWNER,
+    msgState: 2,
+    msgTime: item.messageBody.msgTime,
+    msgContent: JSON.stringify(item.messageBody),
+  }
+  await ChatManager.insertChatData(chatData)
+  await pushDataChat({ thirdID: item.groupId, thirdType: 1, msgData: chatData })
+  notifyRendererSession()
+  // 更新数据库群列表，
+  const global = await getState();
+  const data = await useAsyncData('groupGroupList', {
+    userId: global.userInfo.id,
+  })
+  createGroupTables('', data?.content?.data || [])
+}
+
+async function handleSystemForwardMessage(item) {
+  console.log('handleSystemForwardMessage', item)
+  let msgData = Object.assign(await genMsgData(item), {
+    msgContent: item.messageBody.messageContent
+  })
+  await ChatManager.insertChatData(msgData)
+  await pushDataChat({ thirdID: msgData.sessionID, thirdType: msgData.chatType, msgData: msgData })
+  notifyRendererSession()
+}
+
+/**
+ * 处理置顶消息
+ * @param {Object} item - 消息对象，包含消息类型和消息内容。
+ * @returns {Promise<void>} 不返回任何内容。
+ */
+async function handlePinMessage(item) {
+  const userInfo = await getState("userInfo");
+  
+  // 通知渲染进程更新置顶消息列表
+  notifyRenderer("pin-message-update", {
+    groupId: item.groupId,
+    pinType: item.messageBody.pinType, // 1置顶，2取消置顶
+    messageId: item.messageBody.messageId,
+    messageContent: item.messageBody.msgContent,
+    operatorId: item.sendUserId,
+    targetUserId: item.messageBody.targetUserId,
+    pinId: item.messageBody.pinId,
+    msgTime: item.messageBody.msgTime
+  });
+  
+  // 添加提示消息到聊天列表（只为群成员添加，操作者自己已经在前端添加了）
+  if (item.sendUserId !== userInfo.id) {
+    // 获取操作者的用户名
+    const groupUsers = await GroupUserManager.getGroupAllUsersByGroupId(item.groupId);
+    const operator = groupUsers?.find(u => u.userId === item.sendUserId);
+    const operatorName = operator?.userMarkName || operator?.userNick || '某人';
+    
+    const tipMessage = {
+      clientMsgID: `pin_tip_${Date.now()}_${item.sendUserId}`,
+      msgType: 33, // PIN_MESSAGE 类型
+      msgContent: item.messageBody.pinType === 1 
+        ? `${operatorName}置顶了一条消息` 
+        : `${operatorName}移除了一条置顶消息`,
+      msgTime: Date.now(),
+      msgBelong: 1, // 别人发送
+      msgState: 2,
+      sessionID: item.groupId,
+      chatType: 1,
+      senderID: item.sendUserId,
+    };
+    
+    // 保存到数据库并推送到聊天列表
+    await ChatManager.insertChatData(tipMessage);
+    await pushDataChat({
+      thirdID: item.groupId,
+      thirdType: 1,
+      msgData: tipMessage
+    });
+  }
 }
 
 /**
@@ -421,21 +526,34 @@ async function identifyMessageType(item, isHistory) {
       // 群禁言
       await handleUserMuteMessage(item);
       break;
+    case MESSAGETYPE.TRANSFER_OWNER:
+      // 群主转让群主
+      await handleTransferOwnerMessage(item);
+      break;
+    case MESSAGETYPE.PIN_MESSAGE:
+      // 置顶消息
+      await handlePinMessage(item);
+      break;
+
+    case MESSAGETYPE.SYSTEM_FORWARD:
+      // 官方消息转发
+      await handleSystemForwardMessage(item);
+      break;
 
     default:
       callback(item, isHistory);
       console.log(`identifyMessageType switch default:${item.messageType}`);
   }
-  
+
   // 处理系统通知 - 只处理非历史消息
   if (!isHistory) {
     try {
       // 确保消息对象包含正确的 thirdID
       const processedMessage = {
         ...item,
-        thirdID:item.thirdID ||item.sendUserId || item.clientTableId || item.friendUserId || item.groupId
+        thirdID: item.thirdID || item.sendUserId || item.clientTableId || item.friendUserId || item.groupId
       };
-      
+
       await SystemNotification.processMessage(processedMessage);
     } catch (error) {
       console.error('处理消息通知失败:', error);
@@ -580,7 +698,7 @@ async function getAllUnreadMessages(message) {
         const promises = friend.chartList.map(item => {
           item.chartType = 0
           item.messageType = Number(item.messageType)
-          if(item.messageType == 131){
+          if (item.messageType == 131) {
             return handleOfflineMessage(item);
           }
           return identifyMessageType(item, true)
@@ -639,7 +757,7 @@ async function getAllUnreadMessages(message) {
     }
   }
 
-  if(message.unreadPublicArticleList){
+  if (message.unreadPublicArticleList) {
     handleSystemNoticeMessage(message.unreadPublicArticleList);
   }
 }

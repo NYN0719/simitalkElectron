@@ -5,28 +5,26 @@
       <!-- 仅仅预览的模块，不支持其他功能 -->
       <div class="toolbar-left" v-if="moduleName === 'preview'">
         <template v-if="mediaType === 'image'">
-          <el-icon @click="zoomOut"><ZoomOut /></el-icon>
-          <el-icon @click="zoomIn"><ZoomIn /></el-icon>
-          <el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon>
-          <el-icon @click="rotateLeft"><RefreshLeft /></el-icon>
-          <el-icon @click="rotateRight"><RefreshRight /></el-icon>
+          <div class="nav-item" :data-title="getI18nPath('zoomOut')"><el-icon @click="zoomOut"><ZoomOut /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('zoomIn')"><el-icon @click="zoomIn"><ZoomIn /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('scaleToOriginal')"><el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('rotateLeft')"><el-icon @click="rotateLeft"><RefreshLeft /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('rotateRight')"><el-icon @click="rotateRight"><RefreshRight /></el-icon></div>
         </template>
       </div>
       <div class="toolbar-left" v-else>
-        <el-icon @click="prevMedia"><Back /></el-icon>
-        <el-icon @click="nextMedia"><Right /></el-icon>
-        <el-icon @click="showAllMedia" :class="{ 'active-menu': isShowExpand }"
-          ><Menu
-        /></el-icon>
+        <div class="nav-item" :data-title="getI18nPath('prev')"><el-icon @click="prevMedia"><Back /></el-icon></div>
+        <div class="nav-item" :data-title="getI18nPath('next')"><el-icon @click="nextMedia"><Right /></el-icon></div>
+        <div class="nav-item" :data-title="getI18nPath('showAllMedia')"><el-icon @click="showAllMedia" :class="{ 'active-menu': isShowExpand }"><Menu /></el-icon></div>
         <el-divider direction="vertical" :style="{ borderColor: '#ccc' }" />
         <template v-if="mediaType === 'image'">
-          <el-icon @click="zoomOut"><ZoomOut /></el-icon>
-          <el-icon @click="zoomIn"><ZoomIn /></el-icon>
-          <el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon>
-          <el-icon @click="rotateLeft"><RefreshLeft /></el-icon>
-          <el-icon @click="rotateRight"><RefreshRight /></el-icon>
+          <div class="nav-item" :data-title="getI18nPath('zoomOut')"><el-icon @click="zoomOut"><ZoomOut /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('zoomIn')"><el-icon @click="zoomIn"><ZoomIn /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('scaleToOriginal')"><el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('rotateLeft')"><el-icon @click="rotateLeft"><RefreshLeft /></el-icon></div>
+          <div class="nav-item" :data-title="getI18nPath('rotateRight')"><el-icon @click="rotateRight"><RefreshRight /></el-icon></div>
         </template>
-        <el-icon @click="saveMedia"><Download /></el-icon>
+        <div class="nav-item" :data-title="getI18nPath('save')"><el-icon @click="saveMedia"><Download /></el-icon></div>
         <el-button type="primary" plain class="view-big-image" size="small"  v-if="showBigImage" @click="downLoadBigImage">{{getI18nPath('viewBigImage')}}</el-button>
       </div>
     </div>
@@ -41,6 +39,7 @@
           v-if="mediaType === 'image'"
           :src="mediaUrl"
           class="preview-media preview-image"
+          @load="onImageLoaded"
           @error="onImageError"
           :style="imageStyle"
           @mousedown="startDrag"
@@ -55,6 +54,10 @@
             ref="videoRef"
             class="video-js vjs-big-play-centered preview-media vjs-wechat-skin"
           ></video>
+          <!-- 自定义加载动画 -->
+          <div v-show="isVideoLoading" class="custom-loading-spinner">
+            <div class="spinner-ring"></div>
+          </div>
         </div>
 
         <!-- 导航按钮 -->
@@ -148,6 +151,7 @@ const mediaType = ref("");
 const route = useRoute();
 const videoRef = ref(null);
 const readyShow = ref(true);
+const isVideoLoading = ref(false);
 
 // 媒体列表相关
 const currentMediaList = ref([]);
@@ -270,8 +274,6 @@ const selectMedia = (index) => {
   currentIndex.value = index;
   updateCurrentMedia();
 };
-
-// 更新图片样式
 const updateImageStyle = () => {
   // 根据缩放级别和拖拽状态设置不同的鼠标样式
   let cursorStyle = "zoom-in"; // 默认为放大镜
@@ -440,11 +442,9 @@ const handleWheel = (e) => {
     position.value.x -= rect.width * scaleFactor * centerOffsetX;
     position.value.y -= rect.height * scaleFactor * centerOffsetY;
   }
-  // 更新图片样式
   updateImageStyle();
-};
+};  
 
-// 媒体导航
 const prevMedia = () => {
   if (currentIndex.value === 0) {
     createMessage(getI18nPath("alreadyFirst"));
@@ -491,7 +491,10 @@ const updateCurrentMedia = async () => {
 
 // 错误处理
 const onImageError = (e) => {
-  console.error("Image load error:", e);
+  // 只在非 userCard 模块或者确实有错误时才打印
+  if (moduleName.value !== 'userCard') {
+    console.error("Image load error:", e, "URL:", mediaUrl.value);
+  }
 };
 
 // 保存媒体
@@ -581,6 +584,9 @@ useEventListener("keydown", (e) => {
 // 初始化视频播放器
 const initVideoPlayer = () => {
   if (videoRef.value && mediaType.value === "video") {
+    // 显示加载动画
+    isVideoLoading.value = true;
+    
     player = videojs(videoRef.value, {
       controls: true,
       autoplay: false,
@@ -606,6 +612,27 @@ const initVideoPlayer = () => {
       userActions: {
         doubleClick: false, // 值也可以是一个函数
       }
+    });
+
+    // 监听加载状态
+    player.on('loadstart', () => {
+      isVideoLoading.value = true;
+    });
+
+    player.on('canplay', () => {
+      isVideoLoading.value = false;
+    });
+
+    player.on('waiting', () => {
+      isVideoLoading.value = true;
+    });
+
+    player.on('playing', () => {
+      isVideoLoading.value = false;
+    });
+
+    player.on('error', () => {
+      isVideoLoading.value = false;
     });
 
     //只统计系统公告数据
@@ -718,6 +745,10 @@ watch(
     if(val.source === PREVIEW_SOURCE.SYSTEM_NOTICE){
       return;
     }
+    // userCard 模块通过 queryData 事件初始化，不通过路由
+    if(val.module === 'userCard'){
+      return;
+    }
     initMedia(val);
   },
   { immediate: true }
@@ -751,17 +782,36 @@ const downLoadBigImage = async () => {
 onMounted(async () => {
   ipcRenderer.on("queryData", async (_, query) => {
     if(query.source === PREVIEW_SOURCE.SYSTEM_NOTICE){
+      console.log("SYSTEM_NOTICE query",query);
       currentMediaList.value=query.files.map((item)=>({
-        src: `file://${item}`,
+        src: item.startsWith("http") ? item : `file://${item}`,
         type: query.type || 'image',
       }));
-      mediaUrl.value = encodeFileUrl(query.files[0]);
+      mediaUrl.value = query.files[0].startsWith("http") ? query.files[0] : encodeFileUrl(query.files[0]);
       mediaType.value = query.type || 'image';
 
       initMedia(query);
       source.value = query.source;
       queryState.value = {...query};
-      console.log("query",query)
+    } else if(query.module === 'userCard'){
+      // 处理用户卡片头像预览
+      const files = query.files || [];
+      if(files.length > 0){
+        currentMediaList.value = files.map((item) => ({
+          src: item.startsWith("http") ? item : `file://${item}`,
+          type: query.type || 'image',
+        }));
+        mediaUrl.value = files[0].startsWith("http") ? files[0] : encodeFileUrl(files[0]);
+        mediaType.value = query.type || 'image';
+        currentIndex.value = 0;
+        moduleName.value = 'userCard';
+        
+        // 重置图片样式
+        scale.value = 1;
+        rotation.value = 0;
+        position.value = { x: 0, y: 0 };
+        updateImageStyle();
+      }
     }
   });
   ipcRenderer.on("update-window-url", async (_, query) => {
@@ -813,6 +863,7 @@ onMounted(async () => {
       -webkit-app-region: no-drag;
       &:hover {
         background: rgb(213, 213, 213);
+        padding: 0 10px;
       }
 
       &:active {
@@ -823,6 +874,44 @@ onMounted(async () => {
       color: rgb(0, 153, 255) !important;
     }
    
+    .nav-item {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      padding: 4px;
+      margin-right: 8px;
+      -webkit-app-region: no-drag;
+    }
+    /* custom mouse hint like draggableRegion */
+    .nav-item::after {
+      content: attr(data-title);
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.85);
+      color: #fff;
+      padding: 6px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.06s ease, transform 0.06s ease;
+      transform-origin: center top;
+      z-index: 9999;
+    }
+    .nav-item:hover::after {
+      opacity: 1;
+      transform: translateX(-50%);
+    }
+    .nav-item:hover::before {
+      opacity: 1;
+    }
     
     .view-big-image{
       -webkit-app-region: no-drag;
@@ -885,10 +974,10 @@ onMounted(async () => {
           max-height: 100%;
         }
 
-        &.vjs-wechat-skin {
-          .vjs-loading-spinner {
-            display: none;
-          }
+          &.vjs-wechat-skin {
+            .vjs-loading-spinner {
+              display: none !important;
+            }
 
           // 大播放按钮样式
           .vjs-big-play-button {
@@ -1169,6 +1258,60 @@ onMounted(async () => {
     &::-webkit-media-controls-timeline,
     &::-webkit-media-controls-timeline-container {
       display: none !important;
+    }
+  }
+
+  // 自定义加载动画
+  .custom-loading-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    z-index: 100;
+    pointer-events: none;
+
+    .spinner-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 3px solid transparent;
+      border-top-color: rgba(0, 153, 255, 0.8);
+      border-radius: 50%;
+      animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+
+      &:nth-child(1) {
+        animation-delay: -0.45s;
+        border-top-color: rgba(0, 153, 255, 0.9);
+      }
+
+      &:nth-child(2) {
+        animation-delay: -0.3s;
+        border-top-color: rgba(0, 153, 255, 0.7);
+        width: 70%;
+        height: 70%;
+        top: 15%;
+        left: 15%;
+      }
+
+      &:nth-child(3) {
+        animation-delay: -0.15s;
+        border-top-color: rgba(0, 153, 255, 0.5);
+        width: 40%;
+        height: 40%;
+        top: 30%;
+        left: 30%;
+      }
+    }
+  }
+
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
     }
   }
 }

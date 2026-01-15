@@ -36,7 +36,7 @@ const riskLevel = ref({});
 const groupUserPromptConfig = ref({});
 
 const getGroupUserPromptConfig = async () => {
-  const config = await getState("state.groupUserPromptConfig");
+  const config = await getState("state.groupUserPromptConfig")||{}
   groupUserPromptConfig.value = config;
 };
 
@@ -54,7 +54,7 @@ const getFriendInfo = async () => {
     sessionListMap[props.thirdID].riskLevel = riskLevel.value
     setUserState("sessionListMap",sessionListMap);
   } catch (error) {
-    getRiskLevelFromLocal
+    getRiskLevelFromLocal()
     console.error("Error fetching friend info:", error);
   }
 };
@@ -87,7 +87,7 @@ const warningText = computed(() => {
   if (riskLevel.value > 0) {
     const language = currentLanguage.value
     const target = language ?? "zh_CN";
-    return groupUserPromptConfig.value[target] ?? "";
+    return groupUserPromptConfig.value[target] ?? groupUserPromptConfig.value['en_US']?? "Do not trust transfer/remittance requests to avoid scams."
   }
   return "";
 });

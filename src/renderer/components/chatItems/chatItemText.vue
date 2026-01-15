@@ -41,7 +41,7 @@ const foldedLength = ref(28);
 // 检查消息是否包含URL链接
 const hasUrls = computed(() => {
   if (!props.chatItem.msgContent) return false;
-  const urlRegex = /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/g;
+  const urlRegex = /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF@]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF@]+)*)?/g;
   return urlRegex.test(props.chatItem.msgContent);
 });
 
@@ -51,8 +51,9 @@ const formattedMessage = computed(() => {
   }
 
   // 链接正则表达式，匹配http/https开头的链接
+  // 链接正则表达式，排除后续 @mention 的内容
   const urlRegex =
-    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/g;
+    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF@]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF@]+)*)?/g;
 
   // 替换文本中的链接为可点击的HTML
   const formattedText = props.chatItem.msgContent.replace(urlRegex, (url) => {
@@ -100,32 +101,50 @@ const truncatedMessage = computed(() => {
     return formattedMessage.value;
   }
 
-  // 智能截断HTML内容
+  // 智能截断HTML内容（按 Unicode code point 截断，避免截断 emoji 等多字节字符）
   let result = "";
   let currentLength = 0;
   let insideTag = false;
   let currentTag = "";
 
-  for (let i = 0; i < formattedMessage.value.length; i++) {
+  for (let i = 0; i < formattedMessage.value.length;) {
     const char = formattedMessage.value[i];
 
+    // 标签内按原始字符串处理
     if (char === "<") {
       insideTag = true;
       currentTag += char;
-    } else if (char === ">") {
+      i++;
+      continue;
+    }
+
+    if (char === ">" && insideTag) {
       insideTag = false;
       currentTag += char;
       result += currentTag;
       currentTag = "";
-    } else if (insideTag) {
-      currentTag += char;
-    } else {
-      result += char;
-      currentLength++;
+      i++;
+      continue;
+    }
 
-      if (currentLength >= foldedLength.value) {
-        break;
-      }
+    if (insideTag) {
+      currentTag += char;
+      i++;
+      continue;
+    }
+
+    // 标签外按 code point 截断，避免把 emoji 截断成半个字符
+    const codePoint = formattedMessage.value.codePointAt(i);
+    const charStr = String.fromCodePoint(codePoint);
+
+    result += charStr;
+    currentLength++;
+
+    // 根据 code point 长度前进索引（emoji 等可能占 2 个 UTF-16 单元）
+    i += charStr.length;
+
+    if (currentLength >= foldedLength.value) {
+      break;
     }
   }
 
@@ -220,5 +239,9 @@ pre {
 }
 .my-text {
   color: #fff !important;
+
+  :deep(.message-link) {
+    color: #fff !important;
+  }
 }
 </style>

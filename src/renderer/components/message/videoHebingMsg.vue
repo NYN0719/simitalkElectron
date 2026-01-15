@@ -202,7 +202,7 @@ const downloadImgAgain = async() => {
   downLoading.value = true
   try {
     // https://objectstorage.ap-tokyo-1.oraclecloud.com/n/idpdeuxb29fz/b/im-test-private/o/im-files/2025-08-13/td7pr-1755070467393-mrousavy-8747607222106949096.mp4_thumbnail.jpg
-    const picSuffix = props.msg.videoImage.split('.').pop()||'jpg'
+    const picSuffix = props.msg.videoImage ? props.msg.videoImage.split('.').pop() : 'jpg'
     const {forwardMsgList}  = await window.api.downloadForwardImage({msgItem:{
         clientMsgID:props.chatItemData.clientMsgID,
         msgContent:props.chatItemData.msgContent,

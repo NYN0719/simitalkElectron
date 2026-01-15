@@ -7,13 +7,15 @@
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
  */
 import * as fs from "node:fs";
-import { ipcMain, dialog, app } from "electron";
+import { ipcMain, dialog, app, BrowserWindow } from "electron";
 import { myWindow } from "../index";
 import { getFileInfo } from "../file/index";
 import FileSliceUploader from "../file/fileSliceUploader";
 import CommonFileSliceUploader from "../file/commonFileSliceUp";
+import H5ImageUploader from "../file/h5ImageUploader";
 import { updateDataChat } from "./ipcMainChat";
 import FileSliceDownloader from "../file/fileSliceDown";
+import CommonFileSliceDownloader from "../file/commonFileSliceDown";
 import path from "path"; // 确保引入 path 模块
 import { updateFileToChatOrGroup } from "../sendMessage/sendFileMsg";
 import { getDataFromTable } from "../utils/index";
@@ -126,14 +128,30 @@ ipcMain.on(`pause-upload-file`, async (event, data) => {
     console.log("暂停上传");
     fileSliceUploaderMap.get(clientMsgID).cancelOrPause();
   } else {
-    console.error("暂停上传上传失败");
-    // myWindow.webContents.send("update-message-state", {
-    //   clientMsgID: clientMsgID,
-    //   fileState: 0, // 0表示未上传状态
-    //   percentage: 0,
-    //   thirdID: thirdID,
-    //   thirdType: thirdType,
-    // });
+    console.log("上传实例不存在（可能是应用重启后），直接更新状态为暂停");
+    // 应用重启后，上传实例不存在，直接更新数据库状态为暂停
+    try {
+      const msgContentString = data.msgContent;
+      const msgContent = JSON.parse(msgContentString);
+      msgContent.fileState = 2; // 设置为暂停状态
+      data.msgContent = JSON.stringify(msgContent);
+      
+      updateDataChat({
+        thirdID: thirdID,
+        clientMsgID: clientMsgID,
+        msgContent: data.msgContent,
+        ...data
+      });
+      
+      updateFileToChatOrGroup({
+        thirdID,
+        thirdType,
+        clientMsgID,
+        msgContent: JSON.stringify(msgContent)
+      });
+    } catch (error) {
+      console.error("更新暂停状态失败:", error);
+    }
   }
 });
 /**
@@ -142,7 +160,8 @@ ipcMain.on(`pause-upload-file`, async (event, data) => {
  */
 ipcMain.on(`continue-upload-file`, async (event, data) => {
   const { clientMsgID } = data;
-  const fileSliceUploader = new FileSliceUploader(data.fileURL);
+  // Use localUrl (local file path) instead of fileURL (remote OSS URL)
+  const fileSliceUploader = new FileSliceUploader(data.localUrl || data.fileURL);
   fileSliceUploaderMap.set(clientMsgID, fileSliceUploader);
   fileSliceUploader.resume(data);
 });
@@ -220,6 +239,7 @@ ipcMain.on("pause-down-flie", async (event, arg) => {
       fileSliceDownloaderMap.delete(clientMsgID);
     } else {
       if(isForward){
+        console.log("转发消息下载实例不存在（可能是应用重启后），直接更新状态为暂停");
         // 转发数据
         // 根据originClientMsgID，找到外层的数据，然后更新
         const originMsgs = await getDataFromTable({id:originClientMsgID,sessionID:thirdID})
@@ -230,8 +250,8 @@ ipcMain.on("pause-down-flie", async (event, arg) => {
                 e.originClientMsgID = originClientMsgID
                 if(e._id === clientMsgID){
                     let msgContent = JSON.parse(e.msgContent)
-                    msgContent.fileState = 0
-                    msgContent.percentage = 0
+                    msgContent.fileState = 2 // 设置为暂停状态
+                    // 保持当前进度不变，不重置为0
                     e.msgContent = JSON.stringify(msgContent),
                     e.msgContentJson = msgContent
                 }
@@ -251,12 +271,12 @@ ipcMain.on("pause-down-flie", async (event, arg) => {
             })
          }
       }else{
+        console.log("下载实例不存在（可能是应用重启后），直接更新状态为暂停");
         const msgContentString = arg.msgContent;
         const msgContent = JSON.parse(msgContentString);
-        arg.fileState = 0;
-        arg.percentage = 0;
-        msgContent.fileState = 0;
-        msgContent.percentage = 0;
+        arg.fileState = 2; // 设置为暂停状态
+        msgContent.fileState = 2; // 设置为暂停状态
+        // 保持当前进度不变，不重置为0
         arg.msgContent = JSON.stringify(msgContent);
         updateDataChat({
           thirdID: arg.thirdID,
@@ -271,7 +291,8 @@ ipcMain.on("pause-down-flie", async (event, arg) => {
           msgContent: JSON.stringify(msgContent)
         });
       }
-      throw new Error("下载实例不存在，暂停失败");
+      // 不再抛出错误，因为状态已经正确更新
+      console.log("下载状态已更新为暂停");
     }
   } catch (error) {
     // myWindow.webContents.send("update-download-state", {
@@ -426,3 +447,106 @@ ipcMain.handle("start-common-upload-file", async (event, params) => {
   }
 });
 
+// H5项目专用图片上传 - 使用 createCommunityFileAuth 接口
+ipcMain.handle("upload-image-for-h5", async (event, params) => {
+  const { uploadId, filePath, fileName, chunkSize=5 * 1024 * 1024 } = params;
+  try {
+    const uploader = new H5ImageUploader({
+      uploadId,
+      filePath,
+      fileName,
+      chunkSize,
+    });
+    
+    await uploader.start();
+    const uploadUrl = uploader.getUploadUrl();
+    return { success: true, uploadUrl };
+  } catch (error) {
+    console.error("H5图片上传失败:", error);
+    return { success: false, error: error.message };
+  }
+});
+
+ipcMain.handle("common-download-file", async (event, params) => {
+  const { downloadId, fileUrl, fileName, downloadPath, isNeedSignature, isVideo } = params;
+  
+  // 通知所有窗口下载进度和结果的辅助函数
+  const notifyAllWindows = (channel, data) => {
+    const allWindows = BrowserWindow.getAllWindows();
+    allWindows.forEach((win) => {
+      if (!win.isDestroyed() && win.webContents) {
+        win.webContents.send(channel, data);
+      }
+    });
+  };
+  
+  try {
+    const downloader = new CommonFileSliceDownloader({
+      downloadId,
+      fileUrl,
+      fileName,
+      downloadPath,
+      isNeedSignature,
+      downloadStartFunc: () => {
+        notifyAllWindows("common-download-start", {
+          downloadId,
+          fileName,
+          status: "start",
+          isVideo
+        });
+      },
+      downloadContinueFunc: () => {
+        notifyAllWindows("common-download-continue", {
+          downloadId,
+          fileName,
+          status: "continue",
+          isVideo
+        });
+      },
+      downloadingFunc: (progress) => {
+        notifyAllWindows("common-download-progress", {
+          downloadId,
+          fileName,
+          progress,
+          status: "downloading",
+          isVideo
+        });
+      },
+      downloadComplateFunc: (localPath) => {
+        notifyAllWindows("common-download-complete", {
+          downloadId,
+          fileName,
+          localPath,
+          status: "complete",
+          success: true,
+          isVideo
+        });
+      },
+      downloadErrorFunc: (error) => {
+        notifyAllWindows("common-download-error", {
+          downloadId,
+          fileName,
+          error: error.message || "下载失败",
+          status: "error",
+          success: false,
+          isVideo
+        });
+      }
+    });
+    
+    await downloader.start();
+    const localPath = downloader.getDownloadLocalPath();
+    return { success: true, localPath };
+  } catch (error) {
+    console.error("公共下载失败:", error);
+    notifyAllWindows("common-download-error", {
+      downloadId,
+      fileName,
+      error: error.message || "下载失败",
+      status: "error",
+      success: false,
+      isVideo
+    });
+    return { success: false, error: error.message };
+  }
+});

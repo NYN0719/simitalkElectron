@@ -50,12 +50,18 @@
                                 :class="['device-item', { active: currentMicrophoneId === device.deviceId }]"
                                 @click="switchMicrophone(device.deviceId)"
                             >
-                                {{ device.label || `${getI18nPath('mic')} ${device.deviceId.slice(-4)}` }}
+                                {{ formatDeviceLabel(device.label) || `${getI18nPath('mic')} ${device.deviceId.slice(-4)}` }}
+                            </div>
+                            <div 
+                                class="device-item microphone-toggle"
+                                @click="toggleMicrophoneMute"
+                            >
+                                {{ isMicrophoneMuted ? getI18nPath('turnOnMicrophone') : getI18nPath('turnOffMicrophone') }}
                             </div>
                         </div>
                     </el-popover>
                 </div>
-                <div @click="cancelCall">
+                <div @click="cancelCall({force: true})">
                     <div class="icon">
                         <img :src="rejectIcon" >
                     </div>
@@ -92,7 +98,13 @@
                                 :class="['device-item', { active: currentSpeakerId === device.deviceId }]"
                                 @click="switchSpeaker(device.deviceId)"
                             >
-                                {{ device.label || `${getI18nPath('speaker')} ${device.deviceId.slice(-4)}` }}
+                                {{ formatDeviceLabel(device.label) || `${getI18nPath('speaker')} ${device.deviceId.slice(-4)}` }}
+                            </div>
+                            <div 
+                                class="device-item speaker-toggle"
+                                @click="toggleSpeakerMute"
+                            >
+                                {{ isSpeakerMuted ? getI18nPath('turnOnSpeaker') : getI18nPath('turnOffSpeaker') }}
                             </div>
                         </div>
                     </el-popover>
@@ -109,7 +121,7 @@
                 <div class="d1">{{getI18nPath('endCall')}}</div>
                 <div class="d2">{{getI18nPath('closeWindowToEndCall')}}</div>
                 <div class="buttons" slot="footer">
-                    <el-button type="primary" @click="cancelCall">{{getI18nPath('endCall')}}</el-button>
+                    <el-button type="primary" @click="cancelCall({force: true})">{{getI18nPath('endCall')}}</el-button>
                     <el-button  type="text" @click="dialogVisible = false">{{getI18nPath('cancel')}}</el-button>
                 </div>
             </div>
@@ -188,9 +200,15 @@ let options = {
 
 
 const formatedTime = computed(() => {
-    const minutes = Math.floor(time.value / 60);
+    const hours = Math.floor(time.value / 3600);
+    const minutes = Math.floor((time.value % 3600) / 60);
     const seconds = time.value % 60;
-    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    
+    if (hours > 0) {
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    } else {
+        return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
 });
 
 const path = api.getAvatarPath(`user-${thirdID}`, '');
@@ -329,12 +347,14 @@ async function createChatRoom(){
 // 获取设备列表
 async function getDeviceList() {
     try {
-        const devices = await AgoraRTC.getDevices();
+        let devices = await AgoraRTC.getDevices();
+        devices = devices.filter(device => !device.label.endsWith('(Virtual)'));
     
         // 过滤麦克风设备
         microphoneDevices.value = devices.filter(device => device.kind === 'audioinput' && device.deviceId !== 'default');
         // 过滤扬声器设备
         speakerDevices.value = devices.filter(device => device.kind === 'audiooutput' && device.deviceId !== 'default');
+        
         
         // 设置默认设备
         if (microphoneDevices.value.length > 0) {
@@ -431,6 +451,15 @@ async function toggleSpeakerMute() {
     }
 }
 
+function formatDeviceLabel(label) {
+    let res = label;
+    // 循环去除括号内容，支持嵌套括号，如：Speaker (Realtek(R) Audio)
+    while (/\([^()]*\)/.test(res)) {
+        res = res.replace(/\([^()]*\)/g, '');
+    }
+    return res.trim();
+}
+
 
 async function startCall(){
     console.log("voice: options", options);
@@ -515,19 +544,19 @@ function acceptCall(){
     startCountTime();
 }
 
-async function cancelCall(){
+async function cancelCall({force = false} = {}){
     console.trace("voice: cancelCall");
     if (timeInterval) {
         clearInterval(timeInterval);
         timeInterval = null;
     }
-    if(isAccept.value || time.value > 0){
+    if(rtc.localAudioTrack && (isAccept.value || time.value > 0)){
         rtc.localAudioTrack.close();
         await rtc.client.leave();
         
     }
     
-    if(rtc.client){
+    if(rtc.client && rtc.localAudioTrack){
         rtc.localAudioTrack.close();
         await rtc.client.leave();
     }
@@ -539,7 +568,8 @@ async function cancelCall(){
     
     ipcRenderer.send("voice-call-stop",{
         time: time.value,
-        isAccept: isAccept.value
+        isAccept: isAccept.value,
+        forceSendMsg: force
     })
 }
 
@@ -568,10 +598,11 @@ function handleImageError(event) {
 
 async function startHeartBeat(){
     if(!isSelf.value){
-        await useAsyncData("joinChatRoom", {
+        const res = await useAsyncData("joinChatRoom", {
             friendUserId: thirdID,
             callId,
         })
+        console.log("voice: joinChatRoom", JSON.stringify(res));
     }
     let errorCount = 0;
     setInterval(async () => {
@@ -590,7 +621,8 @@ async function startHeartBeat(){
                 setTimeout(() => {
                     ipcRenderer.send("voice-call-stop",{
                         time: time.value,
-                        isAccept: isAccept.value
+                        isAccept: isAccept.value,
+                        state: 7
                     })
                 },1000*3);
             }
@@ -600,7 +632,8 @@ async function startHeartBeat(){
             if(errorCount>=3){
                 ipcRenderer.send("voice-call-stop",{
                     time: time.value,
-                    isAccept: isAccept.value
+                    isAccept: isAccept.value,
+                    state: 7
                 })
             }
         }

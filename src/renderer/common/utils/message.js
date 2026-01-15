@@ -55,7 +55,7 @@ class ImageMsg extends BaseMsg {
             imageWide: picWidth,
             imageHeight: picHeight,
             imageSuffix: picSuffix,
-            isDownloadBigImage:data.msgContent.isDownloadBigImage
+            isDownloadBigImage: data.msgContent.isDownloadBigImage
         }
     }
 }
@@ -75,7 +75,7 @@ class FileMsg extends BaseMsg {
             //文件下载地址
             fileSuffix: data.msgContent.fileSuffix,
             // 文件的本地地址
-            fileUrlCdn: data.msgContent.fileUrlCdn||data.msgContent.fileURL ,
+            fileUrlCdn: data.msgContent.fileUrlCdn || data.msgContent.fileURL,
             fileIcon: '',
             fileType: data.msgContent.fileType,
             fileState: data.msgContent.fileState,
@@ -123,8 +123,8 @@ class QuoteMsg extends BaseMsg {
         this.messageBody = {
             ...this.messageBody,
             ...messageBody,
-            callIdList:data.callIdList,
-            callNameList:data.callNameList
+            callIdList: data.callIdList,
+            callNameList: data.callNameList
         }
     }
     // 获取messageBody 的内容
@@ -132,7 +132,7 @@ class QuoteMsg extends BaseMsg {
         //thirdType: 会话类型
         //thirdID: 会话ID
         const { thirdID, thirdType } = nowSession
-        const { avatar, clientMsgID, msgBelong, msgContent: chartMsgContent, msgState, msgTime, msgType, nickName, senderID,userNick, msgRiskInfo } = quoteObj
+        const { avatar, clientMsgID, msgBelong, msgContent: chartMsgContent, msgState, msgTime, msgType, nickName, senderID, userNick, msgRiskInfo } = quoteObj
         //id 这一块比较乱
         this.chartType = thirdType
         this.targetID = thirdID;
@@ -193,7 +193,7 @@ class QuoteMsg extends BaseMsg {
                     localFileName: fileURL,
                     fileSize,
                     isDownload: false,
-                    type:fileType ,
+                    type: fileType,
                     uri: fileUrlCdn ? fileUrlCdn : fileURL,
                 }
             }
@@ -215,6 +215,21 @@ class QuoteMsg extends BaseMsg {
         return messageBody
     }
 }
+
+// 系统通知转发消息
+class SystemNoticeForwardMsg extends BaseMsg {
+    messageType = 71;
+    msgContent;
+    constructor(data) {
+        super(data);
+        this.msgContent = data.msgContent;
+        this.messageBody = {
+            ...this.messageBody,
+            messageContent: data.msgContent
+        }
+    }
+}
+
 // 外部转发消息
 class OutLinkMsg extends BaseMsg {
     messageType = 70;
@@ -228,6 +243,25 @@ class OutLinkMsg extends BaseMsg {
         }
     }
 }
+
+// 文章消息
+class ArticleMsg extends BaseMsg {
+    messageType = 69;
+    msgContent;
+    constructor(data) {
+        super(data);
+        this.msgContent = data.msgContent;
+        this.messageBody = {
+            ...this.messageBody,
+            messageContent: data.msgContent
+        }
+        // 如果有 thumbnailImagesPreview，添加到 messageBody
+        if (data.thumbnailImagesPreview && data.thumbnailImagesPreview.length > 0) {
+            this.messageBody.thumbnailImagesPreview = data.thumbnailImagesPreview;
+        }
+    }
+}
+
 //消息控制
 class MessageManager {
     message = null;
@@ -266,9 +300,16 @@ class MessageManager {
             case 30:
                 message = new ForwardMessage(data);
                 break;
+            // 文章消息
+            case 69:
+                message = new ArticleMsg(data);
+                break;
             //外部转发消息
             case 70:
                 message = new OutLinkMsg(data);
+                break;
+            case 71:
+                message = new SystemNoticeForwardMsg(data);
                 break;
             default:
                 break;
@@ -299,11 +340,11 @@ function getMessage(data) {
             break;
         //引用    
         case 25:
-            message = new SendQuoteMsg(data);
+            message = new QuoteMsg(data);
             break;
         //转发消息
         case 30:
-            message = new SendForwardMessage(data);
+            message = new ForwardMessage(data);
             break;
         //外部转发消息
         case 70:

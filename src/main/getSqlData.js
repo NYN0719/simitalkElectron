@@ -103,6 +103,16 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
 }
 
 export async function modifyChatItem(item, nowSession,userInfo,) {
+  // 解析 thumbnailImagesPreview（从数据库读取的是 JSON 字符串）
+  if (item.thumbnailImagesPreview && typeof item.thumbnailImagesPreview === 'string') {
+    try {
+      item.thumbnailImagesPreview = JSON.parse(item.thumbnailImagesPreview);
+    } catch (e) {
+      console.error('解析 thumbnailImagesPreview 失败:', e);
+      item.thumbnailImagesPreview = [];
+    }
+  }
+  
   if (item.msgBelong === 1) {
     const friendInfo = await FriendManager.getFriendByUserId(item.senderID)||{}
     item.avatar = friendInfo.userHeadUrl;
@@ -125,10 +135,20 @@ export async function modifyChatItem(item, nowSession,userInfo,) {
       if (parsedContent && (item.msgType === 5 || item.msgType === 13)) {
         const { clientMsgID } = item;
         const { fileState, isUpload, percentage } = parsedContent;
+        // 处理上传状态
         if (fileState == 0 && isUpload) {
           if (!fileSliceUploaderMap.get(clientMsgID)) {
-            // 只有当percentage为0时才设置为暂停状态，避免刚插入的消息被错误设置
-            if (percentage === 0) {
+            // 应用重启后，所有未完成的上传都设置为暂停状态，以便用户可以继续上传
+            if (parsedContent.uploadId || parsedContent.taskFileName || percentage > 1) {
+              parsedContent.fileState = 2;
+            }
+          }
+        }
+        // 处理下载状态
+        if (fileState == 0 && !isUpload) {
+          if (!fileSliceDownloaderMap.get(clientMsgID)) {
+            // 应用重启后，所有未完成的下载都设置为暂停状态，以便用户可以继续下载
+            if (parsedContent.uploadId || parsedContent.taskFileName || percentage > 1) {
               parsedContent.fileState = 2;
             }
           }
@@ -212,6 +232,16 @@ export const getChat = async (
 export const userInfoCache = new Map();
 
 async function modifyGroupItem(item, nowSession,userInfo) {
+  // 解析 thumbnailImagesPreview（从数据库读取的是 JSON 字符串）
+  if (item.thumbnailImagesPreview && typeof item.thumbnailImagesPreview === 'string') {
+    try {
+      item.thumbnailImagesPreview = JSON.parse(item.thumbnailImagesPreview);
+    } catch (e) {
+      console.error('解析 thumbnailImagesPreview 失败:', e);
+      item.thumbnailImagesPreview = [];
+    }
+  }
+  
   if (item.senderID === userInfo.id) {
     item.avatar = userInfo.userHeadUrl;
     item.nickName = userInfo.userName;
@@ -280,17 +310,27 @@ async function modifyGroupItem(item, nowSession,userInfo) {
       if (parsedContent && (item.msgType === 5 || item.msgType === 13)) {
         const { clientMsgID } = item;
         const { fileState, isUpload, percentage } = parsedContent;
+        // 处理上传状态
         if (fileState == 0 && isUpload) {
           if (!fileSliceUploaderMap.get(clientMsgID)) {
-            // 只有当percentage为0时才设置为暂停状态，避免刚插入的消息被错误设置
-            if (percentage === 0) {
+            // 应用重启后，所有未完成的上传都设置为暂停状态，以便用户可以继续上传
+            if (parsedContent.uploadId || parsedContent.taskFileName || percentage > 1) {
+              parsedContent.fileState = 2;
+            }
+          }
+        }
+        // 处理下载状态
+        if (fileState == 0 && !isUpload) {
+          if (!fileSliceDownloaderMap.get(clientMsgID)) {
+            // 应用重启后，所有未完成的下载都设置为暂停状态，以便用户可以继续下载
+            if (parsedContent.uploadId || parsedContent.taskFileName || percentage > 1) {
               parsedContent.fileState = 2;
             }
           }
         }
       }
       if (parsedContent) {
-        Object.assign(item, parsedContent);
+        Object.assign(item, {...parsedContent, ...item});
       }
     } catch (error) {
       console.log("JSON parse error for item:", item, error);

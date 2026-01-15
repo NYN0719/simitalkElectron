@@ -1,3 +1,5 @@
+import MultiSelectBar from "../components/MultiSelectBar.vue";
+
 // 和主线程的常量保持一致
 const MESSAGE_TYPE = {
   /**
@@ -93,6 +95,14 @@ const MESSAGE_TYPE = {
    */
   FORWARD: 30,
   /**
+   * 群转让
+   */
+  GROUPTRANSFER: 32,
+  /**
+   * 置顶消息提示
+   */
+  PIN_MESSAGE: 33,
+  /**
    * 群主添加移除群管理员
    */
   BANADMIN: 50,
@@ -111,12 +121,26 @@ const MESSAGE_TYPE = {
   /**
    * 外链分享
    */
-  OUTLINK:70,
+  OUTLINK: 70,
+  /**
+   * 系统转发
+   */
+  SYSTEM_FORWARD: 71,
   /**
    * 群禁言
    */
-  USERMUTE:27,
+  USERMUTE: 27,
 };
+
+// 置顶消息配置
+const PIN_MESSAGE_CONFIG = {
+  MAX_COUNT: 5, // 最大置顶消息数量
+  REFRESH_DELAY: 500, // 刷新延迟时间（毫秒）
+};
+
+// 工具函数：判断接口返回是否成功
+const isSuccessCode = (code) => code === 200 || code === '200';
+
 const LOCALMESSAGE = {
   /**
    * 对方不是你的好友
@@ -134,6 +158,7 @@ const FORWARD_MSG_TYPE = {
   SINGLE: 'single', // 单条
   ONE_BY_ONE: 'oneByone', // 逐条转发
   MERGED: 'merged', // 合并转发
+  MULTI_ONE_BY_ONE: 'multiOneByOne', // 多选逐条转发, 显示是逐条转发，实际上是把多选的消息当成一个个单独的消息去转发，收藏中多选转发会用到
 }
 /**
  * 预览来源
@@ -174,4 +199,4 @@ const MESSAGE_TRANSLATE_STATUS = {
 // 消息最大长度
 const MESSAGE_MAX_LENGTH = 10922
 
-export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE ,MESSAGE_TRANSLATE_STATUS,MESSAGE_MAX_LENGTH,PREVIEW_SOURCE,LOCALMESSAGE,PREVIEW_MODULE };
+export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE, MESSAGE_TRANSLATE_STATUS, MESSAGE_MAX_LENGTH, PREVIEW_SOURCE, LOCALMESSAGE, PREVIEW_MODULE, PIN_MESSAGE_CONFIG, isSuccessCode };

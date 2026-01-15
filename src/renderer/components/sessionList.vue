@@ -58,17 +58,18 @@ const sessionList = computed(() => {
 
   list.sort((a, b) => {
     // 计算优先级
-    const aPriority = a.unreadNum > 0 && a.disturbSetting == 0 ? 1 : 0;
-    const bPriority = b.unreadNum > 0 && b.disturbSetting == 0 ? 1 : 0;
+    // const aPriority = a.unreadNum > 0 && a.disturbSetting == 0 ? 1 : 0;
+    // const bPriority = b.unreadNum > 0 && b.disturbSetting == 0 ? 1 : 0;
 
-    // 如果优先级不同，按优先级降序排序
-    if (aPriority !== bPriority) {
-      return bPriority - aPriority;
-    }
+    // // 如果优先级不同，按优先级降序排序
+    // if (aPriority !== bPriority) {
+    //   return bPriority - aPriority;
+    // }
 
     // 优先级相同，按时间降序排序
     const aTime = draftMap.get(`${a.thirdID}_${a.thirdType}`) || a.sessionTime;
     const bTime = draftMap.get(`${b.thirdID}_${b.thirdType}`) || b.sessionTime;
+    if(aTime === bTime) return a.thirdID - b.thirdID;
     return bTime - aTime;
   });
   
@@ -116,14 +117,10 @@ const selectSession = async (items) => {
       clearSessionCount: true,
     });
     chatStore.clearUnreadInfo(chatStore.nowSession.thirdID);
-  }else{
-    chatStore.setNowSession(items)
   }
   if(chatStore.nowSession.thirdID == items.thirdID){
     chatStore.setNowSession({})
     chatStore.setLastSelectedThirdID(null);
-  }else{
-    chatStore.setNowSession(items)
   }
   if(items.isTop){
       if(items.unreadNum>0) currSessionPos.value = "topUnreadList";
@@ -144,8 +141,7 @@ const selectSession = async (items) => {
     return;
   }
   _stat.push("changeSession",`${items.thirdType==1?'group':'friend'}_${items.thirdID}`);
-  // 更新会话状态
-  chatStore.setNowSession(items);
+  chatStore.setNowSession(items)
   // console.log('切换',Date.now())
   chatStore.getChaList({
       thirdID: items.thirdID, 
@@ -187,10 +183,10 @@ const selectSession = async (items) => {
     const copyItems = {...items};
     delete copyItems.draft;
     updateSessionobj(copyItems);
+     // 获取用户或群组信息
     emit('getUserOrGroupInfo')
   }
 }
-
 
 // 添加滚动到选中会话的方法
 const scrollToSelectedSession = (thirdID) => {
@@ -240,6 +236,32 @@ const topSessionUnReadList = computed(()=>{
   })
 })
 
+const getTopList = ()=>{
+ const list = topSessionUnReadList.value.concat(topSessionCanFoldList.value);
+  const draftList = chatStore.draftList;
+  draftList.forEach(item=>{
+    const a = list.find(l=> l.thirdID === item.thirdID && l.thirdType === item.thirdType);
+    if(a){
+      a.draft = item;
+    }
+
+  })
+
+  const draftMap = new Map(draftList.map(d => [`${d.thirdID}_${d.thirdType}`, d.time]));
+
+  list.sort((a, b) => {
+    // 计算优先级
+
+    // 优先级相同，按时间降序排序
+    const aTime = draftMap.get(`${a.thirdID}_${a.thirdType}`) || a.sessionTime;
+    const bTime = draftMap.get(`${b.thirdID}_${b.thirdType}`) || b.sessionTime;
+    if(aTime === bTime) return a.thirdID - b.thirdID;
+    return bTime - aTime;
+  });
+  
+  return list
+}
+
 
 const setDefaultAvatar = (event) => {
   event.target.src = "../assets/images/mrPoto.png";
@@ -260,7 +282,7 @@ onUnmounted(() => {
 defineExpose({currentUnreadNum,selectSession})
 </script>
 <template>
-<div class="sessionListContain">
+<div class="sessionListContain" v-custom-scroll>
   <ul class="session-list topList" v-if="isTopListFold">
     <SessionListItem
       v-for="item in topSessionUnReadList"
@@ -276,7 +298,7 @@ defineExpose({currentUnreadNum,selectSession})
   </ul>
   <ul class="session-list topList" v-if="!isTopListFold">
     <SessionListItem
-      v-for="item in topSessionUnReadList.concat(topSessionCanFoldList)"
+      v-for="item in getTopList()"
       :key="item.thirdType+'_'+item.thirdID"
       :item="item"
       :nowSession="nowSession"

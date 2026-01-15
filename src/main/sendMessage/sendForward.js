@@ -13,11 +13,14 @@ import { insertFileChat } from "./sendFileMsg.js";
 import { fileMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
 import { MESSAGETYPE } from "../constant.js";
 import { sendVideoMsg } from "./sendVideoMsg.js";
-import { getOutLinkMsg,insertOutLinkChart,updateOutLinkSession } from "./sendOutLink.js";
+import { getOutLinkMsg, insertOutLinkChart, updateOutLinkSession } from "./sendOutLink.js";
+import { getArticleMsg, insertArticleChart, updateArticleSession } from "./sendArticleMsg.js";
 import { store } from "../ele-store";
 import sendHeBingMessage from "./sendHeBingMessage.js";
 import { msgRiskInfoToEarlywarningKeyword } from "../sensitiveWordsManager";
 import { getCardMsg } from "./sendCardMsg";
+import { getSystemForwardMsg, insertSystemForwardMsg } from "./sendSystemForwardMsg.js";
+
 // 逐条转发 单条转发
 async function sendForward(data) {
   const { forwardMsgType } = data;
@@ -36,28 +39,39 @@ async function sendForwardOneByOne(data) {
       const value = messageList[y];
       for (let i = 0; i < value.length; i++) {
         if (value[i].messageType === MESSAGETYPE.TEXT) {
+          // 标记该消息为转发产生，便于渲染端在插入时避免滚动到底部
+          value[i].isForwarding = true;
           await insertChart(value[i]);
           await updateChartSession(value[i]);
           value[i] = getTextMsg(value[i]);
         } else if (value[i].messageType === MESSAGETYPE.IMAGE) {
           const data = JSON.parse(JSON.stringify(value[i]));
           // data.messageBody.imageUrl = data.localUrl
+          data.isForwarding = true;
           await insertImageChat(data);
           value[i] = getImageMsg(value[i]);
         } else if (value[i].messageType === MESSAGETYPE.FILE) {
-          //插入的是远端的了
+          // 插入的是远端的了
+          value[i].isForwarding = true;
           await insertFileChat(value[i]);
           value[i] = fileMsgToSocketMsg(value[i], true);
         } else if (value[i].messageType === MESSAGETYPE.VIDEO) {
+          value[i].isForwarding = true;
           await insertFileChat(value[i]);
           sendVideoMsg(value[i]);
         } else if (value[i].messageType === MESSAGETYPE.OUTLINK) {
+          value[i].isForwarding = true;
           await insertOutLinkChart(value[i]);
           await updateOutLinkSession(value[i]);
           value[i] = getOutLinkMsg(value[i]);
-        }else if (value[i].messageType === MESSAGETYPE.CARD) {
+        } else if (value[i].messageType === MESSAGETYPE.ARTICLE) {
+          value[i].isForwarding = true;
+          await insertArticleChart(value[i]);
+          await updateArticleSession(value[i]);
+          value[i] = getArticleMsg(value[i]);
+        } else if (value[i].messageType === MESSAGETYPE.CARD) {
           const visitingCard = JSON.parse(value[i].msgContent);
-          const localData = {...value[i]};
+          const localData = { ...value[i] };
           localData.msgContent = JSON.stringify({
             cardNick: visitingCard.userNick,
             cardName: visitingCard.userName,
@@ -65,16 +79,19 @@ async function sendForwardOneByOne(data) {
             cardID: visitingCard.userId,
             cardAccount: visitingCard.userAccount,
           })
+          localData.isForwarding = true;
           await insertChart(localData);
           await updateChartSession(localData);
-          console.log('value[i]',getCardMsg(value[i]))
+          console.log('value[i]', getCardMsg(value[i]))
           value[i] = getCardMsg(value[i]);
+        } else if (value[i].messageType === MESSAGETYPE.SYSTEM_FORWARD) {
+          await insertSystemForwardMsg(value[i]);
+          value[i] = getSystemForwardMsg(value[i]);
         }
       }
     }
-    
+
     const socketMsg = getSendForwardMessage(messageList);
-    console.log('socketMsg',JSON.stringify(socketMsg))
     sendMsg(socketMsg);
   } catch (error) {
     console.error('sendForwardOneByOne error', error)
@@ -110,24 +127,45 @@ async function sendMergedForward(data) {
       };
     }
     // 
-    let quoteData = item.quoteData??''
-    if(quoteData&&typeof quoteData === 'string'){
-      quoteData = JSON.parse(quoteData)
-      if(quoteData.text&&Array.isArray(quoteData .text)&&item.quotedMsgInfo){
+    let quoteData = item.quoteData ?? ''
+    if (quoteData && typeof quoteData === 'string') {
+      try {
+        quoteData = JSON.parse(quoteData)
+        // 确保解析后是对象，而不是字符串或其他类型
+        if (typeof quoteData !== 'object' || quoteData === null) {
+          quoteData = {}
+        }
+        if (quoteData.text && Array.isArray(quoteData.text) && item.quotedMsgInfo) {
+          quoteData.text = item.quotedMsgInfo.msgContent
+        }
+        quoteData.revoked = item?.revoked ?? false
+      } catch (e) {
+        // 如果解析失败，使用空对象
+        quoteData = {}
+        quoteData.revoked = item?.revoked ?? false
+      }
+    } else if (quoteData && typeof quoteData === 'object' && quoteData !== null) {
+      // 如果 quoteData 已经是对象，直接设置 revoked
+      quoteData.revoked = item?.revoked ?? false
+      // 兼容移动端
+      if (quoteData.text && Array.isArray(quoteData.text) && item.quotedMsgInfo) {
         quoteData.text = item.quotedMsgInfo.msgContent
       }
-      quoteData.revoked = item?.revoked??false
+    } else {
+      // 如果 quoteData 为空或无效，初始化为空对象
+      quoteData = {}
+      quoteData.revoked = item?.revoked ?? false
     }
 
     const target = {
       _id: item.clientMsgID,
       messageType: item.msgType,
       text: item.msgType === 0 ? item.msgContent : "",
-      createdAt: item.msgTime||item.createdAt,
-      msgTime:item.msgTime,
+      createdAt: item.msgTime || item.createdAt,
+      msgTime: item.msgTime,
       user,
       earlywarningKeyword: msgRiskInfoToEarlywarningKeyword(item.msgRiskInfo),
-      quoteData:JSON.stringify(quoteData)
+      quoteData: JSON.stringify(quoteData)
     };
     // 图片
     if (item.msgContent) {
@@ -145,14 +183,14 @@ async function sendMergedForward(data) {
           // pc没有这两个字段, 不加的话，移动端点击大图不显示，暂时使用picOriginalURL
           fileReduceUrl: parseMsgContent.picOriginalURL,
           // picName:parseMsgContent.picName,
-          localUrl:parseMsgContent.localUrl
+          localUrl: parseMsgContent.localUrl
         };
         Object.assign(target, imageMsg);
       } else if (item.msgType === MESSAGETYPE.VIDEO) {
         const fileSuffix = item.fileSuffix
         let videoName = item.fileName
-        if(!videoName.includes(fileSuffix)){
-          videoName = videoName+'.'+fileSuffix
+        if (!videoName.includes(fileSuffix)) {
+          videoName = videoName + '.' + fileSuffix
         }
         const videoMsg = {
           ...item,
@@ -168,7 +206,7 @@ async function sendMergedForward(data) {
       } else if (item.msgType === MESSAGETYPE.FILE) {
         const fileMsg = {
           ...item,
-          File:{
+          File: {
             ...item.File,
             fileName: item.fileName,
             fileSize: item.fileSize,
@@ -189,7 +227,7 @@ async function sendMergedForward(data) {
     return target;
   });
   let msgTime = Date.now();
-  for(let i = 0; i < userList.length; i++){
+  for (let i = 0; i < userList.length; i++) {
     const item = userList[i]
     const socketMsg = {
       objectType: "1",
@@ -198,7 +236,7 @@ async function sendMergedForward(data) {
       sendUserId: userInfo.id,
       clientTableId: item.targetID,
       msgTime: msgTime,
-      mergedForward:true,//前端使用
+      mergedForward: true,//前端使用
       userBody: {
         userId: userInfo.id,
         userCode: userInfo.countryCode,
@@ -221,9 +259,9 @@ async function sendMergedForward(data) {
       // 群聊
       socketMsg.groupId = item.targetID;
     }
-     sendMsg(socketMsg);
+    sendMsg(socketMsg);
     // 接受消息，和发送一样处理
-     await sendHeBingMessage(socketMsg);
+    await sendHeBingMessage(socketMsg);
   };
 }
 

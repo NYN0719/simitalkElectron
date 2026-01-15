@@ -25,8 +25,16 @@ import eventBus from "../hook/eventBus.js";
 import CommonAvatarImage from "./commonAvatarImage.vue";
 const { ipcRenderer } = window.electron;
 
-const menuRef = ref(null);
+const props = defineProps({
+  hasUnreadNotice: {
+    type: Boolean,
+    default: false
+  }
+});
 
+const emit = defineEmits(['open-notice-drawer','close-notice-drawer']);
+
+const menuRef = ref(null);
 
 watch(
   () => eventBus.callB,
@@ -56,14 +64,33 @@ const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
 });
 const toggleNav = (ind) => {
+  if(ind == 4){
+    // 打开社区窗口
+    ipcRenderer.invoke('open-community-window', {
+      home: true
+    });
+    return;
+  }
   chatStore.setNavInd(ind);
   chatStore.getChaList({ thirdID: nowSession.value.thirdID, isFirst: true });
   chatStore.clearUnreadInfo(nowSession.value.thirdID);
+  emit('close-notice-drawer'); // 关闭通知抽屉
   if (ind == 2) {
     getFriendListAndGroupList();
     setState({}, "selectedfriend");
   }
   _stat.push("toggleNav",ind);
+};
+// 统一处理侧边栏导航点击：先关闭通知抽屉，再执行原有行为
+const handleNavClick = (ind) => {
+  emit('close-notice-drawer');
+  if (ind === 1) {
+    if (navInd === 1 || navInd.value === 1) {
+      jumpUnreadSession();
+      return;
+    }
+  }
+  toggleNav(ind);
 };
 const jumpUnreadSession = ()=>{
   const firstNode = document.querySelector(".session-list-info-unread");
@@ -90,9 +117,38 @@ ipcRenderer.on('getGroupList', () => {
   getGroupList()
 })
 
+const openCommunityManagement = async () => {
+  try {
+    const result = await ipcRenderer.invoke('open-community-window', {
+      module: 'admin',
+      refresh: true
+    });
+    if (!result?.success) {
+      throw new Error(result?.error || 'failed to open community management');
+    }
+  } catch (error) {
+    console.error('打开社区管理失败:', error);
+  }
+};
+const openPersonManagement = async () => {
+  try {
+    const result = await ipcRenderer.invoke('open-community-window',{
+      openPersonalCenter: true,
+      userId: userInfo.value.id
+    });
+    
+  } catch (error) {
+    console.error('打开个人中心失败:', error);
+  }
+};
 const friendReqNum = computed(() => {
   return ref(chatStore.friendRequestNum).value;
 });
+
+// 打开通知抽屉
+const openNoticeDrawer = () => {
+  emit('open-notice-drawer');
+};
 
 // 获取用户个人信息
 const userInfo = ref({});
@@ -252,6 +308,13 @@ const getIconUrl = (activeIcon, inactiveIcon, index) => {
     return new URL(`../assets/images/${inactiveIcon}`, import.meta.url).href;
   }
 }
+const getNoticeIconUrl = (activeIcon, inactiveIcon) => {
+  if(showNoticeDrawer.value){
+    return new URL(`../assets/images/${activeIcon}`, import.meta.url).href;
+  }else{
+    return new URL(`../assets/images/${inactiveIcon}`, import.meta.url).href;
+  }
+}
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
   // 清理 IPC 监听器
@@ -265,47 +328,83 @@ onBeforeUnmount(() => {
         <CommonAvatarImage  class="img-head" :url="userInfo.userHeadUrl" :name='`user-${userInfo.id}`' />
       </li>
       <li>
-        <img
-          :src="getIconUrl('chaticon-chat.png', 'chaticon.png', 1)"
-          alt=""
-          class="icon-nav"
-          @click="navInd === 1?jumpUnreadSession():toggleNav(1)"
-        />
+        <div class="nav-item" :data-title="getI18nPath('chat') || '聊天'" @click="handleNavClick(1)">
+          <img
+            :src="getIconUrl('chaticon-chat.png', 'chaticon.png', 1)"
+            alt="聊天"
+            class="icon-nav"
+          />
+        </div>
         <i class="unread" v-if="unreadNum > 0">{{
           unreadNum <= 99 ? unreadNum : "···"
         }}</i>
       </li>
       <li>
-        <img
-          :src="getIconUrl('txl_click-chat.png', 'txl_click.png', 2)"
-          alt=""
-          class="icon-nav"
-          @click="navInd === 2?'':toggleNav(2)"
-        />
+        <div class="nav-item" :data-title="getI18nPath('contacts') || '通讯录'" @click="handleNavClick(2)">
+          <img
+            :src="getIconUrl('txl_click-chat.png', 'txl_click.png', 2)"
+            alt="通讯录"
+            class="icon-nav"
+          />
+          <span class="contacts-badge" v-if="friendReqNum > 0">{{ friendReqNum }}</span>
+        </div>
       </li>
       <li>
-        <img
-          :src="getIconUrl('collect-select.png', 'collect.png', 3)"
-          alt=""
-          class="icon-nav"
-          @click="navInd === 3?'':toggleNav(3)"
-        />
+        <div class="nav-item" :data-title="getI18nPath('favorites') || '收藏'" @click="handleNavClick(3)">
+          <img
+            :src="getIconUrl('collect-select.png', 'collect.png', 3)"
+            alt="收藏"
+            class="icon-nav"
+          />
+        </div>
+      </li>
+      <li>
+        <div class="nav-item" :data-title="getI18nPath('community') || '社区'" @click="handleNavClick(4)">
+          <img
+            :src="getIconUrl('shequ.png', 'shequ.png', 4)"
+            alt="社区"
+            class="icon-nav icon-shequ"
+          />
+        </div>
       </li>
     </ul>
+    <!-- 通知 -->
+    <div class="notification-icon" @click.stop="openNoticeDrawer">
+      <div class="nav-item" :data-title="getI18nPath('notification') || '通知'">
+        <img
+          src="../assets/images/notice.png"
+          alt="通知"
+        />
+        <span class="notice-dot" v-if="hasUnreadNotice"></span>
+      </div>
+    </div>
+    <!-- 社区管理 -->
+      <div class="community-management" @click="openCommunityManagement">
+        <div class="nav-item" :data-title="getI18nPath('communityManagement') || '社区管理'">
+          <img src="../assets/images/community-management.png" alt="社区管理" />
+        </div>
+      </div>
+     <!-- 个人中心 -->
+      <div class="personal-center" @click="openPersonManagement">
+        <div class="nav-item" :data-title="getI18nPath('personalCenter') || '个人中心'">
+          <img src="../assets/images/personal-center.png" alt="个人中心" />
+        </div>
+      </div>
     <div class="img-menu" ref="menu">
-      <img
-        src="../assets/images/svg/menu.svg"
-        @click="setMsgShow = !setMsgShow"
-      />
-      <span class="badge" v-if="friendReqNum > 0"></span>
+      <div class="nav-item" :data-title="getI18nPath('more') || '更多'" @click="setMsgShow = !setMsgShow">
+        <img
+          src="../assets/images/svg/menu.svg"
+        />
+        <span class="badge" v-if="friendReqNum > 0"></span>
+      </div>
       <div class="menu-list-edit" v-if="setMsgShow">
         <div @click="handleSelect('1')">
           {{ getI18nPath('editProfile') }}
         </div>
-        <div @click="handleSelect('3')" class="notifiBase">
+        <!-- <div @click="handleSelect('3')" class="notifiBase">
          {{ getI18nPath('newFriend') }}
           <span class="notifiBaseNum" v-if="friendReqNum >0"></span>
-        </div>
+        </div> -->
         <div @click="handleSelect('6')">
           {{ getI18nPath('set') }}
         </div>
@@ -326,7 +425,6 @@ onBeforeUnmount(() => {
       <setingUp  v-if="setUpModelShow"
       v-model:setUpModelShow="setUpModelShow"></setingUp>
     </div>
-
    
     <!-- 搜索并添加好友弹窗 -->
   </div>
@@ -343,12 +441,13 @@ onBeforeUnmount(() => {
   position: relative;
   flex-shrink: 0;
   app-region: drag;
+  z-index: 10;
   .draggable-region {
     width: 100%;
     height: 50%;
     -webkit-app-region: drag;
     position: relative;
-    z-index: 1;
+    z-index: 10;
   }
   .menu-list {
     app-region: no-drag;
@@ -362,7 +461,7 @@ onBeforeUnmount(() => {
     left: 0;
     z-index: 2;
     li {
-      margin-bottom: 24px;
+      margin-bottom: 12px;
       cursor: pointer;
       position: relative;
       .img-head {
@@ -371,13 +470,21 @@ onBeforeUnmount(() => {
         border-radius: 12px;
       }
       .icon-nav {
-        width: 32px;
-        height: 32px;
+        width: 30px;
+        height: 30px;
+      }
+      .icon-shequ{
+        width: 26px;
+        height: 26px;
+      }
+      .icon-nav2 {
+        width: 36px;
+        height: 36px;
       }
       .unread {
         position: absolute;
-        top: 4px;
-        right: 4px;
+        top: 8px;
+        right: 8px;
         width: 16px;
         height: 16px;
         border-radius: 50%;
@@ -388,23 +495,151 @@ onBeforeUnmount(() => {
         line-height: 16px;
         transform: translate(50%, -50%);
       }
+      .notice-dot {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #ff0000;
+        transform: translate(50%, -50%);
+      }
+      .contacts-badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 8px;
+        background-color: #ff4d4f;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 16px;
+        text-align: center;
+        transform: translate(50%, -50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+      }
+    }
+  }
+  .notification-icon {
+    position: absolute;
+    bottom: 180px;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    app-region: no-drag;
+    .nav-item {
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      border-radius: 8px;
+      box-sizing: border-box;
+      position: relative;
+    }
+    img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+    .notice-dot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #ff0000;
+    }
+  }
+  .community-management {
+    position: absolute;
+    bottom: 132px;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    app-region: no-drag;
+    .nav-item {
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+    img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+    }
+  }
+  .personal-center {
+    position: absolute;
+    bottom: 84px;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    app-region: no-drag;
+   
+    .nav-item {
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      border-radius: 10px;
+      box-sizing: border-box;
+    }
+    img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
     }
   }
   .img-menu {
     app-region: no-drag;
-    width: 26px;
-    height: 26px;
+    width: 44px;
+    height: 44px;
     position: absolute;
     bottom: 32px;
-    // left: 19px;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 2;
-    align-items: normal;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    
-    img {
+    .nav-item {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      padding: 4px;
+      border-radius: 10px;
+      box-sizing: border-box;
+    }
+    img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
     }
     .badge {
       display: flex;
@@ -415,8 +650,8 @@ onBeforeUnmount(() => {
       background-color: #ff0000;
       border-radius: 50%;
       position: absolute;
-      top: 2px;
-      right: -2px;
+      top: 6px;
+      right: 6px;
     }
     .menu-list-edit {
       position: absolute;
@@ -547,5 +782,47 @@ onBeforeUnmount(() => {
     top: 10px;
     right: 15px;
   }
+}
+
+/* Sidebar hover background + tooltip */
+.nav-item {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  padding: 4px; /* give inner space so background looks larger */
+}
+.nav-item img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.nav-item:hover {
+  background: rgba(0,0,0,0.05); /* bluish hover like messaging app */
+}
+.nav-item::after {
+  content: attr(data-title);
+  position: absolute;
+  left: 56px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.85);
+  color: #fff;
+  padding: 8px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.06s ease, transform 0.06s ease;
+  transform-origin: left center;
+  z-index: 9999;
+}
+.nav-item:hover::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
 }
 </style>

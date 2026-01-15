@@ -16,14 +16,17 @@ ipcRenderer.on('refresh-friend-group-list', () => {
     console.error('刷新好友群组列表失败:', error);
   });
 });
+
+// 创建防抖函数（在监听器外部，保证使用同一个防抖实例）
+const debouncedGetGroupList = debounce(() => {
+  getGroupList().catch(error => {
+    console.error('刷新群组列表失败:', error);
+  });
+}, 300);
+
 // 监听主进程的刷新群组列表请求
 ipcRenderer.on('refresh-group-list', () => {
-  console.log('收到主进程刷新群组列表请求');
-  debounce(()=>{
-    getGroupList().catch(error => {
-      console.error('刷新群组列表失败:', error);
-    });
-  },100)()
+  debouncedGetGroupList();
 });
 
 // 在获取用户信息之后做的初始化操作

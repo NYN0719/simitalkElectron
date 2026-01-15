@@ -65,7 +65,6 @@ const props = defineProps({
 
 // 接收来自父组件的 multiSelectShow
 const multiSelectShow = inject("multiSelectShow", ref(false));
-
 const parseChatContent = computed(() => {
   return JSON.parse(props.item.chatContent);
 });
@@ -91,6 +90,12 @@ const firstImgOrVideChatContent = computed(() => {
 
 const onlyOneText = computed(() => {
   if (parseChatContent.value.length === 1&&parseChatContent.value[0]?.messageType == 0) {
+    return true;
+  }
+  return false;
+});
+const onlyOne = computed(() => {
+  if (parseChatContent.value.length === 1) {
     return true;
   }
   return false;
@@ -125,13 +130,15 @@ const handleClick = () => {
   if (multiSelectShow.value) {
     return;
   }
+  openCollectItem();
+};
+const openCollectItem = () => {
   // 打开新的聊天预览窗口
   ipcRenderer.send("open-chat-preview-window", {
     chatId: props.item.id,
-    title: props.item.fileName?props.item.fileName:getI18nPath('textTitle')
+    title: onlyOne.value ? getI18nPath('textTitle') : props.item.fileName
   });
 };
-
 const parseFirstChatMessage = (firstChatMessage) => {
   try {
     return JSON.parse(firstChatMessage);
@@ -139,6 +146,9 @@ const parseFirstChatMessage = (firstChatMessage) => {
     return [];
   }
 };
+defineExpose({
+  openCollectItem,
+});
 </script>
 
 <style lang="less" scoped>

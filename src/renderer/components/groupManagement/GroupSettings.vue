@@ -11,7 +11,7 @@
         </el-icon>
         <span>{{ getI18nPath('addUser') }}</span>
       </div>
-      <div class="user-list">
+      <div class="user-list" v-custom-scroll>
         <RecycleScroller class="scroller" :items="duptyGroupList" :item-size="120" key-field="userId" :buffer="200"
           :prerender="10" v-slot="{ item }">
           <div class="user-item" :key="item.userId">
@@ -133,6 +133,7 @@ onMounted(() => {
 .group-settings {
   min-height: 400px;
   font-size: 14px;
+  overflow: hidden;
   .container {
     padding: 5px 20px;
   }
@@ -151,7 +152,7 @@ onMounted(() => {
     min-height: 200px;
     border-radius: 10px;
     border: 1px solid #C8C8C8;
-    padding: 15px;
+    padding: 15px 0;
 
     .add-user-container {
       height: 50px;
@@ -162,13 +163,14 @@ onMounted(() => {
       background: #fff;
       border: 1px solid #C8C8C8;
       cursor: pointer;
+      margin: 0 15px;
     }
 
     .user-list {
       margin-top: 30px;
       height: calc(100vh - 300px);
       overflow-y: auto;
-
+      padding: 0 15px;
       .user-item {
         display: flex;
         flex-direction: column;

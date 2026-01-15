@@ -105,8 +105,11 @@ const handleClick = () => {
   if (multiSelectShow.value) {
     return;
   }
+  openCollectItem();
+};
 
-  if (!isHasAndExistVideoImage.value) {
+const openCollectItem = async() =>{
+   if (!isHasAndExistVideoImage.value) {
     downloadVideoImage();
   } else {
     if (!isHasAndExistLocalFile.value) {
@@ -122,6 +125,7 @@ const handleClick = () => {
     }
   }
 };
+
 const downloadVideoImage = () => {
   if (props.item.videoImageDownloadStatus != DOWNLOAD_STATUS.SILENCE) {
     return;
@@ -200,6 +204,9 @@ onMounted(async () => {
     props.item.videoImageDownloadStatus = DOWNLOAD_STATUS.SILENCE;
     downloadVideoImage();
   }
+});
+defineExpose({
+  openCollectItem,
 });
 </script>
 

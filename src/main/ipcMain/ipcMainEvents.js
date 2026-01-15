@@ -1,7 +1,7 @@
-import { app, dialog, ipcMain, shell } from 'electron'
+import { app, dialog, ipcMain, shell, BrowserWindow } from 'electron'
 import path from 'path'
 import https from 'https'
-import {getSearchWindow, myWindow, searchWindow,updateUnreadCount} from '../index'
+import { getSearchWindow, myWindow, searchWindow, updateUnreadCount } from '../index'
 import windowManager from '../utils/windowManager.js'
 import { notifyRendererSession } from '../handleMessage/session'
 import { downloadFile, saveImageByBase64, openFile, closeOtherWindow } from '../utils'
@@ -16,8 +16,9 @@ import './ipcMainDownload'
 import './ipcMainUserStore'
 import './ipcMainCollection'
 import sensitiveWordsManager from '../sensitiveWordsManager'
-import {changeSessionStatus} from '../utils/session'
-import mainSearch, {searchChatDetails, searchChatHistory} from "../mainSearch/mainSearch";
+import { changeSessionStatus } from '../utils/session'
+import mainSearch, { searchChatDetails, searchChatHistory } from "../mainSearch/mainSearch";
+import "../mainSearch/sessionSearch";
 import { downloadVideoImage } from '../handleMessage/videoMessage'
 import { aesEncrypt, aesDecrypt } from '../utils'
 import statistics from "../statistics";
@@ -63,25 +64,25 @@ function updateFriendList() {
 }
 
 async function createBlacklistTables(event, blacklistList) {
-  if(!blacklistList){
+  if (!blacklistList) {
     return
   }
   const blackFlatList = blacklistList.flatMap(item => {
     if (!item || !Array.isArray(item.data) || item.data.length === 0) {
-      return []; 
+      return [];
     }
     return item.data
   });
   if (blackFlatList.length) {
     BlacklistManager.replaceBlacklist(blackFlatList)
-  }else{
+  } else {
     BlacklistManager.clearBlacklistData()
   }
   await BlacklistManager.replaceBlacklist(blackFlatList)
 }
 
 async function createFriendTables(event, friendList) {
-  if(!friendList){
+  if (!friendList) {
     return
   }
   const friendFlatList = friendList.flatMap(group => {
@@ -97,7 +98,7 @@ async function createFriendTables(event, friendList) {
 
 
 async function createGroupTables(event, groupList) {
-  if(!groupList){
+  if (!groupList) {
     return
   }
   const groupFlatList = groupList.flatMap(group => {
@@ -105,7 +106,7 @@ async function createGroupTables(event, groupList) {
       return []; // 处理空或无效的group.data
     }
     let role = group.title;
-    let data = group.data.map(item=>({...item,role}));
+    let data = group.data.map(item => ({ ...item, role }));
     return data
   });
   if (groupFlatList.length) {
@@ -130,7 +131,7 @@ ipcMain.handle('getSessionByThirIdFromTable', (event, args) => {
 
 ipcMain.on('changeSessionTable', async (event, args) => {
   try {
-    await SessionManager.updateSessionByThirdID(args.thirdID,args)
+    await SessionManager.updateSessionByThirdID(args.thirdID, args)
     notifyRendererSession()
   } catch (error) {
     console.error('ipcMain changeSessionTable error:', error);
@@ -139,7 +140,7 @@ ipcMain.on('changeSessionTable', async (event, args) => {
 })
 ipcMain.on('changeSessionTable2', async (event, args) => {
   try {
-    await SessionManager.updateSessionByThirdID(args.thirdID,args)
+    await SessionManager.updateSessionByThirdID(args.thirdID, args)
     notifyRendererSession()
   } catch (error) {
     console.error('ipcMain changeSessionTable2 error:', error);
@@ -154,13 +155,13 @@ ipcMain.handle('addSessionColumn', async (event, args) => {
 ipcMain.on('insertOrReplaceSessionToTable', async (event, args) => {
   try {
     let session;
-    if(args.thirdID){
+    if (args.thirdID) {
       const sessions = await SessionManager.getSessionByThirdID(args.thirdID);
-      if(sessions.length>0){
+      if (sessions.length > 0) {
         session = sessions[0]
       }
     }
-    await SessionManager.insertSessionToTable({...session,...args})
+    await SessionManager.insertSessionToTable({ ...session, ...args })
     notifyRendererSession()
   } catch (error) {
     console.error('insertOrReplaceSessionToTable error', error)
@@ -169,13 +170,13 @@ ipcMain.on('insertOrReplaceSessionToTable', async (event, args) => {
 ipcMain.handle('syncInsertOrReplaceSessionToTable', async (event, args) => {
   try {
     let session;
-    if(args.thirdID){
+    if (args.thirdID) {
       const sessions = await SessionManager.getSessionByThirdID(args.thirdID);
-      if(sessions.length>0){
+      if (sessions.length > 0) {
         session = sessions[0]
       }
     }
-    await SessionManager.insertSessionToTable({...session,...args})
+    await SessionManager.insertSessionToTable({ ...session, ...args })
     notifyRendererSession()
   } catch (error) {
     console.error('insertOrReplaceSessionToTable error', error)
@@ -201,7 +202,7 @@ ipcMain.handle('save-image-by-base64', async (event, base64) => {
 });
 
 // 下载视频缩略图
-ipcMain.handle('download-video-image', async (event, msgItem,msgData) => {
+ipcMain.handle('download-video-image', async (event, msgItem, msgData) => {
   try {
     const result = await downloadVideoImage(msgItem, msgData);
     return result;
@@ -219,7 +220,7 @@ ipcMain.handle('open-external', (event, url) => {
 // 打开系统通知设置
 ipcMain.on('open-system-notification-settings', (event) => {
   const { shell } = require('electron');
-  
+
   // 根据不同操作系统打开相应的设置页面
   if (process.platform === 'darwin') {
     // macOS - 打开系统偏好设置 > 通知与专注模式
@@ -314,7 +315,7 @@ ipcMain.on('update-sessionobj', async (event, data) => {
   try {
     delete data.isCallShow
     delete data.iconUrl;
-    await SessionManager.updateSessionByThirdID(data.thirdID,data)
+    await SessionManager.updateSessionByThirdID(data.thirdID, data)
 
     notifyRendererSession()
   } catch (error) {
@@ -337,8 +338,8 @@ ipcMain.on('delete-session-group', async (event, data) => {
 /**
  * 改变会话的状态,
  */
-ipcMain.on('changeSessionStatus',async (event,sessionItem,changedProperty)=>{
-  changeSessionStatus(sessionItem,changedProperty);
+ipcMain.on('changeSessionStatus', async (event, sessionItem, changedProperty) => {
+  changeSessionStatus(sessionItem, changedProperty);
 })
 
 
@@ -359,52 +360,61 @@ ipcMain.on('get-session-list', () => {
   notifyRendererSession()
 })
 ipcMain.on('initSensitiveWords', async () => {
-    // 初始化敏感词数据库
-    try {
-      console.log('正在初始化敏感词数据库...');
-      await sensitiveWordsManager.initialize();
-      console.log('敏感词数据库初始化成功');
-    } catch (error) {
-      console.error('敏感词数据库初始化失败:', error);
-    }
+  // 初始化敏感词数据库
+  try {
+    console.log('正在初始化敏感词数据库...');
+    await sensitiveWordsManager.initialize();
+    console.log('敏感词数据库初始化成功');
+  } catch (error) {
+    console.error('敏感词数据库初始化失败:', error);
+  }
 })
-ipcMain.on('trigger-paste',()=>{
+ipcMain.on('trigger-paste', () => {
   myWindow.webContents.paste();
 })
 
-ipcMain.on("notifyMainWindow",(e,data)=>{
-  if(!data.method) return;
-  notifyRenderer(data.method,data.data||{});
-  if(data.focus){
-    if(myWindow.isMinimized()) {
+ipcMain.on("notifyMainWindow", (e, data) => {
+  if (!data?.method) return;
+  if (!myWindow || myWindow.isDestroyed()) {
+    console.warn("notifyMainWindow: main window not available");
+    return;
+  }
+
+  notifyRenderer(data.method, data.data || {});
+
+  if (data.focus) {
+    if (!myWindow.isVisible()) {
+      myWindow.show();
+    }
+    if (myWindow.isMinimized()) {
       myWindow.restore();
     }
     myWindow.focus();
   }
 })
 
-ipcMain.on("mainSearch",(e,text)=>mainSearch(text))
-ipcMain.on("showHistorySearchDetail", (e,data)=>{
+ipcMain.on("mainSearch", (e, text) => mainSearch(text))
+ipcMain.on("showHistorySearchDetail", (e, data) => {
   const searchWindow = getSearchWindow(data);
 })
-ipcMain.on("searchChatHistory",(e,text,source)=>searchChatHistory(text,source));
-ipcMain.on("searchChatDetails",(e,text,source)=>searchChatDetails(text,source));
+ipcMain.on("searchChatHistory", (e, text, source) => searchChatHistory(text, source));
+ipcMain.on("searchChatDetails", (e, text, source) => searchChatDetails(text, source));
 
-ipcMain.on('setUnreadNum', (e,total) => {
+ipcMain.on('setUnreadNum', (e, total) => {
   updateUnreadCount(total)
 })
-ipcMain.handle('aes-encrypt', (event,data) => {
-  const {msgId, pass} = data
+ipcMain.handle('aes-encrypt', (event, data) => {
+  const { msgId, pass } = data
   return aesEncrypt(msgId, pass)
 })
-ipcMain.handle('aes-decrypt', (event,data) => {
-  const {msgId, pass} = data
+ipcMain.handle('aes-decrypt', (event, data) => {
+  const { msgId, pass } = data
   return aesDecrypt(msgId, pass)
 })
 
-ipcMain.on("_stat",(e,data)=>{
-  if(!statistics[data.method]){
-    console.log("_stat method not exist",method);
+ipcMain.on("_stat", (e, data) => {
+  if (!statistics[data.method]) {
+    console.log("_stat method not exist", method);
     return;
   }
   statistics[data.method](data.data)
@@ -412,16 +422,135 @@ ipcMain.on("_stat",(e,data)=>{
 // 接收渲染进程发送的消息,通知渲染进程 
 ipcMain.on("messageToMain", (e, data) => {
   if (data.type) {
-    notifyRenderer(data.type,data?.data);
+    notifyRenderer(data.type, data?.data);
+  }
+});
+ipcMain.on("dispatch-renderer-message", (event, message) => {
+  const {
+    channel,
+    payload,
+    target = {},
+    broadcast = false,
+    includeSender = false,
+    fallbackToMain = true,
+  } = message || {};
+
+  if (!channel) {
+    console.warn("dispatch-renderer-message requires a channel", message);
+    return;
+  }
+
+  const delivered = new Set();
+  const sendToWebContents = (webContents) => {
+    if (!webContents || webContents.isDestroyed()) return;
+    if (delivered.has(webContents.id)) return;
+    delivered.add(webContents.id);
+    webContents.send(channel, payload);
+  };
+
+  if (broadcast) {
+    BrowserWindow.getAllWindows().forEach((win) => {
+      if (win && !win.isDestroyed()) {
+        sendToWebContents(win.webContents);
+      }
+    });
+  } else {
+    const { name, id } = target;
+
+    if (name) {
+      const names = Array.isArray(name) ? name : [name];
+      names.forEach((windowName) => {
+        if (windowName === "main" || windowName === "myWindow") {
+          if (myWindow && !myWindow.isDestroyed()) {
+            sendToWebContents(myWindow.webContents);
+          }
+          return;
+        }
+        const win = windowManager.getWindow(windowName);
+        if (win && !win.isDestroyed()) {
+          sendToWebContents(win.webContents);
+        }
+      });
+    }
+
+    if (typeof id !== "undefined") {
+      const ids = Array.isArray(id) ? id : [id];
+      ids.forEach((windowId) => {
+        const numericId = Number(windowId);
+        if (Number.isNaN(numericId)) return;
+        const win = BrowserWindow.fromId(numericId);
+        if (win && !win.isDestroyed()) {
+          sendToWebContents(win.webContents);
+        }
+      });
+    }
+  }
+
+  if (includeSender) {
+    sendToWebContents(event.sender);
+  }
+
+  if (delivered.size === 0 && fallbackToMain) {
+    if (myWindow && !myWindow.isDestroyed()) {
+      sendToWebContents(myWindow.webContents);
+    }
   }
 });
 ipcMain.on("sendMessageToWindowByName", (e, data) => {
-  if(!data.name || !data.data || !data.data.type) return;
-  console.log("sendMessageToWindowByName",data);
-  if(!windowManager.getWindow(data.name)) return;
+  if (!data.name || !data.data || !data.data.type) return;
+  console.log("sendMessageToWindowByName", data);
+  if (!windowManager.getWindow(data.name)) return;
 
-  windowManager.getWindow(data.name).webContents.send(data.data.type,data.data.data || {});
+  windowManager.getWindow(data.name).webContents.send(data.data.type, data.data.data || {});
 });
+
+// 预览窗口请求主渲染进程的 pinia 数据
+ipcMain.on("get-main-pinia-data", (e, data) => {
+  // 向主窗口发送请求，获取 pinia 数据
+  if (myWindow && !myWindow.isDestroyed()) {
+    myWindow.webContents.send("request-pinia-data", {
+      dataPath: data.dataPath,
+      requestId: data.requestId,
+      senderId: e.sender.id // 保存发送者ID（预览窗口），以便回复
+    });
+  }
+});
+
+// 主窗口返回 pinia 数据，转发给预览窗口
+ipcMain.on("response-pinia-data", (e, data) => {
+  const { result, requestId, senderId } = data;
+  // 通过 ID 查找预览窗口并发送数据
+  const allWindows = BrowserWindow.getAllWindows();
+  const targetWindow = allWindows.find(w => w.webContents && w.webContents.id === senderId);
+  if (targetWindow && !targetWindow.isDestroyed()) {
+    targetWindow.webContents.send(`main-pinia-data-response-${requestId}`, { result });
+  }
+});
+
+// 预览窗口调用主渲染进程的 pinia 方法
+ipcMain.on("call-main-pinia-method", (e, data) => {
+  // 向主窗口发送请求，调用 pinia 方法
+  if (myWindow && !myWindow.isDestroyed()) {
+    myWindow.webContents.send("request-pinia-method", {
+      methodPath: data.methodPath,
+      args: data.args,
+      requestId: data.requestId,
+      senderId: e.sender.id // 保存发送者ID（预览窗口），以便回复
+    });
+  }
+});
+
+// 主窗口返回 pinia 方法调用结果，转发给预览窗口
+ipcMain.on("response-pinia-method", (e, data) => {
+  const { result, requestId, senderId } = data;
+  // 通过 ID 查找预览窗口并发送数据
+  const allWindows = BrowserWindow.getAllWindows();
+  const targetWindow = allWindows.find(w => w.webContents && w.webContents.id === senderId);
+  if (targetWindow && !targetWindow.isDestroyed()) {
+    targetWindow.webContents.send(`main-pinia-method-response-${requestId}`, { result });
+  }
+});
+
 // 关闭其他窗口
 ipcMain.on('closeOtherWindow', () => {
   closeOtherWindow()
@@ -537,7 +666,7 @@ ipcMain.on('focus-main-window', (event) => {
       }
       // 聚焦窗口
       myWindow.focus();
-      
+
       // 在 macOS 上，确保应用程序在 Dock 中激活
       if (process.platform === 'darwin') {
         app.focus();
@@ -550,7 +679,7 @@ ipcMain.on('focus-main-window', (event) => {
 
 ipcMain.on('open-new-message-manage-window', (event) => {
   const newMessageManageWindowOptions = {
-    width: 600,
+    width: 800,
     height: 600,
     minWidth: 600,
     minHeight: 600,
@@ -578,8 +707,8 @@ ipcMain.on('open-new-message-manage-window', (event) => {
 
 ipcMain.handle('download-private-file', async (event, url) => {
   const fileSliceDownloader = new FileDownloader({
-    downloadId:Date.now(),
-    fileUrl:url,
+    downloadId: Date.now(),
+    fileUrl: url,
     isNeedSignature: true,
   })
   await fileSliceDownloader.start();
@@ -587,6 +716,50 @@ ipcMain.handle('download-private-file', async (event, url) => {
   return localUrl;
 });
 
+// 监听从社区H5跳转到群聊的请求
+ipcMain.on("navigate-to-group-chat", (event, data) => {
+  const { groupId } = data;
+  
+  if (!groupId) {
+    return;
+  }
+  
+  // 获取主窗口
+  const mainWindow = windowManager.getMainWindow();
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    // 激活主窗口
+    if (mainWindow.isMinimized()) {
+      mainWindow.restore();
+    }
+    if (!mainWindow.isVisible()) {
+      mainWindow.show();
+    }
+    mainWindow.focus();
+    
+    // 发送群聊跳转消息到主窗口
+    mainWindow.webContents.send('switch-to-group-chat', {
+      groupId: groupId
+    });
+  }
+});
+
+// 监听发送加入群聊消息的请求
+ipcMain.on("send-join-group-message", async (event, messageData) => {
+  try {
+    // 导入socket发送函数和消息处理函数
+    const { sendMsg } = await import('../socket/index.js');
+    const { handleAddGroup } = await import('../handleMessage/index.js');
+    // 发送socket消息
+    sendMsg(messageData);
+    // 处理本地消息存储和显示
+    await handleAddGroup(messageData, false);
+  } catch (error) {
+    console.error('发送加入群聊消息失败:', error);
+  }
+});
+ipcMain.on('refresh-group-list-to-main', () => {
+  notifyRenderer('refresh-group-list', {});
+});
 export {
   notifyRenderer,
   createFriendTables,

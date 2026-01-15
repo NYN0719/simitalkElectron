@@ -46,7 +46,7 @@ export default class MessageQueue {
 
     async run() {
         if (this.isRunning) return;
-        
+
         const message = this.queue.values().next().value;
         if (!message) {
             this.isRunning = false;
@@ -54,7 +54,7 @@ export default class MessageQueue {
         }
 
         this.isRunning = true;
-        
+
         // 设置超时处理
         this.timeoutId = setTimeout(() => {
             if (this.queue.has(message)) {
@@ -74,7 +74,7 @@ export default class MessageQueue {
             this.queue.delete(message);
             clearTimeout(this.timeoutId);
             this.isRunning = false;
-            
+
             // 如果队列中还有消息，继续处理
             if (this.queue.size > 0) {
                 this.run();
@@ -106,10 +106,10 @@ export default class MessageQueue {
                 // if(platform() === "darwin") {
                 //     notification.processMessage(message)
                 // }
-                
+
                 // 检测邀请横幅提示消息
                 if (Number(message.chartType) === 1 && Number(message.messageType) === 28) {
-                    
+
                     // 通知渲染进程显示邀请横幅（权限检查在渲染进程中进行）
                     await notifyRenderer('group-invite-banner', {
                         groupId: message.groupId,
@@ -123,21 +123,21 @@ export default class MessageQueue {
                 // 1代表聊天
                 await handleChatMessage(message)
                 // 消息比撤回慢，需要处理撤回消息
-                if(revokeMap.has(message.messageBody.clientMessageId)){
+                if (revokeMap.has(message.messageBody.clientMessageId)) {
                     await handleChatRevokeMessage(revokeMap.get(message.messageBody.clientMessageId))
                     revokeMap.delete(message.messageBody.clientMessageId)
-                 }
+                }
                 break
             case OBJECTTYPE.REVOKE:
                 // 2代表撤回
-                if(message.messageBody.withdrawMessageId){
-                  revokeMap.set(message.messageBody.withdrawMessageId,message)
+                if (message.messageBody.withdrawMessageId) {
+                    revokeMap.set(message.messageBody.withdrawMessageId, message)
                 }
                 await handleChatRevokeMessage(message)
                 break
             case OBJECTTYPE.SENDMSGCALLBACK:
                 // console.log('代表发送消息回执 :', message)
-                
+
                 // 3代表发送消息回执
                 if (!message.clientMessageId) {
                     return;
@@ -154,41 +154,41 @@ export default class MessageQueue {
                         clientTableId: message.clientTableId ?? original?.clientTableId,
                     };
                     // 351 删除 358 拉黑
-                    if(message.sendState === '351'||message.sendState === '358'){
+                    if (message.sendState === '351' || message.sendState === '358') {
                         let sessionID = Number(merged.chartType) === 0 ? merged.friendUserId : merged.groupId;
-                        
-                        if(message.sendState === '358'){
+
+                        if (message.sendState === '358') {
                             const messageText = getI18nMainPath('socket.messageQueue.banBlack')
                             notifyRenderer('global-message', messageText)
                         }
-                       
+
                         await ChatManager.updateChatData(merged.clientMessageId, sessionID, {
                             clientMsgID: merged.clientMessageId,
                             serverMsgID: merged.messageId,
                             msgState: 3,
-                          });
+                        });
                         updateDataChat({
                             thirdID: sessionID,
                             clientMsgID: merged.clientMessageId,
                             msgState: 3,
                         });
                         //滞后插入本地消息
-                        if(message.sendState === '351'){
+                        if (message.sendState === '351') {
                             const listMap = await userStore.getState('sessionListMap') ?? {}
-                            if(listMap[sessionID]){
+                            if (listMap[sessionID]) {
                                 listMap[sessionID].isFriend = 0
-                                userStore.updateState('sessionListMap',listMap)
+                                userStore.updateState('sessionListMap', listMap)
                                 insertLocalMessage({
                                     messageType: LOCALMESSAGE.NOT_FRIEND,
                                     sessionID: sessionID,
                                 });
                             }
                         }
-                    }else{
+                    } else {
                         //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
                         await changeMsgState(merged)
                     }
-                   
+
                 } else {
                     console.log("消息回执未登记，直接应用成功状态:", message);
                     // 防御性处理：即使未登记，也根据回执直接更新为成功
@@ -252,6 +252,11 @@ export default class MessageQueue {
             case OBJECTTYPE.SYSTEM_NOTICE:
                 console.log('ws message.SYSTEM_NOTICE')
                 await handleSystemNoticeMessage(message)
+                break;
+            case OBJECTTYPE.SUBSCRIPTION_NOTICE:
+                console.log('订阅通知 :', message)
+                // 通知渲染进程更新红点状态
+                notifyRenderer('subscription-notice', message)
                 break;
             default:
                 // console.log('❌ 未处理的消息类型:', message.objectType);

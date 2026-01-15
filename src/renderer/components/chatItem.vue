@@ -28,6 +28,7 @@ import TranslateContent from "./translateContent.vue";
 import ChatTranslateBtn from "@/components/chatTranslateBtn.vue";
 import ChatItemOutLink from "./chatItems/chatItemOutLink.vue";  
 import ChatItemSystemNotice from "./chatItems/chatItemSystemNotice.vue";
+import ChatItemSystemForward from "./chatItems/chatItemSystemForward.vue"
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import useI18nPath from "@/hook/useI18n";
 import { createMessage } from "@/common/plugins/globalMessage";
@@ -192,6 +193,7 @@ const contentTextStyle = computed(() => {
       MESSAGE_TYPE.VIDEO,
       MESSAGE_TYPE.FORWARD,
       MESSAGE_TYPE.OUTLINK,
+      MESSAGE_TYPE.SYSTEM_FORWARD
     ].includes(chatItem.msgType) &&
     chatItem.msgBelong === 0
   ) {
@@ -268,6 +270,12 @@ function getAddGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
   
   // console.log('getAddGroupMsg 原始数据:', data); //群聊确认通过的相关代码
+  
+  // 检查是否是通过推荐加入的特殊消息
+  if (data.content === "您通过推荐加入群聊" || 
+      (data.messageBody && data.messageBody.content === "您通过推荐加入群聊")) {
+    return getI18nPath('joinGroupByRecommend');
+  }
   
   // 由于 pushDataChat 会将 msgContent 解析后展开到顶层，
   // 所以 joinGroupMessage 可能在顶层，也可能在嵌套结构中
@@ -377,6 +385,12 @@ function getGroupDuptyMsg(){
     return ''
   }
 }
+
+function getGroupTransferMsg(){
+  const data = JSON.parse(props.chatItem.msgContent);
+  return getI18nPath('becameGroupOwner', { user: data?.userNick })
+}
+
 // 非国际化语言，别人发的，显示翻译按钮
 const isNotViewLanguage = computed(()=>{
   let msgContent = props.chatItem.msgContent
@@ -460,6 +474,12 @@ const addFriend = () => {
     </div>
     <div v-else-if="chatItem.msgType === LOCALMESSAGE.NOT_FRIEND" class="chat-item-revoke" >
       <p>{{getI18nPath('notFriend')}} <span @click="addFriend" class="not-friend-msg">{{getI18nPath('addFriend')}}</span></p>
+    </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.GROUPTRANSFER" class="chat-item-revoke">
+      <p>{{ getGroupTransferMsg() }}</p>
+    </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.PIN_MESSAGE" class="chat-item-revoke">
+      <p>{{ chatItem.msgContent }}</p>
     </div>
     <div
       v-else-if="
@@ -642,6 +662,12 @@ const addFriend = () => {
                   v-else-if="chatItem.msgType === MESSAGE_TYPE.OUTLINK"
                   :chatItem="chatItem"
                   :multiSelect="chatStore.multiSelect"
+                  style="width: 240px;"
+                />
+                <ChatItemSystemForward 
+                  v-else-if="chatItem.msgType === MESSAGE_TYPE.SYSTEM_FORWARD"
+                  :chatItem="chatItem"
+                  :multiSelect="chatStore.multiSelect"
                 />
                 <!-- 特殊处理 -->
                 <div v-else-if="chatItem.msgType == 30 && !messages?.length">
@@ -690,12 +716,13 @@ const addFriend = () => {
   .multiple-box {
     display: flex;
     justify-content: center;
-    padding: 10px 12px;
+    // 右边差8px 为了滚动条留出位置
+    padding: 10px 4px 10px 12px;
     justify-content: flex-start;
     box-sizing: border-box;
     .checkbox-container {
       width: 32px;
-      .chat-item-checkbox {
+      .chat-item-checkbox { 
         margin: 6px 5px 0 5px;
         .el-checkbox__inner {
           width: 20px;

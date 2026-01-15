@@ -42,8 +42,11 @@ ipcMain.on("open-report-window", (event, data) => {
   );
   
   if (reportWindow) {
-    reportWindow.show();
-    reportWindow.focus();
+    reportWindow.once("ready-to-show", () => {
+      if (!reportWindow.isDestroyed()) {
+        reportWindow.focus();
+      }
+    });
   }
 });
 
@@ -52,5 +55,24 @@ ipcMain.on("close-report-window", (event) => {
   const window = windowManager.getWindow("report-window");
   if (window && !window.isDestroyed()) {
     window.close();
+  }
+});
+
+// 监听来自H5的举报窗口请求
+ipcMain.on("report-window", (event, data) => {
+  // 打开举报窗口，传递举报对象信息
+  const reportWindow = windowManager.createWindow(
+    "report-window",
+    reportWindowOptions,
+    "report",
+    data || {} // 传递举报数据
+  );
+  
+  if (reportWindow) {
+    reportWindow.once("ready-to-show", () => {
+      if (!reportWindow.isDestroyed()) {
+        reportWindow.focus();
+      }
+    });
   }
 });

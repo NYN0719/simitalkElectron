@@ -3,6 +3,7 @@ import { electronAPI } from '@electron-toolkit/preload'
 import path from "path";
 import fs from 'fs';
 import './statistics';
+import './thirdParty';
 // Custom APIs for renderer
 // 自定义的主进程方法API
 const api = {
@@ -62,6 +63,10 @@ const api = {
   openFile: (filePath) => ipcRenderer.invoke('open-file', filePath),
   //开始上传
   startUploadFile: (data) => { ipcRenderer.send('start-upload-file', data) },
+  // 渲染进程消息分发
+  dispatchRendererMessage: (message) => {
+    ipcRenderer.send('dispatch-renderer-message', message);
+  },
   //取消上传
   cancleUploadFile: (data) => ipcRenderer.send('cancle-upload-file', data),
   //暂停上传
@@ -116,6 +121,9 @@ const api = {
   getFriendListOriginal: () => ipcRenderer.invoke('get-friend-list-original'),
   getFriendList: () => ipcRenderer.invoke('get-friend-list'),
   getGroupListOriginal: () => ipcRenderer.invoke('get-group-list-original'),
+  // 最近转发用户
+  getRecentForwardUsers: () => ipcRenderer.invoke('get-recent-forward-users'),
+  saveRecentForwardUsers: (users) => ipcRenderer.invoke('save-recent-forward-users', users),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

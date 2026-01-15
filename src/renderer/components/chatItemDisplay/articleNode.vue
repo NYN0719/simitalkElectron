@@ -1,27 +1,25 @@
 <template>
   <div>
     <!-- 文章消息 -->
-    <div
-      class="content-article"
-      @click="tostClick"
-    >
+    <div class="content-article">
       <div class="article-info">
         <p class="article-preview">
-          {{ chatItem.contentPreview || chatItem.content }}
+          {{ parsedData.contentPreview || parsedData.content }}
         </p>
         <img
-          src="@/assets/images/img_article.png"
+          :src="articleImage"
           alt=""
           class="article-img"
         />
       </div>
-      <div class="article-userinfo">
+      <div class="article-userinfo" v-if="parsedData.userHeadUrl || parsedData.userNick">
         <img
-          :src="chatItem.userHeadUrl"
+          v-if="parsedData.userHeadUrl"
+          :src="parsedData.userHeadUrl"
           alt=""
           class="article-userheader"
         />
-        <p class="article-username">{{ parsedData.userNick }}</p>
+        <p class="article-username" v-if="parsedData.userNick">{{ parsedData.userNick }}</p>
       </div>
     </div>
   </div>
@@ -29,9 +27,8 @@
 
 <script setup>
 import { computed } from "vue";
-import { createMessage } from "@/common/plugins/globalMessage";
-import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import simitalkImg from '@/assets/images/simitalk.png';
+
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -39,24 +36,44 @@ const props = defineProps({
   }
 });
 
+// 计算文章图片
+const articleImage = computed(() => {
+  // 优先使用 chatItem 上的 thumbnailImagesPreview（从数据库读取的）
+  if (props.chatItem.thumbnailImagesPreview && props.chatItem.thumbnailImagesPreview.length > 0 && props.chatItem.thumbnailImagesPreview != '[]') {
+    return typeof props.chatItem.thumbnailImagesPreview === 'string' ? JSON.parse(props.chatItem.thumbnailImagesPreview)[0] : props.chatItem.thumbnailImagesPreview[0];
+  }
+  
+  // 其次使用 msgContent 中解析出的 thumbnailImagesPreview
+  if (parsedData.value.thumbnailImagesPreview && parsedData.value.thumbnailImagesPreview.length > 0) {
+    return typeof parsedData.value.thumbnailImagesPreview === 'string' ? JSON.parse(parsedData.value.thumbnailImagesPreview)[0]: parsedData.value.thumbnailImagesPreview[0] ;
+  }
+  
+  return simitalkImg;
+});
+
 const parsedData = computed(() => {
   try {
+    // 尝试解析 msgContent
     const data = JSON.parse(props.chatItem.msgContent);
+    
     // 判断 messageType 是否为 25，并进行替换
     if (data.quoteData?.messageType === 25) {
-      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
+      data.text = data.text?.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
     } else {
-      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
+      data.text = data.text?.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
     }
     return data;
   } catch (e) {
-    return props.chatItem.msgContent;
+    console.error('解析文章消息失败:', e);
+    // 解析失败时，返回一个包含基本信息的对象
+    return {
+      content: props.chatItem.msgContent || '',
+      contentPreview: props.chatItem.msgContent || '',
+      userHeadUrl: '',
+      userNick: ''
+    };
   }
 });
-
-const tostClick = () => {
-  createMessage(getI18nPath('tips'));
-};
 </script>
 
 <style scoped lang="less">
@@ -65,15 +82,20 @@ const tostClick = () => {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  cursor: pointer;
+  max-width: 220px;
+  min-width: 220px;
+  background: #FFF;
+  padding: 7px 12px;
+  border-radius: 12px;
 
   .article-info {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: 100%;
 
     .article-preview {
-      width: 200px;
+      max-width: 160px;
       height: 48px;
       font-size: var(--global-font-size);
       line-height: 24px;
@@ -84,11 +106,13 @@ const tostClick = () => {
       -webkit-box-orient: vertical;
       word-wrap: break-word;
       white-space: normal;
+      margin-right: 10px;
     }
 
     .article-img {
       width: 48px;
       height: 48px;
+      flex-shrink: 0;
     }
   }
 
@@ -104,13 +128,16 @@ const tostClick = () => {
     .article-userheader {
       width: 16px;
       height: 16px;
-      border-radius: 50%;
+      border-radius: 12px;
     }
 
     .article-username {
-      font-size: var(--global-font-size);
+      font-size: 12px;
       color: #191919;
       margin-left: 5px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
     }
   }
 }

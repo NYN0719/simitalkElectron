@@ -1,3 +1,4 @@
+
 export default {
   message: {
     main: {
@@ -65,6 +66,7 @@ export default {
         other: "其他",
       },
       utils: {
+        systemForward: '[官方内容介绍]',
         onCall: "正在通话中",
         notFriend: "对方不是好友",
         noNetwork: "当前网络不可用，无法语音聊天，检查网络设置后再试",
@@ -98,6 +100,7 @@ export default {
         muteOther: "[您禁言了成员]",
         unmuteOther: "[您取消禁言了成员]",
         youReceivedMessage: "你收到了一条消息",
+        becameGroupOwner: "[{user}成为了群主]",
       },
       socket: {
         messageQueue: {
@@ -114,7 +117,7 @@ export default {
           changeFriendTagFailed: "修改好友标签失败",
           changeFriendTagSuccess: "修改好友标签成功",
         },
-        chatList:{
+        chatList: {
           unreadMsg: `条未读消息`,
           newMsg: `条新消息`,
           systemNoticeAllRead: "全部已读",
@@ -185,10 +188,11 @@ export default {
             voiceStatus4: "忙线中",
             voiceStatus5: "已取消",
             voiceStatus6: "未应答",
-            voiceStatus7: `通话时长: {time}`,
+            voiceStatus7: "通话中断: {time}",
             voiceStatus8: `通话时长: {time}`,
             voiceStatus9: `通话时长: {time}`,
             voiceStatus10: "已在其它设备接听",
+            voiceStatus11: "已在其它设备拒绝",
             other: "对方",
             noNetwork: "当前网络不可用，无法语音聊天，检查网络设置后再试",
           },
@@ -259,12 +263,17 @@ export default {
           chatItemSystemNotice: {
             //系统通知
             know: "知道了",
+            forward: "转发",
+          },
+          chatItemOutLink: {
+            unknownReferrer: "未知来源",
           },
         },
         message: {
           articleHebingMsg: {
             //文章合并转发
             article: "[文章]",
+            SeeArticleTips: "请前往手机端查看",
           },
           contextMenuHebing: {
             copy: "复制",
@@ -275,6 +284,18 @@ export default {
             saveSuccess: "保存成功",
             saveFailed: "保存失败",
             downOpen: "请下载后在打开",
+          },
+          contextMenuPreview: {
+            copy: "复制",
+            save: "另存为",
+            forward: "转发",
+            copySuccess: "复制成功",
+            copyFailed: "复制失败",
+            downSave: "请下载后在另存",
+            saveSuccess: "保存成功",
+            saveFailed: "保存失败",
+            forwardTips: "请下载后在转发",
+            forwardMessageTooLong: "转发消息过长，请重新选择！",
           },
           fileHebingMsg: {
             noFile: "文件不存在,请重新下载",
@@ -305,6 +326,9 @@ export default {
           voiceHebingMsg: {
             voice: "[语音]",
           },
+          outLinkHebingMsg: {
+            unknownReferrer: '未知来源'
+          }
         },
         aboutUsModel: {
           //关于私米弹窗
@@ -346,6 +370,15 @@ export default {
           builtInDisplay: "内置显示屏",
           operationTooFrequent: "操作太频繁，请稍后重试！",
           pleaseQuestion: "请输入问题描述",
+        },
+        sidebar: {
+          chat: "聊天",
+          contacts: "通讯录",
+          notification: "通知",
+          favorites: "收藏",
+          community: "社区",
+          communityManagement: "社区管理",
+          personalCenter: "个人中心"
         },
         addFriend: {
           //通讯录 搜索添加好友
@@ -399,11 +432,11 @@ export default {
           deleteSuccess: "删除成功",
           success: "操作成功",
           failed: "操作失败",
-          done:'完成',
-          cutAnnouncement:'剪切',
-          pasteAnnouncement:'粘贴',
-          pasteSuccess:'粘贴成功',
-          pasteFailed:'粘贴失败'
+          done: '完成',
+          cutAnnouncement: '剪切',
+          pasteAnnouncement: '粘贴',
+          pasteSuccess: '粘贴成功',
+          pasteFailed: '粘贴失败'
         },
         chatItem: {
           //群消息
@@ -422,6 +455,7 @@ export default {
           cancelMute: "您取消禁言了",
           becomeAdmin: "{user}成为管理员",
           cancelAdmin: "{user}被移除管理员",
+          becameGroupOwner: "{user}成为了群主",
           muteMyself: "您已被禁言",
           cancelMuteMyself: "您已被取消禁言",
           inviteTips:
@@ -431,6 +465,7 @@ export default {
             "对方开启了朋友验证，你还不是他（她）朋友，请先发送朋友验证请求，对方验证通过后，才能聊天。",
           isFriend: "对方已经是你的好友，无法发送消息",
           addFriend: "发送朋友验证",
+          joinGroupByRecommend: "您通过推荐加入群聊",
         },
         contextMenu: {
           //消息交互&添加群好友
@@ -508,7 +543,21 @@ export default {
           editProfile: "编辑个人资料",
           newFriend: "新消息通知",
           aboutSimi: "关于私米",
+          more: "更多",
           set: "设置",
+          chat: "聊天",
+          contacts: "通讯录",
+          notification: "通知",
+          favorites: "收藏",
+          community: "社区",
+          communityManagement: "社区管理",
+          personalCenter: "个人中心"
+        },
+        collectWindow: {
+          sendCollectTo: "发送收藏给",
+          cancel: "取消",
+          send: "发送",
+          selectedCount: "已选{count}条"
         },
         editor: {
           //发送框
@@ -599,9 +648,20 @@ export default {
           forwardSuccess: "转发成功",
           file: "文件",
           outLink: "外部转发消息",
+          recentForward: '最近转发',
           recentlyChat: "最近聊天",
-          preview: "点击图片/视频可预览",
+          recentForwardDone: '完成',
+          recentForwardDelete: '移除',
+          createChat: '创建聊天',
+          address: '通讯录',
+          preview: "点击可预览",
           personalCard: "个人名片",
+          unknownReferrer: '未知来源',
+          downloadPreview: '请下载后预览',
+          voiceCallMsg: '[语音通话]',
+          openFileFailed: '打开文件失败',
+          articleInfoMissing: '文章信息缺失',
+          openArticleFailed: '打开文章失败',
         },
         friendList: {
           //好友列表
@@ -636,6 +696,28 @@ export default {
           totalLengthTips: "总计不能超过20个字符",
           noTag: "无标签",
           labels: "标签",
+          newFriend: "新的朋友",
+          added: "已添加",
+          refused: '已拒绝',
+          verifyed: "等待验证",
+          accept: "添加",
+          refuse: "拒绝",
+          addFriendSuccess: "添加好友成功",
+          refuseFriendSuccess: "拒绝好友成功",
+          addFriendFail: "添加好友失败，请重试",
+          refuseFriendFail: "拒绝好友失败，请重试",
+          groupAdd:'通过群聊添加',
+          cardAdd:'通过名片添加',
+          idAdd:'通过ID添加',
+          qrAdd:'通过二维码添加',
+          communityAdd:'通过博客添加',
+          friednAdd:'通过朋友验证添加',
+          iphoneAdd:'通过手机号添加',
+          adressBookAdd:'通过通讯录添加',
+          refuseTips:'是否拒绝该用户？',
+          tips:'提示',
+          cancel: "取消",
+          getUserInfoFail:'获取用户信息失败',
 
         },
         groupFileList: {
@@ -650,11 +732,11 @@ export default {
         },
         homeMain: {
           //群设置相关
-          cleanMsgHistoryTips: "您确定要清空聊天记录吗",
+          cleanMsgHistoryTips: "您确定要清空聊天记录吗？",
           confirm: "确定",
           cancel: "取消",
           cleanSuccess: "清空消息成功",
-          outGroupTips: "您确定要退出群聊吗",
+          outGroupTips: "您确定要退出群聊吗？",
           disbandGroupTips: "解散群聊后，群成员和群主将被移除群聊",
           success: "操作成功",
           groupNameNull: "群聊名称不能为空",
@@ -662,9 +744,9 @@ export default {
           editGroupName: "群主修改了群组名称",
           editGroupTips: "当前群聊仅群主可修改群聊名称",
           know: "我知道了",
-          deleteSessionTips: "您确定要删除当前会话嘛",
+          deleteSessionTips: "您确定要删除当前会话吗？",
           deleteSuccess: "删除成功",
-          deleteGroupTips: "您确定要删除群聊嘛",
+          deleteGroupTips: "您确定要删除群聊吗？",
           sendFileNumberTips: "一次最多只能发送9个文件",
           sendFileSizeTips: "所选文件中包含超过2GB的文件，请重新选择！",
           all: "共",
@@ -690,23 +772,37 @@ export default {
           msgNoRemind: "消息免打扰",
           deleteSession: "删除会话",
           cleanMsgHistory: "清空聊天记录",
-          exitGroup:'退出群聊',
-          dismissGroup:'解散群聊',
-          groupNameLengthLimit:'群聊名称不能超过36个字符',
-          notReg:'未注册',
-          deleteGroup:'删除群聊',
-          deletePeople:'删除',
+          exitGroup: '退出群聊',
+          dismissGroup: '解散群聊',
+          groupNameLengthLimit: '群聊名称不能超过36个字符',
+          notReg: '未注册',
+          deleteGroup: '删除群聊',
+          deletePeople: '删除',
           groupManagement: '群管理',
+          groupCommunity: "所属社区",
+          communityBind: "绑定",
+          communityUnbind: "解绑",
+          communityUnbound: "未绑定",
+          communityBindSuccess: "绑定申请成功",
+          communityUnbindSuccess: "解绑成功",
+          communityUnbindConfirm: "确定要解绑社区吗？",
+          communityOperateFailed: "操作失败",
           inviteConfirmation: '邀请确认',
           groupSettings: '群组管理设置',
           muteManagement: '禁言管理',
           disbandGroup: '解散该群聊',
-          newInviteGroup:'新邀请进群申请',
-          groupNameNoChange:'修改群名称？',
-          submit:'修改',
-          cancel:'取消',
+          transferOwnership: '转让群主',
+          newInviteGroup: '新邀请进群申请',
+          groupNameNoChange: '修改群名称？',
+          submit: '修改',
+          cancel: '取消',
           createGroup: "发起群聊",
           addFriend: "添加好友",
+          communityRevoke: "撤销",
+          noBindRelation: "无绑定关系",
+          communityPending: "申请中",
+          communityRevokeSuccess: "撤销成功",
+          searchChatHistory: "查找聊天记录",
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
@@ -746,6 +842,7 @@ export default {
           confirm: "确定",
           reportReasonTips: "请填写详细投诉原因（2-1000字）",
           submitting: "提交中...",
+          noReportReason: "暂无举报原因",
         },
         SaveFileDialog: {
           title: "提示",
@@ -877,7 +974,7 @@ export default {
           send: "发送",
           save: "保存",
           startVoiceCall: "语音通话",
-          netWorkTip:'当前网络不可用，无法语音聊天，检查网络设置后再试',
+          netWorkTip: '当前网络不可用，无法语音聊天，检查网络设置后再试',
           tags: "标签",
           noTag: "无标签",
         },
@@ -952,6 +1049,18 @@ export default {
             confirm: "确定",
             cancel: "取消",
           },
+          TransferOwnership: {
+            transferOwnership: "转让群主",
+            introduction: "选择一位群成员将群主身份转让给他，转让后你将成为普通群成员。",
+            tips: "注意：转让群主后将无法撤销！",
+            search: "搜索群成员",
+            deputyMaster: "管理员",
+            transferBtn: "确认转让",
+            transferConfirmTips: "确定将群主转让给 {userName} 吗？转让后你将成为普通群成员。",
+            transferSuccess: "转让群主成功",
+            confirm: "确定",
+            cancel: "取消",
+          },
         },
         collect: {
           index: {
@@ -970,12 +1079,16 @@ export default {
             collectFileSum: "已用",
             notSupport: "暂不支持该类型",
             syncing: "内容同步中",
+            openFailed: "打开失败",
+            maxSelectCount: "超出最大选中数量99条",
           },
           collectCard: {
             unknownUser: "未知用户",
           },
           CollectionContextMenu: {
+            open: "打开",
             forward: "转发",
+            multiSelect: "多选",
             delete: " 删除",
             deleteTips: "确定要删除这条收藏吗？",
             cancel: "取消",
@@ -992,8 +1105,11 @@ export default {
             all: "全部收藏",
             noData: "未找到相关内容",
           },
-          MessageTypes:{
-            ChatItem:{
+          MessageTypes: {
+            ChatItem: {
+              textTitle: "云收藏",
+            },
+            voiceItem: {
               textTitle: "云收藏",
             }
           }
@@ -1031,23 +1147,23 @@ export default {
           send: "发送",
           sended: "已发送",
         },
-        authBadge:{
-          officialAuth:'官方认证',
+        authBadge: {
+          officialAuth: '官方认证',
         },
         startGroupChat: {
-          search:'支持备注、昵称、ID搜索',
-          choseFriend:'选择好友',
-          cancel:'取消',
-          confirm:'确定',
-          creatChatSuces:'创建群聊成功',
-          creatChatFail:'创建群聊失败',
-          pleaseSelectFriends:'请选择好友',
+          search: '支持备注、昵称、ID搜索',
+          choseFriend: '选择好友',
+          cancel: '取消',
+          confirm: '确定',
+          creatChatSuces: '创建群聊成功',
+          creatChatFail: '创建群聊失败',
+          pleaseSelectFriends: '请选择好友',
         },
         settingWindow: {
           newFriendSetting: {
             friendsAndPrivacy: "好友与隐私",
             friendsAndPrivacyDesc: "加我为好友的验证方式",
-            newFriendWelcome: "新好友欢迎语",
+            newFriendWelcome: "自动回复设置",
             newFriendWelcomeDesc: "加我为好友后给对方的欢迎内容",
             manage: "管理",
           },
@@ -1057,12 +1173,48 @@ export default {
             autoReject: "自动拒绝",
           },
         },
-        protocolModal:{
-          groupCurrenPersonNum:'群成员',
-          groupDesc:'群聊开启邀请确认，暂不支持扫码加入',
-          joinGroup:'加入群聊',
-          addFriend:'添加好友'
-        }
+        protocolModal: {
+          groupCurrenPersonNum: '群成员',
+          groupDesc: '群聊开启邀请确认，暂不支持扫码加入',
+          joinGroup: '加入群聊',
+          addFriend: '添加好友'
+        },
+        notificationDrawer: {
+          tabAll: "全部",
+          tabInteraction: "互动通知",
+          tabCommunity: "社区通知",
+          timeToday: "今天",
+          timeThisWeek: "本周",
+          timeEarlier: "更早",
+          timeJustNow: "刚刚",
+          timeMinutesAgo: "{minutes}分钟前",
+          timeHoursAgo: "{hours}小时前",
+          timeDaysAgo: "{days}天前",
+          timeMonthDay: "{month}月{day}日",
+          scene1: "{userName} 请求添加您为好友",
+          scene2: "您有新的聊天消息",
+          scene3: "您向【{communityName}】申请的群聊绑定已通过",
+          scene4: "您向【{communityName}】申请的群聊绑定已被拒绝",
+          scene5: "{userName} 评论了您的帖子",
+          scene6: "{userName} 回复了您的评论",
+          scene7: "{userName} 点赞了您的帖子",
+          scene8: "{userName} 关注了您",
+          scene9: "社区【{communityName}】已解散",
+          scene10: "您已被移出社区【{communityName}】",
+          scene11: "您的帖子已被删除",
+          scene12: "您所在的【{communityName}】，将您设置为大V",
+          scene13: "您所在的【{communityName}】，将您设置为管理员",
+          scene14: "{userName} 申请将群聊绑定到社区【{communityName}】",
+          scene15: "您的账号已被冻结",
+          scene16: "系统通知",
+          scene17: "您已被禁止申请好友",
+          scene18: "您的账号已被封禁",
+          articleDeleted: "该文章已被删除",
+          commentDeleted: "该评论已被删除",
+          unsupportedNoticeType: "暂不支持该通知类型",
+          noNotificationsDesc: "暂无通知内容",
+          title: "通知信息",
+        },
       },
       hook: {
         useBlack: {
@@ -1085,17 +1237,25 @@ export default {
           disappearMsg: "该消息可能被删除或撤回",
           checkWordsFail: "敏感词检查失败",
           managerRevoke: "该消息已被群管理撤回",
+          messageNotExist: "该消息不存在",
         },
       },
       views: {
+        h5ForwardWindow: {
+          forwardTo: "转发到",
+        },
         TrayHover: {
           ignore: "暂不处理",
         },
         voiceCall: {
           speakerOn: "扬声器已开",
           speakerOff: "扬声器已关",
+          turnOnSpeaker: "开启扬声器",
+          turnOffSpeaker: "关闭扬声器",
           microphoneOn: "麦克风已开",
           microphoneOff: "麦克风已关",
+          turnOnMicrophone: "开启麦克风",
+          turnOffMicrophone: "关闭麦克风",
           mic: "麦克风",
           selectMicrophoneDevice: "选择麦克风设备",
           speaker: "扬声器",
@@ -1171,6 +1331,12 @@ export default {
             loginPwd: "密码登录",
             back: "返回上一页",
             noFixPhone: "当前手机号无法修改",
+            community: "社区",
+            guestMode: "游客模式",
+            communityOpenError: "打开社区失败",
+            adminModule: "管理模块",
+            adminModuleError: "打开管理模块失败",
+            authRequired: "请先登录",
           },
         },
         searchWindow: {
@@ -1184,12 +1350,27 @@ export default {
           insert: "进入聊天",
         },
         MediaPreview: {
+          next: "下一张",
+          prev: "上一张",
+          showAllMedia:'预览',
+          scaleToOriginal:'查看原始比例',
+          zoomOut: "缩小",
+          zoomIn: "放大",
+          rotateLeft: "向左旋转",
+          rotateRight: "向右旋转",
+          save:'保存',
           alreadyFirst: "已是第一张",
           alreadyLast: "已是最后一张",
           viewBigImage: "查看原图",
           saveSuccess: "保存成功",
         },
         SetupWindow: {
+          subscriptionNotification: "订阅通知",
+          subscriptionNotificationDesc: "开启后可接收评论和点赞等互动通知",
+          commentNotification: "评论通知",
+          commentNotificationDesc: "有新评论时推送通知",
+          likeNotification: "点赞通知",
+          likeNotificationDesc: "有新点赞时推送通知",
           set: "设置",
           tipsVoice: "提示音",
           newMsgVoice: "新消息提示音",
@@ -1357,6 +1538,7 @@ export default {
           groupSettings: "群组管理设置",
           muteManagement: "禁言管理",
           disbandGroup: "解散该群聊",
+          transferOwnership: "转让群主",
         },
         ChatMessagesPreview: {
           noSupportMsgType: "暂不支持该消息类型",
@@ -1408,12 +1590,16 @@ export default {
         },
         reportNoticeWindow: {
           title: "举报",
+          blackTitle: "添加黑名单",
+          deleteCommunityUserTitle: "成员管理",
         },
         newMessageManageWindow: {
           title: "欢迎语设置",
           addNew: "新增",
           enableWelcome: "开启新好友欢迎语",
-          enableWelcomeDesc: "开启后，新好友添加成功时将自动发送全部的欢迎语消息内容",
+          enableWelcomeDesc: "开启后，新好友添加成功时，您将自动向您添加好友发送您设置的内容。",
+          enableAutoReply: "开启关键词自动回复",
+          enableAutoReplyDesc: "设置您对每个新添加的好友触发关键词的开关",
           textMessage: "文字消息(No.{index})",
           imageMessage: "图片消息(No.{index})",
           videoMessage: "视频消息(No.{index})",
@@ -1439,6 +1625,44 @@ export default {
           copySuccess: "复制成功",
           copyFailed: "复制失败",
           noContentTips: "暂无自动回复内容，快去添加欢迎语吧！",
+          welcomeTab: "欢迎语设置",
+          keywordTab: "关键词回复",
+          ruleName: "规则名称",
+          keyword: "关键词",
+          replyContent: "回复内容",
+          addRule: "新增规则",
+          textReply: "文本",
+          imageReply: "图片",
+          videoReply: "视频",
+          selectImage: "选择图片",
+          selectVideo: "选择视频",
+          reSelect: "重新选择",
+          confirmDeleteRule: "确定要删除该条关键词回复规则吗？",
+          noKeywordContentTips: "暂无关键词回复规则，快去添加吧！",
+          delete: "删除",
+          autoReplyEnabled: "关键词自动回复已开启",
+          autoReplyDisabled: "关键词自动回复已关闭",
+          enabledMessages: "已启用的消息",
+          disabledMessages: "未启用的消息",
+          ruleNameNotEmpty: "规则名称不能为空",
+          keywordNotEmpty: "关键词不能为空",
+          replyContentNotEmpty: "回复内容不能为空",
+          ruleExist: "关键词已存在",
+          unCheckConfirm: "新版本欢迎语功能保存后，将不再一次性发布多条欢迎语内容",
+          replyImageNotEmpty: "回复图片不能为空",
+          replyVideoNotEmpty: "回复视频不能为空",
+          maxLimitReached: "已达到上限，最多可添加50个",
+        },
+        communityList: {
+          title: "选择社区",
+          memberCountSuffix: "成员",
+          communityIntroPrefix: "社区简介：",
+          applyReasonLabel: "申请原因",
+          applyReasonPlaceholder: "请输入申请原因",
+          applyReasonRequired: "请输入申请原因",
+          bindTip: "申请绑定后需社区主确认通过后才可绑定成功",
+          cancel: "取消",
+          submit: "提交",
         },
       },
       composables: {
@@ -1446,6 +1670,8 @@ export default {
           chatMessages: "{friendName}与{userName}的聊天记录",
           groupChatMessages: "群聊的聊天记录",
           collectFailed: "收藏失败",
+          voiceCall: "语音通话",
+          selectAtLeastOne: "请至少选择一条收藏",
         },
       },
       utils: {
@@ -1495,6 +1721,9 @@ export default {
         "您的账号已在其他设备登录，如果不是您本人操作请修改密码！",
       logoutWarnTitle: "警告",
       logoutWarnConfirm: "确定",
+      day: "天",
+      hour: "小时",
+      minute: "分钟",
     },
   },
 };

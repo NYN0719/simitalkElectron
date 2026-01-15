@@ -13,6 +13,42 @@ import './ipcRender/ipcRenderImg'
 import './ipcRender/ipcRenderChat'
 import i18n from '@/i18n/index';
 const $t = i18n.global.t;
+
+// 监听置顶消息的 socket 推送（其他群友的操作）
+ipcRenderer.on('pin-message-update', (event, data) => {
+    const chatStore = useChatStore();
+    
+    // 只处理当前群组的置顶消息
+    if (chatStore.nowSession?.thirdID !== data.groupId) {
+        return;
+    }
+    
+    if (data.pinType === 1) {
+        // 置顶消息
+        const newPinnedMsg = {
+            groupId: data.groupId,
+            messageId: data.messageId,
+            messageContent: data.messageContent,
+            operatorId: data.operatorId,
+            targetUserId: data.targetUserId,
+            operationTime: Date.now(),
+            pinId: data.pinId || ''
+        };
+        
+        // 检查是否已存在
+        const exists = chatStore.pinnedMessages.some(item => item.messageId === data.messageId);
+        if (!exists) {
+            chatStore.pinnedMessages.push(newPinnedMsg);
+        }
+    } else if (data.pinType === 2) {
+        // 移除置顶
+        const index = chatStore.pinnedMessages.findIndex(item => item.messageId === data.messageId);
+        if (index !== -1) {
+            chatStore.pinnedMessages.splice(index, 1);
+        }
+    }
+});
+
 ipcRenderer.on('avatar-downloaded', (evet, name) => {
     const store = useChatStore();
     store.updateAvatarList.add(name);

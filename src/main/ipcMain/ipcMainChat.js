@@ -6,8 +6,10 @@
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
  */
-import { ipcMain } from "electron";
+import { ipcMain, app } from "electron";
 import { getChat,getSystemNotice } from "../getSqlData";
+import path from 'path';
+import fs from 'fs';
 import {
   insertFileChat,
   updateFileToChatOrGroup,
@@ -226,6 +228,7 @@ const isJsonString = (str) => {
 }
 export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
   const { msgType } = msgData;
+  
   try {
     if(msgData.msgContent && isJsonString(msgData.msgContent)){
       const msgContentDataParse = JSON.parse(msgData.msgContent);
@@ -236,6 +239,17 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
       console.log("pushDataChat 解析失败", error);
     }
   }
+  
+  // 解析 thumbnailImagesPreview（从数据库读取的是 JSON 字符串）
+  if (msgData.thumbnailImagesPreview && typeof msgData.thumbnailImagesPreview === 'string') {
+    try {
+      msgData.thumbnailImagesPreview = JSON.parse(msgData.thumbnailImagesPreview);
+    } catch (e) {
+      console.error('解析 thumbnailImagesPreview 失败:', e);
+      msgData.thumbnailImagesPreview = [];
+    }
+  }
+  
   if (msgType === 0) {
     msgData.msgContent = msgData.msgContent.replace(/\*\\n/g, "\n");
   } else if (msgType === 25) {
@@ -399,4 +413,34 @@ ipcMain.handle('get-group-list-original', async (event) => {
 ipcMain.handle('get-friend-list', async (event) => {
   const friendList = await FriendManager.getAllFriends()
   return friendList
+})
+
+// 获取最近转发用户列表
+ipcMain.handle('get-recent-forward-users', async (event) => {
+  try {
+    const userDataPath = app.getPath('userData');
+    const recentForwardPath = path.join(userDataPath, 'recentForwardUsers.json');
+    if (fs.existsSync(recentForwardPath)) {
+      const data = fs.readFileSync(recentForwardPath, 'utf-8');
+      const users = JSON.parse(data);
+      return users;
+    }
+    return [];
+  } catch (error) {
+    console.error('读取最近转发用户失败:', error);
+    return [];
+  }
+})
+
+// 保存最近转发用户列表
+ipcMain.handle('save-recent-forward-users', async (event, users) => {
+  try {
+    const userDataPath = app.getPath('userData');
+    const recentForwardPath = path.join(userDataPath, 'recentForwardUsers.json');
+    fs.writeFileSync(recentForwardPath, JSON.stringify(users, null, 2), 'utf-8');
+    return { success: true };
+  } catch (error) {
+    console.error('保存最近转发用户失败:', error);
+    return { success: false, error: error.message };
+  }
 })

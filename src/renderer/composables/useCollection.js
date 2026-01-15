@@ -299,26 +299,25 @@ export function useCollection() {
   }
 
   // 处理多选转发收藏
-  const handleMultiForwardCollection = async () => {
+  const handleMultiForwardCollection = async (multiCollectList) => {
     try {
-      const multiCollectList = collections.value.reduce((acc, item) => {
-        if(item.isSelected){
-          acc.push(item)
-        }
-        return acc
-      }, [])
       if(multiCollectList.length === 0){
-        createMessage('请至少选择一条收藏')
+        createMessage(getI18nPath('selectAtLeastOne'))
         return
       }
       // 逐条转发
-      forwardType.value = FORWARD_MSG_TYPE.ONE_BY_ONE
+      forwardType.value = FORWARD_MSG_TYPE.MULTI_ONE_BY_ONE
       forwardSessionShow.value = true
       forwardMsgList.value = []
       for(let i = 0; i < multiCollectList.length; i++){
-        let msg = await genForwardMsg(multiCollectList[i],false)
-        forwardMsgList.value.push(...msg)
+        let data = await genForwardMsg(multiCollectList[i],false)
+        let msg = {
+          isMerged:(multiCollectList[i].fileType==='9'||multiCollectList[i].fileType==='10')&&data.length>1,
+          data,
+        }
+        forwardMsgList.value.push(msg)
       }
+      return forwardMsgList.value
     } catch (error) {
       console.error('处理多选转发收藏失败:', error)
     }
@@ -334,7 +333,7 @@ export function useCollection() {
         return acc
       }, [])
       if(collectIds.length === 0){
-        createMessage('请至少选择一条收藏')
+        createMessage(getI18nPath('selectAtLeastOne'))
         return
       }
       await ElMessageBox.confirm('确定要删除选中的收藏吗？', '提示', {
@@ -434,12 +433,13 @@ function createFileMessage(item, userInfo) {
     localUrl: item.localUrl,
     msgContent: JSON.stringify({
       fileName: item.fileName,
-      fileSize: item.fileSize || item.fileSizeStr,
+      fileSize:  item.fileSizeStr || item.fileSize || 0,
       fileSuffix: getFileSuffix(item.fileName),
       fileType: getFileType(item.fileName),
       localUrl: item.localUrl,
       fileURL: item.oriFileUrl,
-      isUpload: false
+      isUpload: false,
+      fileState: item.localUrl ? 1 : 0,
     })
   }]
 }
@@ -469,12 +469,13 @@ function createOldCompatibleMessage(item, userInfo) {
     localUrl: item.localUrl,
     msgContent: JSON.stringify({
       fileName: item.fileName,
-      fileSize: item.fileSize || item.fileSizeStr,
+      fileSize: item.fileSizeStr || item.fileSize,
       fileSuffix: getFileSuffix(item.fileName),
       fileType: getFileType(item.fileName),
       localUrl: item.localUrl,
       fileURL: fileUrl,
-      isUpload: false
+      isUpload: false,
+      fileState: item.localUrl ? 1 : 0,
     })
   }]
 }
@@ -512,6 +513,7 @@ function createVideoMessage(item, userInfo) {
       videoImageHeight: item.height || 1920,
       videoImageWidth: item.width || 1080,
       isUpload: false,
+      fileState: item.localUrl ? 1 : 0,
     })
   }]
 }
@@ -559,10 +561,11 @@ function createChatMessage(item) {
     // 确保每条消息都有正确的结构
     return msgList.map(e => {
       let baseData = {
-        clientMsgID:e._id,
         ...e,
         ...e.user,
         msgType: e.messageType,
+        clientMsgID:e._id,
+        _id:e._id,
       }
       if (e.messageType === MESSAGE_TYPE.TEXT) {
         return {
@@ -575,10 +578,39 @@ function createChatMessage(item) {
           msgContent: e.linkContent
         }
       }else if(e.messageType === MESSAGE_TYPE.FILE) {
+        let msgContent = {}
+        try {
+          msgContent = e.msgContentJson || JSON.parse(e.msgContent);
+        } catch (error) {
+          msgContent = e.File || {};
+        }
+        // 优先使用 msgContent 中的值，如果没有则使用 e.File 中的值
+        // 注意：不要使用 e.fileName 等，因为 baseData 中可能包含其他文件的信息
+        const fileName = msgContent.fileName || msgContent.name || e.File?.fileName || "";
+        const fileSize = msgContent.fileSize || e.File?.fileSize || 0;
+        const fileSuffix = msgContent.fileSuffix || e.File?.fileSuffix || "";
+        const fileType = msgContent.fileType || msgContent.type || e.File?.type || "";
+        const fileURL = msgContent.fileURL || msgContent.uri || e.File?.uri || "";
+        const localUrl = e.localUrl || msgContent.fileURL|| e.File?.localUrl || "";
         return {
           ...baseData,
-          ...e.File,
-          msgContent: e.msgContent??JSON.stringify(e?.File??{})
+          fileName: fileName,
+          fileSize: fileSize,
+          fileSuffix: fileSuffix,
+          fileType: fileType,
+          fileURL: fileURL,
+          localUrl: localUrl,
+          msgContent: JSON.stringify({
+            ...e?.File,
+            fileName: fileName,
+            fileSize: fileSize,
+            fileSuffix: fileSuffix,
+            fileType: fileType,
+            fileURL: fileURL,
+            isUpload: false,
+            localUrl: localUrl,
+            fileState: localUrl ? 1 : 0,
+          })
         }
       }else if(e.messageType === MESSAGE_TYPE.IMAGE) {
         return {
@@ -608,6 +640,7 @@ function createChatMessage(item) {
           fileState:0,
           percentage:0,
           msgState:e.isState,
+          fileState: e.localUrl ? 1 : 0,
           msgContent: JSON.stringify({
             ...e,
             fileSuffix:e.fileSuffix,
@@ -616,9 +649,9 @@ function createChatMessage(item) {
             videoImageUrl:e.videoImage,
             fileSize:e.fileSize,
             localUrl:e.localUrl,
-            fileState:0,
             percentage:0,
             msgState:e.isState,
+            fileState: e.localUrl ? 1 : 0,
           })
         }
       }else if(e.messageType === MESSAGE_TYPE.VOICE) {
@@ -754,7 +787,7 @@ export async function collectMessage(chatItem, nowSession) {
       collectData.sendUserId = nowSession.thirdType == 0 ? chatItem.senderID : nowSession.thirdID
       collectData.customParams = nowSession.thirdType == 0 ? '1' : '2'
     }
-    if(collectData.type=='9'||collectData.type=='10'){
+    if(collectData.type=='10'){
       collectData.sendUserId = nowSession.thirdID
     }
     const response = await useAsyncData('collectFile', collectData)
@@ -954,7 +987,8 @@ function getFileName(chatItem) {
         return chatItem.fileName + '.' + chatItem.fileSuffix
       }
     case MESSAGE_TYPE.OUTLINK:
-      return chatItem.name || ''
+      // 换行过滤
+      return chatItem.name.replace(/[\r\n]/g, ' ') || ''
     default:
       return ``
   }
@@ -967,6 +1001,7 @@ function getMsgType(chatItem, nowSession) {
   switch (chatItem.msgType) {
     case MESSAGE_TYPE.TEXT: // 文本消息
     case MESSAGE_TYPE.QUOTE: // 引用
+    case MESSAGE_TYPE.VOICECALL: // 名片
       return nowSession.thirdType == 0 ? '9' : '10' // 聊天记录类型
     case MESSAGE_TYPE.IMAGE: // 图片
       return '6' // 图片类型
@@ -1079,6 +1114,10 @@ function getChatContent(chatItem, nowSession, userInfo) {
       chatData.Voice = parseMsgContent.voiceURL
       chatData.VoiceTime = parseMsgContent.voiceTime
       chatData.VoiceSize = parseMsgContent.voiceSize
+      break
+    case MESSAGE_TYPE.VOICECALL: // 语音通话
+      chatData.messageType = MESSAGE_TYPE.TEXT
+      chatData.text = getI18nPath('voiceCall')
       break
     default:
       chatData.text = '[不支持的消息类型]'

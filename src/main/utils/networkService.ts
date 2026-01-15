@@ -4,9 +4,9 @@ class NetworkService extends EventEmitter {
   private isOnline: boolean = true;
   private checkInterval: ReturnType<typeof setInterval> | null = null;
   private checkUrl: string = import.meta.env.VITE_API_URL; // 可以换成其他稳定的网站
-  private checkIntervalTime: number = 5000; // 5秒检查一次
+  private checkIntervalTime: number = 30000; // 默认30秒检查一次，减轻服务端压力
 
-  constructor(checkUrl: string = import.meta.env.VITE_API_URL, checkIntervalTime: number = 5000) {
+  constructor(checkUrl: string = import.meta.env.VITE_API_URL, checkIntervalTime: number = 30000) {
     super();
     this.checkUrl = checkUrl;
     this.checkIntervalTime = checkIntervalTime;
@@ -25,8 +25,7 @@ class NetworkService extends EventEmitter {
     while (retryCount < maxRetries) {
       try {
         const response = await fetch(this.checkUrl, {
-          method: 'HEAD',
-          mode: 'no-cors',
+          method: 'GET',
           cache: 'no-cache',
         });
         return true;

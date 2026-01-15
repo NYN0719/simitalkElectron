@@ -129,7 +129,11 @@ const downloadVideo = ()=>{
       })
       return
     }
-    const videoUrl = props.msg.fileName? props.msg.fileName: props.msg.video 
+    // const videoUrl = props.msg.fileName? props.msg.fileName: props.msg.video 
+    let videoUrl = props.msg.video??props.msg.fileUrl
+    if(!videoUrl.includes('http')||!videoUrl){
+      videoUrl = props.msg.fileName
+    }  
     let fileName = props.msg.fileName?props.msg.fileName:videoUrl.split('/').pop()
     ipcRenderer.send('startDownloadCollect',{
       type:'hebing',

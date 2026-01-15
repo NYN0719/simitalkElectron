@@ -36,12 +36,19 @@ export default function useFile() {
   // 选择文件并且发送
   const selectAndSendFile = async () => {
     const clientMessageId = messageIdGenerator();
+    
+    // 在函数开始时就锁定当前会话信息，防止会话切换导致文件发送到错误的会话
+    const targetSession = {
+      thirdType: nowSession.value.thirdType,
+      thirdID: nowSession.value.thirdID,
+    };
+    
     if (fileMessage.value) {
       const sendData = {
         messageType: 0,
-        chartType: nowSession.value.thirdType,
+        chartType: targetSession.thirdType,
         msgContent: fileMessage.value,
-        targetID: nowSession.value.thirdID,
+        targetID: targetSession.thirdID,
         messageBody: {
           callNameList: [],
           callIdList: [],
@@ -66,8 +73,8 @@ export default function useFile() {
       const clientMessageId = messageIdGenerator();
       await new Promise((resolve) => setTimeout(resolve, 100));
       let fileData = {
-        chartType: nowSession.value.thirdType,
-        targetID: nowSession.value.thirdID,
+        chartType: targetSession.thirdType,
+        targetID: targetSession.thirdID,
         messageType: MESSAGE_TYPE.FILE,
         msgState: 1,
         messageBody: {
@@ -100,8 +107,8 @@ export default function useFile() {
         fileData.messageBody.videoImageHeight = height;
       } else if (isImgFile(fileData.messageBody.fileSuffix)) {
         fileData = {
-          chartType: nowSession.value.thirdType,
-          targetID: nowSession.value.thirdID,
+          chartType: targetSession.thirdType,
+          targetID: targetSession.thirdID,
           messageType: 1,
           msgState: 1,
           messageBody: {
@@ -177,7 +184,7 @@ export default function useFile() {
         })
         
       } else if (fileData.messageType === MESSAGE_TYPE.IMAGE) {
-        processImageFile(currentFile, nowSession.value, clientMessageId);
+        processImageFile(currentFile, targetSession, clientMessageId);
       } else {
         await delay(100);
          // 重置上传文件状态fileState =0 作用：上传视频时，先显示上传图标--------start
@@ -187,8 +194,8 @@ export default function useFile() {
           // 重置上传文件状态fileState =0 --------end
         window.api.startUploadFile({
           clientMsgID: clientMessageId,
-          thirdID: nowSession.value.thirdID,
-          thirdType: nowSession.value.thirdType,
+          thirdID: targetSession.thirdID,
+          thirdType: targetSession.thirdType,
           fileData: JSON.stringify(fileData),
           filePath: currentFile.path,
           fileName: currentFile.name,
@@ -256,10 +263,11 @@ export default function useFile() {
     nextTick(async() => {
       const fileName = fileData.messageBody.fileName
       // 无论截图成功与否，都继续上传视频文件
+      // 使用fileData中已锁定的会话信息，而不是动态读取nowSession
       window.api.startUploadFile({
         clientMsgID: clientMessageId,
-        thirdID: nowSession.thirdID,
-        thirdType: nowSession.thirdType,
+        thirdID: fileData.targetID,
+        thirdType: fileData.chartType,
         fileData: JSON.stringify(fileData),
         filePath: currentFile.path,
         fileName: fileName,

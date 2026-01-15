@@ -1,0 +1,684 @@
+<script setup>
+import { computed, defineProps, defineEmits ,ref ,watch } from "vue";
+import { ElTabs, ElTabPane } from "element-plus";
+import { useAsyncData } from "@/api";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { ipcRenderer } = window.electron;
+import { createMessage } from '@/common/plugins/globalMessage'
+
+const props = defineProps({
+  modelValue: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+const emit = defineEmits(["update:modelValue", "close"]);
+const visible = computed(() => props.modelValue);
+const activeTab = ref("all");
+const tabList = computed(() => [
+  { label: getI18nPath('tabAll'), value: "all" },
+  { label: getI18nPath('tabInteraction'), value: "3" },
+  { label: getI18nPath('tabCommunity'), value: "2" },
+]);
+const notices = ref([]);
+const filteredNotices = computed(() => {
+  return notices.value;
+});
+const closeDrawer = () => {
+  emit("update:modelValue", false);
+  emit("close");
+};
+
+// 处理背景点击事件
+const handleBackdropClick = (event) => {
+  // 如果点击的是背景遮罩，则关闭抽屉
+  if (event.target.classList.contains("notice-backdrop")) {
+    closeDrawer();
+  }
+};
+
+
+// 判断时间分组
+const getTimeGroup = (msgTime) => {
+  const now = new Date();
+  const msgDate = new Date(msgTime);
+  
+  // 重置时间到当天0点，用于比较日期
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const msgDateStart = new Date(msgDate.getFullYear(), msgDate.getMonth(), msgDate.getDate());
+  
+  // 计算时间差（天数）
+  const diffTime = todayStart - msgDateStart;
+  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+  
+  if (diffDays === 0) {
+    return getI18nPath('timeToday');
+  } else if (diffDays < 7) {
+    return getI18nPath('timeThisWeek');
+  } else {
+    return getI18nPath('timeEarlier');
+  }
+};
+
+// 格式化时间显示
+const formatNoticeTime = (msgTime) => {
+  const now = new Date();
+  const msgDate = new Date(msgTime);
+  const diffMs = now - msgDate;
+  const diffMins = Math.floor(diffMs / (1000 * 60));
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  
+  if (diffMins < 1) {
+    return getI18nPath('timeJustNow');
+  } else if (diffMins < 60) {
+    return getI18nPath('timeMinutesAgo', { minutes: diffMins });
+  } else if (diffHours < 24) {
+    return getI18nPath('timeHoursAgo', { hours: diffHours });
+  } else if (diffDays < 7) {
+    return getI18nPath('timeDaysAgo', { days: diffDays });
+  } else {
+    // 超过7天显示具体日期
+    const month = msgDate.getMonth() + 1;
+    const day = msgDate.getDate();
+    return getI18nPath('timeMonthDay', { month, day });
+  }
+};
+const loading = ref(false);
+const getNoticeListByType = async (type="all") => {
+  const params = {page:1, size:99999};
+  if(type !== 'all'){
+    params.type = type;
+  }
+  notices.value = [];
+  loading.value = true;
+  try {
+    const res = await useAsyncData("getSubscribeNoticeList", params);
+  loading.value = false;
+  if(res.resultCode == '200'){
+    const rawList = res?.content?.data.list || [];
+    
+    // 按时间分组
+    const groupedData = {
+      [getI18nPath('timeToday')]: [],
+      [getI18nPath('timeThisWeek')]: [],
+      [getI18nPath('timeEarlier')]: []
+    };
+    
+    rawList.forEach(item => {
+      const group = getTimeGroup(item.msgTime);
+      const processedItem = {
+        ...item,
+        desc: getNoticeContent(item),
+        time: formatNoticeTime(item.msgTime)
+      };
+      groupedData[group].push(processedItem);
+    });
+    
+    // 转换为数组格式，只包含有数据的分组
+    const result = [];
+    [getI18nPath('timeToday'), getI18nPath('timeThisWeek'), getI18nPath('timeEarlier')].forEach(title => {
+      if (groupedData[title].length > 0) {
+        result.push({
+          title,
+          items: groupedData[title]
+        });
+      }
+    });
+    notices.value = result;
+  }
+  }finally {
+    loading.value = false;
+  }
+};
+
+const readNoticeById = async (item) => {
+  const params = {id: item.id};
+  const data = await useAsyncData("subscribeNoticeRead", params);
+  item.isRead = 1;
+};
+
+// 判断是否为支持的通知类型
+// 支持的类型：5-评论, 6-回评, 7-点赞, 12-大V, 13-设置管理员
+const isSupportedNoticeType = (noticeScene) => {
+  return [5, 6, 7, 12, 13].includes(noticeScene);
+};
+
+const handleClickNotice = async (item) => {
+  // 标记为已读
+  if (!item.isRead) {
+    readNoticeById(item);
+  }
+  
+  // 如果是不支持的通知类型，只标记已读，不做其他处理
+  if (!isSupportedNoticeType(item.noticeScene)) {
+    return;
+  }
+  
+  // 判断文章或评论是否已被删除
+  // noticeScene: 5-评论, 6-回评 (需要检查评论是否被删除)
+  if ([5, 6].includes(item.noticeScene) && item.commentDelete) {
+    createMessage(getI18nPath('commentDeleted'));
+    return;
+  }
+  
+  // noticeScene: 7-点赞 (需要检查文章是否被删除)
+  if (item.noticeScene === 7 && item.articleDelete) {
+    createMessage(getI18nPath('articleDeleted'));
+    return;
+  }
+  
+  // 其他场景也检查文章删除状态
+  if ([5, 6, 12, 13].includes(item.noticeScene) && item.articleDelete) {
+    createMessage(getI18nPath('articleDeleted'));
+    return;
+  }
+  
+  // 根据 noticeType 和 noticeScene 判断是否需要打开社区窗口
+  // noticeType: 2-社区通知，3-互动通知
+  // noticeScene: 5-评论, 6-回评, 7-点赞 (这些需要跳转到帖子详情)
+  const needOpenCommunity = [2,3].includes(item.noticeType) && [5, 6, 7,12,13].includes(item.noticeScene);
+  
+  if (needOpenCommunity) {
+    try {
+      // 打开社区窗口，通过 URL 参数传递所有信息
+      // thirdPartyWindowManager 会将这些参数添加到 URL 查询字符串中
+      await ipcRenderer.invoke('open-community-window', {
+        isRedirect: true,
+        communityParams:{
+          communityId: item.communityId,
+          articleId: item.articleId,
+          noticeType: item.noticeType,
+          noticeScene: item.noticeScene,
+          commentId: item.commentId,
+          extraField: item.extraField
+        }
+      });
+    } catch (error) {
+      console.error('打开社区窗口失败:', error);
+    }
+  }
+};
+
+// 获取头像URL
+const getAvatarUrl = (item) => {
+  // 如果是不支持的通知类型，使用notice.png
+  if (!isSupportedNoticeType(item.noticeScene)) {
+    return new URL('@/assets/images/notice.png', import.meta.url).href;
+  }
+  // noticeType: 2-社区通知，3-互动通知
+  return item.noticeType === 2 ? item.communityHeadUrl : item.otherHeadUrl;
+};
+
+
+// noticeScene场景: 1好友申请 2聊天 3群聊绑定成功 4群聊绑定失败 5评论 6回评 7点赞 8被关注 9社区解散 10被社区踢 11帖子被删 12大V 13被设置管理员 14群聊绑定申请 15被冻结 16后台推送 17被禁止申请好友 18封号
+const getNoticeContent = item => {
+  // 如果是不支持的通知类型，返回固定文案
+  if (!isSupportedNoticeType(item.noticeScene)) {
+    return getI18nPath('unsupportedNoticeType');
+  }
+  
+  let content = '';
+  const userName = (item.otherHeadNick || '') ;
+  const communityName = item.communityName || '';
+  const articleContent = item.articleContent || '';
+  const commentContent = item.commentContent || '';
+  
+  switch(item.noticeScene){
+    case 1: // 好友申请
+      content = getI18nPath('scene1', { userName });
+      break;
+    case 2: // 聊天
+      content = item.noticeInfo || getI18nPath('scene2');
+      break;
+    case 3: // 群聊绑定成功
+      content = getI18nPath('scene3', { communityName });
+      break;
+    case 4: // 群聊绑定失败
+      content = getI18nPath('scene4', { communityName });
+      break;
+    case 5: // 评论
+    // 换行显示评论内容
+      content = getI18nPath('scene5', { userName })+`\n${commentContent}`;
+      break;
+    case 6: // 回评
+      content = getI18nPath('scene6', { userName });
+      break;
+    case 7: // 点赞
+      content = getI18nPath('scene7', { userName });
+      break;
+    case 8: // 被关注
+      content = getI18nPath('scene8', { userName });
+      break;
+    case 9: // 社区解散
+      content = getI18nPath('scene9', { communityName });
+      break;
+    case 10: // 被社区踢
+      content = getI18nPath('scene10', { communityName });
+      break;
+    case 11: // 帖子被删
+      content = getI18nPath('scene11');
+      break;
+    case 12: // 大V
+      content = getI18nPath('scene12', { communityName });
+      break;
+    case 13: // 被设置管理员
+      content = getI18nPath('scene13', { communityName });
+      break;
+    case 14: // 群聊绑定申请
+      content = getI18nPath('scene14', { userName, communityName });
+      break;
+    case 15: // 被冻结
+      content = getI18nPath('scene15');
+      break;
+    case 16: // 后台推送
+      content = item.noticeInfo || item.extraInfo || getI18nPath('scene16');
+      break;
+    case 17: // 被禁止申请好友
+      content = getI18nPath('scene17');
+      break;
+    case 18: // 封号
+      content = getI18nPath('scene18');
+      break;
+    default:
+      content = item.noticeInfo || item.extraInfo || '';
+  }
+  
+  return content;
+};
+watch(visible, (newVal) => {
+  if (newVal) {
+    activeTab.value = "all";
+    getNoticeListByType(activeTab.value);
+  }
+},{
+  immediate: true
+});
+
+watch(activeTab, (newVal) => {
+  getNoticeListByType(newVal);
+});
+
+</script>
+
+<template>
+  <transition name="notice-drawer">
+    <!-- 背景遮罩层（透明但能响应点击） -->
+    <div v-if="visible" class="notice-backdrop" @click="handleBackdropClick">
+        <!-- 实际的通知面板 -->
+        <div class="notice-panel" @click.stop>
+          <div class="noticeHeader">{{ getI18nPath('title') }}</div>
+          <header class="notice-header">
+            <el-tabs v-model="activeTab" class="tabs">
+              <el-tab-pane
+                v-for="tab in tabList"
+                :key="tab.value"
+                :name="tab.value"
+              >
+                <template #label>
+                  <span class="tab-label">{{ tab.label }}</span>
+                </template>
+              </el-tab-pane>
+            </el-tabs>
+          </header>
+          <div class="notice-body" v-custom-scroll v-loading="loading">
+            <div>
+              <template v-if="!loading && (!notices || notices.length == 0)">
+                <div class="empty-state emptyClass" >
+                  <div class="empty-icon">
+                    <img src="@/assets/emptyNotice.png" alt="">
+                  </div>
+                  <div class="empty-text">{{ getI18nPath('noNotificationsDesc') || '暂无通知' }}</div>
+                </div>
+              </template>
+              <template v-else>
+                <template v-for="section in notices" :key="section.title">
+                  <div class="section-title">{{ section.title }}</div>
+                  <div
+                    class="notice-item-wrapper"
+                    v-for="(item, idx) in section.items"
+                    :key="`${section.title}-${idx}`"
+                  >
+                    <span class="dot" :style="{ visibility: item.isRead === 0 ? 'visible' : 'hidden' }"></span>
+
+                    <div class="notice-item" @click="handleClickNotice(item)">
+                      <div class="notice-main">
+                        <div class="icon-col">
+                          <div class="avatar">
+                            <img 
+                              v-if="getAvatarUrl(item)" 
+                              :src="getAvatarUrl(item)" 
+                              class="avatar-img" 
+                              alt=""
+                            >
+                          </div>
+                        </div>
+                        <div class="content-col">
+                          <div class="desc">{{ item.desc }}</div>
+                          <div class="meta">
+                            <span class="time">{{ item.time }}</span>
+                          </div>
+                        </div>
+                       
+                      </div>
+                      <!-- 评论和点赞的内容预览区域 -->
+                      <div class="notice-preview" v-if="[5, 6, 7].includes(item.noticeScene) && item.articleContent">
+                        <div class="preview-content">
+                          <div class="text-content">
+                            <span class="preview-at">@{{ item.articleUserNick }}</span>
+                           <p class="preview-text">{{ item.articleContent }}</p>
+                          </div>
+                          
+                           <div class="thumb" v-if="item.articlePicList && item.articlePicList.length > 0">
+                            <img :src="item.articlePicList[0]" class="thumb-img" alt="">
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+  </transition>
+</template>
+
+<style scoped lang="less">
+.notice-drawer-enter-active {
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.notice-drawer-leave-active {
+  transition: transform 0.3s cubic-bezier(0.55, 0, 0.55, 0.2);
+}
+.notice-drawer-enter-from,
+.notice-drawer-leave-to {
+  transform: translateX(-100%);
+}
+
+// 背景遮罩层
+.notice-backdrop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: transparent;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+  z-index: 8;
+}
+.noticeHeader{
+  padding: 20px 20px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.notice-panel {
+  width: 360px;
+  background: #fff;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-right: 1px solid #e0e0e0;
+  position: absolute;
+  left: 64px;
+  top: 0;
+  bottom: 0;
+  -webkit-app-region: no-drag;
+  pointer-events: auto;
+  z-index: 3;
+}
+.notice-header {
+  padding: 12px 0px 8px;
+  border-bottom: 1px solid #d8d8d8;
+  .tabs {
+    :deep(.el-tabs__header) {
+      margin: 0;
+    }
+    :deep(.el-tabs__nav-wrap) {
+      width: 100%;
+    }
+    :deep(.el-tabs__nav-wrap::after) {
+      display: none;
+    }
+    :deep(.el-tabs__nav-scroll) {
+      width: 100%;
+      overflow: hidden;
+    }
+    :deep(.el-tabs__nav) {
+      display: flex;
+      width: 100%;
+      justify-content: center;
+    }
+    :deep(.el-tabs__item) {
+      display: flex;
+      align-items: center;
+      // flex: 1;
+      width: 33.3%!important;
+      padding: 0;
+      height: 36px;
+      line-height: 36px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #444;
+      text-align: left;
+      justify-content: center;
+    }
+    
+    // 第一个靠左对齐
+    :deep(.el-tabs__item:nth-child(2)) {
+      justify-content: flex-start!important;
+      padding-left: 20px!important;
+    }
+    
+    // 最后一个靠右对齐
+    :deep(.el-tabs__item:last-child) {
+      justify-content: flex-end!important;
+      padding-right: 20px!important;
+    }
+    :deep(.el-tabs__item.is-active) {
+      color: #2f7cf6;
+    }
+    :deep(.el-tabs__active-bar) {
+      display: none;
+    }
+    :deep(.el-tabs__item .tab-label) {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      height: 100%;
+    }
+    :deep(.el-tabs__item.is-active .tab-label::after) {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 6px;
+      height: 2px;
+      background: #2f7cf6;
+      border-radius: 1px;
+    }
+  }
+}
+.notice-body {
+  overflow-y: auto;
+  flex: 1;
+}
+.section-title {
+  font-weight: 600;
+  font-size: 16px;
+  color: #333;
+  margin: 16px 0 0px;
+  padding: 0 20px;
+}
+.notice-item-wrapper {
+  border-bottom: 1px solid #e1e1e1;
+  position: relative;
+  padding: 12px 20px 20px;
+
+   .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff4d4f;
+    flex-shrink: 0;
+    margin-top: 6px;
+    position: absolute;
+    left: 8px;
+    top: 26px;
+  }
+}
+.notice-item {
+  cursor: pointer;
+  transition: opacity 0.2s;
+  &:hover {
+    opacity: 0.85;
+  }
+  &.notice-item-disabled {
+    cursor: not-allowed;
+    &:hover {
+      opacity: 1;
+    }
+    .notice-main {
+      opacity: 0.6;
+    }
+  }
+}
+.notice-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.icon-col {
+  display: flex;
+  align-items: flex-start;
+  flex-shrink: 0;
+  padding-top: 2px;
+ 
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: #666;
+    background: #fff;
+    overflow: hidden;
+    flex-shrink: 0;
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+}
+.content-col {
+  flex: 1;
+  min-width: 0;
+  .desc {
+    font-size: 14px;
+    color: #333;
+    line-height: 1.5;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+  .meta {
+    margin-top: 6px;
+    color: #999;
+    font-size: 12px;
+  }
+}
+.thumb {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  .thumb-img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #f5f5f5;
+  }
+}
+.notice-preview {
+  margin-top: 8px;
+  // padding: 12px;
+  // padding-left: 26px;
+  background: #F1F1F1;
+  .preview-content {
+    display: flex;
+    justify-content: space-between;
+    .text-content {
+     padding: 8px;
+    }
+    .preview-at {
+      font-size: 13px;
+      color: #666;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .preview-text {
+      font-size: 13px;
+      color: #666;
+      line-height: 1;
+      margin: 0;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+  color: #999;
+}
+.empty-state .empty-icon {
+  font-size: 28px;
+  margin-bottom: 20px;
+  img{
+    width: 90px;
+    height: 100px;
+  }
+
+}
+.empty-state .empty-text {
+  font-size: 14px;
+}
+
+/* Ensure element-plus loading mask centers inside notice-body */
+.notice-body .el-loading-mask {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.notice-body .el-loading-mask .el-loading-spinner {
+  margin: 0 !important;
+}
+.emptyClass{
+  // display: flex;
+  // align-items: center;
+  // justify-content: center;
+  // flex-direction: column;
+  min-height: 300px;
+}
+
+</style>
+

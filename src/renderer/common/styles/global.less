@@ -48,16 +48,25 @@ body,
 
 /* 轨道 */
 ::-webkit-scrollbar-track {
-	background: rgba(0, 0, 0, 0); /* 滚动条背景色 */
+	background: transparent; /* 滚动条背景色 */
 }
 
-/* 滑块 */
+/* 滑块 - 默认透明隐藏 */
 ::-webkit-scrollbar-thumb {
-	background: rgba(0, 0, 0, 0.3); /* 滑块颜色 */
-	border-radius: 10px;
+	background: transparent; /* 默认透明 */
+	border-radius: 4px;
+	width: 10px;
+	background-clip: padding-box;
 }
 
-/* 鼠标悬停时滑块 */
+/* 鼠标悬停在容器上时显示滑块 */
+*:hover::-webkit-scrollbar-thumb {
+	background: rgba(0, 0, 0, 0.2); /* 鼠标悬停时显示滑块 */
+	background-clip: padding-box;
+	cursor: pointer;
+}
+
+/* 鼠标悬停在滑块上时加深颜色 */
 ::-webkit-scrollbar-thumb:hover {
-	background: rgba(0, 0, 0, 0.2); /* 鼠标悬停时滑块颜色 */
+	background: rgba(0, 0, 0, 0.4); /* 鼠标悬停在滑块上时的颜色 */
 }

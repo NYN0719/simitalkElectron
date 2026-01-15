@@ -89,10 +89,12 @@ const showInviteFlag = computed(()=>{
   );
 });
 
+
 const handleClick = (e) => {
   try { localStorage.setItem(seenKey.value, '1'); } catch(_) {}
   props.selectSession(props.item, props.type);
 };
+
 
 onMounted(() => {
   // 收到新的待确认邀请时，清除该群的“已查看”标记，使列表标签重新出现

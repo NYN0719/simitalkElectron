@@ -2,31 +2,33 @@
   <div class="mute-management">
     <el-input class="search-input" clearable v-model="searchText" @input="debounceSearch"
       :placeholder="getI18nPath('search')" :prefix-icon="Search" />
-    <div class="user-container" v-loading="loading" element-loading-background="rgba(255, 255, 255, 0.3)">
-      <div v-for="item in groupsMembers" :key="item.name" class="user-item">
-        <div class="title-box">
-          {{ item.name }}
-          <el-link underline="never" @click="muteAllChange(item, hasMuteUser(item.list))" v-if="item.tag !== 'master'">
-            {{ hasMuteUser(item.list) ? getI18nPath('cancelMuteAll') : getI18nPath('muteAll') }}
-          </el-link>
+    <div class="user-container" v-custom-scroll  v-loading="loading" element-loading-background="rgba(255, 255, 255, 0.3)">
+      <div>
+        <div v-for="item in groupsMembers" :key="item.name" class="user-item">
+          <div class="title-box">
+            {{ item.name }}
+            <el-link underline="never" @click="muteAllChange(item, hasMuteUser(item.list))" v-if="item.tag !== 'master'">
+              {{ hasMuteUser(item.list) ? getI18nPath('cancelMuteAll') : getI18nPath('muteAll') }}
+            </el-link>
+          </div>
+          <ul class="user-list" :style="{ height: item.list.length * 70 + 'px', maxHeight: '350px' }">
+            <RecycleScroller class="scroller" :items="item.list" :item-size="70" key-field="userId" :buffer="200"
+              :prerender="10" v-slot="{ item: user,index }">
+              <li :key="user.userId" class="user-list-item" :style="{borderBottom: index === item.list.length - 1 ? 'none' : '1px solid #c8c8c8'}">
+                <CommonAvatarImage class="user-avatar" :url="user.userHeadUrl" :name="`user-${user.userId}`" />
+                <authBadge 
+                  class="user-name"
+                  :nickname="user.markName || user.userMarkName || user.userNick"
+                  :user-id="user.userId"
+                  type="user"
+                />
+                <div class="spacer"></div>
+                <el-switch v-if="item.tag !== 'master'" v-model="user.userWordsState" :active-value="1"
+                  :inactive-value="0" @change="handleMuteChange(user)" :before-change="() => beforeChange(user)" />
+              </li>
+            </RecycleScroller>
+          </ul>
         </div>
-        <ul class="user-list" :style="{ height: item.list.length * 70 + 'px', maxHeight: '350px' }">
-          <RecycleScroller class="scroller" :items="item.list" :item-size="70" key-field="userId" :buffer="200"
-            :prerender="10" v-slot="{ item: user,index }">
-            <li :key="user.userId" class="user-list-item" :style="{borderBottom: index === item.list.length - 1 ? 'none' : '1px solid #c8c8c8'}">
-              <CommonAvatarImage class="user-avatar" :url="user.userHeadUrl" :name="`user-${user.userId}`" />
-              <authBadge 
-                class="user-name"
-                :nickname="user.markName || user.userMarkName || user.userNick"
-                :user-id="user.userId"
-                type="user"
-              />
-              <div class="spacer"></div>
-              <el-switch v-if="item.tag !== 'master'" v-model="user.userWordsState" :active-value="1"
-                :inactive-value="0" @change="handleMuteChange(user)" :before-change="() => beforeChange(user)" />
-            </li>
-          </RecycleScroller>
-        </ul>
       </div>
       <el-empty style="margin-top: 50px" :description="getI18nPath('noData')" v-if="groupsMembers.length === 0" />
     </div>
@@ -271,12 +273,12 @@ onMounted(() => {
 <style scoped lang="less">
 .mute-management {
   min-height: 400px;
-  padding: 20px;
+  padding: 20px 5px;
   font-size: 14px;
   .search-input {
     margin-bottom: 20px;
     height: 50px;
-
+    padding: 0 15px;
     :deep(.el-input__wrapper) {
       border-radius: 10px;
       .el-input__icon {
@@ -288,7 +290,7 @@ onMounted(() => {
   .user-container {
     height: calc(100vh - 180px);
     overflow-y: auto;
-
+    padding: 0 15px;
     .user-item {
       .title-box {
         font-size: calc(var(--global-font-size) * 0.875);
@@ -304,7 +306,6 @@ onMounted(() => {
         border-radius: 10px;
         border: 1px solid #C8C8C8;
         padding: 0 15px;
-
         .user-list-item {
           padding: 15px 0;
           border-bottom: 1px solid #e1e1e1;

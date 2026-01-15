@@ -1,5 +1,5 @@
 import { notifyRenderer, updateFriendList } from '../ipcMain/ipcMainEvents'
-import { getState,store } from '../ele-store'
+import { getState, store } from '../ele-store'
 import { getSessionContent } from "../utils"
 const userId = store.get(`state.userInfo.id`)
 import { MESSAGETYPE } from "../constant";
@@ -9,14 +9,14 @@ import FriendManager from "../SQLite/friendManager";
 import ChatManager from "../SQLite/chatManager";
 import SessionManager from '../SQLite/sessionManager.ts'
 import { delay } from '../utils'
-import {updateSessionList} from '../trayUtils'
+import { updateSessionList } from '../trayUtils'
 /**
  * 设置会话信息。
  * @param {Object} item 包含会话相关数据的对象
  * @returns {Boolean} 如果更新了会话信息返回false，否则无返回值（async 函数总是返回 Promise）
  */
-async function setSession(item, length,forceAdd) {
-  const addLength = length || 1
+async function setSession(item, length, forceAdd) {
+  const addLength = length || length === 0 ? length : 1
   let isAddUnreadNum = true;
   // 复制item对象，避免直接修改传入的对象
   const newItem = Object.assign({}, item)
@@ -31,18 +31,18 @@ async function setSession(item, length,forceAdd) {
   let sessionName = '';
   const { userInfo } = getState();
   //  自己发的
-  if(userInfo.id == newItem?.senderID){
+  if (userInfo.id == newItem?.senderID) {
     newItem.isSelf = true
   }
   // 如果存在会话对象，更新会话信息
   if (sessionObj && sessionObj.sessionName) {
-    if (!(newItem.isSelf || userId === (newItem.sendUserId || newItem.userBody?.userId || newItem.userId)) ) {
-      
-      if(addLength === 1 && newItem.messageType !== MESSAGETYPE.REVOKE && newItem.messageType !== MESSAGETYPE.REVOKE_MANAGER ){
+    if (!(newItem.isSelf || userId === (newItem.sendUserId || newItem.userBody?.userId || newItem.userId))) {
+
+      if (addLength === 1 && newItem.messageType !== MESSAGETYPE.REVOKE && newItem.messageType !== MESSAGETYPE.REVOKE_MANAGER) {
         // 如果是单条数据且
         // 如果是自己发送的消息，不增加未读数
         sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
-      }else if(addLength>1 || forceAdd){
+      } else if (addLength > 1 || forceAdd) {
         sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
       }
     }
@@ -52,33 +52,33 @@ async function setSession(item, length,forceAdd) {
     let latestMsg = null;
 
     latestMsg = await ChatManager.getLastItemChatData(sessionObj.thirdID);
-    
-    if (length && length>1 && latestMsg && latestMsg.msgTime > (newItem.msgTime || new Date().getTime())) {
+    console.log(sessionObj, forceAdd)
+    if (!forceAdd && (length && length > 1 && latestMsg && latestMsg.msgTime > (newItem.msgTime || new Date().getTime()))) {
       return false
     }
     // 更新会话图片、名称、内容、时间和未读数
     sessionObj.sessionContent = await getSessionContent(newItem, sessionObj)
     if (newItem.messageType === 15) {
       sessionObj.sessionName = newItem.messageBody.groupName
-    }else if((newItem.messageType === MESSAGETYPE.REVOKE || newItem.messageType === MESSAGETYPE.REVOKE_MANAGER)&&sessionObj.unreadNum > 0 && !forceAdd){
+    } else if ((newItem.messageType === MESSAGETYPE.REVOKE || newItem.messageType === MESSAGETYPE.REVOKE_MANAGER) && sessionObj.unreadNum > 0 && !forceAdd) {
       // 撤回消息，未读数减一
       sessionObj.unreadNum--
     }
-    if(!sessionObj.sessionPic){
+    if (!sessionObj.sessionPic) {
       const groupInfoObj = await useAsyncData("simpleGroupInfo", {
-        userId:userId,
+        userId: userId,
         groupId: newItem.groupId,
       })
-      if(groupInfoObj?.content?.groupInfo){
-         sessionObj.sessionPic = groupInfoObj.content.groupInfo.groupHeadUrl 
-      }else{
-        sessionObj.sessionPic= sessionPic
+      if (groupInfoObj?.content?.groupInfo) {
+        sessionObj.sessionPic = groupInfoObj.content.groupInfo.groupHeadUrl
+      } else {
+        sessionObj.sessionPic = sessionPic
       }
     }
     sessionObj.sessionTime = newItem.msgTime || new Date().getTime()
-  
+
     // 将更新后的会话对象写回会话表
-    await SessionManager.updateSessionByThirdID(sessionObj.thirdID,sessionObj)
+    await SessionManager.updateSessionByThirdID(sessionObj.thirdID, sessionObj)
     await notifyRendererSession()
     return ({ type: 1 })
   } else {
@@ -90,20 +90,20 @@ async function setSession(item, length,forceAdd) {
     if (newItem.chartType === 1) {
       // const groupInfo = await getGroupInfo(newItem.groupId)
       const groupInfoObj = await useAsyncData("simpleGroupInfo", {
-        userId:userId,
+        userId: userId,
         groupId: newItem.groupId,
       })
       let groupInfo = null
-      if(groupInfoObj?.resultCode==200){
-         groupInfo = groupInfoObj?.content?.groupInfo
+      if (groupInfoObj?.resultCode == 200) {
+        groupInfo = groupInfoObj?.content?.groupInfo
       }
       if (groupInfo) {
-        sessionPic = groupInfo.groupHeadUrl 
-        sessionName = groupInfo.groupName 
-      }else{
+        sessionPic = groupInfo.groupHeadUrl
+        sessionName = groupInfo.groupName
+      } else {
         sessionName = thirdID
         setTimeout(() => {
-          updateSessionInfo(userId,newItem.groupId)
+          updateSessionInfo(userId, newItem.groupId, thirdID)
         }, 2000);
       }
 
@@ -114,7 +114,7 @@ async function setSession(item, length,forceAdd) {
     } else if (newItem.chartType === 0) {
       const thirdID2 = newItem.clientTableId
       const friendInfo = await FriendManager.getFriendByUserId(thirdID2)
-      
+
       if (friendInfo && friendInfo.userHeadUrl && friendInfo.markName) {
         sessionPic = friendInfo.userHeadUrl
         sessionName = friendInfo.markName
@@ -124,7 +124,7 @@ async function setSession(item, length,forceAdd) {
         await updateFriendList()
         await delay(500)
         const friendInfo = await FriendManager.getFriendByUserId(thirdID2)
-        console.log("friendInfo2",friendInfo)
+        console.log("friendInfo2", friendInfo)
         if (friendInfo) {
           sessionPic = friendInfo.userHeadUrl
           sessionName = friendInfo.markName || friendInfo.userName || friendInfo.userNick || friendInfo.userId
@@ -137,27 +137,27 @@ async function setSession(item, length,forceAdd) {
     }
     // 从本地读取会话配置
     let localConfig = store.get("userSessionSettiongs");
-    if(!localConfig){
+    if (!localConfig) {
       const initData = {
-          "disturbSetting": {
-              "openDisturbFriends": [],
-              "openDisturbGroups": []
-          },
-          "topChatSetting": {
-              "topChatGroups": [],
-              "topChatFriends": []
-          }
+        "disturbSetting": {
+          "openDisturbFriends": [],
+          "openDisturbGroups": []
+        },
+        "topChatSetting": {
+          "topChatGroups": [],
+          "topChatFriends": []
+        }
       };
-      store.set('userSessionSettiongs',initData );
+      store.set('userSessionSettiongs', initData);
       localConfig = initData;
     }
-    let isTop=0,disturbSetting = 0;
-    if(newItem.chartType == 1){
-      isTop = localConfig.topChatSetting.topChatGroups.includes(thirdID)?1:0
-      disturbSetting = localConfig.disturbSetting.openDisturbGroups.includes(thirdID)?1:0
-    }else{
-      isTop = localConfig.topChatSetting.topChatFriends.includes(thirdID)?1:0
-      disturbSetting = localConfig.disturbSetting.openDisturbFriends.includes(thirdID)?1:0
+    let isTop = 0, disturbSetting = 0;
+    if (newItem.chartType == 1) {
+      isTop = localConfig.topChatSetting.topChatGroups.includes(thirdID) ? 1 : 0
+      disturbSetting = localConfig.disturbSetting.openDisturbGroups.includes(thirdID) ? 1 : 0
+    } else {
+      isTop = localConfig.topChatSetting.topChatFriends.includes(thirdID) ? 1 : 0
+      disturbSetting = localConfig.disturbSetting.openDisturbFriends.includes(thirdID) ? 1 : 0
     }
     const sqlData = {
       thirdID,
@@ -168,7 +168,7 @@ async function setSession(item, length,forceAdd) {
       disturbSetting,
       sessionContent: '',
       sessionTime: newItem.msgTime || new Date().getTime(),
-      unreadNum: isAddUnreadNum ? Math.max(addLength,0) : 0,
+      unreadNum: isAddUnreadNum ? Math.max(addLength, 0) : 0,
       show: 0
     }
     const sessionContent = await getSessionContent(newItem, sqlData)
@@ -199,7 +199,7 @@ async function notifyRendererSession() {
     const oneForwarding = store.get('oneForwarding')
     // console.log('oneForwarding',oneForwarding)
     // 消息在0.1秒内不重复通知
-    if(new Date().getTime() - lastNotifyTime < 100||oneForwarding){
+    if (new Date().getTime() - lastNotifyTime < 100 || oneForwarding) {
       // console.log('0.1秒内不重复通知')
       sessionArr = await SessionManager.getSessionAllFromTable()
       // 以sessionArr构建Map，方便查找
@@ -225,7 +225,7 @@ async function notifyRendererSession() {
       sessionArr.sort((a, b) => a.thirdID - b.thirdID)
       notifyRenderer('notifyRendererSession', newSessionList)
       debounceNotifyRendererSession()
-    }else{
+    } else {
       // console.log('排序')
       sessionArr = await SessionManager.getSessionAllFromTable()
       oldSessionArr = sessionArr
@@ -245,7 +245,7 @@ async function notifyRendererSession() {
   }
 }
 
-const debounceNotifyRendererSession = debounce(async()=>{
+const debounceNotifyRendererSession = debounce(async () => {
   // console.log('防抖')
   const sessionArr = await SessionManager.getSessionAllFromTable()
   oldSessionArr = sessionArr
@@ -273,24 +273,25 @@ export { setSession, notifyRendererSession, updateSessionToTableAndNotifyRendere
  * @param {*} groupId 
  * @returns 
  */
-async function updateSessionInfo(userId,groupId){
+async function updateSessionInfo(userId, groupId, thirdID) {
   const sessionArr = await SessionManager.getSessionByThirdID(thirdID);
   const sessionObj = sessionArr && sessionArr[0] ? sessionArr[0] : null;
 
-  const groupInfoObj = await useAsyncData("simpleGroupInfo", {
-    userId:userId,
+  const groupInfoObj = await useAsyncData("groupPKAndSKInfo", {
     groupId: groupId,
   })
-  if(groupInfoObj?.resultCode==200){
-    const groupInfo = groupInfoObj?.content?.groupInfo
+  if (groupInfoObj?.resultCode == 200) {
+
+    const groupInfo = groupInfoObj?.content?.groupPkAndSKInfo
 
     if (!groupInfo) {
       return;
     }
 
     sessionObj.sessionName = groupInfo.groupName;
+    sessionObj.sessionPic = groupInfo.groupHeadUrl;
 
-    await SessionManager.updateSessionByThirdID(sessionObj.thirdID,sessionObj)
+    await SessionManager.updateSessionByThirdID(sessionObj.thirdID, sessionObj)
     await notifyRendererSession()
-  } 
+  }
 }
