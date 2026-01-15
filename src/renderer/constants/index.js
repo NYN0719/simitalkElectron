@@ -1,3 +1,5 @@
+import MultiSelectBar from "../components/MultiSelectBar.vue";
+
 // 和主线程的常量保持一致
 const MESSAGE_TYPE = {
   /**
@@ -138,6 +140,7 @@ const FORWARD_MSG_TYPE = {
   SINGLE: 'single', // 单条
   ONE_BY_ONE: 'oneByone', // 逐条转发
   MERGED: 'merged', // 合并转发
+  MULTI_ONE_BY_ONE: 'multiOneByOne', // 多选逐条转发, 显示是逐条转发，实际上是把多选的消息当成一个个单独的消息去转发，收藏中多选转发会用到
 }
 /**
  * 预览来源

@@ -391,7 +391,7 @@
               </div>
             </div>
             <!-- 逐条转发 -->
-            <div v-if="forwardMsgType == FORWARD_MSG_TYPE.ONE_BY_ONE">
+            <div v-if="forwardMsgType == FORWARD_MSG_TYPE.ONE_BY_ONE||forwardMsgType == FORWARD_MSG_TYPE.MULTI_ONE_BY_ONE" class="forwardMessageClass">
               <div class="forward-msg-item">
                 <div class="contentClass">
                   {{ getI18nPath("forwardMsg1") }} {{ forwardMsgList.length }}
@@ -1599,21 +1599,62 @@ const submit = async () => {
   
   // 调用社区帖子转发统计接口
   await callForwardCountApi();
-  
-  if (forwardMsgType.value == FORWARD_MSG_TYPE.MERGED) {
+  // 收藏多选转发中使用
+  if(forwardMsgType.value == FORWARD_MSG_TYPE.MULTI_ONE_BY_ONE){
+    submitForwardMultiOneByOne();
+  }else if (forwardMsgType.value == FORWARD_MSG_TYPE.MERGED) {
     submitForwardMerged();
   } else {
     submitForwardOneByOne();
   }
   emit('submitForwardComplete')
 };
+const submitForwardMultiOneByOne = async () => {
+  props.forwardMsgList.forEach(item=>{
+  if(item.isMerged){
+      sendForwardMerged(item.data);
+   }else{
+      sendForwardOneByOne(item.data);
+   }
+  })
+  sendLeaveMessage()
+  cancle(); 
+  chatStore.setMultiSelect(false);
+  ElMessage({
+    type: "success",
+    message: getI18nPath("forwardSuccess"),
+  });
+};
+
 const submitForwardOneByOne = async () => {
+  sendForwardOneByOne(props.forwardMsgList);
+  sendLeaveMessage()
+  cancle(); 
+  chatStore.setMultiSelect(false);
+  ElMessage({
+    type: "success",
+    message: getI18nPath("forwardSuccess"),
+  });
+};
+
+const submitForwardMerged = async () => {
+  sendForwardMerged(props.forwardMsgList);
+  sendLeaveMessage()
+  cancle();
+  chatStore.setMultiSelect(false);
+  ElMessage({
+    type: "success",
+    message: getI18nPath("forwardSuccess"),
+  });
+};
+
+const sendForwardOneByOne = async (propsData) => {
   const messageManager = new MessageManager();
   
   //获取转发消息
   const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
   // 使用独立副本，避免修改 props - 先转为纯对象再复制
-  const messageList = props.forwardMsgList.map(msg => {
+  const messageList = propsData.map(msg => {
     // 将 Proxy 对象转为纯对象
     const plainMsg = JSON.parse(JSON.stringify(msg));
     // 手动恢复 thumbnailImagesPreview（因为它可能在序列化时丢失）
@@ -1664,7 +1705,6 @@ const submitForwardOneByOne = async () => {
         data.msgType = 0;
       }
       
-      
       const message = messageManager.getMessage(data);
       sendForwardMessage.messageList[i].push(message);
     });
@@ -1672,44 +1712,12 @@ const submitForwardOneByOne = async () => {
   
   //发送消息（逐条转发）
   messageManager.sendMessage(sendForwardMessage);
-
-  // 单独发送留言为普通文本，避免走30通道导致回执不匹配
-  const trimmedLeaveMessage = (leaveMessage && leaveMessage.value)
-    ? normalizeBlank(leaveMessage.value)
-    : "";
-  if (trimmedLeaveMessage) {
-    const leaveMsgManager = new MessageManager();
-    // 为每个目标单独发送一条文本消息（0）
-    selectList.value.forEach((ele) => {
-      const data = {
-        msgType: MESSAGE_TYPE.TEXT,
-        msgContent: trimmedLeaveMessage,
-      };
-      if (ele.markName || ele.userNick) {
-        data.chartType = 0;
-        data.targetID = ele.userId;
-      } else if (ele.groupName) {
-        data.chartType = 1;
-        data.targetID = ele.id;
-      }
-      const textMsg = leaveMsgManager.getMessage(data);
-      leaveMsgManager.sendMessage(textMsg);
-    });
-  }
-  // 清空留言
-  leaveMessage.value = "";
-  cancle(); // 暂时注释，方便查看日志
-  chatStore.setMultiSelect(false);
-  ElMessage({
-    type: "success",
-    message: getI18nPath("forwardSuccess"),
-  });
 };
 
-const submitForwardMerged = async () => {
+const sendForwardMerged = async (propsData) => {
   const messageManager = new MessageManager();
   const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
-  const messageList = props.forwardMsgList.sort(
+  const messageList = propsData.sort(
     (a, b) => a.msgTime - b.msgTime
   );
   messageList.forEach((item) => {
@@ -1738,45 +1746,34 @@ const submitForwardMerged = async () => {
   sendForwardMessage.userList = userList;
   sendForwardMessage.forwardMsgType = FORWARD_MSG_TYPE.MERGED;
   messageManager.sendMessage(JSON.parse(JSON.stringify(sendForwardMessage)));
-  // 单独发送留言
+};
+
+const sendLeaveMessage = async () => {
+  // 单独发送留言为普通文本，避免走30通道导致回执不匹配
   const trimmedLeaveMessage = (leaveMessage && leaveMessage.value)
     ? normalizeBlank(leaveMessage.value)
     : "";
   if (trimmedLeaveMessage) {
-    //  单独发送
-    const messageManager = new MessageManager();
-    //获取转发消息
-    const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
-    // 获取转发消息的类型和内容
-    sendForwardMessage.messageList.push([]);
-    selectList.value.forEach((ele, index) => {
-      // 判断是群还是好友聊天
+    const leaveMsgManager = new MessageManager();
+    // 为每个目标单独发送一条文本消息（0）
+    selectList.value.forEach((ele) => {
       const data = {
-        msgType: 0,
+        msgType: MESSAGE_TYPE.TEXT,
         msgContent: trimmedLeaveMessage,
       };
       if (ele.markName || ele.userNick) {
-        // 好友聊天
         data.chartType = 0;
         data.targetID = ele.userId;
       } else if (ele.groupName) {
-        // 群聊
         data.chartType = 1;
         data.targetID = ele.id;
       }
-      const message = messageManager.getMessage(data);
-      sendForwardMessage.messageList[0].push(message);
+      const textMsg = leaveMsgManager.getMessage(data);
+      leaveMsgManager.sendMessage(textMsg);
     });
-    messageManager.sendMessage(sendForwardMessage);
   }
   // 清空留言
   leaveMessage.value = "";
-  cancle();
-  chatStore.setMultiSelect(false);
-  ElMessage({
-    type: "success",
-    message: getI18nPath("forwardSuccess"),
-  });
 };
 // 转发消息类型
 const forwardMsgType = computed(() => {

@@ -549,6 +549,12 @@ export default {
           communityManagement: "Управление сообществом",
           personalCenter: "Личный центр"
         },
+        collectWindow: {
+          sendCollectTo: "Отправить коллекцию",
+          cancel: "Отмена",
+          send: "Отправить",
+          selectedCount: "Выбрано: {count}"
+        },
         editor: {
           //发送框
           uploadImageFailTips: "Не удалось загрузить изображение",
@@ -1067,12 +1073,16 @@ export default {
             collectFileSum: "Использовано",
             notSupport: "Не поддерживается",
             syncing: "Содержимое синхронизируется",
+            openFailed: "Не удалось открыть",
+            maxSelectCount: "Превышено максимальное количество 99 элементов",
           },
           collectCard: {
             unknownUser: "Неизвестный пользователь",
           },
           CollectionContextMenu: {
+            open: "Открыть",
             forward: "Переслать",
+            multiSelect: "Множественный выбор",
             delete: " Удалить",
             deleteTips: "Подтвердить удаление этого избранного?",
             cancel: "Отмена",
@@ -1621,7 +1631,8 @@ export default {
           chatMessages: "История чата {friendName} с {userName}",
           groupChatMessages: "История чата группы",
           collectFailed: "Не удалось добавить в избранное",
-          voiceCall: "Голосовой звонок"
+          voiceCall: "Голосовой звонок",
+          selectAtLeastOne: "Пожалуйста, выберите хотя бы одну коллекцию",
         },
       },
       utils: {

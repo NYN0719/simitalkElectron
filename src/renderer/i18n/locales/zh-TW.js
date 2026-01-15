@@ -549,6 +549,12 @@ export default {
           communityManagement: "社群管理",
           personalCenter: "個人中心"
         },
+        collectWindow: {
+          sendCollectTo: "發送收藏給",
+          cancel: "取消",
+          send: "發送",
+          selectedCount: "已選{count}條"
+        },
         editor: {
           //發送框
           uploadImageFailTips: "圖片上傳失敗",
@@ -1044,12 +1050,16 @@ export default {
             collectFileSum: '已用',
             notSupport: '暫不支持該類型',
             syncing: '內容同步中',
+            openFailed: '打開失敗',
+            maxSelectCount: '超出最大選中數量99條',
           },
           collectCard: {
             unknownUser: "未知用戶",
           },
           CollectionContextMenu: {
+            open: "打開",
             forward: "轉發",
+            multiSelect: "多選",
             delete: " 刪除",
             deleteTips: "確定要刪除這條收藏嗎？",
             cancel: "取消",
@@ -1629,7 +1639,8 @@ export default {
           chatMessages: '{friendName}與{userName}的聊天記錄',
           groupChatMessages: '群聊的聊天記錄',
           collectFailed: "收藏失敗",
-          voiceCall: "語音通話"
+          voiceCall: "語音通話",
+          selectAtLeastOne: "請至少選擇一條收藏",
         },
       },
       utils: {

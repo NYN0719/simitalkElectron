@@ -547,6 +547,12 @@ export default {
           communityManagement: "Community Management",
           personalCenter: "Personal Center"
         },
+        collectWindow: {
+          sendCollectTo: "Send collection to",
+          cancel: "Cancel",
+          send: "Send",
+          selectedCount: "{count} selected"
+        },
         editor: {
           //Send box
           uploadImageFailTips: "Image upload failed",
@@ -1060,12 +1066,16 @@ export default {
             collectFileSum: "Used",
             notSupport: "Not supported",
             syncing: "Content syncing",
+            openFailed: "Open failed",
+            maxSelectCount: "Maximum selection of 99 items exceeded",
           },
           collectCard: {
             unknownUser: "Unknown user",
           },
           CollectionContextMenu: {
+            open: "Open",
             forward: "Forward",
+            multiSelect: "Multi-select",
             delete: " Delete",
             deleteTips: "Are you sure you want to delete this collection?",
             cancel: "Cancel",
@@ -1701,6 +1711,7 @@ export default {
           groupChatMessages: "Group chat history",
           collectFailed: "Collection failed",
           voiceCall: "Voice call record",
+          selectAtLeastOne: "Please select at least one collection",
         },
       },
       utils: {

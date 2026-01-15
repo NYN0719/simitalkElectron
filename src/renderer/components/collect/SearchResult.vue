@@ -29,29 +29,40 @@
       <div v-else class="result-list" ref="searchResultsRef">
         <div 
           v-for="item in filteredResults" 
-          :key="item.id" 
-          @click="handleItemClick(item)"
-          @contextmenu="handleContextMenu($event, item)"
+          :key="item.id"
+          class="search-result-item-container"
+          @click="handleSelectItemClick($event, item)"
         >
+          <div class="item-checkbox-container">
+            <el-checkbox v-show="props.multiSelectShow" v-model="item.isSelected" class="item-checkbox"></el-checkbox>
+          </div>
+          <div 
+            class="search-result-item-content"
+            @contextmenu="handleContextMenu($event, item)"
+          >
           <!-- 图片与视频 -->
           <ImageItem
             v-if="item.fileType === '6'"
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
           />
           <VideoItem
             v-else-if="item.fileType === '12'"
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
           />
 
           <!-- 文件 -->
           <FileItem
             v-else-if="item.fileType === '7'"
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
           />
 
           <!-- 链接 -->
           <LinkItem
             v-else-if="item.fileType === '8'"
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
             @click="handleCardClick(item)"
           />
@@ -59,19 +70,22 @@
           <!-- 聊天记录 -->
           <ChatItem
             v-else-if="item.fileType === '9' || item.fileType === '10'"
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
           />
           <!-- 语音 -->
           <VoiceItem
             v-else-if="item.fileType === '13'"
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
           />
           <!-- 其他类型，使用文件组件 -->
           <FileItem
             v-else
+            :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
           />
-          
+          </div>
         </div>
       </div>
     </div>
@@ -79,12 +93,13 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick, onMounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, provide } from 'vue'
 import { ElEmpty } from 'element-plus'
 import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem } from './MessageTypes'
 import { formatDay } from '@/common/utils/time'
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
 const props = defineProps({
   searchKeyword: {
     type: String,
@@ -97,13 +112,43 @@ const props = defineProps({
   loading: {
     type: Boolean,
     default: false
+  },
+  multiSelectShow: {
+    type: Boolean,
+    default: false
+  },
+  selectedIds: {
+    type: Set,
+    default: () => new Set()
+  },
+  maxSelectCount: {
+    type: Number,
+    default: 99
+  },
+  source: {
+    type: String,
+    default: 'collect'
   }
 })
 
-const emit = defineEmits(['item-click','contextmenu'])
+const emit = defineEmits(['item-click', 'contextmenu', 'select-item'])
+
+// 提供 multiSelectShow 给子组件
+// provide('multiSelectShow', computed(() => props.multiSelectShow))
+// provide('source', computed(() => props.source))
 
 const activeFilter = ref('all')
 const searchResultsRef = ref(null)
+
+// 搜索结果组件 ref 管理
+const searchItemRefs = ref(new Map())
+const setSearchItemRef = (el, id) => {
+  if (el) {
+    searchItemRefs.value.set(id, el)
+  } else {
+    searchItemRefs.value.delete(id)
+  }
+}
 
 // 设置筛选器
 const setActiveFilter = (filter) => {
@@ -290,10 +335,24 @@ const escapeRegExp = (string) => {
 const handleCardClick = (item) => {
   emit('item-click', item)
 }
-
 // 处理项目点击
 const handleItemClick = (item) => {
+  // 如果处于多选状态，不触发点击事件
+  if (props.multiSelectShow) {
+    return
+  }
   emit('item-click', item)
+}
+
+// 处理选择项目点击（包含多选逻辑）
+const handleSelectItemClick = (event, item) => {
+  if (props.multiSelectShow) {
+    // 多选模式，触发选择事件
+    emit('select-item', event, item)
+  } else {
+    // 普通模式，触发点击事件
+    handleItemClick(item)
+  }
 }
 
 // 监听搜索关键词和结果变化，重新应用高亮
@@ -312,6 +371,11 @@ const handleContextMenu = (event, item) => {
 onMounted(() => {
   applyHighlight()
 })
+
+// 暴露给父组件
+defineExpose({
+  searchItemRefs
+})
 </script>
 
 <style lang="less" scoped>
@@ -320,10 +384,12 @@ onMounted(() => {
 }
 .search-result {
   width: 100%;
-  height: 100%;
+  // height: 100%;
   background-color: #EDEDED;
   display: flex;
   flex-direction: column;
+  flex:1;
+  overflow: auto
 }
 
 .search-header {
@@ -384,7 +450,7 @@ onMounted(() => {
 
 .search-results {
   flex: 1;
-  padding: 16px 50px;
+  padding: 16px 0px;
   overflow-y: auto;
   background-color: #EDEDED;
   margin-right: 10px;
@@ -399,6 +465,37 @@ onMounted(() => {
     display: flex;
     flex-direction: column;
     gap: 16px;
+    
+    .search-result-item-container {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    
+    .item-checkbox-container {
+      width: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      :deep(.el-checkbox__inner) {
+        width: 20px;
+        height: 20px;
+        border-radius: 20px;
+        // 取消原本动画
+        transition: all 0s;
+        border: 1px solid #b0b0b0;
+        &::after {
+          // 取消原本动画
+          transition: all 0s;
+        }
+      }
+    }
+    
+    .search-result-item-content {
+      flex: 1;
+      min-width: 0;
+    }
+    
     .result-item {
       background-color: #ffffff;
       border-radius: 8px;

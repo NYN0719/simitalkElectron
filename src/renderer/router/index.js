@@ -148,6 +148,13 @@ const routes = [
 		component: CommunityList,
 		exact: true
 	},
+	// 收藏窗口路由
+	{
+		path: '/collect',
+		name: 'Collect',
+		component: () => import('@/views/collectWindow.vue'),
+		exact: true
+	},
 ]
 
 const router = createRouter({

@@ -31,15 +31,22 @@ const handleClick = () => {
   if (multiSelectShow.value) {
     return;
   }
+  openCollectItem();
+};
 
+const openCollectItem = () => {
   window.open(props.item.oriFileUrl, "_blank");
 };
+
 const logo = ref(defaultLogo);
 const handleLogoError = () => {
   logo.value = defaultLogo;
 };
 onMounted(() => {
   logo.value = props.item.linkIconUrl;
+});
+defineExpose({
+  openCollectItem,
 });
 </script>
 

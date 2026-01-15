@@ -78,11 +78,12 @@ const props = defineProps({
 
 // 接收来自父组件的 multiSelectShow
 const multiSelectShow = inject("multiSelectShow", ref(false));
+const source = inject("source", ref('collect'));
 
 const isHasAndExistLocalFile = ref(true);
 const handleClick = async () => {
   // 如果处于多选状态，直接返回
-  if (multiSelectShow.value) {
+  if (multiSelectShow.value&&source.value==='collect') {
     return;
   }
 
@@ -137,6 +138,9 @@ watch(
 );
 onMounted(() => {
   checkLocalFileExist();
+});
+defineExpose({
+  handleClick,
 });
 </script>
 
