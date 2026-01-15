@@ -1,90 +1,106 @@
 <template>
-  <div class="card-node-display">
-    <div class="card-content">
-      <div class="card-header">
-        <el-icon class="card-icon"><User /></el-icon>
-        <span class="card-title">{{ getI18nPath('userCard') }}</span>
-      </div>
-      <div class="card-info">
-        <img
-          :src="chatItem.userHeadUrl"
-          alt=""
-          class="card-avatar"
-        />
-        <div class="card-details">
-          <div class="card-name">{{ chatItem.userNick }}</div>
-          <div class="card-id">ID: {{ chatItem.userID }}</div>
-        </div>
+  <div class="content-card">
+    <!-- 名片消息 -->
+    <div class="card-info">
+      <img :src="cardData.cardAvatarURL" alt="" class="card-avatar" />
+      <div class="card-info-box">
+        <p class="card-nick">{{ cardData.cardNick }}</p>
+        <p class="card-id">{{ getI18nPath('cid') }}:{{ cardData.cardName }}</p>
       </div>
     </div>
+    <p class="card-text">{{ getI18nPath('userCard') }}</p>
   </div>
 </template>
 
 <script setup>
-import { User } from '@element-plus/icons-vue';
+import { computed } from 'vue';
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
 const props = defineProps({
   chatItem: {
     type: Object,
     required: true
   }
 });
+
+const cardData = computed(() => {
+  if (props.chatItem.msgContent) {
+    try {
+      const content = typeof props.chatItem.msgContent === 'string' 
+        ? JSON.parse(props.chatItem.msgContent) 
+        : props.chatItem.msgContent;
+      return {
+        cardAvatarURL: content.cardAvatarURL || '',
+        cardNick: content.cardNick || '',
+        cardName: content.cardName || ''
+      };
+    } catch {
+      return { cardAvatarURL: '', cardNick: '', cardName: '' };
+    }
+  }
+  return {
+    cardAvatarURL: props.chatItem.cardAvatarURL || '',
+    cardNick: props.chatItem.cardNick || '',
+    cardName: props.chatItem.cardName || ''
+  };
+});
 </script>
 
 <style scoped lang="less">
-.card-node-display {
-  .card-content {
-    padding: 12px;
-    background-color: #f5f5f5;
-    border-radius: 4px;
-    width: fit-content;
-    min-width: 200px;
+.content-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  background: #FFF;
+  padding: 7px 12px;
+  border-radius: 12px;
 
-    .card-header {
-      display: flex;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #e0e0e0;
+  .card-info {
+    display: flex;
+    align-items: center;
 
-      .card-icon {
-        font-size: 16px;
-        color: #666;
-        margin-right: 8px;
-      }
-
-      .card-title {
-        font-size: 14px;
-        color: #333;
-        font-weight: 500;
-      }
+    .card-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
     }
 
-    .card-info {
+    .card-info-box {
+      width: 200px;
+      height: 44px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-left: 10px;
 
-      .card-avatar {
-        width: 40px;
-        height: 40px;
-        border-radius: 4px;
-        margin-right: 12px;
+      .card-nick {
+        font-size: var(--global-font-size);
+        color: #191919;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding-bottom: 2px;
       }
 
-      .card-details {
-        .card-name {
-          font-size: var(--global-font-size);
-          color: #333;
-          margin-bottom: 4px;
-        }
-
-        .card-id {
-          font-size: calc(var(--global-font-size) * 0.75);
-          color: #999;
-        }
+      .card-id {
+        font-size: calc(var(--global-font-size) * 0.75);
+        color: #999;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
     }
+  }
+
+  .card-text {
+    width: 100%;
+    font-size: calc(var(--global-font-size) * 0.875);
+    color: #999;
+    border-top: 1px solid #a0a0a82f;
+    padding-top: 10px;
+    margin-top: 10px;
   }
 }
 </style> 

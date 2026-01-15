@@ -3,7 +3,6 @@
     <!-- 文章消息 -->
     <div
       class="content-article"
-      @click="tostClick"
     >
       <div class="article-info">
         <p class="article-preview">

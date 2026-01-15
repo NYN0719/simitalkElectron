@@ -17,6 +17,7 @@ ipcMain.on("open-history-window", (event, arg) => {
     sessionId = arg.sessionId;
     if(searchWindow){
         searchWindow.webContents.reload();
+        searchWindow.focus();
         return;
     }
 
@@ -46,6 +47,7 @@ ipcMain.on("open-history-window", (event, arg) => {
 
     window.on('ready-to-show', () => {
         window.webContents.send('initData',arg);
+        window.focus();
     })
 
     window.on('closed', () => {
@@ -154,7 +156,12 @@ async function getActiveDays(data) {
             console.error("getActiveDays error:", err);
             return;
         }
-        searchWindow?.webContents.send("active-days", rows.map((item: any) => item.activeDate).sort((a: string, b: string) => a.localeCompare(b)));
+        searchWindow?.webContents.send("active-days", rows.map((item: any) => item.activeDate).sort((a: string | null, b: string | null) => {
+            if (!a && !b) return 0;
+            if (!a) return 1;
+            if (!b) return -1;
+            return a.localeCompare(b);
+        }));
     })
 }
 

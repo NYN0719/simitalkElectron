@@ -43,6 +43,7 @@
                 
                 <el-popover 
                     v-if="tab.key === 'date'" 
+                    ref="calendarPopoverRef"
                     trigger="click"
                     :width="290"
                     :visible="calendarVisible"
@@ -237,6 +238,7 @@ const files = ref([]);
 const links = ref([]);
 const dateList = ref([]);
 const calendarVisible = ref(false);
+const calendarPopoverRef = ref(null);
 const displayDate = ref('');
 const userData = ref([]);
 const fileDownloadProgress = reactive({});
@@ -264,7 +266,26 @@ function getTabs(){
 // 示例数据
 const resultList = ref([]);
 
+// 点击页面其它部分时关闭日历弹窗
+function handleClickOutside(event) {
+    if (!calendarVisible.value) return;
+    
+    // 检查点击是否在日历弹窗内
+    const popoverEl = calendarPopoverRef.value?.$el || calendarPopoverRef.value;
+    const popoverContent = document.querySelector('.el-popover');
+    
+    if (popoverEl && popoverEl.contains && popoverEl.contains(event.target)) {
+        return;
+    }
+    if (popoverContent && popoverContent.contains(event.target)) {
+        return;
+    }
+    
+    calendarVisible.value = false;
+}
+
 onMounted(async () => {
+    document.addEventListener('click', handleClickOutside);
     userInfo.value = await getUserInfo();
 
     ipcRenderer.send("sessionHistory", {
@@ -278,7 +299,7 @@ onMounted(async () => {
     });
 
     ipcRenderer.on("search-result", (e, data) => {
-        // console.log('common-list',data)
+        console.log('common-list',data)
         resultList.value = resultList.value.concat(data);
     });
 
@@ -414,6 +435,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+    document.removeEventListener('click', handleClickOutside);
     ipcRenderer.removeAllListeners("common-download-progress");
     ipcRenderer.removeAllListeners("common-download-complete");
     ipcRenderer.removeAllListeners("common-download-error");
