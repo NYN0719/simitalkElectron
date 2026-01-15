@@ -264,6 +264,8 @@ export default {
             //系统通知
             know: "Понятно",
             forward: "Переслать",
+            copy: "Копировать",
+            copySuccess: "Скопировано успешно",
           },
           chatItemOutLink: {
             unknownReferrer: "Неизвестно",

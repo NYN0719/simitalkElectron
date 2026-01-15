@@ -238,6 +238,7 @@
             <div
               class="forward-msg-list"
               v-if="forwardMsgType == FORWARD_MSG_TYPE.SINGLE"
+              :class="{ 'forward-msg-list-system': forwardMsgList.length == 1 && forwardMsgList[0].msgType == 71 }"
             >
               <div
                 class="forward-msg-item"
@@ -2529,6 +2530,9 @@ watch(recentForwardUsers, () => {
   max-height: 120px;
   // overflow-y: auto; 取消上下滑动，长图也可正常展示。增加了最大高度。
   // margin-bottom: 10px;
+  &.forward-msg-list-system {
+    max-height: 200px;
+  }
 }
 
 .messageInput {
@@ -2879,7 +2883,7 @@ background-color: rgba(0, 0, 0, 0.8) !important;
     position: relative;
     border-radius: 8px;
     overflow: hidden;
-    height: 40px;
+    height: 100px;
     width: 100%;
     
     img {
