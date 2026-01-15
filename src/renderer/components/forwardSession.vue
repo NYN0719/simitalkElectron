@@ -1672,10 +1672,7 @@ const submitForwardMultiOneByOne = async () => {
   sendLeaveMessage()
   cancle(); 
   chatStore.setMultiSelect(false);
-  ElMessage({
-    type: "success",
-    message: getI18nPath("forwardSuccess"),
-  });
+  createMessage(getI18nPath("forwardSuccess"))
 };
 
 const submitForwardOneByOne = async () => {
@@ -1683,10 +1680,7 @@ const submitForwardOneByOne = async () => {
   sendLeaveMessage()
   cancle(); 
   chatStore.setMultiSelect(false);
-  ElMessage({
-    type: "success",
-    message: getI18nPath("forwardSuccess"),
-  });
+  createMessage(getI18nPath("forwardSuccess"))
 };
 
 const submitForwardMerged = async () => {
@@ -1694,10 +1688,7 @@ const submitForwardMerged = async () => {
   sendLeaveMessage()
   cancle();
   chatStore.setMultiSelect(false);
-  ElMessage({
-    type: "success",
-    message: getI18nPath("forwardSuccess"),
-  });
+  createMessage(getI18nPath("forwardSuccess"))
 };
 
 const sendForwardOneByOne = async (propsData) => {
