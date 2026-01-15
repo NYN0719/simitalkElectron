@@ -1,12 +1,13 @@
 import axios from "axios";
 import WebSocket from 'ws';
 import fs from 'fs';
+import os from 'os';
 import { getHeader } from './utils';
 import { useAsyncData } from './http';
 import FileDownloader from "./file/commonFileSliceDown";
 import CommonFileSliceUploader from "./file/commonFileSliceUp";
 
-const filePath = `/Users/yuehui/Downloads/netWorkTest.json`;
+const filePath = `${os.homedir()}/Downloads/netWorkTest.json`;
 const data = {
   "online-upload": [],
   "test-upload": [],
