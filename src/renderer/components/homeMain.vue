@@ -650,6 +650,7 @@ const handleOverlayClick = (event) => {
 const changeGroupUserSetting = (num) => {
   // if (nowSession.value.thirdType == 0) {
   // 私聊
+  const updatedSession = { ...nowSession.value };
   if (num == 1) {
     // 置顶聊天
     const changedIsTop = nowSession.value.isTop === 1 ? 0 : 1;
@@ -659,6 +660,7 @@ const changeGroupUserSetting = (num) => {
       { isTop: changedIsTop }
     );
     updateSessionStatus({ ...nowSession.value }, { isTop: changedIsTop });
+    updatedSession.isTop = changedIsTop;
   } else {
     // 消息免打扰
     const changed = nowSession.value.disturbSetting === 1 ? 0 : 1;
@@ -668,7 +670,11 @@ const changeGroupUserSetting = (num) => {
       { disturbSetting: changed }
     );
     updateSessionStatus({ ...nowSession.value }, { disturbSetting: changed });
+    updatedSession.disturbSetting = changed;
   }
+
+  // 本地立即同步当前会话状态，避免 UI 不更新
+  chatStore.setNowSession(updatedSession);
 
   nowSession.value.unreadNum = 0;
   changeSessionTableDist(nowSession.value);
