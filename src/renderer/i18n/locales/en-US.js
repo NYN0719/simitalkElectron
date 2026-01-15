@@ -783,6 +783,12 @@ export default {
             loading: "Loading",
             simi: "SimiTalk",
             seeLog: "View log",
+            accountFrozenTitle: "Account temporarily suspended",
+            accountFrozenDescPrefix: "Reported by users and confirmed by the platform,",
+            accountFrozenDescHighlight: "suspected fraud",
+            accountFrozenDescSuffix: ", login has been restricted. If you disagree, please",
+            accountFrozenContact: "contact us",
+            accountFrozenConfirm: "Got it",
           },
         },
         

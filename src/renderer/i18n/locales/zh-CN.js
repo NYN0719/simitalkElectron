@@ -766,6 +766,12 @@ export default {
             loading: "加载中",
             simi: "私米",
             seeLog: "查看日志",
+            accountFrozenTitle: '檢測到帳號被臨時封禁',
+            accountFrozenDescPrefix: '由於用戶投訴並經平台審核確認，',
+            accountFrozenDescHighlight: '涉嫌詐騙欺詐',
+            accountFrozenDescSuffix: '，已被限制登錄，如有異議可',
+            accountFrozenContact: '聯繫我們',
+            accountFrozenConfirm: '我知道了'
           },
         },
         searchWindow: {

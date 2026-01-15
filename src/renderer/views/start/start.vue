@@ -82,6 +82,9 @@ const loginPassword = ref("");
 const loading = ref(false);
 // 手机未注册弹窗是否展示
 const dialogVisible = ref(false);
+// 账号被封禁弹窗
+const accountFrozenVisible = ref(false);
+const frozenMessageOverride = ref("");
 let schemaPopoverData = reactive({
   default: "86",
   defaultVisible: false,
@@ -185,7 +188,12 @@ const onLogin = async () => {
       localStorage.setItem("phoneNumber", loginUsername.value);
       localStorage.setItem("countryCode", schemaPopoverData.default);
       loading.value = false;
-    } else {
+    } else if (loginObj.resultNewCode === "ER531") {
+      // 账号被临时封禁，展示自定义弹窗
+      frozenMessageOverride.value = loginObj.resultDesc || "";
+      accountFrozenVisible.value = true;
+      loading.value = false;
+    }else {
       const { resultCode, resultDesc } = loginObj
       $message.error(code2Translate(resultCode,resultDesc));
       loading.value = false;
@@ -449,7 +457,9 @@ const showPassword = ref(false);
 const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value;
 };
-
+const goSimiTalkTop = () => {
+  window.open('https://www.simitalk.top','_blank')
+};
 getVersion();
 </script>
 <template>
@@ -654,6 +664,32 @@ getVersion();
           <el-button type="primary" @click="popupData.callback">
             {{ popupData.confirmText }}
           </el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      v-model="accountFrozenVisible"
+      custom-class="frozen-dialog"
+      show-close="false"
+      :close-on-click-modal="false"
+      center
+    >
+      <div class="frozen-content">
+        <div class="frozen-icon" aria-hidden="true">
+          <img src="@/assets/images/startJg.png" alt="" />
+        </div>
+        <div class="frozen-title">{{ getI18nPath('accountFrozenTitle') }}</div>
+        <div class="frozen-desc">
+            {{ getI18nPath('accountFrozenDescPrefix') }}
+            <span class="highlight">{{ getI18nPath('accountFrozenDescHighlight') }}</span>
+            {{ getI18nPath('accountFrozenDescSuffix') }}
+            <span class="contactUs" @click="goSimiTalkTop">{{ getI18nPath('accountFrozenContact') }}</span>
+        </div>
+      </div>
+      <template #footer>
+        <div class="dialog-footer" style="text-align: center">
+          <el-button class="frozen-btn" type="primary" @click="accountFrozenVisible = false">{{ getI18nPath('accountFrozenConfirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -984,5 +1020,51 @@ input[type="number"] {
       color: #3d8af5;
     }
   }
+}
+
+/* Account frozen dialog styles */
+.frozen-dialog .el-dialog__header {
+  display: none;
+}
+.frozen-dialog .el-dialog__body {
+  padding: 24px 32px !important;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(61,138,245,0.15);
+  text-align: center;
+
+}
+.frozen-content {
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+.frozen-icon {
+  margin: 8px auto 12px;
+}
+.frozen-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 8px;
+}
+.frozen-desc {
+  color: #000;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.frozen-desc .highlight { color: #ff4d4f; font-weight: 700;cursor: pointer; }
+.frozen-btn {
+  background: #3d8af5;
+  border-radius: 24px;
+  padding: 8px 36px;
+  color: #fff;
+}
+.contactUs{
+  color: #3d8af5;
+  cursor: pointer;
 }
 </style>
