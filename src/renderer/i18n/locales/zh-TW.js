@@ -715,6 +715,7 @@ export default {
           refuseTips:'是否拒绝该用户？',
           tips:'提示',
           cancel: "取消",
+          getUserInfoFail: "獲取用戶信息失敗",
         },
         groupFileList: {
           //群組文件

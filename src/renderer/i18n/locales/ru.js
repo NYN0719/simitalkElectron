@@ -715,7 +715,8 @@ export default {
           refuseTips:'Вы хотите отклонить этого пользователя?',
           tips:'Подсказка',
           cancel: "Отмена",
-        },
+          getUserInfoFail:'Не удалось получить информацию о пользователе',
+        },  
         groupFileList: {
           //群文件
           noDownFileList: "Пока нет загруженных файлов",

@@ -717,6 +717,7 @@ export default {
           refuseTips:'Do you want to refuse this user?',
           tips:'Tips',
           cancel: "Cancel",
+          getUserInfoFail:'Failed to get user information',
         },
         groupFileList: {
           //Group files
