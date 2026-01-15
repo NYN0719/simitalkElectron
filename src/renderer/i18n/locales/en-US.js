@@ -267,6 +267,8 @@ export default {
             //System notice
             know: "Got it",
             forward: "Forward",
+            copy: "Copy",
+            copySuccess: "Copy successful",
           },
           chatItemOutLink: {
             unknownReferrer: "Unknown",

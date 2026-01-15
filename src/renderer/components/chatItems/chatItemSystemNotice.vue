@@ -35,6 +35,7 @@
         >
             <ul>
                 <li @click="forwardText">{{ getI18nPath('forward') }}</li>
+                <li @click="copyText">{{ getI18nPath('copy') }}</li>
             </ul>
         </div>
     </div>
@@ -46,6 +47,7 @@ import { formatTimestamp } from '@/common/utils';
 import { useChatStore } from "@/store/pinia";
 import useI18nPath from "@/hook/useI18n";
 import { MESSAGE_TYPE } from '@/constants/index';
+import { createMessage } from "@/common/plugins/globalMessage";
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
@@ -160,7 +162,7 @@ const hideContextMenu = () => {
 const forwardText = () => {
     let forwardMsg;
     
-    if (currentContextType.value === 'images' || currentContextType.value === 'video') {
+    if (true ||currentContextType.value === 'images' || currentContextType.value === 'video') {
         // 图片或视频区域转发：转发完整的系统通知数据
         const forwardData = {
             images: msgContent.value.images || [],
@@ -204,6 +206,26 @@ const forwardText = () => {
     
     // 调用 store 的转发功能
     chatStore.setForwardMsgList([forwardMsg], 'single');
+    
+    hideContextMenu();
+};
+
+const copyText = () => {
+    let textContent = '';
+    if (currentContextType.value === 'title') {
+        textContent = msgContent.value.title || '';
+    } else if (currentContextType.value === 'mainBody') {
+        textContent = msgContent.value.mainBody || '';
+    }
+    
+    if (!textContent) {
+        hideContextMenu();
+        return;
+    }
+    
+    navigator.clipboard.writeText(textContent).then(() => {
+        createMessage(getI18nPath('copySuccess'));
+    });
     
     hideContextMenu();
 };

@@ -264,6 +264,8 @@ export default {
             //系统通知
             know: "知道了",
             forward: "转发",
+            copy: "复制",
+            copySuccess: "复制成功",
           },
           chatItemOutLink: {
             unknownReferrer: "未知来源",
