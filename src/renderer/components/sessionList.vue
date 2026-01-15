@@ -117,14 +117,10 @@ const selectSession = async (items) => {
       clearSessionCount: true,
     });
     chatStore.clearUnreadInfo(chatStore.nowSession.thirdID);
-  }else{
-    chatStore.setNowSession(items)
   }
   if(chatStore.nowSession.thirdID == items.thirdID){
     chatStore.setNowSession({})
     chatStore.setLastSelectedThirdID(null);
-  }else{
-    chatStore.setNowSession(items)
   }
   if(items.isTop){
       if(items.unreadNum>0) currSessionPos.value = "topUnreadList";
@@ -145,7 +141,6 @@ const selectSession = async (items) => {
     return;
   }
   _stat.push("changeSession",`${items.thirdType==1?'group':'friend'}_${items.thirdID}`);
-  // 更新会话状态（不需要再次调用 setNowSession，上面已经调用过了）
   chatStore.setNowSession(items)
   // console.log('切换',Date.now())
   chatStore.getChaList({

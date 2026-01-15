@@ -57,6 +57,21 @@ ipcMain.on("open-history-window", (event, arg) => {
     searchWindow = window;
 });
 
+// 查询历史窗口状态，供渲染进程决定是否需要重新打开
+ipcMain.handle('history-window-status', () => ({
+    open: !!searchWindow,
+    sessionId,
+    focused: searchWindow?.isFocused() ?? false,
+}));
+
+// 聚焦已存在的历史窗口
+ipcMain.on('focus-history-window', () => {
+    if (searchWindow) {
+        searchWindow.show();
+        searchWindow.focus();
+    }
+});
+
 ipcMain.on("sessionHistory", (event, arg) => {
     switch (arg.method) {
         case "getSessionInfo":
