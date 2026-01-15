@@ -146,6 +146,7 @@ const selectSession = async (items) => {
   }
   _stat.push("changeSession",`${items.thirdType==1?'group':'friend'}_${items.thirdID}`);
   // 更新会话状态（不需要再次调用 setNowSession，上面已经调用过了）
+  chatStore.setNowSession(items)
   // console.log('切换',Date.now())
   chatStore.getChaList({
       thirdID: items.thirdID, 
