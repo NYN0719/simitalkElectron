@@ -374,9 +374,18 @@ ipcMain.on('trigger-paste', () => {
 })
 
 ipcMain.on("notifyMainWindow", (e, data) => {
-  if (!data.method) return;
+  if (!data?.method) return;
+  if (!myWindow || myWindow.isDestroyed()) {
+    console.warn("notifyMainWindow: main window not available");
+    return;
+  }
+
   notifyRenderer(data.method, data.data || {});
+
   if (data.focus) {
+    if (!myWindow.isVisible()) {
+      myWindow.show();
+    }
     if (myWindow.isMinimized()) {
       myWindow.restore();
     }
