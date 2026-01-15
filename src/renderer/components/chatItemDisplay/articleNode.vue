@@ -40,7 +40,7 @@ const props = defineProps({
 const articleImage = computed(() => {
   // 优先使用 chatItem 上的 thumbnailImagesPreview（从数据库读取的）
   if (props.chatItem.thumbnailImagesPreview && props.chatItem.thumbnailImagesPreview.length > 0) {
-    return props.chatItem.thumbnailImagesPreview[0];
+    return typeof props.chatItem.thumbnailImagesPreview === 'string' ? JSON.parse(props.chatItem.thumbnailImagesPreview)[0] : props.chatItem.thumbnailImagesPreview[0];
   }
   
   // 其次使用 msgContent 中解析出的 thumbnailImagesPreview
