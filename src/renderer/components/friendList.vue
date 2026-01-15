@@ -2006,7 +2006,7 @@ onUnmounted(() => {
   .new-friend-item {
     display: flex;
     align-items: center;
-    padding: 8px 10px;
+    padding: 8px 10px 8px 15px;
     cursor: pointer;
     transition: background-color 0.2s;
     
