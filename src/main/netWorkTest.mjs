@@ -104,7 +104,7 @@ async function netWorkTest(API_TEST_URL, WS_TEST_URL, type) {
 
 
 function testWebSocket(WS_TEST_URL) {
-
+  console.log("开始测试WS连接", WS_TEST_URL);
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(WS_TEST_URL, {
       headers: getHeader({}),
