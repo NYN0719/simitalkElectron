@@ -232,6 +232,7 @@ const convertMessageToForwardFormat = async (msg) => {
           picSuffix: msg.picSuffix || "",
         };
       }
+     
       const result = await window.api.checkFileExists(msg.localUrl);
       if (result && result.exists){
         forwardMsg.localUrl = msg.localUrl 
@@ -244,8 +245,8 @@ const convertMessageToForwardFormat = async (msg) => {
         picSuffix: imageData.picSuffix || msg.picSuffix || "",
         thumbWidth: imageData.thumbWidth || imageData.width || 200,
         thumbHeight: imageData.thumbHeight || imageData.height || 200,
-        thumbURL: imageData.thumbURL || imageData.fileReduceUrl|| imageData.originalURL || imageData.imageUrl || "",
-        picOriginalURL: imageData.picOriginalURL || imageData.imageUrl || imageData.originalURL || "",
+        thumbURL: imageData.thumbURL || imageData.originalURL || imageData.imageUrl || imageData.image || "",
+        picOriginalURL: imageData.picOriginalURL || imageData.imageUrl || imageData.originalURL || imageData.image || "",
       });
       break;
     case MESSAGE_TYPE.FILE: // 文件

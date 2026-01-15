@@ -151,6 +151,10 @@ ipcRenderer.on('pushDataChat', async (event, data) => {
     
     // 先添加消息（群聊确认通过的消息）到聊天列表
     chatStore.pushDataChat(data);
+    console.log(data);
+    if(data.msgData.senderID === chatStore.userInfo.id && data.msgData.msgType === MESSAGE_TYPE.GROUPTRANSFER){
+        chatStore.hideGroupInviteBanner(data.thirdID);
+    }
     
     if(data.msgData.msgType === MESSAGE_TYPE.EXITGROUP ||
          data.msgData.msgType === MESSAGE_TYPE.ADDGROUP ||
