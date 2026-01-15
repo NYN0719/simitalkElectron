@@ -49,6 +49,8 @@ import {
 } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import eventBus from "../hook/eventBus.js";
 import { createMessage } from "@/common/plugins/globalMessage";
+import { PIN_MESSAGE_CONFIG, isSuccessCode } from "@/constants";
+import { formatPinnedMessageContent } from "@/utils/pinnedMessageFormatter";
 import {
   updateSessionobj,
   deleteSessionHistory,
@@ -67,6 +69,51 @@ const nowSession = computed(() => chatStore.nowSession);
 const nowGroup = computed(() => chatStore.nowGroup);
 
 const chatHistoryloading = ref(false);
+
+// 获取置顶消息发送者的用户名
+const getPinnedMessageUserName = async (targetUserId) => {
+  if (!targetUserId || !nowSession.value.thirdID) return '';
+  
+  try {
+    // 从群成员列表中查找用户
+    const groupUsers = await ipcRenderer.invoke(
+      "getGroupAllUsersByGroupId",
+      nowSession.value.thirdID
+    );
+    
+    const user = groupUsers?.find(u => u.userId === targetUserId);
+    if (user) {
+      // 优先显示备注名，其次是昵称
+      return user.userMarkName || user.userNick || '';
+    }
+    
+    return '';
+  } catch (error) {
+    console.error('获取置顶消息用户名失败:', error);
+    return '';
+  }
+};
+
+// 格式化置顶消息显示（包含用户名）
+const formatPinnedMessageDisplay = (item) => {
+  if (!item) return '';
+  
+  const content = formatPinnedMessageContent(item.messageContent);
+  
+  // 如果有用户名缓存，直接使用
+  if (item._userName) {
+    return `${item._userName}：${content}`;
+  }
+  
+  // 异步获取用户名并缓存
+  getPinnedMessageUserName(item.targetUserId).then(userName => {
+    if (userName) {
+      item._userName = userName;
+    }
+  });
+  
+  return content;
+};
 
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
@@ -1758,6 +1805,85 @@ const openHistory = () => {
     thirdType: nowSession.value.thirdType,
   });
 };
+const locateMsg = (msgId) => {
+  // 先检查消息是否已经在当前聊天列表中
+  const loadedMsg = chatStore.chatList.find((item) => item.clientMsgID === msgId);
+  
+  if (loadedMsg) {
+    // 消息已加载，直接定位，避免重新加载导致闪烁
+    chatStore.locateClientMsgId = msgId;
+  } else {
+    // 消息未加载，需要重新加载聊天记录
+    chatStore.changeNowSession({
+      thirdID: nowSession.value.thirdID,
+      chartType: nowSession.value.thirdType,
+      sessionPic: nowSession.value.sessionPic,
+      sessionName: nowSession.value.sessionName,
+      locateMsgId: msgId,
+    });
+  }
+};
+
+// ========== 置顶消息相关 ==========
+
+// Loading 状态
+const isRemovingPin = ref(false);
+
+// 移除置顶消息
+const removePinnedMessage = async (event, item) => {
+  // 阻止事件冒泡，避免触发 locateMsg
+  event.stopPropagation();
+  
+  if (isRemovingPin.value) return; // 防止重复点击
+  
+  try {
+    // 显示确认对话框
+    await ElMessageBox.confirm('确定要移除这条消息的置顶吗？', '确认移除置顶', {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning',
+      center: true,
+      customClass: 'group-name-confirm-dialogFriendList',
+      lockScroll: false,
+      modal: true,
+      distinguishCancelAndClose: true,
+      dangerouslyUseHTMLString: false,
+      showClose: false,
+    });
+    
+    isRemovingPin.value = true;
+    
+    // 调用移除置顶接口
+    const res = await useAsyncData("unpinGroupMsg", {
+      groupId: nowSession.value.thirdID,
+      messageId: item.messageId
+    });
+    
+    if (!res) {
+      createMessage('移除置顶失败：接口无响应');
+      return;
+    }
+    
+    if (isSuccessCode(res?.resultCode)) {
+      createMessage('已移除置顶');
+      
+      // 延迟刷新，给服务端一点时间更新数据
+      setTimeout(async () => {
+        await chatStore.refreshPinnedMessages(nowSession.value.thirdID);
+      }, PIN_MESSAGE_CONFIG.REFRESH_DELAY);
+    } else {
+      createMessage(res.resultDesc || '移除置顶失败');
+    }
+  } catch (error) {
+    if (error !== 'cancel' && error !== 'close') {
+      console.error('移除置顶失败:', error);
+      createMessage('移除置顶失败');
+    }
+  } finally {
+    isRemovingPin.value = false;
+  }
+};
+
 </script>
 <template>
   <div class="homemain">
@@ -1882,58 +2008,117 @@ const openHistory = () => {
               />
             </div>
           </div>
-          <div
-            class="group-invite-tips"
-            v-if="chatStore.isGroupInviteBannerVisible(nowSession.thirdID)"
-            @click="handleBannerClick"
-            @touchstart="handleBannerClick"
-            @touchend="handleBannerClick"
-            style="app-region: no-drag"
-            :data-debug="`show: ${chatStore.isGroupInviteBannerVisible(nowSession.thirdID)}, thirdID: ${nowSession.thirdID}`"
-          >
-            <img
-              src="../assets/images/group-invite.png"
-              class="group-invite-icon"
-            />
-            <span>{{ getI18nPath("newInviteGroup") }}</span>
-          </div>
-          <el-tooltip
-            effect="tooltip_customized"
-            placement="bottom"
-            popper-class="sub-poper-class"
-            v-if="nowSession.thirdType === 1 && groupLog?.length > 0"
-          >
-            <div class="notice">
-              <div
-                style="background: #fff"
-                v-for="(item, index) in groupLog"
-                :key="index"
-                v-show="index < 1"
-              >
-                <img src="../assets/images/icon@2x.png" alt="" />
-                <span class="noticeMsg">
-                  {{ item.groupNotice.replace(/\\n/g, "\n") }}</span
-                >
-                <span class="sumNotice"
-                  >{{ getI18nPath("all") }} {{ groupLog.length }}
-                  {{ getI18nPath("number") }}</span
-                >
-              </div>
+          <div class="banner-and-messages-container">
+            <div
+              class="group-invite-tips"
+              v-if="chatStore.isGroupInviteBannerVisible(nowSession.thirdID)"
+              @click="handleBannerClick"
+              @touchstart="handleBannerClick"
+              @touchend="handleBannerClick"
+              style="app-region: no-drag"
+              :data-debug="`show: ${chatStore.isGroupInviteBannerVisible(nowSession.thirdID)}, thirdID: ${nowSession.thirdID}`"
+            >
+              <img
+                src="../assets/images/group-invite.png"
+                class="group-invite-icon"
+              />
+              <span>{{ getI18nPath("newInviteGroup") }}</span>
             </div>
-            <template #content>
-              <div class="notice"  style="margin-bottom: 10px;">
+            <div class="topmessageAndNotice">
+            <el-tooltip
+              effect="tooltip_customized"
+              placement="bottom"
+              popper-class="sub-poper-class"
+              v-if="chatStore.pinnedMessages?.length > 1"
+            >
+              <div class="topmessage">
                 <div
-                  v-for="(item, index) in groupLog"
+                  style="background: #fff"
+                  v-for="(item, index) in chatStore.pinnedMessages"
                   :key="index"
-                  class="tipItem"
-                  @click="announcementClick(2, item)"
+                  v-show="index === chatStore.pinnedMessages.length - 1"
                 >
-                  <img src="../assets/images/icon@2x.png" alt="" />
-                  <span> {{ item.groupNotice.replace(/\\n/g, "\n") }}</span>
+                  <img src="../assets/images/session/icon_message.png" alt="" />
+                  <span>{{ formatPinnedMessageDisplay(item) }}</span>
+                  <span class="pinnedCount">共{{ chatStore.pinnedMessages.length }}条</span>
                 </div>
               </div>
-            </template>
-          </el-tooltip>
+              <template #content>
+                <div class="topmessage topmessageList">
+                  <div 
+                    class="tipItem" 
+                    v-for="(item, index) in [...chatStore.pinnedMessages].reverse()"
+                    :key="item.messageId"
+                    @click="locateMsg(item.messageId)"
+                  >
+                    <img src="../assets/images/session/icon_message.png" alt="" />
+                    <span>{{ formatPinnedMessageDisplay(item) }}</span>
+                    <span 
+                      class="remove" 
+                      @click="removePinnedMessage($event, item)"
+                      v-if="chatStore.hasRevokePermission"
+                    >移除</span>
+                  </div>
+                </div>
+              </template>
+            </el-tooltip>
+            <div class="topmessage" v-else-if="chatStore.pinnedMessages?.length === 1">
+              <div
+                style="background: #fff"
+                v-for="(item, index) in chatStore.pinnedMessages"
+                :key="index"
+                @click="locateMsg(item.messageId)"
+              >
+                <img src="../assets/images/session/icon_message.png" alt="" />
+                <span>{{ formatPinnedMessageDisplay(item) }}</span>
+                <span 
+                  class="remove" 
+                  style="margin-left: auto;  color: #3988ff;" 
+                  @click="removePinnedMessage($event, item)"
+                  v-if="chatStore.hasRevokePermission"
+                >移除</span>
+              </div>
+            </div>
+            <el-tooltip
+              effect="tooltip_customized"
+              placement="bottom"
+              popper-class="sub-poper-class"
+              v-if="nowSession.thirdType === 1 && groupLog?.length > 0"
+            >
+              <div class="notice">
+                <div
+                  style="background: #fff"
+                  v-for="(item, index) in groupLog"
+                  :key="index"
+                  v-show="index < 1"
+                >
+                  <img src="../assets/images/session/icon_notice.png" alt="" />
+                  <span class="noticeMsg">
+                    {{ item.groupNotice.replace(/\\n/g, "\n") }}</span
+                  >
+                  <span class="sumNotice"
+                    >{{ getI18nPath("all") }} {{ groupLog.length }}
+                    {{ getI18nPath("number") }}</span
+                  >
+                </div>
+              </div>
+              <template #content>
+                <div class="notice noticeList" style="margin-bottom: 10px">
+                  <div
+                    v-for="(item, index) in groupLog"
+                    :key="index"
+                    class="tipItem"
+                    @click="announcementClick(2, item)"
+                  >
+                    <img src="../assets/images/icon@2x.png" alt="" />
+                    <span> {{ item.groupNotice.replace(/\\n/g, "\n") }}</span>
+                  </div>
+                </div>
+              </template>
+            </el-tooltip>
+            
+          </div>
+          </div>
         </div>
         <div id="main-chat-contain">
           <ChatWarning
@@ -2618,11 +2803,10 @@ const openHistory = () => {
           font-weight: 400;
           font-size: 13px;
           color: #000000;
-          width: 300px;
-          max-width: 300px;
+          // width: 300px;
+          // max-width: 300px;
           border-radius: 8px;
-          padding: 5px 0px;
-          margin-bottom: 5px;
+          padding: 5px  15px 5px 5px;
           cursor: pointer;
           /* 触摸设备优化 */
           -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
@@ -3005,9 +3189,10 @@ const openHistory = () => {
   }
 }
 
-.notice {
+.notice,.topmessage {
   border-radius: 4px;
-  width: 300px;
+  max-width: 300px;
+  min-width: 180px;
   max-height: 300px;
   overflow-y: auto;
   app-region: no-drag;
@@ -3015,6 +3200,8 @@ const openHistory = () => {
   :deep::-webkit-scrollbar {
     width: 8px; /* 滚动条宽度 */
   }
+  flex-grow: 1;
+
   div {
     display: flex;
     padding: 8px 12px;
@@ -3024,6 +3211,17 @@ const openHistory = () => {
     font-size: calc(var(--global-font-size) * 0.8125);
     color: #9e9e9e;
 
+    span {
+      white-space: nowrap;
+      /* 确保文本在一行内显示 */
+      overflow: hidden;
+      /* 超出部分隐藏 */
+      text-overflow: ellipsis;
+      /* 使用省略号表示文本溢出 */
+      // flex: 1;
+      /* 允许 span 占据剩余空间 */
+    }
+
     .noticeMsg {
       white-space: nowrap;
       /* 确保文本在一行内显示 */
@@ -3031,12 +3229,24 @@ const openHistory = () => {
       /* 超出部分隐藏 */
       text-overflow: ellipsis;
       /* 使用省略号表示文本溢出 */
+      width: 74%;
+    }
+
+    .pinnedCount {
+      margin-left: auto;
+      flex-shrink: 0;
+      /* 防止"共x条"被压缩 */
+      padding-left: 8px;
+      flex: none;
+      /* 不占据剩余空间 */
     }
 
     img {
       width: 18px;
       height: 18px;
       margin-right: 10px;
+      flex-shrink: 0;
+      /* 防止图标被压缩 */
     }
   }
 
@@ -3049,6 +3259,7 @@ const openHistory = () => {
     border-radius: 4px;
     margin-top: 10px;
     cursor: pointer;
+    display: flex;
     span {
       white-space: nowrap;
       /* 确保文本在一行内显示 */
@@ -3056,6 +3267,14 @@ const openHistory = () => {
       /* 超出部分隐藏 */
       text-overflow: ellipsis;
       /* 使用省略号表示文本溢出 */
+    }
+    .remove {
+      margin-left: auto;
+      color: #3988ff;
+      flex-shrink: 0;
+      /* 防止"移除"按钮被压缩 */
+      padding-left: 8px;
+      /* 与左侧内容保持间距 */
     }
   }
 }
@@ -3315,6 +3534,23 @@ const openHistory = () => {
 .no-transition :deep(.el-drawer) {
   transition: none !important;
   animation: none !important;
+}
+
+.topmessageAndNotice{
+  display: flex;
+  gap: 10px;
+  padding-right: 20px;
+}
+
+.banner-and-messages-container {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding-right: 20px;
+}
+
+.noticeList,.topmessageList{
+  width: 300px;
 }
 </style>
 <style>

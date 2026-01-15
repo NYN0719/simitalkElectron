@@ -383,6 +383,57 @@ async function handleSystemForwardMessage(item) {
 }
 
 /**
+ * 处理置顶消息
+ * @param {Object} item - 消息对象，包含消息类型和消息内容。
+ * @returns {Promise<void>} 不返回任何内容。
+ */
+async function handlePinMessage(item) {
+  const userInfo = await getState("userInfo");
+  
+  // 通知渲染进程更新置顶消息列表
+  notifyRenderer("pin-message-update", {
+    groupId: item.groupId,
+    pinType: item.messageBody.pinType, // 1置顶，2取消置顶
+    messageId: item.messageBody.messageId,
+    messageContent: item.messageBody.msgContent,
+    operatorId: item.sendUserId,
+    targetUserId: item.messageBody.targetUserId,
+    pinId: item.messageBody.pinId,
+    msgTime: item.messageBody.msgTime
+  });
+  
+  // 添加提示消息到聊天列表（只为群成员添加，操作者自己已经在前端添加了）
+  if (item.sendUserId !== userInfo.id) {
+    // 获取操作者的用户名
+    const groupUsers = await GroupUserManager.getGroupAllUsersByGroupId(item.groupId);
+    const operator = groupUsers?.find(u => u.userId === item.sendUserId);
+    const operatorName = operator?.userMarkName || operator?.userNick || '某人';
+    
+    const tipMessage = {
+      clientMsgID: `pin_tip_${Date.now()}_${item.sendUserId}`,
+      msgType: 33, // PIN_MESSAGE 类型
+      msgContent: item.messageBody.pinType === 1 
+        ? `${operatorName}置顶了一条消息` 
+        : `${operatorName}移除了一条置顶消息`,
+      msgTime: Date.now(),
+      msgBelong: 1, // 别人发送
+      msgState: 2,
+      sessionID: item.groupId,
+      chatType: 1,
+      senderID: item.sendUserId,
+    };
+    
+    // 保存到数据库并推送到聊天列表
+    await ChatManager.insertChatData(tipMessage);
+    await pushDataChat({
+      thirdID: item.groupId,
+      thirdType: 1,
+      msgData: tipMessage
+    });
+  }
+}
+
+/**
  * 根据消息类型识别并处理消息。
  * @param {Object} item - 消息对象，包含消息类型和消息内容。
  * @returns {Promise<void>} 不返回任何内容。
@@ -478,6 +529,10 @@ async function identifyMessageType(item, isHistory) {
     case MESSAGETYPE.TRANSFER_OWNER:
       // 群主转让群主
       await handleTransferOwnerMessage(item);
+      break;
+    case MESSAGETYPE.PIN_MESSAGE:
+      // 置顶消息
+      await handlePinMessage(item);
       break;
 
     case MESSAGETYPE.SYSTEM_FORWARD:

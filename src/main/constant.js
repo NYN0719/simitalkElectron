@@ -101,6 +101,10 @@ const MESSAGETYPE = {
    */
   TRANSFER_OWNER: 32,
   /**
+   * 置顶消息
+   */
+  PIN_MESSAGE: 33,
+  /**
    * 群主添加移除群管理员
    */
   BANADMIN: 50,

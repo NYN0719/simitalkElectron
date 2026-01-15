@@ -20,18 +20,19 @@ import {getChatItemContent} from "@/common/utils/index"
 const { clipboard, downloadFile } = window.api;
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
-import { ElMessage } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
 import useNowSession from "@/hook/useNowSeesion";
 import { createMessage } from "@/common/plugins/globalMessage";
-import { MESSAGE_TYPE,MESSAGE_TRANSLATE_STATUS,MESSAGE_MAX_LENGTH } from "@/constants";
+import { MESSAGE_TYPE,MESSAGE_TRANSLATE_STATUS,MESSAGE_MAX_LENGTH, PIN_MESSAGE_CONFIG, isSuccessCode } from "@/constants";
 const { getNowSessionItem } = useNowSession();
 import { FORWARD_MSG_TYPE } from "@/constants";  
 import {dayjs} from "element-plus";
 import { isMsgCanSelect } from "@/common/utils";
+import { formatPinnedMessageContent } from "@/utils/pinnedMessageFormatter";
 const online = useOnlineStore.getterIsOnline
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
@@ -347,8 +348,36 @@ const quote = () => {
 };
 
 const showRevokeDialog = ref(false);
+const showPinDialog = ref(false);
+const showUnpinDialog = ref(false);
 const revokeReason = ref("");
-const revoke = () => {
+
+// ========== 置顶消息相关 ==========
+
+// Loading 状态
+const isPinning = ref(false);
+
+// 判断当前消息是否已置顶
+const isPinnedMessage = computed(() => {
+  if (!chatItemObj.value?.clientMsgID || !chatStore.pinnedMessages?.length) {
+    return false;
+  }
+  return chatStore.pinnedMessages.some(
+    item => item.messageId === chatItemObj.value.clientMsgID
+  );
+});
+
+/**
+ * 统一的错误处理函数
+ * @param {Error} error - 错误对象
+ * @param {string} userMessage - 显示给用户的错误信息
+ */
+const handlePinError = (error, userMessage) => {
+  console.error('置顶操作失败:', error);
+  createMessage(userMessage || '操作失败');
+};
+
+const revoke = async () => {
   if (chatItemObj.value.msgBelong === 0 && new Date().getTime() - chatItemObj.value.msgTime < 3 * 60 * 1000) {
     createMessage(getI18nPath('recallSuccess'))
     // $message.success("撤回成功");
@@ -364,6 +393,9 @@ const revoke = () => {
     if(chatItemObj.value.clientMsgID === chatStore.quoteContent.clientMsgID){
       chatStore.setQuoteContent({});
     }
+    
+    // 检查该消息是否已置顶，如果是则自动移除置顶
+    await checkAndRemovePinnedMessage();
   } else if(chatStore.hasRevokePermission){
     showRevokeDialog.value = true;
   } else {
@@ -389,9 +421,224 @@ const managerRevoke = async ()=>{
     if(chatItemObj.value.clientMsgID === chatStore.quoteContent.clientMsgID){
       chatStore.setQuoteContent({});
     }
+    
+    // 检查该消息是否已置顶，如果是则自动移除置顶
+    await checkAndRemovePinnedMessage();
   }
   
 }
+
+// 检查并移除置顶消息（撤回时调用）
+const checkAndRemovePinnedMessage = async () => {
+  // 只在群聊中处理
+  if (nowSession.value.thirdType !== 1) {
+    return;
+  }
+  
+  // 检查该消息是否在置顶列表中
+  const pinnedMsg = chatStore.pinnedMessages.find(
+    item => item.messageId === chatItemObj.value.clientMsgID
+  );
+  
+  if (pinnedMsg) {
+    try {
+      // 调用移除置顶接口
+      const res = await useAsyncData("unpinGroupMsg", {
+        groupId: nowSession.value.thirdID,
+        messageId: chatItemObj.value.clientMsgID
+      });
+      
+      if (isSuccessCode(res?.resultCode)) {
+        // 延迟刷新置顶列表
+        setTimeout(async () => {
+          await chatStore.refreshPinnedMessages(nowSession.value.thirdID);
+        }, PIN_MESSAGE_CONFIG.REFRESH_DELAY);
+      }
+    } catch (error) {
+      handlePinError(error, '自动移除置顶消息失败');
+    }
+  }
+};
+
+// 置顶消息入口函数
+const pinMessage = async () => {
+  hideMenu();
+  
+  // 如果已经置顶，显示移除置顶确认对话框
+  if (isPinnedMessage.value) {
+    showUnpinDialog.value = true;
+  } else {
+    // 检查是否已达到最大置顶消息限制
+    if (chatStore.pinnedMessages.length >= PIN_MESSAGE_CONFIG.MAX_COUNT) {
+      // 找到最早置顶的消息（数组第一条）
+      const oldestPinned = chatStore.pinnedMessages[0];
+      const oldestContent = formatPinnedMessageContent(oldestPinned.messageContent);
+      
+      // 显示替换确认对话框
+      showReplaceConfirmDialog(oldestContent);
+    } else {
+      // 显示置顶确认对话框
+      showPinDialog.value = true;
+    }
+  }
+};
+
+// 获取置顶消息内容（用于确认对话框显示）
+const getPinMessageContent = (chatItem) => {
+  if (!chatItem) return '';
+  
+  // 引用消息 (msgType: 25)
+  if (chatItem.msgType === MESSAGE_TYPE.QUOTE) {
+    try {
+      const parsed = JSON.parse(chatItem.msgContent);
+      return parsed.text || chatItem.msgContent;
+    } catch (e) {
+      return chatItem.msgContent;
+    }
+  }
+  
+  // 其他消息类型使用原有的 getChatItemContent 函数
+  return getChatItemContent(chatItem);
+};
+
+// 显示替换确认对话框
+const showReplaceConfirmDialog = (oldestContent) => {
+  ElMessageBox.confirm(
+    `将替换最早置顶的消息：${oldestContent}`,
+    '确认置顶',
+    {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      center: true,
+      customClass: 'group-name-confirm-dialogFriendList',
+      lockScroll: false,
+      modal: true,
+      distinguishCancelAndClose: true,
+      dangerouslyUseHTMLString: false,
+      showClose: false,
+    }
+  ).then(() => {
+    // 用户确认，执行置顶操作（会自动替换最早的）
+    confirmPinMessage();
+  }).catch(() => {
+    // 用户取消，不做任何操作
+  });
+};
+
+// 确认置顶
+const confirmPinMessage = async () => {
+  if (isPinning.value) return; // 防止重复点击
+  
+  showPinDialog.value = false;
+  isPinning.value = true;
+  
+  try {
+    const userInfo = await getUserInfo();
+    
+    // 如果已有最大数量的置顶消息，先移除最早的一条
+    if (chatStore.pinnedMessages.length >= PIN_MESSAGE_CONFIG.MAX_COUNT) {
+      const oldestPinned = chatStore.pinnedMessages[0];
+      
+      const unpinRes = await useAsyncData("unpinGroupMsg", {
+        groupId: nowSession.value.thirdID,
+        messageId: oldestPinned.messageId
+      });
+      
+      if (!isSuccessCode(unpinRes?.resultCode)) {
+        handlePinError(null, '移除最早置顶消息失败');
+        return;
+      }
+    }
+    
+    // 调用置顶接口
+    const res = await useAsyncData("pinGroupMsg", {
+      groupId: nowSession.value.thirdID,
+      messageId: chatItemObj.value.clientMsgID,
+      messageContent: chatItemObj.value.msgContent || chatItemObj.value.text || '',
+      targetUserId: chatItemObj.value.senderID
+    });
+    
+    if (isSuccessCode(res?.resultCode)) {
+      createMessage('置顶成功');
+      
+      // 添加提示消息到聊天列表
+      chatStore.addPinTipMessage(
+        'pin',
+        userInfo,
+        nowSession.value.thirdID,
+        nowSession.value.thirdType
+      );
+      
+      // 延迟刷新，给服务端一点时间更新数据
+      setTimeout(async () => {
+        await chatStore.refreshPinnedMessages(nowSession.value.thirdID);
+      }, PIN_MESSAGE_CONFIG.REFRESH_DELAY);
+    } else {
+      handlePinError(null, res.resultDesc || '置顶失败');
+    }
+  } catch (error) {
+    handlePinError(error, '置顶失败');
+  } finally {
+    isPinning.value = false;
+  }
+};
+
+// 确认移除置顶
+const confirmUnpinMessage = async () => {
+  if (isPinning.value) return; // 防止重复点击
+  
+  showUnpinDialog.value = false;
+  isPinning.value = true;
+  
+  try {
+    const userInfo = await getUserInfo();
+    
+    // 找到当前消息的置顶信息
+    const pinnedMsg = chatStore.pinnedMessages.find(
+      item => item.messageId === chatItemObj.value.clientMsgID
+    );
+    
+    if (!pinnedMsg) {
+      handlePinError(null, '未找到置顶消息');
+      return;
+    }
+    
+    // 调用移除置顶接口
+    const res = await useAsyncData("unpinGroupMsg", {
+      groupId: nowSession.value.thirdID,
+      messageId: chatItemObj.value.clientMsgID
+    });
+    
+    if (!res) {
+      handlePinError(null, '移除置顶失败：接口无响应');
+      return;
+    }
+    
+    if (isSuccessCode(res?.resultCode)) {
+      createMessage('已移除置顶');
+      
+      // 添加提示消息到聊天列表
+      chatStore.addPinTipMessage(
+        'unpin',
+        userInfo,
+        nowSession.value.thirdID,
+        nowSession.value.thirdType
+      );
+      
+      // 延迟刷新，给服务端一点时间更新数据
+      setTimeout(async () => {
+        await chatStore.refreshPinnedMessages(nowSession.value.thirdID);
+      }, PIN_MESSAGE_CONFIG.REFRESH_DELAY);
+    } else {
+      handlePinError(null, res.resultDesc || '移除置顶失败');
+    }
+  } catch (error) {
+    handlePinError(error, '移除置顶失败');
+  } finally {
+    isPinning.value = false;
+  }
+};
+
 
 const deleteChatDialogVisible = ref(false);
 const deleteChat = () => {
@@ -798,6 +1045,9 @@ const canCollect = computed(() => {
         >
           {{ getI18nPath('forward') }}
         </li>
+        <li @click="pinMessage" v-if="nowSession.thirdType === 1 && chatStore.hasRevokePermission">
+          {{ isPinnedMessage ? '移除置顶' : '置顶' }}
+        </li>
         <!-- 多选 -->
         <li @click="multiSelect" v-if="showMultiSelect">{{ getI18nPath('multiSelect') }}</li>
         <li @click="quote" v-if="isMenuShow || canQuoteMessage">
@@ -923,6 +1173,46 @@ const canCollect = computed(() => {
       <div class="dialog-footer">
         <el-button @click="showRevokeDialog = false">{{ getI18nPath('cancel') }}</el-button>
         <el-button type="primary" @click="managerRevoke">{{ getI18nPath('confirm') }}</el-button>
+      </div>
+    </template>
+  </el-dialog>
+
+  <!-- 置顶确认对话框 -->
+  <el-dialog
+    v-model="showPinDialog"
+    title="确认置顶"
+    align-center
+    width="300"
+    destroy-on-close
+    @close="showPinDialog = false"
+  >
+    <div>确定要置顶这条消息吗？</div>
+    <div class="revokeContentContain">{{ getPinMessageContent(chatItemObj) }}</div>
+
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="showPinDialog = false">取消</el-button>
+        <el-button type="primary" @click="confirmPinMessage">确认</el-button>
+      </div>
+    </template>
+  </el-dialog>
+
+  <!-- 移除置顶确认对话框 -->
+  <el-dialog
+    v-model="showUnpinDialog"
+    title="确认移除置顶"
+    align-center
+    width="300"
+    destroy-on-close
+    @close="showUnpinDialog = false"
+  >
+    <div>确定要移除这条消息的置顶吗？</div>
+    <div class="revokeContentContain">{{ getPinMessageContent(chatItemObj) }}</div>
+
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="showUnpinDialog = false">取消</el-button>
+        <el-button type="primary" @click="confirmUnpinMessage">确认</el-button>
       </div>
     </template>
   </el-dialog>

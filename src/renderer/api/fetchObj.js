@@ -713,5 +713,21 @@ export default {
   queryUnread:{
     method: 'post',
     glbUrl: '/notice/queryUnread'
-  }
+  },
+
+  //查询群聊消息置顶
+  checkGroupPinMsg: {
+    method: 'post',
+    glbUrl: '/v1/group/messagePin/list'
+  },
+  //群聊消息置顶
+  pinGroupMsg: {
+    method: 'post',
+    glbUrl: '/v1/group/messagePin/add'
+  },
+  // 移除群聊消息置顶
+  unpinGroupMsg: {
+    method: 'post',
+    glbUrl: '/v1/group/messagePin/remove'
+  },
 };

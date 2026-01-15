@@ -478,6 +478,9 @@ const addFriend = () => {
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.GROUPTRANSFER" class="chat-item-revoke">
       <p>{{ getGroupTransferMsg() }}</p>
     </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.PIN_MESSAGE" class="chat-item-revoke">
+      <p>{{ chatItem.msgContent }}</p>
+    </div>
     <div
       v-else-if="
         chatItem.msgType !== MESSAGE_TYPE.REVOKE &&
