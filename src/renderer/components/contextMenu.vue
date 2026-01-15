@@ -554,7 +554,7 @@ const confirmPinMessage = async () => {
     const res = await useAsyncData("pinGroupMsg", {
       groupId: nowSession.value.thirdID,
       messageId: chatItemObj.value.clientMsgID,
-      messageContent: chatItemObj.value.msgContent || chatItemObj.value.text || '',
+      messageContent: (chatItemObj.value.msgContent || chatItemObj.value.text || '').replace(/\r?\n/g, ' '),
       targetUserId: chatItemObj.value.senderID
     });
     
