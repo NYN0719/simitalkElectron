@@ -783,6 +783,7 @@ export default {
           noBindRelation: "No binding relationship",
           communityPending: "Pending",
           communityRevokeSuccess: "Revoke binding success",
+          searchChatHistory: "Search Chat History",
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",

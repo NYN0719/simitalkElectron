@@ -7,7 +7,7 @@
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
  */
 import * as fs from "node:fs";
-import { ipcMain, dialog, app } from "electron";
+import { ipcMain, dialog, app, BrowserWindow } from "electron";
 import { myWindow } from "../index";
 import { getFileInfo } from "../file/index";
 import FileSliceUploader from "../file/fileSliceUploader";
@@ -15,6 +15,7 @@ import CommonFileSliceUploader from "../file/commonFileSliceUp";
 import H5ImageUploader from "../file/h5ImageUploader";
 import { updateDataChat } from "./ipcMainChat";
 import FileSliceDownloader from "../file/fileSliceDown";
+import CommonFileSliceDownloader from "../file/commonFileSliceDown";
 import path from "path"; // 确保引入 path 模块
 import { updateFileToChatOrGroup } from "../sendMessage/sendFileMsg";
 import { getDataFromTable } from "../utils/index";
@@ -466,3 +467,86 @@ ipcMain.handle("upload-image-for-h5", async (event, params) => {
   }
 });
 
+ipcMain.handle("common-download-file", async (event, params) => {
+  const { downloadId, fileUrl, fileName, downloadPath, isNeedSignature, isVideo } = params;
+  
+  // 通知所有窗口下载进度和结果的辅助函数
+  const notifyAllWindows = (channel, data) => {
+    const allWindows = BrowserWindow.getAllWindows();
+    allWindows.forEach((win) => {
+      if (!win.isDestroyed() && win.webContents) {
+        win.webContents.send(channel, data);
+      }
+    });
+  };
+  
+  try {
+    const downloader = new CommonFileSliceDownloader({
+      downloadId,
+      fileUrl,
+      fileName,
+      downloadPath,
+      isNeedSignature,
+      downloadStartFunc: () => {
+        notifyAllWindows("common-download-start", {
+          downloadId,
+          fileName,
+          status: "start",
+          isVideo
+        });
+      },
+      downloadContinueFunc: () => {
+        notifyAllWindows("common-download-continue", {
+          downloadId,
+          fileName,
+          status: "continue",
+          isVideo
+        });
+      },
+      downloadingFunc: (progress) => {
+        notifyAllWindows("common-download-progress", {
+          downloadId,
+          fileName,
+          progress,
+          status: "downloading",
+          isVideo
+        });
+      },
+      downloadComplateFunc: (localPath) => {
+        notifyAllWindows("common-download-complete", {
+          downloadId,
+          fileName,
+          localPath,
+          status: "complete",
+          success: true,
+          isVideo
+        });
+      },
+      downloadErrorFunc: (error) => {
+        notifyAllWindows("common-download-error", {
+          downloadId,
+          fileName,
+          error: error.message || "下载失败",
+          status: "error",
+          success: false,
+          isVideo
+        });
+      }
+    });
+    
+    await downloader.start();
+    const localPath = downloader.getDownloadLocalPath();
+    return { success: true, localPath };
+  } catch (error) {
+    console.error("公共下载失败:", error);
+    notifyAllWindows("common-download-error", {
+      downloadId,
+      fileName,
+      error: error.message || "下载失败",
+      status: "error",
+      success: false,
+      isVideo
+    });
+    return { success: false, error: error.message };
+  }
+});

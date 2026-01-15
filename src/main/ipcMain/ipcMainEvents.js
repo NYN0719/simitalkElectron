@@ -18,6 +18,7 @@ import './ipcMainCollection'
 import sensitiveWordsManager from '../sensitiveWordsManager'
 import { changeSessionStatus } from '../utils/session'
 import mainSearch, { searchChatDetails, searchChatHistory } from "../mainSearch/mainSearch";
+import "../mainSearch/sessionSearch";
 import { downloadVideoImage } from '../handleMessage/videoMessage'
 import { aesEncrypt, aesDecrypt } from '../utils'
 import statistics from "../statistics";

@@ -57,6 +57,7 @@ export async function downloadVideoImage(msgItem, msgData) {
 		
 		console.log('视频缩略图下载完成，已更新数据库');
 	}
+	return res;
 }
 
 function downloadImage(msgItem, msgData) {

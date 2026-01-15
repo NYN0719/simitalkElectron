@@ -775,6 +775,7 @@ export default {
           noBindRelation: "Нет связей",
           communityPending: "В ожидании",
           communityRevokeSuccess: "Отмена привязки успешно",
+          searchChatHistory: "Поиск истории чата",
         },
         MultiSelectBar: {
           choseMsgTips: "Пожалуйста, выберите хотя бы одно сообщение",

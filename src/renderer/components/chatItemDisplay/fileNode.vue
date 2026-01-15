@@ -2,7 +2,7 @@
   <div class="container">
     <div class="content-file">
       <div class="img-filetype">
-        <img v-if="fileTypeIcon" :src="fileTypeIcon" alt="" />
+        <img :src="getFileTypeImagesByUrlOrType(msgContent.fileURL,msgContent.fileType)" alt="" />
       </div>
       <div class="content-file-info">
         <p class="filename" v-if="msgContent.fileName">
@@ -22,6 +22,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { formatBytes, formatString } from "@/common/utils/index";
+import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
 
 const props = defineProps({
   chatItem: {

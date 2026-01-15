@@ -1749,6 +1749,15 @@ const handleAddFriend = () => {
   // 打开好友通知窗口
   ipcRenderer.send("open-addfriend-window");
 };
+
+const openHistory = () => {
+  // 打开聊天记录
+  console.log("打开聊天记录");
+  ipcRenderer.send("open-history-window",{
+    sessionId: nowSession.value.thirdID,
+    thirdType: nowSession.value.thirdType,
+  });
+};
 </script>
 <template>
   <div class="homemain">
@@ -1861,14 +1870,17 @@ const handleAddFriend = () => {
                 :showAuthText="true"
               />
             </p>
-            <img
-              v-if="nowSession.thirdType != 2"
-              src="../assets/images/icon_more.png"
-              alt=""
-              class="icon_more"
-              @click="showMore"
-              :style="{ marginTop: !isMac ? '10px' : '0px' }"
-            />
+            <div class="rightOprates">
+              <img v-if="nowSession.thirdType != 2" class="history" src="../assets/images/chat.png" alt="" @click="openHistory" />
+              <img
+                v-if="nowSession.thirdType != 2"
+                src="../assets/images/icon_more.png"
+                alt=""
+                class="icon_more"
+                @click="showMore"
+                :style="{ marginTop: !isMac ? '10px' : '0px' }"
+              />
+            </div>
           </div>
           <div
             class="group-invite-tips"
@@ -2261,6 +2273,14 @@ const handleAddFriend = () => {
                 </div>
               </div>
               <div class="moredrawer-top-box">
+                <div style="cursor:pointer" @click="openHistory">
+                  <div>
+                    <p class="top-box-title">{{ getI18nPath("searchChatHistory") }}</p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
+                </div>
+              </div>
+              <div class="moredrawer-top-box">
                 <div>
                   <div>
                     <p class="top-box-title">{{ getI18nPath("pinChat") }}</p>
@@ -2569,7 +2589,19 @@ const handleAddFriend = () => {
 
           color: #1a1a1a;
         }
+        .rightOprates{
+          margin-left: auto;
+          display: flex;
+          align-items: center;
+          gap: 10px;
 
+          .history{
+            cursor: pointer;
+            width: 24px;
+            height: 24px;
+            app-region: no-drag;
+          }
+        }
         .icon_more {
           width: 24px;
           height: 24px;
