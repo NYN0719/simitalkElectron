@@ -387,6 +387,40 @@
                       </div>
                     </div>
                   </div>
+                  <div v-if="item.msgType == 71" class="contentClass">
+                    <div class="system-forward-preview">
+                      <div class="sys-forward-content">
+                        <!-- 标题 -->
+                        <div class="sys-forward-title" v-if="parseArticleContent(item).title">{{ parseArticleContent(item).title }}</div>
+                        
+                        <!-- 图片区域 -->
+                        <div v-if="parseArticleContent(item).images && parseArticleContent(item).images.length > 0" class="sys-forward-images">
+                          <img :src="parseArticleContent(item).images[0]" @error="handleSysForwardImageError" />
+                          <span class="image-count" v-if="parseArticleContent(item).images.length > 1">
+                            <el-icon><Picture /></el-icon>
+                            {{ parseArticleContent(item).images.length }}
+                          </span>
+                        </div>
+                        
+                        <!-- 视频区域 -->
+                        <div v-else-if="parseArticleContent(item).video && parseArticleContent(item).videoCover" class="sys-forward-videos">
+                          <img :src="parseArticleContent(item).videoCover" @error="handleSysForwardImageError" />
+                          <div class="mask">
+                            <el-icon><VideoPlay /></el-icon>
+                          </div>
+                        </div>
+                        
+                        <!-- 正文 -->
+                        <div class="sys-forward-mainBody" v-if="parseArticleContent(item).mainBody && !(parseArticleContent(item).images && parseArticleContent(item).images.length > 0) && !(parseArticleContent(item).video && parseArticleContent(item).videoCover)">{{ parseArticleContent(item).mainBody }}</div>
+                      </div>
+                      
+                      <!-- 底部品牌标识 -->
+                      <div class="sys-forward-info">
+                        <img :src="chatStore.systemNoticeConfig?.iconUrl" class="brand-icon" v-if="chatStore.systemNoticeConfig?.iconUrl" />
+                        <span class="brand-name">{{ chatStore.systemNoticeConfig?.name || 'SimiTalk' }}</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -453,7 +487,7 @@ import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
-import { Search, CircleClose, VideoPlay, ArrowLeft, ArrowRight } from "@element-plus/icons-vue";
+import { Search, CircleClose, VideoPlay, ArrowLeft, ArrowRight, Picture } from "@element-plus/icons-vue";
 import { MessageManager } from "@/common/utils/message";
 import { FORWARD_MSG_TYPE, MESSAGE_TYPE } from "@/constants";
 import { messageIdGenerator } from "@/common/utils/encrypt";
@@ -1111,6 +1145,7 @@ const shouldShowPreviewBtn = computed(() => {
     item.msgType !== 2 && // 排除语音消息
     item.msgType !== 25 && // 排除引用消息（引用消息会转为文本）
     item.msgType !== 131 // 排除语音通话消息
+    && item.msgType !== 71
   );
 });
 
@@ -1330,6 +1365,12 @@ const handleVideoImageError = (event) => {
       }
     }
   }
+};
+
+// 处理系统转发图片加载错误
+const handleSysForwardImageError = (event) => {
+  event.target.src = new URL("@/assets/images/emptyImg.png", import.meta.url).href;
+  event.target.style.objectFit = 'none';
 };
 // const imgUrl = ref("");
 // watchEffect(async () => {
@@ -1703,6 +1744,11 @@ const sendForwardOneByOne = async (propsData) => {
       if (msgType === 131) {
         data.msgContent = getChatItemContent(data);
         data.msgType = 0;
+      }
+
+      if(msgType === 71){
+        data.msgType = 71;
+        data.msgContent = msgContent;
       }
       
       const message = messageManager.getMessage(data);
@@ -2789,6 +2835,112 @@ background-color: rgba(0, 0, 0, 0.8) !important;
   font-size: 12px;
   color: #191919;
   margin-left: 5px;
+}
+
+/* 系统转发预览样式 - 参照 chatItemSystemForward.vue */
+.system-forward-preview {
+  background-color: #fff;
+  border-radius: 10px;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #e4e7ed;
+  
+  .sys-forward-content {
+    padding: 12px;
+    padding-bottom: 8px;
+  }
+  
+  .sys-forward-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .sys-forward-mainBody {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .sys-forward-images, .sys-forward-videos {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    height: 40px;
+    width: 100%;
+    
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    
+    .image-count {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background-color: rgba(0, 0, 0, 0.5);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      
+      .el-icon {
+        font-size: 14px;
+      }
+    }
+    
+    .mask {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      .el-icon {
+        font-size: 36px;
+        color: #fff;
+      }
+    }
+  }
+  
+  .sys-forward-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    border-top: 1px solid #f0f0f0;
+    
+    .brand-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+    }
+    
+    .brand-name {
+      font-size: 12px;
+      color: #999;
+    }
+  }
 }
 </style>
 

@@ -66,6 +66,7 @@ export default {
         other: "其他",
       },
       utils: {
+        systemForward: '[官方内容介绍]',
         onCall: "正在通话中",
         notFriend: "对方不是好友",
         noNetwork: "当前网络不可用，无法语音聊天，检查网络设置后再试",
@@ -262,6 +263,7 @@ export default {
           chatItemSystemNotice: {
             //系统通知
             know: "知道了",
+            forward: "转发",
           },
           chatItemOutLink: {
             unknownReferrer: "未知来源",
@@ -654,9 +656,9 @@ export default {
           preview: "点击可预览",
           personalCard: "个人名片",
           unknownReferrer: '未知来源',
-          downloadPreview:'请下载后预览',
-          voiceCallMsg:'[语音通话]',
-          openFileFailed:'打开文件失败',
+          downloadPreview: '请下载后预览',
+          voiceCallMsg: '[语音通话]',
+          openFileFailed: '打开文件失败',
           articleInfoMissing: '文章信息缺失',
           openArticleFailed: '打开文章失败',
         },

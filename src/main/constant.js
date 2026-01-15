@@ -109,6 +109,10 @@ const MESSAGETYPE = {
    */
   ARTICLE: 69,
   /**
+   * 官方消息转发
+   */
+  SYSTEM_FORWARD: 71,
+  /**
    * 群解散后通知
    */
   GROUPDISBANDS: 100,

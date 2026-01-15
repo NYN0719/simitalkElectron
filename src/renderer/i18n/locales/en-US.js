@@ -66,6 +66,7 @@ export default {
         other: "Other",
       },
       utils: {
+        systemForward: '[System forward]',
         onCall: "On call",
         notFriend: "The other party is not a friend",
         removeChat: "Withdrew a message",
@@ -265,6 +266,7 @@ export default {
           chatItemSystemNotice: {
             //System notice
             know: "Got it",
+            forward: "Forward",
           },
           chatItemOutLink: {
             unknownReferrer: "Unknown",
@@ -653,12 +655,12 @@ export default {
           preview: "Click to preview",
           personalCard: "Personal card",
           unknownReferrer: 'Unknown',
-          downloadPreview:'Please Download First',
-          voiceCallMsg:'[voice call]',
-          openFileFailed:'Failed to open file',
+          downloadPreview: 'Please Download First',
+          voiceCallMsg: '[voice call]',
+          openFileFailed: 'Failed to open file',
           articleInfoMissing: 'Article information is missing',
           openArticleFailed: 'Failed to open article',
-          openFileFailed:'Open File Failed',
+          openFileFailed: 'Open File Failed',
         },
         friendList: {
           //Friend list
