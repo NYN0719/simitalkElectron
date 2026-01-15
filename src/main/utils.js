@@ -336,6 +336,9 @@ async function getSessionContent(item, session) {
       return getI18nMainPath('utils.announcement')
     case MESSAGETYPE.VIDEO:
       return getI18nMainPath('utils.audio')
+    case MESSAGETYPE.PIN_MESSAGE:
+      // 置顶消息提示：直接返回消息内容
+      return item.msgContent || getI18nMainPath('utils.newMsg')
     case 18:
       return getI18nMainPath('utils.breakCall')
     case 14:

@@ -1021,10 +1021,12 @@ export const useChatStore = defineStore("SimiTalk", () => {
    * @param {number} thirdType - 会话类型
    */
   const addPinTipMessage = (action, userInfo, thirdID, thirdType) => {
+    const msgContent = action === 'pin' ? '你置顶了一条消息' : '你移除了一条置顶消息';
+    
     const tipMessage = {
       clientMsgID: `${action}_tip_${Date.now()}`,
       msgType: MESSAGE_TYPE.PIN_MESSAGE,
-      msgContent: action === 'pin' ? '你置顶了一条消息' : '你移除了一条置顶消息',
+      msgContent,
       msgTime: Date.now(),
       msgBelong: 0, // 自己发送
       msgState: 2,
@@ -1033,6 +1035,14 @@ export const useChatStore = defineStore("SimiTalk", () => {
       senderID: userInfo.id,
     };
     
+    // 通过 IPC 保存到数据库（这会触发主进程的 setSession，更新 sessionContent）
+    ipcRenderer.send('save-pin-tip-message', {
+      tipMessage,
+      thirdID,
+      thirdType
+    });
+    
+    // 添加到聊天列表
     pushDataChat({
       thirdID,
       msgData: tipMessage,
