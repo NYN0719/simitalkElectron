@@ -199,6 +199,16 @@ const hideSession = () => {
   const payload = { thirdID: detail.value.thirdID, thirdType: detail.value.thirdType };
   deleteSessionGroud(payload);
   chatStore.delSessionDraft(payload);
+  if (
+    chatStore.nowSession &&
+    String(chatStore.nowSession.thirdID) === String(detail.value.thirdID) &&
+    Number(chatStore.nowSession.thirdType) === Number(detail.value.thirdType)
+  ) {
+   // 清除主渲染进程当前选中会话
+    ipcRenderer.send("messageToMain", {
+      type: "clear-selected-session",
+    });
+  } 
   emit('hide');
 };
 
@@ -247,6 +257,10 @@ const openInNewWindow = () => {
     thirdType,
     sessionName,
     sessionPic,
+  });
+  // 清除主渲染进程当前选中会话
+  ipcRenderer.send("messageToMain", {
+    type: "clear-selected-session",
   });
   emit('hide');
 };
