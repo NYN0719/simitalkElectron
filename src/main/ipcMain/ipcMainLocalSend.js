@@ -18,6 +18,7 @@ let httpServer;
 let httpPort;
 const peers = new Map();
 const selfId = randomUUID();
+const pendingAccepts = new Map();
 
 const getPrimaryIPv4 = () => {
   const nets = os.networkInterfaces() || {};
@@ -31,12 +32,45 @@ const getPrimaryIPv4 = () => {
   return undefined;
 };
 
-const selectAddress = (addresses = []) => {
-  // Prefer IPv4, non-loopback
-  const ipv4 = addresses.find((addr) => addr && !addr.startsWith('127.') && addr.indexOf(':') === -1);
-  if (ipv4) return ipv4;
-  // Fallback to first address
-  return addresses[0];
+const isPrivateIPv4 = (addr = '') => {
+  if (addr.startsWith('10.')) return true;
+  if (addr.startsWith('172.')) {
+    const n = Number(addr.split('.')[1]);
+    return n >= 16 && n <= 31;
+  }
+  if (addr.startsWith('192.168.')) return true;
+  return false;
+};
+
+const inSame24 = (a = '', b = '') => {
+  if (!a || !b) return false;
+  return a.split('.').slice(0, 3).join('.') === b.split('.').slice(0, 3).join('.');
+};
+
+const selectAddress = (addresses = [], txtIp, localIp) => {
+  const candidates = [];
+  if (txtIp) candidates.push(txtIp);
+  (addresses || []).forEach((addr) => candidates.push(addr));
+
+  const sanitized = candidates.filter(
+    (addr) =>
+      addr &&
+      addr.indexOf(':') === -1 && // IPv4 only
+      !addr.startsWith('127.') &&
+      !addr.startsWith('169.254.') &&
+      addr !== '0.0.0.0'
+  );
+
+  // 1) same /24 as local preferred
+  const sameNet = sanitized.find((addr) => inSame24(addr, localIp));
+  if (sameNet) return sameNet;
+
+  // 2) any private IPv4
+  const priv = sanitized.find((addr) => isPrivateIPv4(addr));
+  if (priv) return priv;
+
+  // 3) fallback to first
+  return sanitized[0];
 };
 
 const emitToLocalSendWindows = (channel, payload) => {
@@ -56,6 +90,21 @@ const emitToLocalSendWindows = (channel, payload) => {
 const broadcastPeers = () => {
   const list = Array.from(peers.values());
   emitToLocalSendWindows('localsend-peers', list);
+};
+
+const requestAccept = async (payload) => {
+  const id = payload?.id || randomUUID();
+  const waitPromise = new Promise((resolve) => {
+    pendingAccepts.set(id, resolve);
+    setTimeout(() => {
+      if (pendingAccepts.has(id)) {
+        pendingAccepts.delete(id);
+        resolve(false);
+      }
+    }, 20000);
+  });
+  emitToLocalSendWindows('localsend-incoming-request', { ...payload, id });
+  return waitPromise;
 };
 
 const ensureBonjour = () => {
@@ -88,6 +137,26 @@ const startHttpServer = async () => {
           target = path.join(saveDir, candidate);
           counter += 1;
         }
+
+        const reqId = randomUUID();
+        const remote = req.socket?.remoteAddress;
+        req.pause();
+
+        const accepted = await requestAccept({
+          id: reqId,
+          name,
+          size,
+          remote,
+        });
+
+        if (!accepted) {
+          res.writeHead(403, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, reason: 'declined' }));
+          req.destroy();
+          return;
+        }
+
+        req.resume();
 
         const fileStream = fs.createWriteStream(target);
         req.pipe(fileStream);
@@ -144,10 +213,11 @@ const advertiseService = async () => {
 const startBrowsing = () => {
   ensureBonjour();
   if (bonjourBrowser) return bonjourBrowser;
+  const localIp = getPrimaryIPv4();
   bonjourBrowser = bonjour.find({ type: SERVICE_TYPE }, (service) => {
     try {
       if (service?.txt?.id === selfId) return;
-      const address = selectAddress(service.addresses) || service?.txt?.ip;
+      const address = selectAddress(service.addresses, service?.txt?.ip, localIp);
       if (!address) return;
       peers.set(service.txt?.id || service.name, {
         id: service.txt?.id || service.name,
@@ -207,6 +277,18 @@ ipcMain.handle('localsend-list-peers', async () => {
   return {
     peers: Array.from(peers.values()),
   };
+});
+
+ipcMain.handle('localsend-accept', async (event, payload = {}) => {
+  const { id, accept } = payload;
+  if (!id) return { ok: false };
+  const resolver = pendingAccepts.get(id);
+  if (resolver) {
+    pendingAccepts.delete(id);
+    resolver(Boolean(accept));
+    return { ok: true };
+  }
+  return { ok: false };
 });
 
 ipcMain.handle('localsend-send-file', async (event, payload = {}) => {

@@ -10,6 +10,7 @@ const selectedPeerId = ref('');
 const busy = ref(false);
 const message = ref('');
 const incomingList = ref([]);
+const incomingPrompting = ref(false);
 
 const refreshPeers = async () => {
   const res = await ipcRenderer.invoke('localsend-list-peers');
@@ -63,17 +64,35 @@ const handleIncoming = (payload) => {
   });
 };
 
+const handleIncomingRequest = async (payload) => {
+  if (!payload?.id) return;
+  incomingPrompting.value = true;
+  try {
+    const humanSize = payload.size ? `${payload.size} bytes` : '未知大小';
+    const confirmMsg = `是否接受来自 ${payload.remote || '未知来源'} 的文件\n${payload.name} (${humanSize})？`;
+    const accept = window.confirm(confirmMsg);
+    await ipcRenderer.invoke('localsend-accept', { id: payload.id, accept });
+  } catch (err) {
+    console.error('localsend accept prompt error', err);
+    await ipcRenderer.invoke('localsend-accept', { id: payload.id, accept: false });
+  } finally {
+    incomingPrompting.value = false;
+  }
+};
+
 onMounted(() => {
   initLocalSend();
   ipcRenderer.on('localsend-peers', (_, list) => {
     peers.value = list || [];
   });
   ipcRenderer.on('localsend-incoming', (_, payload) => handleIncoming(payload));
+  ipcRenderer.on('localsend-incoming-request', (_, payload) => handleIncomingRequest(payload));
 });
 
 onBeforeUnmount(() => {
   ipcRenderer.removeAllListeners('localsend-peers');
   ipcRenderer.removeAllListeners('localsend-incoming');
+  ipcRenderer.removeAllListeners('localsend-incoming-request');
 });
 </script>
 
