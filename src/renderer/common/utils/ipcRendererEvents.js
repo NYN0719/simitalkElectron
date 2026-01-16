@@ -18,7 +18,6 @@ const $t = i18n.global.t;
 ipcRenderer.on('pin-message-update', async (event, data) => {
     try {
         const chatStore = useChatStore();
-        
         // 只处理当前群组的置顶消息（统一转换为字符串比较）
         if (String(chatStore.nowSession?.thirdID) !== String(data.groupId)) {
             return;
@@ -35,14 +34,22 @@ ipcRenderer.on('pin-message-update', async (event, data) => {
                 operationTime: Date.now(),
                 pinId: data.pinId || ''  // 添加 pinId
             };
+
+            const matchesPinnedItem = (item) => {
+                const messageId = String(item.messageId);
+                const pinId = String(item.pinId || '');
+                const dataMessageId = String(data.messageId);
+                const dataPinId = String(data.pinId || '');
+                return messageId === dataMessageId || messageId === dataPinId || pinId === dataMessageId || pinId === dataPinId;
+            };
             
             // 检查是否已存在
-            const exists = chatStore.pinnedMessages.some(item => item.messageId === data.messageId);
+            const exists = chatStore.pinnedMessages.some(matchesPinnedItem);
             if (!exists) {
                 chatStore.pinnedMessages.push(newPinnedMsg);
             } else {
                 // 如果已存在，更新 pinId（因为接口返回的数据可能没有 pinId）
-                const index = chatStore.pinnedMessages.findIndex(item => item.messageId === data.messageId);
+                const index = chatStore.pinnedMessages.findIndex(matchesPinnedItem);
                 if (index !== -1) {
                     chatStore.pinnedMessages[index].pinId = data.pinId;
                 }
@@ -53,8 +60,13 @@ ipcRenderer.on('pin-message-update', async (event, data) => {
         } else if (data.pinType === 2) {
             // 移除置顶
             
-            const index = chatStore.pinnedMessages.findIndex(item => item.messageId === data.messageId);
-            
+            const index = chatStore.pinnedMessages.findIndex(item => {
+                const messageId = String(item.messageId);
+                const pinId = String(item.pinId || '');
+                const dataMessageId = String(data.messageId);
+                const dataPinId = String(data.pinId || '');
+                return messageId === dataMessageId || messageId === dataPinId || pinId === dataMessageId || pinId === dataPinId;
+            });
             // 检查该消息是否是用户已读移除的（使用 messageId 比对）
             const isReadByUser = chatStore.readPinnedMessageIds?.has?.(data.messageId) || false;
             
