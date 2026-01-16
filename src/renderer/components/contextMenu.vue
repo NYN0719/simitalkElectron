@@ -960,6 +960,7 @@ const canQuoteMessage = computed(() => {
          chatItemObj.value.msgType === 2 || 
          chatItemObj.value.msgType === 6||
          chatItemObj.value.msgType === 70 ||
+         chatItemObj.value.msgType === 71 ||
          chatItemObj.value.msgType === 131;
 });
 

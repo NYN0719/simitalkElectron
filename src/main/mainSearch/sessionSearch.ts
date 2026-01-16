@@ -110,7 +110,7 @@ async function getSearchResult(data) {
     if (data.keyword) {
         sql += ` AND msgContent LIKE '%${data.keyword}%'`;
     }
-    sql += ` ORDER BY msgTime DESC LIMIT 5`;
+    sql += ` ORDER BY msgTime DESC LIMIT 10`;
     console.log('sql', sql)
     const db = await getDatabaseConnection();
     db?.all(sql, [], (err, rows) => {

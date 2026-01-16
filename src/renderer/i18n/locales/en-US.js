@@ -152,6 +152,7 @@ export default {
             audio: "[Video]",
             article: "[Article]",
             voiceCall: "[Voice call]",
+            systemNotice: "[System notice]",
             noSupportMsgType: "This message type is not supported",
           },
           voiceNode: {
@@ -227,6 +228,7 @@ export default {
             groupChat: "Group chat",
             and: "and",
             outLink: "[Out forward]",
+            systemNotice: "[System notice]",
           },
           chatItemImage: {
             //Image message
@@ -246,6 +248,7 @@ export default {
             and: "and",
             noSupportMsgType: "This message type is not supported",
             outLink: "【Out forward】",
+            systemNotice: "【System notice】",
             noFileTips: "File does not exist, please re-download",
             openFileFail: "fail to open file",
           },
@@ -592,6 +595,7 @@ export default {
           messageTooLong: "Message too long, please re-enter!",
           notActive: "Unregistered",
           outLink: "【Out forward】",
+          systemNotice: "【System notice】",
           sendTips:
             "You can change the message sending method by clicking here",
           enterSend: "Press Enter to send",
@@ -826,6 +830,8 @@ export default {
           delete: "Delete",
           collect: "Collect",
           collectSuccess: "Collect Success",
+          saveSystemNoticeNotSupport: "Saving system notice is not supported yet",
+          collectSystemNoticeNotSupport: "Collecting system notice is not supported yet",
         },
         notificationList: {
           //Add friend tips

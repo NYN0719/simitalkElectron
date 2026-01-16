@@ -66,15 +66,28 @@
                         <span @click.prevent.stop="">{{ tab.label }}</span>
                     </template>
                     <div class="userList">
-                        <div class="group-item" v-for="group in groupedUserList" :key="group.groupType">
+                        <el-input
+                            v-model.trim="memberSearchText"
+                            class="member-search-input"
+                            placeholder="搜索群成员"
+                            clearable
+                            size="small"
+                        >
+                            <template #prefix>
+                                <el-icon class="search-icon"><Search /></el-icon>
+                            </template>
+                        </el-input>
+                        <div class="group-item" v-for="group in filteredGroupedUserList" :key="group.groupType">
                             <div class="groupType">
                                 {{ group.groupType }}
                             </div>
                             <div class="user-item" v-for="user in group.groups" @click="getUserData(user)">
                                 <CommonAvatar :url="user.avatar" :name="`user-${user.userId}`" class="avatar" />
                                 <div>
-                                    <div class="userNick">
+                                <div class="userNick">
+                                        <span v-if="memberSearchText" v-html="highlightText(user.markName || user.nickName || user.userNick)"></span>
                                         <authBadge 
+                                            v-else
                                             :nickname="user.markName || user.nickName || user.userNick"
                                             :user-id="user.userId"
                                             type="user"
@@ -84,7 +97,7 @@
                                             class="chat-item-auth-badge"
                                         />
                                     </div>
-                                    <div>ID:{{ user.userName }}</div>
+                                    <div>ID:<span v-if="memberSearchText" v-html="highlightText(user.userName)"></span><template v-else>{{ user.userName }}</template></div>
                                 </div>
                             </div>
                             
@@ -246,6 +259,7 @@ const videoDownloadProgress = reactive({});
 const mediaDownloading = reactive({});
 const thirdType = ref(null);
 const selectedDate = ref(null);
+const memberSearchText = ref('');
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -494,6 +508,36 @@ const groupedUserList = computed(() => {
         }));
     return data;
 });
+
+const filteredGroupedUserList = computed(() => {
+    const searchKeyword = memberSearchText.value.toLowerCase();
+    if (!searchKeyword) {
+        return groupedUserList.value;
+    }
+    
+    return groupedUserList.value
+        .map(group => ({
+            groupType: group.groupType,
+            groups: group.groups.filter(user => {
+                const nickName = (user.nickName || '').toLowerCase();
+                const markName = (user.markName || '').toLowerCase();
+                const userNick = (user.userNick || '').toLowerCase();
+                const userName = (user.userName || '').toLowerCase();
+                return nickName.includes(searchKeyword) ||
+                       markName.includes(searchKeyword) ||
+                       userNick.includes(searchKeyword) ||
+                       userName.includes(searchKeyword);
+            })
+        }))
+        .filter(group => group.groups.length > 0);
+});
+
+function highlightText(text) {
+    if (!text || !memberSearchText.value) return text || '';
+    const keyword = memberSearchText.value;
+    const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    return text.replace(regex, '<span class="highlight">$1</span>');
+}
 
 let current = null
 const observer = new IntersectionObserver((entries) => {
@@ -1385,6 +1429,16 @@ async function handleFileClick(item) {
 
 .userList{
     max-height: calc(100vh - 200px); overflow: auto;
+    .member-search-input{
+        margin-bottom: 12px;
+        position: sticky;
+        top: 0;
+        background: #fff;
+        z-index: 1;
+        .search-icon{
+            color: #969696;
+        }
+    }
     .groupType{
         color: #9d9d9d;
         font-size: 16px;
@@ -1399,6 +1453,10 @@ async function handleFileClick(item) {
         width: 100%;
         .userNick{
             max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .highlight{
+            background-color: #3988ff;
+            color: inherit;
         }
         &>img{
             width: 32px; height: 32px; border-radius: 5px;
@@ -1420,6 +1478,10 @@ async function handleFileClick(item) {
 :global(.custom-scroll-container){
     padding: 0 20px;
     box-sizing: border-box;    
+}
+
+:global(.highlight){
+    color: #3988ff;
 }
 
 @keyframes loading-rotate {

@@ -151,6 +151,7 @@ export default {
             audio: "[Видео]",
             article: "[Статья]",
             voiceCall: "[Голосовой звонок]",
+            systemNotice: "[Системное уведомление]",
             noSupportMsgType: "Этот тип сообщения пока не поддерживается",
           },
           voiceNode: {
@@ -224,6 +225,7 @@ export default {
             groupChat: "Групповой чат",
             and: "и",
             outLink: "[Внешняя пересылка]",
+            systemNotice: "[Системное уведомление]",
           },
           chatItemImage: {
             //图片消息
@@ -243,6 +245,7 @@ export default {
             and: "и",
             noSupportMsgType: "Этот тип сообщения пока не поддерживается",
             outLink: "[Внешняя пересылка]",
+            systemNotice: "【Системное уведомление】",
             noFileTips: "Файл не существует, пожалуйста, загрузите заново",
             openFileFail: "не удалось открыть файл",
           },
@@ -594,6 +597,7 @@ export default {
           messageTooLong: 'Сообщение слишком длинное, пожалуйста, введите заново!',
           notActive: 'Не зарегистрирован',
           outLink: '【Внешняя пересылка】',
+          systemNotice: '【Системное уведомление】',
           sendTips: 'Вы можете изменить способ отправки сообщений, нажав здесь',
           enterSend: 'Нажмите Enter для отправки',
           ctrlEnterSend: 'Нажмите Ctrl + Enter для отправки',
@@ -817,6 +821,8 @@ export default {
           delete: "Удалить",
           collect: "Избранное",
           collectSuccess: "Добавлено в избранное",
+          saveSystemNoticeNotSupport: "Сохранение системных уведомлений пока не поддерживается",
+          collectSystemNoticeNotSupport: "Добавление системных уведомлений в избранное пока не поддерживается",
         },
         notificationList: {
           added: "Добавлено",
