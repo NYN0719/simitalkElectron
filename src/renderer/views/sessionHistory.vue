@@ -1522,6 +1522,9 @@ async function handleFileClick(item) {
         .userNick{
             max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
+        :deep{
+            .auth-container{max-width: 120px;}
+        }
         .highlight{
             background-color: #3988ff;
             color: inherit;
