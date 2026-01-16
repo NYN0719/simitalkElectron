@@ -894,11 +894,9 @@ async function announcementClick(val, item) {
         "getGroupAllUsersByGroupId",
         nowSession.value.thirdID
       );
-      console.log('groupUsers', groupUsers);
       const currentUser = groupUsers?.find(
         (u) => u.userId === chatStore.userInfo?.id
       );
-      console.log('currentUser', currentUser);
       if (currentUser) {
         isGroupMasterCalc = currentUser.isGroupMaster == 1;
         isDeputyGroupMasterCalc = currentUser.isDeputyGroupMaster == 1;
@@ -1473,8 +1471,6 @@ onMounted(async () => {
 
   // 监听协议调用事件
   ipcRenderer.on("protocol-open-chat", (event, data) => {
-    console.log('收到协议打开聊天事件:', data);
-    
     // 确保切换到聊天页面
     chatStore.setNavInd(1);
     
@@ -1757,13 +1753,11 @@ const showAddMenu = ref(false);
 const handleProtocolOpen = (data) => {
   // 协议遮罩层的打开逻辑已经移到 protocolModal 组件内部
   // 这里只保留事件处理，用于后续可能的扩展
-  console.log('协议遮罩层打开:', data);
 };
 
 // 处理协议遮罩层关闭
 const handleProtocolClose = () => {
   // 协议遮罩层的关闭逻辑已经移到 protocolModal 组件内部
-  console.log('协议遮罩层关闭');
 };
 
 // 直接发起群聊框
@@ -1818,7 +1812,30 @@ const openHistory = async () => {
     thirdType: nowSession.value.thirdType,
   });
 };
-const locateMsg = (msgId) => {
+const locateMsg = async (msgId) => {
+  // 调用已读置顶消息接口
+  // 只有普通群成员点击置顶消息时才调用已读接口
+  // 群主/管理员不需要调用已读接口（他们有权限管理置顶）
+  if (nowSession.value.thirdType === 1 && nowSession.value.thirdID) {
+    // 检查当前用户是否有移除置顶的权限（群主或管理员）
+    const hasRevokePermission = chatStore.hasRevokePermission;
+    
+    // 只有普通群成员才调用已读接口
+    if (!hasRevokePermission) {
+      try {
+        await useAsyncData('readPinMsg', {
+          groupId: nowSession.value.thirdID,
+          messageId: msgId
+        });
+        
+        // 已读后，从置顶消息列表中移除该消息
+        chatStore.removePinnedMessage(msgId);
+      } catch (error) {
+        console.error('标记置顶消息已读失败:', error);
+      }
+    }
+  }
+  
   // 先检查消息是否已经在当前聊天列表中
   const loadedMsg = chatStore.chatList.find((item) => item.clientMsgID === msgId);
   
@@ -1881,6 +1898,9 @@ const removePinnedMessage = async (event, item) => {
     
     if (isSuccessCode(res?.resultCode)) {
       createMessage('已移除置顶');
+
+      // 本地移除对应置顶消息
+      chatStore.removePinnedMessage(item.messageId);
       
       // 添加提示消息到聊天列表
       chatStore.addPinTipMessage(
@@ -1889,11 +1909,6 @@ const removePinnedMessage = async (event, item) => {
         nowSession.value.thirdID,
         nowSession.value.thirdType
       );
-      
-      // 延迟刷新，给服务端一点时间更新数据
-      setTimeout(async () => {
-        await chatStore.refreshPinnedMessages(nowSession.value.thirdID);
-      }, PIN_MESSAGE_CONFIG.REFRESH_DELAY);
     } else {
       createMessage(res.resultDesc || '移除置顶失败');
     }
@@ -2096,7 +2111,7 @@ const removePinnedMessage = async (event, item) => {
                 <span>{{ formatPinnedMessageDisplay(item) }}</span>
                 <span 
                   class="remove" 
-                  style="margin-left: auto;  color: #3988ff;" 
+                  style="margin-left: 8px;  color: #3988ff;" 
                   @click="removePinnedMessage($event, item)"
                   v-if="chatStore.hasRevokePermission"
                 >移除</span>
