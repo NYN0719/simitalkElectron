@@ -159,6 +159,9 @@ async function getGroupUserList(data) {
     const userList = await groupUserManager.getGroupAllUsersByGroupId(sessionId)
     userList.forEach((item: any) => {
         item.groupType = pinyin(item.userMarkName || item.userNick)[0].toUpperCase();
+        if(!item.groupType.match(/^[a-zA-Z]$/)){
+            item.groupType = '#';
+        }
     });
     searchWindow?.webContents.send("group-user-list", userList);
 }
