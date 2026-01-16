@@ -1977,6 +1977,11 @@ function startVoiceCall(){
                 getI18nPath("outLink")
               }}</span
             >
+            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 71"
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                getI18nPath("systemNotice")
+              }}</span
+            >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 131"
               >{{ quoteObj.userNick || quoteObj.nickName }}:
                 {{ getI18nPath("quoteVoiceCall") }}
@@ -2300,7 +2305,8 @@ function startVoiceCall(){
       img {
         width: 26px;
         height: 26px;
-        margin-left: 15px;
+        margin-left: 5px;
+        margin-right: 15px;
         cursor: pointer;
       }
     }

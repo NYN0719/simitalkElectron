@@ -401,7 +401,8 @@ function isMsgCanSelect(chatItem) {
     (msgType === MESSAGE_TYPE.VIDEO && fileState === 1) ||
     msgType === MESSAGE_TYPE.OUTLINK ||
     msgType === MESSAGE_TYPE.VOICECALL ||
-    msgType === MESSAGE_TYPE.VOICE
+    msgType === MESSAGE_TYPE.VOICE ||
+    msgType === MESSAGE_TYPE.SYSTEM_FORWARD
     // msgType === MESSAGE_TYPE.ARTICLE 选中支持社区文章
   ) {
     return true;

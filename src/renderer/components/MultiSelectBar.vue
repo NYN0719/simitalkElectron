@@ -2,7 +2,7 @@
 import { ref, computed } from "vue";
 import { useChatStore } from "@/store/pinia";
 import { ElMessageBox } from "element-plus";
-import { FORWARD_MSG_TYPE } from "@/constants";
+import { FORWARD_MSG_TYPE, MESSAGE_TYPE } from "@/constants";
 import { deleteChatFromTable } from "@/common/utils/ipcRendererEvents";
 import { createMessage } from "@/common/plugins/globalMessage";
 import useI18nPath from "@/hook/useI18n";
@@ -89,6 +89,11 @@ const forwardMerged = () => {
 
 // 保存至电脑
 const saveToComputer = () => {
+  const list = chatStore.multiSelectMessages
+  if(list.some(item=> item.msgType === MESSAGE_TYPE.SYSTEM_FORWARD)){
+    createMessage(getI18nPath('saveSystemNoticeNotSupport'))
+    return
+  }
   emit("saveDialogVisible", true);
 };
 
@@ -121,6 +126,10 @@ const collect = async () => {
     return;
   }
   const list = chatStore.multiSelectMessages
+  if(list.some(item=> item.msgType === MESSAGE_TYPE.SYSTEM_FORWARD)){
+    createMessage(getI18nPath('collectSystemNoticeNotSupport'))
+    return
+  }
   try {
     await collectMultipleMessages(list,chatStore.nowSession)
     createMessage(getI18nPath('collectSuccess'))

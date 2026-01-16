@@ -173,7 +173,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
       if (data.watchOnline) {
         params.pageSize = chatList.value.length;
       }
-      if (data.isFirst) {
+      const prevChatList = data.locateMsgId ? [...chatList.value] : null;
+
+      if (data.isFirst && !data.locateMsgId) {
         chatList.value = [];
       }
 
@@ -186,7 +188,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
         list = await getSystemNotice(params);
       }
       if(data.locateMsgId && list.length == 0){
-        getNowSessionLatestChatList();
+        if (prevChatList) {
+          chatList.value = prevChatList;
+        }
         createMessage(getI18nPath("messageNotExist"), "warning");
         return;
       }
@@ -246,7 +250,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     } else if (thirdType === 1) {
       list = await getGroupChat(params);
     }
-    console.log("getNowSessionLatestChatList", list);
     if (list && list.length) {
       chatList.value = [...list];
       eventBus.emit("scrollToBottom");
@@ -603,7 +606,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     lastSelectedThirdID.value = val;
   }
   function setHebingMsgData(data) {
-    console.log("setHebingMsgData");
     hebingMsgData.value = data;
   }
   function setVersionInfo(data) {
@@ -662,7 +664,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
             userSessionSettiongs.topChatSetting.topChatGroups.includes(Number(thirdID));
         }
       } catch (e) {
-        console.log(e);
       }
 
       sessionItem = {
@@ -683,7 +684,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
       "insertOrReplaceSessionToTable",
       sessionItem
     );
-    chatList.value = [];
+    if (!locateMsgId) {
+      chatList.value = [];
+    }
     setNowSession(Object.assign({ ID: 9999 }, sessionItem));
     setNavInd(1);
     //当前会话
@@ -889,11 +892,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
         const sessionListMap = (await getUserState('sessionListMap')) || {};
         sessionListMap[key] = { ...(sessionListMap[key] || {}), lastInviteBannerMessageId: banner?.data?.messageId != null ? String(banner.data.messageId) : sessionListMap[key]?.lastInviteBannerMessageId };
         await setUserState('sessionListMap', sessionListMap);
-        console.log('💾 记录 lastInviteBannerMessageId:', sessionListMap[key]?.lastInviteBannerMessageId, 'for group', key);
       } catch (_) {}
       const next = { show: false, data: banner.data };
       groupInviteBanners.value = new Map(groupInviteBanners.value).set(key, next);
-      console.log('✅ 隐藏群组横幅:', key);
     }
   };
 
@@ -985,7 +986,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     }
     // 状态改变
     if(isFriendOld != isFriendNew){
-      console.log("好友状态改变，更新通讯录好友",isFriendOld,isFriendNew)
       // 更新通讯录好友
       getFriendList()
     }
@@ -1048,6 +1048,16 @@ export const useChatStore = defineStore("SimiTalk", () => {
       msgData: tipMessage,
       isSelf: true
     });
+  };
+  
+  /**
+   * 从置顶消息列表中移除指定消息
+   * @param {string} messageId - 消息ID
+   */
+  const removePinnedMessage = (messageId) => {
+    pinnedMessages.value = pinnedMessages.value.filter(
+      item => item.messageId !== messageId
+    );
   };
   
   return {
@@ -1163,5 +1173,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     // 置顶消息相关
     refreshPinnedMessages,
     addPinTipMessage,
+    removePinnedMessage,
   };
 });

@@ -373,7 +373,6 @@ async function handleTransferOwnerMessage(item) {
 }
 
 async function handleSystemForwardMessage(item) {
-  console.log('handleSystemForwardMessage', item)
   let msgData = Object.assign(await genMsgData(item), {
     msgContent: item.messageBody.messageContent
   })
@@ -388,12 +387,12 @@ async function handleSystemForwardMessage(item) {
  * @returns {Promise<void>} 不返回任何内容。
  */
 async function handlePinMessage(item) {
-  const userInfo = await getState("userInfo");
+  const { userInfo } = getState();
   
   // 通知渲染进程更新置顶消息列表
   notifyRenderer("pin-message-update", {
     groupId: item.groupId,
-    pinType: item.messageBody.pinType, // 1置顶，2取消置顶
+    pinType: item.messageBody.pinType, // 1置顶，2取消置顶/已读
     messageId: item.messageBody.messageId,
     messageContent: item.messageBody.msgContent,
     operatorId: item.sendUserId,
@@ -402,8 +401,14 @@ async function handlePinMessage(item) {
     msgTime: item.messageBody.msgTime
   });
   
-  // 添加提示消息到聊天列表（只为群成员添加，操作者自己已经在前端添加了）
-  if (item.sendUserId !== userInfo.id) {
+  // 添加提示消息到聊天列表
+  // pinType: 1 = 置顶消息
+  // pinType: 2 = 移除置顶 或 已读置顶
+  //   - 已读操作：服务端只给操作者自己推送 pinType: 2，不给其他成员推送
+  //   - 移除置顶：服务端给所有成员推送 pinType: 2
+  // 判断：如果是自己收到 pinType: 2，不显示提示（可能是已读操作）
+  //       如果是别人收到 pinType: 2，显示提示（是移除置顶操作）
+  if (item.sendUserId !== userInfo?.id) {
     // 获取操作者的用户名
     const groupUsers = await GroupUserManager.getGroupAllUsersByGroupId(item.groupId);
     const operator = groupUsers?.find(u => u.userId === item.sendUserId);
@@ -542,7 +547,6 @@ async function identifyMessageType(item, isHistory) {
 
     default:
       callback(item, isHistory);
-      console.log(`identifyMessageType switch default:${item.messageType}`);
   }
 
   // 处理系统通知 - 只处理非历史消息
@@ -624,13 +628,10 @@ async function getAllUnreadMessages(message) {
           });
         });
         await Promise.all([...promises, ...promises2]).catch((e) => {
-          console.log("save data error", e);
         });
       } catch (e) {
-        console.log("处理未读消息错误", e);
       }
 
-      // console.log("getAllUnreadMessages 1111",group.groupId,group.unreadCount,group.chartList.length)
       group.chartList.sort((a, b) => {
         return a.msgTime - b.msgTime;
       });
@@ -714,10 +715,8 @@ async function getAllUnreadMessages(message) {
           });
         });
         await Promise.all([...promises, ...promises2]).catch((e) => {
-          console.log("save data error", e);
         });
       } catch (e) {
-        console.log("处理未读消息错误", e);
       }
 
       friend.chartList.sort((a, b) => {

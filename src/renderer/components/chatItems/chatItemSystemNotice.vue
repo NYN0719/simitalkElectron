@@ -34,8 +34,8 @@
             @click.stop
         >
             <ul>
-                <li @click="forwardText">{{ getI18nPath('forward') }}</li>
-                <li @click="copyText">{{ getI18nPath('copy') }}</li>
+                <li @click="forwardText" v-if="msgContent.images.length > 0 || msgContent.videoCover">{{ getI18nPath('forward') }}</li>
+                <li @click="copyText" v-if="currentContextType === 'mainBody'">{{ getI18nPath('copy') }}</li>
             </ul>
         </div>
     </div>

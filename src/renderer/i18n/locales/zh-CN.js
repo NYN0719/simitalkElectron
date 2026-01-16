@@ -151,6 +151,7 @@ export default {
             audio: "[视频]",
             article: "[文章]",
             voiceCall: "[语音通话]",
+            systemNotice: "[系统公告]",
             noSupportMsgType: "暂不支持该消息类型",
           },
           voiceNode: {
@@ -224,6 +225,7 @@ export default {
             groupChat: "群聊",
             and: "与",
             outLink: "[外部转发]",
+            systemNotice: "[系统公告]",
           },
           chatItemImage: {
             //图片消息
@@ -243,6 +245,7 @@ export default {
             and: "与",
             noSupportMsgType: "暂不支持该消息类型",
             outLink: "[外部转发]",
+            systemNotice: "【系统公告】",
             noFileTips: "文件不存在,请重新下载",
             openFileFail: "打开文件失败",
           },
@@ -595,6 +598,7 @@ export default {
           messageTooLong: "消息过长，请重新输入！",
           notActive: "未注册",
           outLink: "【外部转发】",
+          systemNotice: "【系统公告】",
           sendTips: "您可通过点击此处更换消息发送方式",
           enterSend: "按 Enter 发送",
           ctrlEnterSend: "按 Ctrl + Enter 发送",
@@ -819,6 +823,8 @@ export default {
           delete: "删除",
           collect: "收藏",
           collectSuccess: "收藏成功",
+          saveSystemNoticeNotSupport: "暂不支持保存系统公告",
+          collectSystemNoticeNotSupport: "暂不支持收藏系统公告",
         },
         notificationList: {
           added: "已添加",

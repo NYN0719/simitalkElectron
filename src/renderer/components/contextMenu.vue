@@ -548,6 +548,9 @@ const confirmPinMessage = async () => {
         handlePinError(null, '移除最早置顶消息失败');
         return;
       }
+
+      // 本地移除最早的置顶消息
+      chatStore.removePinnedMessage(oldestPinned.messageId);
     }
     
     // 调用置顶接口
@@ -560,6 +563,21 @@ const confirmPinMessage = async () => {
     
     if (isSuccessCode(res?.resultCode)) {
       createMessage('置顶成功');
+
+      // 本地添加置顶消息
+      const newPinnedMsg = {
+        groupId: nowSession.value.thirdID,
+        messageId: chatItemObj.value.clientMsgID,
+        messageContent: (chatItemObj.value.msgContent || chatItemObj.value.text || '').replace(/\r?\n/g, ' '),
+        operatorId: userInfo.id,
+        targetUserId: chatItemObj.value.senderID,
+        operationTime: Date.now(),
+        pinId: res?.content?.pinId || ''
+      };
+      const exists = chatStore.pinnedMessages.some(item => item.messageId === newPinnedMsg.messageId);
+      if (!exists) {
+        chatStore.pinnedMessages.push(newPinnedMsg);
+      }
       
       // 添加提示消息到聊天列表
       chatStore.addPinTipMessage(
@@ -568,11 +586,6 @@ const confirmPinMessage = async () => {
         nowSession.value.thirdID,
         nowSession.value.thirdType
       );
-      
-      // 延迟刷新，给服务端一点时间更新数据
-      setTimeout(async () => {
-        await chatStore.refreshPinnedMessages(nowSession.value.thirdID);
-      }, PIN_MESSAGE_CONFIG.REFRESH_DELAY);
     } else {
       handlePinError(null, res.resultDesc || '置顶失败');
     }
@@ -947,6 +960,7 @@ const canQuoteMessage = computed(() => {
          chatItemObj.value.msgType === 2 || 
          chatItemObj.value.msgType === 6||
          chatItemObj.value.msgType === 70 ||
+         chatItemObj.value.msgType === 71 ||
          chatItemObj.value.msgType === 131;
 });
 
