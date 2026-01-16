@@ -1,0 +1,302 @@
+<script setup>
+import { ref, onMounted, onBeforeUnmount } from 'vue';
+import useI18nPath from '@/hook/useI18n';
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { ipcRenderer } = window.electron;
+
+const peers = ref([]);
+const selfInfo = ref({});
+const selectedPeerId = ref('');
+const busy = ref(false);
+const message = ref('');
+const incomingList = ref([]);
+
+const refreshPeers = async () => {
+  const res = await ipcRenderer.invoke('localsend-list-peers');
+  peers.value = res?.peers || [];
+};
+
+const initLocalSend = async () => {
+  try {
+    const res = await ipcRenderer.invoke('localsend-init');
+    selfInfo.value = res;
+    peers.value = res?.peers || [];
+  } catch (err) {
+    console.error('localsend-init failed', err);
+    message.value = getI18nPath('networkTips') || '局域网快传初始化失败';
+  }
+};
+
+const handleSelectFile = async (event) => {
+  try {
+    if (!selectedPeerId.value) {
+      message.value = '请选择目标设备';
+      return;
+    }
+    const file = event.target.files?.[0];
+    if (!file || !file.path) {
+      message.value = '未选择文件';
+      return;
+    }
+    busy.value = true;
+    message.value = '发送中...';
+    await ipcRenderer.invoke('localsend-send-file', {
+      peerId: selectedPeerId.value,
+      filePath: file.path,
+    });
+    message.value = '发送完成';
+  } catch (err) {
+    console.error('localsend-send-file error', err);
+    message.value = '发送失败';
+  } finally {
+    busy.value = false;
+    event.target.value = '';
+  }
+};
+
+const handleIncoming = (payload) => {
+  incomingList.value.unshift({
+    name: payload?.name,
+    size: payload?.size,
+    path: payload?.path,
+    ts: Date.now(),
+  });
+};
+
+onMounted(() => {
+  initLocalSend();
+  ipcRenderer.on('localsend-peers', (_, list) => {
+    peers.value = list || [];
+  });
+  ipcRenderer.on('localsend-incoming', (_, payload) => handleIncoming(payload));
+});
+
+onBeforeUnmount(() => {
+  ipcRenderer.removeAllListeners('localsend-peers');
+  ipcRenderer.removeAllListeners('localsend-incoming');
+});
+</script>
+
+<template>
+  <div class="localsend-wrap">
+    <header class="ls-header">
+      <div>
+        <h2>LocalSend</h2>
+        <p class="sub">基于 Bonjour/mDNS 发现 + HTTP 直连传输</p>
+      </div>
+      <button class="refresh" @click="refreshPeers">刷新设备</button>
+    </header>
+
+    <section class="ls-body">
+      <div class="ls-peers">
+        <div class="section-title">发现的设备</div>
+        <div v-if="peers.length === 0" class="empty">未发现同局域网设备，请确认对方已打开 LocalSend</div>
+        <ul>
+          <li
+            v-for="peer in peers"
+            :key="peer.id"
+            :class="{ active: peer.id === selectedPeerId }"
+            @click="selectedPeerId = peer.id"
+          >
+            <div class="peer-name">{{ peer.name || peer.host || peer.address }}</div>
+            <div class="peer-desc">{{ peer.address }} : {{ peer.port }}</div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="ls-actions">
+        <div class="section-title">发送文件</div>
+        <div class="file-row">
+          <label class="file-label" :class="{ disabled: busy }">
+            <input type="file" :disabled="busy" @change="handleSelectFile" />
+            <span>{{ busy ? '发送中...' : '选择文件并发送' }}</span>
+          </label>
+          <div class="tip">当前实例端口：{{ selfInfo.port || '...' }}</div>
+        </div>
+        <div class="status">{{ message }}</div>
+        <div class="incoming">
+          <div class="section-title">接收记录</div>
+          <div v-if="incomingList.length === 0" class="empty">暂无接收</div>
+          <ul>
+            <li v-for="item in incomingList" :key="item.ts">
+              <div class="peer-name">{{ item.name }}</div>
+              <div class="peer-desc">{{ (item.size || 0) }} bytes → {{ item.path }}</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped lang="less">
+.localsend-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px 24px;
+  background: #f7f7f7;
+  color: #1d1d1f;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.ls-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .sub {
+    margin: 4px 0 0;
+    color: #666;
+    font-size: 13px;
+  }
+
+  .refresh {
+    border: none;
+    background: #3988ff;
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+}
+
+.ls-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  height: 100%;
+}
+
+.section-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.ls-peers {
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ls-peers ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.ls-peers li {
+  padding: 10px;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.ls-peers li.active {
+  border-color: #3988ff;
+  background: #f0f6ff;
+}
+
+.peer-name {
+  font-weight: 600;
+  color: #222;
+}
+
+.peer-desc {
+  color: #666;
+  font-size: 12px;
+}
+
+.ls-actions {
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.file-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.file-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed #3988ff;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #3988ff;
+  cursor: pointer;
+  background: #f7fbff;
+
+  &.disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  input {
+    display: none;
+  }
+}
+
+.tip {
+  font-size: 12px;
+  color: #666;
+}
+
+.status {
+  min-height: 18px;
+  font-size: 13px;
+  color: #444;
+}
+
+.incoming ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.incoming li {
+  padding: 8px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.empty {
+  color: #888;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .ls-body {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

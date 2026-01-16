@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import Start from '@/views/start/start.vue'
 import Home from '@/views/home/home.vue'
 import Search from '@/views/searchWindow.vue';
+import LocalSend from '@/views/localSend.vue';
 import sessionHistory from '../views/sessionHistory.vue';
 import MediaPreview from '@/views/MediaPreview.vue';
 import QrCodePreview from '@/views/QrCodePreview.vue';
@@ -150,6 +151,7 @@ const routes = [
 		component: CommunityList,
 		exact: true
 	},
+	{ path: '/localSend', name: 'LocalSend', component: LocalSend, exact: true },
 	// 收藏窗口路由
 	{
 		path: '/collect',

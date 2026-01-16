@@ -150,6 +150,16 @@ const openNoticeDrawer = () => {
   emit('open-notice-drawer');
 };
 
+// 打开局域网快传窗口
+const openLocalSend = () => {
+  ipcRenderer
+    .invoke('open-local-send-window')
+    .catch((err) => {
+      console.error('open-local-send-window failed', err);
+      ElMessage.error(getI18nPath('networkTips') || '打开局域网快传失败');
+    });
+};
+
 // 获取用户个人信息
 const userInfo = ref({});
 async function getUserInfoClick() {
@@ -378,6 +388,27 @@ onBeforeUnmount(() => {
         <span class="notice-dot" v-if="hasUnreadNotice"></span>
       </div>
     </div>
+    <!-- 局域网快传（LocalSend） -->
+    <div class="localsend-icon" @click.stop="openLocalSend">
+      <div class="nav-item" :data-title="'LocalSend'">
+        <svg class="localsend-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="#3988ff"
+            d="M4 10.5a8 8 0 0 1 16 0v1a1.5 1.5 0 0 1-3 0v-1a5 5 0 0 0-10 0v1a1.5 1.5 0 0 1-3 0v-1Z"
+          />
+          <path
+            fill="#3988ff"
+            d="M7 14.5a5 5 0 0 1 10 0v1a1.5 1.5 0 0 1-3 0v-1a2 2 0 0 0-4 0v1a1.5 1.5 0 0 1-3 0v-1Z"
+            opacity="0.8"
+          />
+          <path
+            fill="#3988ff"
+            d="M10 18.25a2 2 0 1 1 4 0V19a1.5 1.5 0 0 1-3 0v-.75Z"
+            opacity="0.6"
+          />
+        </svg>
+      </div>
+    </div>
     <!-- 社区管理 -->
       <div class="community-management" @click="openCommunityManagement">
         <div class="nav-item" :data-title="getI18nPath('communityManagement') || '社区管理'">
@@ -390,6 +421,8 @@ onBeforeUnmount(() => {
           <img src="../assets/images/personal-center.png" alt="个人中心" />
         </div>
       </div>
+      
+
     <div class="img-menu" ref="menu">
       <div class="nav-item" :data-title="getI18nPath('more') || '更多'" @click="setMsgShow = !setMsgShow">
         <img
@@ -561,6 +594,45 @@ onBeforeUnmount(() => {
       height: 10px;
       border-radius: 50%;
       background-color: #ff0000;
+    }
+  }
+
+  .localsend-icon {
+    position: absolute;
+    bottom: 230px;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    app-region: no-drag;
+
+    .nav-item {
+      width: 100%;
+      height: 100%;
+      padding: 6px;
+      border-radius: 10px;
+      box-sizing: border-box;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    &:hover .nav-item {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .localsend-svg {
+      width: 26px;
+      height: 26px;
     }
   }
   .community-management {
