@@ -45,7 +45,7 @@ const MESSAGE_TYPE_FORMATTERS = [
   {
     name: '视频消息',
     // 必须在文件和图片之前判断
-    check: (parsed) => parsed.fileType === 5 || parsed.videoImageUrl || parsed.videoUrl || parsed.videoImage,
+    check: (parsed) => parsed.videoImageUrl || parsed.videoUrl || parsed.videoImage,
     format: () => '[视频]'
   },
   {
