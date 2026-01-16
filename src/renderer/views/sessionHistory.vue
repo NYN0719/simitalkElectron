@@ -463,7 +463,7 @@ watch([resultList,files,medias,links,userData,dateList], (newVal, oldVal) => {
         nextTick(() => {
             setTimeout(() => {
                 searchAndHighlight(searchText.value,document.getElementById("historyList"),(node)=>{
-                    return node.classList.contains("msgTime") || node.classList.contains("dateDisplay")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
+                    return node.classList.contains("date") || node.classList.contains("msgTime") || node.classList.contains("dateDisplay")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
                 });
             }, 200);
             
@@ -1485,6 +1485,11 @@ async function handleFileClick(item) {
 
 :global(.highlight){
     color: #3988ff;
+}
+
+:global(mark) {
+    color: #3988FF;
+    background-color: transparent;
 }
 
 @keyframes loading-rotate {
