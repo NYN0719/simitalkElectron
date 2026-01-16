@@ -206,7 +206,7 @@ const handleClickNotice = async (item) => {
 const getAvatarUrl = (item) => {
   // 如果是不支持的通知类型，使用notice.png
   if (!isSupportedNoticeType(item.noticeScene)) {
-    return new URL('@/assets/images/notice.png', import.meta.url).href;
+    return new URL('@/assets/images/tz.png', import.meta.url).href;
   }
   // noticeType: 2-社区通知，3-互动通知
   return item.noticeType === 2 ? item.communityHeadUrl : item.otherHeadUrl;
@@ -606,7 +606,7 @@ watch(activeTab, (newVal) => {
     width: 60px;
     height: 60px;
     object-fit: cover;
-    border-radius: 4px;
+    // border-radius: 4px;
     background: #f5f5f5;
   }
 }
