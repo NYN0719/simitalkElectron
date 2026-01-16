@@ -48,17 +48,6 @@ ipcRenderer.on('pin-message-update', async (event, data) => {
                 }
             }
             while (chatStore.pinnedMessages.length > 5) {
-                const oldestPinned = chatStore.pinnedMessages[0];
-                if (oldestPinned?.messageId) {
-                    try {
-                        await useAsyncData('readPinMsg', {
-                            groupId: data.groupId,
-                            messageId: oldestPinned.messageId
-                        });
-                    } catch (error) {
-                        console.error('标记置顶消息已读失败:', error);
-                    }
-                }
                 chatStore.pinnedMessages.shift();
             }
         } else if (data.pinType === 2) {

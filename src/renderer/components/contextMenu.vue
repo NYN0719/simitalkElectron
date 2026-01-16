@@ -538,19 +538,11 @@ const confirmPinMessage = async () => {
     // 如果已有最大数量的置顶消息，先移除最早的一条
     if (chatStore.pinnedMessages.length >= PIN_MESSAGE_CONFIG.MAX_COUNT) {
       const oldestPinned = chatStore.pinnedMessages[0];
-      
-      const unpinRes = await useAsyncData("unpinGroupMsg", {
-        groupId: nowSession.value.thirdID,
-        messageId: oldestPinned.messageId
-      });
-      
-      if (!isSuccessCode(unpinRes?.resultCode)) {
-        handlePinError(null, '移除最早置顶消息失败');
-        return;
-      }
 
-      // 本地移除最早的置顶消息
-      chatStore.removePinnedMessage(oldestPinned.messageId);
+      // 本地移除最早的置顶消息（后端自动替换）
+      if (oldestPinned?.messageId) {
+        chatStore.removePinnedMessage(oldestPinned.messageId);
+      }
     }
     
     // 调用置顶接口
