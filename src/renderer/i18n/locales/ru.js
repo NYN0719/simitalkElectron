@@ -105,7 +105,16 @@ export default {
       socket: {
         messageQueue: {
           banBlack: "Вы были заблокированы этим пользователем",
-        }
+        },
+      },
+      sessionHistory: {
+        today: "Сегодня",
+        week: "Последние 7 дней",
+        month: "Последние 30 дней",
+        noData: "Нет данных",
+        noFile: "Нет файлов",
+        noMediaAndVideo: "Нет изображений и видео",
+        noLink: "Нет ссылок",
       },
     },
     renderer: {

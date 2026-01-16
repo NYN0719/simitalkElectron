@@ -2823,6 +2823,10 @@ const removePinnedMessage = async (event, item) => {
             width: 24px;
             height: 24px;
             app-region: no-drag;
+
+            &:hover {
+              background: rgba(0,0,0,0.05);
+            }
           }
         }
         .icon_more {

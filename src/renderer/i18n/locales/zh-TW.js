@@ -105,7 +105,16 @@ export default {
       socket: {
         messageQueue: {
           banBlack: "您已被该用户拉黑",
-        }
+        },
+      },
+      sessionHistory: {
+        today: "今天",
+        week: "最近七天",
+        month: "最近三十天",
+        noData: "暫無數據",
+        noFile: "暫無文件",
+        noMediaAndVideo: "暫無圖片與視頻",
+        noLink: "暫無連結",
       },
     },
     renderer: {

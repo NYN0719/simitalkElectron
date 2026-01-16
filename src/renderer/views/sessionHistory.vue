@@ -12,7 +12,7 @@
                 class="search-input"
                 placeholder="搜索"
                 clearable
-                @input="search"
+                @input="debounceSearch"
             >
                 <template #prefix>
                     <div class="prefix-container">
@@ -61,9 +61,11 @@
                     trigger="click"
                     :width="200"
                     placement="bottom-end"
+                    :visible="memberPopoverVisible"
+                    @update:visible="memberPopoverVisible = $event"
                 >
                     <template #reference>
-                        <span @click.prevent.stop="">{{ tab.label }}</span>
+                        <span @click.prevent.stop="calendarVisible=false">{{ tab.label }}</span>
                     </template>
                     <div class="userList">
                         <el-input
@@ -118,96 +120,111 @@
             >
             <div id="historyList">
             <div v-if="!selectedType" ref="commonList">
-                <HistoryList :data="resultList" />
+                <HistoryList v-if="resultList.length > 0" :data="resultList" />
+                <el-empty v-else :description="$t('message.main.sessionHistory.noData')" />
             </div>
             
             <div v-else-if="selectedType.key === 'file'">
-                <div class="file-item" v-for="(item, index) in files" :key="index" @click="handleFileClick(item)">
-                    <div class="icon">
-                        <!-- 下载进度环 -->
-                        <div v-if="fileDownloadProgress[item.clientMsgID] !== undefined && fileDownloadProgress[item.clientMsgID] < 100" class="progress-ring">
-                            <svg class="progress-svg" viewBox="0 0 36 36">
-                                <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="#e6e6e6" stroke-width="3"/>
-                                <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" stroke="#3988FF" stroke-width="3"
-                                    :stroke-dasharray="`${fileDownloadProgress[item.clientMsgID]}, 100`"
-                                    stroke-linecap="round"/>
-                            </svg>
-                            <span class="progress-text">{{ fileDownloadProgress[item.clientMsgID] }}%</span>
+                <template v-if="files.length > 0">
+                    <div class="file-item" v-for="(item, index) in files" :key="index" @click="handleFileClick(item)">
+                        <div class="icon">
+                            <!-- 下载进度环 -->
+                            <div v-if="fileDownloadProgress[item.clientMsgID] !== undefined && fileDownloadProgress[item.clientMsgID] < 100" class="progress-ring">
+                                <svg class="progress-svg" viewBox="0 0 36 36">
+                                    <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="#e6e6e6" stroke-width="3"/>
+                                    <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" stroke="#3988FF" stroke-width="3"
+                                        :stroke-dasharray="`${fileDownloadProgress[item.clientMsgID]}, 100`"
+                                        stroke-linecap="round"/>
+                                </svg>
+                                <span class="progress-text">{{ fileDownloadProgress[item.clientMsgID] }}%</span>
+                            </div>
+                            <img v-else :src="getFileTypeImagesByUrlOrType(item.msgContent.fileURL,item.msgContent.fileType)" alt="">
                         </div>
-                        <img v-else :src="getFileTypeImagesByUrlOrType(item.msgContent.fileURL,item.msgContent.fileType)" alt="">
+                        <div class="info">
+                            <div class="basic">
+                                <div class="name">{{ item.msgContent.fileName }}</div>
+                                <div class="userName">{{ getUserName(item.senderID) }}</div>
+                            </div>
+                            <div class="date">
+                                <span class="time">{{ formatDate(item.msgTime) }}</span>
+                                <span class="fileSize">{{ item.msgContent.fileSize }}</span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="info">
-                        <div class="basic">
-                            <div class="name">{{ item.msgContent.fileName }}</div>
-                            <div class="userName">{{ getUserName(item.senderID) }}</div>
-                        </div>
-                        <div class="date">
-                            <span class="time">{{ formatDate(item.msgTime) }}</span>
-                            <span class="fileSize">{{ item.msgContent.fileSize }}</span>
-                        </div>
-                    </div>
-
-                </div>
+                </template>
+                <el-empty v-else :description="$t('message.main.sessionHistory.noFile')" />
             </div>
             <div v-else-if="selectedType.key === 'media'" class="media-container">
-                <!-- 日期分组 -->
-                <div class="date-group" v-for="(item, index) in medias" :key="index">
-                    <div class="date-label">{{ item.month }}</div>
-                    <div class="media-grid">
-                        <!-- 媒体项 -->
-                        <div class="media-item" v-for="(mediaItem, index) in item.items" :key="index" @click="showMedia(mediaItem)">
-                            <img v-if="mediaItem.fileUrl" :src="`file://${mediaItem.fileUrl}`" />
-                            <img class="emptyImage" v-else :src="mediaItem.msgType === MESSAGE_TYPE.VIDEO ? emptyVideo : emptyImage" />
-                            <!-- 下载进度显示 -->
-                            <div class="media-loading" v-if="mediaDownloading[mediaItem.clientMsgID] || (videoDownloadProgress[mediaItem.clientMsgID] !== undefined && videoDownloadProgress[mediaItem.clientMsgID] < 100)">
-                                <div v-if="videoDownloadProgress[mediaItem.clientMsgID] !== undefined" class="video-progress">
-                                    <svg class="progress-svg" viewBox="0 0 36 36">
-                                        <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
-                                        <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" stroke="#fff" stroke-width="3"
-                                            :stroke-dasharray="`${videoDownloadProgress[mediaItem.clientMsgID]}, 100`"
-                                            stroke-linecap="round"/>
-                                    </svg>
-                                    <span class="progress-text">{{ videoDownloadProgress[mediaItem.clientMsgID] }}%</span>
+                <template v-if="medias.length > 0">
+                    <!-- 日期分组 -->
+                    <div class="date-group" v-for="(item, index) in medias" :key="index">
+                        <div class="date-label">{{ item.month }}</div>
+                        <div class="media-grid">
+                            <!-- 媒体项 -->
+                            <div class="media-item" v-for="(mediaItem, index) in item.items" :key="index" @click="showMedia(mediaItem)">
+                                <img v-if="mediaItem.fileUrl" :src="`file://${mediaItem.fileUrl}`" />
+                                <img class="emptyImage" v-else :src="mediaItem.msgType === MESSAGE_TYPE.VIDEO ? emptyVideo : emptyImage" />
+                                <!-- 下载进度显示 -->
+                                <div class="media-loading" v-if="mediaDownloading[mediaItem.clientMsgID] || (videoDownloadProgress[mediaItem.clientMsgID] !== undefined && videoDownloadProgress[mediaItem.clientMsgID] < 100)">
+                                    <div v-if="videoDownloadProgress[mediaItem.clientMsgID] !== undefined" class="video-progress">
+                                        <svg class="progress-svg" viewBox="0 0 36 36">
+                                            <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
+                                            <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" stroke="#fff" stroke-width="3"
+                                                :stroke-dasharray="`${videoDownloadProgress[mediaItem.clientMsgID]}, 100`"
+                                                stroke-linecap="round"/>
+                                        </svg>
+                                        <span class="progress-text">{{ videoDownloadProgress[mediaItem.clientMsgID] }}%</span>
+                                    </div>
+                                    <el-icon v-else class="loading-spin"><Loading /></el-icon>
                                 </div>
-                                <el-icon v-else class="loading-spin"><Loading /></el-icon>
-                            </div>
-                            <div class="media-thumbnail" v-if="mediaItem.msgType === MESSAGE_TYPE.VIDEO">
-                                <!-- 视频标识 -->
-                                <div class="video-info">
-                                    <svg class="video-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M17 10.5V7C17 6.44772 16.5523 6 16 6H4C3.44772 6 3 6.44772 3 7V17C3 17.5523 3.44772 18 4 18H16C16.5523 18 17 17.5523 17 17V13.5L21 16.5V7.5L17 10.5Z" fill="currentColor"/>
-                                    </svg>
-                                    <!-- <span class="duration">{{getDuration(mediaItem)}}</span> -->
+                                <div class="media-thumbnail" v-if="mediaItem.msgType === MESSAGE_TYPE.VIDEO">
+                                    <!-- 视频播放按钮 -->
+                                    <div class="playClass-container">
+                                        <div class="playClass"></div>
+                                    </div>
+                                    <!-- 视频标识 -->
+                                    <!-- <div class="video-info">
+                                        <svg class="video-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M17 10.5V7C17 6.44772 16.5523 6 16 6H4C3.44772 6 3 6.44772 3 7V17C3 17.5523 3.44772 18 4 18H16C16.5523 18 17 17.5523 17 17V13.5L21 16.5V7.5L17 10.5Z" fill="currentColor"/>
+                                        </svg>
+                                        <span class="duration">{{getDuration(mediaItem)}}</span>
+                                    </div> -->
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </template>
+                <el-empty v-else :description="$t('message.main.sessionHistory.noMediaAndVideo')" />
             </div>
 
             <div v-else-if="selectedType.key === 'link'">
-                <div class="link-item" v-for="(item, index) in links" :key="index" @click="openLink(item.msgContent.content)">
-                    <div class="icon">
-                        <img class="default" src="@/assets/collect-link.png" alt="">
-                        <img :src="item.msgContent.logo" alt="">
-                    </div>
-                    <div class="info">
-                        <div class="basic">
-                            <div class="name">{{ item.msgContent.name }}</div>
-                            <div class="user">{{ getUserName(item.senderID) }}</div>
+                <template v-if="links.length > 0">
+                    <div class="link-item" v-for="(item, index) in links" :key="index" @click="openLink(item.msgContent.content)">
+                        <div class="icon">
+                            <img class="default" src="@/assets/collect-link.png" alt="">
+                            <img :src="item.msgContent.logo" alt="">
                         </div>
-                        <div class="date">
-                            <span>{{ formatDate(item.msgTime) }}</span>
+                        <div class="info">
+                            <div class="basic">
+                                <div class="name">{{ item.msgContent.name }}</div>
+                                <div class="user">{{ getUserName(item.senderID) }}</div>
+                            </div>
+                            <div class="date">
+                                <span>{{ formatDate(item.msgTime) }}</span>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </template>
+                <el-empty v-else :description="$t('message.main.sessionHistory.noLink')" />
             </div>
             <div v-else-if="selectedType.key === 'date'" class="dateListContain">
-                <div class="dateDisplay">日期: {{ displayDate }}</div>
-                <HistoryList :data="dateList" />         
+                <div class="dateDisplay" v-if="selectedType.key === 'date'">日期: {{ displayDate }}</div>
+                <HistoryList v-if="dateList.length > 0" :data="dateList" />
+                <el-empty v-else :description="$t('message.main.sessionHistory.noData')" />
             </div>
             <div v-else-if="selectedType.key === 'member'">
-                <HistoryList :data="userData" />
+                <HistoryList v-if="userData.length > 0" :data="userData" />
+                <el-empty v-else :description="$t('message.main.sessionHistory.noData')" />
             </div>
             </div>
         </CustomScrollContainer>
@@ -229,13 +246,13 @@ import authBadge from "@/components/authBadge.vue";
 import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
 import { getUserInfo } from "@/store";
 import HistoryList from "../components/chatItemDisplay/historyList.vue";
-import { searchAndHighlight } from "@/common/utils";
+import { searchAndHighlight, debounce } from "@/common/utils";
 import { ElMessage } from "element-plus";
 
 const emptyImage = new URL('@/assets/images/emptyImg.png', import.meta.url).href;
 const emptyVideo = new URL('@/assets/images/emptyVideo.png', import.meta.url).href;
 
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath, $t } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 
 const userInfo = ref({});
@@ -252,6 +269,7 @@ const links = ref([]);
 const dateList = ref([]);
 const calendarVisible = ref(false);
 const calendarPopoverRef = ref(null);
+const memberPopoverVisible = ref(false);
 const displayDate = ref('');
 const userData = ref([]);
 const fileDownloadProgress = reactive({});
@@ -463,7 +481,7 @@ watch([resultList,files,medias,links,userData,dateList], (newVal, oldVal) => {
         nextTick(() => {
             setTimeout(() => {
                 searchAndHighlight(searchText.value,document.getElementById("historyList"),(node)=>{
-                    return node.classList.contains("msgTime") || node.classList.contains("dateDisplay")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
+                    return node.classList.contains("date") || node.classList.contains("msgTime") || node.classList.contains("dateDisplay")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
                 });
             }, 200);
             
@@ -500,6 +518,8 @@ const groupedUserList = computed(() => {
             }
             if (aIndex !== -1) return -1;
             if (bIndex !== -1) return 1;
+            if(a === "#") return 1;
+            if(b === "#") return -1;
             return a.localeCompare(b);
         })
         .map(key => ({
@@ -659,6 +679,8 @@ function clearSelectedType() {
     selectedType.value = null;
 }
 
+const debounceSearch = debounce(search, 500);
+
 function search() {
     // 清空现有结果
     resultList.value = [];
@@ -719,6 +741,7 @@ function locateToChat(item) {
 
 function handleDateClick(dateInfo) {
     console.log('Selected date:', dateInfo);
+    memberPopoverVisible.value = false;
     selectedDate.value = dateInfo;
     displayDate.value = dateInfo.date;
     calendarVisible.value = false;
@@ -792,6 +815,8 @@ function getLinks(){
 const selectedUserId = ref(null);
 
 function getUserData(user){
+    calendarVisible.value = false;
+    memberPopoverVisible.value = false;
     selectedType.value = tabs.find(item=> item.key === 'member');
     selectedUserId.value = user.userId;
     ipcRenderer.send("sessionHistory", {
@@ -1189,6 +1214,7 @@ async function handleFileClick(item) {
             
             &:hover {
                 color: #3988FF;
+                background: rgba(0,0,0,0.05);
             }
             
             &.active {
@@ -1310,6 +1336,33 @@ async function handleFileClick(item) {
                             
                             &:hover {
                                 opacity: 0.9;
+                            }
+                            
+                            .playClass-container {
+                                cursor: pointer;
+                                position: absolute;
+                                top: 50%;
+                                left: 50%;
+                                transform: translate(-50%, -50%);
+                                width: 36px;
+                                height: 36px;
+                                border-radius: 50%;
+                                border: 1px solid #fff;
+                                background: rgba(0, 0, 0, 0.3);
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                z-index: 2;
+                                
+                                .playClass {
+                                    width: 0;
+                                    height: 0;
+                                    border-top: 8px solid transparent;
+                                    border-bottom: 8px solid transparent;
+                                    border-left: 12px solid white;
+                                    cursor: pointer;
+                                    transform: translate(1px);
+                                }
                             }
                             
                             .video-info {
@@ -1482,6 +1535,11 @@ async function handleFileClick(item) {
 
 :global(.highlight){
     color: #3988ff;
+}
+
+:global(mark) {
+    color: #3988FF;
+    background-color: transparent;
 }
 
 @keyframes loading-rotate {

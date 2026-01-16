@@ -16,6 +16,10 @@
       <div v-else class="video-placeholder">
         <el-icon class="video-icon"><VideoPlay /></el-icon>
       </div>
+      <!-- 播放按钮 -->
+      <div class="playClass-container">
+        <div class="playClass"></div>
+      </div>
     </div>
   </div>
 </template>
@@ -80,6 +84,32 @@ const formatDuration = (seconds) => {
       color: #fff;
       font-size: 12px;
       border-radius: 2px;
+    }
+
+    .playClass-container {
+      cursor: pointer;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #fff;
+      background: rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .playClass {
+        width: 0;
+        height: 0;
+        border-top: 8px solid transparent;
+        border-bottom: 8px solid transparent;
+        border-left: 12px solid white;
+        cursor: pointer;
+        transform: translate(1px);
+      }
     }
   }
 }

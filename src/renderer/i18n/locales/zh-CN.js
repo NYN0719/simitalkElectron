@@ -107,6 +107,15 @@ export default {
           banBlack: "您已被该用户拉黑",
         },
       },
+      sessionHistory: {
+        today: "今天",
+        week: "最近七天",
+        month: "最近三十天",
+        noData: "暂无数据",
+        noFile: "暂无文件",
+        noMediaAndVideo: "暂无图片与视频",
+        noLink: "暂无链接",
+      },
     },
     renderer: {
       components: {
