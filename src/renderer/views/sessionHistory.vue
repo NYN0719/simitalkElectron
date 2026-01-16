@@ -12,7 +12,7 @@
                 class="search-input"
                 placeholder="搜索"
                 clearable
-                @input="search"
+                @input="debounceSearch"
             >
                 <template #prefix>
                     <div class="prefix-container">
@@ -246,7 +246,7 @@ import authBadge from "@/components/authBadge.vue";
 import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
 import { getUserInfo } from "@/store";
 import HistoryList from "../components/chatItemDisplay/historyList.vue";
-import { searchAndHighlight } from "@/common/utils";
+import { searchAndHighlight, debounce } from "@/common/utils";
 import { ElMessage } from "element-plus";
 
 const emptyImage = new URL('@/assets/images/emptyImg.png', import.meta.url).href;
@@ -678,6 +678,8 @@ function clearSelectedType() {
     activeTab.value = '';
     selectedType.value = null;
 }
+
+const debounceSearch = debounce(search, 500);
 
 function search() {
     // 清空现有结果
