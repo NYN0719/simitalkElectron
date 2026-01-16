@@ -12,6 +12,7 @@
         || item.msgType === MESSAGE_TYPE.BANADMIN
         || item.msgType === MESSAGE_TYPE.INTOGROUP
         || item.msgType === MESSAGE_TYPE.GROUPTRANSFER
+        || item.msgType === MESSAGE_TYPE.PIN_MESSAGE
         " 
         :chatItem="item" 
     />
