@@ -391,22 +391,10 @@ onBeforeUnmount(() => {
     <!-- 局域网快传（LocalSend） -->
     <div class="localsend-icon" @click.stop="openLocalSend">
       <div class="nav-item" :data-title="'LocalSend'">
-        <svg class="localsend-svg" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            fill="#3988ff"
-            d="M4 10.5a8 8 0 0 1 16 0v1a1.5 1.5 0 0 1-3 0v-1a5 5 0 0 0-10 0v1a1.5 1.5 0 0 1-3 0v-1Z"
-          />
-          <path
-            fill="#3988ff"
-            d="M7 14.5a5 5 0 0 1 10 0v1a1.5 1.5 0 0 1-3 0v-1a2 2 0 0 0-4 0v1a1.5 1.5 0 0 1-3 0v-1Z"
-            opacity="0.8"
-          />
-          <path
-            fill="#3988ff"
-            d="M10 18.25a2 2 0 1 1 4 0V19a1.5 1.5 0 0 1-3 0v-.75Z"
-            opacity="0.6"
-          />
-        </svg>
+        <img
+          src="../assets/images/gkts.png"
+          alt="通知"
+        />
       </div>
     </div>
     <!-- 社区管理 -->

@@ -10,6 +10,7 @@ const BonjourModule = require('bonjour-service');
 const BonjourCtor = BonjourModule?.default || BonjourModule;
 import windowManager from '../utils/windowManager';
 import { store } from '../ele-store';
+import { min } from 'moment';
 
 const SERVICE_TYPE = 'localsend';
 let bonjour;
@@ -290,12 +291,23 @@ ipcMain.handle('open-local-send-window', async () => {
   const win = windowManager.createWindow(
     'localsend-window',
     {
-      width: 760,
+      width: 930,
       height: 560,
+      maxWidth: 930,
+      minWidth: 930,
       resizable: true,
-      minimizable: true,
-      maximizable: true,
       backgroundColor: '#f7f7f7',
+      frame: true,
+      autoHideMenuBar: true,
+      titleBarStyle: 'hidden',
+      titleBarOverlay: {
+        color: 'transparent'
+  },
+  // 关键：禁止进入全屏，避免主窗口全屏时继承全屏态
+  fullscreenable: false,
+  // 关键：不要设置父窗口，避免在 macOS 全屏空间中被系统拉成全屏且隐藏交通灯
+  parent: null,
+
     },
     'localSend'
   );
