@@ -316,6 +316,16 @@ export const useChatStore = defineStore("SimiTalk", () => {
     const { thirdID, clientMsgID, ...otherData } = data;
     if (thirdID !== "system" && Number(nowSession.value.thirdID) === Number(thirdID)) {
       let updated = false;
+
+      const removePinnedOnRevoke = () => {
+        const revokedMessageId = String(clientMsgID);
+        const revokedServerId = String(otherData.serverMsgID || '');
+        pinnedMessages.value = pinnedMessages.value.filter(item => {
+          const messageId = String(item.messageId);
+          const pinId = String(item.pinId || '');
+          return messageId !== revokedMessageId && pinId !== revokedMessageId && (!revokedServerId || (messageId !== revokedServerId && pinId !== revokedServerId));
+        });
+      };
       for (let i = 0; i < chatList.value.length; i++) {
         const item = chatList.value[i];
         if (data.clientMsgID === item.clientMsgID) {
@@ -325,6 +335,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
               msgType: otherData.msgType,
               qutamsg: getI18nPath(data.msgType === 9?"disappearMsg":"managerRevoke")
             });
+            removePinnedOnRevoke();
             if(data.clientMsgID === quoteContent.value.clientMsgID){
               setQuoteContent({})
             }
@@ -338,6 +349,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
                 revoked: true,
                 qutamsg: getI18nPath(data.msgType === 9?"disappearMsg":"managerRevoke")
               });
+              removePinnedOnRevoke();
               if(data.clientMsgID === quoteContent.value.clientMsgID){
                 setQuoteContent({})
               }
