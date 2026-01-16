@@ -111,6 +111,10 @@ export default {
         today: "Сегодня",
         week: "Последние 7 дней",
         month: "Последние 30 дней",
+        noData: "Нет данных",
+        noFile: "Нет файлов",
+        noMediaAndVideo: "Нет изображений и видео",
+        noLink: "Нет ссылок",
       },
     },
     renderer: {

@@ -111,6 +111,10 @@ export default {
         today: "Today",
         week: "Last 7 Days",
         month: "Last 30 Days",
+        noData: "No data available",
+        noFile: "No files available",
+        noMediaAndVideo: "No images and videos",
+        noLink: "No links available",
       },
     },
     renderer: {
