@@ -2300,7 +2300,8 @@ function startVoiceCall(){
       img {
         width: 26px;
         height: 26px;
-        margin-left: 15px;
+        margin-left: 5px;
+        margin-right: 15px;
         cursor: pointer;
       }
     }
