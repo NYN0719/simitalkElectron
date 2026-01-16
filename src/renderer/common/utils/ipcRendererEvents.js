@@ -15,7 +15,7 @@ import i18n from '@/i18n/index';
 const $t = i18n.global.t;
 
 // 监听置顶消息的 socket 推送（其他群友的操作）
-ipcRenderer.on('pin-message-update', (event, data) => {
+ipcRenderer.on('pin-message-update', async (event, data) => {
     try {
         const chatStore = useChatStore();
         
@@ -47,13 +47,27 @@ ipcRenderer.on('pin-message-update', (event, data) => {
                     chatStore.pinnedMessages[index].pinId = data.pinId;
                 }
             }
+            while (chatStore.pinnedMessages.length > 5) {
+                const oldestPinned = chatStore.pinnedMessages[0];
+                if (oldestPinned?.messageId) {
+                    try {
+                        await useAsyncData('readPinMsg', {
+                            groupId: data.groupId,
+                            messageId: oldestPinned.messageId
+                        });
+                    } catch (error) {
+                        console.error('标记置顶消息已读失败:', error);
+                    }
+                }
+                chatStore.pinnedMessages.shift();
+            }
         } else if (data.pinType === 2) {
             // 移除置顶
             
             const index = chatStore.pinnedMessages.findIndex(item => item.messageId === data.messageId);
             
             // 检查该消息是否是用户已读移除的（使用 messageId 比对）
-            const isReadByUser = chatStore.readPinnedMessageIds.has(data.messageId);
+            const isReadByUser = chatStore.readPinnedMessageIds?.has?.(data.messageId) || false;
             
             if (index === -1 && isReadByUser) {
                 // 消息不在列表中，且是用户已读移除的，通知主进程不要显示提示
@@ -63,7 +77,7 @@ ipcRenderer.on('pin-message-update', (event, data) => {
                     clientMessageId: data.clientMessageId
                 });
                 // 清理已读记录
-                chatStore.readPinnedMessageIds.delete(data.messageId);
+                chatStore.readPinnedMessageIds?.delete?.(data.messageId);
             } else if (index !== -1) {
                 // 消息在列表中，正常移除
                 chatStore.pinnedMessages.splice(index, 1);
