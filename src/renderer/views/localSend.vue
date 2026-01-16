@@ -11,6 +11,11 @@ const busy = ref(false);
 const message = ref('');
 const incomingList = ref([]);
 const incomingPrompting = ref(false);
+const sendProgress = ref(null);
+const receiveProgressMap = ref({});
+const deviceName = ref('');
+const editingName = ref('');
+const savingName = ref(false);
 
 const refreshPeers = async () => {
   const res = await ipcRenderer.invoke('localsend-list-peers');
@@ -21,6 +26,8 @@ const initLocalSend = async () => {
   try {
     const res = await ipcRenderer.invoke('localsend-init');
     selfInfo.value = res;
+    deviceName.value = res?.name || '';
+    editingName.value = res?.name || '';
     peers.value = res?.peers || [];
   } catch (err) {
     console.error('localsend-init failed', err);
@@ -57,11 +64,21 @@ const handleSelectFile = async (event) => {
 
 const handleIncoming = (payload) => {
   incomingList.value.unshift({
+    id: payload?.id,
     name: payload?.name,
     size: payload?.size,
     path: payload?.path,
     ts: Date.now(),
   });
+};
+
+const openInFolder = async (item) => {
+  if (!item?.path) return;
+  try {
+    await ipcRenderer.invoke('localsend-open-path', { path: item.path });
+  } catch (err) {
+    console.error('localsend open path error', err);
+  }
 };
 
 const handleIncomingRequest = async (payload) => {
@@ -80,6 +97,46 @@ const handleIncomingRequest = async (payload) => {
   }
 };
 
+const handleSaveName = async () => {
+  const next = editingName.value?.trim();
+  if (!next) {
+    message.value = '设备名称不能为空';
+    return;
+  }
+  savingName.value = true;
+  try {
+    const res = await ipcRenderer.invoke('localsend-set-name', { name: next });
+    deviceName.value = res?.name || next;
+    editingName.value = deviceName.value;
+    message.value = '设备名称已更新';
+  } catch (err) {
+    console.error('localsend set name error', err);
+    message.value = '设备名称更新失败';
+  } finally {
+    savingName.value = false;
+  }
+};
+
+const handleProgress = (payload = {}) => {
+  if (payload.direction === 'send') {
+    sendProgress.value = payload;
+    if (payload.done) {
+      message.value = '发送完成';
+      setTimeout(() => {
+        sendProgress.value = null;
+      }, 1200);
+    } else {
+      message.value = `发送中 ${payload.name} ${(payload.transferred || 0)}/${payload.size || 0}`;
+    }
+  }
+  if (payload.direction === 'receive' && payload.id) {
+    receiveProgressMap.value = {
+      ...receiveProgressMap.value,
+      [payload.id]: payload,
+    };
+  }
+};
+
 onMounted(() => {
   initLocalSend();
   ipcRenderer.on('localsend-peers', (_, list) => {
@@ -87,24 +144,41 @@ onMounted(() => {
   });
   ipcRenderer.on('localsend-incoming', (_, payload) => handleIncoming(payload));
   ipcRenderer.on('localsend-incoming-request', (_, payload) => handleIncomingRequest(payload));
+  ipcRenderer.on('localsend-progress', (_, payload) => handleProgress(payload));
 });
 
 onBeforeUnmount(() => {
   ipcRenderer.removeAllListeners('localsend-peers');
   ipcRenderer.removeAllListeners('localsend-incoming');
   ipcRenderer.removeAllListeners('localsend-incoming-request');
+  ipcRenderer.removeAllListeners('localsend-progress');
 });
 </script>
 
 <template>
   <div class="localsend-wrap">
     <header class="ls-header">
-      <div>
+      <!-- <div>
         <h2>LocalSend</h2>
         <p class="sub">基于 Bonjour/mDNS 发现 + HTTP 直连传输</p>
-      </div>
+      </div> -->
       <button class="refresh" @click="refreshPeers">刷新设备</button>
     </header>
+
+    <section class="name-row">
+      <div class="section-title">本机设备名称</div>
+      <div class="name-editor">
+        <input
+          v-model="editingName"
+          class="name-input"
+          :disabled="savingName"
+          placeholder="请输入设备名称"
+          @keyup.enter="handleSaveName"
+        />
+        <button class="save" :disabled="savingName" @click="handleSaveName">保存</button>
+      </div>
+      <div class="tip">当前名称：{{ deviceName || '未设置' }}</div>
+    </section>
 
     <section class="ls-body">
       <div class="ls-peers">
@@ -133,13 +207,48 @@ onBeforeUnmount(() => {
           <div class="tip">当前实例端口：{{ selfInfo.port || '...' }}</div>
         </div>
         <div class="status">{{ message }}</div>
+        <div v-if="sendProgress" class="progress-row">
+          <div class="progress-title">发送进度</div>
+          <div class="progress-text">
+            {{ sendProgress.name }}
+            <span>
+              {{ Math.min(sendProgress.transferred || 0, sendProgress.size || 0) }} / {{ sendProgress.size || 0 }} bytes
+              ({{ sendProgress.size ? Math.floor(((sendProgress.transferred || 0) / sendProgress.size) * 100) : 0 }}%)
+            </span>
+          </div>
+          <div class="bar">
+            <div
+              class="bar-inner"
+              :style="{ width: (sendProgress.size ? Math.min(100, Math.floor(((sendProgress.transferred || 0) / sendProgress.size) * 100)) : 0) + '%' }"
+            ></div>
+          </div>
+        </div>
         <div class="incoming">
           <div class="section-title">接收记录</div>
           <div v-if="incomingList.length === 0" class="empty">暂无接收</div>
           <ul>
-            <li v-for="item in incomingList" :key="item.ts">
+            <li v-for="item in incomingList" :key="item.ts" @click="openInFolder(item)">
               <div class="peer-name">{{ item.name }}</div>
               <div class="peer-desc">{{ (item.size || 0) }} bytes → {{ item.path }}</div>
+              <div v-if="receiveProgressMap[item.id]" class="progress-row small">
+                <div class="progress-text">
+                  <span>
+                    {{ Math.min(receiveProgressMap[item.id].transferred || 0, receiveProgressMap[item.id].size || 0) }} /
+                    {{ receiveProgressMap[item.id].size || 0 }} bytes
+                    ({{ receiveProgressMap[item.id].size
+                      ? Math.floor(((receiveProgressMap[item.id].transferred || 0) / receiveProgressMap[item.id].size) * 100)
+                      : 0 }}%)
+                  </span>
+                </div>
+                <div class="bar">
+                  <div
+                    class="bar-inner"
+                    :style="{ width: (receiveProgressMap[item.id].size
+                      ? Math.min(100, Math.floor(((receiveProgressMap[item.id].transferred || 0) / receiveProgressMap[item.id].size) * 100))
+                      : 0) + '%' }"
+                  ></div>
+                </div>
+              </div>
             </li>
           </ul>
         </div>
@@ -163,7 +272,7 @@ onBeforeUnmount(() => {
 .ls-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
 
   h2 {
     margin: 0;
@@ -192,6 +301,37 @@ onBeforeUnmount(() => {
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   height: 100%;
+}
+
+.name-row {
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.name-editor {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 4px;
+}
+
+.name-input {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.save {
+  border: none;
+  background: #3988ff;
+  color: #fff;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
 }
 
 .section-title {
@@ -311,6 +451,43 @@ onBeforeUnmount(() => {
 .empty {
   color: #888;
   font-size: 13px;
+}
+
+.progress-row {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &.small {
+    margin-top: 4px;
+  }
+}
+
+.progress-title {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.progress-text {
+  font-size: 12px;
+  color: #444;
+  display: flex;
+  justify-content: space-between;
+}
+
+.bar {
+  height: 6px;
+  background: #edf1f7;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, #3988ff, #60c2ff);
+  width: 0;
+  transition: width 0.15s ease-out;
 }
 
 @media (max-width: 900px) {

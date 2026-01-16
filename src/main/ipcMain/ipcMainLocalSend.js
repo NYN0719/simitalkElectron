@@ -1,4 +1,4 @@
-import { ipcMain, BrowserWindow, app } from 'electron';
+import { ipcMain, BrowserWindow, app, shell } from 'electron';
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
@@ -9,6 +9,7 @@ import { randomUUID } from 'crypto';
 const BonjourModule = require('bonjour-service');
 const BonjourCtor = BonjourModule?.default || BonjourModule;
 import windowManager from '../utils/windowManager';
+import { store } from '../ele-store';
 
 const SERVICE_TYPE = 'localsend';
 let bonjour;
@@ -30,6 +31,12 @@ const getPrimaryIPv4 = () => {
     }
   }
   return undefined;
+};
+
+const getDeviceName = () => {
+  const saved = store.get('localsendName');
+  if (saved && typeof saved === 'string' && saved.trim()) return saved.trim();
+  return os.hostname();
 };
 
 const isPrivateIPv4 = (addr = '') => {
@@ -158,13 +165,46 @@ const startHttpServer = async () => {
 
         req.resume();
 
+        let received = 0;
+        emitToLocalSendWindows('localsend-progress', {
+          direction: 'receive',
+          id: reqId,
+          name,
+          size,
+          transferred: 0,
+          remote,
+          done: false,
+        });
+
         const fileStream = fs.createWriteStream(target);
+        req.on('data', (chunk) => {
+          received += chunk.length;
+          emitToLocalSendWindows('localsend-progress', {
+            direction: 'receive',
+            id: reqId,
+            name,
+            size,
+            transferred: received,
+            remote,
+            done: false,
+          });
+        });
+
         req.pipe(fileStream);
 
         req.on('end', () => {
           res.writeHead(200, { 'content-type': 'application/json' });
           res.end(JSON.stringify({ ok: true }));
-          emitToLocalSendWindows('localsend-incoming', { name, size, path: target });
+          emitToLocalSendWindows('localsend-progress', {
+            direction: 'receive',
+            id: reqId,
+            name,
+            size,
+            transferred: received,
+            remote,
+            done: true,
+          });
+          emitToLocalSendWindows('localsend-incoming', { id: reqId, name, size, path: target });
         });
 
         req.on('error', (err) => {
@@ -196,11 +236,11 @@ const advertiseService = async () => {
   ensureBonjour();
   if (bonjourService) return bonjourService;
   await startHttpServer();
-  const hostName = os.hostname();
+  const displayName = getDeviceName();
   const hostAddress = getPrimaryIPv4();
-  const txt = { id: selfId, host: hostName, ip: hostAddress };
+  const txt = { id: selfId, host: displayName, ip: hostAddress };
   bonjourService = bonjour.publish({
-    name: `SimiTalk-${hostName}`,
+    name: displayName,
     type: SERVICE_TYPE,
     port: httpPort,
     txt,
@@ -243,7 +283,7 @@ const startBrowsing = () => {
 const ensureStarted = async () => {
   await advertiseService();
   startBrowsing();
-  return { id: selfId, port: httpPort };
+  return { id: selfId, port: httpPort, name: getDeviceName() };
 };
 
 ipcMain.handle('open-local-send-window', async () => {
@@ -268,6 +308,7 @@ ipcMain.handle('localsend-init', async () => {
   return {
     id: selfId,
     port: httpPort,
+    name: getDeviceName(),
     peers: Array.from(peers.values()),
   };
 });
@@ -277,6 +318,26 @@ ipcMain.handle('localsend-list-peers', async () => {
   return {
     peers: Array.from(peers.values()),
   };
+});
+
+ipcMain.handle('localsend-get-name', async () => {
+  await ensureStarted();
+  return { name: getDeviceName() };
+});
+
+ipcMain.handle('localsend-set-name', async (event, payload = {}) => {
+  const name = (payload?.name || '').trim();
+  store.set('localsendName', name);
+  try {
+    if (bonjourService) {
+      bonjourService.stop();
+      bonjourService = null;
+    }
+  } catch (err) {
+    console.error('localsend stop publish error', err);
+  }
+  await advertiseService();
+  return { ok: true, name: getDeviceName() };
 });
 
 ipcMain.handle('localsend-accept', async (event, payload = {}) => {
@@ -307,6 +368,17 @@ ipcMain.handle('localsend-send-file', async (event, payload = {}) => {
   targetUrl.searchParams.set('name', fileName);
   targetUrl.searchParams.set('size', stat.size.toString());
 
+  const transferId = randomUUID();
+  emitToLocalSendWindows('localsend-progress', {
+    direction: 'send',
+    id: transferId,
+    peerId,
+    name: fileName,
+    size: stat.size,
+    transferred: 0,
+    done: false,
+  });
+
   return await new Promise((resolve, reject) => {
     const req = http.request(
       targetUrl,
@@ -334,6 +406,32 @@ ipcMain.handle('localsend-send-file', async (event, payload = {}) => {
     });
 
     const stream = fs.createReadStream(filePath);
+    let sent = 0;
+    stream.on('data', (chunk) => {
+      sent += chunk.length;
+      emitToLocalSendWindows('localsend-progress', {
+        direction: 'send',
+        id: transferId,
+        peerId,
+        name: fileName,
+        size: stat.size,
+        transferred: sent,
+        done: false,
+      });
+    });
+
+    stream.on('end', () => {
+      emitToLocalSendWindows('localsend-progress', {
+        direction: 'send',
+        id: transferId,
+        peerId,
+        name: fileName,
+        size: stat.size,
+        transferred: sent,
+        done: true,
+      });
+    });
+
     stream.pipe(req);
   });
 });
@@ -348,6 +446,19 @@ ipcMain.handle('localsend-stop', async () => {
     console.error('localsend stop error', err);
   }
   return { ok: true };
+});
+
+ipcMain.handle('localsend-open-path', async (event, payload = {}) => {
+  const targetPath = payload?.path;
+  if (!targetPath) return { ok: false };
+  if (!fs.existsSync(targetPath)) return { ok: false };
+  try {
+    await shell.showItemInFolder(targetPath);
+    return { ok: true };
+  } catch (err) {
+    console.error('localsend open path error', err);
+    return { ok: false };
+  }
 });
 
 app.on('will-quit', () => {
