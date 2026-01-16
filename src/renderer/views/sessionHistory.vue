@@ -1189,6 +1189,7 @@ async function handleFileClick(item) {
             
             &:hover {
                 color: #3988FF;
+                background: rgba(0,0,0,0.05);
             }
             
             &.active {
