@@ -107,6 +107,11 @@ export default {
           banBlack: "You have been blacklisted by this user",
         },
       },
+      sessionHistory: {
+        today: "Today",
+        week: "Last 7 Days",
+        month: "Last 30 Days",
+      },
     },
     renderer: {
       components: {

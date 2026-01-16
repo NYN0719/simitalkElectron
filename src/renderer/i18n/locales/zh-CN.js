@@ -107,6 +107,11 @@ export default {
           banBlack: "您已被该用户拉黑",
         },
       },
+      sessionHistory: {
+        today: "今天",
+        week: "最近七天",
+        month: "最近三十天",
+      },
     },
     renderer: {
       components: {
