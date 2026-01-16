@@ -444,3 +444,17 @@ ipcMain.handle('save-recent-forward-users', async (event, users) => {
     return { success: false, error: error.message };
   }
 })
+
+
+// 处理置顶提示消息的保存
+ipcMain.on('save-pin-tip-message', async (event, { tipMessage, thirdID, thirdType }) => {
+  try {
+    // 保存到数据库
+    await ChatManager.insertChatData(tipMessage);
+    
+    // 触发会话更新（这会更新 sessionContent）
+    await notifyRendererSession();
+  } catch (error) {
+    console.error('保存置顶提示消息失败:', error);
+  }
+});

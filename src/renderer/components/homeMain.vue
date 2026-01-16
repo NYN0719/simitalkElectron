@@ -1866,6 +1866,8 @@ const removePinnedMessage = async (event, item) => {
     
     isRemovingPin.value = true;
     
+    const userInfo = await getUserInfo();
+    
     // 调用移除置顶接口
     const res = await useAsyncData("unpinGroupMsg", {
       groupId: nowSession.value.thirdID,
@@ -1879,6 +1881,14 @@ const removePinnedMessage = async (event, item) => {
     
     if (isSuccessCode(res?.resultCode)) {
       createMessage('已移除置顶');
+      
+      // 添加提示消息到聊天列表
+      chatStore.addPinTipMessage(
+        'unpin',
+        userInfo,
+        nowSession.value.thirdID,
+        nowSession.value.thirdType
+      );
       
       // 延迟刷新，给服务端一点时间更新数据
       setTimeout(async () => {
