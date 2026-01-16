@@ -50,6 +50,10 @@ const reStart = async () => {
       const viewData = dBDataToViewData(props.chatItem);
       const data = viewDataMergeNowSession(viewData, nowSession);
       data.isReStart = true;
+      // 关键：复用原 clientMsgID，避免重发生成新气泡
+      data.msgID = props.chatItem.clientMsgID || data.msgID;
+      data.clientMsgID = props.chatItem.clientMsgID || data.clientMsgID;
+      data.msgState = 2; // 发送中
       sendMessage(data);
       break;
     }

@@ -90,7 +90,7 @@
                                         <span v-if="memberSearchText" v-html="highlightText(user.markName || user.nickName || user.userNick)"></span>
                                         <authBadge 
                                             v-else
-                                            :nickname="user.markName || user.nickName || user.userNick"
+                                            :nickname="user.userMarkName || user.markName || user.nickName || user.userNick"
                                             :user-id="user.userId"
                                             type="user"
                                             :border-radius="4"
@@ -336,6 +336,7 @@ onMounted(async () => {
     });
 
     ipcRenderer.on("group-user-list", (e, data) => {
+        console.log('group-user-list',data)
         groupUserList.value = data;
     })
 
@@ -358,7 +359,7 @@ onMounted(async () => {
     })
 
     ipcRenderer.on("history-files", (e, data) => {
-        // console.log('files',data)
+        console.log('files',data)
         files.value = data || [];
     })
 
@@ -423,6 +424,7 @@ onMounted(async () => {
                                 },
                                 source: PREVIEW_SOURCE.CHAT,
                             });
+                            mediaItem.msgContent.fileState = 0;
                             updateFileToChatOrGroup({
                                 thirdID: mediaItem.sessionID,
                                 thirdType: mediaItem.chatType,
@@ -439,6 +441,19 @@ onMounted(async () => {
             // 延迟一下再清除进度，让用户看到100%
             setTimeout(async () => {
                 delete fileDownloadProgress[data.downloadId];
+                const mediaItem = files.value.find(item => item.clientMsgID === data.downloadId);
+                mediaItem.fileUrl = data.localPath;
+                mediaItem.msgContent.localUrl = data.localPath;
+                mediaItem.msgContent.downloadStatus = 1;
+                mediaItem.msgContent.fileState = 0;
+                
+                // 同步到数据库
+                updateFileToChatOrGroup({
+                    thirdID: mediaItem.sessionID,
+                    thirdType: mediaItem.chatType,
+                    clientMsgID: mediaItem.clientMsgID,
+                    msgContent: JSON.stringify(mediaItem.msgContent),
+                });
                 // 下载完成后打开文件
                 if (data.localPath) {
                     try {
@@ -911,6 +926,7 @@ async function downloadAndShowMedia(mediaItem){
                 mediaItem.fileUrl = result.localUrl;
                 msgContent.localUrl = result.localUrl;
                 msgContent.downloadStatus = 1;
+                msgContent.fileState = 0;
                 
                 // 同步到数据库
                 updateFileToChatOrGroup({
@@ -1506,6 +1522,9 @@ async function handleFileClick(item) {
         width: 100%;
         .userNick{
             max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        :deep{
+            .auth-container{max-width: 120px;}
         }
         .highlight{
             background-color: #3988ff;
