@@ -134,7 +134,6 @@ const advertiseService = async () => {
     name: `SimiTalk-${hostName}`,
     type: SERVICE_TYPE,
     port: httpPort,
-    host: hostAddress,
     txt,
   });
   bonjourService.on('up', broadcastPeers);
@@ -148,7 +147,7 @@ const startBrowsing = () => {
   bonjourBrowser = bonjour.find({ type: SERVICE_TYPE }, (service) => {
     try {
       if (service?.txt?.id === selfId) return;
-      const address = service?.txt?.ip || selectAddress(service.addresses);
+      const address = selectAddress(service.addresses) || service?.txt?.ip;
       if (!address) return;
       peers.set(service.txt?.id || service.name, {
         id: service.txt?.id || service.name,
