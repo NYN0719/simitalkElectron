@@ -61,9 +61,11 @@
                     trigger="click"
                     :width="200"
                     placement="bottom-end"
+                    :visible="memberPopoverVisible"
+                    @update:visible="memberPopoverVisible = $event"
                 >
                     <template #reference>
-                        <span @click.prevent.stop="">{{ tab.label }}</span>
+                        <span @click.prevent.stop="calendarVisible=false">{{ tab.label }}</span>
                     </template>
                     <div class="userList">
                         <el-input
@@ -176,13 +178,17 @@
                                     <el-icon v-else class="loading-spin"><Loading /></el-icon>
                                 </div>
                                 <div class="media-thumbnail" v-if="mediaItem.msgType === MESSAGE_TYPE.VIDEO">
+                                    <!-- 视频播放按钮 -->
+                                    <div class="playClass-container">
+                                        <div class="playClass"></div>
+                                    </div>
                                     <!-- 视频标识 -->
-                                    <div class="video-info">
+                                    <!-- <div class="video-info">
                                         <svg class="video-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M17 10.5V7C17 6.44772 16.5523 6 16 6H4C3.44772 6 3 6.44772 3 7V17C3 17.5523 3.44772 18 4 18H16C16.5523 18 17 17.5523 17 17V13.5L21 16.5V7.5L17 10.5Z" fill="currentColor"/>
                                         </svg>
-                                        <!-- <span class="duration">{{getDuration(mediaItem)}}</span> -->
-                                    </div>
+                                        <span class="duration">{{getDuration(mediaItem)}}</span>
+                                    </div> -->
                                 </div>
                             </div>
                         </div>
@@ -212,7 +218,7 @@
                 <el-empty v-else :description="$t('message.main.sessionHistory.noLink')" />
             </div>
             <div v-else-if="selectedType.key === 'date'" class="dateListContain">
-                <div class="dateDisplay">日期: {{ displayDate }}</div>
+                <div class="dateDisplay" v-if="selectedType.key === 'date'">日期: {{ displayDate }}</div>
                 <HistoryList v-if="dateList.length > 0" :data="dateList" />
                 <el-empty v-else :description="$t('message.main.sessionHistory.noData')" />
             </div>
@@ -263,6 +269,7 @@ const links = ref([]);
 const dateList = ref([]);
 const calendarVisible = ref(false);
 const calendarPopoverRef = ref(null);
+const memberPopoverVisible = ref(false);
 const displayDate = ref('');
 const userData = ref([]);
 const fileDownloadProgress = reactive({});
@@ -732,6 +739,7 @@ function locateToChat(item) {
 
 function handleDateClick(dateInfo) {
     console.log('Selected date:', dateInfo);
+    memberPopoverVisible.value = false;
     selectedDate.value = dateInfo;
     displayDate.value = dateInfo.date;
     calendarVisible.value = false;
@@ -805,6 +813,8 @@ function getLinks(){
 const selectedUserId = ref(null);
 
 function getUserData(user){
+    calendarVisible.value = false;
+    memberPopoverVisible.value = false;
     selectedType.value = tabs.find(item=> item.key === 'member');
     selectedUserId.value = user.userId;
     ipcRenderer.send("sessionHistory", {
@@ -1324,6 +1334,33 @@ async function handleFileClick(item) {
                             
                             &:hover {
                                 opacity: 0.9;
+                            }
+                            
+                            .playClass-container {
+                                cursor: pointer;
+                                position: absolute;
+                                top: 50%;
+                                left: 50%;
+                                transform: translate(-50%, -50%);
+                                width: 36px;
+                                height: 36px;
+                                border-radius: 50%;
+                                border: 1px solid #fff;
+                                background: rgba(0, 0, 0, 0.3);
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                z-index: 2;
+                                
+                                .playClass {
+                                    width: 0;
+                                    height: 0;
+                                    border-top: 8px solid transparent;
+                                    border-bottom: 8px solid transparent;
+                                    border-left: 12px solid white;
+                                    cursor: pointer;
+                                    transform: translate(1px);
+                                }
                             }
                             
                             .video-info {
