@@ -116,7 +116,7 @@ const ensureBonjour = () => {
 const startHttpServer = async () => {
   if (httpServer) return httpServer;
   await new Promise((resolve, reject) => {
-    httpServer = http.createServer((req, res) => {
+    httpServer = http.createServer(async (req, res) => {
       const urlObj = new URL(req.url, 'http://localhost');
 
       if (req.method === 'GET' && urlObj.pathname === '/ping') {
