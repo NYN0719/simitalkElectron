@@ -19,6 +19,18 @@ let httpPort;
 const peers = new Map();
 const selfId = randomUUID();
 
+const getPrimaryIPv4 = () => {
+  const nets = os.networkInterfaces() || {};
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] || []) {
+      if (net.family === 'IPv4' && !net.internal) {
+        return net.address;
+      }
+    }
+  }
+  return undefined;
+};
+
 const selectAddress = (addresses = []) => {
   // Prefer IPv4, non-loopback
   const ipv4 = addresses.find((addr) => addr && !addr.startsWith('127.') && addr.indexOf(':') === -1);
@@ -116,11 +128,13 @@ const advertiseService = async () => {
   if (bonjourService) return bonjourService;
   await startHttpServer();
   const hostName = os.hostname();
-  const txt = { id: selfId, host: hostName };
+  const hostAddress = getPrimaryIPv4();
+  const txt = { id: selfId, host: hostName, ip: hostAddress };
   bonjourService = bonjour.publish({
     name: `SimiTalk-${hostName}`,
     type: SERVICE_TYPE,
     port: httpPort,
+    host: hostAddress,
     txt,
   });
   bonjourService.on('up', broadcastPeers);
@@ -134,7 +148,7 @@ const startBrowsing = () => {
   bonjourBrowser = bonjour.find({ type: SERVICE_TYPE }, (service) => {
     try {
       if (service?.txt?.id === selfId) return;
-      const address = selectAddress(service.addresses);
+      const address = service?.txt?.ip || selectAddress(service.addresses);
       if (!address) return;
       peers.set(service.txt?.id || service.name, {
         id: service.txt?.id || service.name,
