@@ -1838,11 +1838,16 @@ const locateMsg = async (msgId) => {
   
   // 先检查消息是否已经在当前聊天列表中
   const loadedMsg = chatStore.chatList.find((item) => item.clientMsgID === msgId);
+  const isDeleted = chatStore.isMessageDeleted?.(nowSession.value.thirdID, msgId) || false;
   
   if (loadedMsg) {
     // 消息已加载，直接定位，避免重新加载导致闪烁
     chatStore.locateClientMsgId = msgId;
   } else {
+    if (isDeleted) {
+      createMessage(getI18nPath("messageNotExist"), "warning");
+      return;
+    }
     // 消息未加载，需要重新加载聊天记录
     chatStore.changeNowSession({
       thirdID: nowSession.value.thirdID,

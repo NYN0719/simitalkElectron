@@ -74,6 +74,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const systemNoticeConfig = ref({}); // 系统通知配置
   const pinnedMessages = ref([]); // 置顶消息列表
   const revokedPinnedMessageIdsByGroup = ref(new Map()); // groupId -> Set(messageId)
+  const deletedMessageIdsByGroup = ref(new Map()); // groupId -> Set(messageId)
   const unreadInfo = ref({
     unreadNewMsg: "", // 最新未读消息ID
     unreadNewMsgCount: 0, // 未读消息数量
@@ -440,6 +441,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
   function deleteDataChat(data) {
     const { thirdID, clientMsgID } = data;
     if (nowSession.value.thirdID === thirdID) {
+      const groupKey = String(thirdID || '');
+      if (!deletedMessageIdsByGroup.value.has(groupKey)) {
+        deletedMessageIdsByGroup.value.set(groupKey, new Set());
+      }
+      deletedMessageIdsByGroup.value.get(groupKey).add(String(clientMsgID));
       chatList.value = chatList.value.filter(
         (item) => item.clientMsgID !== clientMsgID
       );
@@ -1096,6 +1102,13 @@ export const useChatStore = defineStore("SimiTalk", () => {
     if (messageId) revokedSet.add(String(messageId));
     if (pinId) revokedSet.add(String(pinId));
   };
+
+  const isMessageDeleted = (groupId, messageId) => {
+    const groupKey = String(groupId || '');
+    if (!groupKey || !messageId) return false;
+    const deletedSet = deletedMessageIdsByGroup.value.get(groupKey);
+    return deletedSet ? deletedSet.has(String(messageId)) : false;
+  };
   
   /**
    * 从置顶消息列表中移除指定消息
@@ -1225,6 +1238,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     refreshPinnedMessages,
     addPinTipMessage,
     markPinnedRemoved,
+    isMessageDeleted,
     removePinnedMessage,
   };
 });
