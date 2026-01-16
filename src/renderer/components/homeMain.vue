@@ -2090,7 +2090,7 @@ const removePinnedMessage = async (event, item) => {
                     @click="locateMsg(item.messageId)"
                   >
                     <img src="../assets/images/session/icon_message.png" alt="" />
-                    <span>{{ formatPinnedMessageDisplay(item) }}</span>
+                    <span >{{ formatPinnedMessageDisplay(item) }}</span>
                     <span 
                       class="remove" 
                       @click="removePinnedMessage($event, item)"
@@ -3257,7 +3257,8 @@ const removePinnedMessage = async (event, item) => {
       text-overflow: ellipsis;
       /* 使用省略号表示文本溢出 */
       // flex: 1;
-      /* 允许 span 占据剩余空间 */
+      min-width: 0;
+      /* 允许文本占据剩余空间且可收缩，避免遮挡操作按钮 */
     }
 
     .noticeMsg {
@@ -3286,6 +3287,12 @@ const removePinnedMessage = async (event, item) => {
       flex-shrink: 0;
       /* 防止图标被压缩 */
     }
+
+    .remove {
+      text-align: right;
+      margin-left: 12px;
+      flex-shrink: 0;
+    }
   }
 
   .sumNotice {
@@ -3299,12 +3306,15 @@ const removePinnedMessage = async (event, item) => {
     cursor: pointer;
     display: flex;
     span {
+      display: inline-block;
       white-space: nowrap;
       /* 确保文本在一行内显示 */
       overflow: hidden;
       /* 超出部分隐藏 */
       text-overflow: ellipsis;
       /* 使用省略号表示文本溢出 */
+      // flex: 1;
+      // min-width: 300px;
     }
     .remove {
       margin-left: auto;
@@ -3576,19 +3586,22 @@ const removePinnedMessage = async (event, item) => {
 
 .topmessageAndNotice{
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   padding-right: 20px;
 }
 
 .banner-and-messages-container {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: flex-start;
   padding-right: 20px;
+  width: 100%;
 }
 
 .noticeList,.topmessageList{
-  width: 300px;
+  width: 100%;
 }
 </style>
 <style>
@@ -3601,7 +3614,7 @@ const removePinnedMessage = async (event, item) => {
 
 .el-popper.is-tooltip_customized .el-popper__arrow::before {
   border: 1px solid #c4c1c1;
-  background: #f3f3f3;
+  background: #f3f3f3 !important;
 }
 
 /* 群名称修改确认对话框样式 */

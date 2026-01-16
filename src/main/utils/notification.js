@@ -167,13 +167,7 @@ class SystemNotification {
     isMainWindowMinimized() {
         try {
             const { BrowserWindow } = require('electron');
-            const mainWindow = BrowserWindow.getAllWindows().find(win =>
-                win.webContents.getURL().includes('home') ||
-                win.webContents.getURL().includes('start') ||
-                !win.webContents.getURL().includes('preview') &&
-                !win.webContents.getURL().includes('setup') &&
-                !win.webContents.getURL().includes('tray')
-            );
+            const mainWindow = myWindow;
 
             if (!mainWindow) {
                 return true; // 没有找到主窗口，需要推送通知
