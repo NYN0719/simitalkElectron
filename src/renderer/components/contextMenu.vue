@@ -436,9 +436,12 @@ const checkAndRemovePinnedMessage = async () => {
   }
   
   // 检查该消息是否在置顶列表中
-  const pinnedMsg = chatStore.pinnedMessages.find(
-    item => item.messageId === chatItemObj.value.clientMsgID
-  );
+  const pinnedMsg = chatStore.pinnedMessages.find(item => {
+    const messageId = String(item.messageId);
+    const pinId = String(item.pinId || '');
+    const targetId = String(chatItemObj.value.clientMsgID);
+    return messageId === targetId || pinId === targetId;
+  });
   
   if (pinnedMsg) {
     try {
@@ -449,6 +452,8 @@ const checkAndRemovePinnedMessage = async () => {
       });
       
       if (isSuccessCode(res?.resultCode)) {
+        // 本地先移除，避免接口延迟导致列表回写错误
+        chatStore.removePinnedMessage(chatItemObj.value.clientMsgID);
         // 延迟刷新置顶列表
         setTimeout(async () => {
           await chatStore.refreshPinnedMessages(nowSession.value.thirdID);
@@ -599,9 +604,12 @@ const confirmUnpinMessage = async () => {
     const userInfo = await getUserInfo();
     
     // 找到当前消息的置顶信息
-    const pinnedMsg = chatStore.pinnedMessages.find(
-      item => item.messageId === chatItemObj.value.clientMsgID
-    );
+    const pinnedMsg = chatStore.pinnedMessages.find(item => {
+      const messageId = String(item.messageId);
+      const pinId = String(item.pinId || '');
+      const targetId = String(chatItemObj.value.clientMsgID);
+      return messageId === targetId || pinId === targetId;
+    });
     
     if (!pinnedMsg) {
       handlePinError(null, '未找到置顶消息');
@@ -621,6 +629,9 @@ const confirmUnpinMessage = async () => {
     
     if (isSuccessCode(res?.resultCode)) {
       createMessage('已移除置顶');
+
+      // 本地先移除，避免接口延迟导致列表回写错误
+      chatStore.removePinnedMessage(chatItemObj.value.clientMsgID);
       
       // 添加提示消息到聊天列表
       chatStore.addPinTipMessage(

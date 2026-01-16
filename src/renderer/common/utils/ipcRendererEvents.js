@@ -82,6 +82,7 @@ ipcRenderer.on('pin-message-update', async (event, data) => {
             } else if (index !== -1) {
                 // 消息在列表中，正常移除
                 chatStore.pinnedMessages.splice(index, 1);
+                chatStore.markPinnedRemoved?.(data.groupId, data.messageId, data.pinId);
             } else {
                 // 消息不在列表中，但不是用户已读移除的（可能是其他原因），正常显示提示
             }

@@ -73,6 +73,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
    }
   const systemNoticeConfig = ref({}); // 系统通知配置
   const pinnedMessages = ref([]); // 置顶消息列表
+  const revokedPinnedMessageIdsByGroup = ref(new Map()); // groupId -> Set(messageId)
   const unreadInfo = ref({
     unreadNewMsg: "", // 最新未读消息ID
     unreadNewMsgCount: 0, // 未读消息数量
@@ -169,7 +170,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
         latest: data.latest,
         isFirst: data.isFirst,
       };
-
       if (data.watchOnline) {
         params.pageSize = chatList.value.length;
       }
@@ -320,12 +320,24 @@ export const useChatStore = defineStore("SimiTalk", () => {
       const removePinnedOnRevoke = () => {
         const revokedMessageId = String(clientMsgID);
         const revokedServerId = String(otherData.serverMsgID || '');
+        const groupKey = String(thirdID);
+        if (!revokedPinnedMessageIdsByGroup.value.has(groupKey)) {
+          revokedPinnedMessageIdsByGroup.value.set(groupKey, new Set());
+        }
+        const revokedSet = revokedPinnedMessageIdsByGroup.value.get(groupKey);
+        revokedSet.add(revokedMessageId);
+        if (revokedServerId) {
+          revokedSet.add(revokedServerId);
+        }
         pinnedMessages.value = pinnedMessages.value.filter(item => {
           const messageId = String(item.messageId);
           const pinId = String(item.pinId || '');
           return messageId !== revokedMessageId && pinId !== revokedMessageId && (!revokedServerId || (messageId !== revokedServerId && pinId !== revokedServerId));
         });
       };
+      if (data.msgType === 9 || data.msgType === 29) {
+        removePinnedOnRevoke();
+      }
       for (let i = 0; i < chatList.value.length; i++) {
         const item = chatList.value[i];
         if (data.clientMsgID === item.clientMsgID) {
@@ -466,7 +478,13 @@ export const useChatStore = defineStore("SimiTalk", () => {
         // 更新置顶消息列表
         // 注意：resultCode 可能是字符串 "200" 或数字 200
         if ((result?.resultCode === 200 || result?.resultCode === '200') && result?.content?.list) {
-          pinnedMessages.value = result.content.list;
+          const groupKey = String(item.thirdID);
+          const revokedSet = revokedPinnedMessageIdsByGroup.value.get(groupKey) || new Set();
+          pinnedMessages.value = result.content.list.filter(it => {
+            const messageId = String(it.messageId);
+            const pinId = String(it.pinId || '');
+            return !revokedSet.has(messageId) && (!pinId || !revokedSet.has(pinId));
+          });
         } else {
           pinnedMessages.value = [];
         }
@@ -1015,7 +1033,13 @@ export const useChatStore = defineStore("SimiTalk", () => {
       const result = await useAsyncData('checkGroupPinMsg', { groupId });
       
       if (isSuccessCode(result?.resultCode) && result?.content?.list) {
-        pinnedMessages.value = result.content.list;
+        const groupKey = String(groupId);
+        const revokedSet = revokedPinnedMessageIdsByGroup.value.get(groupKey) || new Set();
+        pinnedMessages.value = result.content.list.filter(it => {
+          const messageId = String(it.messageId);
+          const pinId = String(it.pinId || '');
+          return !revokedSet.has(messageId) && (!pinId || !revokedSet.has(pinId));
+        });
       } else {
         pinnedMessages.value = [];
       }
@@ -1061,15 +1085,30 @@ export const useChatStore = defineStore("SimiTalk", () => {
       isSelf: true
     });
   };
+
+  const markPinnedRemoved = (groupId, messageId, pinId) => {
+    const groupKey = String(groupId || '');
+    if (!groupKey) return;
+    if (!revokedPinnedMessageIdsByGroup.value.has(groupKey)) {
+      revokedPinnedMessageIdsByGroup.value.set(groupKey, new Set());
+    }
+    const revokedSet = revokedPinnedMessageIdsByGroup.value.get(groupKey);
+    if (messageId) revokedSet.add(String(messageId));
+    if (pinId) revokedSet.add(String(pinId));
+  };
   
   /**
    * 从置顶消息列表中移除指定消息
    * @param {string} messageId - 消息ID
    */
   const removePinnedMessage = (messageId) => {
-    pinnedMessages.value = pinnedMessages.value.filter(
-      item => item.messageId !== messageId
-    );
+    markPinnedRemoved(nowSession.value?.thirdID, messageId);
+    const targetId = String(messageId);
+    pinnedMessages.value = pinnedMessages.value.filter(item => {
+      const itemMessageId = String(item.messageId);
+      const itemPinId = String(item.pinId || '');
+      return itemMessageId !== targetId && itemPinId !== targetId;
+    });
   };
   
   return {
@@ -1185,6 +1224,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     // 置顶消息相关
     refreshPinnedMessages,
     addPinTipMessage,
+    markPinnedRemoved,
     removePinnedMessage,
   };
 });
