@@ -379,6 +379,20 @@
           </p>
           <p v-else>{{ chatItem.qutamsg }}</p>
         </div>
+        <!-- 系统公告 -->
+        <div
+          class="qutedata"
+          v-else-if="parsedData.quoteData?.messageType == 71"
+        >
+          {{
+            `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || ""} `
+          }}：
+
+          <p v-if="isQuoteMessageNotDeleted" @click="handleClickOutLink()">
+            {{ getI18nPath("systemNotice") }}
+          </p>
+          <p v-else>{{ chatItem.qutamsg }}</p>
+        </div>
         <div class="qutedata" v-else-if="parsedData.quoteData?.messageType == 71">
           <div>
           {{ getI18nPath("noSupportMsgType") }}
