@@ -12,6 +12,7 @@
         || item.msgType === MESSAGE_TYPE.BANADMIN
         || item.msgType === MESSAGE_TYPE.INTOGROUP
         || item.msgType === MESSAGE_TYPE.GROUPTRANSFER
+        || item.msgType === MESSAGE_TYPE.PIN_MESSAGE
         " 
         :chatItem="item" 
     />
@@ -34,6 +35,7 @@
                 <QuoteNode v-else-if="item.msgType === MESSAGE_TYPE.QUOTE" :chatItem="item" />
                 <CallNode v-else-if="item.msgType === MESSAGE_TYPE.VOICECALL" :chatItem="item" />
                 <LinkNode v-else-if="item.msgType === MESSAGE_TYPE.OUTLINK" :chatItem="item" />
+                <SystemForwardNode v-else-if="item.msgType === MESSAGE_TYPE.SYSTEM_FORWARD" :chatItem="item" />
                 <div v-else class="unsupported-message-type">
                     {{ getI18nPath('noSupportMsgView') }} ({{ item.msgType }})
                 </div>
@@ -63,6 +65,7 @@ import QuoteNode from "@/components/chatItemDisplay/quoteNode.vue";
 import CallNode from "@/components/chatItemDisplay/callNode.vue";
 import LinkNode from "@/components/chatItemDisplay/outLinkNode.vue";
 import SystemNoticeNode from "@/components/chatItemDisplay/systemNotice.vue";
+import SystemForwardNode from "@/components/chatItemDisplay/systemForwardNode.vue";
 import { MESSAGE_TYPE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 import { getUserInfo } from "@/store";

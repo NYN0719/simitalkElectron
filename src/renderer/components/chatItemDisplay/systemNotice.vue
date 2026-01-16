@@ -13,6 +13,7 @@
         <p v-else-if="chatItem.msgType === MESSAGE_TYPE.INTOGROUP">{{getI18nPath('inviteTips')}}</p>
         <p v-else-if="chatItem.msgType === LOCALMESSAGE.NOT_FRIEND">{{getI18nPath('notFriend')}} <span @click="addFriend" class="not-friend-msg">{{getI18nPath('addFriend')}}</span></p>
         <p v-else-if="chatItem.msgType === MESSAGE_TYPE.GROUPTRANSFER">{{getGroupTransferMsg() }}</p>
+        <p v-else-if="chatItem.msgType === MESSAGE_TYPE.PIN_MESSAGE">{{ chatItem.msgContent }}</p>
     </div>
 </template>
 

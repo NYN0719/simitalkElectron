@@ -217,7 +217,6 @@ const collect = async () => {
 
   .multi-select-actions-container {
     display: flex;
-    align-items: center;
     justify-content: center;
     margin: 0 auto;
     .multi-select-actions {
@@ -237,7 +236,7 @@ const collect = async () => {
       display: flex;
       justify-content: center;
       align-items: center;
-      // margin: 8px 20px;
+      margin: 8px 20px;
       &:hover {
         background-color: #e7e7e7;
       }

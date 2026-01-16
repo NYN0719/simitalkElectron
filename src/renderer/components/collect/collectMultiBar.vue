@@ -85,6 +85,7 @@ const deleteItem = () => {
       display: flex;
       justify-content: center;
       align-items: center;
+      margin-top: -24px;
       &:hover {
         background-color: #e7e7e7;
       }
