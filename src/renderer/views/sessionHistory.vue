@@ -90,7 +90,7 @@
                                         <span v-if="memberSearchText" v-html="highlightText(user.markName || user.nickName || user.userNick)"></span>
                                         <authBadge 
                                             v-else
-                                            :nickname="user.markName || user.nickName || user.userNick"
+                                            :nickname="user.userMarkName || user.markName || user.nickName || user.userNick"
                                             :user-id="user.userId"
                                             type="user"
                                             :border-radius="4"
@@ -336,6 +336,7 @@ onMounted(async () => {
     });
 
     ipcRenderer.on("group-user-list", (e, data) => {
+        console.log('group-user-list',data)
         groupUserList.value = data;
     })
 
