@@ -107,7 +107,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     const sessionListMap = (await getUserState('sessionListMap')) || {};
     const cached = sessionListMap[groupId]?.pinnedMessages;
     if (Array.isArray(cached)) {
-      pinnedMessages.value = cached;
+      pinnedMessages.value = cached.slice(0, PIN_MESSAGE_CONFIG.MAX_COUNT);
     }
   };
 
@@ -1104,7 +1104,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
           const messageId = String(it.messageId);
           const pinId = String(it.pinId || '');
           return !revokedSet.has(messageId) && (!pinId || !revokedSet.has(pinId));
-        });
+        }).slice(0, PIN_MESSAGE_CONFIG.MAX_COUNT);
       } else {
         pinnedMessages.value = [];
       }
