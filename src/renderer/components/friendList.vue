@@ -48,6 +48,21 @@ const GROUPTITLEMAP = {
   isDeputyMaster: getI18nPath("mangeGroupList"),
   isUser: getI18nPath("joinGroupList"),
 };
+
+const getNewFriendDisplayName = (item) => {
+  const friendInfo = findFriendInList(item.requestUserId);
+  return friendInfo?.markName || item.userNick || '';
+};
+
+const findFriendInList = (userId) => {
+  const groups = Array.isArray(friendList.value) ? friendList.value : [];
+  for (const group of groups) {
+    const items = Array.isArray(group.data) ? group.data : [];
+    const match = items.find((item) => String(item.userId) === String(userId));
+    if (match) return match;
+  }
+  return null;
+};
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
 });
@@ -489,13 +504,15 @@ const handleFriendReq = async (id, type) => {
  * @returns {Object} 转换后的 selectedfriend 数据
  */
 const convertFriendRequestToSelectedFriend = (requestItem, userInfo) => {
+  const friendInfo = findFriendInList(requestItem.requestUserId);
   return {
     userId: requestItem.requestUserId,
     userNick: requestItem.userNick,
     userHeadUrl: requestItem.userHeadUrl,
-    markName: '',
+    markName: friendInfo?.markName || '',
     labels: userInfo.labels || [],
-    userSignature: userInfo.userSignature || '',
+    userSignature: friendInfo?.userSign || userInfo.userSignature || '',
+    userSign: friendInfo?.userSign || userInfo.userSignature || '',
     userName: userInfo.userName || '',
     // 添加好友请求特有的字段
     reqContent: requestItem.reqContent,
@@ -1045,7 +1062,7 @@ onUnmounted(() => {
               </div>
               <div class="new-friend-content">
                 <authBadge
-                  :nickname="item.userNick"
+                  :nickname="getNewFriendDisplayName(item)"
                   :userId="item.requestUserId"
                   type="user"
                   class="new-friend-name"
