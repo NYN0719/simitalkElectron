@@ -1782,7 +1782,11 @@ onUnmounted(() => {
             }
           }
           .mark-value{
-            flex:1
+            flex:1;
+            max-width: 240px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
           }
           .updateBtn {
             color: #3d8af5;

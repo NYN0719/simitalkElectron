@@ -36,7 +36,7 @@
                         :search-keyword="keyWord"
                       />
                     </p>
-                    <p class="userdesc" >{{ getI18nPath('nickName') }}：{{ item.userNick }}</p>
+                    <!-- <p class="userdesc" >{{ getI18nPath('nickName') }}：{{ item.userNick }}</p> -->
                     <p class="userdesc" >ID：{{ item.userName }}</p>
                     <el-tooltip
                     :content="item.userSign"
@@ -377,6 +377,7 @@ const addFriendSend = async () => {
                 flex-direction: column;
                 gap: 5px;
                 margin-top: 15px;
+                width: 60%;
             }
             .userdesc{
                 font-size: 12px;
