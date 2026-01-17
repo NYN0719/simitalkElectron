@@ -1688,6 +1688,15 @@ const getGroupInfoWithUserList = async () => {
       isGroupMasterRef.value = resUser?.isGroupMaster == 1;
       isDeputyGroupMasterRef.value = resUser?.isDeputyGroupMaster == 1;
       chatStore.setHasRevokePermission(!!resUser.revokePermissions);
+      try {
+        const sessionListMap = (await getUserState("sessionListMap")) || {};
+        const thirdID = nowSession.value.thirdID;
+        sessionListMap[thirdID] = {
+          ...(sessionListMap[thirdID] || {}),
+          hasRevokePermission: !!resUser.revokePermissions
+        };
+        await setUserState("sessionListMap", sessionListMap);
+      } catch (_) {}
     }
   } catch (e) {
     groupInfoWithUserList.value = null;
@@ -1707,7 +1716,7 @@ watch(nowSession, (newVal, oldVal) => {
 });
 watch(
   () => nowSession.value.thirdID,
-  (newVal, oldVal) => {
+  async (newVal, oldVal) => {
     if (newVal) {
       groupDetail.value = {
         groupType: true,
@@ -1716,7 +1725,17 @@ watch(
       apiController.abortAll();
       moredrawer.value = false;
       chatStore.setForwardMsgList([]);
-      chatStore.setHasRevokePermission(false);
+      try {
+        const sessionListMap = (await getUserState("sessionListMap")) || {};
+        const cachedPermission = sessionListMap[newVal]?.hasRevokePermission;
+        if (typeof cachedPermission === "boolean") {
+          chatStore.setHasRevokePermission(cachedPermission);
+        } else {
+          chatStore.setHasRevokePermission(false);
+        }
+      } catch (_) {
+        chatStore.setHasRevokePermission(false);
+      }
       getGroupLogFromLocal();
       getGroupInfoWithUserList();
       sessionGG(newVal);
@@ -1839,6 +1858,7 @@ const locateMsg = async (msgId) => {
   // 先检查消息是否已经在当前聊天列表中
   const loadedMsg = chatStore.chatList.find((item) => item.clientMsgID === msgId);
   const isDeleted = chatStore.isMessageDeleted?.(nowSession.value.thirdID, msgId) || false;
+  console.log('[pin][locate] msgId:', msgId, 'loaded:', !!loadedMsg, 'deleted:', isDeleted);
   
   if (loadedMsg) {
     // 消息已加载，直接定位，避免重新加载导致闪烁

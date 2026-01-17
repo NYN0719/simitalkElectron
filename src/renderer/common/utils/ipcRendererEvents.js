@@ -344,6 +344,7 @@ function deleteChatFromTable(data) {
         thirdID: chatStore.nowSession.thirdID,
         msgID: data.clientMsgID,
     };
+    console.log('[pin][delete] send delete-chat-from-table:', ipcData);
     ipcRenderer.send("delete-chat-from-table", ipcData);
 }
 
