@@ -14,9 +14,9 @@ const pageSize = 20;
 const tableName = "msgTable";
 
 ipcMain.on("open-history-window", (event, arg) => {
-    
+
     sessionId = arg.sessionId;
-    if(searchWindow){
+    if (searchWindow) {
         searchWindow.webContents.reload();
         searchWindow.focus();
         return;
@@ -26,7 +26,7 @@ ipcMain.on("open-history-window", (event, arg) => {
         width: 540,
         height: 714,
         resizable: isDev,
-        show: true,
+        show: false,
         frame: false,
         closable: true,
         minimizable: true,
@@ -47,7 +47,8 @@ ipcMain.on("open-history-window", (event, arg) => {
     })
 
     window.on('ready-to-show', () => {
-        window.webContents.send('initData',arg);
+        window.webContents.send('initData', arg);
+        window.show();
         window.focus();
     })
 
@@ -119,11 +120,11 @@ async function getSearchResult(data) {
             console.error("getAllChats error:", err);
             return;
         }
-        searchWindow?.webContents.send("search-result", !data.keyword?rows:rows.filter((item: any) => checkMsgContent(item, data.keyword)));
+        searchWindow?.webContents.send("search-result", !data.keyword ? rows : rows.filter((item: any) => checkMsgContent(item, data.keyword)));
     })
 }
 
-async function getDateList(data){
+async function getDateList(data) {
     if (!sessionId) return;
     let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime > ${data.start} AND msgTime < ${data.end} AND msgType != 11`;
     if (data.keyword) {
@@ -138,7 +139,7 @@ async function getDateList(data){
             return;
         }
         searchWindow?.webContents.send("history-day", {
-            rows: !data.keyword?rows:rows.filter((item: any) => checkMsgContent(item, data.keyword)),
+            rows: !data.keyword ? rows : rows.filter((item: any) => checkMsgContent(item, data.keyword)),
             type: data.type
         });
     })
@@ -159,7 +160,7 @@ async function getGroupUserList(data) {
     const userList = await groupUserManager.getGroupAllUsersByGroupId(sessionId)
     userList.forEach((item: any) => {
         item.groupType = pinyin(item.userMarkName || item.userNick)[0].toUpperCase();
-        if(!item.groupType.match(/^[a-zA-Z]$/)){
+        if (!item.groupType.match(/^[a-zA-Z]$/)) {
             item.groupType = '#';
         }
     });
@@ -208,12 +209,12 @@ async function getImages(data: any = {}) {
         // 计算时间边界
         const now = new Date();
         const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        
+
         // 本周开始（周一为一周开始）
         const dayOfWeek = now.getDay();
         const mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
         const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset).getTime();
-        
+
         // 本月开始
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
 
@@ -255,7 +256,7 @@ async function getImages(data: any = {}) {
         if (monthItems.length > 0) {
             groupedData.push({ month: getI18nMainPath('sessionHistory.month'), items: monthItems });
         }
-        
+
         // 添加按月分组的数据
         monthMap.forEach((items, month) => {
             groupedData.push({ month, items });
@@ -279,11 +280,11 @@ async function getFiles(data: any = {}) {
             console.error("getFiles error:", err);
             return;
         }
-        searchWindow?.webContents.send("history-files", parseAndFilterMsgContent(rows,data.keyword));
+        searchWindow?.webContents.send("history-files", parseAndFilterMsgContent(rows, data.keyword));
     })
 }
 
-async function getLinks(data: any = {}){
+async function getLinks(data: any = {}) {
     if (!sessionId) return;
     let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgType = 70`;
     if (data.keyword) {
@@ -300,7 +301,7 @@ async function getLinks(data: any = {}){
     })
 }
 
-async function getUserData(data){
+async function getUserData(data) {
     if (!sessionId) return;
     let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND senderID = ${data.userId} AND msgType != 11`;
     if (data.keyword) {
@@ -313,12 +314,12 @@ async function getUserData(data){
             console.error("getUserData error:", err);
             return;
         }
-        searchWindow?.webContents.send("history-user", !data.keyword?rows:rows.filter((item: any) => checkMsgContent(item, data.keyword)));
+        searchWindow?.webContents.send("history-user", !data.keyword ? rows : rows.filter((item: any) => checkMsgContent(item, data.keyword)));
     })
 }
 
 
-function parseAndFilterMsgContent(rows,keyword=''){
+function parseAndFilterMsgContent(rows, keyword = '') {
     const result: any[] = [];
     rows.forEach((item: any) => {
         try {
@@ -326,37 +327,37 @@ function parseAndFilterMsgContent(rows,keyword=''){
         } catch (e) {
             console.error("getFiles error:", e);
         }
-        if(checkMsgContent(item,keyword)){
+        if (checkMsgContent(item, keyword)) {
             result.push(item);
         }
     })
     return result;
 }
 
-function checkMsgContent(chatItem,keyword){
+function checkMsgContent(chatItem, keyword) {
     try {
         const msgContent = JSON.parse(chatItem.msgContent);
-        if(chatItem.msgType === 5){
-            if(!msgContent.fileName.includes(keyword)){
+        if (chatItem.msgType === 5) {
+            if (!msgContent.fileName.includes(keyword)) {
                 return false;
             }
-        }else if(chatItem.msgType === 70){
-            if(!msgContent.referrer.includes(keyword)){
+        } else if (chatItem.msgType === 70) {
+            if (!msgContent.referrer.includes(keyword)) {
                 return false;
             }
-        }else if(chatItem.msgType === 25){
-            if(!msgContent.text.includes(keyword)){
+        } else if (chatItem.msgType === 25) {
+            if (!msgContent.text.includes(keyword)) {
                 return false;
             }
-        }else if(chatItem.msgType === 13 || chatItem.msgType === 1){
+        } else if (chatItem.msgType === 13 || chatItem.msgType === 1) {
             return false;
-        }else if(chatItem.msgType === 69){
-            if(!msgContent.contentPreview.includes(keyword)){
+        } else if (chatItem.msgType === 69) {
+            if (!msgContent.contentPreview.includes(keyword)) {
                 return false;
             }
         }
         return true;
-    }catch (e) {
+    } catch (e) {
         console.error("getFiles error:", e);
         return true;
     }

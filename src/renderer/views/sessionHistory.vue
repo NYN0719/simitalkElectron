@@ -791,6 +791,10 @@ function getGroupUserList(){
 }
 
 function getActiveDays(){
+    if(calendarVisible.value){
+        calendarVisible.value = false;
+        return;
+    }
     calendarVisible.value = true;
     ipcRenderer.send("sessionHistory", {
         method: "getActiveDays",
