@@ -2180,4 +2180,35 @@ onUnmounted(() => {
   /* border: none; */
   outline: none;
 }
+
+/* 置顶替换确认框长文本处理 */
+.pin-replace-message-box .el-message-box__message {
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pin-replace-message-box .pin-replace-title {
+  font-weight: 600;
+  color: #111;
+  margin-bottom: 8px;
+}
+
+.pin-replace-message-box .pin-replace-content {
+  color: #333;
+}
+
+.pin-replace-message-box .el-message-box__message::-webkit-scrollbar {
+  width: 6px;
+}
+
+.pin-replace-message-box .el-message-box__message::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pin-replace-message-box .el-message-box__message::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 999px;
+}
 </style>
