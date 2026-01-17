@@ -824,6 +824,8 @@ export default {
           communityPending: "Pending",
           communityRevokeSuccess: "Revoke binding success",
           searchChatHistory: "Search Chat History",
+          messageNotExist: "This message does not exist",
+
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",

@@ -816,6 +816,7 @@ export default {
           communityPending: "В ожидании",
           communityRevokeSuccess: "Отмена привязки успешно",
           searchChatHistory: "Поиск истории чата",
+          messageNotExist: "Это сообщение не существует",
         },
         MultiSelectBar: {
           choseMsgTips: "Пожалуйста, выберите хотя бы одно сообщение",
