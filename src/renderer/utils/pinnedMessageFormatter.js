@@ -51,7 +51,14 @@ const MESSAGE_TYPE_FORMATTERS = [
   {
     name: '语音消息',
     // 必须在文件和图片之前判断
-    check: (parsed) => parsed.voiceUrl || parsed.duration || parsed.Voice || parsed.VoiceTime,
+    check: (parsed) =>
+      parsed.voiceUrl ||
+      parsed.voiceURL ||
+      parsed.voiceTime ||
+      parsed.voiceTimeL ||
+      parsed.duration ||
+      parsed.Voice ||
+      parsed.VoiceTime,
     format: () => '[语音]'
   },
   {
@@ -88,11 +95,11 @@ export const formatPinnedMessageContent = (messageContent) => {
     }
     
     // 遍历所有格式化器，找到第一个匹配的
-    for (const formatter of MESSAGE_TYPE_FORMATTERS) {
-      if (formatter.check(parsed)) {
-        return formatter.format(parsed);
-      }
+  for (const formatter of MESSAGE_TYPE_FORMATTERS) {
+    if (formatter.check(parsed)) {
+      return formatter.format(parsed);
     }
+  }
     
     // 如果没有匹配的格式化器，返回原内容
     return typeof messageContent === 'string' ? messageContent : JSON.stringify(messageContent);
