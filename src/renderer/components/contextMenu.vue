@@ -509,17 +509,17 @@ const getPinMessageContent = (chatItem) => {
 // 显示替换确认对话框
 const showReplaceConfirmDialog = (oldestContent) => {
   ElMessageBox.confirm(
-    `将替换最早置顶的消息：${oldestContent}`,
+    `<div class="pin-replace-title">将替换最早置顶的消息：</div><div class="pin-replace-content">${oldestContent}</div>`,
     '确认置顶',
     {
       confirmButtonText: '确认',
       cancelButtonText: '取消',
       center: true,
-      customClass: 'group-name-confirm-dialogFriendList',
+      customClass: 'pin-replace-message-box',
       lockScroll: false,
       modal: true,
       distinguishCancelAndClose: true,
-      dangerouslyUseHTMLString: false,
+      dangerouslyUseHTMLString: true,
       showClose: false,
     }
   ).then(() => {

@@ -214,6 +214,7 @@ ipcRenderer.on('updateDataChat', async (event, data) => {
 //删除聊天室消息
 ipcRenderer.on('deleteDataChat', async (event, data) => {
     const chatStore = useChatStore();
+    console.log('[pin][delete] receive deleteDataChat:', data);
     chatStore.deleteDataChat(data)
 })
 

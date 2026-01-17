@@ -818,6 +818,7 @@ export default {
           communityPending: "申请中",
           communityRevokeSuccess: "撤销成功",
           searchChatHistory: "查找聊天记录",
+          messageNotExist: "该消息不存在",
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",

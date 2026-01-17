@@ -48,6 +48,21 @@ const GROUPTITLEMAP = {
   isDeputyMaster: getI18nPath("mangeGroupList"),
   isUser: getI18nPath("joinGroupList"),
 };
+
+const getNewFriendDisplayName = (item) => {
+  const friendInfo = findFriendInList(item.requestUserId);
+  return friendInfo?.markName || item.userNick || '';
+};
+
+const findFriendInList = (userId) => {
+  const groups = Array.isArray(friendList.value) ? friendList.value : [];
+  for (const group of groups) {
+    const items = Array.isArray(group.data) ? group.data : [];
+    const match = items.find((item) => String(item.userId) === String(userId));
+    if (match) return match;
+  }
+  return null;
+};
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
 });
@@ -489,13 +504,15 @@ const handleFriendReq = async (id, type) => {
  * @returns {Object} 转换后的 selectedfriend 数据
  */
 const convertFriendRequestToSelectedFriend = (requestItem, userInfo) => {
+  const friendInfo = findFriendInList(requestItem.requestUserId);
   return {
     userId: requestItem.requestUserId,
     userNick: requestItem.userNick,
     userHeadUrl: requestItem.userHeadUrl,
-    markName: '',
+    markName: friendInfo?.markName || '',
     labels: userInfo.labels || [],
-    userSignature: userInfo.userSignature || '',
+    userSignature: friendInfo?.userSign || userInfo.userSignature || '',
+    userSign: friendInfo?.userSign || userInfo.userSignature || '',
     userName: userInfo.userName || '',
     // 添加好友请求特有的字段
     reqContent: requestItem.reqContent,
@@ -1045,7 +1062,7 @@ onUnmounted(() => {
               </div>
               <div class="new-friend-content">
                 <authBadge
-                  :nickname="item.userNick"
+                  :nickname="getNewFriendDisplayName(item)"
                   :userId="item.requestUserId"
                   type="user"
                   class="new-friend-name"
@@ -1782,7 +1799,11 @@ onUnmounted(() => {
             }
           }
           .mark-value{
-            flex:1
+            flex:1;
+            max-width: 240px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
           }
           .updateBtn {
             color: #3d8af5;
@@ -2179,5 +2200,36 @@ onUnmounted(() => {
   width: 40%;
   /* border: none; */
   outline: none;
+}
+
+/* 置顶替换确认框长文本处理 */
+.pin-replace-message-box .el-message-box__message {
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pin-replace-message-box .pin-replace-title {
+  font-weight: 600;
+  color: #111;
+  margin-bottom: 8px;
+}
+
+.pin-replace-message-box .pin-replace-content {
+  color: #333;
+}
+
+.pin-replace-message-box .el-message-box__message::-webkit-scrollbar {
+  width: 6px;
+}
+
+.pin-replace-message-box .el-message-box__message::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pin-replace-message-box .el-message-box__message::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 999px;
 }
 </style>
