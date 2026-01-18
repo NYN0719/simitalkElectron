@@ -791,6 +791,10 @@ function getGroupUserList(){
 }
 
 function getActiveDays(){
+    if(calendarVisible.value){
+        calendarVisible.value = false;
+        return;
+    }
     calendarVisible.value = true;
     ipcRenderer.send("sessionHistory", {
         method: "getActiveDays",
@@ -880,10 +884,21 @@ async function showMedia(mediaItem){
         return;
     }
     
+    // 对于视频，需要检查实际的视频文件（localUrl）是否存在
+    // 对于图片，检查图片文件（fileUrl 或 localUrl）是否存在
+    let filePathToCheck = null;
+    if (mediaItem.msgType === MESSAGE_TYPE.VIDEO) {
+        // 视频类型：检查视频文件本身
+        filePathToCheck = mediaItem.msgContent.localUrl;
+    } else if (mediaItem.msgType === MESSAGE_TYPE.IMAGE) {
+        // 图片类型：检查图片文件
+        filePathToCheck = mediaItem.fileUrl || mediaItem.msgContent.localUrl;
+    }
+    
     // 检查文件是否存在
-    if (mediaItem.fileUrl) {
+    if (filePathToCheck) {
         try {
-            const result = await window.api.checkFileExists(mediaItem.fileUrl);
+            const result = await window.api.checkFileExists(filePathToCheck);
             if (result.exists) {
                 // 文件存在，直接预览
                 openMediaPreview(mediaItem);
