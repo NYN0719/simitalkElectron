@@ -388,17 +388,42 @@ async function handleSystemForwardMessage(item) {
  */
 async function handlePinMessage(item) {
   const { userInfo } = getState();
+  const { messageBody, groupId, sendUserId } = item;
+  const { pinType, messageId, msgContent, targetUserId, pinId, msgTime, msgType } = messageBody;
+  
+  // 如果是置顶操作（pinType=1），将消息插入DB以便定位
+  if (pinType === 1) {
+    // 检查消息是否已存在，避免重复插入
+    const existing = await ChatManager.getChatDataByClientMsgID(messageId, String(groupId));
+    
+    if (!existing?.clientMsgID) {
+      const pinnedMsgData = {
+        sessionID: groupId,
+        chatType: 1,
+        clientMsgID: messageId,
+        serverMsgID: messageId,
+        senderID: targetUserId || sendUserId,
+        msgBelong: sendUserId === userInfo?.id ? 0 : 1,
+        msgType: msgType || 0,
+        msgState: 2,
+        msgTime: msgTime || Date.now(),
+        msgContent: typeof msgContent === 'string' ? msgContent : JSON.stringify(msgContent || {}),
+      };
+      
+      await ChatManager.insertChatData(pinnedMsgData);
+    }
+  }
   
   // 通知渲染进程更新置顶消息列表
   notifyRenderer("pin-message-update", {
-    groupId: item.groupId,
-    pinType: item.messageBody.pinType, // 1置顶，2取消置顶/已读
-    messageId: item.messageBody.messageId,
-    messageContent: item.messageBody.msgContent,
-    operatorId: item.sendUserId,
-    targetUserId: item.messageBody.targetUserId,
-    pinId: item.messageBody.pinId,
-    msgTime: item.messageBody.msgTime
+    groupId,
+    pinType,
+    messageId,
+    messageContent: msgContent,
+    operatorId: sendUserId,
+    targetUserId,
+    pinId,
+    msgTime
   });
   
   // 添加提示消息到聊天列表

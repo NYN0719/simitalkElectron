@@ -1832,49 +1832,46 @@ const openHistory = async () => {
   });
 };
 const locateMsg = async (msgId) => {
-  // 调用已读置顶消息接口
-  // 只有普通群成员点击置顶消息时才调用已读接口
-  // 群主/管理员不需要调用已读接口（他们有权限管理置顶）
-  if (nowSession.value.thirdType === 1 && nowSession.value.thirdID) {
-    // 检查当前用户是否有移除置顶的权限（群主或管理员）
-    const hasRevokePermission = chatStore.hasRevokePermission;
-    
-    // 只有普通群成员才调用已读接口
-    if (!hasRevokePermission) {
-      try {
-        await useAsyncData('readPinMsg', {
-          groupId: nowSession.value.thirdID,
-          messageId: msgId
-        });
-        
-        // 已读后，从置顶消息列表中移除该消息
-        chatStore.removePinnedMessage(msgId);
-      } catch (error) {
-        console.error('标记置顶消息已读失败:', error);
-      }
-    }
-  }
+  const { thirdID, thirdType, sessionPic, sessionName } = nowSession.value;
   
   // 先检查消息是否已经在当前聊天列表中
   const loadedMsg = chatStore.chatList.find((item) => item.clientMsgID === msgId);
-  const isDeleted = chatStore.isMessageDeleted?.(nowSession.value.thirdID, msgId) || false;
-  console.log('[pin][locate] msgId:', msgId, 'loaded:', !!loadedMsg, 'deleted:', isDeleted);
+  const isDeleted = chatStore.isMessageDeleted?.(thirdID, msgId) || false;
   
   if (loadedMsg) {
     // 消息已加载，直接定位，避免重新加载导致闪烁
     chatStore.locateClientMsgId = msgId;
+  } else if (isDeleted) {
+    createMessage(getI18nPath("messageNotExist"), "warning");
+    return;
   } else {
-    if (isDeleted) {
-      createMessage(getI18nPath("messageNotExist"), "warning");
-      return;
-    }
     // 消息未加载，需要重新加载聊天记录
     chatStore.changeNowSession({
-      thirdID: nowSession.value.thirdID,
-      chartType: nowSession.value.thirdType,
-      sessionPic: nowSession.value.sessionPic,
-      sessionName: nowSession.value.sessionName,
+      thirdID,
+      chartType: thirdType,
+      sessionPic,
+      sessionName,
       locateMsgId: msgId,
+    });
+  }
+  
+  // 定位后，调用已读置顶消息接口（异步执行，不阻塞定位）
+  // 只有普通群成员点击置顶消息时才调用已读接口
+  if (thirdType === 1 && thirdID && !chatStore.hasRevokePermission) {
+    // 立即标记为已移除，防止切换回来时 API 返回旧数据导致消息重新出现
+    const pinnedMsg = chatStore.pinnedMessages.find(item => 
+      String(item.messageId) === String(msgId) || String(item.pinId) === String(msgId)
+    );
+    if (pinnedMsg) {
+      chatStore.markPinnedRemoved(thirdID, pinnedMsg.messageId, pinnedMsg.pinId);
+    }
+    
+    // 不使用 await，让 API 调用在后台执行
+    useAsyncData('readPinMsg', {
+      groupId: thirdID,
+      messageId: msgId
+    }).catch(error => {
+      console.error('标记置顶消息已读失败:', error);
     });
   }
 };

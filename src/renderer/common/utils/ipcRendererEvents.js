@@ -59,7 +59,10 @@ ipcRenderer.on('pin-message-update', async (event, data) => {
             }
         } else if (data.pinType === 2) {
             // 移除置顶
+            // 先检查是否是用户已读移除的
+            const isReadByUser = chatStore.readPinnedMessageIds?.has?.(data.messageId) || false;
             
+            // 只在需要时才查找列表，避免不必要的响应式触发
             const index = chatStore.pinnedMessages.findIndex(item => {
                 const messageId = String(item.messageId);
                 const pinId = String(item.pinId || '');
@@ -67,10 +70,12 @@ ipcRenderer.on('pin-message-update', async (event, data) => {
                 const dataPinId = String(data.pinId || '');
                 return messageId === dataMessageId || messageId === dataPinId || pinId === dataMessageId || pinId === dataPinId;
             });
-            // 检查该消息是否是用户已读移除的（使用 messageId 比对）
-            const isReadByUser = chatStore.readPinnedMessageIds?.has?.(data.messageId) || false;
             
-            if (index === -1 && isReadByUser) {
+            if (index !== -1) {
+                // 消息在列表中，正常移除
+                chatStore.pinnedMessages.splice(index, 1);
+                chatStore.markPinnedRemoved?.(data.groupId, data.messageId, data.pinId);
+            } else if (isReadByUser) {
                 // 消息不在列表中，且是用户已读移除的，通知主进程不要显示提示
                 ipcRenderer.send('pin-message-already-removed', {
                     groupId: data.groupId,
@@ -79,12 +84,9 @@ ipcRenderer.on('pin-message-update', async (event, data) => {
                 });
                 // 清理已读记录
                 chatStore.readPinnedMessageIds?.delete?.(data.messageId);
-            } else if (index !== -1) {
-                // 消息在列表中，正常移除
-                chatStore.pinnedMessages.splice(index, 1);
-                chatStore.markPinnedRemoved?.(data.groupId, data.messageId, data.pinId);
             } else {
-                // 消息不在列表中，但不是用户已读移除的（可能是其他原因），正常显示提示
+                // 消息不在列表中，且不是用户已读的，直接忽略，不做任何操作
+                return;
             }
         }
     } catch (error) {
@@ -344,7 +346,6 @@ function deleteChatFromTable(data) {
         thirdID: chatStore.nowSession.thirdID,
         msgID: data.clientMsgID,
     };
-    console.log('[pin][delete] send delete-chat-from-table:', ipcData);
     ipcRenderer.send("delete-chat-from-table", ipcData);
 }
 

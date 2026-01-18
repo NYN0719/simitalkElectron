@@ -102,12 +102,23 @@ export const useChatStore = defineStore("SimiTalk", () => {
   let pinnedRefreshTimeout = null;
   const PIN_MESSAGE_SWITCH_DELAY = 120;
 
+  const filterByRevokedSet = (list, revokedSet) => {
+    return list.filter(it => {
+      const messageId = String(it.messageId);
+      const pinId = String(it.pinId || '');
+      return !revokedSet.has(messageId) && (!pinId || !revokedSet.has(pinId));
+    });
+  };
+
   const loadPinnedFromLocal = async (groupId) => {
     if (!groupId) return;
     const sessionListMap = (await getUserState('sessionListMap')) || {};
     const cached = sessionListMap[groupId]?.pinnedMessages;
     if (Array.isArray(cached)) {
-      pinnedMessages.value = cached;
+      const groupKey = String(groupId);
+      const revokedSet = revokedPinnedMessageIdsByGroup.value.get(groupKey) || new Set();
+      const filtered = filterByRevokedSet(cached, revokedSet);
+      pinnedMessages.value = filtered;
     }
   };
 
@@ -484,14 +495,12 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
   function deleteDataChat(data) {
     const { thirdID, clientMsgID } = data;
-    console.log('[pin][delete] deleteDataChat:', { thirdID, clientMsgID, nowThirdID: nowSession.value.thirdID });
     if (nowSession.value.thirdID === thirdID) {
       const groupKey = String(thirdID || '');
       if (!deletedMessageIdsByGroup.value.has(groupKey)) {
         deletedMessageIdsByGroup.value.set(groupKey, new Set());
       }
       deletedMessageIdsByGroup.value.get(groupKey).add(String(clientMsgID));
-      console.log('[pin][delete] mark deleted:', groupKey, clientMsgID);
       chatList.value = chatList.value.filter(
         (item) => item.clientMsgID !== clientMsgID
       );
@@ -506,7 +515,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     }
   }
 
-  async function setNowSession(item) {
+  async function setNowSession(item, options = {}) {
     // await getHistoryChat({ msgTime:Date.now(), thirdID: item.thirdID, thirdType: item.msgType });
     // updateUnreadInfo({
     //   unreadNewMsg: "",
@@ -522,41 +531,41 @@ export const useChatStore = defineStore("SimiTalk", () => {
     }
     
     // 如果是群聊，调用 checkGroupPinMsg 接口
+    // 定位操作时跳过刷新，避免列表闪烁
     if (item.thirdType === 1 && item.thirdID) {
-      const targetGroupId = String(item.thirdID);
-      await loadPinnedFromLocal(targetGroupId);
-      if (pinnedRefreshTimeout) {
-        clearTimeout(pinnedRefreshTimeout);
-      }
-      pinnedRefreshTimeout = setTimeout(async () => {
-        if (String(nowSession.value?.thirdID) !== targetGroupId) return;
-        try {
-          const result = await useAsyncData('checkGroupPinMsg', {
-            groupId: item.thirdID
-          });
-          // 更新置顶消息列表
-          // 注意：resultCode 可能是字符串 "200" 或数字 200
-          if ((result?.resultCode === 200 || result?.resultCode === '200') && result?.content?.list) {
-            if (String(nowSession.value?.thirdID) !== targetGroupId) return;
-            const revokedSet = revokedPinnedMessageIdsByGroup.value.get(targetGroupId) || new Set();
-            const filtered = result.content.list.filter(it => {
-              const messageId = String(it.messageId);
-              const pinId = String(it.pinId || '');
-              return !revokedSet.has(messageId) && (!pinId || !revokedSet.has(pinId));
-            });
-            if (!arePinnedListsEqual(filtered)) {
-              pinnedMessages.value = filtered;
-            }
-            await savePinnedToLocal(targetGroupId, filtered);
-          } else if (String(nowSession.value?.thirdID) === targetGroupId) {
-            pinnedMessages.value = [];
-            await savePinnedToLocal(targetGroupId, []);
-          }
-        } catch (error) {
-          console.error('查询群聊置顶消息失败:', error);
-          // 保留本地缓存，避免切换闪烁
+      if (!options.skipPinnedRefresh) {
+        const targetGroupId = String(item.thirdID);
+        await loadPinnedFromLocal(targetGroupId);
+        if (pinnedRefreshTimeout) {
+          clearTimeout(pinnedRefreshTimeout);
         }
-      }, PIN_MESSAGE_SWITCH_DELAY);
+        pinnedRefreshTimeout = setTimeout(async () => {
+          if (String(nowSession.value?.thirdID) !== targetGroupId) return;
+          try {
+            const result = await useAsyncData('checkGroupPinMsg', {
+              groupId: item.thirdID
+            });
+            // 更新置顶消息列表
+            // 注意：resultCode 可能是字符串 "200" 或数字 200
+            if ((result?.resultCode === 200 || result?.resultCode === '200') && result?.content?.list) {
+              if (String(nowSession.value?.thirdID) !== targetGroupId) return;
+              const revokedSet = revokedPinnedMessageIdsByGroup.value.get(targetGroupId) || new Set();
+              const filtered = filterByRevokedSet(result.content.list, revokedSet);
+              if (!arePinnedListsEqual(filtered)) {
+                pinnedMessages.value = filtered;
+              }
+              await savePinnedToLocal(targetGroupId, filtered);
+            } else if (String(nowSession.value?.thirdID) === targetGroupId) {
+              pinnedMessages.value = [];
+              await savePinnedToLocal(targetGroupId, []);
+            }
+          } catch (error) {
+            console.error('查询群聊置顶消息失败:', error);
+            // 保留本地缓存，避免切换闪烁
+          }
+        }, PIN_MESSAGE_SWITCH_DELAY);
+      }
+      // 定位操作时，保持当前置顶列表不变
     } else {
       pinnedMessages.value = [];
     }
@@ -782,7 +791,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     if (!locateMsgId) {
       chatList.value = [];
     }
-    setNowSession(Object.assign({ ID: 9999 }, sessionItem));
+    setNowSession(Object.assign({ ID: 9999 }, sessionItem), { skipPinnedRefresh: !!locateMsgId });
     setNavInd(1);
     //当前会话
     if (chartType === 1) {
@@ -1098,13 +1107,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
       const result = await useAsyncData('checkGroupPinMsg', { groupId });
       
       if (isSuccessCode(result?.resultCode) && result?.content?.list) {
-        const groupKey = String(groupId);
-        const revokedSet = revokedPinnedMessageIdsByGroup.value.get(groupKey) || new Set();
-        pinnedMessages.value = result.content.list.filter(it => {
-          const messageId = String(it.messageId);
-          const pinId = String(it.pinId || '');
-          return !revokedSet.has(messageId) && (!pinId || !revokedSet.has(pinId));
-        });
+        const revokedSet = revokedPinnedMessageIdsByGroup.value.get(String(groupId)) || new Set();
+        pinnedMessages.value = filterByRevokedSet(result.content.list, revokedSet);
       } else {
         pinnedMessages.value = [];
       }
@@ -1166,7 +1170,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     const groupKey = String(groupId || '');
     if (!groupKey || !messageId) return false;
     const deletedSet = deletedMessageIdsByGroup.value.get(groupKey);
-    console.log('[pin][delete] isMessageDeleted:', groupKey, messageId, deletedSet ? Array.from(deletedSet) : []);
     return deletedSet ? deletedSet.has(String(messageId)) : false;
   };
   
