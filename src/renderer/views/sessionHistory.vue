@@ -2,7 +2,7 @@
     <div class="session-history-container">
         <!-- 头部标题 -->
         <div class="header">
-            <div class="title">{{ sessionName.substring(0,20) }}<span v-if="sessionName.length>20">...</span> 的聊天记录 <span v-if="thirdType === 1">({{ groupUserList.length }})</span></div>
+            <div class="title">{{ sessionName.substring(0,10) }}<span v-if="sessionName.length>20">...</span> 的聊天记录 <span v-if="thirdType === 1">({{ groupUserList.length }})</span></div>
         </div>
 
         <!-- 搜索框 -->
