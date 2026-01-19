@@ -127,7 +127,7 @@
             
             <div v-else-if="selectedType.key === 'file'">
                 <template v-if="files.length > 0">
-                    <div class="file-item" v-for="(item, index) in files" :key="index" @click="handleFileClick(item)">
+                    <div class="file-item" v-for="(item, index) in files" :key="index" @click="handleFileClick(item)" @contextmenu.prevent="showContextMenu($event, item)" :id="item.clientMsgID">
                         <div class="icon">
                             <!-- 下载进度环 -->
                             <div v-if="fileDownloadProgress[item.clientMsgID] !== undefined && fileDownloadProgress[item.clientMsgID] < 100" class="progress-ring">
@@ -167,7 +167,7 @@
                         <div class="date-label">{{ item.month }}</div>
                         <div class="media-grid">
                             <!-- 媒体项 -->
-                            <div class="media-item" v-for="(mediaItem, index) in item.items" :key="index" @click="showMedia(mediaItem)">
+                            <div class="media-item" v-for="(mediaItem, index) in item.items" :key="index" @click="showMedia(mediaItem)" @contextmenu.prevent="showContextMenu($event, mediaItem)" :id="mediaItem.clientMsgID">
                                 <img v-if="mediaItem.fileUrl" :src="`file://${mediaItem.fileUrl}`" />
                                 <img class="emptyImage" v-else :src="mediaItem.msgType === MESSAGE_TYPE.VIDEO ? emptyVideo : emptyImage" />
                                 <!-- 下载进度显示 -->
@@ -205,7 +205,7 @@
 
             <div v-else-if="selectedType.key === 'link'">
                 <template v-if="links.length > 0">
-                    <div class="link-item" v-for="(item, index) in links" :key="index" @click="openLink(item.msgContent.content)">
+                    <div class="link-item" v-for="(item, index) in links" :key="index" @click="openLink(item.msgContent.content)" @contextmenu.prevent="showContextMenu($event, item)" :id="item.clientMsgID">
                         <div class="icon">
                             <img class="default" src="@/assets/collect-link.png" alt="">
                             <img :src="item.msgContent.logo" alt="">
@@ -234,6 +234,17 @@
             </div>
             </div>
         </CustomScrollContainer>
+        </div>
+        
+        <!-- 右键菜单 -->
+        <div 
+            v-if="contextMenuVisible" 
+            class="context-menu"
+            :style="{ left: contextMenuPosition.x + 'px', top: contextMenuPosition.y + 'px' }"
+        >
+            <div class="context-menu-item" @click="handleLocateToChat">
+                {{ $t('message.main.sessionHistory.locateToChat') }}
+            </div>
         </div>
     </div>
 </template>
@@ -286,6 +297,9 @@ const mediaDownloading = reactive({});
 const thirdType = ref(null);
 const selectedDate = ref(null);
 const memberSearchText = ref('');
+const contextMenuVisible = ref(false);
+const contextMenuPosition = reactive({ x: 0, y: 0 });
+const contextMenuItem = ref(null);
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -308,6 +322,15 @@ const resultList = ref([]);
 
 // 点击页面其它部分时关闭日历弹窗
 function handleClickOutside(event) {
+    // 隐藏右键菜单
+    if (contextMenuVisible.value) {
+        const contextMenu = document.querySelector('.context-menu');
+        if (contextMenu && !contextMenu.contains(event.target)) {
+            contextMenuVisible.value = false;
+            contextMenuItem.value = null;
+        }
+    }
+    
     if (!calendarVisible.value) return;
     
     // 检查点击是否在日历弹窗内
@@ -783,6 +806,26 @@ function locateToChat(item) {
             isFirst: true
         }
     });
+}
+
+function showContextMenu(event, item) {
+    contextMenuItem.value = item;
+    contextMenuPosition.x = event.clientX;
+    contextMenuPosition.y = event.clientY;
+    contextMenuVisible.value = true;
+}
+
+function handleLocateToChat() {
+    if (contextMenuItem.value) {
+        locateToChat(contextMenuItem.value);
+    }
+    contextMenuVisible.value = false;
+    contextMenuItem.value = null;
+}
+
+function hideContextMenu() {
+    contextMenuVisible.value = false;
+    contextMenuItem.value = null;
 }
 
 function handleDateClick(dateInfo) {
@@ -1721,6 +1764,28 @@ async function resumeFileDownload(item) {
     }
     100% {
         transform: rotate(360deg);
+    }
+}
+
+.context-menu {
+    position: fixed;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    z-index: 9999;
+    min-width: 120px;
+    padding: 4px 0;
+    
+    .context-menu-item {
+        padding: 8px 16px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #333;
+        transition: background-color 0.2s;
+        
+        &:hover {
+            background-color: #f5f5f5;
+        }
     }
 }
 </style>
