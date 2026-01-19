@@ -3361,7 +3361,7 @@ const removePinnedMessage = async (event, item) => {
 
 .notice,.topmessage {
   border-radius: 4px;
-  max-width: 300px;
+  max-width: 250px;
   min-width: 180px;
   max-height: 300px;
   overflow-y: auto;
@@ -3430,7 +3430,9 @@ const removePinnedMessage = async (event, item) => {
   }
 
   .sumNotice {
+    display: flex;
     margin-left: auto;
+    padding: 0 20px;
   }
 
   .tipItem {
