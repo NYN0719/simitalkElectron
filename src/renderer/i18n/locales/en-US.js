@@ -115,6 +115,7 @@ export default {
         noFile: "No files available",
         noMediaAndVideo: "No images and videos",
         noLink: "No links available",
+        locateToChat: "Locate in chat",
       },
     },
     renderer: {

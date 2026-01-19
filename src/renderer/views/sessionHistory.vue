@@ -114,6 +114,7 @@
         <div class="result-list">
             <CustomScrollContainer
                 thumbColor="#a9a9a9"
+                ref="customScrollContainerRef"
                 :scroll-buttons="true"
                 @scroll-to-bottom="onScrollToBottom"
                 @scroll-to-top="onScrollToTop"
@@ -126,17 +127,22 @@
             
             <div v-else-if="selectedType.key === 'file'">
                 <template v-if="files.length > 0">
-                    <div class="file-item" v-for="(item, index) in files" :key="index" @click="handleFileClick(item)">
+                    <div class="file-item" v-for="(item, index) in files" :key="index" @click="handleFileClick(item)" @contextmenu.prevent="showContextMenu($event, item)" :id="item.clientMsgID">
                         <div class="icon">
                             <!-- 下载进度环 -->
                             <div v-if="fileDownloadProgress[item.clientMsgID] !== undefined && fileDownloadProgress[item.clientMsgID] < 100" class="progress-ring">
                                 <svg class="progress-svg" viewBox="0 0 36 36">
                                     <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="#e6e6e6" stroke-width="3"/>
-                                    <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" stroke="#3988FF" stroke-width="3"
+                                    <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" :stroke="fileDownloadStatus[item.clientMsgID] === 'paused' ? '#999' : '#3988FF'" stroke-width="3"
                                         :stroke-dasharray="`${fileDownloadProgress[item.clientMsgID]}, 100`"
                                         stroke-linecap="round"/>
                                 </svg>
                                 <span class="progress-text">{{ fileDownloadProgress[item.clientMsgID] }}%</span>
+                                <!-- 暂停/继续按钮 -->
+                                <div class="download-control" @click.stop="toggleFileDownload(item)">
+                                    <el-icon v-if="fileDownloadStatus[item.clientMsgID] === 'paused'" class="control-icon resume"><CaretRight /></el-icon>
+                                    <el-icon v-else class="control-icon pause"><VideoPause /></el-icon>
+                                </div>
                             </div>
                             <img v-else :src="getFileTypeImagesByUrlOrType(item.msgContent.fileURL,item.msgContent.fileType)" alt="">
                         </div>
@@ -161,7 +167,7 @@
                         <div class="date-label">{{ item.month }}</div>
                         <div class="media-grid">
                             <!-- 媒体项 -->
-                            <div class="media-item" v-for="(mediaItem, index) in item.items" :key="index" @click="showMedia(mediaItem)">
+                            <div class="media-item" v-for="(mediaItem, index) in item.items" :key="index" @click="showMedia(mediaItem)" @contextmenu.prevent="showContextMenu($event, mediaItem)" :id="mediaItem.clientMsgID">
                                 <img v-if="mediaItem.fileUrl" :src="`file://${mediaItem.fileUrl}`" />
                                 <img class="emptyImage" v-else :src="mediaItem.msgType === MESSAGE_TYPE.VIDEO ? emptyVideo : emptyImage" />
                                 <!-- 下载进度显示 -->
@@ -199,7 +205,7 @@
 
             <div v-else-if="selectedType.key === 'link'">
                 <template v-if="links.length > 0">
-                    <div class="link-item" v-for="(item, index) in links" :key="index" @click="openLink(item.msgContent.content)">
+                    <div class="link-item" v-for="(item, index) in links" :key="index" @click="openLink(item.msgContent.content)" @contextmenu.prevent="showContextMenu($event, item)" :id="item.clientMsgID">
                         <div class="icon">
                             <img class="default" src="@/assets/collect-link.png" alt="">
                             <img :src="item.msgContent.logo" alt="">
@@ -229,6 +235,17 @@
             </div>
         </CustomScrollContainer>
         </div>
+        
+        <!-- 右键菜单 -->
+        <div 
+            v-if="contextMenuVisible" 
+            class="context-menu"
+            :style="{ left: contextMenuPosition.x + 'px', top: contextMenuPosition.y + 'px' }"
+        >
+            <div class="context-menu-item" @click="handleLocateToChat">
+                {{ $t('message.main.sessionHistory.locateToChat') }}
+            </div>
+        </div>
     </div>
 </template>
 
@@ -236,7 +253,7 @@
 import { ref, onMounted, onUnmounted, watch, computed, nextTick, reactive } from "vue";
 import { dayjs } from "element-plus";
 import CustomScrollContainer from "@/components/customScrollContainer.vue";
-import { Grid, Close, Loading } from "@element-plus/icons-vue";
+import { Grid, Close, Loading, CaretRight, VideoPause } from "@element-plus/icons-vue";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import CalendarPicker from "@/components/calendarPicker.vue";
@@ -255,6 +272,7 @@ const emptyVideo = new URL('@/assets/images/emptyVideo.png', import.meta.url).hr
 const { getI18nPath, $t } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 
+const customScrollContainerRef = ref(null);
 const userInfo = ref({});
 const searchText = ref('');
 const activeTab = ref('');
@@ -273,11 +291,15 @@ const memberPopoverVisible = ref(false);
 const displayDate = ref('');
 const userData = ref([]);
 const fileDownloadProgress = reactive({});
+const fileDownloadStatus = reactive({}); // 'downloading' | 'paused' | undefined
 const videoDownloadProgress = reactive({});
 const mediaDownloading = reactive({});
 const thirdType = ref(null);
 const selectedDate = ref(null);
 const memberSearchText = ref('');
+const contextMenuVisible = ref(false);
+const contextMenuPosition = reactive({ x: 0, y: 0 });
+const contextMenuItem = ref(null);
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -300,6 +322,15 @@ const resultList = ref([]);
 
 // 点击页面其它部分时关闭日历弹窗
 function handleClickOutside(event) {
+    // 隐藏右键菜单
+    if (contextMenuVisible.value) {
+        const contextMenu = document.querySelector('.context-menu');
+        if (contextMenu && !contextMenu.contains(event.target)) {
+            contextMenuVisible.value = false;
+            contextMenuItem.value = null;
+        }
+    }
+    
     if (!calendarVisible.value) return;
     
     // 检查点击是否在日历弹窗内
@@ -370,13 +401,18 @@ onMounted(async () => {
 
     ipcRenderer.on("history-day", (e, data) => {
         // console.log('dates',data)
+        let isScrollToTop = dateList.length === 0;
         if(data.type === "before"){
             dateList.value = [...data.rows, ...dateList.value] || [];
         }else{
             dateList.value = [...dateList.value, ...data.rows] || [];
         }
+        
         nextTick(()=>{
             addDateObserver();
+            if (isScrollToTop) {
+                customScrollContainerRef.value?.scrollTo(100);
+            }
         })
     })
 
@@ -424,7 +460,7 @@ onMounted(async () => {
                                 },
                                 source: PREVIEW_SOURCE.CHAT,
                             });
-                            mediaItem.msgContent.fileState = 0;
+                            mediaItem.msgContent.fileState = 1;
                             updateFileToChatOrGroup({
                                 thirdID: mediaItem.sessionID,
                                 thirdType: mediaItem.chatType,
@@ -441,11 +477,12 @@ onMounted(async () => {
             // 延迟一下再清除进度，让用户看到100%
             setTimeout(async () => {
                 delete fileDownloadProgress[data.downloadId];
+                delete fileDownloadStatus[data.downloadId];
                 const mediaItem = files.value.find(item => item.clientMsgID === data.downloadId);
                 mediaItem.fileUrl = data.localPath;
                 mediaItem.msgContent.localUrl = data.localPath;
                 mediaItem.msgContent.downloadStatus = 1;
-                mediaItem.msgContent.fileState = 0;
+                mediaItem.msgContent.fileState = 1;
                 
                 // 同步到数据库
                 updateFileToChatOrGroup({
@@ -476,7 +513,22 @@ onMounted(async () => {
             console.error('视频下载失败:', data.error);
         } else {
             delete fileDownloadProgress[data.downloadId];
+            delete fileDownloadStatus[data.downloadId];
             console.error('文件下载失败:', data.error);
+        }
+    });
+    
+    // 监听下载暂停
+    ipcRenderer.on("common-download-paused", (e, data) => {
+        if (!data.isVideo) {
+            fileDownloadStatus[data.downloadId] = 'paused';
+        }
+    });
+    
+    // 监听下载继续
+    ipcRenderer.on("common-download-resumed", (e, data) => {
+        if (!data.isVideo) {
+            fileDownloadStatus[data.downloadId] = 'downloading';
         }
     });
 });
@@ -486,6 +538,8 @@ onUnmounted(() => {
     ipcRenderer.removeAllListeners("common-download-progress");
     ipcRenderer.removeAllListeners("common-download-complete");
     ipcRenderer.removeAllListeners("common-download-error");
+    ipcRenderer.removeAllListeners("common-download-paused");
+    ipcRenderer.removeAllListeners("common-download-resumed");
     ipcRenderer.removeAllListeners("video-download-progress");
     ipcRenderer.removeAllListeners("video-download-complete");
     ipcRenderer.removeAllListeners("video-download-error");
@@ -752,6 +806,26 @@ function locateToChat(item) {
             isFirst: true
         }
     });
+}
+
+function showContextMenu(event, item) {
+    contextMenuItem.value = item;
+    contextMenuPosition.x = event.clientX;
+    contextMenuPosition.y = event.clientY;
+    contextMenuVisible.value = true;
+}
+
+function handleLocateToChat() {
+    if (contextMenuItem.value) {
+        locateToChat(contextMenuItem.value);
+    }
+    contextMenuVisible.value = false;
+    contextMenuItem.value = null;
+}
+
+function hideContextMenu() {
+    contextMenuVisible.value = false;
+    contextMenuItem.value = null;
 }
 
 function handleDateClick(dateInfo) {
@@ -1100,8 +1174,9 @@ async function handleFileClick(item) {
         return;
     }
     
-    // 初始化下载进度
+    // 初始化下载进度和状态
     fileDownloadProgress[downloadId] = 0;
+    fileDownloadStatus[downloadId] = 'downloading';
     
     try {
         const result = await window.electron.ipcRenderer.invoke('common-download-file', {
@@ -1114,6 +1189,7 @@ async function handleFileClick(item) {
         
         if (!result.success) {
             delete fileDownloadProgress[downloadId];
+            delete fileDownloadStatus[downloadId];
             console.error('下载失败:', result.error);
             ElMessage({
                 type: "error",
@@ -1122,10 +1198,75 @@ async function handleFileClick(item) {
         }
     } catch (error) {
         delete fileDownloadProgress[downloadId];
+        delete fileDownloadStatus[downloadId];
         console.error('下载请求失败:', error);
         ElMessage({
             type: "error",
             message: "下载请求失败"
+        });
+    }
+}
+
+// 切换文件下载状态（暂停/继续）
+function toggleFileDownload(item) {
+    const downloadId = item.clientMsgID;
+    if (fileDownloadStatus[downloadId] === 'paused') {
+        resumeFileDownload(item);
+    } else {
+        pauseFileDownload(item);
+    }
+}
+
+// 暂停文件下载
+async function pauseFileDownload(item) {
+    const downloadId = item.clientMsgID;
+    try {
+        const result = await window.electron.ipcRenderer.invoke('pause-common-download', {
+            downloadId
+        });
+        if (!result.success) {
+            console.error('暂停下载失败:', result.error);
+            ElMessage({
+                type: "error",
+                message: result.error || "暂停下载失败"
+            });
+        }
+    } catch (error) {
+        console.error('暂停下载请求失败:', error);
+        ElMessage({
+            type: "error",
+            message: "暂停下载失败"
+        });
+    }
+}
+
+// 继续文件下载
+async function resumeFileDownload(item) {
+    const downloadId = item.clientMsgID;
+    try {
+        const result = await window.electron.ipcRenderer.invoke('resume-common-download', {
+            downloadId
+        });
+        if (!result.success) {
+            console.error('继续下载失败:', result.error);
+            // 如果实例不存在，需要重新开始下载
+            if (result.error === "下载实例不存在，请重新下载") {
+                delete fileDownloadProgress[downloadId];
+                delete fileDownloadStatus[downloadId];
+                // 重新开始下载
+                handleFileClick(item);
+            } else {
+                ElMessage({
+                    type: "error",
+                    message: result.error || "继续下载失败"
+                });
+            }
+        }
+    } catch (error) {
+        console.error('继续下载请求失败:', error);
+        ElMessage({
+            type: "error",
+            message: "继续下载失败"
         });
     }
 }
@@ -1239,7 +1380,7 @@ async function handleFileClick(item) {
             font-size: 14px;
             color: #3D8AF5;
             cursor: pointer;
-            padding: 6px 12px;
+            
             position: relative;
             transition: color 0.2s;
             
@@ -1252,6 +1393,8 @@ async function handleFileClick(item) {
                 color: #3988FF;
                 font-weight: 500;
             }
+
+            &>span{padding: 6px 12px; display: inline-block;}
         }
     }
     
@@ -1452,7 +1595,7 @@ async function handleFileClick(item) {
                         }
                         
                         .progress-bar {
-                            transition: stroke-dasharray 0.3s ease;
+                            transition: stroke-dasharray 0.3s ease, stroke 0.3s ease;
                         }
                     }
                     
@@ -1461,6 +1604,47 @@ async function handleFileClick(item) {
                         font-size: 8px;
                         color: #3988FF;
                         font-weight: 500;
+                        opacity: 1;
+                        transition: opacity 0.2s ease;
+                    }
+                    
+                    .download-control {
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        cursor: pointer;
+                        opacity: 0;
+                        transition: opacity 0.2s ease;
+                        background: rgba(255, 255, 255, 0.8);
+                        border-radius: 50%;
+                        
+                        .control-icon {
+                            font-size: 16px;
+                            color: #3988FF;
+                            
+                            &.pause {
+                                color: #3988FF;
+                            }
+                            
+                            &.resume {
+                                color: #67C23A;
+                            }
+                        }
+                    }
+                    
+                    &:hover {
+                        .progress-text {
+                            opacity: 0;
+                        }
+                        
+                        .download-control {
+                            opacity: 1;
+                        }
                     }
                 }
             }
@@ -1582,6 +1766,28 @@ async function handleFileClick(item) {
     }
     100% {
         transform: rotate(360deg);
+    }
+}
+
+.context-menu {
+    position: fixed;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    z-index: 9999;
+    min-width: 120px;
+    padding: 4px 0;
+    
+    .context-menu-item {
+        padding: 8px 16px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #333;
+        transition: background-color 0.2s;
+        
+        &:hover {
+            background-color: #f5f5f5;
+        }
     }
 }
 </style>

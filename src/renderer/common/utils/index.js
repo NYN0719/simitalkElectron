@@ -349,6 +349,8 @@ export function searchAndHighlight(searchText, container, filters) {
     if(parent){
       parent.replaceChild(document.createTextNode(mark.textContent), mark);
       parent.normalize();
+    }else{
+      mark.remove();
     }
   });
 
