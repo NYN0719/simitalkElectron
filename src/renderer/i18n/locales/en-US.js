@@ -53,6 +53,10 @@ export default {
           "This message has been revoked by the group administrator",
         noParseMsg: "This message content cannot be parsed",
       },
+      pinMessage: {
+        pinMsgTips: "pinned a message",
+        removePinMsgTips: "removed a pinned message",
+      },
       index: {
         mainPage: "Show main interface",
         outSimi: "Exit SimiTalk",

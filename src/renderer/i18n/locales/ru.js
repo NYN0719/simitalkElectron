@@ -53,6 +53,10 @@ export default {
         managerRevoke: "Это сообщение было отозвано администратором группы",
         noParseMsg: "Содержимое этого сообщения не может быть проанализировано",
       },
+      pinMessage: {
+        pinMsgTips: "закрепил сообщение",
+        removePinMsgTips: "удалил закреплённое сообщение",
+      },
       index: {
         mainPage: "Показать главный интерфейс",
         outSimi: "Выйти из SimiTalk",

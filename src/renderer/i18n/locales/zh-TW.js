@@ -53,6 +53,10 @@ export default {
         managerRevoke: "該消息已被群管理撤回",
         noParseMsg: "該消息內容無法解析",
       },
+      pinMessage: {
+        pinMsgTips: "置頂了一則訊息",
+        removePinMsgTips: "移除了一則訊息",
+      },
       index: {
         mainPage: "顯示主界面",
         outSimi: "退出SimiTalk",
