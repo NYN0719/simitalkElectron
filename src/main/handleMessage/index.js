@@ -484,9 +484,18 @@ async function handlePinMessage(item) {
 
   const insertTip = async (actionPinType) => {
     const groupUsers = await GroupUserManager.getGroupAllUsersByGroupId(item.groupId);
-    const operator = groupUsers?.find(u => u.userId === item.sendUserId);
-    const operatorName = operator?.userMarkName || operator?.userNick;
-
+    let operator = groupUsers?.find(u => u.userId === item.sendUserId);
+    let operatorName = operator?.userMarkName || operator?.userNick;
+    if (!operatorName) {
+      const { userInfo } = getState();
+      const res = await useAsyncData("groupGroupInfo", {
+        userId: userInfo?.id,
+        groupId: item.groupId,
+      }).catch(() => null);
+      const userList = res?.content?.groupInfo?.userList || [];
+      operator = userList.find(u => u.userId === item.sendUserId);
+      operatorName = operator?.userMarkName || operator?.userNick || operator?.userName;
+    }
     const tipMessage = {
       clientMsgID: `pin_tip_${Date.now()}_${item.sendUserId}`,
       msgType: 33, // PIN_MESSAGE 类型
