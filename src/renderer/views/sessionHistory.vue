@@ -186,14 +186,33 @@
                                 <img class="emptyImage" v-else :src="mediaItem.msgType === MESSAGE_TYPE.VIDEO ? emptyVideo : emptyImage" />
                                 <!-- 下载进度显示 -->
                                 <div class="media-loading" v-if="mediaDownloading[mediaItem.clientMsgID] || (videoDownloadProgress[mediaItem.clientMsgID] !== undefined && videoDownloadProgress[mediaItem.clientMsgID] < 100)">
-                                    <div v-if="videoDownloadProgress[mediaItem.clientMsgID] !== undefined" class="video-progress">
+                                    <div v-if="getVideoState(mediaItem) === 0 || getVideoState(mediaItem) === 2" class="video-progress">
                                         <svg class="progress-svg" viewBox="0 0 36 36">
                                             <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
-                                            <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" stroke="#fff" stroke-width="3"
+                                            <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" :stroke="getVideoState(mediaItem) === 2 ? '#999' : '#fff'" stroke-width="3"
                                                 :stroke-dasharray="`${videoDownloadProgress[mediaItem.clientMsgID]}, 100`"
                                                 stroke-linecap="round"/>
                                         </svg>
-                                        <span class="progress-text">{{ videoDownloadProgress[mediaItem.clientMsgID] }}%</span>
+                                        <span class="progress-text" v-if="getVideoState(mediaItem) === 0">{{ videoDownloadProgress[mediaItem.clientMsgID] }}%</span>
+                                        <!-- 暂停/继续按钮 -->
+                                        <div class="download-control" :class="{ 'control-hidden': getVideoState(mediaItem) === 0 }" @click.stop="toggleVideoDownload(mediaItem)">
+                                            
+                                            <img
+                                                src="@/assets/images/upload.png"
+                                                v-if="(getVideoState(mediaItem) === 0 && getVideoProgress(mediaItem) === 0) || (getVideoState(mediaItem) === 2 && !videoDownloadLoading[mediaItem.clientMsgID])"
+                                                alt=""
+                                                class="control-icon rotated"
+                                            />
+                                            
+                                            <img
+                                                src="@/assets/images/pause.png"
+                                                v-else-if="getVideoState(mediaItem) === 0 && getVideoProgress(mediaItem) > 0 && !videoDownloadLoading[mediaItem.clientMsgID]"
+                                                alt=""
+                                                class="control-icon"
+                                            />
+                                            
+                                            <!-- <el-icon v-if="videoDownloadLoading[mediaItem.clientMsgID] && getVideoProgress(mediaItem) > 0" class="control-icon loading-icon"><Loading /></el-icon> -->
+                                        </div>
                                     </div>
                                     <el-icon v-else class="loading-spin"><Loading /></el-icon>
                                 </div>
@@ -308,6 +327,8 @@ const fileDownloadProgress = reactive({});
 const fileDownloadStatus = reactive({}); // 'downloading' | 'paused' | undefined
 const fileDownloadLoading = reactive({}); // 加载状态
 const videoDownloadProgress = reactive({});
+const videoDownloadStatus = reactive({});
+const videoDownloadLoading = reactive({});
 const mediaDownloading = reactive({});
 const thirdType = ref(null);
 const selectedDate = ref(null);
@@ -457,6 +478,7 @@ onMounted(async () => {
             // 延迟一下再清除进度，让用户看到100%
             setTimeout(async () => {
                 delete videoDownloadProgress[data.downloadId];
+                delete videoDownloadStatus[data.downloadId];
                 // 视频下载完成后打开预览
                 if (data.localPath) {
                     // 查找对应的媒体项并更新状态
@@ -525,6 +547,7 @@ onMounted(async () => {
     ipcRenderer.on("common-download-error", (e, data) => {
         if (data.isVideo) {
             delete videoDownloadProgress[data.downloadId];
+            delete videoDownloadStatus[data.downloadId];
             console.error('视频下载失败:', data.error);
         } else {
             delete fileDownloadProgress[data.downloadId];
@@ -537,6 +560,8 @@ onMounted(async () => {
     ipcRenderer.on("common-download-paused", (e, data) => {
         if (!data.isVideo) {
             fileDownloadStatus[data.downloadId] = 'paused';
+        } else {
+            videoDownloadStatus[data.downloadId] = 'paused';
         }
     });
     
@@ -544,6 +569,8 @@ onMounted(async () => {
     ipcRenderer.on("common-download-resumed", (e, data) => {
         if (!data.isVideo) {
             fileDownloadStatus[data.downloadId] = 'downloading';
+        } else {
+            videoDownloadStatus[data.downloadId] = 'downloading';
         }
     });
 });
@@ -973,6 +1000,10 @@ async function showMedia(mediaItem){
         return;
     }
     
+    if (mediaItem.msgType === MESSAGE_TYPE.VIDEO && getVideoState(mediaItem) === 0) {
+        return;
+    }
+    
     // 对于视频，需要检查实际的视频文件（localUrl）是否存在
     // 对于图片，检查图片文件（fileUrl 或 localUrl）是否存在
     let filePathToCheck = null;
@@ -984,10 +1015,13 @@ async function showMedia(mediaItem){
         filePathToCheck = mediaItem.fileUrl || mediaItem.msgContent.localUrl;
     }
     
+    console.log('check file path:', filePathToCheck);
+    
     // 检查文件是否存在
     if (filePathToCheck) {
         try {
             const result = await window.api.checkFileExists(filePathToCheck);
+            console.log('file exists result:', result);
             if (result.exists) {
                 // 文件存在，直接预览
                 openMediaPreview(mediaItem);
@@ -1083,6 +1117,7 @@ async function downloadAndShowMedia(mediaItem){
             if (fileURL) {
                 // 初始化下载进度
                 videoDownloadProgress[clientMsgID] = 0;
+                videoDownloadStatus[clientMsgID] = 'downloading';
                 
                 try {
                     const result = await window.electron.ipcRenderer.invoke('common-download-file', {
@@ -1096,6 +1131,7 @@ async function downloadAndShowMedia(mediaItem){
                     
                     if (!result.success) {
                         delete videoDownloadProgress[clientMsgID];
+                        delete videoDownloadStatus[clientMsgID];
                         console.error('视频下载失败:', result.error);
                         ElMessage({
                             type: "error",
@@ -1104,6 +1140,7 @@ async function downloadAndShowMedia(mediaItem){
                     }
                 } catch (error) {
                     delete videoDownloadProgress[clientMsgID];
+                    delete videoDownloadStatus[clientMsgID];
                     console.error('视频下载请求失败:', error);
                     ElMessage({
                         type: "error",
@@ -1324,6 +1361,83 @@ async function resumeFileDownload(item) {
     }
     setTimeout(() => {
         fileDownloadLoading[downloadId] = false;
+    }, 1000);
+}
+
+// 获取视频状态：0-下载中, 2-暂停
+function getVideoState(item) {
+    const downloadId = item.clientMsgID;
+    if (videoDownloadStatus[downloadId] === 'paused') {
+        return 2;
+    }
+    if (videoDownloadProgress[downloadId] !== undefined && videoDownloadProgress[downloadId] < 100) {
+        return 0;
+    }
+    return 1;
+}
+
+// 获取视频下载进度
+function getVideoProgress(item) {
+    const downloadId = item.clientMsgID;
+    return videoDownloadProgress[downloadId] ?? 0;
+}
+
+// 切换视频下载状态
+function toggleVideoDownload(item) {
+    const downloadId = item.clientMsgID;
+    if (videoDownloadLoading[downloadId]) return;
+    
+    const state = getVideoState(item);
+    const progress = getVideoProgress(item);
+    
+    if ((state === 0 && progress === 0) || state === 2) {
+        resumeVideoDownload(item);
+    } else {
+        pauseVideoDownload(item);
+    }
+}
+
+// 暂停视频下载
+async function pauseVideoDownload(item) {
+    const downloadId = item.clientMsgID;
+    videoDownloadLoading[downloadId] = true;
+    try {
+        const result = await window.electron.ipcRenderer.invoke('pause-common-download', {
+            downloadId
+        });
+        if (!result.success) {
+            console.error('暂停视频下载失败:', result.error);
+        }
+    } catch (error) {
+        console.error('暂停视频下载请求失败:', error);
+    }
+    setTimeout(() => {
+        videoDownloadLoading[downloadId] = false;
+    }, 1000);
+}
+
+// 继续视频下载
+async function resumeVideoDownload(item) {
+    const downloadId = item.clientMsgID;
+    videoDownloadLoading[downloadId] = true;
+    try {
+        const result = await window.electron.ipcRenderer.invoke('resume-common-download', {
+            downloadId
+        });
+        if (!result.success) {
+             console.error('继续视频下载失败:', result.error);
+             if (result.error === "下载实例不存在，请重新下载") {
+                delete videoDownloadProgress[downloadId];
+                delete videoDownloadStatus[downloadId];
+                delete videoDownloadLoading[downloadId];
+                downloadAndShowMedia(item);
+            }
+        }
+    } catch (error) {
+        console.error('继续视频下载请求失败:', error);
+    }
+    setTimeout(() => {
+        videoDownloadLoading[downloadId] = false;
     }, 1000);
 }
 
@@ -1551,6 +1665,48 @@ async function resumeFileDownload(item) {
                                     font-size: 10px;
                                     color: #fff;
                                     font-weight: 500;
+                                }
+
+                                .download-control {
+                                    position: absolute;
+                                    top: 0;
+                                    left: 0;
+                                    width: 100%;
+                                    height: 100%;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    cursor: pointer;
+                                    z-index: 10;
+                                    transition: opacity 0.2s;
+
+                                    &.control-hidden {
+                                        opacity: 0; 
+                                    }
+                                    
+                                    &:hover {
+                                        opacity: 1;
+                                    }
+                                    
+                                    .control-icon {
+                                        width: 50%;
+                                        height: 50%;
+                                        color: #fff;
+                                        position: absolute;
+                                        top: 25%;
+                                        left: 25%;
+                                        
+                                        &.rotated {
+                                            transform: rotate(180deg);
+                                        }
+                                        
+                                        &.loading-icon {
+                                            width: 20px;
+                                            height: 20px;
+                                            color: #fff;
+                                            animation: loading-rotate 1s linear infinite;
+                                        }
+                                    }
                                 }
                             }
                         }
