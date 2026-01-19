@@ -484,14 +484,14 @@ async function handlePinMessage(item) {
   const insertTip = async (actionPinType) => {
     const groupUsers = await GroupUserManager.getGroupAllUsersByGroupId(item.groupId);
     const operator = groupUsers?.find(u => u.userId === item.sendUserId);
-    const operatorName = operator?.userMarkName || operator?.userNick || '某人';
+    const operatorName = operator?.userMarkName || operator?.userNick;
 
     const tipMessage = {
       clientMsgID: `pin_tip_${Date.now()}_${item.sendUserId}`,
       msgType: 33, // PIN_MESSAGE 类型
       msgContent: actionPinType === 1
-        ? `${operatorName}置顶了一条消息`
-        : `${operatorName}移除了一条置顶消息`,
+        ? `${operatorName}${getI18n("pinMsgTips")}`
+        : `${operatorName}${getI18n("removePinMsgTips")}`,
       msgTime: Date.now(),
       msgBelong: 1, // 别人发送
       msgState: 2,
