@@ -129,19 +129,33 @@
                 <template v-if="files.length > 0">
                     <div class="file-item" v-for="(item, index) in files" :key="index" @click="handleFileClick(item)" @contextmenu.prevent="showContextMenu($event, item)" :id="item.clientMsgID">
                         <div class="icon">
-                            <!-- 下载进度环 -->
-                            <div v-if="fileDownloadProgress[item.clientMsgID] !== undefined && fileDownloadProgress[item.clientMsgID] < 100" class="progress-ring">
+                            <!-- 下载进度环：当 fileState 为 0（下载中）或 2（暂停）时显示 -->
+                            <div v-if="getFileState(item) === 0 || getFileState(item) === 2" class="progress-ring">
                                 <svg class="progress-svg" viewBox="0 0 36 36">
                                     <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="#e6e6e6" stroke-width="3"/>
-                                    <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" :stroke="fileDownloadStatus[item.clientMsgID] === 'paused' ? '#999' : '#3988FF'" stroke-width="3"
-                                        :stroke-dasharray="`${fileDownloadProgress[item.clientMsgID]}, 100`"
+                                    <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" :stroke="getFileState(item) === 2 ? '#999' : '#3988FF'" stroke-width="3"
+                                        :stroke-dasharray="`${getFileProgress(item)}, 100`"
                                         stroke-linecap="round"/>
                                 </svg>
-                                <span class="progress-text">{{ fileDownloadProgress[item.clientMsgID] }}%</span>
+                                <span class="progress-text">{{ getFileProgress(item) }}%</span>
                                 <!-- 暂停/继续按钮 -->
                                 <div class="download-control" @click.stop="toggleFileDownload(item)">
-                                    <el-icon v-if="fileDownloadStatus[item.clientMsgID] === 'paused'" class="control-icon resume"><CaretRight /></el-icon>
-                                    <el-icon v-else class="control-icon pause"><VideoPause /></el-icon>
+                                    <!-- 继续下载按钮：进度为0 或 状态为暂停(2)且不在loading -->
+                                    <img
+                                        src="@/assets/images/upload.png"
+                                        v-if="(getFileState(item) === 0 && getFileProgress(item) === 0) || (getFileState(item) === 2 && !fileDownloadLoading[item.clientMsgID])"
+                                        alt=""
+                                        class="control-icon rotated"
+                                    />
+                                    <!-- 暂停按钮：状态为下载中(0) 且 进度>0 且 不在loading -->
+                                    <img
+                                        src="@/assets/images/pause.png"
+                                        v-else-if="getFileState(item) === 0 && getFileProgress(item) > 0 && !fileDownloadLoading[item.clientMsgID]"
+                                        alt=""
+                                        class="control-icon"
+                                    />
+                                    <!-- Loading状态 -->
+                                    <el-icon v-if="fileDownloadLoading[item.clientMsgID] && getFileProgress(item) > 0" class="control-icon loading-icon"><Loading /></el-icon>
                                 </div>
                             </div>
                             <img v-else :src="getFileTypeImagesByUrlOrType(item.msgContent.fileURL,item.msgContent.fileType)" alt="">
@@ -172,14 +186,33 @@
                                 <img class="emptyImage" v-else :src="mediaItem.msgType === MESSAGE_TYPE.VIDEO ? emptyVideo : emptyImage" />
                                 <!-- 下载进度显示 -->
                                 <div class="media-loading" v-if="mediaDownloading[mediaItem.clientMsgID] || (videoDownloadProgress[mediaItem.clientMsgID] !== undefined && videoDownloadProgress[mediaItem.clientMsgID] < 100)">
-                                    <div v-if="videoDownloadProgress[mediaItem.clientMsgID] !== undefined" class="video-progress">
+                                    <div v-if="getVideoState(mediaItem) === 0 || getVideoState(mediaItem) === 2" class="video-progress">
                                         <svg class="progress-svg" viewBox="0 0 36 36">
                                             <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
-                                            <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" stroke="#fff" stroke-width="3"
+                                            <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" :stroke="getVideoState(mediaItem) === 2 ? '#999' : '#fff'" stroke-width="3"
                                                 :stroke-dasharray="`${videoDownloadProgress[mediaItem.clientMsgID]}, 100`"
                                                 stroke-linecap="round"/>
                                         </svg>
-                                        <span class="progress-text">{{ videoDownloadProgress[mediaItem.clientMsgID] }}%</span>
+                                        <span class="progress-text" v-if="getVideoState(mediaItem) === 0">{{ videoDownloadProgress[mediaItem.clientMsgID] }}%</span>
+                                        <!-- 暂停/继续按钮 -->
+                                        <div class="download-control" :class="{ 'control-hidden': getVideoState(mediaItem) === 0 }" @click.stop="toggleVideoDownload(mediaItem)">
+                                            
+                                            <img
+                                                src="@/assets/images/upload.png"
+                                                v-if="(getVideoState(mediaItem) === 0 && getVideoProgress(mediaItem) === 0) || (getVideoState(mediaItem) === 2 && !videoDownloadLoading[mediaItem.clientMsgID])"
+                                                alt=""
+                                                class="control-icon rotated"
+                                            />
+                                            
+                                            <img
+                                                src="@/assets/images/pause.png"
+                                                v-else-if="getVideoState(mediaItem) === 0 && getVideoProgress(mediaItem) > 0 && !videoDownloadLoading[mediaItem.clientMsgID]"
+                                                alt=""
+                                                class="control-icon"
+                                            />
+                                            
+                                            <!-- <el-icon v-if="videoDownloadLoading[mediaItem.clientMsgID] && getVideoProgress(mediaItem) > 0" class="control-icon loading-icon"><Loading /></el-icon> -->
+                                        </div>
                                     </div>
                                     <el-icon v-else class="loading-spin"><Loading /></el-icon>
                                 </div>
@@ -292,7 +325,10 @@ const displayDate = ref('');
 const userData = ref([]);
 const fileDownloadProgress = reactive({});
 const fileDownloadStatus = reactive({}); // 'downloading' | 'paused' | undefined
+const fileDownloadLoading = reactive({}); // 加载状态
 const videoDownloadProgress = reactive({});
+const videoDownloadStatus = reactive({});
+const videoDownloadLoading = reactive({});
 const mediaDownloading = reactive({});
 const thirdType = ref(null);
 const selectedDate = ref(null);
@@ -442,6 +478,7 @@ onMounted(async () => {
             // 延迟一下再清除进度，让用户看到100%
             setTimeout(async () => {
                 delete videoDownloadProgress[data.downloadId];
+                delete videoDownloadStatus[data.downloadId];
                 // 视频下载完成后打开预览
                 if (data.localPath) {
                     // 查找对应的媒体项并更新状态
@@ -510,6 +547,7 @@ onMounted(async () => {
     ipcRenderer.on("common-download-error", (e, data) => {
         if (data.isVideo) {
             delete videoDownloadProgress[data.downloadId];
+            delete videoDownloadStatus[data.downloadId];
             console.error('视频下载失败:', data.error);
         } else {
             delete fileDownloadProgress[data.downloadId];
@@ -522,6 +560,8 @@ onMounted(async () => {
     ipcRenderer.on("common-download-paused", (e, data) => {
         if (!data.isVideo) {
             fileDownloadStatus[data.downloadId] = 'paused';
+        } else {
+            videoDownloadStatus[data.downloadId] = 'paused';
         }
     });
     
@@ -529,6 +569,8 @@ onMounted(async () => {
     ipcRenderer.on("common-download-resumed", (e, data) => {
         if (!data.isVideo) {
             fileDownloadStatus[data.downloadId] = 'downloading';
+        } else {
+            videoDownloadStatus[data.downloadId] = 'downloading';
         }
     });
 });
@@ -958,6 +1000,10 @@ async function showMedia(mediaItem){
         return;
     }
     
+    if (mediaItem.msgType === MESSAGE_TYPE.VIDEO && getVideoState(mediaItem) === 0) {
+        return;
+    }
+    
     // 对于视频，需要检查实际的视频文件（localUrl）是否存在
     // 对于图片，检查图片文件（fileUrl 或 localUrl）是否存在
     let filePathToCheck = null;
@@ -969,10 +1015,13 @@ async function showMedia(mediaItem){
         filePathToCheck = mediaItem.fileUrl || mediaItem.msgContent.localUrl;
     }
     
+    console.log('check file path:', filePathToCheck);
+    
     // 检查文件是否存在
     if (filePathToCheck) {
         try {
             const result = await window.api.checkFileExists(filePathToCheck);
+            console.log('file exists result:', result);
             if (result.exists) {
                 // 文件存在，直接预览
                 openMediaPreview(mediaItem);
@@ -1068,6 +1117,7 @@ async function downloadAndShowMedia(mediaItem){
             if (fileURL) {
                 // 初始化下载进度
                 videoDownloadProgress[clientMsgID] = 0;
+                videoDownloadStatus[clientMsgID] = 'downloading';
                 
                 try {
                     const result = await window.electron.ipcRenderer.invoke('common-download-file', {
@@ -1081,6 +1131,7 @@ async function downloadAndShowMedia(mediaItem){
                     
                     if (!result.success) {
                         delete videoDownloadProgress[clientMsgID];
+                        delete videoDownloadStatus[clientMsgID];
                         console.error('视频下载失败:', result.error);
                         ElMessage({
                             type: "error",
@@ -1089,6 +1140,7 @@ async function downloadAndShowMedia(mediaItem){
                     }
                 } catch (error) {
                     delete videoDownloadProgress[clientMsgID];
+                    delete videoDownloadStatus[clientMsgID];
                     console.error('视频下载请求失败:', error);
                     ElMessage({
                         type: "error",
@@ -1207,12 +1259,44 @@ async function handleFileClick(item) {
     }
 }
 
+// 获取文件状态：0-下载中, 1-已完成, 2-暂停
+function getFileState(item) {
+    const downloadId = item.clientMsgID;
+    // 如果有明确的暂停状态
+    if (fileDownloadStatus[downloadId] === 'paused') {
+        return 2;
+    }
+    // 如果有下载进度且未完成
+    if (fileDownloadProgress[downloadId] !== undefined && fileDownloadProgress[downloadId] < 100) {
+        return 0;
+    }
+    // 如果进度为100或没有进度记录，检查文件本身状态
+    if (item.msgContent?.downloadStatus === 1 || item.msgContent?.fileState === 1) {
+        return 1;
+    }
+    // 默认返回已完成（显示图标）
+    return 1;
+}
+
+// 获取文件下载进度
+function getFileProgress(item) {
+    const downloadId = item.clientMsgID;
+    return fileDownloadProgress[downloadId] ?? 0;
+}
+
 // 切换文件下载状态（暂停/继续）
 function toggleFileDownload(item) {
     const downloadId = item.clientMsgID;
-    if (fileDownloadStatus[downloadId] === 'paused') {
+    if (fileDownloadLoading[downloadId]) return; // 如果正在加载，直接返回
+    
+    const fileState = getFileState(item);
+    const progress = getFileProgress(item);
+    
+    // 当进度为0或状态为暂停时，继续/开始下载
+    if ((fileState === 0 && progress === 0) || fileState === 2) {
         resumeFileDownload(item);
     } else {
+        // 否则暂停下载
         pauseFileDownload(item);
     }
 }
@@ -1220,6 +1304,7 @@ function toggleFileDownload(item) {
 // 暂停文件下载
 async function pauseFileDownload(item) {
     const downloadId = item.clientMsgID;
+    fileDownloadLoading[downloadId] = true;
     try {
         const result = await window.electron.ipcRenderer.invoke('pause-common-download', {
             downloadId
@@ -1238,11 +1323,15 @@ async function pauseFileDownload(item) {
             message: "暂停下载失败"
         });
     }
+    setTimeout(() => {
+        fileDownloadLoading[downloadId] = false;
+    }, 1000);
 }
 
 // 继续文件下载
 async function resumeFileDownload(item) {
     const downloadId = item.clientMsgID;
+    fileDownloadLoading[downloadId] = true;
     try {
         const result = await window.electron.ipcRenderer.invoke('resume-common-download', {
             downloadId
@@ -1253,6 +1342,7 @@ async function resumeFileDownload(item) {
             if (result.error === "下载实例不存在，请重新下载") {
                 delete fileDownloadProgress[downloadId];
                 delete fileDownloadStatus[downloadId];
+                delete fileDownloadLoading[downloadId];
                 // 重新开始下载
                 handleFileClick(item);
             } else {
@@ -1269,6 +1359,86 @@ async function resumeFileDownload(item) {
             message: "继续下载失败"
         });
     }
+    setTimeout(() => {
+        fileDownloadLoading[downloadId] = false;
+    }, 1000);
+}
+
+// 获取视频状态：0-下载中, 2-暂停
+function getVideoState(item) {
+    const downloadId = item.clientMsgID;
+    if (videoDownloadStatus[downloadId] === 'paused') {
+        return 2;
+    }
+    if (videoDownloadProgress[downloadId] !== undefined && videoDownloadProgress[downloadId] < 100) {
+        return 0;
+    }
+    return 1;
+}
+
+// 获取视频下载进度
+function getVideoProgress(item) {
+    const downloadId = item.clientMsgID;
+    return videoDownloadProgress[downloadId] ?? 0;
+}
+
+// 切换视频下载状态
+function toggleVideoDownload(item) {
+    const downloadId = item.clientMsgID;
+    if (videoDownloadLoading[downloadId]) return;
+    
+    const state = getVideoState(item);
+    const progress = getVideoProgress(item);
+    
+    if ((state === 0 && progress === 0) || state === 2) {
+        resumeVideoDownload(item);
+    } else {
+        pauseVideoDownload(item);
+    }
+}
+
+// 暂停视频下载
+async function pauseVideoDownload(item) {
+    const downloadId = item.clientMsgID;
+    videoDownloadLoading[downloadId] = true;
+    try {
+        const result = await window.electron.ipcRenderer.invoke('pause-common-download', {
+            downloadId
+        });
+        if (!result.success) {
+            console.error('暂停视频下载失败:', result.error);
+        }
+    } catch (error) {
+        console.error('暂停视频下载请求失败:', error);
+    }
+    setTimeout(() => {
+        videoDownloadLoading[downloadId] = false;
+    }, 1000);
+}
+
+// 继续视频下载
+async function resumeVideoDownload(item) {
+    const downloadId = item.clientMsgID;
+    videoDownloadLoading[downloadId] = true;
+    try {
+        const result = await window.electron.ipcRenderer.invoke('resume-common-download', {
+            downloadId
+        });
+        if (!result.success) {
+             console.error('继续视频下载失败:', result.error);
+             if (result.error === "下载实例不存在，请重新下载") {
+                delete videoDownloadProgress[downloadId];
+                delete videoDownloadStatus[downloadId];
+                delete videoDownloadLoading[downloadId];
+                downloadAndShowMedia(item);
+            }
+        }
+    } catch (error) {
+        console.error('继续视频下载请求失败:', error);
+    }
+    setTimeout(() => {
+        videoDownloadLoading[downloadId] = false;
+    }, 1000);
 }
 
 </script>
@@ -1496,6 +1666,48 @@ async function resumeFileDownload(item) {
                                     color: #fff;
                                     font-weight: 500;
                                 }
+
+                                .download-control {
+                                    position: absolute;
+                                    top: 0;
+                                    left: 0;
+                                    width: 100%;
+                                    height: 100%;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    cursor: pointer;
+                                    z-index: 10;
+                                    transition: opacity 0.2s;
+
+                                    &.control-hidden {
+                                        opacity: 0; 
+                                    }
+                                    
+                                    &:hover {
+                                        opacity: 1;
+                                    }
+                                    
+                                    .control-icon {
+                                        width: 50%;
+                                        height: 50%;
+                                        color: #fff;
+                                        position: absolute;
+                                        top: 25%;
+                                        left: 25%;
+                                        
+                                        &.rotated {
+                                            transform: rotate(180deg);
+                                        }
+                                        
+                                        &.loading-icon {
+                                            width: 20px;
+                                            height: 20px;
+                                            color: #fff;
+                                            animation: loading-rotate 1s linear infinite;
+                                        }
+                                    }
+                                }
                             }
                         }
                         
@@ -1584,6 +1796,7 @@ async function resumeFileDownload(item) {
                     display: flex;
                     align-items: center;
                     justify-content: center;
+                    background: rgba(0, 0, 0, 0.3);
                     
                     .progress-svg {
                         width: 100%;
@@ -1618,32 +1831,22 @@ async function resumeFileDownload(item) {
                         align-items: center;
                         justify-content: center;
                         cursor: pointer;
-                        opacity: 0;
-                        transition: opacity 0.2s ease;
-                        background: rgba(255, 255, 255, 0.8);
-                        border-radius: 50%;
                         
                         .control-icon {
-                            font-size: 16px;
-                            color: #3988FF;
+                            width: 15px;
+                            height: 15px;
+                            color: #fff;
                             
-                            &.pause {
-                                color: #3988FF;
+                            &.rotated {
+                                transform: rotate(180deg);
                             }
                             
-                            &.resume {
-                                color: #67C23A;
+                            &.loading-icon {
+                                width: 20px;
+                                height: 20px;
+                                color: #fff;
+                                animation: loading-rotate 1s linear infinite;
                             }
-                        }
-                    }
-                    
-                    &:hover {
-                        .progress-text {
-                            opacity: 0;
-                        }
-                        
-                        .download-control {
-                            opacity: 1;
                         }
                     }
                 }
