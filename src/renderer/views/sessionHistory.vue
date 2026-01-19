@@ -133,11 +133,16 @@
                             <div v-if="fileDownloadProgress[item.clientMsgID] !== undefined && fileDownloadProgress[item.clientMsgID] < 100" class="progress-ring">
                                 <svg class="progress-svg" viewBox="0 0 36 36">
                                     <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="#e6e6e6" stroke-width="3"/>
-                                    <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" stroke="#3988FF" stroke-width="3"
+                                    <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" :stroke="fileDownloadStatus[item.clientMsgID] === 'paused' ? '#999' : '#3988FF'" stroke-width="3"
                                         :stroke-dasharray="`${fileDownloadProgress[item.clientMsgID]}, 100`"
                                         stroke-linecap="round"/>
                                 </svg>
                                 <span class="progress-text">{{ fileDownloadProgress[item.clientMsgID] }}%</span>
+                                <!-- 暂停/继续按钮 -->
+                                <div class="download-control" @click.stop="toggleFileDownload(item)">
+                                    <el-icon v-if="fileDownloadStatus[item.clientMsgID] === 'paused'" class="control-icon resume"><CaretRight /></el-icon>
+                                    <el-icon v-else class="control-icon pause"><VideoPause /></el-icon>
+                                </div>
                             </div>
                             <img v-else :src="getFileTypeImagesByUrlOrType(item.msgContent.fileURL,item.msgContent.fileType)" alt="">
                         </div>
@@ -237,7 +242,7 @@
 import { ref, onMounted, onUnmounted, watch, computed, nextTick, reactive } from "vue";
 import { dayjs } from "element-plus";
 import CustomScrollContainer from "@/components/customScrollContainer.vue";
-import { Grid, Close, Loading } from "@element-plus/icons-vue";
+import { Grid, Close, Loading, CaretRight, VideoPause } from "@element-plus/icons-vue";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import CalendarPicker from "@/components/calendarPicker.vue";
@@ -275,6 +280,7 @@ const memberPopoverVisible = ref(false);
 const displayDate = ref('');
 const userData = ref([]);
 const fileDownloadProgress = reactive({});
+const fileDownloadStatus = reactive({}); // 'downloading' | 'paused' | undefined
 const videoDownloadProgress = reactive({});
 const mediaDownloading = reactive({});
 const thirdType = ref(null);
@@ -448,6 +454,7 @@ onMounted(async () => {
             // 延迟一下再清除进度，让用户看到100%
             setTimeout(async () => {
                 delete fileDownloadProgress[data.downloadId];
+                delete fileDownloadStatus[data.downloadId];
                 const mediaItem = files.value.find(item => item.clientMsgID === data.downloadId);
                 mediaItem.fileUrl = data.localPath;
                 mediaItem.msgContent.localUrl = data.localPath;
@@ -483,7 +490,22 @@ onMounted(async () => {
             console.error('视频下载失败:', data.error);
         } else {
             delete fileDownloadProgress[data.downloadId];
+            delete fileDownloadStatus[data.downloadId];
             console.error('文件下载失败:', data.error);
+        }
+    });
+    
+    // 监听下载暂停
+    ipcRenderer.on("common-download-paused", (e, data) => {
+        if (!data.isVideo) {
+            fileDownloadStatus[data.downloadId] = 'paused';
+        }
+    });
+    
+    // 监听下载继续
+    ipcRenderer.on("common-download-resumed", (e, data) => {
+        if (!data.isVideo) {
+            fileDownloadStatus[data.downloadId] = 'downloading';
         }
     });
 });
@@ -493,6 +515,8 @@ onUnmounted(() => {
     ipcRenderer.removeAllListeners("common-download-progress");
     ipcRenderer.removeAllListeners("common-download-complete");
     ipcRenderer.removeAllListeners("common-download-error");
+    ipcRenderer.removeAllListeners("common-download-paused");
+    ipcRenderer.removeAllListeners("common-download-resumed");
     ipcRenderer.removeAllListeners("video-download-progress");
     ipcRenderer.removeAllListeners("video-download-complete");
     ipcRenderer.removeAllListeners("video-download-error");
@@ -1107,8 +1131,9 @@ async function handleFileClick(item) {
         return;
     }
     
-    // 初始化下载进度
+    // 初始化下载进度和状态
     fileDownloadProgress[downloadId] = 0;
+    fileDownloadStatus[downloadId] = 'downloading';
     
     try {
         const result = await window.electron.ipcRenderer.invoke('common-download-file', {
@@ -1121,6 +1146,7 @@ async function handleFileClick(item) {
         
         if (!result.success) {
             delete fileDownloadProgress[downloadId];
+            delete fileDownloadStatus[downloadId];
             console.error('下载失败:', result.error);
             ElMessage({
                 type: "error",
@@ -1129,10 +1155,75 @@ async function handleFileClick(item) {
         }
     } catch (error) {
         delete fileDownloadProgress[downloadId];
+        delete fileDownloadStatus[downloadId];
         console.error('下载请求失败:', error);
         ElMessage({
             type: "error",
             message: "下载请求失败"
+        });
+    }
+}
+
+// 切换文件下载状态（暂停/继续）
+function toggleFileDownload(item) {
+    const downloadId = item.clientMsgID;
+    if (fileDownloadStatus[downloadId] === 'paused') {
+        resumeFileDownload(item);
+    } else {
+        pauseFileDownload(item);
+    }
+}
+
+// 暂停文件下载
+async function pauseFileDownload(item) {
+    const downloadId = item.clientMsgID;
+    try {
+        const result = await window.electron.ipcRenderer.invoke('pause-common-download', {
+            downloadId
+        });
+        if (!result.success) {
+            console.error('暂停下载失败:', result.error);
+            ElMessage({
+                type: "error",
+                message: result.error || "暂停下载失败"
+            });
+        }
+    } catch (error) {
+        console.error('暂停下载请求失败:', error);
+        ElMessage({
+            type: "error",
+            message: "暂停下载失败"
+        });
+    }
+}
+
+// 继续文件下载
+async function resumeFileDownload(item) {
+    const downloadId = item.clientMsgID;
+    try {
+        const result = await window.electron.ipcRenderer.invoke('resume-common-download', {
+            downloadId
+        });
+        if (!result.success) {
+            console.error('继续下载失败:', result.error);
+            // 如果实例不存在，需要重新开始下载
+            if (result.error === "下载实例不存在，请重新下载") {
+                delete fileDownloadProgress[downloadId];
+                delete fileDownloadStatus[downloadId];
+                // 重新开始下载
+                handleFileClick(item);
+            } else {
+                ElMessage({
+                    type: "error",
+                    message: result.error || "继续下载失败"
+                });
+            }
+        }
+    } catch (error) {
+        console.error('继续下载请求失败:', error);
+        ElMessage({
+            type: "error",
+            message: "继续下载失败"
         });
     }
 }
@@ -1459,7 +1550,7 @@ async function handleFileClick(item) {
                         }
                         
                         .progress-bar {
-                            transition: stroke-dasharray 0.3s ease;
+                            transition: stroke-dasharray 0.3s ease, stroke 0.3s ease;
                         }
                     }
                     
@@ -1468,6 +1559,47 @@ async function handleFileClick(item) {
                         font-size: 8px;
                         color: #3988FF;
                         font-weight: 500;
+                        opacity: 1;
+                        transition: opacity 0.2s ease;
+                    }
+                    
+                    .download-control {
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        cursor: pointer;
+                        opacity: 0;
+                        transition: opacity 0.2s ease;
+                        background: rgba(255, 255, 255, 0.8);
+                        border-radius: 50%;
+                        
+                        .control-icon {
+                            font-size: 16px;
+                            color: #3988FF;
+                            
+                            &.pause {
+                                color: #3988FF;
+                            }
+                            
+                            &.resume {
+                                color: #67C23A;
+                            }
+                        }
+                    }
+                    
+                    &:hover {
+                        .progress-text {
+                            opacity: 0;
+                        }
+                        
+                        .download-control {
+                            opacity: 1;
+                        }
                     }
                 }
             }
