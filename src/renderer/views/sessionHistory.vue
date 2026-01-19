@@ -490,6 +490,9 @@ onMounted(async () => {
 
     ipcRenderer.on("history-user", (e, data) => {
         // console.log('user',data)   
+        data.forEach(item=>{
+            item.showName = getUserName(item.senderID);
+        })
         userData.value = data || [];
     })
 
