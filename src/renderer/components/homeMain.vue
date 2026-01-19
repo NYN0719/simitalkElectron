@@ -2071,7 +2071,14 @@ const removePinnedMessage = async (event, item) => {
               />
             </p>
             <div class="rightOprates">
-              <img v-if="nowSession.thirdType != 2" class="history" src="../assets/images/chat.png" alt="" @click="openHistory" />
+              <img 
+                v-if="nowSession.thirdType != 2" 
+                class="history" 
+                src="../assets/images/chat.png" 
+                alt="" 
+                @click="openHistory" 
+                :style="{ marginTop: !isMac ? '10px' : '0px' }"
+              />
               <img
                 v-if="nowSession.thirdType != 2"
                 src="../assets/images/icon_more.png"
