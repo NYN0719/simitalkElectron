@@ -386,6 +386,8 @@ async function handleSystemForwardMessage(item) {
  * @param {Object} item - 消息对象，包含消息类型和消息内容。
  * @returns {Promise<void>} 不返回任何内容。
  */
+const pendingPinRemoveTips = new Map();
+
 async function handlePinMessage(item) {
   const { userInfo } = getState();
   const { messageBody, groupId, sendUserId } = item;
@@ -451,6 +453,12 @@ async function handlePinMessage(item) {
     pinId,
     msgTime
   });
+
+  const removeTipKey = `${groupId}_${sendUserId}`;
+  if (pinType === 1 && pendingPinRemoveTips.has(removeTipKey)) {
+    clearTimeout(pendingPinRemoveTips.get(removeTipKey));
+    pendingPinRemoveTips.delete(removeTipKey);
+  }
   
   // 添加提示消息到聊天列表
   // pinType: 1 = 置顶消息
@@ -470,17 +478,19 @@ async function handlePinMessage(item) {
     }
   }
 
-  if (item.sendUserId !== userInfo?.id && !skipTip) {
-    // 获取操作者的用户名
+  const shouldInsertTip = item.sendUserId !== userInfo?.id && !skipTip;
+  if (!shouldInsertTip) return;
+
+  const insertTip = async (actionPinType) => {
     const groupUsers = await GroupUserManager.getGroupAllUsersByGroupId(item.groupId);
     const operator = groupUsers?.find(u => u.userId === item.sendUserId);
     const operatorName = operator?.userMarkName || operator?.userNick || '某人';
-    
+
     const tipMessage = {
       clientMsgID: `pin_tip_${Date.now()}_${item.sendUserId}`,
       msgType: 33, // PIN_MESSAGE 类型
-      msgContent: item.messageBody.pinType === 1 
-        ? `${operatorName}置顶了一条消息` 
+      msgContent: actionPinType === 1
+        ? `${operatorName}置顶了一条消息`
         : `${operatorName}移除了一条置顶消息`,
       msgTime: Date.now(),
       msgBelong: 1, // 别人发送
@@ -489,15 +499,28 @@ async function handlePinMessage(item) {
       chatType: 1,
       senderID: item.sendUserId,
     };
-    
-    // 保存到数据库并推送到聊天列表
+
     await ChatManager.insertChatData(tipMessage);
     await pushDataChat({
       thirdID: item.groupId,
       thirdType: 1,
       msgData: tipMessage
     });
+  };
+
+  if (pinType === 2) {
+    if (pendingPinRemoveTips.has(removeTipKey)) {
+      clearTimeout(pendingPinRemoveTips.get(removeTipKey));
+    }
+    const timeoutId = setTimeout(async () => {
+      pendingPinRemoveTips.delete(removeTipKey);
+      await insertTip(2);
+    }, 800);
+    pendingPinRemoveTips.set(removeTipKey, timeoutId);
+    return;
   }
+
+  await insertTip(1);
 }
 
 /**
