@@ -16,6 +16,7 @@ import FriendManager from "./SQLite/friendManager";
 import ChatManager from "./SQLite/chatManager";
 import GroupUserManager from "./SQLite/groupUserManager.ts";
 import SessionManager from "./SQLite/sessionManager";
+import { it } from "node:test";
 // 计算一个文字等于两个字符
 const calculateEffectiveLength = (str) => {
   str = str ? str : "";
@@ -129,7 +130,7 @@ export async function modifyChatItem(item, nowSession,userInfo,) {
     item.avatar = userInfo.userHeadUrl;
     item.nickName = userInfo.userName;
   }
-  if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 29) {
+  if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 29 && item.msgType !==33) {
     try {
       const parsedContent = JSON.parse(item.msgContent) || {};
       if (parsedContent && (item.msgType === 5 || item.msgType === 13)) {
@@ -304,7 +305,7 @@ async function modifyGroupItem(item, nowSession,userInfo) {
     item.nickName = item.userNick ? item.userNick : "";
     item.markName = item.markName ? item.markName : "";
   }
-  if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 15 && item.msgType !== 29&&item.msgType !== 50) {
+  if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 15 && item.msgType !== 29&&item.msgType !== 50&& item.msgType !==33) {
     try {
       const parsedContent = JSON.parse(item.msgContent) || {};
       if (parsedContent && (item.msgType === 5 || item.msgType === 13)) {
