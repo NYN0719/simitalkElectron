@@ -116,6 +116,11 @@ export default {
         noMediaAndVideo: "暂无图片与视频",
         noLink: "暂无链接",
         locateToChat: "定位到聊天位置",
+        memberSearchPlaceholder: "支持备注、昵称、ID搜索",
+        groupOwner: "群主",
+        groupAdmin: "管理员",
+        ungrouped: "未分组",
+        searchPlaceholder: "搜索",
       },
     },
     renderer: {

@@ -10,7 +10,7 @@
             <el-input
                 v-model.trim="searchText"
                 class="search-input"
-                placeholder="搜索"
+                :placeholder="$t('message.main.sessionHistory.searchPlaceholder')"
                 clearable
                 @input="debounceSearch"
             >
@@ -72,7 +72,7 @@
                         <el-input
                             v-model.trim="memberSearchText"
                             class="member-search-input"
-                            placeholder="搜索群成员"
+                            :placeholder="$t('message.main.sessionHistory.memberSearchPlaceholder')"
                             clearable
                             size="small"
                         >
@@ -303,7 +303,7 @@ import { ElMessage } from "element-plus";
 const emptyImage = new URL('@/assets/images/emptyImg.png', import.meta.url).href;
 const emptyVideo = new URL('@/assets/images/emptyVideo.png', import.meta.url).href;
 
-const { getI18nPath, $t } = useI18nPath(__I18N_PATH__);
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 
 const customScrollContainerRef = ref(null);
@@ -617,11 +617,11 @@ const groupedUserList = computed(() => {
     const grouped = groupUserList.value.reduce((groups, user) => {
         let key;
         if (user.isGroupMaster) {
-            key = '群主';
+            key = $t('message.main.sessionHistory.groupOwner');
         } else if (user.isDeputyGroupMaster) {
-            key = '管理员';
+            key = $t('message.main.sessionHistory.groupAdmin');
         } else {
-            key = user.groupType || '未分组';
+            key = user.groupType || $t('message.main.sessionHistory.ungrouped');
         }
         if (!groups[key]) {
             groups[key] = [];
@@ -631,7 +631,7 @@ const groupedUserList = computed(() => {
     }, {});
     
     // 定义排序优先级：群主 > 管理员 > 其他
-    const priorityOrder = ['群主', '管理员'];
+    const priorityOrder = [$t('message.main.sessionHistory.groupOwner'), $t('message.main.sessionHistory.groupAdmin')];
     const data = Object.keys(grouped)
         .sort((a, b) => {
             const aIndex = priorityOrder.indexOf(a);

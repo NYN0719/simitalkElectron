@@ -116,6 +116,11 @@ export default {
         noMediaAndVideo: "No images and videos",
         noLink: "No links available",
         locateToChat: "Locate in chat",
+        memberSearchPlaceholder: "Support search by remark, nickname, ID",
+        groupOwner: "Group Owner",
+        groupAdmin: "Admin",
+        ungrouped: "Ungrouped",
+        searchPlaceholder: "Search",
       },
     },
     renderer: {

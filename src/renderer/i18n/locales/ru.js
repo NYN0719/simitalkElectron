@@ -116,6 +116,11 @@ export default {
         noMediaAndVideo: "Нет изображений и видео",
         noLink: "Нет ссылок",
         locateToChat: "Найти в чате",
+        memberSearchPlaceholder: "Поддержка поиска по заметкам, никнейму, ID",
+        groupOwner: "Владелец группы",
+        groupAdmin: "Администратор",
+        ungrouped: "Без группы",
+        searchPlaceholder: "Поиск",
       },
     },
     renderer: {
