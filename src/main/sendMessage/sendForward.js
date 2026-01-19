@@ -226,6 +226,7 @@ async function sendMergedForward(data) {
         const systemForwardMsg = {
           messageType: item.msgType,
           msgContent: item.msgContent,
+          simiOfficialContent: item.msgContent
         };
         Object.assign(target, systemForwardMsg);
       }
