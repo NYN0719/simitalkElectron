@@ -459,7 +459,18 @@ async function handlePinMessage(item) {
   //   - 移除置顶：服务端给所有成员推送 pinType: 2
   // 判断：如果是自己收到 pinType: 2，不显示提示（可能是已读操作）
   //       如果是别人收到 pinType: 2，显示提示（是移除置顶操作）
-  if (item.sendUserId !== userInfo?.id) {
+  let skipTip = false;
+  if (pinType === 2) {
+    let targetMsg = await ChatManager.getChatDataByClientOrServerMsgID(messageId, String(groupId));
+    if (!targetMsg?.clientMsgID && pinId) {
+      targetMsg = await ChatManager.getChatDataByClientOrServerMsgID(String(pinId), String(groupId));
+    }
+    if (targetMsg?.msgType === MESSAGETYPE.REVOKE || targetMsg?.msgType === MESSAGETYPE.REVOKE_MANAGER) {
+      skipTip = true;
+    }
+  }
+
+  if (item.sendUserId !== userInfo?.id && !skipTip) {
     // 获取操作者的用户名
     const groupUsers = await GroupUserManager.getGroupAllUsersByGroupId(item.groupId);
     const operator = groupUsers?.find(u => u.userId === item.sendUserId);
