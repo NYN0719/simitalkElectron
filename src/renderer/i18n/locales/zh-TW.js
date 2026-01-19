@@ -832,8 +832,6 @@ export default {
           remove:'移除',
           pinMsgTips:'置頂了一則訊息',
           removePinMsgTips:'移除了一則置頂訊息',
-          youPinTips:'你置頂了一則訊息',
-          youRemovePinTips:'你移除了一則置頂訊息',
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",
@@ -1271,6 +1269,8 @@ export default {
           checkWordsFail: "敏感詞檢查失敗",
           managerRevoke: "該消息已被群管理撤回",
           messageNotExist: "該消息不存在",
+          youPinTips:'你置頂了一則訊息',
+          youRemovePinTips:'你移除了一則置頂訊息',
         },
       },
       views: {
