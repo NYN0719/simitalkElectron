@@ -460,7 +460,7 @@ onMounted(async () => {
                                 },
                                 source: PREVIEW_SOURCE.CHAT,
                             });
-                            mediaItem.msgContent.fileState = 0;
+                            mediaItem.msgContent.fileState = 1;
                             updateFileToChatOrGroup({
                                 thirdID: mediaItem.sessionID,
                                 thirdType: mediaItem.chatType,
@@ -482,7 +482,7 @@ onMounted(async () => {
                 mediaItem.fileUrl = data.localPath;
                 mediaItem.msgContent.localUrl = data.localPath;
                 mediaItem.msgContent.downloadStatus = 1;
-                mediaItem.msgContent.fileState = 0;
+                mediaItem.msgContent.fileState = 1;
                 
                 // 同步到数据库
                 updateFileToChatOrGroup({
