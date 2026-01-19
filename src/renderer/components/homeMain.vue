@@ -70,56 +70,90 @@ const nowGroup = computed(() => chatStore.nowGroup);
 
 const chatHistoryloading = ref(false);
 
-// 获取置顶消息发送者的用户名
-const getPinnedMessageUserName = async (targetUserId) => {
-  if (!targetUserId || !nowSession.value.thirdID) return '';
-  
-  try {
-    // 从群成员列表中查找用户
-    const groupUsers = await ipcRenderer.invoke(
-      "getGroupAllUsersByGroupId",
-      nowSession.value.thirdID
-    );
-    
-    const user = groupUsers?.find(u => u.userId === targetUserId);
-    if (user) {
-      // 优先显示备注名，其次是昵称
-      return user.userMarkName || user.userNick || '';
-    }
-    
-    return '';
-  } catch (error) {
-    console.error('获取置顶消息用户名失败:', error);
-    return '';
+// 置顶用户名缓存，避免每次渲染都全量拉群成员
+const pinnedUserCache = ref(new Map()); // groupId -> Map<userId, name>
+const pinnedUserFetchings = new Map(); // groupId -> Promise
+
+const getCachedPinnedUserName = (groupId, userId) => {
+  if (!groupId || !userId) return undefined;
+  const groupKey = String(groupId);
+  const groupCache = pinnedUserCache.value.get(groupKey);
+  return groupCache ? groupCache.get(String(userId)) : undefined;
+};
+
+const ensureGroupUserCache = async (groupId) => {
+  if (!groupId) return null;
+  const groupKey = String(groupId);
+  const cached = pinnedUserCache.value.get(groupKey);
+  if (cached) return cached;
+
+  if (pinnedUserFetchings.has(groupKey)) {
+    return pinnedUserFetchings.get(groupKey);
   }
+
+  const promise = ipcRenderer
+    .invoke("getGroupAllUsersByGroupId", groupId)
+    .then((groupUsers) => {
+      const map = new Map();
+      (groupUsers || []).forEach((u) => {
+        map.set(String(u.userId), u.userMarkName || u.userNick || "");
+      });
+      pinnedUserCache.value.set(groupKey, map);
+      return map;
+    })
+    .catch((error) => {
+      console.error("获取置顶消息用户名失败:", error);
+      return null;
+    })
+    .finally(() => {
+      pinnedUserFetchings.delete(groupKey);
+    });
+
+  pinnedUserFetchings.set(groupKey, promise);
+  return promise;
+};
+
+// 获取置顶消息发送者的用户名（带缓存）
+const getPinnedMessageUserName = async (targetUserId, groupId = nowSession.value.thirdID) => {
+  if (!targetUserId || !groupId) return "";
+
+  const cached = getCachedPinnedUserName(groupId, targetUserId);
+  if (cached !== undefined) return cached || "";
+
+  const cache = await ensureGroupUserCache(groupId);
+  return cache?.get(String(targetUserId)) || "";
 };
 
 // 格式化置顶消息显示（包含用户名）
 const formatPinnedMessageDisplay = (item) => {
-  if (!item) return '';
-  
+  if (!item) return "";
+
   const content = formatPinnedMessageContent(item.messageContent);
-  
-  // 如果有用户名缓存，直接使用
-  if (item._userName) {
-    return `${item._userName}：${content}`;
+  const groupId = nowSession.value?.thirdID;
+
+  // 如果已有缓存，直接返回
+  const cachedName = item._userName || getCachedPinnedUserName(groupId, item?.targetUserId);
+  if (cachedName) {
+    item._userName = cachedName;
+    return `${cachedName}：${content}`;
   }
-  
-  // 异步获取用户名并缓存
-  getPinnedMessageUserName(item.targetUserId).then(userName => {
+
+  // 异步获取并缓存
+  getPinnedMessageUserName(item.targetUserId, groupId).then((userName) => {
     if (userName) {
       item._userName = userName;
     }
   });
-  
+
   return content;
 };
 
 const prefetchPinnedUserNames = (list) => {
-  if (!Array.isArray(list) || list.length === 0) return;
+  const groupId = nowSession.value?.thirdID;
+  if (!groupId || !Array.isArray(list) || list.length === 0) return;
   list.forEach((item) => {
     if (!item || item._userName || !item.targetUserId) return;
-    getPinnedMessageUserName(item.targetUserId).then((userName) => {
+    getPinnedMessageUserName(item.targetUserId, groupId).then((userName) => {
       if (userName) {
         item._userName = userName;
       }
@@ -1679,7 +1713,6 @@ const getGroupInfoWithUserList = async () => {
       groupId: nowSession.value.thirdID,
       userId: userInfo.id,
     });
-    console.log("获取群信息结果:", res);
     if (res && res.resultCode == 200) {
       groupInfoWithUserList.value = res.content.groupInfo;
       chatStore.setNowGroup(res.content.groupInfo);
@@ -1711,16 +1744,24 @@ const getGroupInfoWithUserList = async () => {
       const resUser = res.content.groupInfo.userList.find(
         (item) => item.userId === userInfo.id
       );
+      console.log('[pin-permission] group info user:', {
+        groupId: nowSession.value.thirdID,
+        userId: userInfo.id,
+        isGroupMaster: resUser?.isGroupMaster,
+        isDeputyGroupMaster: resUser?.isDeputyGroupMaster,
+        revokePermissions: resUser?.revokePermissions,
+      });
       // 保存权限标志（1 表示真）
       isGroupMasterRef.value = resUser?.isGroupMaster == 1;
       isDeputyGroupMasterRef.value = resUser?.isDeputyGroupMaster == 1;
-      chatStore.setHasRevokePermission(!!resUser.revokePermissions);
+      const hasPinPermission = isGroupMasterRef.value || isDeputyGroupMasterRef.value;
+      chatStore.setHasRevokePermission(hasPinPermission);
       try {
         const sessionListMap = (await getUserState("sessionListMap")) || {};
         const thirdID = nowSession.value.thirdID;
         sessionListMap[thirdID] = {
           ...(sessionListMap[thirdID] || {}),
-          hasRevokePermission: !!resUser.revokePermissions
+          hasRevokePermission: hasPinPermission
         };
         await setUserState("sessionListMap", sessionListMap);
       } catch (_) {}
@@ -1768,8 +1809,14 @@ watch(
       try {
         const sessionListMap = (await getUserState("sessionListMap")) || {};
         const cachedPermission = sessionListMap[newVal]?.hasRevokePermission;
-        if (typeof cachedPermission === "boolean") {
-          chatStore.setHasRevokePermission(cachedPermission);
+        console.log('[pin-permission] cache on switch:', {
+          thirdID: newVal,
+          cachedPermission,
+          nowThirdType: nowSession.value?.thirdType,
+        });
+        // 弱网时避免使用过期的 true 权限，先隐藏，等待 sessionGG 刷新
+        if (cachedPermission === false) {
+          chatStore.setHasRevokePermission(false);
         } else {
           chatStore.setHasRevokePermission(false);
         }
@@ -1778,6 +1825,10 @@ watch(
       }
       getGroupLogFromLocal();
       getGroupInfoWithUserList();
+      console.log('[pin-permission] sessionGG start:', {
+        thirdID: newVal,
+        thirdType: nowSession.value?.thirdType,
+      });
       sessionGG(newVal);
       
       // 会话切换时清空待发送的文件队列，防止文件发送到错误的会话
@@ -3338,6 +3389,7 @@ const removePinnedMessage = async (event, item) => {
       // flex: 1;
       min-width: 0;
       /* 允许文本占据剩余空间且可收缩，避免遮挡操作按钮 */
+      padding: 1px 0px;
     }
 
     .noticeMsg {

@@ -220,7 +220,9 @@ const handleLinkClick = async (event) => {
       @close-notice-drawer="closeNoticeDrawer"
     ></draggable-region>
     <home-main v-show="navIndex === 1"></home-main>
-    <friend-list v-if="navIndex === 2"></friend-list>
+    <keep-alive>
+      <friend-list v-if="navIndex === 2"></friend-list>
+    </keep-alive>
     <Collect v-if="navIndex === 3"></Collect>
     <context-menu></context-menu>
     <user-info-card></user-info-card>

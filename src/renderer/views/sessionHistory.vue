@@ -400,12 +400,12 @@ onMounted(async () => {
     });
 
     ipcRenderer.on("search-result", (e, data) => {
-        console.log('common-list',data)
+        // console.log('common-list',data)
         resultList.value = resultList.value.concat(data);
     });
 
     ipcRenderer.on("group-user-list", (e, data) => {
-        console.log('group-user-list',data)
+        // console.log('group-user-list',data)
         groupUserList.value = data;
     })
 
@@ -865,8 +865,14 @@ function locateToChat(item) {
 }
 
 function showContextMenu(event, item) {
+    // 日期列表不需要右键菜单，直接返回
+    if (selectedType.value?.key === 'date') return;
+
     contextMenuItem.value = item;
-    contextMenuPosition.x = event.clientX;
+    // 避免菜单超出左侧或右侧边界
+    const menuWidth = 180;
+    const maxX = Math.max(0, window.innerWidth - menuWidth);
+    contextMenuPosition.x = Math.min(Math.max(event.clientX, 0), maxX);
     contextMenuPosition.y = event.clientY;
     contextMenuVisible.value = true;
 }

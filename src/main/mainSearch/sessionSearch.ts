@@ -23,8 +23,10 @@ ipcMain.on("open-history-window", (event, arg) => {
     }
 
     const window = windowManager.createWindow('sessionHistory', {
-        width: 540,
+        width: 500,
         height: 714,
+        minWidth: 500,
+        maxWidth: 600,
         resizable: isDev,
         show: false,
         frame: false,
