@@ -27,7 +27,7 @@ ipcMain.on("open-history-window", (event, arg) => {
         height: 714,
         minWidth: 500,
         maxWidth: 600,
-        resizable: isDev,
+        resizable: false,
         show: false,
         frame: false,
         closable: true,

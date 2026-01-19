@@ -116,6 +116,11 @@ export default {
         noMediaAndVideo: "暂无图片与视频",
         noLink: "暂无链接",
         locateToChat: "定位到聊天位置",
+        memberSearchPlaceholder: "支持备注、昵称、ID搜索",
+        groupOwner: "群主",
+        groupAdmin: "管理员",
+        ungrouped: "未分组",
+        searchPlaceholder: "搜索",
       },
     },
     renderer: {
@@ -385,15 +390,6 @@ export default {
           builtInDisplay: "内置显示屏",
           operationTooFrequent: "操作太频繁，请稍后重试！",
           pleaseQuestion: "请输入问题描述",
-        },
-        sidebar: {
-          chat: "聊天",
-          contacts: "通讯录",
-          notification: "通知",
-          favorites: "收藏",
-          community: "社区",
-          communityManagement: "社区管理",
-          personalCenter: "个人中心"
         },
         addFriend: {
           //通讯录 搜索添加好友

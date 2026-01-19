@@ -10,7 +10,7 @@
             <el-input
                 v-model.trim="searchText"
                 class="search-input"
-                placeholder="搜索"
+                :placeholder="$t('message.main.sessionHistory.searchPlaceholder')"
                 clearable
                 @input="debounceSearch"
             >
@@ -72,7 +72,7 @@
                         <el-input
                             v-model.trim="memberSearchText"
                             class="member-search-input"
-                            placeholder="搜索群成员"
+                            :placeholder="$t('message.main.sessionHistory.memberSearchPlaceholder')"
                             clearable
                             size="small"
                         >
@@ -87,7 +87,7 @@
                             <div class="user-item" v-for="user in group.groups" @click="getUserData(user)">
                                 <CommonAvatar :url="user.avatar" :name="`user-${user.userId}`" class="avatar" />
                                 <div>
-                                <div class="userNick">
+                                <div class="userNick" v-if="memberPopoverVisible">
                                         <span v-if="memberSearchText" v-html="highlightText(user.markName || user.nickName || user.userNick)"></span>
                                         <authBadge 
                                             v-else
@@ -449,6 +449,21 @@ onMounted(async () => {
         }else{
             dateList.value = [...dateList.value, ...data.rows] || [];
         }
+
+        if(isScrollToTop && dateList.value.length<10){
+            // 获取当前选中日期在 activeDates 中的索引
+            const day = dayjs(selectedDate.value).format('YYYY-MM-DD');
+            const index = activeDates.value.findIndex(item => item === day);
+            // 如果已经是最后一天，则不再查询
+            if(index !== -1 && index < activeDates.value.length - 1){
+                const nextDay = activeDates.value[index + 1];
+                getDateList({
+                    start: dayjs(nextDay).startOf('day').valueOf(),
+                    end: dayjs(nextDay).endOf('day').valueOf(),
+                    type: 'after'
+                });
+            }
+        }
         
         nextTick(()=>{
             addDateObserver();
@@ -617,11 +632,11 @@ const groupedUserList = computed(() => {
     const grouped = groupUserList.value.reduce((groups, user) => {
         let key;
         if (user.isGroupMaster) {
-            key = '群主';
+            key = $t('message.main.sessionHistory.groupOwner');
         } else if (user.isDeputyGroupMaster) {
-            key = '管理员';
+            key = $t('message.main.sessionHistory.groupAdmin');
         } else {
-            key = user.groupType || '未分组';
+            key = user.groupType || $t('message.main.sessionHistory.ungrouped');
         }
         if (!groups[key]) {
             groups[key] = [];
@@ -631,7 +646,7 @@ const groupedUserList = computed(() => {
     }, {});
     
     // 定义排序优先级：群主 > 管理员 > 其他
-    const priorityOrder = ['群主', '管理员'];
+    const priorityOrder = [$t('message.main.sessionHistory.groupOwner'), $t('message.main.sessionHistory.groupAdmin')];
     const data = Object.keys(grouped)
         .sort((a, b) => {
             const aIndex = priorityOrder.indexOf(a);
@@ -666,10 +681,12 @@ const filteredGroupedUserList = computed(() => {
                 const markName = (user.markName || '').toLowerCase();
                 const userNick = (user.userNick || '').toLowerCase();
                 const userName = (user.userName || '').toLowerCase();
+                const userMarkName = (user.userMarkName || '').toLowerCase();
                 return nickName.includes(searchKeyword) ||
                        markName.includes(searchKeyword) ||
                        userNick.includes(searchKeyword) ||
-                       userName.includes(searchKeyword);
+                       userName.includes(searchKeyword) ||
+                       userMarkName.includes(searchKeyword);
             })
         }))
         .filter(group => group.groups.length > 0);

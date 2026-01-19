@@ -25,7 +25,7 @@
                 <dl v-if="friendList.length > 0">
                     <dt>{{ getI18nPath('contact') }}</dt>
                     <dd v-for="friend in (showMore.friend?friendList:friendList.slice(0,3))" :key="friend.userId" @click="changeCurrentSession(friend)">
-                        <CommonAvatar :url="friend.userHeadUrl" :name="`friend-${friend.userId}`" />
+                        <CommonAvatar :url="friend.userHeadUrl" :name="`user-${friend.userId}`" />
                         <div>
                             <authBadge 
                               v-if="friend.matchType === 'markName'"
