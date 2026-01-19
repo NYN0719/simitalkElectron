@@ -217,6 +217,7 @@ const sessionGG = async (nowSession) => {
           // notThisGroup 为true时 是不在该群
           if(groupDetail.value.notThisGroup){
               groupDetail.value.groupType = false;
+              groupLog.value = [];
           }else{
               groupDetail.value.groupType = true;
                apiController
@@ -503,7 +504,7 @@ const showMore = async () => {
     isGroupMaster: false,
     isDeputyGroupMaster: false,
   };
-
+  groupDetails.value = false;
   searchGroupName.value = ""; // 清空筛选条件的值
   nowSession.value.disturbSetting = Number(nowSession.value.disturbSetting);
   nowSession.value.isTop = Number(nowSession.value.isTop);
@@ -545,12 +546,10 @@ const showMore = async () => {
           currentGroupUserList.find((user) => user.userId === userInfo.id)
             ?.isDeputyGroupMaster == 1;
         // groupDetails.value = false;
-        // showMoreLoading.value = false;
         if(moredrawerObj.value.notThisGroup){
           groupDetails.value = true;
-        }else{
-          groupDetails.value = false;
         }
+        showMoreLoading.value = false;
         api.downloadAvatar(
           `group-${nowSession.value.thirdID}`,
           groupInfoCentent?.groupHeadUrl
@@ -1616,9 +1615,7 @@ const noChatBg = computed(() =>
 const getGroupLogFromLocal = async () => {
   const sessionListMap = (await getUserState("sessionListMap")) || {};
   const session = sessionListMap[nowSession.value.thirdID];
-  if (session) {
-    groupLog.value = session.groupLog;
-  }
+  groupLog.value = session?.groupLog || [];
 };
 
 // 刷新群公告数据
@@ -2056,13 +2053,14 @@ const removePinnedMessage = async (event, item) => {
                   nowSession.thirdType === 1 ? nowSession.thirdID : null
                 "
                 :type="nowSession.thirdType === 0 ? 'user' : 'group'"
-                :afterText="
-                  nowSession.thirdType === 1 &&
-                  nowGroup?.groupCurrenPersonNum > 0 &&
-                  groupDetail?.groupType
-                    ? `(${nowGroup.groupCurrenPersonNum})`
-                    : null
-                "
+                 :afterText="(() => {
+                  if (nowSession.thirdType !== 1) return null;
+                  const groupKey = String(nowSession.thirdID || '');
+                  const keyMatched = String(nowGroup?.groupId || nowGroup?.groupID || nowGroup?.id || '') === groupKey;
+                  if (!keyMatched) return null;
+                  const count = Number(nowGroup?.groupCurrenPersonNum ?? groupDetail?.groupCurrenPersonNum ?? 0);
+                  return count > 0 ? `(${count})` : null;
+                })()"
                 :showAuthText="true"
               />
             </p>
