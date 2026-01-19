@@ -115,6 +115,7 @@ export default {
         noFile: "暫無文件",
         noMediaAndVideo: "暫無圖片與視頻",
         noLink: "暫無連結",
+        locateToChat: "定位到聊天位置",
       },
     },
     renderer: {

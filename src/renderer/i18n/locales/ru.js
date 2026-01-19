@@ -115,6 +115,7 @@ export default {
         noFile: "Нет файлов",
         noMediaAndVideo: "Нет изображений и видео",
         noLink: "Нет ссылок",
+        locateToChat: "Найти в чате",
       },
     },
     renderer: {
