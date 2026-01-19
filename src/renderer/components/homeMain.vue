@@ -1940,6 +1940,8 @@ const locateMsg = async (itemOrId) => {
     chatStore.locateClientMsgId = loadedMsg.clientMsgID || locateId;
   } else if (isDeleted) {
     createMessage(getI18nPath("messageNotExist"), "warning");
+    chatStore.removePinnedMessage?.(locateId);
+    chatStore.savePinnedToLocal?.(thirdID, chatStore.pinnedMessages);
     return;
   } else {
     // 消息未加载，需要重新加载聊天记录
@@ -2238,7 +2240,7 @@ const removePinnedMessage = async (event, item) => {
                 <span>{{ formatPinnedMessageDisplay(item) }}</span>
                 <span 
                   class="remove" 
-                  style="margin-left: 8px;  color: #3988ff;" 
+                  style="margin-left: auto;  color: #3988ff;" 
                   @click="removePinnedMessage($event, item)"
                   v-if="chatStore.hasRevokePermission"
                 >{{getI18nPath('remove')}}</span>
@@ -3390,6 +3392,7 @@ const removePinnedMessage = async (event, item) => {
       min-width: 0;
       /* 允许文本占据剩余空间且可收缩，避免遮挡操作按钮 */
       padding: 1px 0px;
+      margin-right: 10px;
     }
 
     .noticeMsg {
