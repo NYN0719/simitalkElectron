@@ -1982,6 +1982,7 @@ const getMergedForwardMsg = async () => {
 
     if(item.msgType === 71){
       target.msgContent = item.msgContent;
+      target.simiOfficialContent = item.msgContent;
     }
     
     // 为文章消息添加数据 (msgType 69)

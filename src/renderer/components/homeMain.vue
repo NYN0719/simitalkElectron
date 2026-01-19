@@ -1836,16 +1836,22 @@ const openHistory = async () => {
     thirdType: nowSession.value.thirdType,
   });
 };
-const locateMsg = async (msgId) => {
+const locateMsg = async (itemOrId) => {
+  const msgId = typeof itemOrId === 'object' && itemOrId !== null ? itemOrId.messageId : itemOrId;
+  const pinId = typeof itemOrId === 'object' && itemOrId !== null ? itemOrId.pinId : undefined;
+  const locateId = pinId || msgId;
   const { thirdID, thirdType, sessionPic, sessionName } = nowSession.value;
   
   // 先检查消息是否已经在当前聊天列表中
-  const loadedMsg = chatStore.chatList.find((item) => item.clientMsgID === msgId);
-  const isDeleted = chatStore.isMessageDeleted?.(thirdID, msgId) || false;
+  const candidates = [locateId, msgId].filter(Boolean);
+  const loadedMsg = chatStore.chatList.find((item) =>
+    candidates.some((id) => item.clientMsgID === id || item.serverMsgID === id)
+  );
+  const isDeleted = chatStore.isMessageDeleted?.(thirdID, locateId) || false;
   
   if (loadedMsg) {
     // 消息已加载，直接定位，避免重新加载导致闪烁
-    chatStore.locateClientMsgId = msgId;
+    chatStore.locateClientMsgId = loadedMsg.clientMsgID || locateId;
   } else if (isDeleted) {
     createMessage(getI18nPath("messageNotExist"), "warning");
     return;
@@ -1856,7 +1862,7 @@ const locateMsg = async (msgId) => {
       chartType: thirdType,
       sessionPic,
       sessionName,
-      locateMsgId: msgId,
+      locateMsgId: locateId,
     });
   }
   

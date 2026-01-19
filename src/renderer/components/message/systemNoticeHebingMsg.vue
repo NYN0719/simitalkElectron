@@ -62,7 +62,7 @@ const msgContent = computed(() => {
         if(!props.msg.msgContent){
             content = JSON.parse(props.msg.simiOfficialContent)
         }else{
-            const content = typeof props.msg.msgContent === 'string' 
+            content = typeof props.msg.msgContent === 'string' 
             ? JSON.parse(props.msg.msgContent) 
             : props.msg.msgContent;
         }
