@@ -6,8 +6,7 @@ import { getState } from "../ele-store";
 import { createI18n } from "vue-i18n";
 export const getLocalLanguage = () => {
   const language = getState(null, "state.language") || "zh_CN";
-  language.replace("-", "_")
-  return language;
+  return language.replace("-", "_");
 }
 const i18n = createI18n({
   legacy: false, // 使用 Composition API 模式

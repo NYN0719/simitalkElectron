@@ -53,6 +53,10 @@ export default {
         managerRevoke: "该消息已被群管理撤回",
         noParseMsg: "该消息内容无法解析",
       },
+      pinMessage: {
+        pinMsgTips: "置顶了一条消息",
+        removePinMsgTips: "移除了一条消息",
+      },
       index: {
         mainPage: "显示主界面",
         outSimi: "退出私米",

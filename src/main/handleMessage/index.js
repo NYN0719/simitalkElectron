@@ -30,6 +30,7 @@ import { notifyRendererSession } from "./session";
 import SystemNotification from "../utils/notification.js";
 import { handleSystemNoticeMessage } from "../ipcMain/ipcMainSystemNotice.js";
 import { genMsgData } from './msgDataFactory'
+import { getI18nMainPath } from "../utils/i18n";
 
 /**
  * 并行处理好友消息的函数。
@@ -490,8 +491,8 @@ async function handlePinMessage(item) {
       clientMsgID: `pin_tip_${Date.now()}_${item.sendUserId}`,
       msgType: 33, // PIN_MESSAGE 类型
       msgContent: actionPinType === 1
-        ? `${operatorName}${getI18n("pinMsgTips")}`
-        : `${operatorName}${getI18n("removePinMsgTips")}`,
+        ? `${operatorName}${getI18nMainPath("pinMessage.pinMsgTips")}`
+        : `${operatorName}${getI18nMainPath("pinMessage.removePinMsgTips")}`,
       msgTime: Date.now(),
       msgBelong: 1, // 别人发送
       msgState: 2,
