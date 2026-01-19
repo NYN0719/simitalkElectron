@@ -1948,7 +1948,7 @@ onUnmounted(() => {
         font-weight: 500;
         font-size: calc(var(--global-font-size) * 1.375);
         color: #1a1a1a;
-        margin-bottom: 100px;
+        margin-bottom: 60px;
         white-space: normal;
         line-height: 1.5;
         padding: 0 50px;
