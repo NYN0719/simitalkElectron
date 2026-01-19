@@ -248,6 +248,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
           chatList.value = prevChatList;
         }
         createMessage(getI18nPath("messageNotExist"), "warning");
+        removePinnedMessage(data.locateMsgId);
+        await savePinnedToLocal(thirdID, pinnedMessages.value);
         return;
       }
       if(data.isFirst ){
