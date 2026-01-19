@@ -186,7 +186,7 @@ async function handleChatMessage(chatObj) {
 
     await identifyMessageType(chatObj);
 
-    if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
+    if (chatObj.messageType != MESSAGETYPE.NEWFRIEND && chatObj.messageType != MESSAGETYPE.PIN_MESSAGE) {
       await setSession(chatObj);
     }
   } else if (chatObj.messageType == 100) {
@@ -511,6 +511,13 @@ async function handlePinMessage(item) {
     };
 
     await ChatManager.insertChatData(tipMessage);
+    await setSession({
+      ...tipMessage,
+      groupId: item.groupId,
+      chartType: 1,
+      messageType: MESSAGETYPE.PIN_MESSAGE,
+      sendUserId: item.sendUserId,
+    });
     await pushDataChat({
       thirdID: item.groupId,
       thirdType: 1,
@@ -525,7 +532,7 @@ async function handlePinMessage(item) {
     const timeoutId = setTimeout(async () => {
       pendingPinRemoveTips.delete(removeTipKey);
       await insertTip(2);
-    }, 800);
+    }, 500);
     pendingPinRemoveTips.set(removeTipKey, timeoutId);
     return;
   }

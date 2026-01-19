@@ -126,7 +126,6 @@ async function setSession(item, length, forceAdd) {
         await updateFriendList()
         await delay(500)
         const friendInfo = await FriendManager.getFriendByUserId(thirdID2)
-        console.log("friendInfo2", friendInfo)
         if (friendInfo) {
           sessionPic = friendInfo.userHeadUrl
           sessionName = friendInfo.markName || friendInfo.userName || friendInfo.userNick || friendInfo.userId
