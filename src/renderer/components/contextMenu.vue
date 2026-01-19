@@ -575,6 +575,8 @@ const confirmPinMessage = async () => {
       if (!exists) {
         chatStore.pinnedMessages.push(newPinnedMsg);
       }
+      chatStore.restorePinnedMessage?.(nowSession.value.thirdID, newPinnedMsg.messageId, newPinnedMsg.pinId);
+      await chatStore.savePinnedToLocal?.(nowSession.value.thirdID, chatStore.pinnedMessages);
       
       // 添加提示消息到聊天列表
       chatStore.addPinTipMessage(
