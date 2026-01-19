@@ -337,6 +337,7 @@ const memberSearchText = ref('');
 const contextMenuVisible = ref(false);
 const contextMenuPosition = reactive({ x: 0, y: 0 });
 const contextMenuItem = ref(null);
+let currentVisibleNode = null
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -438,6 +439,10 @@ onMounted(async () => {
 
     ipcRenderer.on("history-day", (e, data) => {
         // console.log('dates',data)
+        const scrollContainer = customScrollContainerRef.value?.getScrollContainer();
+        const oldScrollHeight = scrollContainer?.scrollHeight || 0;
+        const oldScrollTop = scrollContainer?.scrollTop || 0;
+
         let isScrollToTop = dateList.value.length === 0;
         if(data.type === "before"){
             dateList.value = [...data.rows, ...dateList.value] || [];
@@ -447,9 +452,15 @@ onMounted(async () => {
         
         nextTick(()=>{
             addDateObserver();
-            if (isScrollToTop) {
+            if (data.type === "before" && !isScrollToTop && scrollContainer) {
+                const newScrollHeight = scrollContainer.scrollHeight;
+                const newScrollTop = newScrollHeight - oldScrollHeight + oldScrollTop;
+                customScrollContainerRef.value?.scrollTo(newScrollTop, 'auto');
+            } else if (isScrollToTop) {
                 customScrollContainerRef.value?.scrollTo(100);
             }
+            // console.log(currentVisibleNode)
+            
         })
     })
 
@@ -671,11 +682,11 @@ function highlightText(text) {
     return text.replace(regex, '<span class="highlight">$1</span>');
 }
 
-let current = null
+
 const observer = new IntersectionObserver((entries) => {
     const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-    if (visible[0] && visible[0].target !== current) {
-        current = visible[0].target
+    if (visible[0] && visible[0].target !== currentVisibleNode) {
+        currentVisibleNode = visible[0].target
         const time = visible[0].target.id;
         if(time){
             displayDate.value = dayjs(Number(time)).format("YYYY年MM月DD日");
