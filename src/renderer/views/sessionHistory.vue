@@ -2,7 +2,7 @@
     <div class="session-history-container">
         <!-- 头部标题 -->
         <div class="header">
-            <div class="title">{{ sessionName.substring(0,20) }}<span v-if="sessionName.length>20">...</span> 的聊天记录 <span v-if="thirdType === 1">({{ groupUserList.length }})</span></div>
+            <div class="title">{{ sessionName.substring(0,10) }}<span v-if="sessionName.length>20">...</span> 的聊天记录 <span v-if="thirdType === 1">({{ groupUserList.length }})</span></div>
         </div>
 
         <!-- 搜索框 -->
@@ -447,7 +447,7 @@ onMounted(async () => {
         const oldScrollTop = scrollContainer?.scrollTop || 0;
 
         let isScrollToTop = dateList.value.length === 0;
-        data.forEach(item=>{
+        data.rows.forEach(item=>{
             item.showName = getUserName(item.senderID);
         })
         if(data.type === "before"){
@@ -1027,7 +1027,7 @@ async function getFileUrl(data){
 
 function getUserName(userId){
     const user = groupUserList.value.find(item => item.userId === userId)
-    return user.userMarkName || user?.userNick;
+    return user?.userMarkName || user?.userNick;
 }
 
 function openLink(url){

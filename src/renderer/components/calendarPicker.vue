@@ -32,8 +32,8 @@
             
             <!-- 日期 -->
             <div
-                v-for="date in calendarDates"
-                :key="date.key"
+                v-for="(date,index) in calendarDates"
+                :key="`${date.key}-${index}`"
                 class="calendar-date"
                 :class="{
                     'other-month': !date.isCurrentMonth,
