@@ -394,9 +394,35 @@ async function handlePinMessage(item) {
   // 如果是置顶操作（pinType=1），将消息插入DB以便定位
   if (pinType === 1) {
     // 检查消息是否已存在，避免重复插入
-    const existing = await ChatManager.getChatDataByClientMsgID(messageId, String(groupId));
+    let existing = await ChatManager.getChatDataByClientOrServerMsgID(messageId, String(groupId));
+    if (!existing?.clientMsgID && pinId) {
+      const existingByPinId = await ChatManager.getChatDataByClientOrServerMsgID(String(pinId), String(groupId));
+      if (existingByPinId?.clientMsgID) {
+        existing = existingByPinId;
+      }
+    }
     
     if (!existing?.clientMsgID) {
+      // 推断 msgType，避免非文本消息被当作文本显示
+      let inferredMsgType = msgType || 0;
+
+      if (!msgType && typeof msgContent === 'string') {
+        try {
+          const parsed = JSON.parse(msgContent);
+          if (parsed.fileURL || parsed.videoUrl || parsed.videoImage) {
+            inferredMsgType = 3; // 视频
+          } else if (parsed.localUrl || parsed.imageUrl || parsed.thumbURL) {
+            inferredMsgType = 1; // 图片
+          } else if (parsed.fileName || parsed.fileSuffix) {
+            inferredMsgType = 5; // 文件
+          } else if (parsed.voiceUrl || parsed.voiceURL || parsed.voiceTime) {
+            inferredMsgType = 2; // 语音
+          }
+        } catch (_) {
+          // JSON 解析失败，保持为文本类型
+        }
+      }
+
       const pinnedMsgData = {
         sessionID: groupId,
         chatType: 1,
@@ -404,7 +430,7 @@ async function handlePinMessage(item) {
         serverMsgID: messageId,
         senderID: targetUserId || sendUserId,
         msgBelong: sendUserId === userInfo?.id ? 0 : 1,
-        msgType: msgType || 0,
+        msgType: inferredMsgType,
         msgState: 2,
         msgTime: msgTime || Date.now(),
         msgContent: typeof msgContent === 'string' ? msgContent : JSON.stringify(msgContent || {}),
