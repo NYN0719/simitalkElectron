@@ -114,6 +114,7 @@
         <div class="result-list">
             <CustomScrollContainer
                 thumbColor="#a9a9a9"
+                ref="customScrollContainerRef"
                 :scroll-buttons="true"
                 @scroll-to-bottom="onScrollToBottom"
                 @scroll-to-top="onScrollToTop"
@@ -255,6 +256,7 @@ const emptyVideo = new URL('@/assets/images/emptyVideo.png', import.meta.url).hr
 const { getI18nPath, $t } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 
+const customScrollContainerRef = ref(null);
 const userInfo = ref({});
 const searchText = ref('');
 const activeTab = ref('');
@@ -370,13 +372,18 @@ onMounted(async () => {
 
     ipcRenderer.on("history-day", (e, data) => {
         // console.log('dates',data)
+        let isScrollToTop = dateList.length === 0;
         if(data.type === "before"){
             dateList.value = [...data.rows, ...dateList.value] || [];
         }else{
             dateList.value = [...dateList.value, ...data.rows] || [];
         }
+        
         nextTick(()=>{
             addDateObserver();
+            if (isScrollToTop) {
+                customScrollContainerRef.value?.scrollTo(100);
+            }
         })
     })
 
