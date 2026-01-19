@@ -831,6 +831,17 @@ export default {
           communityRevokeSuccess: "Revoke binding success",
           searchChatHistory: "Search Chat History",
           messageNotExist: "This message does not exist",
+          deletPinMsg:'Are you sure you want to remove this message from the top of the chat?',
+          confirmRemovePin:'Confirm remove pin',
+          deletPinMsgFail: "Remove pin failed",
+          deletPinMsgSuccess: "Removed pin successfully",
+          all:'Total',
+          tiao:'items',
+          remove:'Remove',
+          pinMsgTips:'You pinned a message',
+          removePinMsgTips:'You removed a pinned message',
+          youPinTips:'You pinned a message',
+          youRemovePinTips:'You removed a pinned message',
 
         },
         MultiSelectBar: {

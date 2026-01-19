@@ -52,7 +52,6 @@ async function setSession(item, length, forceAdd) {
     let latestMsg = null;
 
     latestMsg = await ChatManager.getLastItemChatData(sessionObj.thirdID);
-    console.log(sessionObj, forceAdd)
     if (!forceAdd && (length && length > 1 && latestMsg && latestMsg.msgTime > (newItem.msgTime || new Date().getTime()))) {
       return false
     }

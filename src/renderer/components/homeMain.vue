@@ -1987,9 +1987,9 @@ const removePinnedMessage = async (event, item) => {
   
   try {
     // 显示确认对话框
-    await ElMessageBox.confirm('确定要移除这条消息的置顶吗？', '确认移除置顶', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(getI18nPath('deletPinMsg'), getI18nPath('confirmRemovePin'), {
+      confirmButtonText: getI18nPath('confirm'),
+      cancelButtonText: getI18nPath('cancel'),
       type: 'warning',
       center: true,
       customClass: 'group-name-confirm-dialogFriendList',
@@ -2011,12 +2011,12 @@ const removePinnedMessage = async (event, item) => {
     });
     
     if (!res) {
-      createMessage('移除置顶失败：接口无响应');
+      createMessage(getI18nPath('deletPinMsgFail'));
       return;
     }
     
     if (isSuccessCode(res?.resultCode)) {
-      createMessage('已移除置顶');
+      createMessage(getI18nPath('deletPinMsgSuccess'));
 
       // 本地移除对应置顶消息
       chatStore.removePinnedMessage(item.messageId);
@@ -2029,12 +2029,12 @@ const removePinnedMessage = async (event, item) => {
         nowSession.value.thirdType
       );
     } else {
-      createMessage(res.resultDesc || '移除置顶失败');
+      createMessage(getI18nPath('deletPinMsgFail'));
     }
   } catch (error) {
     if (error !== 'cancel' && error !== 'close') {
       console.error('移除置顶失败:', error);
-      createMessage('移除置顶失败');
+      createMessage(getI18nPath('deletPinMsgFail'));
     }
   } finally {
     isRemovingPin.value = false;
@@ -2205,7 +2205,7 @@ const removePinnedMessage = async (event, item) => {
                 >
                   <img src="../assets/images/session/icon_message.png" alt="" />
                   <span>{{ formatPinnedMessageDisplay(item) }}</span>
-                  <span class="pinnedCount">共{{ chatStore.pinnedMessages.length }}条</span>
+                  <span class="pinnedCount">{{ getI18nPath('all') }}{{ chatStore.pinnedMessages.length }}{{ getI18nPath('tiao') }}</span>
                 </div>
               </div>
               <template #content>
@@ -2222,7 +2222,7 @@ const removePinnedMessage = async (event, item) => {
                       class="remove" 
                       @click="removePinnedMessage($event, item)"
                       v-if="chatStore.hasRevokePermission"
-                    >移除</span>
+                    >{{getI18nPath('remove')}}</span>
                   </div>
                 </div>
               </template>
@@ -2241,7 +2241,7 @@ const removePinnedMessage = async (event, item) => {
                   style="margin-left: 8px;  color: #3988ff;" 
                   @click="removePinnedMessage($event, item)"
                   v-if="chatStore.hasRevokePermission"
-                >移除</span>
+                >{{getI18nPath('remove')}}</span>
               </div>
             </div>
             <el-tooltip
@@ -2275,7 +2275,7 @@ const removePinnedMessage = async (event, item) => {
                     class="tipItem"
                     @click="announcementClick(2, item)"
                   >
-                    <img src="../assets/images/icon@2x.png" alt="" />
+                    <img src="../assets/images/session/icon_notice.png" alt="" />
                     <span> {{ item.groupNotice.replace(/\\n/g, "\n") }}</span>
                   </div>
                 </div>

@@ -1135,7 +1135,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
    * @param {number} thirdType - 会话类型
    */
   const addPinTipMessage = (action, userInfo, thirdID, thirdType) => {
-    const msgContent = action === 'pin' ? '你置顶了一条消息' : '你移除了一条置顶消息';
+    const msgContent = action === 'pin' ? getI18nPath('youPinTips') : getI18nPath('youRemovePinTips');
     
     const tipMessage = {
       clientMsgID: `${action}_tip_${Date.now()}`,

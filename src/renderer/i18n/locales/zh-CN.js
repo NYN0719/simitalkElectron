@@ -391,15 +391,6 @@ export default {
           operationTooFrequent: "操作太频繁，请稍后重试！",
           pleaseQuestion: "请输入问题描述",
         },
-        sidebar: {
-          chat: "聊天",
-          contacts: "通讯录",
-          notification: "通知",
-          favorites: "收藏",
-          community: "社区",
-          communityManagement: "社区管理",
-          personalCenter: "个人中心"
-        },
         addFriend: {
           //通讯录 搜索添加好友
           addMyselfFriend: "不能添加自己为好友",
@@ -825,6 +816,17 @@ export default {
           communityRevokeSuccess: "撤销成功",
           searchChatHistory: "查找聊天记录",
           messageNotExist: "该消息不存在",
+          deletPinMsg:'确定要移除这条消息的置顶吗？',
+          confirmRemovePin:'确认移除置顶',
+          deletPinMsgFail: "移除置顶失败",
+          deletPinMsgSuccess: "已移除置顶",
+          all:'共',
+          tiao:'条',
+          remove:'移除',
+          pinMsgTips:'置顶了一条消息',
+          removePinMsgTips:'移除了一条消息',
+          youPinTips:'你置顶了一条消息',
+          youRemovePinTips:'你移除了一条置顶消息',
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
