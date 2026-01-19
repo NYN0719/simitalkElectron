@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted, nextTick, h } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted, nextTick, h, onActivated } from "vue";
 import { useAsyncData, shengWangGetToken, UseAsyncDataController } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
@@ -217,7 +217,7 @@ const initFriendList = async () => {
     selectedfriend.value = selectedfriendObj;
   }
 };
-initFriendList();
+
 const selectFriend = async (item) => {
   if (item.notActive == 1) {
     createMessage(getI18nPath("noRegistered"));
@@ -1009,6 +1009,9 @@ onUnmounted(() => {
   ipcRenderer.removeListener("send-friend-request", handleFriendRequestNotification);
   // 移除全局点击事件监听器
   document.removeEventListener("click", handleGlobalClick);
+});
+onActivated(() => {
+  initFriendList();
 });
 </script>
 <template>
