@@ -12,6 +12,7 @@ import {
 import { useAsyncData, UseAsyncDataController } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import { setUserState, getUserState } from "@/store/userStore";
+import { Search } from "@element-plus/icons-vue";
 import searchComponent from "@/components/searchComponent.vue";
 import sessionList from "@/components/sessionList.vue";
 import createChatList from "@/components/createChatList.vue"; // 私聊点击加号创建群聊
@@ -20,6 +21,8 @@ import announcement from "@/components/announcement.vue"; // 群公告
 import groupFileList from "@/components/groupFileList.vue"; // 群文件
 import forwardSession from "@/components/forwardSession.vue"; // 转发
 import hebingMsg from "@/components/message/hebingMsg.vue";
+import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import authBadge from "@/components/authBadge.vue";
 import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
@@ -34,11 +37,10 @@ import ChatWarning from "./chatWarning.vue";
 import { updateSessionStatus } from "@/api/session";
 import MultiSelectBar from "@/components/MultiSelectBar.vue";
 import SaveFileDialog from "@/components/SaveFileDialog.vue";
+import GroupUserList from "@/components/groupUserList.vue";
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import startGroupChat from "@/components/startGroupChat.vue";
 import protocolModal from "@/components/protocolModal.vue";
-import HeaderSection from "@/components/home/HeaderSection.vue";
-import HomeDrawer from "@/components/home/HomeDrawer.vue";
 
 const { ipcRenderer } = window.electron;
 import {
@@ -2012,28 +2014,179 @@ const removePinnedMessage = async (event, item) => {
         }"
       ></div>
       <div class="main-box" v-else>
-        <HeaderSection
-          :nowSession="nowSession"
-          :nowGroup="nowGroup"
-          :groupDetail="groupDetail"
-          :groupLog="groupLog"
-          :pinnedMessages="chatStore.pinnedMessages"
-          :hasRevokePermission="chatStore.hasRevokePermission"
-          :isMac="isMac"
-          :showInviteBanner="chatStore.isGroupInviteBannerVisible(nowSession.thirdID)"
-          :systemNoticeConfig="chatStore.systemNoticeConfig"
-          :formatPinnedMessageDisplay="formatPinnedMessageDisplay"
-          :newInviteGroupText="getI18nPath('newInviteGroup')"
-          :allText="getI18nPath('all')"
-          :numberText="getI18nPath('number')"
-          @show-more="showMore"
-          @open-history="openHistory"
-          @locate-msg="locateMsg"
-          @remove-pinned="removePinnedMessage"
-          @announcement-click="({ type, item }) => announcementClick(type, item)"
-          @banner-click="handleBannerClick"
-          @system-notice-click="showSystemNoticeInfo"
-        />
+        <div class="main-box-top">
+          <div
+            class="disFix"
+            :style="{
+              marginBottom:
+                groupLog?.length > 0 && nowSession.thirdType === 1
+                  ? '10px'
+                  : '0px',
+            }"
+          >
+            <div class="main-box-top-title-system-config" v-if="nowSession.thirdID === 'system'" @click="showSystemNoticeInfo">
+              <!-- <CommonAvatarImage
+                :url="nowSession.sessionPic"
+                :name="`user-${nowSession.thirdID}`"
+                alt=""
+                class="bigIcon"
+              /> -->
+              <div class="infos">
+                <span class="main-box-top-title-text">
+                  {{ nowSession.sessionName }}
+                  <img
+                    class="iconUrlSystem"
+                    :src="chatStore.systemNoticeConfig.iconUrl"
+                    alt=""
+                  />
+                </span>
+                <span class="infoSystem">{{
+                  chatStore.systemNoticeConfig.info
+                }}</span>
+              </div>
+            </div>
+            <p class="main-box-top-title" @click="showMore" v-else>
+              <authBadge
+                :nickname="nowSession.sessionName"
+                :userId="nowSession.thirdType === 0 ? nowSession.thirdID : null"
+                :groupId="
+                  nowSession.thirdType === 1 ? nowSession.thirdID : null
+                "
+                :type="nowSession.thirdType === 0 ? 'user' : 'group'"
+                 :afterText="(() => {
+                  if (nowSession.thirdType !== 1) return null;
+                  const groupKey = String(nowSession.thirdID || '');
+                  const keyMatched = String(nowGroup?.groupId || nowGroup?.groupID || nowGroup?.id || '') === groupKey;
+                  if (!keyMatched) return null;
+                  const count = Number(nowGroup?.groupCurrenPersonNum ?? groupDetail?.groupCurrenPersonNum ?? 0);
+                  return count > 0 ? `(${count})` : null;
+                })()"
+                :showAuthText="true"
+              />
+            </p>
+            <div class="rightOprates">
+              <img v-if="nowSession.thirdType != 2" class="history" src="../assets/images/chat.png" alt="" @click="openHistory" />
+              <img
+                v-if="nowSession.thirdType != 2"
+                src="../assets/images/icon_more.png"
+                alt=""
+                class="icon_more"
+                @click="showMore"
+                :style="{ marginTop: !isMac ? '10px' : '0px' }"
+              />
+            </div>
+          </div>
+          <div class="banner-and-messages-container">
+            <div
+              class="group-invite-tips"
+              v-if="chatStore.isGroupInviteBannerVisible(nowSession.thirdID)"
+              @click="handleBannerClick"
+              @touchstart="handleBannerClick"
+              @touchend="handleBannerClick"
+              style="app-region: no-drag"
+              :data-debug="`show: ${chatStore.isGroupInviteBannerVisible(nowSession.thirdID)}, thirdID: ${nowSession.thirdID}`"
+            >
+              <img
+                src="../assets/images/group-invite.png"
+                class="group-invite-icon"
+              />
+              <span>{{ getI18nPath("newInviteGroup") }}</span>
+            </div>
+            <div class="topmessageAndNotice">
+            <el-tooltip
+              effect="tooltip_customized"
+              placement="bottom"
+              popper-class="sub-poper-class"
+              v-if="chatStore.pinnedMessages?.length > 1"
+            >
+              <div class="topmessage">
+                <div
+                  style="background: #fff"
+                  v-for="(item, index) in chatStore.pinnedMessages"
+                  :key="index"
+                  v-show="index === chatStore.pinnedMessages.length - 1"
+                >
+                  <img src="../assets/images/session/icon_message.png" alt="" />
+                  <span>{{ formatPinnedMessageDisplay(item) }}</span>
+                  <span class="pinnedCount">共{{ chatStore.pinnedMessages.length }}条</span>
+                </div>
+              </div>
+              <template #content>
+                <div class="topmessage topmessageList">
+                  <div 
+                    class="tipItem" 
+                    v-for="(item, index) in [...chatStore.pinnedMessages].reverse()"
+                    :key="item.messageId"
+                    @click="locateMsg(item.messageId)"
+                  >
+                    <img src="../assets/images/session/icon_message.png" alt="" />
+                    <span >{{ formatPinnedMessageDisplay(item) }}</span>
+                    <span 
+                      class="remove" 
+                      @click="removePinnedMessage($event, item)"
+                      v-if="chatStore.hasRevokePermission"
+                    >移除</span>
+                  </div>
+                </div>
+              </template>
+            </el-tooltip>
+            <div class="topmessage" v-else-if="chatStore.pinnedMessages?.length === 1">
+              <div
+                style="background: #fff"
+                v-for="(item, index) in chatStore.pinnedMessages"
+                :key="index"
+                @click="locateMsg(item.messageId)"
+              >
+                <img src="../assets/images/session/icon_message.png" alt="" />
+                <span>{{ formatPinnedMessageDisplay(item) }}</span>
+                <span 
+                  class="remove" 
+                  style="margin-left: 8px;  color: #3988ff;" 
+                  @click="removePinnedMessage($event, item)"
+                  v-if="chatStore.hasRevokePermission"
+                >移除</span>
+              </div>
+            </div>
+            <el-tooltip
+              effect="tooltip_customized"
+              placement="bottom"
+              popper-class="sub-poper-class"
+              v-if="nowSession.thirdType === 1 && groupLog?.length > 0"
+            >
+              <div class="notice">
+                <div
+                  style="background: #fff"
+                  v-for="(item, index) in groupLog"
+                  :key="index"
+                  v-show="index < 1"
+                >
+                  <img src="../assets/images/session/icon_notice.png" alt="" />
+                  <span class="noticeMsg">
+                    {{ item.groupNotice.replace(/\\n/g, "\n") }}</span
+                  >
+                  <span class="sumNotice"
+                    >{{ getI18nPath("all") }} {{ groupLog.length }}
+                    {{ getI18nPath("number") }}</span
+                  >
+                </div>
+              </div>
+              <template #content>
+                <div class="notice noticeList" style="margin-bottom: 10px">
+                  <div
+                    v-for="(item, index) in groupLog"
+                    :key="index"
+                    class="tipItem"
+                    @click="announcementClick(2, item)"
+                  >
+                    <img src="../assets/images/icon@2x.png" alt="" />
+                    <span> {{ item.groupNotice.replace(/\\n/g, "\n") }}</span>
+                  </div>
+                </div>
+              </template>
+            </el-tooltip>
+          </div>
+          </div>
+        </div>
         <div id="main-chat-contain">
           <ChatWarning
             ref="chatWarningRef"
@@ -2075,59 +2228,378 @@ const removePinnedMessage = async (event, item) => {
       </div>
     </div>
     <template v-if="nowSession.thirdID">
-      <HomeDrawer
-        v-model:visible="moredrawer"
-        v-model:searchGroupName="searchGroupName"
-        v-model:newGroupName="newGroupName"
-        :group-details="groupDetails"
-        :show-group-user-list-dialog="showGroupUserListDialog"
-        :group-name-input-ref="groupNameInputRef"
-        :current-user-id="chatStore.userInfo?.id"
-        :now-session="nowSession"
-        :now-group="nowGroup"
-        :moredrawer-obj="moredrawerObj"
-        :filtered-list="filteredList"
-        :visible-members="visibleMembers"
-        :type-show="typeShow"
-        :visible-count="visibleCount"
-        :show-more-loading="showMoreLoading"
-        :community-display-name="communityDisplayName"
-        :is-community-pending="isCommunityPending"
-        :community-button-text="communityButtonText"
-        :community-action-loading="communityActionLoading"
-        :has-community-bound="hasCommunityBound"
-        :group-qr-code-visible="groupQrCodeVisible"
-        :group-name-card-visible="groupNameCardVisible"
-        :group-management-visible="groupManagementVisible"
-        :input-mark-name="inputMarkName"
-        :no-drawer-transition="noDrawerTransition"
-        :get-i18n-path="getI18nPath"
-        @before-close="handleClose"
-        @show-group-user-list="showGroupUserList"
-        @handle-user-head-click="({ event, user }) => handleUserHeadClick(event, user)"
-        @show-session-card="({ event, thirdID }) => showCard(event, thirdID)"
-        @add-friend-click="({ thirdType, opType }) => addFriendClcik(thirdType, opType)"
-        @increase-visible="increaseVisible"
-        @toggle-mark-name-input="toggleMarkNameInput"
-        @handle-blur="handleBlur"
-        @handle-input="handleInput"
-        @handle-enter="handleEnter"
-        @community-button-click="handleCommunityButtonClick"
-        @announcement-click="announcementClick"
-        @show-group-qr-code="showGroupQrCode"
-        @show-group-name-card="showgroupNameCard"
-        @show-group-management="showGroupManagement"
-        @report-click="reportclcik"
-        @open-history="openHistory"
-        @change-group-user-setting="changeGroupUserSetting"
-        @delete-session="delSession"
-        @delete-group="deleteGrounp"
-        @exit-chat="exitChat"
-        @clear-msg="clearMsg"
-        @handle-overlay-click="handleOverlayClick"
-        @close-group-user-list="closeGroupUserList"
-        @back-to-more-drawer="backToMoreDrawer"
-      />
+      <el-drawer
+        v-model="moredrawer"
+        size="300px"
+        :show-close="false"
+        :with-header="false"
+        :before-close="handleClose"
+        :destroy-on-close="false"
+        :duration="0"
+        :class="{ 'no-transition': noDrawerTransition }"
+        :modal-class="noDrawerTransition ? 'no-transition' : ''"
+        append-to="#main-chat-contain"
+      >
+        <div class="moredrawer" v-if="!groupDetails" >
+          <template v-if="!showGroupUserListDialog">
+            <div class="moredrawer-input">
+              <el-input
+                class="moredrawer-top-search"
+                v-model="searchGroupName"
+                :placeholder="getI18nPath('searchGroupUser')"
+                :prefix-icon="Search"
+                v-if="nowSession.thirdType === 1"
+              />
+            </div>
+            <div v-custom-scroll class="moredrawer-content">
+              <div class="group-info" v-if="nowSession.thirdType === 1">
+              <div class="group-number">
+                {{ getI18nPath("groupMember") }}
+              </div>
+              <div class="group-item" @click="showGroupUserList">
+                {{ nowGroup?.groupCurrenPersonNum || 0 }}
+                {{ getI18nPath("groupMemberNum") }}
+                <img src="@/assets/images/icon_arrow.png" class="group-arrow" />
+              </div>
+            </div>
+            <div class="moredrawer-top">
+              <ul class="moredrawer-userlist">
+                <!-- 加上添加按钮显示20个 初始展示20个 查看更多全部展示 -->
+                <template v-if="!showMoreLoading">
+                  <li
+                    v-for="(item, index) in visibleMembers"
+                    :key="item.userId || index"
+                    @click.stop="handleUserHeadClick($event, item)"
+                  >
+                    <div class="userHead">
+                      <CommonAvatarImage
+                        class="header"
+                        :style="{
+                          border: item.isDeputyGroupMaster
+                            ? '3px solid #07C160'
+                            : item.isGroupMaster
+                              ? '3px solid #EF872B'
+                              : '3px solid transparent',
+                        }"
+                        :url="item.userHeadUrl"
+                        :name="`user-${item.userId}`"
+                      />
+                      <div class="notActive" v-if="item.notActive == 1">
+                        {{ getI18nPath("notReg") }}
+                      </div>
+                    </div>
+                    <authBadge
+                      :nickname="item.userMarkName || item.userNick"
+                      :userId="item.userId"
+                      type="user"
+                      :border-radius="12"
+                    />
+                  </li>
+                </template>
+                <template v-else>
+                  <!-- 骨架屏显示 -->
+                  <li
+                    v-for="i in 14"
+                    :key="`skeleton-${i}`"
+                    class="skeleton-item"
+                  >
+                    <div class="skeleton-avatar"></div>
+                    <div class="skeleton-text"></div>
+                  </li>
+                </template>
+                <!-- isGroupMaster是否群主 -->
+                <!-- groupUserReport 是否需要审核 -->
+                <!-- thirdType 好友类型  0单聊   1群聊 -->
+                <!-- v-if="moredrawerObj.isGroupMaster || !moredrawerObj.groupUserReport || nowSession.thirdType === 0" -->
+                <li
+                  class="add"
+                  v-if="nowSession.thirdType == 0"
+                  @click="showCard($event, nowSession.thirdID)"
+                >
+                  <CommonAvatarImage
+                    class="header"
+                    :url="nowSession.sessionPic"
+                    :name="`user-${nowSession.thirdID}`"
+                    alt=""
+                  />
+                  <authBadge
+                    :nickname="nowSession.sessionName"
+                    :userId="
+                      nowSession.thirdType === 0 ? nowSession.thirdID : null
+                    "
+                    :groupId="
+                      nowSession.thirdType === 1 ? nowSession.thirdID : null
+                    "
+                    :type="nowSession.thirdType === 0 ? 'user' : 'group'"
+                    class="session-list-info-name"
+                  />
+                </li>
+                <li
+                  class="add"
+                  @click="addFriendClcik(nowSession.thirdType, 0)"
+                >
+                  <img
+                    src="../assets/images/icon_add.png"
+                    alt=""
+                    style="border: 1px dashed #b3b3b3"
+                  />
+                  <span>{{ getI18nPath("add") }}</span>
+                </li>
+                <!-- {{ filteredList }} -->
+                <li
+                  class="add"
+                  @click="addFriendClcik(nowSession.thirdType, 1)"
+                  v-if="
+                    moredrawerObj.isGroupMaster ||
+                    (filteredList &&
+                      filteredList.some(
+                        (item) =>
+                          item.isDeputyGroupMaster == 1 &&
+                          item.userId == chatStore.userInfo.id
+                      ))
+                  "
+                >
+                  <img
+                    src="../assets/images/sc@2x.png"
+                    alt=""
+                    style="border: none; width: 37px; height: 37px"
+                  />
+                  <span>{{ getI18nPath("deletePeople") }}</span>
+                </li>
+                <div
+                  v-if="typeShow && (filteredList?.length || 0) > visibleCount"
+                  class="viewMore"
+                  @click="increaseVisible"
+                >
+                  {{ getI18nPath("seeMore") }}
+                  <img
+                    src="../assets/images/icon_arrow.png"
+                    alt=""
+                    style="width: 12px; height: 12px; transform: rotate(90deg)"
+                  />
+                </div>
+              </ul>
+              <div class="moredrawer-top-box">
+                <!-- 群组名称部分 -->
+                <template v-if="!showMoreLoading">
+                  <div
+                    v-if="
+                      nowSession.thirdType === 1 && moredrawerObj.isGroupMaster
+                    "
+                    class="community-bind"
+                  >
+                    <p class="top-box-title">
+                        {{ getI18nPath("groupCommunity") }}
+                    </p>
+                    <div class="community-bind-row">
+                      <p class="community-bind-name" :class="{ 'no-bind-relation': !hasCommunityBound }">
+                        {{ communityDisplayName }}
+                        <el-tag round v-if="isCommunityPending">{{ getI18nPath("communityPending") }}</el-tag>
+                      </p>
+                      <el-link
+                        underline="never"
+                        class="community-bind-btn"
+                        :loading="communityActionLoading"
+                        @click="handleCommunityButtonClick"
+                        
+                      >
+                        {{ communityButtonText }}
+                      </el-link>
+                    </div>
+                  </div>
+                  <div
+                    v-if="nowSession.thirdType === 1"
+                    class="groupNameContainer"
+                  >
+                    <div class="top-box-title">
+                      {{ getI18nPath("groupName") }}
+                    </div>
+                    <div style="justify-content: flex-end">
+                      <div v-if="!inputMarkName" class="seesionName-container">
+                        <p class="seesionName">
+                          {{ nowSession.sessionName }}
+                        </p>
+                        <el-icon
+                          size="16"
+                          v-show="moredrawerObj.isGroupMaster"
+                          style="cursor: pointer; color: #7f7f7f"
+                          @click="toggleMarkNameInput"
+                          ><Edit
+                        /></el-icon>
+                      </div>
+                      <input
+                        v-else
+                        v-model="newGroupName"
+                        :placeholder="getI18nPath('inputRemark')"
+                        class="remark-input"
+                        style="width: 100%"
+                        size="small"
+                        ref="groupNameInputRef"
+                        @blur="handleBlur"
+                        @input="handleInput"
+                        @keyup.enter="handleEnter"
+                      />
+                    </div>
+                  </div>
+                </template>
+                <!-- 骨架屏显示 -->
+                <div
+                  v-if="showMoreLoading && nowSession.thirdType === 1"
+                  class="skeleton-box"
+                >
+                  <div class="skeleton-title"></div>
+                  <div class="skeleton-content"></div>
+                </div>
+                <!-- 群公告部分 -->
+                <template v-if="!showMoreLoading">
+                  <div
+                    v-if="nowSession.thirdType === 1"
+                    @click="announcementClick(1, {})"
+                  >
+                    <div style="overflow: hidden">
+                      <p class="top-box-title">
+                        {{ getI18nPath("groupAnnouncement") }}
+                      </p>
+                      <p
+                        class="top-box-content"
+                        v-if="moredrawerObj.groupNoticeLog&&!moredrawerObj.groupNoticeLog.noticeContent"
+                      >
+                        {{ getI18nPath("ownerNotSet") }}
+                      </p>
+                      <p class="top-box-content" v-else-if="moredrawerObj.groupNoticeLog">
+                        {{
+                          moredrawerObj.groupNoticeLog.noticeContent.replace(
+                            /\\n/g,
+                            "\n"
+                          )
+                        }}
+                      </p>
+                    </div>
+                    <img src="../assets/images/icon_arrow.png" alt="" />
+                  </div>
+                </template>
+                <!-- 群公告骨架屏 -->
+                <div
+                  v-if="showMoreLoading && nowSession.thirdType === 1"
+                  class="skeleton-box"
+                >
+                  <div>
+                    <div
+                      class="skeleton-title"
+                      style="margin-bottom: 8px"
+                    ></div>
+                    <div class="skeleton-content" style="width: 180px"></div>
+                  </div>
+                  <div class="skeleton-arrow"></div>
+                </div>
+                <div v-if="groupQrCodeVisible" @click="showGroupQrCode">
+                  <div>
+                    <p class="top-box-title">
+                      {{ getI18nPath("groupQrCode") }}
+                    </p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
+                </div>
+                <div v-if="groupNameCardVisible" @click="showgroupNameCard">
+                  <div>
+                    <p class="top-box-title">
+                      {{ getI18nPath("groupNameCard") }}
+                    </p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
+                </div>
+                <div v-if="groupManagementVisible" @click="showGroupManagement">
+                  <div>
+                    <p class="top-box-title">
+                      {{ getI18nPath("groupManagement") }}
+                    </p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
+                </div>
+                <!-- 举报 -->
+                <div @click="reportclcik">
+                  <div>
+                    <p class="top-box-title">{{ getI18nPath("report") }}</p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
+                </div>
+              </div>
+              <div class="moredrawer-top-box">
+                <div style="cursor:pointer" @click="openHistory">
+                  <div>
+                    <p class="top-box-title">{{ getI18nPath("searchChatHistory") }}</p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
+                </div>
+              </div>
+              <div class="moredrawer-top-box">
+                <div>
+                  <div>
+                    <p class="top-box-title">{{ getI18nPath("pinChat") }}</p>
+                  </div>
+                  <el-switch
+                    :model-value="nowSession.isTop == 1"
+                    @change="changeGroupUserSetting(1)"
+                  />
+                </div>
+                <div>
+                  <div>
+                    <p class="top-box-title">
+                      {{ getI18nPath("msgNoRemind") }}
+                    </p>
+                  </div>
+                  <el-switch
+                    :model-value="nowSession.disturbSetting == 1"
+                    @change="changeGroupUserSetting(2)"
+                  />
+                </div>
+              </div>
+            </div>
+            <p class="moredrawer-btn" @click="delSession">
+              {{ getI18nPath("deleteSession") }}
+            </p>
+            <!-- <p class="moredrawer-btn" @click="deleFriend">删除好友</p> -->
+            <p
+              class="moredrawer-btn"
+              v-if="nowSession.thirdType === 1 && !moredrawerObj.isGroupMaster"
+              @click="exitChat()"
+            >
+              {{ getI18nPath("exitGroup") }}
+            </p>
+            <p class="moredrawer-btn" @click="clearMsg()">
+              {{ getI18nPath("cleanMsgHistory") }}
+            </p>
+            </div>
+          
+          </template>
+          <template v-else>
+            <div
+              class="group-user-list-overlay"
+              @click.self="handleOverlayClick"
+            >
+              <div class="group-user-list-panel">
+                <GroupUserList
+                  :groupId="nowSession.thirdID"
+                  :visible="showGroupUserListDialog"
+                  @close="closeGroupUserList"
+                  @back="backToMoreDrawer"
+                />
+              </div>
+            </div>
+          </template>
+        </div>
+        <div class="moredrawer" v-else>
+          <div class="groupNameClass">
+            <div class="groupTitle">{{ getI18nPath("groupName") }}</div>
+            <div class="groupNameMsg">{{ nowSession.sessionName }}</div>
+          </div>
+          <div class="deleteGroup">
+            <p class="moredrawer-btn" @click="deleteGrounp">
+              {{ getI18nPath("deleteGroup") }}
+            </p>
+          </div>
+        </div>
+      </el-drawer>
     </template>
 
     <!-- 私聊点击加号 创建群聊 -->
