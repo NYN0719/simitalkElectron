@@ -55,7 +55,7 @@ export default {
       },
       pinMessage: {
         pinMsgTips: "置頂了一則訊息",
-        removePinMsgTips: "移除了一則訊息",
+        removePinMsgTips: "移除了一則置顶訊息",
       },
       index: {
         mainPage: "顯示主界面",

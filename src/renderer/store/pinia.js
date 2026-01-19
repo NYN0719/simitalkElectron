@@ -503,16 +503,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
         deletedMessageIdsByGroup.value.set(groupKey, new Set());
       }
       deletedMessageIdsByGroup.value.get(groupKey).add(String(clientMsgID));
-      const pinnedMatch = pinnedMessages.value.find(item => {
-        const messageId = String(item.messageId);
-        const pinId = String(item.pinId || '');
-        const targetId = String(clientMsgID);
-        return messageId === targetId || pinId === targetId;
-      });
-      if (pinnedMatch) {
-        removePinnedMessage(clientMsgID);
-        savePinnedToLocal(thirdID, pinnedMessages.value);
-      }
       chatList.value = chatList.value.filter(
         (item) => item.clientMsgID !== clientMsgID
       );

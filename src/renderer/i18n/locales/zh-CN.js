@@ -55,7 +55,7 @@ export default {
       },
       pinMessage: {
         pinMsgTips: "置顶了一条消息",
-        removePinMsgTips: "移除了一条消息",
+        removePinMsgTips: "移除了一条置顶消息",
       },
       index: {
         mainPage: "显示主界面",
@@ -828,7 +828,7 @@ export default {
           tiao:'条',
           remove:'移除',
           pinMsgTips:'置顶了一条消息',
-          removePinMsgTips:'移除了一条消息',
+          removePinMsgTips:'移除了一条置顶消息',
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
