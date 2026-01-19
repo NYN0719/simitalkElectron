@@ -42,7 +42,7 @@
           <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}{{ getI18nPath('unreadNum') }}]</span> 
           
           <template v-if="nowSession.thirdID !== item.thirdID && item.draft && !sessionCallIds.has(item.thirdID)">
-            {{ item.draft.content.replace(/<img[^>]*>/gi, `[${getI18nPath('image')}]`).replaceAll('<br>','') }}
+            {{ draftPreview }}
           </template>
           <template v-else>
             {{ translateSessionContent(props.allUtilsTransData,item) }}
@@ -77,6 +77,16 @@ const props = defineProps({
 });
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
+
+const draftPreview = computed(() => {
+  const raw = props.item?.draft?.content || '';
+  if (!raw) return '';
+  return raw
+    .replace(/<img[^>]*>/gi, `[${getI18nPath('image')}]`)
+    .replace(/<br\s*\/?>/gi, '')
+    .replace(/<[^>]+>/g, '')
+    .trim();
+});
 
 const seenKey = computed(() => `invite_seen_${props.item?.thirdID}`);
 
