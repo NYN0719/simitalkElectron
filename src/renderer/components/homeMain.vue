@@ -1744,16 +1744,24 @@ const getGroupInfoWithUserList = async () => {
       const resUser = res.content.groupInfo.userList.find(
         (item) => item.userId === userInfo.id
       );
+      console.log('[pin-permission] group info user:', {
+        groupId: nowSession.value.thirdID,
+        userId: userInfo.id,
+        isGroupMaster: resUser?.isGroupMaster,
+        isDeputyGroupMaster: resUser?.isDeputyGroupMaster,
+        revokePermissions: resUser?.revokePermissions,
+      });
       // 保存权限标志（1 表示真）
       isGroupMasterRef.value = resUser?.isGroupMaster == 1;
       isDeputyGroupMasterRef.value = resUser?.isDeputyGroupMaster == 1;
-      chatStore.setHasRevokePermission(!!resUser.revokePermissions);
+      const hasPinPermission = isGroupMasterRef.value || isDeputyGroupMasterRef.value;
+      chatStore.setHasRevokePermission(hasPinPermission);
       try {
         const sessionListMap = (await getUserState("sessionListMap")) || {};
         const thirdID = nowSession.value.thirdID;
         sessionListMap[thirdID] = {
           ...(sessionListMap[thirdID] || {}),
-          hasRevokePermission: !!resUser.revokePermissions
+          hasRevokePermission: hasPinPermission
         };
         await setUserState("sessionListMap", sessionListMap);
       } catch (_) {}
@@ -1801,8 +1809,14 @@ watch(
       try {
         const sessionListMap = (await getUserState("sessionListMap")) || {};
         const cachedPermission = sessionListMap[newVal]?.hasRevokePermission;
-        if (typeof cachedPermission === "boolean") {
-          chatStore.setHasRevokePermission(cachedPermission);
+        console.log('[pin-permission] cache on switch:', {
+          thirdID: newVal,
+          cachedPermission,
+          nowThirdType: nowSession.value?.thirdType,
+        });
+        // 弱网时避免使用过期的 true 权限，先隐藏，等待 sessionGG 刷新
+        if (cachedPermission === false) {
+          chatStore.setHasRevokePermission(false);
         } else {
           chatStore.setHasRevokePermission(false);
         }
@@ -1811,6 +1825,10 @@ watch(
       }
       getGroupLogFromLocal();
       getGroupInfoWithUserList();
+      console.log('[pin-permission] sessionGG start:', {
+        thirdID: newVal,
+        thirdType: nowSession.value?.thirdType,
+      });
       sessionGG(newVal);
       
       // 会话切换时清空待发送的文件队列，防止文件发送到错误的会话
