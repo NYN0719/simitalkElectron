@@ -1780,6 +1780,8 @@ onActivated(() => {
               margin-bottom: 6px;
               white-space: normal;
               line-height: 1.5;
+              word-break: break-all;
+              overflow-wrap: anywhere;
             }
           }
           .friend-info-title {
