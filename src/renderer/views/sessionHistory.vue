@@ -401,16 +401,22 @@ onMounted(async () => {
 
     ipcRenderer.on("search-result", (e, data) => {
         // console.log('common-list',data)
+        data.forEach(item=>{
+            item.showName = getUserName(item.senderID);
+        })
         resultList.value = resultList.value.concat(data);
     });
 
     ipcRenderer.on("group-user-list", (e, data) => {
-        // console.log('group-user-list',data)
+        console.log('group-user-list',data)
         groupUserList.value = data;
     })
 
     ipcRenderer.on("active-days", (e, data) => {
         // console.log('active-days',data)
+        data.forEach(item=>{
+            item.showName = getUserName(item.senderID);
+        })
         activeDates.value = data;
     })
 
@@ -428,7 +434,7 @@ onMounted(async () => {
     })
 
     ipcRenderer.on("history-files", (e, data) => {
-        console.log('files',data)
+        // console.log('files',data)
         files.value = data || [];
     })
 
@@ -444,6 +450,9 @@ onMounted(async () => {
         const oldScrollTop = scrollContainer?.scrollTop || 0;
 
         let isScrollToTop = dateList.value.length === 0;
+        data.forEach(item=>{
+            item.showName = getUserName(item.senderID);
+        })
         if(data.type === "before"){
             dateList.value = [...data.rows, ...dateList.value] || [];
         }else{
@@ -1017,7 +1026,8 @@ async function getFileUrl(data){
 }
 
 function getUserName(userId){
-    return groupUserList.value.find(item => item.userId === userId)?.userNick;
+    const user = groupUserList.value.find(item => item.userId === userId)
+    return user.userMarkName || user?.userNick;
 }
 
 function openLink(url){

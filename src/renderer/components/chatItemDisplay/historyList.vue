@@ -20,7 +20,7 @@
         <CommonAvatar :url="item.avatar" :name="`user-${item.senderID}`" class="avatar" />
         <div class="content">
             <div class="userNick">
-                <span v-if="item.senderID !== userInfo.id">{{ item.senderUserMarkName || item.senderUserNick }}</span>
+                <span v-if="item.senderID !== userInfo.id">{{ item.showName || item.senderUserMarkName || item.senderUserNick }}</span>
                 <span v-else>{{ userInfo.userNick }}</span>
             </div>
             <div class="message">
