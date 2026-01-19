@@ -58,9 +58,15 @@ const systemNoticeConfig = computed(() => {
 
 const msgContent = computed(() => {
     try {
-        const content = typeof props.msg.msgContent === 'string' 
+        let content;
+        if(!props.msg.msgContent){
+            content = JSON.parse(props.msg.simiOfficialContent)
+        }else{
+            const content = typeof props.msg.msgContent === 'string' 
             ? JSON.parse(props.msg.msgContent) 
             : props.msg.msgContent;
+        }
+        
         return {
             images: content?.images || [],
             videoCover: content?.videoCover || '',
