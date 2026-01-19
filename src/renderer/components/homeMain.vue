@@ -213,11 +213,16 @@ const sessionGG = async (nowSession) => {
           chatStore.setChatAutoTranslate(
             groupInfo.content.groupInfo.autoTranslate
           );
-          groupDetail.value.groupType = true;
-          apiController
-            .request("getGroupNotice", reData)
-            .then(async (getGroupNotice) => {
-              if (getGroupNotice?.content) {
+          // 如果不是当前群成员 接口也返回群信息 但是设置为不可操作
+          // notThisGroup 为true时 是不在该群
+          if(groupDetail.value.notThisGroup){
+              groupDetail.value.groupType = false;
+          }else{
+              groupDetail.value.groupType = true;
+               apiController
+               .request("getGroupNotice", reData)
+               .then(async (getGroupNotice) => {
+                if (getGroupNotice?.content) {
                 groupLog.value = getGroupNotice.content?.data;
                 const sessionListMap =
                   (await getUserState("sessionListMap")) || {};
@@ -233,6 +238,7 @@ const sessionGG = async (nowSession) => {
                 console.error("sessionGG getGroupNotice error", error);
               }
             });
+          }
         } else {
           groupDetail.value.groupType = false;
           groupLog.value = [];
@@ -538,9 +544,13 @@ const showMore = async () => {
         moredrawerObj.value.isDeputyGroupMaster =
           currentGroupUserList.find((user) => user.userId === userInfo.id)
             ?.isDeputyGroupMaster == 1;
-
-        groupDetails.value = false;
-        showMoreLoading.value = false;
+        // groupDetails.value = false;
+        // showMoreLoading.value = false;
+        if(moredrawerObj.value.notThisGroup){
+          groupDetails.value = true;
+        }else{
+          groupDetails.value = false;
+        }
         api.downloadAvatar(
           `group-${nowSession.value.thirdID}`,
           groupInfoCentent?.groupHeadUrl
@@ -1620,7 +1630,6 @@ const refreshGroupNotice = async () => {
         userId: userInfo.id,
         groupId: nowSession.value.thirdID,
       };
-
       const getGroupNotice = await useAsyncData("getGroupNotice", reData);
       if (getGroupNotice?.content) {
         groupLog.value = getGroupNotice.content?.data || [];
@@ -1653,6 +1662,7 @@ const getGroupInfoWithUserList = async () => {
       groupId: nowSession.value.thirdID,
       userId: userInfo.id,
     });
+    console.log("获取群信息结果:", res);
     if (res && res.resultCode == 200) {
       groupInfoWithUserList.value = res.content.groupInfo;
       chatStore.setNowGroup(res.content.groupInfo);
@@ -2176,7 +2186,6 @@ const removePinnedMessage = async (event, item) => {
                 </div>
               </template>
             </el-tooltip>
-            
           </div>
           </div>
         </div>
