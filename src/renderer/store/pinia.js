@@ -1173,6 +1173,18 @@ export const useChatStore = defineStore("SimiTalk", () => {
     if (pinId) revokedSet.add(String(pinId));
   };
 
+  const restorePinnedMessage = (groupId, messageId, pinId) => {
+    const groupKey = String(groupId || '');
+    if (!groupKey) return;
+    const revokedSet = revokedPinnedMessageIdsByGroup.value.get(groupKey);
+    if (!revokedSet) return;
+    if (messageId) revokedSet.delete(String(messageId));
+    if (pinId) revokedSet.delete(String(pinId));
+    if (revokedSet.size === 0) {
+      revokedPinnedMessageIdsByGroup.value.delete(groupKey);
+    }
+  };
+
   const isMessageDeleted = (groupId, messageId) => {
     const groupKey = String(groupId || '');
     if (!groupKey || !messageId) return false;
@@ -1306,8 +1318,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
     getIsFriendFn,
     // 置顶消息相关
     refreshPinnedMessages,
+    savePinnedToLocal,
     addPinTipMessage,
     markPinnedRemoved,
+    restorePinnedMessage,
     isMessageDeleted,
     removePinnedMessage,
   };
