@@ -414,9 +414,6 @@ onMounted(async () => {
 
     ipcRenderer.on("active-days", (e, data) => {
         // console.log('active-days',data)
-        data.forEach(item=>{
-            item.showName = getUserName(item.senderID);
-        })
         activeDates.value = data;
     })
 
@@ -490,6 +487,9 @@ onMounted(async () => {
 
     ipcRenderer.on("history-user", (e, data) => {
         // console.log('user',data)   
+        data.forEach(item=>{
+            item.showName = getUserName(item.senderID);
+        })
         userData.value = data || [];
     })
 
