@@ -45,6 +45,7 @@
                     v-if="tab.key === 'date'" 
                     ref="calendarPopoverRef"
                     trigger="click"
+                    :placement="thirdType !== 1 ? 'bottom-start' : 'bottom'"
                     :width="290"
                     :visible="calendarVisible"
                 >
@@ -336,6 +337,7 @@ const memberSearchText = ref('');
 const contextMenuVisible = ref(false);
 const contextMenuPosition = reactive({ x: 0, y: 0 });
 const contextMenuItem = ref(null);
+let currentVisibleNode = null
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -398,12 +400,12 @@ onMounted(async () => {
     });
 
     ipcRenderer.on("search-result", (e, data) => {
-        console.log('common-list',data)
+        // console.log('common-list',data)
         resultList.value = resultList.value.concat(data);
     });
 
     ipcRenderer.on("group-user-list", (e, data) => {
-        console.log('group-user-list',data)
+        // console.log('group-user-list',data)
         groupUserList.value = data;
     })
 
@@ -437,7 +439,11 @@ onMounted(async () => {
 
     ipcRenderer.on("history-day", (e, data) => {
         // console.log('dates',data)
-        let isScrollToTop = dateList.length === 0;
+        const scrollContainer = customScrollContainerRef.value?.getScrollContainer();
+        const oldScrollHeight = scrollContainer?.scrollHeight || 0;
+        const oldScrollTop = scrollContainer?.scrollTop || 0;
+
+        let isScrollToTop = dateList.value.length === 0;
         if(data.type === "before"){
             dateList.value = [...data.rows, ...dateList.value] || [];
         }else{
@@ -446,9 +452,15 @@ onMounted(async () => {
         
         nextTick(()=>{
             addDateObserver();
-            if (isScrollToTop) {
+            if (data.type === "before" && !isScrollToTop && scrollContainer) {
+                const newScrollHeight = scrollContainer.scrollHeight;
+                const newScrollTop = newScrollHeight - oldScrollHeight + oldScrollTop;
+                customScrollContainerRef.value?.scrollTo(newScrollTop, 'auto');
+            } else if (isScrollToTop) {
                 customScrollContainerRef.value?.scrollTo(100);
             }
+            // console.log(currentVisibleNode)
+            
         })
     })
 
@@ -670,11 +682,11 @@ function highlightText(text) {
     return text.replace(regex, '<span class="highlight">$1</span>');
 }
 
-let current = null
+
 const observer = new IntersectionObserver((entries) => {
     const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-    if (visible[0] && visible[0].target !== current) {
-        current = visible[0].target
+    if (visible[0] && visible[0].target !== currentVisibleNode) {
+        currentVisibleNode = visible[0].target
         const time = visible[0].target.id;
         if(time){
             displayDate.value = dayjs(Number(time)).format("YYYY年MM月DD日");
@@ -851,8 +863,14 @@ function locateToChat(item) {
 }
 
 function showContextMenu(event, item) {
+    // 日期列表不需要右键菜单，直接返回
+    if (selectedType.value?.key === 'date') return;
+
     contextMenuItem.value = item;
-    contextMenuPosition.x = event.clientX;
+    // 避免菜单超出左侧或右侧边界
+    const menuWidth = 180;
+    const maxX = Math.max(0, window.innerWidth - menuWidth);
+    contextMenuPosition.x = Math.min(Math.max(event.clientX, 0), maxX);
     contextMenuPosition.y = event.clientY;
     contextMenuVisible.value = true;
 }
