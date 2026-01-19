@@ -1380,7 +1380,7 @@ async function resumeFileDownload(item) {
             font-size: 14px;
             color: #3D8AF5;
             cursor: pointer;
-            padding: 6px 12px;
+            
             position: relative;
             transition: color 0.2s;
             
@@ -1393,6 +1393,8 @@ async function resumeFileDownload(item) {
                 color: #3988FF;
                 font-weight: 500;
             }
+
+            &>span{padding: 6px 12px; display: inline-block;}
         }
     }
     
