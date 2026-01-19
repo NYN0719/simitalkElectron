@@ -540,7 +540,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
           clearTimeout(pinnedRefreshTimeout);
         }
         pinnedRefreshTimeout = setTimeout(async () => {
-          if (String(nowSession.value?.thirdID) !== targetGroupId) return;
           try {
             const result = await useAsyncData('checkGroupPinMsg', {
               groupId: item.thirdID
@@ -560,7 +559,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
               await savePinnedToLocal(targetGroupId, []);
             }
           } catch (error) {
-            console.error('查询群聊置顶消息失败:', error);
+            console.error('刷新置顶消息列表失败:', error);
             // 保留本地缓存，避免切换闪烁
           }
         }, PIN_MESSAGE_SWITCH_DELAY);
@@ -1104,13 +1103,21 @@ export const useChatStore = defineStore("SimiTalk", () => {
    */
   const refreshPinnedMessages = async (groupId) => {
     try {
+      console.log('[pin][switch] refreshPinnedMessages start:', { groupId });
       const result = await useAsyncData('checkGroupPinMsg', { groupId });
       
       if (isSuccessCode(result?.resultCode) && result?.content?.list) {
         const revokedSet = revokedPinnedMessageIdsByGroup.value.get(String(groupId)) || new Set();
-        pinnedMessages.value = filterByRevokedSet(result.content.list, revokedSet);
+        const filtered = filterByRevokedSet(result.content.list, revokedSet);
+        pinnedMessages.value = filtered;
+        console.log('[pin][switch] refreshPinnedMessages applied:', {
+          groupId,
+          resultLength: result.content.list.length,
+          filteredLength: filtered.length,
+        });
       } else {
         pinnedMessages.value = [];
+        console.log('[pin][switch] refreshPinnedMessages empty:', { groupId });
       }
     } catch (error) {
       console.error('刷新置顶消息列表失败:', error);
