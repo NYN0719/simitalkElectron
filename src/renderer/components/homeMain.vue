@@ -2056,13 +2056,14 @@ const removePinnedMessage = async (event, item) => {
                   nowSession.thirdType === 1 ? nowSession.thirdID : null
                 "
                 :type="nowSession.thirdType === 0 ? 'user' : 'group'"
-                :afterText="
-                  nowSession.thirdType === 1 &&
-                  nowGroup?.groupCurrenPersonNum > 0 &&
-                  groupDetail?.groupType
-                    ? `(${nowGroup.groupCurrenPersonNum})`
-                    : null
-                "
+                :afterText="(() => {
+                  if (nowSession.thirdType !== 1) return null;
+                  const groupKey = String(nowSession.thirdID || '');
+                  const keyMatched = String(nowGroup?.groupId || nowGroup?.groupID || nowGroup?.id || '') === groupKey;
+                  if (!keyMatched) return null;
+                  const count = Number(nowGroup?.groupCurrenPersonNum ?? groupDetail?.groupCurrenPersonNum ?? 0);
+                  return count > 0 ? `(${count})` : null;
+                })()"
                 :showAuthText="true"
               />
             </p>
