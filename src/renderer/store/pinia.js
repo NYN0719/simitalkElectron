@@ -601,6 +601,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
     lastSelectedThirdID.value = null;
     multiSelect.value = false;
     multiSelectMessages.value = [];
+    pinnedMessages.value = [];
+    revokedPinnedMessageIdsByGroup.value = new Map();
+    deletedMessageIdsByGroup.value = new Map();
     // 清空新消息sessionID列表
     clearNewMessageSessionIds();
     // 通知主进程清空托盘状态

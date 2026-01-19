@@ -840,9 +840,6 @@ export default {
           remove:'Remove',
           pinMsgTips:'You pinned a message',
           removePinMsgTips:'You removed a pinned message',
-          youPinTips:'You pinned a message',
-          youRemovePinTips:'You removed a pinned message',
-
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -1296,6 +1293,8 @@ export default {
           managerRevoke:
             "This message has been revoked by the group administrator",
           messageNotExist: "This message does not exist",
+          youPinTips:'You pinned a message',
+          youRemovePinTips:'You removed a pinned message',
         },
       },
       views: {
