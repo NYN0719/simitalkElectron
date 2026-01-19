@@ -45,6 +45,7 @@
                     v-if="tab.key === 'date'" 
                     ref="calendarPopoverRef"
                     trigger="click"
+                    :placement="thirdType !== 1 ? 'bottom-start' : 'bottom'"
                     :width="290"
                     :visible="calendarVisible"
                 >
@@ -437,7 +438,7 @@ onMounted(async () => {
 
     ipcRenderer.on("history-day", (e, data) => {
         // console.log('dates',data)
-        let isScrollToTop = dateList.length === 0;
+        let isScrollToTop = dateList.value.length === 0;
         if(data.type === "before"){
             dateList.value = [...data.rows, ...dateList.value] || [];
         }else{
