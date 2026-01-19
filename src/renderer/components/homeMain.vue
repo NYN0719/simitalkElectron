@@ -2111,7 +2111,7 @@ const removePinnedMessage = async (event, item) => {
               marginBottom:
                 groupLog?.length > 0 && nowSession.thirdType === 1
                   ? '10px'
-                  : '0px',
+                  : '10px',
             }"
           >
             <div class="main-box-top-title-system-config" v-if="nowSession.thirdID === 'system'" @click="showSystemNoticeInfo">
