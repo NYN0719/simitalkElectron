@@ -3371,6 +3371,7 @@ const removePinnedMessage = async (event, item) => {
       // flex: 1;
       min-width: 0;
       /* 允许文本占据剩余空间且可收缩，避免遮挡操作按钮 */
+      padding: 1px 0px;
     }
 
     .noticeMsg {
