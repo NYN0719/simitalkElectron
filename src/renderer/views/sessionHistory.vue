@@ -212,7 +212,7 @@
                                                 class="control-icon"
                                             />
                                             
-                                            <!-- <el-icon v-if="videoDownloadLoading[mediaItem.clientMsgID] && getVideoProgress(mediaItem) > 0" class="control-icon loading-icon"><Loading /></el-icon> -->
+                                            <el-icon v-if="videoDownloadLoading[mediaItem.clientMsgID] && getVideoProgress(mediaItem) > 0" class="control-icon loading-icon"><Loading /></el-icon>
                                         </div>
                                     </div>
                                     <el-icon v-else class="loading-spin"><Loading /></el-icon>
