@@ -303,7 +303,7 @@ import { ElMessage } from "element-plus";
 const emptyImage = new URL('@/assets/images/emptyImg.png', import.meta.url).href;
 const emptyVideo = new URL('@/assets/images/emptyVideo.png', import.meta.url).href;
 
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath, $t } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 
 const customScrollContainerRef = ref(null);
@@ -448,6 +448,21 @@ onMounted(async () => {
             dateList.value = [...data.rows, ...dateList.value] || [];
         }else{
             dateList.value = [...dateList.value, ...data.rows] || [];
+        }
+
+        if(isScrollToTop && dateList.value.length<10){
+            // 获取当前选中日期在 activeDates 中的索引
+            const day = dayjs(selectedDate.value).format('YYYY-MM-DD');
+            const index = activeDates.value.findIndex(item => item === day);
+            // 如果已经是最后一天，则不再查询
+            if(index !== -1 && index < activeDates.value.length - 1){
+                const nextDay = activeDates.value[index + 1];
+                getDateList({
+                    start: dayjs(nextDay).startOf('day').valueOf(),
+                    end: dayjs(nextDay).endOf('day').valueOf(),
+                    type: 'after'
+                });
+            }
         }
         
         nextTick(()=>{
