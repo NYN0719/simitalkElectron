@@ -2869,7 +2869,7 @@ const removePinnedMessage = async (event, item) => {
           font-weight: 500;
           font-size: calc(var(--global-font-size) * 1.125);
           color: #000;
-          max-width: calc(100% - 65px);
+          max-width: calc(100% - 150px);
           display: inline-block;
           cursor: pointer;
 
