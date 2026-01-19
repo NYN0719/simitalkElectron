@@ -447,7 +447,7 @@ onMounted(async () => {
         const oldScrollTop = scrollContainer?.scrollTop || 0;
 
         let isScrollToTop = dateList.value.length === 0;
-        data.forEach(item=>{
+        data.rows.forEach(item=>{
             item.showName = getUserName(item.senderID);
         })
         if(data.type === "before"){
@@ -1027,7 +1027,7 @@ async function getFileUrl(data){
 
 function getUserName(userId){
     const user = groupUserList.value.find(item => item.userId === userId)
-    return user.userMarkName || user?.userNick;
+    return user?.userMarkName || user?.userNick;
 }
 
 function openLink(url){
