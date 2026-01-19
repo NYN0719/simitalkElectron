@@ -466,23 +466,41 @@ async function handlePinMessage(item) {
   // pinType: 2 = 移除置顶 或 已读置顶
   //   - 已读操作：服务端只给操作者自己推送 pinType: 2，不给其他成员推送
   //   - 移除置顶：服务端给所有成员推送 pinType: 2
+  // pinType: 3 = 撤回状态的置顶消息被移除（不显示任何提示）
   // 判断：如果是自己收到 pinType: 2，不显示提示（可能是已读操作）
   //       如果是别人收到 pinType: 2，显示提示（是移除置顶操作）
+  
+  // pinType: 3 直接返回，只刷新置顶列表，不显示任何提示
+  if (pinType === 3) {
+    return;
+  }
+  
+  // 检查被置顶/移除的消息是否已被撤回
+  let targetMsg = await ChatManager.getChatDataByClientOrServerMsgID(messageId, String(groupId));
+  if (!targetMsg?.clientMsgID && pinId) {
+    targetMsg = await ChatManager.getChatDataByClientOrServerMsgID(String(pinId), String(groupId));
+  }
+  
   let skipTip = false;
-  if (pinType === 2) {
-    let targetMsg = await ChatManager.getChatDataByClientOrServerMsgID(messageId, String(groupId));
-    if (!targetMsg?.clientMsgID && pinId) {
-      targetMsg = await ChatManager.getChatDataByClientOrServerMsgID(String(pinId), String(groupId));
-    }
-    if (targetMsg?.msgType === MESSAGETYPE.REVOKE || targetMsg?.msgType === MESSAGETYPE.REVOKE_MANAGER) {
-      skipTip = true;
-    }
+  // 如果消息已被撤回，跳过提示（无论是 pinType: 1 还是 pinType: 2）
+  if (targetMsg?.msgType === MESSAGETYPE.REVOKE || targetMsg?.msgType === MESSAGETYPE.REVOKE_MANAGER) {
+    skipTip = true;
   }
 
   const shouldInsertTip = item.sendUserId !== userInfo?.id && !skipTip;
   if (!shouldInsertTip) return;
 
   const insertTip = async (actionPinType) => {
+    // 再次检查消息是否已被撤回（防止延迟插入时消息已被撤回）
+    let checkMsg = await ChatManager.getChatDataByClientOrServerMsgID(messageId, String(groupId));
+    if (!checkMsg?.clientMsgID && pinId) {
+      checkMsg = await ChatManager.getChatDataByClientOrServerMsgID(String(pinId), String(groupId));
+    }
+    if (checkMsg?.msgType === MESSAGETYPE.REVOKE || checkMsg?.msgType === MESSAGETYPE.REVOKE_MANAGER) {
+      // 消息已被撤回，跳过插入提示
+      return;
+    }
+    
     const groupUsers = await GroupUserManager.getGroupAllUsersByGroupId(item.groupId);
     let operator = groupUsers?.find(u => u.userId === item.sendUserId);
     let operatorName = operator?.userMarkName || operator?.userNick;
