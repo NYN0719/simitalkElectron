@@ -622,7 +622,7 @@ ipcMain.handle("resume-common-download", async (event, { downloadId }) => {
         status: "downloading",
         isVideo: params.isVideo
       });
-      await downloader.continue();
+      downloader.continue();
       return { success: true };
     } else {
       console.log("继续下载失败：下载实例不存在", downloadId);
