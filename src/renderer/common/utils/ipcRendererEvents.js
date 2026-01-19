@@ -35,6 +35,9 @@ ipcRenderer.on('pin-message-update', async (event, data) => {
                 pinId: data.pinId || ''  // 添加 pinId
             };
 
+            // 清理已移除标记，避免刷新时过滤掉新置顶
+            chatStore.restorePinnedMessage?.(data.groupId, data.messageId, data.pinId);
+
             const matchesPinnedItem = (item) => {
                 const messageId = String(item.messageId);
                 const pinId = String(item.pinId || '');

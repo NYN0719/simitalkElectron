@@ -115,9 +115,29 @@ const formatPinnedMessageDisplay = (item) => {
   return content;
 };
 
+const prefetchPinnedUserNames = (list) => {
+  if (!Array.isArray(list) || list.length === 0) return;
+  list.forEach((item) => {
+    if (!item || item._userName || !item.targetUserId) return;
+    getPinnedMessageUserName(item.targetUserId).then((userName) => {
+      if (userName) {
+        item._userName = userName;
+      }
+    });
+  });
+};
+
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
 const groupNameInputRef = ref(null);
+
+watch(
+  () => chatStore.pinnedMessages,
+  (list) => {
+    prefetchPinnedUserNames(list);
+  },
+  { deep: true, immediate: true }
+);
 
 //窗口可拖动
 const isDragging = ref(false);
@@ -1721,6 +1741,19 @@ watch(nowSession, (newVal, oldVal) => {
     groupDetail.value.groupType = true;
   }
 });
+
+watch(
+  () => chatStore.checkSessionStatusId,
+  (sessionId) => {
+    if (
+      sessionId &&
+      nowSession.value?.thirdType === 1 &&
+      String(nowSession.value?.thirdID) === String(sessionId)
+    ) {
+      sessionGG(nowSession.value);
+    }
+  }
+);
 watch(
   () => nowSession.value.thirdID,
   async (newVal, oldVal) => {
