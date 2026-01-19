@@ -1741,6 +1741,19 @@ watch(nowSession, (newVal, oldVal) => {
     groupDetail.value.groupType = true;
   }
 });
+
+watch(
+  () => chatStore.checkSessionStatusId,
+  (sessionId) => {
+    if (
+      sessionId &&
+      nowSession.value?.thirdType === 1 &&
+      String(nowSession.value?.thirdID) === String(sessionId)
+    ) {
+      sessionGG(nowSession.value);
+    }
+  }
+);
 watch(
   () => nowSession.value.thirdID,
   async (newVal, oldVal) => {
