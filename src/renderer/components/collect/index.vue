@@ -127,6 +127,12 @@
                 :ref="el => setCollectionItemRef(el, item.id)"
                 :item="item"
               />
+              <!-- 系统转发 -->
+              <SystemForwardItem
+                v-else-if="item.fileType === '14'"
+                :ref="el => setCollectionItemRef(el, item.id)"
+                :item="item"
+              />
               <div v-else-if="oldCompatibleType.includes(item.fileType)">
                 <OldCompatibleType :item="item"  
                 :ref="el => setCollectionItemRef(el, item.id)"/>
@@ -180,7 +186,7 @@
 <script setup>
 import { ref, computed, onMounted, nextTick, provide } from 'vue'
 import { useCollection } from '@/composables/useCollection'
-import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem, OldCompatibleType } from './MessageTypes'
+import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem, OldCompatibleType, SystemForwardItem } from './MessageTypes'
 import CollectionContextMenu from './CollectionContextMenu.vue'
 import CollectMultiBar from './collectMultiBar.vue'
 import SearchResult from './SearchResult.vue'
@@ -277,7 +283,8 @@ const categoryList = ref([
   { type: '6', label: getI18nPath('img'), icon: img },
   { type: 'message', label: getI18nPath('message'), icon: message },
   { type: '7', label: getI18nPath('file'), icon: file },
-  { type: '13', label: getI18nPath('audio'), icon: audio }
+  { type: '13', label: getI18nPath('audio'), icon: audio },
+  { type: '14', label: getI18nPath('systemForward'), icon: link }
 ])
 
 // 获取当前分类标签

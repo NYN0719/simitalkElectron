@@ -1120,6 +1120,7 @@ export default {
             syncing: "Содержимое синхронизируется",
             openFailed: "Не удалось открыть",
             maxSelectCount: "Превышено максимальное количество 99 элементов",
+            systemForward: "Официальное"
           },
           collectCard: {
             unknownUser: "Неизвестный пользователь",

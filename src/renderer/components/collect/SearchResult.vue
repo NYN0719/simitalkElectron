@@ -79,6 +79,12 @@
             :ref="el => setSearchItemRef(el, item.id)"
             :item="item"
           />
+          <!-- 系统转发 -->
+          <SystemForwardItem
+            v-else-if="item.fileType === '14'"
+            :ref="el => setSearchItemRef(el, item.id)"
+            :item="item"
+          />
           <!-- 其他类型，使用文件组件 -->
           <FileItem
             v-else
@@ -95,7 +101,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, provide } from 'vue'
 import { ElEmpty } from 'element-plus'
-import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem } from './MessageTypes'
+import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem, SystemForwardItem } from './MessageTypes'
 import { formatDay } from '@/common/utils/time'
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);

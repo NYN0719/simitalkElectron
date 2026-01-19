@@ -5,6 +5,7 @@ export { default as LinkItem } from './LinkItem.vue'
 export { default as ChatItem } from './ChatItem.vue'
 export { default as VoiceItem } from './voiceItem.vue'
 export { default as OldCompatibleType } from './oldCompatibleType.vue'
+export { default as SystemForwardItem } from './SystemForwardItem.vue'
 export const DOWNLOAD_STATUS = {
     SILENCE: 'silence',
     PENDING: 'pending',
