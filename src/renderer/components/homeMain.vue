@@ -3439,7 +3439,8 @@ const removePinnedMessage = async (event, item) => {
   .sumNotice {
     display: flex;
     margin-left: auto;
-    padding: 0 20px;
+    padding: 0px 25px 0px 10px;
+    
   }
 
   .tipItem {
