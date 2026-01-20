@@ -1981,17 +1981,29 @@ const locateMsg = async (itemOrId) => {
     const pinnedMsg = chatStore.pinnedMessages.find(item => 
       String(item.messageId) === String(msgId) || String(item.pinId) === String(msgId)
     );
-    if (pinnedMsg) {
-      chatStore.markPinnedRemoved(thirdID, pinnedMsg.messageId, pinnedMsg.pinId);
-    }
-    
-    // 不使用 await，让 API 调用在后台执行
-    useAsyncData('readPinMsg', {
-      groupId: thirdID,
-      messageId: msgId
-    }).catch(error => {
+    try {
+      const res = await useAsyncData('readPinMsg', {
+        groupId: thirdID,
+        messageId: msgId
+      });
+      if (res?.resultCode === 200 || res?.resultCode === '200') {
+        if (pinnedMsg) {
+          chatStore.markPinnedRemoved(thirdID, pinnedMsg.messageId, pinnedMsg.pinId);
+          const removeIndex = chatStore.pinnedMessages.findIndex(item => {
+            const messageId = String(item.messageId);
+            const pinIdStr = String(item.pinId || '');
+            const targetMsgId = String(pinnedMsg.messageId);
+            const targetPinId = String(pinnedMsg.pinId || '');
+            return messageId === targetMsgId || messageId === targetPinId || pinIdStr === targetMsgId || pinIdStr === targetPinId;
+          });
+          if (removeIndex !== -1) {
+            chatStore.pinnedMessages.splice(removeIndex, 1);
+          }
+        }
+      }
+    } catch (error) {
       console.error('标记置顶消息已读失败:', error);
-    });
+    }
   }
 };
 
