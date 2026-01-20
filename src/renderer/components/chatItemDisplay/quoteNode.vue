@@ -1,11 +1,11 @@
 <template>
   <div class="quote-node-display">
-    {{ msgContent.text }}
+    <pre v-html="formattedText"></pre>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
 const props = defineProps({
   chatItem: {
@@ -16,10 +16,23 @@ const props = defineProps({
 
 const msgContent = ref(JSON.parse(props.chatItem.msgContent));
 
+const formattedText = computed(() => {
+  return (msgContent.value.text || '')
+    .replace(/\*\\n/g, "<br>")
+    .replace(/<br\s*\/?>/gi, "<br>");
+});
+
 </script>
 
 <style scoped lang="less">
 .quote-node-display {
+  line-height: 20px;
+  
+  pre {
+    white-space: pre-wrap;
+    margin: 0;
+  }
+
   .quote-content {
     padding: 8px 12px;
     background-color: #f5f5f5;
