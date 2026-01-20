@@ -541,8 +541,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
         const result = await useAsyncData('checkGroupPinMsg', {
           groupId
         });
-        console.log('获取置顶消息列表结果:', result);
-        
         // 更新置顶消息列表
         // 注意：resultCode 可能是字符串 "200" 或数字 200
         if ((result?.resultCode === 200 || result?.resultCode === '200') && result?.content?.list) {
