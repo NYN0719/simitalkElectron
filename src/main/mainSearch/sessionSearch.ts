@@ -357,6 +357,17 @@ function checkMsgContent(chatItem, keyword) {
             if (!msgContent.contentPreview.includes(keyword)) {
                 return false;
             }
+        } else if (chatItem.msgType === 71) {
+            let simiOfficialContent = msgContent.simiOfficialContent;
+            if(simiOfficialContent){
+                simiOfficialContent = JSON.parse(simiOfficialContent);
+                if(!simiOfficialContent.title.includes(keyword)){
+                    return false;
+                }
+            }
+            if (!msgContent.title.includes(keyword)) {
+                return false;
+            }
         }
         return true;
     } catch (e) {
