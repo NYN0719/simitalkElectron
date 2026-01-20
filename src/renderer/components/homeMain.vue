@@ -2301,8 +2301,7 @@ const removePinnedMessage = async (event, item) => {
                     {{ item.groupNotice.replace(/\\n/g, "\n") }}</span
                   >
                   <span class="sumNotice"
-                    >{{ getI18nPath("all") }} {{ groupLog.length }}
-                    {{ getI18nPath("number") }}</span
+                    >{{ getI18nPath("all") }}{{ groupLog.length }}{{ getI18nPath("number") }}</span
                   >
                 </div>
               </div>
