@@ -1893,11 +1893,25 @@ onMounted(() => {
   // 先移除可能存在的旧监听器，避免重复注册
   ipcRenderer.removeAllListeners("community-selected", communitySelectedHandler);
   ipcRenderer.on("community-selected", communitySelectedHandler);
+  // 当主窗口失去焦点时，自动关闭 moredrawer
+  const onWindowBlur = () => {
+    try {
+      if (moredrawer && moredrawer.value) {
+        moredrawer.value = false;
+      }
+    } catch (e) {
+      console.error('onWindowBlur error', e);
+    }
+  };
+  window.addEventListener('blur', onWindowBlur);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
   ipcRenderer.removeAllListeners("community-selected", communitySelectedHandler);
+  try {
+    window.removeEventListener('blur', onWindowBlur);
+  } catch (e) {}
 });
 
 const handleCreateGroup = () => {
