@@ -19,9 +19,10 @@ async function setSession(item, length, forceAdd) {
   // 复制item对象，避免直接修改传入的对象
   const newItem = Object.assign({}, item)
   let addLength = length || length === 0 ? length : 1
-  if (newItem.messageType === MESSAGETYPE.PIN_MESSAGE && addLength > 1) {
-    addLength = 1;
-  }
+  // 移除置顶消息未读数限制，允许批量未读消息正确计数
+  // if (newItem.messageType === MESSAGETYPE.PIN_MESSAGE && addLength > 1) {
+  //   addLength = 1;
+  // }
   let isAddUnreadNum = true;
   // 根据新建项目类型获取相应的ID
   const thirdID = newItem.groupId || newItem.clientTableId

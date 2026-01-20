@@ -28,6 +28,7 @@ import { getState } from "../ele-store";
 import { createGroupTables } from "../ipcMain/ipcMainEvents.js"
 import { notifyRendererSession } from "./session";
 import SystemNotification from "../utils/notification.js";
+import { handleReadCallback } from '../socket/readCallback';
 import { handleSystemNoticeMessage } from "../ipcMain/ipcMainSystemNotice.js";
 import { genMsgData } from './msgDataFactory'
 import { getI18nMainPath } from "../utils/i18n";
@@ -394,6 +395,14 @@ async function handlePinMessage(item) {
   const { messageBody, groupId, sendUserId } = item;
   const { pinType, messageId, msgContent, targetUserId, pinId, msgTime, msgType } = messageBody;
   
+  // 发送回执给服务端，确认收到置顶消息
+  const reData = {
+    objectType: 3,
+    chartType: item.chartType,
+    messageId: messageBody.messageId,
+  };
+  handleReadCallback(reData);
+  
   // pinType=1 时不再插入消息，避免时序问题导致重复
   // 消息会在正常的消息流中插入，定位时再检查是否需要补插
   
@@ -622,7 +631,47 @@ async function identifyMessageType(item, isHistory) {
       break;
     case MESSAGETYPE.PIN_MESSAGE:
       // 置顶消息
-      await handlePinMessage(item);
+      if (!isHistory) {
+        // 实时推送的置顶通知，调用 handlePinMessage 插入提示
+        await handlePinMessage(item);
+      } else {
+        // 离线登录时的历史消息，messageType=33 的消息本身就是提示消息
+        // 需要根据 pinType 生成正确的 msgContent 并插入数据库
+        const { messageBody, groupId, sendUserId } = item;
+        const { pinType } = messageBody;
+        
+        // 获取操作者名称
+        const groupUsers = await GroupUserManager.getGroupAllUsersByGroupId(groupId);
+        let operator = groupUsers?.find(u => u.userId === sendUserId);
+        let operatorName = operator?.userMarkName || operator?.userNick;
+        if (!operatorName) {
+          const { userInfo } = getState();
+          const res = await useAsyncData("groupGroupInfo", {
+            userId: userInfo?.id,
+            groupId: groupId,
+          }).catch(() => null);
+          const userList = res?.content?.groupInfo?.userList || [];
+          operator = userList.find(u => u.userId === sendUserId);
+          operatorName = operator?.userMarkName || operator?.userNick || operator?.userName;
+        }
+        
+        // 根据 pinType 生成 msgContent
+        const msgContent = pinType === 1
+          ? `${operatorName}${getI18nMainPath("pinMessage.pinMsgTips")}`
+          : `${operatorName}${getI18nMainPath("pinMessage.removePinMsgTips")}`;
+        
+        // 生成消息数据并插入数据库
+        const msgData = Object.assign(await genMsgData(item), {
+          msgContent: msgContent
+        });
+        
+        await ChatManager.insertChatData(msgData);
+        await pushDataChat({ 
+          thirdID: groupId, 
+          thirdType: 1, 
+          msgData 
+        });
+      }
       break;
 
     case MESSAGETYPE.SYSTEM_FORWARD:
