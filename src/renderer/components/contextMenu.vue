@@ -1064,8 +1064,8 @@ const canCollect = computed(() => {
         >
           {{ getI18nPath('forward') }}
         </li>
-        <li @click="pinMessage" v-if="nowSession.thirdType === 1 && chatStore.hasRevokePermission">
-          {{ isPinnedMessage ? '移除置顶' : '置顶' }}
+        <li @click="pinMessage" v-if="nowSession.thirdType === 1 && chatStore.hasRevokePermission && !chatItemObj.isQuoteMessage">
+          {{ isPinnedMessage ? getI18nPath('removeStick') : getI18nPath('stick') }}
         </li>
         <!-- 多选 -->
         <li @click="multiSelect" v-if="showMultiSelect">{{ getI18nPath('multiSelect') }}</li>

@@ -541,6 +541,8 @@ export default {
           collect: "Collect",
           collectSuccess: "Collected successfully",
           collectFailed: "Collection failed",
+          stick:'Stick',
+          removeStick:'Remove Stick'
         },
         createChatList: {
           //Create conversation & group chat add/remove

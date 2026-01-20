@@ -543,6 +543,8 @@ export default {
           collect: "收藏",
           collectSuccess: "收藏成功",
           collectFailed: "收藏失敗",
+          stick:'置頂',
+          removeStick:'取消置頂'
         },
         createChatList: {
           //創建會話&群組聊天添加刪除
