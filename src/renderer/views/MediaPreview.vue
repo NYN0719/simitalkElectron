@@ -35,6 +35,14 @@
         <div class="nav-item" :data-title="getI18nPath('save')"><el-icon @click="saveMedia"><Download /></el-icon></div>
         <el-button type="primary" plain class="view-big-image" size="small"  v-if="showBigImage" @click="downLoadBigImage">{{getI18nPath('viewBigImage')}}</el-button>
       </div>
+      <!-- 更多 -->
+      <div class="toolbar-right" :style="{ paddingRight: isMac ? '20px' : '100px' }">
+        <MediaPreviewMore 
+          :moduleName="moduleName"
+          :currentMedia="currentMedia"
+          :source="source"
+          ></MediaPreviewMore>
+      </div>
     </div>
     <div class="media-container-wrapper">
       <div
@@ -142,6 +150,7 @@ import {
   Back,
   Right,
   Menu,
+  MoreFilled
 } from "@element-plus/icons-vue";
 import { createMessage } from "@/common/plugins/globalMessage";
 import videojs from "video.js";
@@ -151,6 +160,7 @@ import VirtualGrid from "@/components/VirtualGrid.vue";
 import { PREVIEW_SOURCE , PREVIEW_MODULE } from "@/constants/index";
 import { encodeFileUrl } from "@/common/utils";
 import bigWindow from "@/assets/bigWindow.png";
+import MediaPreviewMore from "@/components/mediaPreview/more.vue";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
 const mediaUrl = ref("");
@@ -336,7 +346,6 @@ const rotateRight = () => {
 };
 
 const scaleToOriginal = () => {
-  console.log('22222scaleToOriginal called')
   const imgElement = document.querySelector('.preview-image');
   if (!imgElement) return;
   
