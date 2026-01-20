@@ -125,6 +125,7 @@ export default {
         groupAdmin: "管理員",
         ungrouped: "未分組",
         searchPlaceholder: "搜索",
+        loading: "載入中...",
       },
     },
     renderer: {

@@ -125,6 +125,7 @@ export default {
         groupAdmin: "Администратор",
         ungrouped: "Без группы",
         searchPlaceholder: "Поиск",
+        loading: "Загрузка...",
       },
     },
     renderer: {

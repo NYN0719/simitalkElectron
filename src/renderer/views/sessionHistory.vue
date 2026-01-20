@@ -137,6 +137,10 @@
             <div id="historyList">
             <div v-if="!selectedType" ref="commonList">
                 <HistoryList v-if="resultList.length > 0" :data="resultList" />
+                <div v-else-if="isLoading" class="loading-container">
+                    <el-icon class="loading-icon"><Loading /></el-icon>
+                    <span class="loading-text">{{ $t('message.main.sessionHistory.loading') || '加载中...' }}</span>
+                </div>
                 <el-empty v-else :description="$t('message.main.sessionHistory.noData')" />
             </div>
             
@@ -187,6 +191,10 @@
                         </div>
                     </div>
                 </template>
+                <div v-else-if="isLoading" class="loading-container">
+                    <el-icon class="loading-icon"><Loading /></el-icon>
+                    <span class="loading-text">{{ $t('message.main.sessionHistory.loading') || '加载中...' }}</span>
+                </div>
                 <el-empty v-else :description="$t('message.main.sessionHistory.noFile')" />
             </div>
             <div v-else-if="selectedType.key === 'media'" class="media-container">
@@ -248,6 +256,10 @@
                         </div>
                     </div>
                 </template>
+                <div v-else-if="isLoading" class="loading-container">
+                    <el-icon class="loading-icon"><Loading /></el-icon>
+                    <span class="loading-text">{{ $t('message.main.sessionHistory.loading') || '加载中...' }}</span>
+                </div>
                 <el-empty v-else :description="$t('message.main.sessionHistory.noMediaAndVideo')" />
             </div>
 
@@ -269,15 +281,27 @@
                         </div>
                     </div>
                 </template>
+                <div v-else-if="isLoading" class="loading-container">
+                    <el-icon class="loading-icon"><Loading /></el-icon>
+                    <span class="loading-text">{{ $t('message.main.sessionHistory.loading') || '加载中...' }}</span>
+                </div>
                 <el-empty v-else :description="$t('message.main.sessionHistory.noLink')" />
             </div>
             <div v-else-if="selectedType.key === 'date'" class="dateListContain">
                 <div class="dateDisplay" v-if="selectedType.key === 'date'">日期: {{ displayDate }}</div>
                 <HistoryList v-if="dateList.length > 0" :data="dateList" />
+                <div v-else-if="isLoading" class="loading-container">
+                    <el-icon class="loading-icon"><Loading /></el-icon>
+                    <span class="loading-text">{{ $t('message.main.sessionHistory.loading') || '加载中...' }}</span>
+                </div>
                 <el-empty v-else :description="$t('message.main.sessionHistory.noData')" />
             </div>
             <div v-else-if="selectedType.key === 'member'">
                 <HistoryList v-if="userData.length > 0" :data="userData" />
+                <div v-else-if="isLoading" class="loading-container">
+                    <el-icon class="loading-icon"><Loading /></el-icon>
+                    <span class="loading-text">{{ $t('message.main.sessionHistory.loading') || '加载中...' }}</span>
+                </div>
                 <el-empty v-else :description="$t('message.main.sessionHistory.noData')" />
             </div>
             </div>
@@ -355,6 +379,8 @@ const contextMenuItem = ref(null);
 const currentStickyGroup = ref('');
 const userListScrollerRef = ref(null);
 let currentVisibleNode = null
+const isLoading = ref(false);
+let loadingStartTime = 0;
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -423,6 +449,7 @@ onMounted(async () => {
             item.userHeadUrl = getUserHeadUrl(item.senderID);
         })
         resultList.value = resultList.value.concat(data);
+        stopLoading();
     });
 
     ipcRenderer.on("group-user-list", (e, data) => {
@@ -446,16 +473,19 @@ onMounted(async () => {
             return { ...group, items: processedItems };
         }));
         medias.value = processedData;
+        stopLoading();
     })
 
     ipcRenderer.on("history-files", (e, data) => {
         // console.log('files',data)
         files.value = data || [];
+        stopLoading();
     })
 
     ipcRenderer.on("history-links", (e, data) => {
         // console.log('links',data)
         links.value = data || [];
+        stopLoading();
     })
 
     ipcRenderer.on("history-day", (e, data) => {
@@ -502,6 +532,7 @@ onMounted(async () => {
             // console.log(currentVisibleNode)
             
         })
+        stopLoading();
     })
 
     ipcRenderer.on("history-user", (e, data) => {
@@ -511,6 +542,7 @@ onMounted(async () => {
             item.userHeadUrl = getUserHeadUrl(item.senderID);
         })
         userData.value = data || [];
+        stopLoading();
     })
 
     getGroupUserList();
@@ -804,7 +836,29 @@ function handleBottom(){
     console.log("bottom")
 }
 
+// 开启loading
+function startLoading() {
+    isLoading.value = true;
+    loadingStartTime = Date.now();
+}
+
+// 关闭loading（确保最少显示1秒）
+function stopLoading() {
+    const elapsed = Date.now() - loadingStartTime;
+    const minDuration = 1000; // 最少1秒
+    const remaining = minDuration - elapsed;
+    
+    if (remaining > 0) {
+        setTimeout(() => {
+            isLoading.value = false;
+        }, remaining);
+    } else {
+        isLoading.value = false;
+    }
+}
+
 function getCommonList(){
+    startLoading();
     ipcRenderer.send("sessionHistory", {
         method: "getSearchResult",
         data:{
@@ -1001,6 +1055,7 @@ function handleDateClick(dateInfo) {
 }
 
 function getDateList({start,end,type}){
+    startLoading();
     ipcRenderer.send("sessionHistory", {
         method: "getDateList",
         data:{
@@ -1036,6 +1091,7 @@ function getActiveDays(){
 }
 
 function getImages(){
+    startLoading();
     ipcRenderer.send("sessionHistory", {
         method: "getImages",
         data:{
@@ -1045,6 +1101,7 @@ function getImages(){
 }
 
 function getFiles(){
+    startLoading();
     ipcRenderer.send("sessionHistory", {
         method: "getFiles",
         data:{
@@ -1054,6 +1111,7 @@ function getFiles(){
 }
 
 function getLinks(){
+    startLoading();
     ipcRenderer.send("sessionHistory", {
         method: "getLinks",
         data:{
@@ -1069,6 +1127,7 @@ function getUserData(user){
     memberPopoverVisible.value = false;
     selectedType.value = tabs.find(item=> item.key === 'member');
     selectedUserId.value = user.userId;
+    startLoading();
     ipcRenderer.send("sessionHistory", {
         method: "getUserData",
         data:{
@@ -2158,6 +2217,27 @@ async function resumeVideoDownload(item) {
         &:hover {
             background-color: #f5f5f5;
         }
+    }
+}
+
+// Loading 容器样式（与el-empty位置一致）
+.loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 0;
+    
+    .loading-icon {
+        font-size: 32px;
+        color: #3988FF;
+        animation: loading-rotate 1s linear infinite;
+    }
+    
+    .loading-text {
+        margin-top: 12px;
+        font-size: 14px;
+        color: #909399;
     }
 }
 </style>

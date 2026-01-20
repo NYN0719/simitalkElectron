@@ -125,6 +125,7 @@ export default {
         groupAdmin: "Admin",
         ungrouped: "Ungrouped",
         searchPlaceholder: "Search",
+        loading: "Loading...",
       },
     },
     renderer: {
