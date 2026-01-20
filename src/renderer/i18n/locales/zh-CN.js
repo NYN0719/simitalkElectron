@@ -125,6 +125,7 @@ export default {
         groupAdmin: "管理员",
         ungrouped: "未分组",
         searchPlaceholder: "搜索",
+        loading: "加载中...",
       },
     },
     renderer: {
@@ -534,6 +535,8 @@ export default {
           collect: "收藏",
           collectSuccess: "收藏成功",
           collectFailed: "收藏失败",
+          stick:'置顶',
+          removeStick:'取消置顶'
         },
         createChatList: {
           //创建会话&群聊添加删除

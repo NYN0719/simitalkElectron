@@ -125,6 +125,7 @@ export default {
         groupAdmin: "Admin",
         ungrouped: "Ungrouped",
         searchPlaceholder: "Search",
+        loading: "Loading...",
       },
     },
     renderer: {
@@ -540,6 +541,8 @@ export default {
           collect: "Collect",
           collectSuccess: "Collected successfully",
           collectFailed: "Collection failed",
+          stick:'Stick',
+          removeStick:'Remove Stick'
         },
         createChatList: {
           //Create conversation & group chat add/remove

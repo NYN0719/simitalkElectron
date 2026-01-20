@@ -96,7 +96,9 @@ const ensureGroupUserCache = async (groupId) => {
     .then((groupUsers) => {
       const map = new Map();
       (groupUsers || []).forEach((u) => {
-        map.set(String(u.userId), u.userMarkName || u.userNick || "");
+        // 回退到 userMarkName -> userNick -> userId，避免存入空字符串
+        const nameFallback = u.userMarkName || u.userNick || String(u.userId || "");
+        map.set(String(u.userId), nameFallback);
       });
       pinnedUserCache.value.set(groupKey, map);
       return map;
@@ -121,7 +123,9 @@ const getPinnedMessageUserName = async (targetUserId, groupId = nowSession.value
   if (cached !== undefined) return cached || "";
 
   const cache = await ensureGroupUserCache(groupId);
-  return cache?.get(String(targetUserId)) || "";
+  // 若缓存存在但值为空，回退显示为 userId，避免空字符串
+  const found = cache?.get(String(targetUserId));
+  return found != null && found !== "" ? found : String(targetUserId);
 };
 
 // 格式化置顶消息显示（包含用户名）
@@ -130,7 +134,7 @@ const formatPinnedMessageDisplay = (item) => {
 
   const content = formatPinnedMessageContent(item.messageContent);
   const groupId = nowSession.value?.thirdID;
-
+  
   // 如果已有缓存，直接返回
   const cachedName = item._userName || getCachedPinnedUserName(groupId, item?.targetUserId);
   if (cachedName) {
