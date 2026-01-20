@@ -17,7 +17,7 @@
         :chatItem="item" 
     />
     <div v-else class="chatItem" :id="item.clientMsgID">
-        <CommonAvatar :url="item.avatar" :name="`user-${item.senderID}`" class="avatar" />
+        <CommonAvatar :url="item.userHeadUrl" :name="`user-${item.senderID}`" class="avatar" />
         <div class="content">
             <div class="userNick">
                 <span v-if="item.senderID !== userInfo.id">{{ item.showName || item.senderUserMarkName || item.senderUserNick }}</span>

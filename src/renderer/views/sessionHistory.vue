@@ -400,9 +400,10 @@ onMounted(async () => {
     });
 
     ipcRenderer.on("search-result", (e, data) => {
-        // console.log('common-list',data)
+        console.log('common-list',data)
         data.forEach(item=>{
             item.showName = getUserName(item.senderID);
+            item.userHeadUrl = getUserHeadUrl(item.senderID);
         })
         resultList.value = resultList.value.concat(data);
     });
@@ -449,6 +450,7 @@ onMounted(async () => {
         let isScrollToTop = dateList.value.length === 0;
         data.rows.forEach(item=>{
             item.showName = getUserName(item.senderID);
+            item.userHeadUrl = getUserHeadUrl(item.senderID);
         })
         if(data.type === "before"){
             dateList.value = [...data.rows, ...dateList.value] || [];
@@ -489,6 +491,7 @@ onMounted(async () => {
         // console.log('user',data)   
         data.forEach(item=>{
             item.showName = getUserName(item.senderID);
+            item.userHeadUrl = getUserHeadUrl(item.senderID);
         })
         userData.value = data || [];
     })
@@ -1028,6 +1031,11 @@ async function getFileUrl(data){
 function getUserName(userId){
     const user = groupUserList.value.find(item => item.userId === userId)
     return user?.userMarkName || user?.userNick;
+}
+
+function getUserHeadUrl(userId){
+    const user = groupUserList.value.find(item => item.userId === userId)
+    return user?.userHeadUrl;
 }
 
 function openLink(url){
