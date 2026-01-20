@@ -34,6 +34,7 @@
     "build:mac:dev:global": "npm run build:dev:global && electron-builder --mac -c electron-builder-global.dev.yml",
     "build:linux:dev:global": "npm run build:dev:global && electron-builder --linux -c electron-builder-global.dev.yml",
     "build:mac:global": "npm run build:global && electron-builder --mac -c electron-builder-global.yml",
+    "build:mac:global:noSign": "npm run build:global && electron-builder --mac -c electron-builder-global.noSign.yml",
     "build:win:global": "npm run build:global && electron-builder --win -c electron-builder-global.yml",
     "build:linux:global": "npm run build:global && electron-builder --linux -c electron-builder-global.yml",
     "build:mac:dev:global:noSign": "npm run build:dev:global && electron-builder --mac -c electron-builder-global.dev.noSign.yml",
