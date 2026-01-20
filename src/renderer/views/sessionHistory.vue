@@ -691,11 +691,11 @@ const filteredGroupedUserList = computed(() => {
                 const userNick = (user.userNick || '').toLowerCase();
                 const userName = (user.userName || '').toLowerCase();
                 const userMarkName = (user.userMarkName || '').toLowerCase();
-                return nickName.includes(searchKeyword) ||
+                return userMarkName.includes(searchKeyword) ||
+                       nickName.includes(searchKeyword) ||
                        markName.includes(searchKeyword) ||
                        userNick.includes(searchKeyword) ||
-                       userName.includes(searchKeyword) ||
-                       userMarkName.includes(searchKeyword);
+                       userName.includes(searchKeyword) 
             })
         }))
         .filter(group => group.groups.length > 0);
