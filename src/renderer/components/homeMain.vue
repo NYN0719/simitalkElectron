@@ -1981,32 +1981,33 @@ const locateMsg = async (itemOrId) => {
   // 定位后，调用已读置顶消息接口（异步执行，不阻塞定位）
   // 只有普通群成员点击置顶消息时才调用已读接口
   if (thirdType === 1 && thirdID && !chatStore.hasRevokePermission) {
-    // 立即标记为已移除，防止切换回来时 API 返回旧数据导致消息重新出现
     const pinnedMsg = chatStore.pinnedMessages.find(item => 
       String(item.messageId) === String(msgId) || String(item.pinId) === String(msgId)
     );
-    try {
-      const res = await useAsyncData('readPinMsg', {
-        groupId: thirdID,
-        messageId: msgId
-      });
-      if (res?.resultCode === 200 || res?.resultCode === '200') {
-        if (pinnedMsg) {
+    
+    if (pinnedMsg) {
+      try {
+        const res = await useAsyncData('readPinMsg', {
+          groupId: thirdID,
+          messageId: msgId
+        });
+        
+        if (res?.resultCode === 200 || res?.resultCode === '200') {
+          // 标记为已移除
           chatStore.markPinnedRemoved(thirdID, pinnedMsg.messageId, pinnedMsg.pinId);
-          const removeIndex = chatStore.pinnedMessages.findIndex(item => {
-            const messageId = String(item.messageId);
-            const pinIdStr = String(item.pinId || '');
-            const targetMsgId = String(pinnedMsg.messageId);
-            const targetPinId = String(pinnedMsg.pinId || '');
-            return messageId === targetMsgId || messageId === targetPinId || pinIdStr === targetMsgId || pinIdStr === targetPinId;
-          });
+          
+          // 从数组中移除：使用严格匹配，只匹配同一条消息
+          const removeIndex = chatStore.pinnedMessages.findIndex(item => 
+            item === pinnedMsg
+          );
+          
           if (removeIndex !== -1) {
             chatStore.pinnedMessages.splice(removeIndex, 1);
           }
         }
+      } catch (error) {
+        console.error('标记置顶消息已读失败:', error);
       }
-    } catch (error) {
-      console.error('标记置顶消息已读失败:', error);
     }
   }
 };
