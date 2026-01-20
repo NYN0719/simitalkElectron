@@ -2019,6 +2019,10 @@ async function resumeVideoDownload(item) {
     }
 }
 
+::-webkit-scrollbar{
+    width: 5px;
+    z-index: 100;
+}
 .userList{
     position: relative;
     max-height: calc(100vh - 200px); overflow: hidden;
@@ -2033,6 +2037,8 @@ async function resumeVideoDownload(item) {
         :deep(.vue-recycle-scroller__item-wrapper) {
             overflow: visible;
             margin-top: -20px;
+
+            
         }
     }
     .member-search-input-container{
@@ -2054,7 +2060,7 @@ async function resumeVideoDownload(item) {
         position: absolute;
         top: 40px;
         left: 0;
-        right: 0;
+        right: 10px;
         color: #9d9d9d;
         font-size: 16px;
         height: 50px;
