@@ -149,9 +149,9 @@ export function createTrayHoverWindow() {
         hideTrayHoverWindow();
     });
 
-    trayHoverWindow.on("ready-to-show", () => {
-        notifyTrayRender('tray-hover-window-session-list', sessionList);
-    });
+    // trayHoverWindow.on("ready-to-show", () => {
+    //     notifyTrayRender('tray-hover-window-session-list', sessionList);
+    // });
 
     trayHoverWindow.on("show", () => {
         notifyTrayRender('tray-hover-window-session-list', sessionList);
