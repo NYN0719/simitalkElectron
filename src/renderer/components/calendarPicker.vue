@@ -267,10 +267,6 @@ const handleDateClick = (date) => {
                 color: #333;
                 font-weight: 500;
                 cursor: pointer;
-                
-                &:hover {
-                    background-color: #555;
-                }
             }
             
             &.today {
