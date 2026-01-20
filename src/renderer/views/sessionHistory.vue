@@ -631,7 +631,7 @@ watch([resultList,files,medias,links,userData,dateList], (newVal, oldVal) => {
         nextTick(() => {
             setTimeout(() => {
                 searchAndHighlight(searchText.value,document.getElementById("historyList"),(node)=>{
-                    return node.classList.contains("date") || node.classList.contains("msgTime") || node.classList.contains("dateDisplay")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
+                    return node.classList.contains("userNick") || node.classList.contains("date") || node.classList.contains("msgTime") || node.classList.contains("dateDisplay")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
                 });
             }, 200);
             
