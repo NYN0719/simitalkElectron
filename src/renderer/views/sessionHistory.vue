@@ -82,19 +82,26 @@
                             </template>
                         </el-input>
                         </div>
-                        <div class="group-item" v-for="group in filteredGroupedUserList" :key="group.groupType">
-                            <div class="groupType">
-                                {{ group.groupType }}
+                        <RecycleScroller
+                            class="virtual-user-list"
+                            :items="flattenedUserList"
+                            :item-size="50"
+                            key-field="id"
+                            :buffer="200"
+                            v-slot="{ item }"
+                        >
+                            <div v-if="item.type === 'group'" class="groupType">
+                                {{ item.groupType }}
                             </div>
-                            <div class="user-item" v-for="user in group.groups" @click="getUserData(user)">
-                                <CommonAvatar :url="user.userHeadUrl" :name="`user-${user.userId}`" class="avatar" />
+                            <div v-else class="user-item" @click="getUserData(item)">
+                                <CommonAvatar :url="item.userHeadUrl" :name="`user-${item.userId}`" class="avatar" />
                                 <div>
                                 <div class="userNick" v-if="memberPopoverVisible">
-                                        <span v-if="memberSearchText" v-html="highlightText(user.userMarkName || user.markName || user.nickName || user.userNick)"></span>
+                                        <span v-if="memberSearchText" v-html="highlightText(item.userMarkName || item.markName || item.nickName || item.userNick)"></span>
                                         <authBadge 
                                             v-else
-                                            :nickname="user.userMarkName || user.markName || user.nickName || user.userNick"
-                                            :user-id="user.userId"
+                                            :nickname="item.userMarkName || item.markName || item.nickName || item.userNick"
+                                            :user-id="item.userId"
                                             type="user"
                                             :border-radius="4"
                                             custom-padding="1px 2px"
@@ -102,11 +109,10 @@
                                             class="chat-item-auth-badge"
                                         />
                                     </div>
-                                    <div>ID:<span v-if="memberSearchText" v-html="highlightText(user.userName)"></span><template v-else>{{ user.userName }}</template></div>
+                                    <div>ID:<span v-if="memberSearchText" v-html="highlightText(item.userName)"></span><template v-else>{{ item.userName }}</template></div>
                                 </div>
                             </div>
-                            
-                        </div>
+                        </RecycleScroller>
                     </div>
                 </el-popover>
                 <span v-else>{{ tab.label }}</span>
@@ -300,6 +306,7 @@ import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
 import { getUserInfo } from "@/store";
 import HistoryList from "../components/chatItemDisplay/historyList.vue";
 import { searchAndHighlight, debounce } from "@/common/utils";
+import { RecycleScroller } from "vue-virtual-scroller";
 import { ElMessage } from "element-plus";
 
 const emptyImage = new URL('@/assets/images/emptyImg.png', import.meta.url).href;
@@ -704,6 +711,30 @@ const filteredGroupedUserList = computed(() => {
             })
         }))
         .filter(group => group.groups.length > 0);
+});
+
+// 将分组用户列表扁平化，用于虚拟滚动
+const flattenedUserList = computed(() => {
+    const result = [];
+    filteredGroupedUserList.value.forEach((group, groupIndex) => {
+        // 添加分组标题
+        result.push({
+            id: `group-${groupIndex}-${group.groupType}`,
+            type: 'group',
+            groupType: group.groupType,
+            size: 35
+        });
+        // 添加该分组下的用户
+        group.groups.forEach(user => {
+            result.push({
+                ...user,
+                id: `user-${user.userId}`,
+                type: 'user',
+                size: 50
+            });
+        });
+    });
+    return result;
 });
 
 function highlightText(text) {
@@ -1954,8 +1985,20 @@ async function resumeVideoDownload(item) {
 }
 
 .userList{
-    max-height: calc(100vh - 200px); overflow: auto;
+    max-height: calc(100vh - 200px); overflow: hidden;
     padding: 5px; box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    .virtual-user-list {
+        flex: 1;
+        height: 300px;
+        max-height: calc(100vh - 280px);
+        overflow-y: auto;
+        :deep(.vue-recycle-scroller__item-wrapper) {
+            overflow: visible;
+            margin-top: -20px;
+        }
+    }
     .member-search-input-container{
         background: #FFF;
         padding: 5px 0;
@@ -1974,17 +2017,20 @@ async function resumeVideoDownload(item) {
     .groupType{
         color: #9d9d9d;
         font-size: 16px;
-        padding-bottom: 5px;
-        margin-bottom: 10px;
+        height: 50px;
+        line-height: 40px;
+        padding-top: 10px;
         border-bottom: 1px solid #f5f5f5;
+        box-sizing: border-box;
     }
     .user-item{
         display: flex;
         align-items: center;
-        margin-bottom: 12px;
+        height: 50px;
         gap: 10px;
         cursor: pointer;
         width: 100%;
+        box-sizing: border-box;
         .userNick{
             max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
