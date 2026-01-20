@@ -46,7 +46,7 @@
                     ref="calendarPopoverRef"
                     trigger="click"
                     :placement="thirdType !== 1 ? 'bottom-start' : 'bottom'"
-                    :width="290"
+                    :width="240"
                     :visible="calendarVisible"
                 >
                     <template #reference>
@@ -60,7 +60,7 @@
                 <el-popover 
                     v-else-if="tab.key === 'member'" 
                     trigger="click"
-                    :width="200"
+                    :width="250"
                     placement="bottom-end"
                     :visible="memberPopoverVisible"
                     @update:visible="memberPopoverVisible = $event"
@@ -69,7 +69,8 @@
                         <span @click.prevent.stop="calendarVisible=false">{{ tab.label }}</span>
                     </template>
                     <div class="userList">
-                        <el-input
+                        <div class="member-search-input-container">
+                            <el-input
                             v-model.trim="memberSearchText"
                             class="member-search-input"
                             :placeholder="$t('message.main.sessionHistory.memberSearchPlaceholder')"
@@ -80,6 +81,7 @@
                                 <el-icon class="search-icon"><Search /></el-icon>
                             </template>
                         </el-input>
+                        </div>
                         <div class="group-item" v-for="group in filteredGroupedUserList" :key="group.groupType">
                             <div class="groupType">
                                 {{ group.groupType }}
@@ -1953,12 +1955,18 @@ async function resumeVideoDownload(item) {
 
 .userList{
     max-height: calc(100vh - 200px); overflow: auto;
-    .member-search-input{
-        margin-bottom: 12px;
+    padding: 5px; box-sizing: border-box;
+    .member-search-input-container{
+        background: #FFF;
+        padding: 5px 0;
         position: sticky;
-        top: 0;
-        background: #fff;
+        top: -5px;
         z-index: 1;
+    }
+    .member-search-input{
+        height: 30px;
+        margin-bottom: 5px;
+        background: #fff;
         .search-icon{
             color: #969696;
         }
@@ -1966,7 +1974,9 @@ async function resumeVideoDownload(item) {
     .groupType{
         color: #9d9d9d;
         font-size: 16px;
-        margin-bottom: 5px;
+        padding-bottom: 5px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #f5f5f5;
     }
     .user-item{
         display: flex;
@@ -1976,10 +1986,10 @@ async function resumeVideoDownload(item) {
         cursor: pointer;
         width: 100%;
         .userNick{
-            max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
         :deep{
-            .auth-container{max-width: 120px;}
+            .auth-container{max-width: 150px;}
         }
         .highlight{
             background-color: #3988ff;
