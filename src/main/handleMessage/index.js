@@ -515,7 +515,7 @@ async function handlePinMessage(item) {
       operatorName = operator?.userMarkName || operator?.userNick || operator?.userName;
     }
     const tipMessage = {
-      clientMsgID: `pin_tip_${Date.now()}_${item.sendUserId}`,
+      clientMsgID: `pin_tip_${Date.now()}_${item.sendUserId}_${Math.random().toString(36).slice(2,8)}`,
       msgType: 33, // PIN_MESSAGE 类型
       msgContent: actionPinType === 1
         ? `${operatorName}${getI18nMainPath("pinMessage.pinMsgTips")}`
@@ -527,6 +527,17 @@ async function handlePinMessage(item) {
       chatType: 1,
       senderID: item.sendUserId,
     };
+
+    // 避免重复插入：先检查数据库中是否已有相同 clientMsgID 的记录
+    try {
+      const existingTip = await ChatManager.getChatDataByClientOrServerMsgID(tipMessage.clientMsgID, String(item.groupId));
+      if (existingTip && existingTip.clientMsgID) {
+        return;
+      }
+    } catch (e) {
+      // 如果检查接口异常，仍然继续插入以不阻断逻辑
+      console.error('检查重复 tipMessage 失败', e);
+    }
 
     await ChatManager.insertChatData(tipMessage);
     await setSession({
