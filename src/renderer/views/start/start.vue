@@ -1071,11 +1071,14 @@ input[type="number"] {
   cursor: pointer;
 }
 .frozenFooter{
+  width: 50%;
+   margin: 0 auto;
   margin-top: 20px;
   text-align: center;
   color: #3d8af5;
   cursor: pointer;
   padding-bottom: 20px;
   font-size: 18px;
+ 
 }
 </style>
