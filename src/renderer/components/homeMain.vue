@@ -96,7 +96,9 @@ const ensureGroupUserCache = async (groupId) => {
     .then((groupUsers) => {
       const map = new Map();
       (groupUsers || []).forEach((u) => {
-        map.set(String(u.userId), u.userMarkName || u.userNick || "");
+        // 回退到 userMarkName -> userNick -> userId，避免存入空字符串
+        const nameFallback = u.userMarkName || u.userNick || String(u.userId || "");
+        map.set(String(u.userId), nameFallback);
       });
       pinnedUserCache.value.set(groupKey, map);
       return map;
@@ -121,7 +123,9 @@ const getPinnedMessageUserName = async (targetUserId, groupId = nowSession.value
   if (cached !== undefined) return cached || "";
 
   const cache = await ensureGroupUserCache(groupId);
-  return cache?.get(String(targetUserId)) || "";
+  // 若缓存存在但值为空，回退显示为 userId，避免空字符串
+  const found = cache?.get(String(targetUserId));
+  return found != null && found !== "" ? found : String(targetUserId);
 };
 
 // 格式化置顶消息显示（包含用户名）
@@ -130,7 +134,7 @@ const formatPinnedMessageDisplay = (item) => {
 
   const content = formatPinnedMessageContent(item.messageContent);
   const groupId = nowSession.value?.thirdID;
-
+  
   // 如果已有缓存，直接返回
   const cachedName = item._userName || getCachedPinnedUserName(groupId, item?.targetUserId);
   if (cachedName) {
@@ -1977,32 +1981,33 @@ const locateMsg = async (itemOrId) => {
   // 定位后，调用已读置顶消息接口（异步执行，不阻塞定位）
   // 只有普通群成员点击置顶消息时才调用已读接口
   if (thirdType === 1 && thirdID && !chatStore.hasRevokePermission) {
-    // 立即标记为已移除，防止切换回来时 API 返回旧数据导致消息重新出现
     const pinnedMsg = chatStore.pinnedMessages.find(item => 
       String(item.messageId) === String(msgId) || String(item.pinId) === String(msgId)
     );
-    try {
-      const res = await useAsyncData('readPinMsg', {
-        groupId: thirdID,
-        messageId: msgId
-      });
-      if (res?.resultCode === 200 || res?.resultCode === '200') {
-        if (pinnedMsg) {
+    
+    if (pinnedMsg) {
+      try {
+        const res = await useAsyncData('readPinMsg', {
+          groupId: thirdID,
+          messageId: msgId
+        });
+        
+        if (res?.resultCode === 200 || res?.resultCode === '200') {
+          // 标记为已移除
           chatStore.markPinnedRemoved(thirdID, pinnedMsg.messageId, pinnedMsg.pinId);
-          const removeIndex = chatStore.pinnedMessages.findIndex(item => {
-            const messageId = String(item.messageId);
-            const pinIdStr = String(item.pinId || '');
-            const targetMsgId = String(pinnedMsg.messageId);
-            const targetPinId = String(pinnedMsg.pinId || '');
-            return messageId === targetMsgId || messageId === targetPinId || pinIdStr === targetMsgId || pinIdStr === targetPinId;
-          });
+          
+          // 从数组中移除：使用严格匹配，只匹配同一条消息
+          const removeIndex = chatStore.pinnedMessages.findIndex(item => 
+            item === pinnedMsg
+          );
+          
           if (removeIndex !== -1) {
             chatStore.pinnedMessages.splice(removeIndex, 1);
           }
         }
+      } catch (error) {
+        console.error('标记置顶消息已读失败:', error);
       }
-    } catch (error) {
-      console.error('标记置顶消息已读失败:', error);
     }
   }
 };
@@ -2296,8 +2301,7 @@ const removePinnedMessage = async (event, item) => {
                     {{ item.groupNotice.replace(/\\n/g, "\n") }}</span
                   >
                   <span class="sumNotice"
-                    >{{ getI18nPath("all") }} {{ groupLog.length }}
-                    {{ getI18nPath("number") }}</span
+                    >{{ getI18nPath("all") }}{{ groupLog.length }}{{ getI18nPath("number") }}</span
                   >
                 </div>
               </div>

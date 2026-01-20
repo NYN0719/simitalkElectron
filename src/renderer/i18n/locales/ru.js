@@ -543,6 +543,8 @@ export default {
           collect: "Избранное",
           collectSuccess: "Добавлено в избранное",
           collectFailed: "Не удалось добавить в избранное",
+          stick:'Закрепить',
+          removeStick:'Открепить'
         },
         createChatList: {
           //创建会话&群聊添加删除

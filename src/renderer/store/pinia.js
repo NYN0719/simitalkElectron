@@ -111,11 +111,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
   };
 
   const loadPinnedFromLocal = async (groupId) => {
-    if (!groupId) return;
+    if (!groupId && groupId !== 0) return;
+    const groupKey = String(groupId);
     const sessionListMap = (await getUserState('sessionListMap')) || {};
-    const cached = sessionListMap[groupId]?.pinnedMessages;
+    const cached = sessionListMap[groupKey]?.pinnedMessages;
     if (Array.isArray(cached)) {
-      const groupKey = String(groupId);
       const revokedSet = revokedPinnedMessageIdsByGroup.value.get(groupKey) || new Set();
       const filtered = filterByRevokedSet(cached, revokedSet);
       pinnedMessages.value = filtered;
@@ -123,7 +123,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
   };
 
   const savePinnedToLocal = async (groupId, list) => {
-    if (!groupId) return;
+    if (!groupId && groupId !== 0) return;
+    const groupKey = String(groupId);
     const sessionListMap = (await getUserState('sessionListMap')) || {};
     let safeList = [];
     if (Array.isArray(list)) {
@@ -133,8 +134,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
         safeList = [];
       }
     }
-    sessionListMap[groupId] = {
-      ...(sessionListMap[groupId] || {}),
+    sessionListMap[groupKey] = {
+      ...(sessionListMap[groupKey] || {}),
       pinnedMessages: safeList
     };
     await setUserState('sessionListMap', sessionListMap);
@@ -540,6 +541,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         const result = await useAsyncData('checkGroupPinMsg', {
           groupId
         });
+        console.log('获取置顶消息列表结果:', result);
         
         // 更新置顶消息列表
         // 注意：resultCode 可能是字符串 "200" 或数字 200
@@ -1070,6 +1072,18 @@ export const useChatStore = defineStore("SimiTalk", () => {
     next.splice(idx, 1, updated);
     groupUsersByGroupId.value = { ...groupUsersByGroupId.value, [key]: next };
   };
+
+  // 获取群成员显示名称，优先级：备注 -> 昵称 -> userId
+  const getGroupUserName = (groupId, userId) => {
+    if (userId === undefined || userId === null) return '';
+    const key = String(groupId);
+    const users = groupUsersByGroupId.value[key] || [];
+    const u = users.find((it) => String(it.userId) === String(userId));
+    if (u) {
+      return u.userMarkName || u.userNick || String(userId);
+    }
+    return String(userId);
+  };
   const isFriend = ref(true);
   const setIsFriend = (value) => {
     isFriend.value = value;
@@ -1315,6 +1329,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     // 群成员缓存相关
     setGroupUsers,
     updateUserRemark,
+    getGroupUserName,
     // 群邀请横幅相关
     groupInviteBanners,
     setGroupInviteBanner,
