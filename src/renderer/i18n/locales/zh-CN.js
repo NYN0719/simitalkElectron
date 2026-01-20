@@ -1384,6 +1384,7 @@ export default {
           prev: "上一张",
           showAllMedia:'预览',
           scaleToOriginal:'查看原始比例',
+          fitToWindow:'自适应窗口',
           zoomOut: "缩小",
           zoomIn: "放大",
           rotateLeft: "向左旋转",

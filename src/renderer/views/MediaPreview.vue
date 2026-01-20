@@ -2,12 +2,15 @@
   <div class="media-preview">
     <!-- 顶部工具栏 -->
     <div class="toolbar" :style="{ paddingLeft: isMac ? '80px' : '20px' }">
-      <!-- 仅仅预览的模块，不支持其他功能 -->
+      <!-- 仅仅预览的模块，不支持其他功能 欢迎语中使用-->
       <div class="toolbar-left" v-if="moduleName === 'preview'">
         <template v-if="mediaType === 'image'">
           <div class="nav-item" :data-title="getI18nPath('zoomOut')"><el-icon @click="zoomOut"><ZoomOut /></el-icon></div>
           <div class="nav-item" :data-title="getI18nPath('zoomIn')"><el-icon @click="zoomIn"><ZoomIn /></el-icon></div>
-          <div class="nav-item" :data-title="getI18nPath('scaleToOriginal')"><el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon></div>
+          <div class="nav-item" :data-title="isFitWindow ? getI18nPath('scaleToOriginal') : getI18nPath('fitToWindow')" @click="toggleFitMode">
+            <ScaleToOriginal v-if="isFitWindow"/>
+            <img v-else :src="bigWindow" class="icon-big-window" alt="">
+          </div>
           <div class="nav-item" :data-title="getI18nPath('rotateLeft')"><el-icon @click="rotateLeft"><RefreshLeft /></el-icon></div>
           <div class="nav-item" :data-title="getI18nPath('rotateRight')"><el-icon @click="rotateRight"><RefreshRight /></el-icon></div>
         </template>
@@ -20,7 +23,12 @@
         <template v-if="mediaType === 'image'">
           <div class="nav-item" :data-title="getI18nPath('zoomOut')"><el-icon @click="zoomOut"><ZoomOut /></el-icon></div>
           <div class="nav-item" :data-title="getI18nPath('zoomIn')"><el-icon @click="zoomIn"><ZoomIn /></el-icon></div>
-          <div class="nav-item" :data-title="getI18nPath('scaleToOriginal')"><el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon></div>
+          <div class="nav-item" :data-title="isFitWindow ? getI18nPath('scaleToOriginal') : getI18nPath('fitToWindow')" @click="toggleFitMode">
+            <el-icon >
+              <ScaleToOriginal v-if="isFitWindow"/>
+              <img v-else :src="bigWindow" class="icon-big-window" alt="">
+            </el-icon>
+          </div>
           <div class="nav-item" :data-title="getI18nPath('rotateLeft')"><el-icon @click="rotateLeft"><RefreshLeft /></el-icon></div>
           <div class="nav-item" :data-title="getI18nPath('rotateRight')"><el-icon @click="rotateRight"><RefreshRight /></el-icon></div>
         </template>
@@ -39,7 +47,6 @@
           v-if="mediaType === 'image'"
           :src="mediaUrl"
           class="preview-media preview-image"
-          @load="onImageLoaded"
           @error="onImageError"
           :style="imageStyle"
           @mousedown="startDrag"
@@ -143,7 +150,7 @@ import useI18nPath from "@/hook/useI18n";
 import VirtualGrid from "@/components/VirtualGrid.vue";
 import { PREVIEW_SOURCE , PREVIEW_MODULE } from "@/constants/index";
 import { encodeFileUrl } from "@/common/utils";
-
+import bigWindow from "@/assets/bigWindow.png";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
 const mediaUrl = ref("");
@@ -167,6 +174,8 @@ const rotation = ref(0);
 const position = ref({ x: 0, y: 0 });
 const isDragging = ref(false);
 const dragStart = ref({ x: 0, y: 0 });
+const isFitWindow = ref(true); // 是否自适应窗口（默认true）
+const fitScale = ref(1); // 自适应窗口时的缩放比例
 const moduleName= ref('')
 const source = ref('');
 const queryState = ref({});
@@ -192,8 +201,11 @@ const initUrl = async (query) => {
   scale.value = 1;
   rotation.value = 0;
   position.value = { x: 0, y: 0 };
-  updateImageStyle();
-
+  nextTick(() => {
+    if(mediaType.value === 'image'){
+      isFitWindow.value ? fitToWindow(url) : scaleToOriginal()
+    }
+  });
   // 从主进程获取媒体列表
   const result = await ipcRenderer.invoke("get-media-list", {
     thirdID,
@@ -295,32 +307,105 @@ const updateImageStyle = () => {
 // 图片操作
 const zoomIn = () => {
   scale.value = Math.min(scale.value + 0.2, maxScale);
+  isFitWindow.value = false; // 手动缩放退出自适应模式
   updateImageStyle();
 };
 
 const zoomOut = () => {
   scale.value = Math.max(scale.value - 0.2, 0.2);
+  isFitWindow.value = false; // 手动缩放退出自适应模式
   updateImageStyle();
 };
 
 const rotateLeft = () => {
   rotation.value = rotation.value - 90;
-  // 旋转后重新检查边界
-  scaleToOriginal();
+  // 旋转后重新应用当前模式
+  if (isFitWindow.value) {
+    nextTick(() => fitToWindow());
+  }
   updateImageStyle();
 };
 
 const rotateRight = () => {
   rotation.value = rotation.value + 90;
-  // 旋转后重新检查边界
-  scaleToOriginal();
+  // 旋转后重新应用当前模式
+  if (isFitWindow.value) {
+    nextTick(() => fitToWindow());
+  }
   updateImageStyle();
 };
 
 const scaleToOriginal = () => {
-  scale.value = 1;
+  console.log('22222scaleToOriginal called')
+  const imgElement = document.querySelector('.preview-image');
+  if (!imgElement) return;
+  
+  // 获取图片原始尺寸（真实像素尺寸）
+  const naturalWidth = imgElement.naturalWidth;
+  const naturalHeight = imgElement.naturalHeight;
+  
+  // 获取图片当前显示尺寸（受CSS max-width/max-height影响后的尺寸）
+  const displayWidth = imgElement.width;
+  const displayHeight = imgElement.height;
+  
+  // 计算需要的缩放比例以显示1:1原始像素大小
+  // 如果图片被CSS缩小了，这个比例会>1，需要放大
+  const scaleX = naturalWidth / displayWidth;
+  const scaleY = naturalHeight / displayHeight;
+  const originalScale = Math.max(scaleX, scaleY);
+  
+  scale.value = originalScale;
   position.value = { x: 0, y: 0 };
+  isFitWindow.value = false;
   updateImageStyle();
+};
+
+// 计算自适应窗口的缩放比例
+const fitToWindow = async(url) => {
+  const localUrl = url || currentMedia.value?.localUrl
+  let imgWidth = 0,imgHeight = 0
+  if(localUrl){
+    const { width, height } = await ipcRenderer.invoke('getImageWidthAndHeight', localUrl);
+    imgWidth = width;
+    imgHeight = height;
+  }else{
+  const imgElement = document.querySelector('.preview-image');
+    imgWidth = imgElement.naturalWidth;
+    imgHeight = imgElement.naturalHeight;
+  }
+  const containerElement = document.querySelector('.media-container-wrapper');
+  if (!containerElement) return;
+  // 获取图片原始尺寸
+  const imgNaturalWidth = imgWidth;
+  const imgNaturalHeight = imgHeight;
+  
+  // 获取容器尺寸
+  const containerWidth = containerElement.clientWidth;
+  const containerHeight = containerElement.clientHeight;
+  // 计算缩放比例，留出边距
+  const scaleX = containerWidth / imgNaturalWidth;
+  const scaleY = containerHeight / imgNaturalHeight;
+  
+  // 取较小的缩放比例，确保图片完全显示在窗口内
+  let newScale = Math.min(scaleX, scaleY); 
+  newScale = Math.max(newScale, 1); 
+
+  scale.value = newScale;
+  fitScale.value = newScale;
+  position.value = { x: 0, y: 0 };
+  isFitWindow.value = true;
+  updateImageStyle();
+};
+
+// 切换自适应/原始大小模式
+const toggleFitMode = () => {
+  if (isFitWindow.value) {
+    // 当前是自适应模式，切换到原始大小
+    scaleToOriginal();
+  } else {
+    // 当前是原始大小，切换到自适应
+    fitToWindow();
+  }
 };
 
 // 拖拽功能
@@ -435,6 +520,7 @@ const handleWheel = (e) => {
 
   // 更新缩放值
   scale.value = newScale;
+  isFitWindow.value = false; // 滚轮缩放退出自适应模式
 
   // 根据鼠标位置调整图片位置，实现以鼠标位置为中心的缩放效果
   if (oldScale !== 1 || newScale !== 1) {
@@ -473,11 +559,14 @@ const updateCurrentMedia = async () => {
   mediaType.value = current.type;
   // 重置图片样式
   if (mediaType.value === "image") {
-    scale.value = 1;
-    rotation.value = 0;
-    position.value = { x: 0, y: 0 };
-    updateImageStyle();
-    scaleToOriginal();
+    // 延迟应用自适应，等待图片加载
+    nextTick(() => {
+      if(isFitWindow.value) {
+        fitToWindow();
+      }else{
+        scaleToOriginal()
+      }
+    });
   } else if (mediaType.value === "video") {
     // 这部分作用是防止视频播放器初始化失败 所以需要等待dom更新
     readyShow.value = false;
@@ -488,6 +577,7 @@ const updateCurrentMedia = async () => {
     });
   }
 };
+
 
 // 错误处理
 const onImageError = (e) => {
@@ -885,6 +975,10 @@ onMounted(async () => {
       padding: 4px;
       margin-right: 8px;
       -webkit-app-region: no-drag;
+      .icon-big-window {
+        width: 18px;
+        height: 18px;
+      }
     }
     /* custom mouse hint like draggableRegion */
     .nav-item::after {
@@ -938,7 +1032,7 @@ onMounted(async () => {
     }
 
     .preview-image {
-      transition: transform 0.1s ease;
+      transition: transform 0s ease;
       user-select: none;
       -webkit-user-drag: none;
       will-change: transform; /* 优化性能 */

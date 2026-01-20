@@ -1380,6 +1380,7 @@ export default {
           prev: 'Предыдущее',
           showAllMedia: 'Предпросмотр',
           scaleToOriginal: 'Оригинальный размер',
+          fitToWindow: 'Подогнать по размеру окна',
           zoomOut: 'Уменьшить',
           zoomIn: 'Увеличить',
           rotateLeft: 'Повернуть налево',

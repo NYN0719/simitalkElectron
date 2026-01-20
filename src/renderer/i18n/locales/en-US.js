@@ -1419,6 +1419,7 @@ export default {
           prev: "Previous one",
           showAllMedia:'Preview',
           scaleToOriginal:'View original scale',
+          fitToWindow:'Fit to window',
           zoomOut: "Zoom Out",
           zoomIn: "Zoom In",
           rotateLeft: "Rotate Left",
