@@ -1773,6 +1773,17 @@ const getGroupInfoWithUserList = async () => {
   }
 };
 watch(nowSession, (newVal, oldVal) => {
+  // 切换会话时，清除旧会话的置顶消息用户名缓存
+  if (oldVal?.thirdID && oldVal.thirdID !== newVal?.thirdID) {
+    const oldGroupKey = String(oldVal.thirdID);
+    pinnedUserCache.value.delete(oldGroupKey);
+    
+    // 清除旧会话置顶消息的 _userName 缓存
+    chatStore.pinnedMessages?.forEach(item => {
+      delete item._userName;
+    });
+  }
+  
   if (newVal && newVal.thirdType === 1) {
     // 有人退出，重进群时重新获取
     if (newVal.thirdID === chatStore.checkSessionStatusId) {

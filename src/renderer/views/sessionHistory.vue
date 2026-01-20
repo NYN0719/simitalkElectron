@@ -85,7 +85,7 @@
                                 {{ group.groupType }}
                             </div>
                             <div class="user-item" v-for="user in group.groups" @click="getUserData(user)">
-                                <CommonAvatar :url="user.avatar" :name="`user-${user.userId}`" class="avatar" />
+                                <CommonAvatar :url="user.userHeadUrl" :name="`user-${user.userId}`" class="avatar" />
                                 <div>
                                 <div class="userNick" v-if="memberPopoverVisible">
                                         <span v-if="memberSearchText" v-html="highlightText(user.userMarkName || user.markName || user.nickName || user.userNick)"></span>
