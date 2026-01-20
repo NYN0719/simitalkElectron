@@ -85,10 +85,10 @@
                                 {{ group.groupType }}
                             </div>
                             <div class="user-item" v-for="user in group.groups" @click="getUserData(user)">
-                                <CommonAvatar :url="user.avatar" :name="`user-${user.userId}`" class="avatar" />
+                                <CommonAvatar :url="user.userHeadUrl" :name="`user-${user.userId}`" class="avatar" />
                                 <div>
                                 <div class="userNick" v-if="memberPopoverVisible">
-                                        <span v-if="memberSearchText" v-html="highlightText(user.markName || user.nickName || user.userNick)"></span>
+                                        <span v-if="memberSearchText" v-html="highlightText(user.userMarkName || user.markName || user.nickName || user.userNick)"></span>
                                         <authBadge 
                                             v-else
                                             :nickname="user.userMarkName || user.markName || user.nickName || user.userNick"
@@ -691,11 +691,11 @@ const filteredGroupedUserList = computed(() => {
                 const userNick = (user.userNick || '').toLowerCase();
                 const userName = (user.userName || '').toLowerCase();
                 const userMarkName = (user.userMarkName || '').toLowerCase();
-                return nickName.includes(searchKeyword) ||
+                return userMarkName.includes(searchKeyword) ||
+                       nickName.includes(searchKeyword) ||
                        markName.includes(searchKeyword) ||
                        userNick.includes(searchKeyword) ||
-                       userName.includes(searchKeyword) ||
-                       userMarkName.includes(searchKeyword);
+                       userName.includes(searchKeyword) 
             })
         }))
         .filter(group => group.groups.length > 0);
