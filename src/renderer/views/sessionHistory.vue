@@ -46,7 +46,7 @@
                     ref="calendarPopoverRef"
                     trigger="click"
                     :placement="thirdType !== 1 ? 'bottom-start' : 'bottom'"
-                    :width="290"
+                    :width="240"
                     :visible="calendarVisible"
                 >
                     <template #reference>

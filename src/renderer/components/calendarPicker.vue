@@ -175,21 +175,20 @@ const nextMonth = () => {
 
 // 处理日期点击
 const handleDateClick = (date) => {
-    if (date.isCurrentMonth) {
-        const dateStr = `${date.year}-${String(date.month).padStart(2, '0')}-${String(date.day).padStart(2, '0')}`;
-        emit('dateClick', {
-            date: dateStr,
-            year: date.year,
-            month: date.month,
-            day: date.day
-        });
-    }
+    if (!isHighlighted(date)) return;
+    const dateStr = `${date.year}-${String(date.month).padStart(2, '0')}-${String(date.day).padStart(2, '0')}`;
+    emit('dateClick', {
+        date: dateStr,
+        year: date.year,
+        month: date.month,
+        day: date.day
+    });
 };
 </script>
 
 <style scoped lang="less">
 .calendar-picker {
-    width: 250px;
+    width: 200px;
     background: #ffffff;
     border-radius: 12px;
     padding: 10px;
@@ -249,13 +248,13 @@ const handleDateClick = (date) => {
         }
         
         .calendar-date {
-            height: 30px;
+            height: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 14px;
-            color: #333;
-            cursor: pointer;
+            color: #ccc;
+            cursor: default;
             border-radius: 6px;
             transition: all 0.2s;
             user-select: none;
@@ -264,14 +263,10 @@ const handleDateClick = (date) => {
                 color: #ccc;
             }
             
-            &:hover:not(.other-month) {
-                background-color: #f5f5f5;
-            }
-            
             &.highlighted {
-                background-color: #333;
-                color: #fff;
+                color: #333;
                 font-weight: 500;
+                cursor: pointer;
                 
                 &:hover {
                     background-color: #555;
