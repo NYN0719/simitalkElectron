@@ -238,5 +238,11 @@ ipcRenderer.on("updateGroupUserInfo",(event, {thirdID,groupUserList})=>{
 
 ipcRenderer.on("system-resume", () => {
     const chatStore = useChatStore();
-    chatStore.setNowSession({});
+    try {
+        if (chatStore.nowSession && chatStore.nowSession.thirdID) {
+            chatStore.getChaList({ thirdID: chatStore.nowSession.thirdID, isFirst: true });
+        }
+    } catch (e) {
+        console.error('system-resume handler error', e);
+    }
 })
