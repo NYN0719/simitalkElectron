@@ -177,7 +177,12 @@ async function createWebSocket(event, config) {
 	});
 
 	ws.on('message', function incoming(message) {
-		messageQueue.push(JSON.parse(message.toString()));
+		try {
+			const rawText = message?.toString?.() ?? '';
+			messageQueue.push(JSON.parse(rawText));
+		} catch (error) {
+			console.error('WebSocket message parse error:', error);
+		}
 	});
 
 	ws.on('error', function error(error) {

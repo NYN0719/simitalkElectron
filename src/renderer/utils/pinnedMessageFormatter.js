@@ -86,11 +86,20 @@ export const formatPinnedMessageContent = (messageContent) => {
     let parsed = messageContent;
 
     if (typeof messageContent === 'string') {
+      const trimmed = messageContent.trim();
+      const isJsonLike = trimmed.startsWith('{') || trimmed.startsWith('[');
+      if (!isJsonLike) {
+        return messageContent;
+      }
       try {
         parsed = JSON.parse(messageContent);
       } catch (error) {
         // 尝试解析双层 JSON 字符串
-        parsed = JSON.parse(JSON.parse(messageContent));
+        try {
+          parsed = JSON.parse(JSON.parse(messageContent));
+        } catch (nestedError) {
+          return messageContent;
+        }
       }
     }
     
