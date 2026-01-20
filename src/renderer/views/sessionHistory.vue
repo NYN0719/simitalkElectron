@@ -88,7 +88,7 @@
                                 <CommonAvatar :url="user.avatar" :name="`user-${user.userId}`" class="avatar" />
                                 <div>
                                 <div class="userNick" v-if="memberPopoverVisible">
-                                        <span v-if="memberSearchText" v-html="highlightText(user.markName || user.nickName || user.userNick)"></span>
+                                        <span v-if="memberSearchText" v-html="highlightText(user.userMarkName || user.markName || user.nickName || user.userNick)"></span>
                                         <authBadge 
                                             v-else
                                             :nickname="user.userMarkName || user.markName || user.nickName || user.userNick"
