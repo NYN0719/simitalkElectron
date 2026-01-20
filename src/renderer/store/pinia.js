@@ -574,6 +574,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
       // 通知主进程移除新消息sessionID从托盘状态
       ipcRenderer.send('remove-new-message-session', item.thirdID);
     }
+    // 如果切换到非群聊，清空群置顶消息列表，避免私聊也展示群置顶气泡
+    if (item.thirdType !== 1) {
+      pinnedMessages.value = [];
+    }
   }
 
   function setNowGroup(item) {
