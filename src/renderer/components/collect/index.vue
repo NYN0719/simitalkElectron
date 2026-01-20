@@ -197,6 +197,7 @@ import img from '@/assets/images/collect/img.png'
 import message from '@/assets/images/collect/message.png'
 import file from '@/assets/images/collect/file.png'
 import audio from '@/assets/images/collect/audio.png'
+import system from '@/assets/images/collect/system.png'
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { createMessage } from "@/common/plugins/globalMessage";
@@ -284,7 +285,7 @@ const categoryList = ref([
   { type: 'message', label: getI18nPath('message'), icon: message },
   { type: '7', label: getI18nPath('file'), icon: file },
   { type: '13', label: getI18nPath('audio'), icon: audio },
-  { type: '14', label: getI18nPath('systemForward'), icon: link }
+  { type: '14', label: getI18nPath('systemForward'), icon: system }
 ])
 
 // 获取当前分类标签
