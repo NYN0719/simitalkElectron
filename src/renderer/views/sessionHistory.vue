@@ -82,13 +82,19 @@
                             </template>
                         </el-input>
                         </div>
+                        <!-- 吸顶分组标题 -->
+                        <div v-if="currentStickyGroup" class="sticky-group-header">
+                            {{ currentStickyGroup }}
+                        </div>
                         <RecycleScroller
+                            ref="userListScrollerRef"
                             class="virtual-user-list"
                             :items="flattenedUserList"
                             :item-size="50"
                             key-field="id"
                             :buffer="200"
                             v-slot="{ item }"
+                            @scroll="onUserListScroll"
                         >
                             <div v-if="item.type === 'group'" class="groupType">
                                 {{ item.groupType }}
@@ -346,6 +352,8 @@ const memberSearchText = ref('');
 const contextMenuVisible = ref(false);
 const contextMenuPosition = reactive({ x: 0, y: 0 });
 const contextMenuItem = ref(null);
+const currentStickyGroup = ref('');
+const userListScrollerRef = ref(null);
 let currentVisibleNode = null
 
 const tabs = [
@@ -742,6 +750,33 @@ function highlightText(text) {
     const keyword = memberSearchText.value;
     const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
     return text.replace(regex, '<span class="highlight">$1</span>');
+}
+
+
+// 处理用户列表滚动，更新吸顶分组标题
+function onUserListScroll(e) {
+    const scrollTop = e.target.scrollTop;
+    const itemSize = 50; // 与 RecycleScroller 的 item-size 保持一致
+    
+    // 计算当前滚动到的项目索引
+    const currentIndex = Math.floor(scrollTop / itemSize);
+    
+    // 在 flattenedUserList 中向上查找最近的 group 类型项
+    let currentGroup = '';
+    for (let i = currentIndex; i >= 0; i--) {
+        const item = flattenedUserList.value[i];
+        if (item && item.type === 'group') {
+            currentGroup = item.groupType;
+            break;
+        }
+    }
+    
+    // 只有当滚动超过第一个分组标题时才显示吸顶
+    if (scrollTop > 0) {
+        currentStickyGroup.value = currentGroup;
+    } else {
+        currentStickyGroup.value = '';
+    }
 }
 
 
@@ -1985,6 +2020,7 @@ async function resumeVideoDownload(item) {
 }
 
 .userList{
+    position: relative;
     max-height: calc(100vh - 200px); overflow: hidden;
     padding: 5px; box-sizing: border-box;
     display: flex;
@@ -2014,6 +2050,21 @@ async function resumeVideoDownload(item) {
             color: #969696;
         }
     }
+    .sticky-group-header {
+        position: absolute;
+        top: 40px;
+        left: 0;
+        right: 0;
+        color: #9d9d9d;
+        font-size: 16px;
+        height: 50px;
+        line-height: 40px;
+        padding-left: 5px;
+        border-bottom: 1px solid #f5f5f5;
+        box-sizing: border-box;
+        background-color: #fff;
+        z-index: 10;
+    }
     .groupType{
         color: #9d9d9d;
         font-size: 16px;
@@ -2022,6 +2073,7 @@ async function resumeVideoDownload(item) {
         padding-top: 10px;
         border-bottom: 1px solid #f5f5f5;
         box-sizing: border-box;
+        background-color: #fff;
     }
     .user-item{
         display: flex;
