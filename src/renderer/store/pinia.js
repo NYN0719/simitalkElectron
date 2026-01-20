@@ -187,11 +187,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
           sessionCallIds.value.add(ele.thirdID);
         }
       }
-      // 注释掉这个自动更新 nowSession 的逻辑，避免重复调用 checkGroupPinMsg 接口
-      // 会话切换应该由用户操作触发，而不是由会话列表更新触发
-      // if (nowSession.value && ele.thirdID == nowSession.value.thirdID) {
-      //   setNowSession(ele);
-      // }
+      if (nowSession.value && ele.thirdID == nowSession.value.thirdID) {
+        setNowSession(ele);
+      }
       // 最后点击时间大于sessionTime
       if (
         sessionListMap[ele.thirdID] &&
@@ -517,12 +515,57 @@ export const useChatStore = defineStore("SimiTalk", () => {
     }
   }
 
+  /**
+   * 加载群置顶消息
+   * @param {number} groupId - 群组ID
+   */
+  async function loadGroupPinnedMessages(groupId) {
+    if (!groupId) {
+      pinnedMessages.value = [];
+      return;
+    }
+    
+    const targetGroupId = String(groupId);
+    // 先加载本地缓存
+    await loadPinnedFromLocal(targetGroupId);
+    
+    // 清除之前的定时器
+    if (pinnedRefreshTimeout) {
+      clearTimeout(pinnedRefreshTimeout);
+    }
+    
+    // 延迟刷新，避免频繁切换时重复请求
+    pinnedRefreshTimeout = setTimeout(async () => {
+      try {
+        const result = await useAsyncData('checkGroupPinMsg', {
+          groupId
+        });
+        
+        // 更新置顶消息列表
+        // 注意：resultCode 可能是字符串 "200" 或数字 200
+        if ((result?.resultCode === 200 || result?.resultCode === '200') && result?.content?.list) {
+          // 检查是否还在当前群聊
+          if (String(nowSession.value?.thirdID) !== targetGroupId) return;
+          
+          const revokedSet = revokedPinnedMessageIdsByGroup.value.get(targetGroupId) || new Set();
+          const filtered = filterByRevokedSet(result.content.list, revokedSet);
+          
+          if (!arePinnedListsEqual(filtered)) {
+            pinnedMessages.value = filtered;
+          }
+          await savePinnedToLocal(targetGroupId, filtered);
+        } else if (String(nowSession.value?.thirdID) === targetGroupId) {
+          pinnedMessages.value = [];
+          await savePinnedToLocal(targetGroupId, []);
+        }
+      } catch (error) {
+        console.error('刷新置顶消息列表失败:', error);
+        // 保留本地缓存，避免切换闪烁
+      }
+    }, PIN_MESSAGE_SWITCH_DELAY);
+  }
+
   async function setNowSession(item, options = {}) {
-    // await getHistoryChat({ msgTime:Date.now(), thirdID: item.thirdID, thirdType: item.msgType });
-    // updateUnreadInfo({
-    //   unreadNewMsg: "",
-    //   unreadNewMsgCount: 0,
-    // });
     nowSession.value = item;
     
     // 当切换到某个会话时，从新消息列表中移除该sessionID
@@ -530,45 +573,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
       removeNewMessageSessionId(item.thirdID);
       // 通知主进程移除新消息sessionID从托盘状态
       ipcRenderer.send('remove-new-message-session', item.thirdID);
-    }
-    
-    // 如果是群聊，调用 checkGroupPinMsg 接口
-    // 定位操作时跳过刷新，避免列表闪烁
-    if (item.thirdType === 1 && item.thirdID) {
-      if (!options.skipPinnedRefresh) {
-        const targetGroupId = String(item.thirdID);
-        await loadPinnedFromLocal(targetGroupId);
-        if (pinnedRefreshTimeout) {
-          clearTimeout(pinnedRefreshTimeout);
-        }
-        pinnedRefreshTimeout = setTimeout(async () => {
-          try {
-            const result = await useAsyncData('checkGroupPinMsg', {
-              groupId: item.thirdID
-            });
-            // 更新置顶消息列表
-            // 注意：resultCode 可能是字符串 "200" 或数字 200
-            if ((result?.resultCode === 200 || result?.resultCode === '200') && result?.content?.list) {
-              if (String(nowSession.value?.thirdID) !== targetGroupId) return;
-              const revokedSet = revokedPinnedMessageIdsByGroup.value.get(targetGroupId) || new Set();
-              const filtered = filterByRevokedSet(result.content.list, revokedSet);
-              if (!arePinnedListsEqual(filtered)) {
-                pinnedMessages.value = filtered;
-              }
-              await savePinnedToLocal(targetGroupId, filtered);
-            } else if (String(nowSession.value?.thirdID) === targetGroupId) {
-              pinnedMessages.value = [];
-              await savePinnedToLocal(targetGroupId, []);
-            }
-          } catch (error) {
-            console.error('刷新置顶消息列表失败:', error);
-            // 保留本地缓存，避免切换闪烁
-          }
-        }, PIN_MESSAGE_SWITCH_DELAY);
-      }
-      // 定位操作时，保持当前置顶列表不变
-    } else {
-      pinnedMessages.value = [];
     }
   }
 
@@ -1322,6 +1326,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     setIsFriend,
     getIsFriendFn,
     // 置顶消息相关
+    loadGroupPinnedMessages,
     refreshPinnedMessages,
     savePinnedToLocal,
     addPinTipMessage,
