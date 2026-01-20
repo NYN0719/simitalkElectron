@@ -82,10 +82,14 @@
         <div v-else class="collection-list">
           <div v-for="item in collectionList" :key="item.id" class="collection-list-item-container" @click="handleSelectItem($event,item)">
            <div class="item-checkbox-container">
-            <el-checkbox v-show="multiSelectShow" v-model="item.isSelected" class="item-checkbox"></el-checkbox>
+            <el-checkbox 
+              v-show="multiSelectShow && (['6', '7', '8', '9', '10', '12', '13', ...oldCompatibleType].includes(item.fileType))" 
+              v-model="item.isSelected" 
+              class="item-checkbox"
+            ></el-checkbox>
            </div>
             <div 
-              :class="['collection-list-item', { 'context-active': currentContextItem?.id === item.id }]"
+              :class="['collection-list-item', { 'context-active': currentContextItem?.id === item.id, 'unsupported-type': !['6', '7', '8', '9', '10', '12', '13', ...oldCompatibleType].includes(item.fileType) }]"
               @contextmenu="handleContextMenu($event, item)"
               @click="handleCardClick(item)"
             >
@@ -347,6 +351,11 @@ const handleContextMenu = (event, item) => {
   if(multiSelectShow.value&&props.source==='collect'){
     return
   }
+  // 不支持的类型不显示右键菜单
+  const supportedTypes = ['6', '7', '8', '9', '10', '12', '13', ...oldCompatibleType]
+  if (!supportedTypes.includes(item.fileType)) {
+    return
+  }
   event.preventDefault()
   event.stopPropagation()
   currentContextItem.value = item
@@ -405,6 +414,12 @@ const handleMultiCancel = () => {
 const handleSelectItem = (event, item) => {
   event.preventDefault()
   event.stopPropagation()
+  
+  // 不支持的类型不允许多选
+  const supportedTypes = ['6', '7', '8', '9', '10', '12', '13', ...oldCompatibleType]
+  if (!supportedTypes.includes(item.fileType)) {
+    return
+  }
   
   if (selectedIds.value.has(item.id)) {
     // 已选中，取消选中
