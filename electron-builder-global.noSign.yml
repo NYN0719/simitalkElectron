@@ -1,7 +1,7 @@
 appId: com.simitalk-global.app
 # afterSign: ./scripts/notarize.js
 productName: SimiTalk
-buildVersion: 1.1.0
+buildVersion: 1.1.1
 directories:
   buildResources: build
 files:
