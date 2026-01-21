@@ -951,6 +951,7 @@ function onScrollToTop(){
 function clearSelectedType() {
     activeTab.value = '';
     selectedType.value = null;
+    getCommonList();
 }
 
 const debounceSearch = debounce(search, 500);
