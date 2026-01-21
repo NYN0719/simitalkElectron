@@ -8,8 +8,10 @@
           <div class="nav-item" :data-title="getI18nPath('zoomOut')"><el-icon @click="zoomOut"><ZoomOut /></el-icon></div>
           <div class="nav-item" :data-title="getI18nPath('zoomIn')"><el-icon @click="zoomIn"><ZoomIn /></el-icon></div>
           <div class="nav-item" :data-title="isFitWindow ? getI18nPath('scaleToOriginal') : getI18nPath('fitToWindow')" @click="toggleFitMode">
-            <ScaleToOriginal v-if="isFitWindow"/>
-            <img v-else :src="bigWindow" class="icon-big-window" alt="">
+            <el-icon>
+              <ScaleToOriginal v-if="isFitWindow"/>
+              <img v-else :src="bigWindow" class="icon-big-window" alt="">
+          </el-icon>
           </div>
           <div class="nav-item" :data-title="getI18nPath('rotateLeft')"><el-icon @click="rotateLeft"><RefreshLeft /></el-icon></div>
           <div class="nav-item" :data-title="getI18nPath('rotateRight')"><el-icon @click="rotateRight"><RefreshRight /></el-icon></div>
@@ -26,7 +28,7 @@
           <div class="nav-item" :data-title="isFitWindow ? getI18nPath('scaleToOriginal') : getI18nPath('fitToWindow')" @click="toggleFitMode">
             <el-icon >
               <ScaleToOriginal v-if="isFitWindow"/>
-              <img v-else :src="bigWindow" class="icon-big-window" alt="">
+              <img v-else src="@/assets/bigwindow.png" class="icon-big-window" alt="">
             </el-icon>
           </div>
           <div class="nav-item" :data-title="getI18nPath('rotateLeft')"><el-icon @click="rotateLeft"><RefreshLeft /></el-icon></div>
@@ -36,12 +38,23 @@
         <el-button type="primary" plain class="view-big-image" size="small"  v-if="showBigImage" @click="downLoadBigImage">{{getI18nPath('viewBigImage')}}</el-button>
       </div>
       <!-- 更多 -->
-      <div class="toolbar-right" :style="{ paddingRight: isMac ? '20px' : '100px' }">
+      <div class="toolbar-right" :style="{ paddingRight: isMac ? '1px' : '100px' }">
         <MediaPreviewMore 
+          v-if="showMore"
           :moduleName="moduleName"
           :currentMedia="currentMedia"
           :source="source"
-          ></MediaPreviewMore>
+        />
+        <el-divider v-if="showMore" direction="vertical" :style="{ borderColor: '#ccc' }" />
+
+        <div class="nav-item" :class="{macTitleLeft:isMac}" :data-title="getI18nPath(isPinned ? 'unpin' : 'pin')" @click="pins">
+          <el-icon :class="{ 'pinned': isPinned }">
+            <svg class="icon-pins" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+              <path d="M697.9 192.1c-4.5 23.1-11.4 45.2-20.7 66-13.1 29.5-30.3 55-51 75.6-21 21-31 49.9-27.4 79.3 3.6 29.6 20.3 55.4 45.9 70.8 33.2 20 62 47.8 83.1 80.4 15 23.1 26.3 48.8 33.1 75.5H264.1c6.9-26.7 18.1-52.4 33.1-75.5 21.1-32.5 49.9-60.3 83.1-80.4 25.6-15.4 42.3-41.2 45.9-70.8 3.6-29.5-6.4-58.4-27.4-79.3-20.7-20.7-37.9-46.1-51-75.6-9.3-20.8-16.2-43-20.7-66h370.8m36.7-64H290.3c-18.7 0-33.5 15.9-31.9 34.5 7.5 87.5 43 164.5 95.1 216.4 14.7 14.7 11.5 39.3-6.3 50.1-83.4 50.3-142.1 137.5-153.3 239-2.1 19 12.7 35.6 31.8 35.6h573.5c19.1 0 33.9-16.6 31.8-35.6-11.2-101.5-69.9-188.8-153.3-239-17.8-10.8-21.1-35.4-6.3-50.1 52.1-52 87.7-128.9 95.1-216.4 1.6-18.5-13.2-34.5-31.9-34.5z" fill="currentColor"></path>
+              <path d="M513 643c-17.6 0-32 14.4-32 32v218c0 17.6 14.4 32 32 32s32-14.4 32-32V675c0-17.6-14.4-32-32-32z" fill="currentColor"></path>
+            </svg>
+          </el-icon>
+        </div>  
       </div>
     </div>
     <div class="media-container-wrapper">
@@ -159,7 +172,6 @@ import useI18nPath from "@/hook/useI18n";
 import VirtualGrid from "@/components/VirtualGrid.vue";
 import { PREVIEW_SOURCE , PREVIEW_MODULE } from "@/constants/index";
 import { encodeFileUrl } from "@/common/utils";
-import bigWindow from "@/assets/bigWindow.png";
 import MediaPreviewMore from "@/components/mediaPreview/more.vue";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
@@ -192,7 +204,9 @@ const queryState = ref({});
 
 // 控制导航按钮显示
 const showNavigation = ref(false);
-
+const showMore = computed(() => {
+  return moduleName.value !== 'preview' && source.value !== PREVIEW_SOURCE.SYSTEM_NOTICE;
+});
 let player = null;
 const msgSource = ref('')
 // 初始化URL和获取媒体列表
@@ -291,6 +305,15 @@ const showBigImage = computed(()=>{
   }
   return false
 })
+
+// 置顶状态
+const isPinned = ref(false);
+
+// 置顶/取消置顶
+const pins = async () => {
+  isPinned.value = !isPinned.value;
+  await ipcRenderer.invoke('set-window-always-on-top', isPinned.value);
+};
 
 const selectMedia = (index) => {
   currentIndex.value = index;
@@ -969,6 +992,12 @@ onMounted(async () => {
         transform: translateY(0);
       }
     }
+    .toolbar-right{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+    }
     .active-menu {
       color: rgb(0, 153, 255) !important;
     }
@@ -982,11 +1011,19 @@ onMounted(async () => {
       justify-content: center;
       border-radius: 8px;
       padding: 4px;
-      margin-right: 8px;
       -webkit-app-region: no-drag;
       .icon-big-window {
         width: 18px;
         height: 18px;
+      }
+      .icon-pins{
+        width: 18px;
+        height: 18px;
+        display: block;
+      }
+      
+      .pinned {
+        color: rgb(0, 153, 255) !important;
       }
     }
     /* custom mouse hint like draggableRegion */
@@ -1007,10 +1044,11 @@ onMounted(async () => {
       transition: opacity 0.06s ease, transform 0.06s ease;
       transform-origin: center top;
       z-index: 9999;
+      box-sizing: border-box;
     }
     .nav-item:hover::after {
       opacity: 1;
-      transform: translateX(-50%);
+      transform: translateX(-10%);
     }
     .nav-item:hover::before {
       opacity: 1;
@@ -1018,6 +1056,11 @@ onMounted(async () => {
     
     .view-big-image{
       -webkit-app-region: no-drag;
+    }
+    .macTitleLeft::after {
+      right: 0%;
+      left: auto;
+      transform: translateX(-100px);
     }
   }
 

@@ -1414,7 +1414,9 @@ export default {
           alreadyFirst: "已是第一張",
           alreadyLast: "已是最後一張",
           viewBigImage: "查看原圖",
-          saveSuccess: "保存成功"
+          saveSuccess: "保存成功",
+          pin: "置頂",
+          unpin: "取消置頂"
         },
         SetupWindow: {
           subscriptionNotification: "訂閱通知",

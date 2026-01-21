@@ -1403,7 +1403,9 @@ export default {
           alreadyFirst: 'Уже первое',
           alreadyLast: 'Уже последнее',
           viewBigImage: 'Просмотр оригинала',
-          saveSuccess: 'Сохранено успешно'
+          saveSuccess: 'Сохранено успешно',
+          pin: 'Закрепить поверх',
+          unpin: 'Открепить'
         },
         SetupWindow: {
           subscriptionNotification: "Подписка на уведомления",

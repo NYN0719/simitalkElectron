@@ -1408,6 +1408,8 @@ export default {
           fileNotFound: "文件不存在",
           openFailed: "打开失败",
           forwardSuccess: "转发成功",
+          pin: "置顶",
+          unpin: "取消置顶",
         },
         SetupWindow: {
           subscriptionNotification: "订阅通知",

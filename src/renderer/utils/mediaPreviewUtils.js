@@ -122,12 +122,11 @@ export function forwardMediaMessage(mediaData, getI18nPath, createMessage) {
     createMessage(getI18nPath('unsupportedForwardType'));
     return null;
   }
-  
   // 检查视频是否已下载
-  if (mediaData.msgType === MESSAGE_TYPE.VIDEO && mediaData.fileState !== 1) {
-    createMessage(getI18nPath('forwardTips'));
-    return null;
-  }
+  // if (mediaData.msgType === MESSAGE_TYPE.VIDEO ) {
+  //   createMessage(getI18nPath('forwardTips'));
+  //   return null;
+  // }
   
   // 返回转发配置数据
   return {
@@ -145,6 +144,7 @@ export function forwardMediaMessage(mediaData, getI18nPath, createMessage) {
  */
 export async function collectMediaMessage(mediaData, getI18nPath, createMessage) {
     if (!mediaData) return;
+    console.log("mediaData in collectMediaMessage:", mediaData);
     const chatItem = handleMediaData(mediaData);
     const nowSession = {
         thirdID: mediaData.sessionID,
