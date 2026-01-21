@@ -1390,6 +1390,7 @@ export default {
           rotateLeft: "向左旋转",
           rotateRight: "向右旋转",
           save:'保存',
+          saveAs:'另存为',
           alreadyFirst: "已是第一张",
           alreadyLast: "已是最后一张",
           viewBigImage: "查看原图",

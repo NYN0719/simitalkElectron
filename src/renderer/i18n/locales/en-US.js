@@ -1425,6 +1425,7 @@ export default {
           rotateLeft: "Rotate left",
           rotateRight: "Rotate right",
           save:'Save',
+          saveAs:'Save As',
           alreadyFirst: "Already first",
           alreadyLast: "Already last",
           viewBigImage: "View original image",

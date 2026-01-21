@@ -44,6 +44,8 @@
           :moduleName="moduleName"
           :currentMedia="currentMedia"
           :source="source"
+          @forward="handleMoreForward"
+          @collect="handleMoreCollect"
         />
         <el-divider v-if="showMore" direction="vertical" :style="{ borderColor: '#ccc' }" />
 
@@ -57,7 +59,7 @@
         </div>  
       </div>
     </div>
-    <div class="media-container-wrapper">
+    <div class="media-container-wrapper" @contextmenu.stop="handleContextMenu">
       <div
         class="media-container"
         @mousemove="showNavigation = true"
@@ -137,6 +139,30 @@
         </VirtualGrid>
       </div>
     </div>
+    
+    <!-- 右键菜单 -->
+    <MediaContextMenu
+      :visible="contextMenuVisible"
+      :position="contextMenuPosition"
+      :mediaType="mediaType"
+      :moduleName="moduleName"
+      :source="source"
+      @close="contextMenuVisible = false"
+      @copy="handleContextCopy"
+      @forward="handleContextForward"
+      @saveAs="handleContextSaveAs"
+      @collect="handleContextCollect"
+    />
+    
+    <!-- 转发弹窗 -->
+    <ForwardSession
+      v-if="forwardSessionShow"
+      v-model:forwardSessionShow="forwardSessionShow"
+      :forwardMsgList="forwardMsgList"
+      :forwardType="forwardType"
+      :sessionListData="sessionListData"
+      @submitForwardComplete="handleForwardComplete"
+    />
   </div>
 </template>
 
@@ -173,6 +199,13 @@ import VirtualGrid from "@/components/VirtualGrid.vue";
 import { PREVIEW_SOURCE , PREVIEW_MODULE } from "@/constants/index";
 import { encodeFileUrl } from "@/common/utils";
 import MediaPreviewMore from "@/components/mediaPreview/more.vue";
+import MediaContextMenu from "@/components/mediaPreview/contextMenu.vue";
+import ForwardSession from "@/components/forwardSession.vue";
+import {
+  copyFileToClipboard,
+  forwardMediaMessage,
+  collectMediaMessage,
+} from '@/utils/mediaPreviewUtils';
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
 const mediaUrl = ref("");
@@ -313,6 +346,95 @@ const isPinned = ref(false);
 const pins = async () => {
   isPinned.value = !isPinned.value;
   await ipcRenderer.invoke('set-window-always-on-top', isPinned.value);
+};
+
+// 右键菜单相关
+const contextMenuVisible = ref(false);
+const contextMenuPosition = ref({ x: 0, y: 0 });
+
+// 转发相关状态
+const forwardSessionShow = ref(false);
+const forwardMsgList = ref([]);
+const forwardType = ref('');
+const sessionListData = ref([]);
+
+// 处理右键菜单
+const handleContextMenu = (e) => {
+  e.preventDefault();
+  contextMenuPosition.value = {
+    x: e.clientX,
+    y: e.clientY
+  };
+  contextMenuVisible.value = true;
+};
+
+// 右键菜单 - 复制
+const handleContextCopy = () => {
+  copyFileToClipboard(currentMedia.value, getI18nPath, createMessage);
+};
+
+// 右键菜单 - 转发
+const handleContextForward = async () => {
+  const forwardConfig = forwardMediaMessage(currentMedia.value, getI18nPath, createMessage);
+  if (forwardConfig) {
+    forwardMsgList.value = forwardConfig.forwardMsgList;
+    forwardType.value = forwardConfig.forwardType;
+    // 获取会话列表
+    if (sessionListData.value.length === 0) {
+      sessionListData.value = await getMainPiniaData('sessionList');
+    }
+    forwardSessionShow.value = true;
+  }
+};
+
+// 右键菜单 - 另存为
+const handleContextSaveAs = () => {
+  saveMedia();
+};
+
+// 右键菜单 - 收藏
+const handleContextCollect = () => {
+  collectMediaMessage(currentMedia.value, getI18nPath, createMessage);
+};
+
+// 转发完成回调
+const handleForwardComplete = () => {
+  forwardSessionShow.value = false;
+  createMessage(getI18nPath('forwardSuccess'));
+};
+
+// More 菜单 - 转发
+const handleMoreForward = async () => {
+  const forwardConfig = forwardMediaMessage(currentMedia.value, getI18nPath, createMessage);
+  if (forwardConfig) {
+    forwardMsgList.value = forwardConfig.forwardMsgList;
+    forwardType.value = forwardConfig.forwardType;
+    // 获取会话列表
+    if (sessionListData.value.length === 0) {
+      sessionListData.value = await getMainPiniaData('sessionList');
+    }
+    forwardSessionShow.value = true;
+  }
+};
+
+// More 菜单 - 收藏
+const handleMoreCollect = () => {
+  collectMediaMessage(currentMedia.value, getI18nPath, createMessage);
+};
+
+// 获取主渲染进程的 pinia 数据
+const getMainPiniaData = (dataPath) => {
+  return new Promise((resolve, reject) => {
+    const requestId = Date.now() + Math.random();
+    ipcRenderer.once(`main-pinia-data-response-${requestId}`, (event, data) => {
+      if (data.error) {
+        reject(new Error(data.error));
+      } else {
+        resolve(data.result);
+      }
+    });
+    ipcRenderer.send("get-main-pinia-data", { dataPath, requestId });
+  });
 };
 
 const selectMedia = (index) => {

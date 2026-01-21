@@ -1400,6 +1400,7 @@ export default {
           rotateLeft: 'Повернуть налево',
           rotateRight: 'Повернуть направо',
           save: 'Сохранить',
+          saveAs: 'Сохранить как',
           alreadyFirst: 'Уже первое',
           alreadyLast: 'Уже последнее',
           viewBigImage: 'Просмотр оригинала',

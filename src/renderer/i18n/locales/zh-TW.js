@@ -1411,6 +1411,7 @@ export default {
           rotateLeft: "向左旋轉",
           rotateRight: "向右旋轉",
           save: "保存",
+          saveAs: "另存為",
           alreadyFirst: "已是第一張",
           alreadyLast: "已是最後一張",
           viewBigImage: "查看原圖",
