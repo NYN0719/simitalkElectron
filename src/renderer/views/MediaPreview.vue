@@ -360,6 +360,9 @@ const sessionListData = ref([]);
 
 // 处理右键菜单
 const handleContextMenu = (e) => {
+  if(moduleName.value !== 'chat'|| source.value == PREVIEW_SOURCE.SYSTEM_NOTICE || moduleName.value === 'preview'){
+    return;
+  }
   e.preventDefault();
   contextMenuPosition.value = {
     x: e.clientX,
@@ -443,7 +446,7 @@ const selectMedia = (index) => {
 };
 const updateImageStyle = () => {
   // 根据缩放级别和拖拽状态设置不同的鼠标样式
-  let cursorStyle = "zoom-in"; // 默认为放大镜
+  let cursorStyle = ""; // 默认为放大镜
 
   if (isDragging.value) {
     cursorStyle = "grabbing"; // 拖拽中
@@ -959,6 +962,9 @@ onBeforeUnmount(() => {
 });
 
 const initMedia = async (query) => {
+  contextMenuVisible.value = false;
+  source.value = query.source;
+
   // 区分模块，聊天module默认为空，收藏collect
   const { module=PREVIEW_MODULE.CHAT } = query
   if(module === PREVIEW_MODULE.COLLECT){
@@ -1035,7 +1041,6 @@ onMounted(async () => {
       mediaType.value = query.type || 'image';
 
       initMedia(query);
-      source.value = query.source;
       queryState.value = {...query};
     } else if(query.module === 'userCard'){
       // 处理用户卡片头像预览
