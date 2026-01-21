@@ -483,7 +483,7 @@ async function handlePinMessage(item) {
       msgContent: actionPinType === 1
         ? `${operatorName}${getI18nMainPath("pinMessage.pinMsgTips")}`
         : `${operatorName}${getI18nMainPath("pinMessage.removePinMsgTips")}`,
-      msgTime: Date.now(),
+      msgTime:msgTime,
       msgBelong: 1, // 别人发送
       msgState: 2,
       sessionID: item.groupId,
