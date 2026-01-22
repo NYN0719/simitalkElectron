@@ -393,7 +393,7 @@ onBeforeUnmount(() => {
       <div class="nav-item" :data-title="'LocalSend'">
         <img
           src="../assets/images/gkts.png"
-          alt="通知"
+          alt="localsend"
         />
       </div>
     </div>
@@ -598,15 +598,13 @@ onBeforeUnmount(() => {
     justify-content: center;
     cursor: pointer;
     app-region: no-drag;
-
     .nav-item {
       width: 100%;
       height: 100%;
       padding: 6px;
       border-radius: 10px;
       box-sizing: border-box;
-      background: #fff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
       display: flex;
       align-items: center;
       justify-content: center;

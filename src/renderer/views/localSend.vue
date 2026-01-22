@@ -16,10 +16,28 @@ const receiveProgressMap = ref({});
 const deviceName = ref('');
 const editingName = ref('');
 const savingName = ref(false);
+const refreshing = ref(false);
+const selectedFile = ref(null);
+const sending = ref(false);
 
 const refreshPeers = async () => {
-  const res = await ipcRenderer.invoke('localsend-list-peers');
-  peers.value = res?.peers || [];
+  try {
+    refreshing.value = true;
+    const startTime = Date.now();
+    const res = await ipcRenderer.invoke('localsend-list-peers');
+    peers.value = res?.peers || [];
+    
+    // 确保至少显示 2.5 秒的加载状态
+    const elapsed = Date.now() - startTime;
+    const minDuration = 2500;
+    if (elapsed < minDuration) {
+      await new Promise(resolve => setTimeout(resolve, minDuration - elapsed));
+    }
+  } catch (err) {
+    console.error('localsend-list-peers error', err);
+  } finally {
+    refreshing.value = false;
+  }
 };
 
 const initLocalSend = async () => {
@@ -35,30 +53,54 @@ const initLocalSend = async () => {
   }
 };
 
-const handleSelectFile = async (event) => {
+const handleSelectFile = (event) => {
+  if (!selectedPeerId.value) {
+    message.value = '请先选择设备';
+    event.target.value = '';
+    return;
+  }
+  const file = event.target.files?.[0];
+  if (!file) {
+    return;
+  }
+  selectedFile.value = {
+    name: file.name,
+    size: file.size,
+    path: file.path,
+  };
+  message.value = `已选择文件：${file.name}`;
+  event.target.value = '';
+};
+
+const clearSelectedFile = () => {
+  selectedFile.value = null;
+  message.value = '';
+};
+
+const handleSendFile = async () => {
+  if (!selectedFile.value) {
+    message.value = '请先选择文件';
+    return;
+  }
+  if (!selectedPeerId.value) {
+    message.value = '请选择目标设备';
+    return;
+  }
+  
   try {
-    if (!selectedPeerId.value) {
-      message.value = '请选择目标设备';
-      return;
-    }
-    const file = event.target.files?.[0];
-    if (!file || !file.path) {
-      message.value = '未选择文件';
-      return;
-    }
-    busy.value = true;
+    sending.value = true;
     message.value = '发送中...';
     await ipcRenderer.invoke('localsend-send-file', {
       peerId: selectedPeerId.value,
-      filePath: file.path,
+      filePath: selectedFile.value.path,
     });
     message.value = '发送完成';
+    selectedFile.value = null;
   } catch (err) {
     console.error('localsend-send-file error', err);
     message.value = '发送失败';
   } finally {
-    busy.value = false;
-    event.target.value = '';
+    sending.value = false;
   }
 };
 
@@ -158,11 +200,11 @@ onBeforeUnmount(() => {
 <template>
   <div class="localsend-wrap">
     <header class="ls-header">
-      <!-- <div>
-        <h2>LocalSend</h2>
-        <p class="sub">基于 Bonjour/mDNS 发现 + HTTP 直连传输</p>
-      </div> -->
-      <button class="refresh" @click="refreshPeers">刷新设备</button>
+      <div>
+        <!-- <h2>LocalSend</h2> -->
+        <!-- <p class="sub">基于 Bonjour/mDNS 发现 + HTTP 直连传输</p> -->
+      </div>
+      <button class="refresh" @click="refreshPeers" :disabled="refreshing">{{ refreshing ? '刷新中...' : '刷新设备' }}</button>
     </header>
 
     <section class="name-row">
@@ -200,11 +242,24 @@ onBeforeUnmount(() => {
       <div class="ls-actions">
         <div class="section-title">发送文件</div>
         <div class="file-row">
-          <label class="file-label" :class="{ disabled: busy }">
-            <input type="file" :disabled="busy" @change="handleSelectFile" />
-            <span>{{ busy ? '发送中...' : '选择文件并发送' }}</span>
+          <label v-if="!selectedFile" class="file-label" :class="{ disabled: !selectedPeerId }">
+            <input type="file" :disabled="!selectedPeerId" @change="handleSelectFile" />
+            <span>{{ selectedPeerId ? '选择文件' : '请先选择设备' }}</span>
           </label>
+          <div v-else class="selected-file">
+            <div class="file-info">
+              <div class="file-name">{{ selectedFile.name }}</div>
+              <div class="file-size">{{ (selectedFile.size / 1024 / 1024).toFixed(2) }} MB</div>
+            </div>
+            <button class="clear-btn" @click="clearSelectedFile">×</button>
+          </div>
           <div class="tip">当前实例端口：{{ selfInfo.port || '...' }}</div>
+        </div>
+        <div class="send-section" v-if="selectedFile">
+          <div class="section-title">已选择设备后点击发送</div>
+          <button class="send-btn" @click="handleSendFile" :disabled="!selectedPeerId || sending">
+            {{ sending ? '发送中...' : '发送文件' }}
+          </button>
         </div>
         <div class="status">{{ message }}</div>
         <div v-if="sendProgress" class="progress-row">
@@ -262,7 +317,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 18px 20px 24px;
+  padding: 0 20px 24px;
   background: #f7f7f7;
   color: #1d1d1f;
   height: 100%;
@@ -273,7 +328,8 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  margin-top: 20px;
+  -webkit-app-region: drag;
+  padding-top: 50px;
 
   h2 {
     margin: 0;
@@ -285,6 +341,7 @@ onBeforeUnmount(() => {
     margin: 4px 0 0;
     color: #666;
     font-size: 13px;
+     
   }
 
   .refresh {
@@ -294,6 +351,14 @@ onBeforeUnmount(() => {
     border-radius: 8px;
     padding: 8px 14px;
     cursor: pointer;
+    -webkit-app-region: no-drag;
+    pointer-events: auto;
+    transition: opacity 0.2s ease;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
   }
 }
 
@@ -418,6 +483,75 @@ onBeforeUnmount(() => {
 
   input {
     display: none;
+  }
+}
+
+.selected-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid #3988ff;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #f0f6ff;
+}
+
+.file-info {
+  flex: 1;
+}
+
+.file-name {
+  color: #3988ff;
+  font-weight: 600;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.file-size {
+  color: #999;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.clear-btn {
+  border: none;
+  background: none;
+  color: #999;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+  
+  &:hover {
+    color: #333;
+  }
+}
+
+.send-section {
+  border-top: 1px solid #e5e5e5;
+  padding-top: 12px;
+}
+
+.send-btn {
+  width: 100%;
+  border: none;
+  background: #3988ff;
+  color: #fff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity 0.2s ease;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled) {
+    opacity: 0.9;
   }
 }
 
