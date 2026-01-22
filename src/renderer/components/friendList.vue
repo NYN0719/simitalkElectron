@@ -1637,7 +1637,7 @@ onActivated(() => {
 
     div {
       cursor: ew-resize;
-      z-index: 1000;
+      z-index: 10;
       content: "";
       position: absolute;
       top: 0;
