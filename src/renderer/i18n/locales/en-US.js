@@ -53,6 +53,10 @@ export default {
           "This message has been revoked by the group administrator",
         noParseMsg: "This message content cannot be parsed",
       },
+      pinMessage: {
+        pinMsgTips: "pinned a message",
+        removePinMsgTips: "removed a pinned message",
+      },
       index: {
         mainPage: "Show main interface",
         outSimi: "Exit SimiTalk",
@@ -107,6 +111,22 @@ export default {
           banBlack: "You have been blacklisted by this user",
         },
       },
+      sessionHistory: {
+        today: "Today",
+        week: "Last 7 Days",
+        month: "Last 30 Days",
+        noData: "No data available",
+        noFile: "No files available",
+        noMediaAndVideo: "No images and videos",
+        noLink: "No links available",
+        locateToChat: "Locate in chat",
+        memberSearchPlaceholder: "Support search by remark, nickname, ID",
+        groupOwner: "Group Owner",
+        groupAdmin: "Admin",
+        ungrouped: "Ungrouped",
+        searchPlaceholder: "Search",
+        loading: "Loading...",
+      },
     },
     renderer: {
       components: {
@@ -152,6 +172,7 @@ export default {
             audio: "[Video]",
             article: "[Article]",
             voiceCall: "[Voice call]",
+            systemNotice: "[System notice]",
             noSupportMsgType: "This message type is not supported",
           },
           voiceNode: {
@@ -227,6 +248,7 @@ export default {
             groupChat: "Group chat",
             and: "and",
             outLink: "[Out forward]",
+            systemNotice: "[System notice]",
           },
           chatItemImage: {
             //Image message
@@ -246,6 +268,7 @@ export default {
             and: "and",
             noSupportMsgType: "This message type is not supported",
             outLink: "【Out forward】",
+            systemNotice: "【System notice】",
             noFileTips: "File does not exist, please re-download",
             openFileFail: "fail to open file",
           },
@@ -518,6 +541,8 @@ export default {
           collect: "Collect",
           collectSuccess: "Collected successfully",
           collectFailed: "Collection failed",
+          stick:'Stick',
+          removeStick:'Remove Stick'
         },
         createChatList: {
           //Create conversation & group chat add/remove
@@ -592,6 +617,7 @@ export default {
           messageTooLong: "Message too long, please re-enter!",
           notActive: "Unregistered",
           outLink: "【Out forward】",
+          systemNotice: "【System notice】",
           sendTips:
             "You can change the message sending method by clicking here",
           enterSend: "Press Enter to send",
@@ -811,6 +837,16 @@ export default {
           communityPending: "Pending",
           communityRevokeSuccess: "Revoke binding success",
           searchChatHistory: "Search Chat History",
+          messageNotExist: "This message does not exist",
+          deletPinMsg:'Are you sure you want to remove this message from the top of the chat?',
+          confirmRemovePin:'Confirm remove pin',
+          deletPinMsgFail: "Remove pin failed",
+          deletPinMsgSuccess: "Removed pin successfully",
+          all:'Total',
+          tiao:'items',
+          remove:'Remove',
+          pinMsgTips:'You pinned a message',
+          removePinMsgTips:'You removed a pinned message',
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -826,6 +862,8 @@ export default {
           delete: "Delete",
           collect: "Collect",
           collectSuccess: "Collect Success",
+          saveSystemNoticeNotSupport: "Saving system notice is not supported yet",
+          collectSystemNoticeNotSupport: "Collecting system notice is not supported yet",
         },
         notificationList: {
           //Add friend tips
@@ -1262,6 +1300,8 @@ export default {
           managerRevoke:
             "This message has been revoked by the group administrator",
           messageNotExist: "This message does not exist",
+          youPinTips:'You pinned a message',
+          youRemovePinTips:'You removed a pinned message',
         },
       },
       views: {

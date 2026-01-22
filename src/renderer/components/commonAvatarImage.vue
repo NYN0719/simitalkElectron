@@ -62,3 +62,7 @@ watch(store.updateAvatarList,(newVal, oldVal) => {
 })
 
 </script>
+
+<style scoped>
+img{object-fit: cover;}
+</style>

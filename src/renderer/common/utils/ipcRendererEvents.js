@@ -15,37 +15,85 @@ import i18n from '@/i18n/index';
 const $t = i18n.global.t;
 
 // 监听置顶消息的 socket 推送（其他群友的操作）
-ipcRenderer.on('pin-message-update', (event, data) => {
-    const chatStore = useChatStore();
-    
-    // 只处理当前群组的置顶消息
-    if (chatStore.nowSession?.thirdID !== data.groupId) {
-        return;
-    }
-    
-    if (data.pinType === 1) {
-        // 置顶消息
-        const newPinnedMsg = {
-            groupId: data.groupId,
-            messageId: data.messageId,
-            messageContent: data.messageContent,
-            operatorId: data.operatorId,
-            targetUserId: data.targetUserId,
-            operationTime: Date.now(),
-            pinId: data.pinId || ''
-        };
+ipcRenderer.on('pin-message-update', async (event, data) => {
+    try {
+        const chatStore = useChatStore();
+        // 只处理当前群组的置顶消息（统一转换为字符串比较）
+        if (String(chatStore.nowSession?.thirdID) !== String(data.groupId)) {
+            return;
+        }
         
-        // 检查是否已存在
-        const exists = chatStore.pinnedMessages.some(item => item.messageId === data.messageId);
-        if (!exists) {
-            chatStore.pinnedMessages.push(newPinnedMsg);
+        if (data.pinType === 1) {
+            // 置顶消息
+            const newPinnedMsg = {
+                groupId: data.groupId,
+                messageId: data.messageId,
+                messageContent: data.messageContent,
+                operatorId: data.operatorId,
+                targetUserId: data.targetUserId,
+                operationTime: Date.now(),
+                pinId: data.pinId || ''  // 添加 pinId
+            };
+
+            // 清理已移除标记，避免刷新时过滤掉新置顶
+            chatStore.restorePinnedMessage?.(data.groupId, data.messageId, data.pinId);
+
+            const matchesPinnedItem = (item) => {
+                const messageId = String(item.messageId);
+                const pinId = String(item.pinId || '');
+                const dataMessageId = String(data.messageId);
+                const dataPinId = String(data.pinId || '');
+                return messageId === dataMessageId || messageId === dataPinId || pinId === dataMessageId || pinId === dataPinId;
+            };
+            
+            // 检查是否已存在
+            const exists = chatStore.pinnedMessages.some(matchesPinnedItem);
+            if (!exists) {
+                chatStore.pinnedMessages.push(newPinnedMsg);
+            } else {
+                // 如果已存在，更新 pinId（因为接口返回的数据可能没有 pinId）
+                const index = chatStore.pinnedMessages.findIndex(matchesPinnedItem);
+                if (index !== -1) {
+                    chatStore.pinnedMessages[index].pinId = data.pinId;
+                }
+            }
+            while (chatStore.pinnedMessages.length > 5) {
+                chatStore.pinnedMessages.shift();
+            }
+        } else if (data.pinType === 2) {
+            // 移除置顶
+            // 先检查是否是用户已读移除的
+            const isReadByUser = chatStore.readPinnedMessageIds?.has?.(data.messageId) || false;
+            
+            // 只在需要时才查找列表，避免不必要的响应式触发
+            const index = chatStore.pinnedMessages.findIndex(item => {
+                const messageId = String(item.messageId);
+                const pinId = String(item.pinId || '');
+                const dataMessageId = String(data.messageId);
+                const dataPinId = String(data.pinId || '');
+                return messageId === dataMessageId || messageId === dataPinId || pinId === dataMessageId || pinId === dataPinId;
+            });
+            
+            if (index !== -1) {
+                // 消息在列表中，正常移除
+                chatStore.pinnedMessages.splice(index, 1);
+                chatStore.markPinnedRemoved?.(data.groupId, data.messageId, data.pinId);
+            } else if (isReadByUser) {
+                // 消息不在列表中，且是用户已读移除的，通知主进程不要显示提示
+                ipcRenderer.send('pin-message-already-removed', {
+                    groupId: data.groupId,
+                    messageId: data.messageId,
+                    clientMessageId: data.clientMessageId
+                });
+                // 清理已读记录
+                chatStore.readPinnedMessageIds?.delete?.(data.messageId);
+            } else {
+                // 消息不在列表中，且不是用户已读的，直接忽略，不做任何操作
+                return;
+            }
         }
-    } else if (data.pinType === 2) {
-        // 移除置顶
-        const index = chatStore.pinnedMessages.findIndex(item => item.messageId === data.messageId);
-        if (index !== -1) {
-            chatStore.pinnedMessages.splice(index, 1);
-        }
+    } catch (error) {
+        console.error('❌ pin-message-update 事件处理出错:', error);
     }
 });
 
@@ -320,7 +368,6 @@ function deleteSessionGroud(args) {
 }
 
 function getSessionList() {
-    console.log('getSessionList:获取会话列表')
     ipcRenderer.send("get-session-list");
 }
 

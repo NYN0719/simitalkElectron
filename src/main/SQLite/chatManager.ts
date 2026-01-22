@@ -467,6 +467,29 @@ class ChatManager {
       });
     });
   }
+
+  async getChatDataByClientOrServerMsgID(
+    msgID: string,
+    sessionID?: string
+  ): Promise<ChatDataStruct | null> {
+    let sql = `SELECT * FROM ${this.tableName} WHERE (clientMsgID = ? OR serverMsgID = ?)`;
+    let params = [msgID, msgID];
+    if (sessionID) {
+      sql += ` AND sessionID = ?`;
+      params.push(sessionID);
+    }
+    const db = getDatabaseConnection();
+    return new Promise<ChatDataStruct | null>((resolve, reject) => {
+      db?.get(sql, params, (err, row: ChatDataStruct) => {
+        if (err) {
+          console.error("getChatDataByClientOrServerMsgID error:", err);
+          reject(err);
+        } else {
+          resolve(row || null);
+        }
+      });
+    });
+  }
   // 获取最新消息
   async getChatTableLatest({ pageSize = 20, sessionID, chatType }) {
     const db = getDatabaseConnection();
@@ -636,8 +659,8 @@ class ChatManager {
     return new Promise((resolve, reject) => {
       // 首先获取指定ID消息的时间戳
       db?.get(
-        `SELECT * FROM ${this.tableName} WHERE clientMsgID = ? AND sessionID = ?`,
-        [clientMsgID, sessionID],
+        `SELECT * FROM ${this.tableName} WHERE (clientMsgID = ? OR serverMsgID = ?) AND sessionID = ?`,
+        [clientMsgID, clientMsgID, sessionID],
         (err, targetMsg: ChatDataStruct) => {
           if (err) {
             reject(err);

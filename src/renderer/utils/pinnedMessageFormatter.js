@@ -28,6 +28,11 @@ const MESSAGE_TYPE_FORMATTERS = [
     format: () => '[社区文章]'
   },
   {
+    name: '官方公告',
+    check: (parsed) => Array.isArray(parsed.images) && (parsed.title || parsed.mainBody),
+    format: () => '[官方公告]'
+  },
+  {
     name: '合并转发消息（备用判断）',
     check: (parsed) => parsed.forwardType || parsed.messageList || (parsed.title && parsed.abstractList),
     format: () => '[聊天记录]'
@@ -40,13 +45,20 @@ const MESSAGE_TYPE_FORMATTERS = [
   {
     name: '视频消息',
     // 必须在文件和图片之前判断
-    check: (parsed) => parsed.fileType === 5 || parsed.videoImageUrl || parsed.videoUrl || parsed.videoImage,
+    check: (parsed) => parsed.videoImageUrl || parsed.videoUrl || parsed.videoImage,
     format: () => '[视频]'
   },
   {
     name: '语音消息',
     // 必须在文件和图片之前判断
-    check: (parsed) => parsed.voiceUrl || parsed.duration || parsed.Voice || parsed.VoiceTime,
+    check: (parsed) =>
+      parsed.voiceUrl ||
+      parsed.voiceURL ||
+      parsed.voiceTime ||
+      parsed.voiceTimeL ||
+      parsed.duration ||
+      parsed.Voice ||
+      parsed.VoiceTime,
     format: () => '[语音]'
   },
   {
@@ -71,17 +83,35 @@ export const formatPinnedMessageContent = (messageContent) => {
   if (!messageContent) return '';
   
   try {
-    const parsed = JSON.parse(messageContent);
-    
-    // 遍历所有格式化器，找到第一个匹配的
-    for (const formatter of MESSAGE_TYPE_FORMATTERS) {
-      if (formatter.check(parsed)) {
-        return formatter.format(parsed);
+    let parsed = messageContent;
+
+    if (typeof messageContent === 'string') {
+      const trimmed = messageContent.trim();
+      const isJsonLike = trimmed.startsWith('{') || trimmed.startsWith('[');
+      if (!isJsonLike) {
+        return messageContent;
+      }
+      try {
+        parsed = JSON.parse(messageContent);
+      } catch (error) {
+        // 尝试解析双层 JSON 字符串
+        try {
+          parsed = JSON.parse(JSON.parse(messageContent));
+        } catch (nestedError) {
+          return messageContent;
+        }
       }
     }
     
+    // 遍历所有格式化器，找到第一个匹配的
+  for (const formatter of MESSAGE_TYPE_FORMATTERS) {
+    if (formatter.check(parsed)) {
+      return formatter.format(parsed);
+    }
+  }
+    
     // 如果没有匹配的格式化器，返回原内容
-    return messageContent;
+    return typeof messageContent === 'string' ? messageContent : JSON.stringify(messageContent);
   } catch (e) {
     // 不是 JSON 格式，直接返回原文本
     return messageContent;

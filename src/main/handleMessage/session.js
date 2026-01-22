@@ -16,10 +16,14 @@ import { updateSessionList } from '../trayUtils'
  * @returns {Boolean} 如果更新了会话信息返回false，否则无返回值（async 函数总是返回 Promise）
  */
 async function setSession(item, length, forceAdd) {
-  const addLength = length || length === 0 ? length : 1
-  let isAddUnreadNum = true;
   // 复制item对象，避免直接修改传入的对象
   const newItem = Object.assign({}, item)
+  let addLength = length || length === 0 ? length : 1
+  // 移除置顶消息未读数限制，允许批量未读消息正确计数
+  // if (newItem.messageType === MESSAGETYPE.PIN_MESSAGE && addLength > 1) {
+  //   addLength = 1;
+  // }
+  let isAddUnreadNum = true;
   // 根据新建项目类型获取相应的ID
   const thirdID = newItem.groupId || newItem.clientTableId
   // 从会话表中根据thirdID获取会话信息
@@ -52,7 +56,6 @@ async function setSession(item, length, forceAdd) {
     let latestMsg = null;
 
     latestMsg = await ChatManager.getLastItemChatData(sessionObj.thirdID);
-    console.log(sessionObj, forceAdd)
     if (!forceAdd && (length && length > 1 && latestMsg && latestMsg.msgTime > (newItem.msgTime || new Date().getTime()))) {
       return false
     }
@@ -124,7 +127,6 @@ async function setSession(item, length, forceAdd) {
         await updateFriendList()
         await delay(500)
         const friendInfo = await FriendManager.getFriendByUserId(thirdID2)
-        console.log("friendInfo2", friendInfo)
         if (friendInfo) {
           sessionPic = friendInfo.userHeadUrl
           sessionName = friendInfo.markName || friendInfo.userName || friendInfo.userNick || friendInfo.userId

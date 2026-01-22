@@ -53,6 +53,10 @@ export default {
         managerRevoke: "該消息已被群管理撤回",
         noParseMsg: "該消息內容無法解析",
       },
+      pinMessage: {
+        pinMsgTips: "置頂了一則訊息",
+        removePinMsgTips: "移除了一則置顶訊息",
+      },
       index: {
         mainPage: "顯示主界面",
         outSimi: "退出SimiTalk",
@@ -105,7 +109,23 @@ export default {
       socket: {
         messageQueue: {
           banBlack: "您已被该用户拉黑",
-        }
+        },
+      },
+      sessionHistory: {
+        today: "今天",
+        week: "最近七天",
+        month: "最近三十天",
+        noData: "暫無數據",
+        noFile: "暫無文件",
+        noMediaAndVideo: "暫無圖片與視頻",
+        noLink: "暫無連結",
+        locateToChat: "定位到聊天位置",
+        memberSearchPlaceholder: "支持備註、昵稱、ID搜索",
+        groupOwner: "群主",
+        groupAdmin: "管理員",
+        ungrouped: "未分組",
+        searchPlaceholder: "搜索",
+        loading: "載入中...",
       },
     },
     renderer: {
@@ -151,6 +171,7 @@ export default {
             audio: "[視頻]",
             article: "[文章]",
             voiceCall: "[語音通話]",
+            systemNotice: "[系統公告]",
             noSupportMsgType: "暫不支持該消息類型",
           },
           voiceNode: {
@@ -224,6 +245,7 @@ export default {
             groupChat: "群組聊天",
             and: "與",
             outLink: "[外部转发]",
+            systemNotice: "[系統公告]",
           },
           chatItemImage: {
             //圖片消息
@@ -243,6 +265,7 @@ export default {
             and: "與",
             noSupportMsgType: "暫不支持該消息類型",
             outLink: "【外部转发】",
+            systemNotice: "【系統公告】",
             noFileTips: "文件不存在,請重新下載",
             openFileFail: "打開文件失敗",
           },
@@ -520,6 +543,8 @@ export default {
           collect: "收藏",
           collectSuccess: "收藏成功",
           collectFailed: "收藏失敗",
+          stick:'置頂',
+          removeStick:'取消置頂'
         },
         createChatList: {
           //創建會話&群組聊天添加刪除
@@ -594,6 +619,7 @@ export default {
           messageTooLong: "消息過長，請重新輸入！",
           notActive: "未注册",
           outLink: "[外部转发]",
+          systemNotice: "【系統通知】",
           sendTips: "您可通過點擊此處更換消息發送方式",
           enterSend: "按 Enter 發送",
           ctrlEnterSend: "按 Ctrl + Enter 發送",
@@ -803,6 +829,16 @@ export default {
           communityPending: "申請中",
           communityRevokeSuccess: "撤銷成功",
           searchChatHistory: "查找聊天記錄",
+          messageNotExist: "該消息不存在",
+          deletPinMsg:'確定要刪除這則訊息的置頂嗎？',
+          confirmRemovePin:'確認移除置頂',
+          deletPinMsgFail: "移除置頂失敗",
+          deletPinMsgSuccess: "已移除置頂",
+          all:'共',
+          tiao:'條',
+          remove:'移除',
+          pinMsgTips:'置頂了一則訊息',
+          removePinMsgTips:'移除了一則置頂訊息',
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",
@@ -816,7 +852,9 @@ export default {
           save: "保存",
           delete: "刪除",
           collect: "收藏",
-          collectSuccess: "收藏成功"
+          collectSuccess: "收藏成功",
+          saveSystemNoticeNotSupport: "暫不支持保存系統公告",
+          collectSystemNoticeNotSupport: "暫不支持收藏系統公告",
         },
         notificationList: {
           //添加好友提示
@@ -1238,6 +1276,8 @@ export default {
           checkWordsFail: "敏感詞檢查失敗",
           managerRevoke: "該消息已被群管理撤回",
           messageNotExist: "該消息不存在",
+          youPinTips:'你置頂了一則訊息',
+          youRemovePinTips:'你移除了一則置頂訊息',
         },
       },
       views: {

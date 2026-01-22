@@ -23,7 +23,7 @@ const props = defineProps({
 .collect-card {
   flex: 1;
   min-width: 0;
-  background-color: #ffffff;
+  background-color: initial;
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);

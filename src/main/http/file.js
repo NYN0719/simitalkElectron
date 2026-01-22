@@ -128,9 +128,44 @@ export async function getFileDownHeaders(headers, url) {
         if (response.status === 200) {
             return response.headers;
         } else {
-            throw new Error(`downLoadChunkOracle Unexpected status code: ${response.status}`);
+            throw new Error(`getFileDownHeaders Unexpected status code: ${response.status}`);
         }
     } catch (error) {
+        // 如果是 401，可能是签名失效，尝试刷新签名并用新签名重试一次
+        const status = error?.response?.status;
+        console.log('getFileDownHeaders error status:', status, error?.message);
+        if (status === 401) {
+            try {
+                console.log('检测到 401，尝试刷新文件头签名并重试');
+                const sigResult = await getPrivateFileHeadSignature({ fileName: url });
+                if (sigResult && sigResult.resultCode == 200 && sigResult.content) {
+                    const sig = sigResult.content;
+                    // sig.headers 形如 [{Key: Value}, ...]
+                    const newHeaders = {};
+                    (sig.headers || []).forEach(h => {
+                        const [k, v] = Object.entries(h)[0];
+                        newHeaders[k] = v;
+                    });
+                    try {
+                        const retryResponse = await axios({
+                            method: 'HEAD',
+                            url: sig.url || newUrl,
+                            headers: { ...newHeaders },
+                            timeout: 30000,
+                        });
+                        if (retryResponse.status === 200) {
+                            return retryResponse.headers;
+                        }
+                    } catch (retryErr) {
+                        console.warn('使用刷新签名重试 HEAD 失败:', retryErr?.message);
+                    }
+                }
+            } catch (sigErr) {
+                console.warn('刷新文件头签名失败:', sigErr?.message || sigErr);
+            }
+        }
+
+        // 若非 401，或刷新签名/重试失败，按原逻辑抛出错误
         throw new Error(`getFileDownHeaders error: ${error}`);
     }
 }
@@ -144,7 +179,6 @@ export async function downLoadChunkOracle(data) {
     let ossBaseUrl = getOssBaseUrl() // 直接获取当前OSS地址，不重置
     let originalWebSite = url.split('/n')[0]
     let newUrl = url.replace(originalWebSite, ossBaseUrl)
-    
     try {
         const params = {
             method: 'get',
@@ -169,7 +203,7 @@ export async function downLoadChunkOracle(data) {
             throw new Error(`downLoadChunkOracle Unexpected status code: ${response.status}`);
         }
     } catch (error) {
-        // 如果是取消请求，返回 null
+        // 如果是显式取消请求（由 caller 取消），直接返回 null，不触发切换
         if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
             console.log(`下载请求被取消: ${newUrl}`);
             return null;
@@ -179,24 +213,26 @@ export async function downLoadChunkOracle(data) {
         console.log(`downLoadChunkOracle error for ${newUrl}:`, error?.message);
         
         // 如果是网络错误，尝试切换到海外OSS并重试一次
-        const isNetworkError = error.code === 'ECONNREFUSED' || 
-                            error.code === 'ENOTFOUND' || 
-                            error.code === 'ETIMEDOUT' ||
-                            error.message?.includes('Client network socket disconnected') ||
-                            error.message?.includes('TLS connection') ||
-                            error.message?.includes('socket hang up') ||
-                            error.message?.includes('ECONNRESET');
+        // 把常见的网络错误、超时、连接被中断/aborted 等情况都视为网络错误
+        const isNetworkError = error.code === 'ECONNREFUSED' ||
+                    error.code === 'ENOTFOUND' ||
+                    error.code === 'ETIMEDOUT' ||
+                    error.code === 'ECONNABORTED' ||
+                    error.message?.includes('Client network socket disconnected') ||
+                    error.message?.includes('TLS connection') ||
+                    error.message?.includes('socket hang up') ||
+                    error.message?.includes('ECONNRESET') ||
+                    // axios/底层可能抛出包含 aborted 的信息
+                    error.message?.toLowerCase()?.includes('aborted');
         
         if (isNetworkError) {
             // 只在未切换过时尝试切换
             if (!isSwitchedToGlobal()) {
-                console.log('检测到网络错误，尝试切换到海外OSS地址...', error.message);
                 const switched = switchToGlobalOssUrl();
                 if (switched) {
                     ossBaseUrl = getOssBaseUrl();
                     originalWebSite = url.split('/n')[0];
                     newUrl = url.replace(originalWebSite, ossBaseUrl);
-                    console.log(`已切换到海外OSS地址: ${ossBaseUrl}`);
                 }
             } else {
                 // 如果已经切换过，直接使用海外OSS地址

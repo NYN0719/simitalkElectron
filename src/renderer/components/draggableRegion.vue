@@ -416,7 +416,7 @@ onBeforeUnmount(() => {
         <img
           src="../assets/images/svg/menu.svg"
         />
-        <span class="badge" v-if="friendReqNum > 0"></span>
+        <!-- <span class="badge" v-if="friendReqNum > 0"></span> -->
       </div>
       <div class="menu-list-edit" v-if="setMsgShow">
         <div @click="handleSelect('1')">

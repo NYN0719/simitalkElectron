@@ -3,7 +3,7 @@
 <template>
   <div class="collect">
     <!-- 左侧分类导航 -->
-    <div class="collect-sidebar" >
+    <div class="collect-sidebar" :class="{'greyBg':source=='editor'}">
       <div class="sidebar-header">
         <!-- 搜索框 -->
         <div class="search-box">
@@ -17,7 +17,7 @@
         </div>
       </div>
       
-      <div class="category-list">
+      <div class="category-list" :class="{'greyBg':source=='editor'}">
         <div
           v-for="category in categoryList"
           :key="category.type"
@@ -52,6 +52,7 @@
         :multi-select-show="multiSelectShow"
         :selected-ids="selectedIds"
         :max-select-count="MAX_SELECT_COUNT"
+        :context-item="currentContextItem"
         @item-click="handleCardClick"
         @contextmenu="handleSearchResultContextMenu"
         @select-item="handleSelectItem"
@@ -81,10 +82,14 @@
         <div v-else class="collection-list">
           <div v-for="item in collectionList" :key="item.id" class="collection-list-item-container" @click="handleSelectItem($event,item)">
            <div class="item-checkbox-container">
-            <el-checkbox v-show="multiSelectShow" v-model="item.isSelected" class="item-checkbox"></el-checkbox>
+            <el-checkbox 
+              v-show="multiSelectShow && (['6', '7', '8', '9', '10', '12', '13', ...oldCompatibleType].includes(item.fileType))" 
+              v-model="item.isSelected" 
+              class="item-checkbox"
+            ></el-checkbox>
            </div>
             <div 
-              class="collection-list-item"
+              :class="['collection-list-item', { 'context-active': currentContextItem?.id === item.id, 'unsupported-type': !['6', '7', '8', '9', '10', '12', '13', ...oldCompatibleType].includes(item.fileType) }]"
               @contextmenu="handleContextMenu($event, item)"
               @click="handleCardClick(item)"
             >
@@ -346,6 +351,11 @@ const handleContextMenu = (event, item) => {
   if(multiSelectShow.value&&props.source==='collect'){
     return
   }
+  // 不支持的类型不显示右键菜单
+  const supportedTypes = ['6', '7', '8', '9', '10', '12', '13', ...oldCompatibleType]
+  if (!supportedTypes.includes(item.fileType)) {
+    return
+  }
   event.preventDefault()
   event.stopPropagation()
   currentContextItem.value = item
@@ -404,6 +414,12 @@ const handleMultiCancel = () => {
 const handleSelectItem = (event, item) => {
   event.preventDefault()
   event.stopPropagation()
+  
+  // 不支持的类型不允许多选
+  const supportedTypes = ['6', '7', '8', '9', '10', '12', '13', ...oldCompatibleType]
+  if (!supportedTypes.includes(item.fileType)) {
+    return
+  }
   
   if (selectedIds.value.has(item.id)) {
     // 已选中，取消选中
@@ -545,7 +561,7 @@ defineExpose({
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  
+  border-right: 1px solid #D5D5D5;
   .sidebar-header {
     padding: 16px 16px;
     border-bottom: 1px solid #dddddd;
@@ -574,7 +590,7 @@ defineExpose({
       margin: 0;
       
       &:hover {
-        background-color: #f8f9fa;
+        background-color: #DEDEDE;
       }
       
       &.active {
@@ -612,6 +628,7 @@ defineExpose({
     }
   }
 
+
   .collect-size {
     padding: 16px;
     p {
@@ -641,7 +658,7 @@ defineExpose({
   margin-left: 1px;
   
   .main-header {
-    padding: 24px 32px 20px;
+    padding: 26px 32px 20px;
     background-color: #EDEDED;
     border-bottom: 1px solid #D5D5D5;
     -webkit-app-region: drag;    
@@ -694,10 +711,17 @@ defineExpose({
             }
           }
         }
+        .collection-list-item{
+            background-color: #ffffff;
+            border-radius: 8px;
+          }
       }
       &-item {
         flex: 1;
         min-width: 0;
+        &.context-active {
+          background-color: #e1e0e0;
+        }
       }
     }
   }
@@ -735,5 +759,8 @@ defineExpose({
   justify-content: center;
   align-items: center;
   height: 300px;
+}
+.greyBg {
+  background-color: #EDEDED;
 }
 </style>

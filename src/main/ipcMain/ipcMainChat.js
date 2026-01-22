@@ -139,6 +139,17 @@ ipcMain.handle("getSingleChatById", async (event, data) => {
   return msg;
 })
 
+// 获取消息数据（用于置顶消息显示真实发送者）
+ipcMain.handle("getChatDataByClientOrServerMsgID", async (event, messageId, groupId) => {
+  try {
+    const msg = await ChatManager.getChatDataByClientOrServerMsgID(messageId, String(groupId));
+    return msg;
+  } catch (error) {
+    console.error("getChatDataByClientOrServerMsgID error:", error);
+    return null;
+  }
+});
+
 /**
  * 异步更会聊天内容
  */

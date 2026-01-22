@@ -34,6 +34,7 @@ function debounce(func, delay) {
  */
 export const fileSliceUploaderMap = new Map();
 export const fileSliceDownloaderMap = new Map();
+export const commonFileSliceDownloaderMap = new Map();
 
 import FileHandler from "../file/fileHandler";
 
@@ -513,6 +514,10 @@ ipcMain.handle("common-download-file", async (event, params) => {
         });
       },
       downloadComplateFunc: (localPath) => {
+        // 下载完成后清理实例
+        if (commonFileSliceDownloaderMap.has(downloadId)) {
+          commonFileSliceDownloaderMap.delete(downloadId);
+        }
         notifyAllWindows("common-download-complete", {
           downloadId,
           fileName,
@@ -523,6 +528,10 @@ ipcMain.handle("common-download-file", async (event, params) => {
         });
       },
       downloadErrorFunc: (error) => {
+        // 下载失败后清理实例
+        if (commonFileSliceDownloaderMap.has(downloadId)) {
+          commonFileSliceDownloaderMap.delete(downloadId);
+        }
         notifyAllWindows("common-download-error", {
           downloadId,
           fileName,
@@ -534,11 +543,21 @@ ipcMain.handle("common-download-file", async (event, params) => {
       }
     });
     
+    // 保存下载实例以支持暂停/继续
+    commonFileSliceDownloaderMap.set(downloadId, {
+      downloader,
+      params: { downloadId, fileUrl, fileName, downloadPath, isNeedSignature, isVideo }
+    });
+    
     await downloader.start();
     const localPath = downloader.getDownloadLocalPath();
     return { success: true, localPath };
   } catch (error) {
     console.error("公共下载失败:", error);
+    // 清理实例
+    if (commonFileSliceDownloaderMap.has(downloadId)) {
+      commonFileSliceDownloaderMap.delete(downloadId);
+    }
     notifyAllWindows("common-download-error", {
       downloadId,
       fileName,
@@ -547,6 +566,70 @@ ipcMain.handle("common-download-file", async (event, params) => {
       success: false,
       isVideo
     });
+    return { success: false, error: error.message };
+  }
+});
+
+// 暂停公共下载
+ipcMain.handle("pause-common-download", async (event, { downloadId }) => {
+  const notifyAllWindows = (channel, data) => {
+    const allWindows = BrowserWindow.getAllWindows();
+    allWindows.forEach((win) => {
+      if (!win.isDestroyed() && win.webContents) {
+        win.webContents.send(channel, data);
+      }
+    });
+  };
+  
+  try {
+    if (commonFileSliceDownloaderMap.has(downloadId)) {
+      const { downloader, params } = commonFileSliceDownloaderMap.get(downloadId);
+      await downloader.pause();
+      notifyAllWindows("common-download-paused", {
+        downloadId,
+        fileName: params.fileName,
+        status: "paused",
+        isVideo: params.isVideo
+      });
+      return { success: true };
+    } else {
+      console.log("暂停下载失败：下载实例不存在", downloadId);
+      return { success: false, error: "下载实例不存在" };
+    }
+  } catch (error) {
+    console.error("暂停公共下载失败:", error);
+    return { success: false, error: error.message };
+  }
+});
+
+// 继续公共下载
+ipcMain.handle("resume-common-download", async (event, { downloadId }) => {
+  const notifyAllWindows = (channel, data) => {
+    const allWindows = BrowserWindow.getAllWindows();
+    allWindows.forEach((win) => {
+      if (!win.isDestroyed() && win.webContents) {
+        win.webContents.send(channel, data);
+      }
+    });
+  };
+  
+  try {
+    if (commonFileSliceDownloaderMap.has(downloadId)) {
+      const { downloader, params } = commonFileSliceDownloaderMap.get(downloadId);
+      notifyAllWindows("common-download-resumed", {
+        downloadId,
+        fileName: params.fileName,
+        status: "downloading",
+        isVideo: params.isVideo
+      });
+      downloader.continue();
+      return { success: true };
+    } else {
+      console.log("继续下载失败：下载实例不存在", downloadId);
+      return { success: false, error: "下载实例不存在，请重新下载" };
+    }
+  } catch (error) {
+    console.error("继续公共下载失败:", error);
     return { success: false, error: error.message };
   }
 });

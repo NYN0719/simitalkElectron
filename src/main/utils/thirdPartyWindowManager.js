@@ -17,14 +17,13 @@ const WINDOW_CONFIGS = {
   community: {
     width: 560,
     height: 800,
-    maxWidth: 560,
-    maxHeight: 800,
-    minWidth: 400,
-    minHeight: 600,
+    maxWidth: 560, // 锁定宽度
+    minWidth: 560, // 锁定宽度
+    minHeight: 600, // 允许高度向上拉伸
     title: '社区',
     frame: true,
     autoHideMenuBar: true,
-    resizable: false,
+    resizable: true,
     titleBarStyle: 'hidden', // macOS 隐藏标题栏但保留红绿灯
     titleBarOverlay: process.platform !== 'darwin' ? {
       color: '#00000000',
@@ -72,7 +71,6 @@ class ThirdPartyWindowManager {
       const windowOptions = this.getWindowOptions("community");
       const mode = await this.getCommunityMode();
       const url = await this.buildCommunityUrl(mode, options);
-      console.log("222222options URL:", options);
       windowManager.preloadWindow(windowKey, windowOptions, "", {}, url, { count,needLazyShow:options.openPersonalCenter || false });
     } catch (error) {
       console.warn("预加载社区窗口失败:", error);
@@ -189,12 +187,16 @@ class ThirdPartyWindowManager {
 
   getWindowOptions(windowKey) {
     const config = this.getWindowConfig(windowKey);
+    const isLockedWidth = config.minWidth !== undefined && config.maxWidth !== undefined && config.minWidth === config.maxWidth;
+    const maxWidth = isLockedWidth
+      ? config.maxWidth
+      : (process.env.NODE_ENV === 'development' ? 1920 : config.maxWidth);
     return {
       ...config,
       show: false,
       autoHideMenuBar: true,
       fullscreenable: false,
-      maxWidth: process.env.NODE_ENV === 'development' ? 1920 : config.maxWidth,
+      maxWidth,
     };
   }
 

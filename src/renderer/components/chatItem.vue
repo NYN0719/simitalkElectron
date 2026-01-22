@@ -148,33 +148,35 @@ const stopRightLongPress = async (event, friendId, objInfo) => {
 };
 
 const messages = computed(() => {
-  if (props.chatItem.msgType == 30 && props.chatItem.msgContent) {
-    try {
-      // 检查msgContent是否为字符串类型
-      if (typeof props.chatItem.msgContent !== "string") {
-        return [];
-      }
-      const parsed = JSON.parse(props.chatItem.msgContent) || [];
-      const transParsed = parsed.map((e) => {
-        return {
-          ...e,
-          // 记录外层的消息id
-          originClientMsgID: props.chatItem.clientMsgID,
-          isForward: true,
-          msgContentJson: e.msgContent ? JSON.parse(e.msgContent) : {},
-        };
-      });
-      // 检查解析结果是否为数组
-      if (Array.isArray(transParsed)) {
-        return transParsed;
-      } else {
-        console.warn("解析后的msgContent不是数组类型:", parsed);
-        return []; // 返回空数组
-      }
-    } catch (error) {
-      console.error("解析 msgContent 时出错:", error);
+  if (!props.chatItem?.msgContent) return [];
+  try {
+    let parsed = [];
+    if (Array.isArray(props.chatItem.msgContent)) {
+      parsed = props.chatItem.msgContent;
+    } else if (props.chatItem.msgType == 30 && typeof props.chatItem.msgContent === "string") {
+      parsed = JSON.parse(props.chatItem.msgContent) || [];
+    } else {
+      return [];
+    }
+    const transParsed = parsed.map((e) => {
+      return {
+        ...e,
+        // 记录外层的消息id
+        originClientMsgID: props.chatItem.clientMsgID,
+        isForward: true,
+        msgContentJson: e.msgContent ? JSON.parse(e.msgContent) : {},
+      };
+    });
+    // 检查解析结果是否为数组
+    if (Array.isArray(transParsed)) {
+      return transParsed;
+    } else {
+      console.warn("解析后的msgContent不是数组类型:", parsed);
       return []; // 返回空数组
     }
+  } catch (error) {
+    console.error("解析 msgContent 时出错:", error);
+    return []; // 返回空数组
   }
 });
 

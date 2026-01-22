@@ -187,6 +187,7 @@ watch(
                           :name="`user-${data.userId}`"
                           style="width: 100%; height: 100%"
                         />
+                        
                       </div>
                       <authBadge
                         :nickname="
@@ -306,6 +307,11 @@ watch(
   width: 36px;
   height: 36px;
   margin-right: 2px;
+  flex-shrink: 0;
+  .header{
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .contentListItem {
@@ -372,6 +378,7 @@ watch(
 
   .header {
     border-radius: 12px;
+    flex:1;
   }
 
   .deleicon {
@@ -456,7 +463,7 @@ watch(
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
-  max-width: 100% !important;
+  max-width: 80% !important;
 }
 
 // 针对左侧面板中 el-checkbox 内部的 authBadge 特殊处理
@@ -473,6 +480,7 @@ watch(
 }
 
 :deep(.el-checkbox .user-auth) {
+  
   display: inline-flex !important;
   flex: 0 0 auto !important;
   min-width: 0 !important;
@@ -490,7 +498,8 @@ watch(
 }
 
 .auth-container{
-  width: fit-content!important;
+  max-width: 60% !important;
+  // width: 发· !important;
   flex:0 0 auto!important;
 }
 </style>

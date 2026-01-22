@@ -222,7 +222,7 @@ const sendForwardMerged = async (propsData) => {
 }
 
 .header-title {
-  background-color: #ffffff;
+  background-color: #EDEDED;
   border-bottom: 1px solid #e0e0e0;
   height: 40px;
   line-height: 40px;
@@ -250,7 +250,7 @@ const sendForwardMerged = async (propsData) => {
   align-items: center;
   gap: 12px;
   padding: 16px 24px;
-  background-color: #ffffff;
+  background-color: #EDEDED;
   border-top: 1px solid #e0e0e0;
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
   

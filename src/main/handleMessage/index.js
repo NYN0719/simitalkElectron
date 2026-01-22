@@ -28,8 +28,10 @@ import { getState } from "../ele-store";
 import { createGroupTables } from "../ipcMain/ipcMainEvents.js"
 import { notifyRendererSession } from "./session";
 import SystemNotification from "../utils/notification.js";
+import { handleReadCallback } from '../socket/readCallback';
 import { handleSystemNoticeMessage } from "../ipcMain/ipcMainSystemNotice.js";
 import { genMsgData } from './msgDataFactory'
+import { getI18nMainPath } from "../utils/i18n";
 
 /**
  * 并行处理好友消息的函数。
@@ -185,7 +187,7 @@ async function handleChatMessage(chatObj) {
 
     await identifyMessageType(chatObj);
 
-    if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
+    if (chatObj.messageType != MESSAGETYPE.NEWFRIEND && chatObj.messageType != MESSAGETYPE.PIN_MESSAGE) {
       await setSession(chatObj);
     }
   } else if (chatObj.messageType == 100) {
@@ -373,7 +375,6 @@ async function handleTransferOwnerMessage(item) {
 }
 
 async function handleSystemForwardMessage(item) {
-  console.log('handleSystemForwardMessage', item)
   let msgData = Object.assign(await genMsgData(item), {
     msgContent: item.messageBody.messageContent
   })
@@ -387,50 +388,148 @@ async function handleSystemForwardMessage(item) {
  * @param {Object} item - 消息对象，包含消息类型和消息内容。
  * @returns {Promise<void>} 不返回任何内容。
  */
+const pendingPinRemoveTips = new Map();
+
 async function handlePinMessage(item) {
-  const userInfo = await getState("userInfo");
+  const { userInfo } = getState();
+  const { messageBody, groupId, sendUserId } = item;
+  const { pinType, messageId, msgContent, targetUserId, pinId, msgTime, msgType } = messageBody;
+  
+  // 发送回执给服务端，确认收到置顶消息
+  const reData = {
+    objectType: 3,
+    chartType: item.chartType,
+    messageId: messageBody.messageId,
+  };
+  handleReadCallback(reData);
+  
+  // pinType=1 时不再插入消息，避免时序问题导致重复
+  // 消息会在正常的消息流中插入，定位时再检查是否需要补插
   
   // 通知渲染进程更新置顶消息列表
   notifyRenderer("pin-message-update", {
-    groupId: item.groupId,
-    pinType: item.messageBody.pinType, // 1置顶，2取消置顶
-    messageId: item.messageBody.messageId,
-    messageContent: item.messageBody.msgContent,
-    operatorId: item.sendUserId,
-    targetUserId: item.messageBody.targetUserId,
-    pinId: item.messageBody.pinId,
-    msgTime: item.messageBody.msgTime
+    groupId,
+    pinType,
+    messageId,
+    messageContent: msgContent,
+    operatorId: sendUserId,
+    targetUserId,
+    pinId,
+    msgTime
   });
+
+  const removeTipKey = `${groupId}_${sendUserId}`;
+  if (pinType === 1 && pendingPinRemoveTips.has(removeTipKey)) {
+    clearTimeout(pendingPinRemoveTips.get(removeTipKey));
+    pendingPinRemoveTips.delete(removeTipKey);
+  }
   
-  // 添加提示消息到聊天列表（只为群成员添加，操作者自己已经在前端添加了）
-  if (item.sendUserId !== userInfo.id) {
-    // 获取操作者的用户名
-    const groupUsers = await GroupUserManager.getGroupAllUsersByGroupId(item.groupId);
-    const operator = groupUsers?.find(u => u.userId === item.sendUserId);
-    const operatorName = operator?.userMarkName || operator?.userNick || '某人';
+  // 添加提示消息到聊天列表
+  // pinType: 1 = 置顶消息
+  // pinType: 2 = 移除置顶 或 已读置顶
+  //   - 已读操作：服务端只给操作者自己推送 pinType: 2，不给其他成员推送
+  //   - 移除置顶：服务端给所有成员推送 pinType: 2
+  // pinType: 3 = 撤回状态的置顶消息被移除（不显示任何提示）
+  // 判断：如果是自己收到 pinType: 2，不显示提示（可能是已读操作）
+  //       如果是别人收到 pinType: 2，显示提示（是移除置顶操作）
+  
+  // pinType: 3 直接返回，只刷新置顶列表，不显示任何提示
+  if (pinType === 3) {
+    return;
+  }
+  
+  // 检查被置顶/移除的消息是否已被撤回
+  let targetMsg = await ChatManager.getChatDataByClientOrServerMsgID(messageId, String(groupId));
+  if (!targetMsg?.clientMsgID && pinId) {
+    targetMsg = await ChatManager.getChatDataByClientOrServerMsgID(String(pinId), String(groupId));
+  }
+  
+  let skipTip = false;
+  // 如果消息已被撤回，跳过提示（无论是 pinType: 1 还是 pinType: 2）
+  if (targetMsg?.msgType === MESSAGETYPE.REVOKE || targetMsg?.msgType === MESSAGETYPE.REVOKE_MANAGER) {
+    skipTip = true;
+  }
+
+  const shouldInsertTip = item.sendUserId !== userInfo?.id && !skipTip;
+  if (!shouldInsertTip) return;
+
+  const insertTip = async (actionPinType) => {
+    // 再次检查消息是否已被撤回（防止延迟插入时消息已被撤回）
+    let checkMsg = await ChatManager.getChatDataByClientOrServerMsgID(messageId, String(groupId));
+    if (!checkMsg?.clientMsgID && pinId) {
+      checkMsg = await ChatManager.getChatDataByClientOrServerMsgID(String(pinId), String(groupId));
+    }
+    if (checkMsg?.msgType === MESSAGETYPE.REVOKE || checkMsg?.msgType === MESSAGETYPE.REVOKE_MANAGER) {
+      // 消息已被撤回，跳过插入提示
+      return;
+    }
     
+    const groupUsers = await GroupUserManager.getGroupAllUsersByGroupId(item.groupId);
+    let operator = groupUsers?.find(u => u.userId === item.sendUserId);
+    let operatorName = operator?.userMarkName || operator?.userNick;
+    if (!operatorName) {
+      const { userInfo } = getState();
+      const res = await useAsyncData("groupGroupInfo", {
+        userId: userInfo?.id,
+        groupId: item.groupId,
+      }).catch(() => null);
+      const userList = res?.content?.groupInfo?.userList || [];
+      operator = userList.find(u => u.userId === item.sendUserId);
+      operatorName = operator?.userMarkName || operator?.userNick || operator?.userName;
+    }
     const tipMessage = {
-      clientMsgID: `pin_tip_${Date.now()}_${item.sendUserId}`,
+      clientMsgID: `pin_tip_${Date.now()}_${item.sendUserId}_${Math.random().toString(36).slice(2,8)}`,
       msgType: 33, // PIN_MESSAGE 类型
-      msgContent: item.messageBody.pinType === 1 
-        ? `${operatorName}置顶了一条消息` 
-        : `${operatorName}移除了一条置顶消息`,
-      msgTime: Date.now(),
+      msgContent: actionPinType === 1
+        ? `${operatorName}${getI18nMainPath("pinMessage.pinMsgTips")}`
+        : `${operatorName}${getI18nMainPath("pinMessage.removePinMsgTips")}`,
+      msgTime:msgTime,
       msgBelong: 1, // 别人发送
       msgState: 2,
       sessionID: item.groupId,
       chatType: 1,
       senderID: item.sendUserId,
     };
-    
-    // 保存到数据库并推送到聊天列表
+
+    // 避免重复插入：先检查数据库中是否已有相同 clientMsgID 的记录
+    try {
+      const existingTip = await ChatManager.getChatDataByClientOrServerMsgID(tipMessage.clientMsgID, String(item.groupId));
+      if (existingTip && existingTip.clientMsgID) {
+        return;
+      }
+    } catch (e) {
+      // 如果检查接口异常，仍然继续插入以不阻断逻辑
+      console.error('检查重复 tipMessage 失败', e);
+    }
+
     await ChatManager.insertChatData(tipMessage);
+    await setSession({
+      ...tipMessage,
+      groupId: item.groupId,
+      chartType: 1,
+      messageType: MESSAGETYPE.PIN_MESSAGE,
+      sendUserId: item.sendUserId,
+    });
     await pushDataChat({
       thirdID: item.groupId,
       thirdType: 1,
       msgData: tipMessage
     });
+  };
+
+  if (pinType === 2) {
+    if (pendingPinRemoveTips.has(removeTipKey)) {
+      clearTimeout(pendingPinRemoveTips.get(removeTipKey));
+    }
+    const timeoutId = setTimeout(async () => {
+      pendingPinRemoveTips.delete(removeTipKey);
+      await insertTip(2);
+    }, 500);
+    pendingPinRemoveTips.set(removeTipKey, timeoutId);
+    return;
   }
+
+  await insertTip(1);
 }
 
 /**
@@ -532,7 +631,47 @@ async function identifyMessageType(item, isHistory) {
       break;
     case MESSAGETYPE.PIN_MESSAGE:
       // 置顶消息
-      await handlePinMessage(item);
+      if (!isHistory) {
+        // 实时推送的置顶通知，调用 handlePinMessage 插入提示
+        await handlePinMessage(item);
+      } else {
+        // 离线登录时的历史消息，messageType=33 的消息本身就是提示消息
+        // 需要根据 pinType 生成正确的 msgContent 并插入数据库
+        const { messageBody, groupId, sendUserId } = item;
+        const { pinType } = messageBody;
+        
+        // 获取操作者名称
+        const groupUsers = await GroupUserManager.getGroupAllUsersByGroupId(groupId);
+        let operator = groupUsers?.find(u => u.userId === sendUserId);
+        let operatorName = operator?.userMarkName || operator?.userNick;
+        if (!operatorName) {
+          const { userInfo } = getState();
+          const res = await useAsyncData("groupGroupInfo", {
+            userId: userInfo?.id,
+            groupId: groupId,
+          }).catch(() => null);
+          const userList = res?.content?.groupInfo?.userList || [];
+          operator = userList.find(u => u.userId === sendUserId);
+          operatorName = operator?.userMarkName || operator?.userNick || operator?.userName;
+        }
+        
+        // 根据 pinType 生成 msgContent
+        const msgContent = pinType === 1
+          ? `${operatorName}${getI18nMainPath("pinMessage.pinMsgTips")}`
+          : `${operatorName}${getI18nMainPath("pinMessage.removePinMsgTips")}`;
+        
+        // 生成消息数据并插入数据库
+        const msgData = Object.assign(await genMsgData(item), {
+          msgContent: msgContent
+        });
+        
+        await ChatManager.insertChatData(msgData);
+        await pushDataChat({ 
+          thirdID: groupId, 
+          thirdType: 1, 
+          msgData 
+        });
+      }
       break;
 
     case MESSAGETYPE.SYSTEM_FORWARD:
@@ -542,7 +681,6 @@ async function identifyMessageType(item, isHistory) {
 
     default:
       callback(item, isHistory);
-      console.log(`identifyMessageType switch default:${item.messageType}`);
   }
 
   // 处理系统通知 - 只处理非历史消息
@@ -624,13 +762,10 @@ async function getAllUnreadMessages(message) {
           });
         });
         await Promise.all([...promises, ...promises2]).catch((e) => {
-          console.log("save data error", e);
         });
       } catch (e) {
-        console.log("处理未读消息错误", e);
       }
 
-      // console.log("getAllUnreadMessages 1111",group.groupId,group.unreadCount,group.chartList.length)
       group.chartList.sort((a, b) => {
         return a.msgTime - b.msgTime;
       });
@@ -714,10 +849,8 @@ async function getAllUnreadMessages(message) {
           });
         });
         await Promise.all([...promises, ...promises2]).catch((e) => {
-          console.log("save data error", e);
         });
       } catch (e) {
-        console.log("处理未读消息错误", e);
       }
 
       friend.chartList.sort((a, b) => {

@@ -436,9 +436,12 @@ const checkAndRemovePinnedMessage = async () => {
   }
   
   // 检查该消息是否在置顶列表中
-  const pinnedMsg = chatStore.pinnedMessages.find(
-    item => item.messageId === chatItemObj.value.clientMsgID
-  );
+  const pinnedMsg = chatStore.pinnedMessages.find(item => {
+    const messageId = String(item.messageId);
+    const pinId = String(item.pinId || '');
+    const targetId = String(chatItemObj.value.clientMsgID);
+    return messageId === targetId || pinId === targetId;
+  });
   
   if (pinnedMsg) {
     try {
@@ -449,6 +452,8 @@ const checkAndRemovePinnedMessage = async () => {
       });
       
       if (isSuccessCode(res?.resultCode)) {
+        // 本地先移除，避免接口延迟导致列表回写错误
+        chatStore.removePinnedMessage(chatItemObj.value.clientMsgID);
         // 延迟刷新置顶列表
         setTimeout(async () => {
           await chatStore.refreshPinnedMessages(nowSession.value.thirdID);
@@ -504,17 +509,17 @@ const getPinMessageContent = (chatItem) => {
 // 显示替换确认对话框
 const showReplaceConfirmDialog = (oldestContent) => {
   ElMessageBox.confirm(
-    `将替换最早置顶的消息：${oldestContent}`,
+    `<div class="pin-replace-title">将替换最早置顶的消息：</div><div class="pin-replace-content">${oldestContent}</div>`,
     '确认置顶',
     {
       confirmButtonText: '确认',
       cancelButtonText: '取消',
       center: true,
-      customClass: 'group-name-confirm-dialogFriendList',
+      customClass: 'pin-replace-message-box',
       lockScroll: false,
       modal: true,
       distinguishCancelAndClose: true,
-      dangerouslyUseHTMLString: false,
+      dangerouslyUseHTMLString: true,
       showClose: false,
     }
   ).then(() => {
@@ -538,15 +543,10 @@ const confirmPinMessage = async () => {
     // 如果已有最大数量的置顶消息，先移除最早的一条
     if (chatStore.pinnedMessages.length >= PIN_MESSAGE_CONFIG.MAX_COUNT) {
       const oldestPinned = chatStore.pinnedMessages[0];
-      
-      const unpinRes = await useAsyncData("unpinGroupMsg", {
-        groupId: nowSession.value.thirdID,
-        messageId: oldestPinned.messageId
-      });
-      
-      if (!isSuccessCode(unpinRes?.resultCode)) {
-        handlePinError(null, '移除最早置顶消息失败');
-        return;
+
+      // 本地移除最早的置顶消息（后端自动替换）
+      if (oldestPinned?.messageId) {
+        chatStore.removePinnedMessage(oldestPinned.messageId);
       }
     }
     
@@ -560,6 +560,23 @@ const confirmPinMessage = async () => {
     
     if (isSuccessCode(res?.resultCode)) {
       createMessage('置顶成功');
+
+      // 本地添加置顶消息
+      const newPinnedMsg = {
+        groupId: nowSession.value.thirdID,
+        messageId: chatItemObj.value.clientMsgID,
+        messageContent: (chatItemObj.value.msgContent || chatItemObj.value.text || '').replace(/\r?\n/g, ' '),
+        operatorId: userInfo.id,
+        targetUserId: chatItemObj.value.senderID,
+        operationTime: Date.now(),
+        pinId: res?.content?.pinId || ''
+      };
+      const exists = chatStore.pinnedMessages.some(item => item.messageId === newPinnedMsg.messageId);
+      if (!exists) {
+        chatStore.pinnedMessages.push(newPinnedMsg);
+      }
+      chatStore.restorePinnedMessage?.(nowSession.value.thirdID, newPinnedMsg.messageId, newPinnedMsg.pinId);
+      await chatStore.savePinnedToLocal?.(nowSession.value.thirdID, chatStore.pinnedMessages);
       
       // 添加提示消息到聊天列表
       chatStore.addPinTipMessage(
@@ -568,11 +585,6 @@ const confirmPinMessage = async () => {
         nowSession.value.thirdID,
         nowSession.value.thirdType
       );
-      
-      // 延迟刷新，给服务端一点时间更新数据
-      setTimeout(async () => {
-        await chatStore.refreshPinnedMessages(nowSession.value.thirdID);
-      }, PIN_MESSAGE_CONFIG.REFRESH_DELAY);
     } else {
       handlePinError(null, res.resultDesc || '置顶失败');
     }
@@ -594,9 +606,12 @@ const confirmUnpinMessage = async () => {
     const userInfo = await getUserInfo();
     
     // 找到当前消息的置顶信息
-    const pinnedMsg = chatStore.pinnedMessages.find(
-      item => item.messageId === chatItemObj.value.clientMsgID
-    );
+    const pinnedMsg = chatStore.pinnedMessages.find(item => {
+      const messageId = String(item.messageId);
+      const pinId = String(item.pinId || '');
+      const targetId = String(chatItemObj.value.clientMsgID);
+      return messageId === targetId || pinId === targetId;
+    });
     
     if (!pinnedMsg) {
       handlePinError(null, '未找到置顶消息');
@@ -616,6 +631,9 @@ const confirmUnpinMessage = async () => {
     
     if (isSuccessCode(res?.resultCode)) {
       createMessage('已移除置顶');
+
+      // 本地先移除，避免接口延迟导致列表回写错误
+      chatStore.removePinnedMessage(chatItemObj.value.clientMsgID);
       
       // 添加提示消息到聊天列表
       chatStore.addPinTipMessage(
@@ -947,6 +965,7 @@ const canQuoteMessage = computed(() => {
          chatItemObj.value.msgType === 2 || 
          chatItemObj.value.msgType === 6||
          chatItemObj.value.msgType === 70 ||
+         chatItemObj.value.msgType === 71 ||
          chatItemObj.value.msgType === 131;
 });
 
@@ -1045,8 +1064,8 @@ const canCollect = computed(() => {
         >
           {{ getI18nPath('forward') }}
         </li>
-        <li @click="pinMessage" v-if="nowSession.thirdType === 1 && chatStore.hasRevokePermission">
-          {{ isPinnedMessage ? '移除置顶' : '置顶' }}
+        <li @click="pinMessage" v-if="nowSession.thirdType === 1 && chatStore.hasRevokePermission && !chatItemObj.isQuoteMessage">
+          {{ isPinnedMessage ? getI18nPath('removeStick') : getI18nPath('stick') }}
         </li>
         <!-- 多选 -->
         <li @click="multiSelect" v-if="showMultiSelect">{{ getI18nPath('multiSelect') }}</li>

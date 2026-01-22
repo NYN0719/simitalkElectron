@@ -1979,6 +1979,11 @@ const getMergedForwardMsg = async () => {
       // linkContent 字段包含外链的详细信息
       target.linkContent = item.msgContent || item.linkContent;
     }
+
+    if(item.msgType === 71){
+      target.msgContent = item.msgContent;
+      target.simiOfficialContent = item.msgContent;
+    }
     
     // 为文章消息添加数据 (msgType 69)
     if (item.msgType === 69) {

@@ -223,6 +223,7 @@ class SystemNoticeForwardMsg extends BaseMsg {
     constructor(data) {
         super(data);
         this.msgContent = data.msgContent;
+        this.simiOfficialContent = data.msgContent;
         this.messageBody = {
             ...this.messageBody,
             messageContent: data.msgContent

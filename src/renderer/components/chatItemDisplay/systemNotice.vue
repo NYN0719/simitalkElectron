@@ -2,7 +2,7 @@
     <div class="system-message">
         <!-- 撤回消息 -->
         <p v-if="chatItem.msgType === MESSAGE_TYPE.REVOKE">
-            {{ `${chatItem.msgBelong === 1 ? chatItem.markName || chatItem.nickName || chatItem.userNick : getI18nPath('you')} ${getI18nPath('recallMsg')}` }}
+            {{ `${chatItem.msgBelong === 1 ? chatItem.markName || chatItem.nickName || chatItem.userNick || chatItem.senderUserMarkName || chatItem.senderUserNick || chatItem.senderUserGroupNick : getI18nPath('you')} ${getI18nPath('recallMsg')}` }}
         </p>
         <p v-else-if="chatItem.msgType === MESSAGE_TYPE.REVOKE_MANAGER">{{getI18nPath('userRevoke',{user: chatItem.revokeManagerName || chatItem.nickName}) }}</p>
         <p v-else-if="chatItem.msgType === MESSAGE_TYPE.CHANGEDGROUPNAME">{{ getI18nPath('changedGroupName') }}</p>
@@ -13,6 +13,7 @@
         <p v-else-if="chatItem.msgType === MESSAGE_TYPE.INTOGROUP">{{getI18nPath('inviteTips')}}</p>
         <p v-else-if="chatItem.msgType === LOCALMESSAGE.NOT_FRIEND">{{getI18nPath('notFriend')}} <span @click="addFriend" class="not-friend-msg">{{getI18nPath('addFriend')}}</span></p>
         <p v-else-if="chatItem.msgType === MESSAGE_TYPE.GROUPTRANSFER">{{getGroupTransferMsg() }}</p>
+        <p v-else-if="chatItem.msgType === MESSAGE_TYPE.PIN_MESSAGE">{{ chatItem.msgContent }}</p>
     </div>
 </template>
 

@@ -53,6 +53,10 @@ export default {
         managerRevoke: "Это сообщение было отозвано администратором группы",
         noParseMsg: "Содержимое этого сообщения не может быть проанализировано",
       },
+      pinMessage: {
+        pinMsgTips: "закрепил сообщение",
+        removePinMsgTips: "удалил закреплённое сообщение",
+      },
       index: {
         mainPage: "Показать главный интерфейс",
         outSimi: "Выйти из SimiTalk",
@@ -105,7 +109,23 @@ export default {
       socket: {
         messageQueue: {
           banBlack: "Вы были заблокированы этим пользователем",
-        }
+        },
+      },
+      sessionHistory: {
+        today: "Сегодня",
+        week: "Последние 7 дней",
+        month: "Последние 30 дней",
+        noData: "Нет данных",
+        noFile: "Нет файлов",
+        noMediaAndVideo: "Нет изображений и видео",
+        noLink: "Нет ссылок",
+        locateToChat: "Найти в чате",
+        memberSearchPlaceholder: "Поддержка поиска по заметкам, никнейму, ID",
+        groupOwner: "Владелец группы",
+        groupAdmin: "Администратор",
+        ungrouped: "Без группы",
+        searchPlaceholder: "Поиск",
+        loading: "Загрузка...",
       },
     },
     renderer: {
@@ -151,6 +171,7 @@ export default {
             audio: "[Видео]",
             article: "[Статья]",
             voiceCall: "[Голосовой звонок]",
+            systemNotice: "[Системное уведомление]",
             noSupportMsgType: "Этот тип сообщения пока не поддерживается",
           },
           voiceNode: {
@@ -224,6 +245,7 @@ export default {
             groupChat: "Групповой чат",
             and: "и",
             outLink: "[Внешняя пересылка]",
+            systemNotice: "[Системное уведомление]",
           },
           chatItemImage: {
             //图片消息
@@ -243,6 +265,7 @@ export default {
             and: "и",
             noSupportMsgType: "Этот тип сообщения пока не поддерживается",
             outLink: "[Внешняя пересылка]",
+            systemNotice: "【Системное уведомление】",
             noFileTips: "Файл не существует, пожалуйста, загрузите заново",
             openFileFail: "не удалось открыть файл",
           },
@@ -520,6 +543,8 @@ export default {
           collect: "Избранное",
           collectSuccess: "Добавлено в избранное",
           collectFailed: "Не удалось добавить в избранное",
+          stick:'Закрепить',
+          removeStick:'Открепить'
         },
         createChatList: {
           //创建会话&群聊添加删除
@@ -594,6 +619,7 @@ export default {
           messageTooLong: 'Сообщение слишком длинное, пожалуйста, введите заново!',
           notActive: 'Не зарегистрирован',
           outLink: '【Внешняя пересылка】',
+          systemNotice: '【Системное уведомление】',
           sendTips: 'Вы можете изменить способ отправки сообщений, нажав здесь',
           enterSend: 'Нажмите Enter для отправки',
           ctrlEnterSend: 'Нажмите Ctrl + Enter для отправки',
@@ -803,6 +829,16 @@ export default {
           communityPending: "В ожидании",
           communityRevokeSuccess: "Отмена привязки успешно",
           searchChatHistory: "Поиск истории чата",
+          messageNotExist: "Это сообщение не существует",
+          deletPinMsg:'Вы уверены, что хотите удалить это сообщение из верхней части чата?',
+          confirmRemovePin:'Подтвердить удаление',
+          deletPinMsgFail: "Удаление из верхней части чата не удалось",
+          deletPinMsgSuccess: "Удалено из верхней части чата",
+          all:'Всего',
+          tiao:'шт',
+          remove:'Удалить',
+          pinMsgTips:'Вы разместили сообщение в верхней части чата',
+          removePinMsgTips:'Вы убрали сообщение из верхней части чата',
         },
         MultiSelectBar: {
           choseMsgTips: "Пожалуйста, выберите хотя бы одно сообщение",
@@ -817,6 +853,8 @@ export default {
           delete: "Удалить",
           collect: "Избранное",
           collectSuccess: "Добавлено в избранное",
+          saveSystemNoticeNotSupport: "Сохранение системных уведомлений пока не поддерживается",
+          collectSystemNoticeNotSupport: "Добавление системных уведомлений в избранное пока не поддерживается",
         },
         notificationList: {
           added: "Добавлено",
@@ -1227,6 +1265,8 @@ export default {
           checkWordsFail: "Проверка на непристойные слова не удалась",
           managerRevoke: "Это сообщение было отозвано администратором группы",
           messageNotExist: "Это сообщение не существует",
+          youPinTips:'Вы разместили сообщение в верхней части чата',
+          youRemovePinTips:'Вы убрали сообщение из верхней части чата',
         },
       },
       views: {
@@ -1343,9 +1383,6 @@ export default {
           prev: 'Предыдущее',
           showAllMedia: 'Предпросмотр',
           scaleToOriginal: 'Оригинальный размер',
-          scaleToFit: 'Подогнать по размеру',
-          rotateClockwise: 'Повернуть по часовой стрелке',
-          rotateCounterclockwise: 'Повернуть против часовой стрелки',
           zoomOut: 'Уменьшить',
           zoomIn: 'Увеличить',
           rotateLeft: 'Повернуть налево',

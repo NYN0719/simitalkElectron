@@ -70,54 +70,112 @@ const nowGroup = computed(() => chatStore.nowGroup);
 
 const chatHistoryloading = ref(false);
 
-// 获取置顶消息发送者的用户名
-const getPinnedMessageUserName = async (targetUserId) => {
-  if (!targetUserId || !nowSession.value.thirdID) return '';
-  
-  try {
-    // 从群成员列表中查找用户
-    const groupUsers = await ipcRenderer.invoke(
-      "getGroupAllUsersByGroupId",
-      nowSession.value.thirdID
-    );
-    
-    const user = groupUsers?.find(u => u.userId === targetUserId);
-    if (user) {
-      // 优先显示备注名，其次是昵称
-      return user.userMarkName || user.userNick || '';
-    }
-    
-    return '';
-  } catch (error) {
-    console.error('获取置顶消息用户名失败:', error);
-    return '';
+// 置顶用户名缓存，避免每次渲染都全量拉群成员
+const pinnedUserCache = ref(new Map()); // groupId -> Map<userId, name>
+const pinnedUserFetchings = new Map(); // groupId -> Promise
+
+const getCachedPinnedUserName = (groupId, userId) => {
+  if (!groupId || !userId) return undefined;
+  const groupKey = String(groupId);
+  const groupCache = pinnedUserCache.value.get(groupKey);
+  return groupCache ? groupCache.get(String(userId)) : undefined;
+};
+
+const ensureGroupUserCache = async (groupId) => {
+  if (!groupId) return null;
+  const groupKey = String(groupId);
+  const cached = pinnedUserCache.value.get(groupKey);
+  if (cached) return cached;
+
+  if (pinnedUserFetchings.has(groupKey)) {
+    return pinnedUserFetchings.get(groupKey);
   }
+
+  const promise = ipcRenderer
+    .invoke("getGroupAllUsersByGroupId", groupId)
+    .then((groupUsers) => {
+      const map = new Map();
+      (groupUsers || []).forEach((u) => {
+        // 回退到 userMarkName -> userNick -> userId，避免存入空字符串
+        const nameFallback = u.userMarkName || u.userNick || String(u.userId || "");
+        map.set(String(u.userId), nameFallback);
+      });
+      pinnedUserCache.value.set(groupKey, map);
+      return map;
+    })
+    .catch((error) => {
+      console.error("获取置顶消息用户名失败:", error);
+      return null;
+    })
+    .finally(() => {
+      pinnedUserFetchings.delete(groupKey);
+    });
+
+  pinnedUserFetchings.set(groupKey, promise);
+  return promise;
+};
+
+// 获取置顶消息发送者的用户名（带缓存）
+const getPinnedMessageUserName = async (targetUserId, groupId = nowSession.value.thirdID) => {
+  if (!targetUserId || !groupId) return "";
+
+  const cached = getCachedPinnedUserName(groupId, targetUserId);
+  if (cached !== undefined) return cached || "";
+
+  const cache = await ensureGroupUserCache(groupId);
+  // 若缓存存在但值为空，回退显示为 userId，避免空字符串
+  const found = cache?.get(String(targetUserId));
+  return found != null && found !== "" ? found : String(targetUserId);
 };
 
 // 格式化置顶消息显示（包含用户名）
 const formatPinnedMessageDisplay = (item) => {
-  if (!item) return '';
-  
+  if (!item) return "";
+
   const content = formatPinnedMessageContent(item.messageContent);
+  const groupId = nowSession.value?.thirdID;
   
-  // 如果有用户名缓存，直接使用
-  if (item._userName) {
-    return `${item._userName}：${content}`;
+  // 如果已有缓存，直接返回
+  const cachedName = item._userName || getCachedPinnedUserName(groupId, item?.targetUserId);
+  if (cachedName) {
+    item._userName = cachedName;
+    return `${cachedName}：${content}`;
   }
-  
-  // 异步获取用户名并缓存
-  getPinnedMessageUserName(item.targetUserId).then(userName => {
+
+  // 异步获取并缓存
+  getPinnedMessageUserName(item.targetUserId, groupId).then((userName) => {
     if (userName) {
       item._userName = userName;
     }
   });
-  
+
   return content;
+};
+
+const prefetchPinnedUserNames = (list) => {
+  const groupId = nowSession.value?.thirdID;
+  if (!groupId || !Array.isArray(list) || list.length === 0) return;
+  list.forEach((item) => {
+    if (!item || item._userName || !item.targetUserId) return;
+    getPinnedMessageUserName(item.targetUserId, groupId).then((userName) => {
+      if (userName) {
+        item._userName = userName;
+      }
+    });
+  });
 };
 
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
 const groupNameInputRef = ref(null);
+
+watch(
+  () => chatStore.pinnedMessages,
+  (list) => {
+    prefetchPinnedUserNames(list);
+  },
+  { deep: true, immediate: true }
+);
 
 //窗口可拖动
 const isDragging = ref(false);
@@ -213,11 +271,17 @@ const sessionGG = async (nowSession) => {
           chatStore.setChatAutoTranslate(
             groupInfo.content.groupInfo.autoTranslate
           );
-          groupDetail.value.groupType = true;
-          apiController
-            .request("getGroupNotice", reData)
-            .then(async (getGroupNotice) => {
-              if (getGroupNotice?.content) {
+          // 如果不是当前群成员 接口也返回群信息 但是设置为不可操作
+          // notThisGroup 为true时 是不在该群
+          if(groupDetail.value.notThisGroup){
+              groupDetail.value.groupType = false;
+              groupLog.value = [];
+          }else{
+              groupDetail.value.groupType = true;
+               apiController
+               .request("getGroupNotice", reData)
+               .then(async (getGroupNotice) => {
+                if (getGroupNotice?.content) {
                 groupLog.value = getGroupNotice.content?.data;
                 const sessionListMap =
                   (await getUserState("sessionListMap")) || {};
@@ -233,6 +297,7 @@ const sessionGG = async (nowSession) => {
                 console.error("sessionGG getGroupNotice error", error);
               }
             });
+          }
         } else {
           groupDetail.value.groupType = false;
           groupLog.value = [];
@@ -497,7 +562,7 @@ const showMore = async () => {
     isGroupMaster: false,
     isDeputyGroupMaster: false,
   };
-
+  groupDetails.value = false;
   searchGroupName.value = ""; // 清空筛选条件的值
   nowSession.value.disturbSetting = Number(nowSession.value.disturbSetting);
   nowSession.value.isTop = Number(nowSession.value.isTop);
@@ -538,8 +603,10 @@ const showMore = async () => {
         moredrawerObj.value.isDeputyGroupMaster =
           currentGroupUserList.find((user) => user.userId === userInfo.id)
             ?.isDeputyGroupMaster == 1;
-
-        groupDetails.value = false;
+        // groupDetails.value = false;
+        if(moredrawerObj.value.notThisGroup){
+          groupDetails.value = true;
+        }
         showMoreLoading.value = false;
         api.downloadAvatar(
           `group-${nowSession.value.thirdID}`,
@@ -894,11 +961,9 @@ async function announcementClick(val, item) {
         "getGroupAllUsersByGroupId",
         nowSession.value.thirdID
       );
-      console.log('groupUsers', groupUsers);
       const currentUser = groupUsers?.find(
         (u) => u.userId === chatStore.userInfo?.id
       );
-      console.log('currentUser', currentUser);
       if (currentUser) {
         isGroupMasterCalc = currentUser.isGroupMaster == 1;
         isDeputyGroupMasterCalc = currentUser.isDeputyGroupMaster == 1;
@@ -1473,8 +1538,6 @@ onMounted(async () => {
 
   // 监听协议调用事件
   ipcRenderer.on("protocol-open-chat", (event, data) => {
-    console.log('收到协议打开聊天事件:', data);
-    
     // 确保切换到聊天页面
     chatStore.setNavInd(1);
     
@@ -1610,9 +1673,7 @@ const noChatBg = computed(() =>
 const getGroupLogFromLocal = async () => {
   const sessionListMap = (await getUserState("sessionListMap")) || {};
   const session = sessionListMap[nowSession.value.thirdID];
-  if (session) {
-    groupLog.value = session.groupLog;
-  }
+  groupLog.value = session?.groupLog || [];
 };
 
 // 刷新群公告数据
@@ -1624,7 +1685,6 @@ const refreshGroupNotice = async () => {
         userId: userInfo.id,
         groupId: nowSession.value.thirdID,
       };
-
       const getGroupNotice = await useAsyncData("getGroupNotice", reData);
       if (getGroupNotice?.content) {
         groupLog.value = getGroupNotice.content?.data || [];
@@ -1688,10 +1748,27 @@ const getGroupInfoWithUserList = async () => {
       const resUser = res.content.groupInfo.userList.find(
         (item) => item.userId === userInfo.id
       );
+      // console.log('[pin-permission] group info user:', {
+      //   groupId: nowSession.value.thirdID,
+      //   userId: userInfo.id,
+      //   isGroupMaster: resUser?.isGroupMaster,
+      //   isDeputyGroupMaster: resUser?.isDeputyGroupMaster,
+      //   revokePermissions: resUser?.revokePermissions,
+      // });
       // 保存权限标志（1 表示真）
       isGroupMasterRef.value = resUser?.isGroupMaster == 1;
       isDeputyGroupMasterRef.value = resUser?.isDeputyGroupMaster == 1;
-      chatStore.setHasRevokePermission(!!resUser.revokePermissions);
+      const hasPinPermission = isGroupMasterRef.value || isDeputyGroupMasterRef.value;
+      chatStore.setHasRevokePermission(hasPinPermission);
+      try {
+        const sessionListMap = (await getUserState("sessionListMap")) || {};
+        const thirdID = nowSession.value.thirdID;
+        sessionListMap[thirdID] = {
+          ...(sessionListMap[thirdID] || {}),
+          hasRevokePermission: hasPinPermission
+        };
+        await setUserState("sessionListMap", sessionListMap);
+      } catch (_) {}
     }
   } catch (e) {
     groupInfoWithUserList.value = null;
@@ -1700,6 +1777,17 @@ const getGroupInfoWithUserList = async () => {
   }
 };
 watch(nowSession, (newVal, oldVal) => {
+  // 切换会话时，清除旧会话的置顶消息用户名缓存
+  if (oldVal?.thirdID && oldVal.thirdID !== newVal?.thirdID) {
+    const oldGroupKey = String(oldVal.thirdID);
+    pinnedUserCache.value.delete(oldGroupKey);
+    
+    // 清除旧会话置顶消息的 _userName 缓存
+    chatStore.pinnedMessages?.forEach(item => {
+      delete item._userName;
+    });
+  }
+  
   if (newVal && newVal.thirdType === 1) {
     // 有人退出，重进群时重新获取
     if (newVal.thirdID === chatStore.checkSessionStatusId) {
@@ -1709,9 +1797,22 @@ watch(nowSession, (newVal, oldVal) => {
     groupDetail.value.groupType = true;
   }
 });
+
+watch(
+  () => chatStore.checkSessionStatusId,
+  (sessionId) => {
+    if (
+      sessionId &&
+      nowSession.value?.thirdType === 1 &&
+      String(nowSession.value?.thirdID) === String(sessionId)
+    ) {
+      sessionGG(nowSession.value);
+    }
+  }
+);
 watch(
   () => nowSession.value.thirdID,
-  (newVal, oldVal) => {
+  async (newVal, oldVal) => {
     if (newVal) {
       groupDetail.value = {
         groupType: true,
@@ -1720,9 +1821,24 @@ watch(
       apiController.abortAll();
       moredrawer.value = false;
       chatStore.setForwardMsgList([]);
-      chatStore.setHasRevokePermission(false);
+      try {
+        const sessionListMap = (await getUserState("sessionListMap")) || {};
+        const cachedPermission = sessionListMap[newVal]?.hasRevokePermission;
+        // 弱网时避免使用过期的 true 权限，先隐藏，等待 sessionGG 刷新
+        if (cachedPermission === false) {
+          chatStore.setHasRevokePermission(false);
+        } else {
+          chatStore.setHasRevokePermission(false);
+        }
+      } catch (_) {
+        chatStore.setHasRevokePermission(false);
+      }
       getGroupLogFromLocal();
       getGroupInfoWithUserList();
+      // console.log('[pin-permission] sessionGG start:', {
+      //   thirdID: newVal,
+      //   thirdType: nowSession.value?.thirdType,
+      // });
       sessionGG(newVal);
       
       // 会话切换时清空待发送的文件队列，防止文件发送到错误的会话
@@ -1757,13 +1873,11 @@ const showAddMenu = ref(false);
 const handleProtocolOpen = (data) => {
   // 协议遮罩层的打开逻辑已经移到 protocolModal 组件内部
   // 这里只保留事件处理，用于后续可能的扩展
-  console.log('协议遮罩层打开:', data);
 };
 
 // 处理协议遮罩层关闭
 const handleProtocolClose = () => {
   // 协议遮罩层的关闭逻辑已经移到 protocolModal 组件内部
-  console.log('协议遮罩层关闭');
 };
 
 // 直接发起群聊框
@@ -1783,11 +1897,25 @@ onMounted(() => {
   // 先移除可能存在的旧监听器，避免重复注册
   ipcRenderer.removeAllListeners("community-selected", communitySelectedHandler);
   ipcRenderer.on("community-selected", communitySelectedHandler);
+  // 当主窗口失去焦点时，自动关闭 moredrawer
+  const onWindowBlur = () => {
+    try {
+      if (moredrawer && moredrawer.value) {
+        moredrawer.value = false;
+      }
+    } catch (e) {
+      console.error('onWindowBlur error', e);
+    }
+  };
+  window.addEventListener('blur', onWindowBlur);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
   ipcRenderer.removeAllListeners("community-selected", communitySelectedHandler);
+  try {
+    window.removeEventListener('blur', onWindowBlur);
+  } catch (e) {}
 });
 
 const handleCreateGroup = () => {
@@ -1818,22 +1946,69 @@ const openHistory = async () => {
     thirdType: nowSession.value.thirdType,
   });
 };
-const locateMsg = (msgId) => {
+const locateMsg = async (itemOrId) => {
+  const msgId = typeof itemOrId === 'object' && itemOrId !== null ? itemOrId.messageId : itemOrId;
+  const pinId = typeof itemOrId === 'object' && itemOrId !== null ? itemOrId.pinId : undefined;
+  const locateId = pinId || msgId;
+  const { thirdID, thirdType, sessionPic, sessionName } = nowSession.value;
+  
   // 先检查消息是否已经在当前聊天列表中
-  const loadedMsg = chatStore.chatList.find((item) => item.clientMsgID === msgId);
+  const candidates = [locateId, msgId].filter(Boolean);
+  const loadedMsg = chatStore.chatList.find((item) =>
+    candidates.some((id) => item.clientMsgID === id || item.serverMsgID === id)
+  );
+  const isDeleted = chatStore.isMessageDeleted?.(thirdID, locateId) || false;
   
   if (loadedMsg) {
     // 消息已加载，直接定位，避免重新加载导致闪烁
-    chatStore.locateClientMsgId = msgId;
+    chatStore.locateClientMsgId = loadedMsg.clientMsgID || locateId;
+  } else if (isDeleted) {
+    createMessage(getI18nPath("messageNotExist"), "warning");
+    chatStore.removePinnedMessage?.(locateId);
+    chatStore.savePinnedToLocal?.(thirdID, chatStore.pinnedMessages);
+    return;
   } else {
     // 消息未加载，需要重新加载聊天记录
     chatStore.changeNowSession({
-      thirdID: nowSession.value.thirdID,
-      chartType: nowSession.value.thirdType,
-      sessionPic: nowSession.value.sessionPic,
-      sessionName: nowSession.value.sessionName,
-      locateMsgId: msgId,
+      thirdID,
+      chartType: thirdType,
+      sessionPic,
+      sessionName,
+      locateMsgId: locateId,
     });
+  }
+  
+  // 定位后，调用已读置顶消息接口（异步执行，不阻塞定位）
+  // 只有普通群成员点击置顶消息时才调用已读接口
+  if (thirdType === 1 && thirdID && !chatStore.hasRevokePermission) {
+    const pinnedMsg = chatStore.pinnedMessages.find(item => 
+      String(item.messageId) === String(msgId) || String(item.pinId) === String(msgId)
+    );
+    
+    if (pinnedMsg) {
+      try {
+        const res = await useAsyncData('readPinMsg', {
+          groupId: thirdID,
+          messageId: msgId
+        });
+        
+        if (res?.resultCode === 200 || res?.resultCode === '200') {
+          // 标记为已移除
+          chatStore.markPinnedRemoved(thirdID, pinnedMsg.messageId, pinnedMsg.pinId);
+          
+          // 从数组中移除：使用严格匹配，只匹配同一条消息
+          const removeIndex = chatStore.pinnedMessages.findIndex(item => 
+            item === pinnedMsg
+          );
+          
+          if (removeIndex !== -1) {
+            chatStore.pinnedMessages.splice(removeIndex, 1);
+          }
+        }
+      } catch (error) {
+        console.error('标记置顶消息已读失败:', error);
+      }
+    }
   }
 };
 
@@ -1851,9 +2026,9 @@ const removePinnedMessage = async (event, item) => {
   
   try {
     // 显示确认对话框
-    await ElMessageBox.confirm('确定要移除这条消息的置顶吗？', '确认移除置顶', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(getI18nPath('deletPinMsg'), getI18nPath('confirmRemovePin'), {
+      confirmButtonText: getI18nPath('confirm'),
+      cancelButtonText: getI18nPath('cancel'),
       type: 'warning',
       center: true,
       customClass: 'group-name-confirm-dialogFriendList',
@@ -1875,12 +2050,15 @@ const removePinnedMessage = async (event, item) => {
     });
     
     if (!res) {
-      createMessage('移除置顶失败：接口无响应');
+      createMessage(getI18nPath('deletPinMsgFail'));
       return;
     }
     
     if (isSuccessCode(res?.resultCode)) {
-      createMessage('已移除置顶');
+      createMessage(getI18nPath('deletPinMsgSuccess'));
+
+      // 本地移除对应置顶消息
+      chatStore.removePinnedMessage(item.messageId);
       
       // 添加提示消息到聊天列表
       chatStore.addPinTipMessage(
@@ -1889,18 +2067,13 @@ const removePinnedMessage = async (event, item) => {
         nowSession.value.thirdID,
         nowSession.value.thirdType
       );
-      
-      // 延迟刷新，给服务端一点时间更新数据
-      setTimeout(async () => {
-        await chatStore.refreshPinnedMessages(nowSession.value.thirdID);
-      }, PIN_MESSAGE_CONFIG.REFRESH_DELAY);
     } else {
-      createMessage(res.resultDesc || '移除置顶失败');
+      createMessage(getI18nPath('deletPinMsgFail'));
     }
   } catch (error) {
     if (error !== 'cancel' && error !== 'close') {
       console.error('移除置顶失败:', error);
-      createMessage('移除置顶失败');
+      createMessage(getI18nPath('deletPinMsgFail'));
     }
   } finally {
     isRemovingPin.value = false;
@@ -1977,7 +2150,7 @@ const removePinnedMessage = async (event, item) => {
               marginBottom:
                 groupLog?.length > 0 && nowSession.thirdType === 1
                   ? '10px'
-                  : '0px',
+                  : '10px',
             }"
           >
             <div class="main-box-top-title-system-config" v-if="nowSession.thirdID === 'system'" @click="showSystemNoticeInfo">
@@ -2009,18 +2182,26 @@ const removePinnedMessage = async (event, item) => {
                   nowSession.thirdType === 1 ? nowSession.thirdID : null
                 "
                 :type="nowSession.thirdType === 0 ? 'user' : 'group'"
-                :afterText="
-                  nowSession.thirdType === 1 &&
-                  nowGroup?.groupCurrenPersonNum > 0 &&
-                  groupDetail?.groupType
-                    ? `(${nowGroup.groupCurrenPersonNum})`
-                    : null
-                "
+                 :afterText="(() => {
+                  if (nowSession.thirdType !== 1) return null;
+                  const groupKey = String(nowSession.thirdID || '');
+                  const keyMatched = String(nowGroup?.groupId || nowGroup?.groupID || nowGroup?.id || '') === groupKey;
+                  if (!keyMatched) return null;
+                  const count = Number(nowGroup?.groupCurrenPersonNum ?? groupDetail?.groupCurrenPersonNum ?? 0);
+                  return count > 0 ? `(${count})` : null;
+                })()"
                 :showAuthText="true"
               />
             </p>
             <div class="rightOprates">
-              <img v-if="nowSession.thirdType != 2" class="history" src="../assets/images/chat.png" alt="" @click="openHistory" />
+              <img 
+                v-if="nowSession.thirdType != 2" 
+                class="history" 
+                src="../assets/images/chat.png" 
+                alt="" 
+                @click="openHistory" 
+                :style="{ marginTop: !isMac ? '10px' : '0px' }"
+              />
               <img
                 v-if="nowSession.thirdType != 2"
                 src="../assets/images/icon_more.png"
@@ -2063,7 +2244,7 @@ const removePinnedMessage = async (event, item) => {
                 >
                   <img src="../assets/images/session/icon_message.png" alt="" />
                   <span>{{ formatPinnedMessageDisplay(item) }}</span>
-                  <span class="pinnedCount">共{{ chatStore.pinnedMessages.length }}条</span>
+                  <span class="pinnedCount">{{ getI18nPath('all') }}{{ chatStore.pinnedMessages.length }}{{ getI18nPath('tiao') }}</span>
                 </div>
               </div>
               <template #content>
@@ -2072,7 +2253,7 @@ const removePinnedMessage = async (event, item) => {
                     class="tipItem" 
                     v-for="(item, index) in [...chatStore.pinnedMessages].reverse()"
                     :key="item.messageId"
-                    @click="locateMsg(item.messageId)"
+                    @click="locateMsg(item)"
                   >
                     <img src="../assets/images/session/icon_message.png" alt="" />
                     <span >{{ formatPinnedMessageDisplay(item) }}</span>
@@ -2080,7 +2261,7 @@ const removePinnedMessage = async (event, item) => {
                       class="remove" 
                       @click="removePinnedMessage($event, item)"
                       v-if="chatStore.hasRevokePermission"
-                    >移除</span>
+                    >{{getI18nPath('remove')}}</span>
                   </div>
                 </div>
               </template>
@@ -2090,7 +2271,7 @@ const removePinnedMessage = async (event, item) => {
                 style="background: #fff"
                 v-for="(item, index) in chatStore.pinnedMessages"
                 :key="index"
-                @click="locateMsg(item.messageId)"
+                @click="locateMsg(item)"
               >
                 <img src="../assets/images/session/icon_message.png" alt="" />
                 <span>{{ formatPinnedMessageDisplay(item) }}</span>
@@ -2099,7 +2280,7 @@ const removePinnedMessage = async (event, item) => {
                   style="margin-left: auto;  color: #3988ff;" 
                   @click="removePinnedMessage($event, item)"
                   v-if="chatStore.hasRevokePermission"
-                >移除</span>
+                >{{getI18nPath('remove')}}</span>
               </div>
             </div>
             <el-tooltip
@@ -2120,8 +2301,7 @@ const removePinnedMessage = async (event, item) => {
                     {{ item.groupNotice.replace(/\\n/g, "\n") }}</span
                   >
                   <span class="sumNotice"
-                    >{{ getI18nPath("all") }} {{ groupLog.length }}
-                    {{ getI18nPath("number") }}</span
+                    >{{ getI18nPath("all") }}{{ groupLog.length }}{{ getI18nPath("number") }}</span
                   >
                 </div>
               </div>
@@ -2133,13 +2313,12 @@ const removePinnedMessage = async (event, item) => {
                     class="tipItem"
                     @click="announcementClick(2, item)"
                   >
-                    <img src="../assets/images/icon@2x.png" alt="" />
+                    <img src="../assets/images/session/icon_notice.png" alt="" />
                     <span> {{ item.groupNotice.replace(/\\n/g, "\n") }}</span>
                   </div>
                 </div>
               </template>
             </el-tooltip>
-            
           </div>
           </div>
         </div>
@@ -2728,7 +2907,7 @@ const removePinnedMessage = async (event, item) => {
           font-weight: 500;
           font-size: calc(var(--global-font-size) * 1.125);
           color: #000;
-          max-width: calc(100% - 65px);
+          max-width: calc(100% - 150px);
           display: inline-block;
           cursor: pointer;
 
@@ -2808,6 +2987,11 @@ const removePinnedMessage = async (event, item) => {
             width: 24px;
             height: 24px;
             app-region: no-drag;
+            transform: scale(1.1);
+
+            &:hover {
+              background: rgba(0,0,0,0.05);
+            }
           }
         }
         .icon_more {
@@ -3214,7 +3398,7 @@ const removePinnedMessage = async (event, item) => {
 
 .notice,.topmessage {
   border-radius: 4px;
-  max-width: 300px;
+  max-width: 250px;
   min-width: 180px;
   max-height: 300px;
   overflow-y: auto;
@@ -3244,6 +3428,8 @@ const removePinnedMessage = async (event, item) => {
       // flex: 1;
       min-width: 0;
       /* 允许文本占据剩余空间且可收缩，避免遮挡操作按钮 */
+      padding: 1px 0px;
+      margin-right: 10px;
     }
 
     .noticeMsg {
@@ -3281,7 +3467,10 @@ const removePinnedMessage = async (event, item) => {
   }
 
   .sumNotice {
+    display: flex;
     margin-left: auto;
+    padding: 0px 25px 0px 10px;
+    
   }
 
   .tipItem {

@@ -730,4 +730,9 @@ export default {
     method: 'post',
     glbUrl: '/v1/group/messagePin/remove'
   },
+  //已读置顶消息
+  readPinMsg: {
+    method: 'post',
+    glbUrl: '/v1/group/messagePin/read'
+  },
 };

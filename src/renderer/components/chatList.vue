@@ -1,5 +1,5 @@
 <template>
-  <div class="chat-list" id="chat-list">
+  <div class="chat-list" id="chat-list" :class="{paddingLeft:nowSession.thirdType==2}">
     <LoadingComponent v-if="loading" style="position:absolute;width:100%" />
     <VirtList
       itemKey="clientMsgID"
@@ -367,6 +367,9 @@ function readAllSystemNotice(){
   box-sizing: border-box;
   position: relative;
   padding-right: 4px;
+}
+.paddingLeft{
+  padding-left: 40px;
 }
 ::-webkit-scrollbar {
 	width: 8px; /* 滚动条宽度 */

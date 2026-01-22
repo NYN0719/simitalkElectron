@@ -222,6 +222,13 @@ async function sendMergedForward(data) {
           linkContent: item.msgContent,
         };
         Object.assign(target, outLinkMsg);
+      } else if (item.msgType === MESSAGETYPE.SYSTEM_FORWARD) {
+        const systemForwardMsg = {
+          messageType: item.msgType,
+          msgContent: item.msgContent,
+          simiOfficialContent: item.msgContent
+        };
+        Object.assign(target, systemForwardMsg);
       }
     }
     return target;

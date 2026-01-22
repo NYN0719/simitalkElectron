@@ -36,17 +36,18 @@
                         :search-keyword="keyWord"
                       />
                     </p>
-                    <p class="userdesc" >{{ getI18nPath('nickName') }}：{{ item.userNick }}</p>
+                    <!-- <p class="userdesc" >{{ getI18nPath('nickName') }}：{{ item.userNick }}</p> -->
                     <p class="userdesc" >ID：{{ item.userName }}</p>
                     <el-tooltip
                     :content="item.userSign"
                     placement="bottom"
                     effect="light"
+                    popper-class="user-sign-tooltip"
                     v-if="item.userSign && item.userSign.length > 30"
                     >
-                    <p class="userdesc">{{ getI18nPath('sign') }}：{{ item.userSign }}</p>
+                    <p class="userdesc user-sign-clamp">{{ getI18nPath('sign') }}：{{ item.userSign }}</p>
                     </el-tooltip>
-                    <p class="userdesc" v-else>{{ getI18nPath('sign') }}：{{ item.userSign  || getI18nPath('noSign')}}</p>
+                    <p class="userdesc user-sign-clamp" v-else>{{ getI18nPath('sign') }}：{{ item.userSign  || getI18nPath('noSign')}}</p>
                 </div>
               </div>
                 <div class="line" v-if="item.isFriend == 1"></div>
@@ -376,6 +377,7 @@ const addFriendSend = async () => {
                 flex-direction: column;
                 gap: 5px;
                 margin-top: 15px;
+                width: 60%;
             }
             .userdesc{
                 font-size: 12px;
@@ -383,6 +385,24 @@ const addFriendSend = async () => {
                 word-break: break-all;
                 overflow-wrap: break-word;
                 white-space: normal;
+            }
+
+            .user-sign-clamp{
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+                line-clamp: 2;
+                line-height: 1.6;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            :global(.user-sign-tooltip) {
+                max-width: 300px;
+            }
+
+            :global(.user-sign-tooltip .el-tooltip__popper) {
+                max-width: 300px;
             }
             .line{
               width: 100%;

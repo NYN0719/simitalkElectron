@@ -172,9 +172,7 @@ const getBlacklistList = async () => {
     const reData = {
       userId: global.userInfo.id,
     }
-    console.log('getBlacklistList:获取黑名单列表start')
     const data = await useAsyncData('blackList', reData)
-    console.log('getBlacklistList:获取黑名单列表end')
     await ipcRenderer.invoke('syncCreateBlacklistTables', data?.content?.data || [])
     return data?.content?.data || []
   }catch(error){

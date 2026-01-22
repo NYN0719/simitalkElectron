@@ -4,6 +4,7 @@ import sessionManager from "../SQLite/sessionManager";
 import { getDatabaseConnection } from "../SQLite/SQLiteUtils";
 import groupUserManager from "../SQLite/groupUserManager";
 import { pinyin } from "pinyin-pro";
+import { getI18nMainPath } from "../utils/i18n";
 
 const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development";
 
@@ -13,19 +14,21 @@ const pageSize = 20;
 const tableName = "msgTable";
 
 ipcMain.on("open-history-window", (event, arg) => {
-    
+
     sessionId = arg.sessionId;
-    if(searchWindow){
+    if (searchWindow) {
         searchWindow.webContents.reload();
         searchWindow.focus();
         return;
     }
 
     const window = windowManager.createWindow('sessionHistory', {
-        width: 540,
+        width: 500,
         height: 714,
-        resizable: isDev,
-        show: true,
+        minWidth: 500,
+        maxWidth: 600,
+        resizable: false,
+        show: false,
         frame: false,
         closable: true,
         minimizable: true,
@@ -46,7 +49,8 @@ ipcMain.on("open-history-window", (event, arg) => {
     })
 
     window.on('ready-to-show', () => {
-        window.webContents.send('initData',arg);
+        window.webContents.send('initData', arg);
+        window.show();
         window.focus();
     })
 
@@ -110,7 +114,7 @@ async function getSearchResult(data) {
     if (data.keyword) {
         sql += ` AND msgContent LIKE '%${data.keyword}%'`;
     }
-    sql += ` ORDER BY msgTime DESC LIMIT 5`;
+    sql += ` ORDER BY msgTime DESC LIMIT 20`;
     console.log('sql', sql)
     const db = await getDatabaseConnection();
     db?.all(sql, [], (err, rows) => {
@@ -118,11 +122,11 @@ async function getSearchResult(data) {
             console.error("getAllChats error:", err);
             return;
         }
-        searchWindow?.webContents.send("search-result", !data.keyword?rows:rows.filter((item: any) => checkMsgContent(item, data.keyword)));
+        searchWindow?.webContents.send("search-result", !data.keyword ? rows : rows.filter((item: any) => checkMsgContent(item, data.keyword)));
     })
 }
 
-async function getDateList(data){
+async function getDateList(data) {
     if (!sessionId) return;
     let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgTime > ${data.start} AND msgTime < ${data.end} AND msgType != 11`;
     if (data.keyword) {
@@ -137,7 +141,7 @@ async function getDateList(data){
             return;
         }
         searchWindow?.webContents.send("history-day", {
-            rows: !data.keyword?rows:rows.filter((item: any) => checkMsgContent(item, data.keyword)),
+            rows: !data.keyword ? rows : rows.filter((item: any) => checkMsgContent(item, data.keyword)),
             type: data.type
         });
     })
@@ -158,6 +162,9 @@ async function getGroupUserList(data) {
     const userList = await groupUserManager.getGroupAllUsersByGroupId(sessionId)
     userList.forEach((item: any) => {
         item.groupType = pinyin(item.userMarkName || item.userNick)[0].toUpperCase();
+        if (!item.groupType.match(/^[a-zA-Z]$/)) {
+            item.groupType = '#';
+        }
     });
     searchWindow?.webContents.send("group-user-list", userList);
 }
@@ -199,21 +206,60 @@ async function getImages(data: any = {}) {
             return;
         }
 
-        // 在后端按月份分组数据
+        rows = parseAndFilterMsgContent(rows);
+
+        // 计算时间边界
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+        // 本周开始（周一为一周开始）
+        const dayOfWeek = now.getDay();
+        const mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+        const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset).getTime();
+
+        // 本月开始
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
+        // 分组数据
         const groupedData: { month: string; items: any[] }[] = [];
+        const todayItems: any[] = [];
+        const weekItems: any[] = [];
+        const monthItems: any[] = [];
         const monthMap = new Map<string, any[]>();
 
         rows.forEach((row: any) => {
-            const month = row.month;
-            if (!monthMap.has(month)) {
-                monthMap.set(month, []);
+            const msgTime = row.msgTime;
+            if (msgTime >= todayStart) {
+                // 当天
+                todayItems.push(row);
+            } else if (msgTime >= weekStart) {
+                // 本周（不包含当天）
+                weekItems.push(row);
+            } else if (msgTime >= monthStart) {
+                // 本月（不包含本周）
+                monthItems.push(row);
+            } else {
+                // 按月分组
+                const month = row.month;
+                if (!monthMap.has(month)) {
+                    monthMap.set(month, []);
+                }
+                monthMap.get(month)?.push(row);
             }
-            monthMap.get(month)?.push(row);
         });
 
-        rows = parseAndFilterMsgContent(rows);
+        // 按顺序添加分组
+        if (todayItems.length > 0) {
+            groupedData.push({ month: getI18nMainPath('sessionHistory.today'), items: todayItems });
+        }
+        if (weekItems.length > 0) {
+            groupedData.push({ month: getI18nMainPath('sessionHistory.week'), items: weekItems });
+        }
+        if (monthItems.length > 0) {
+            groupedData.push({ month: getI18nMainPath('sessionHistory.month'), items: monthItems });
+        }
 
-        // 转换为数组格式，保持月份倒序
+        // 添加按月分组的数据
         monthMap.forEach((items, month) => {
             groupedData.push({ month, items });
         });
@@ -236,11 +282,11 @@ async function getFiles(data: any = {}) {
             console.error("getFiles error:", err);
             return;
         }
-        searchWindow?.webContents.send("history-files", parseAndFilterMsgContent(rows,data.keyword));
+        searchWindow?.webContents.send("history-files", parseAndFilterMsgContent(rows, data.keyword));
     })
 }
 
-async function getLinks(data: any = {}){
+async function getLinks(data: any = {}) {
     if (!sessionId) return;
     let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND msgType = 70`;
     if (data.keyword) {
@@ -257,7 +303,7 @@ async function getLinks(data: any = {}){
     })
 }
 
-async function getUserData(data){
+async function getUserData(data) {
     if (!sessionId) return;
     let sql = `SELECT * FROM ${tableName} WHERE sessionID = ${sessionId} AND senderID = ${data.userId} AND msgType != 11`;
     if (data.keyword) {
@@ -270,12 +316,12 @@ async function getUserData(data){
             console.error("getUserData error:", err);
             return;
         }
-        searchWindow?.webContents.send("history-user", !data.keyword?rows:rows.filter((item: any) => checkMsgContent(item, data.keyword)));
+        searchWindow?.webContents.send("history-user", !data.keyword ? rows : rows.filter((item: any) => checkMsgContent(item, data.keyword)));
     })
 }
 
 
-function parseAndFilterMsgContent(rows,keyword=''){
+function parseAndFilterMsgContent(rows, keyword = '') {
     const result: any[] = [];
     rows.forEach((item: any) => {
         try {
@@ -283,37 +329,48 @@ function parseAndFilterMsgContent(rows,keyword=''){
         } catch (e) {
             console.error("getFiles error:", e);
         }
-        if(checkMsgContent(item,keyword)){
+        if (checkMsgContent(item, keyword)) {
             result.push(item);
         }
     })
     return result;
 }
 
-function checkMsgContent(chatItem,keyword){
+function checkMsgContent(chatItem, keyword) {
     try {
         const msgContent = JSON.parse(chatItem.msgContent);
-        if(chatItem.msgType === 5){
-            if(!msgContent.fileName.includes(keyword)){
+        if (chatItem.msgType === 5) {
+            if (!msgContent.fileName.includes(keyword)) {
                 return false;
             }
-        }else if(chatItem.msgType === 70){
-            if(!msgContent.referrer.includes(keyword)){
+        } else if (chatItem.msgType === 70) {
+            if (!msgContent.referrer.includes(keyword)) {
                 return false;
             }
-        }else if(chatItem.msgType === 25){
-            if(!msgContent.text.includes(keyword)){
+        } else if (chatItem.msgType === 25) {
+            if (!msgContent.text.includes(keyword)) {
                 return false;
             }
-        }else if(chatItem.msgType === 13 || chatItem.msgType === 1){
+        } else if (chatItem.msgType === 13 || chatItem.msgType === 1) {
             return false;
-        }else if(chatItem.msgType === 69){
-            if(!msgContent.contentPreview.includes(keyword)){
+        } else if (chatItem.msgType === 69) {
+            if (!msgContent.contentPreview.includes(keyword)) {
+                return false;
+            }
+        } else if (chatItem.msgType === 71) {
+            let simiOfficialContent = msgContent.simiOfficialContent;
+            if(simiOfficialContent){
+                simiOfficialContent = JSON.parse(simiOfficialContent);
+                if(!simiOfficialContent.title.includes(keyword)){
+                    return false;
+                }
+            }
+            if (!msgContent.title.includes(keyword)) {
                 return false;
             }
         }
         return true;
-    }catch (e) {
+    } catch (e) {
         console.error("getFiles error:", e);
         return true;
     }

@@ -37,7 +37,7 @@
             <el-checkbox v-show="props.multiSelectShow" v-model="item.isSelected" class="item-checkbox"></el-checkbox>
           </div>
           <div 
-            class="search-result-item-content"
+            :class="['search-result-item-content', { 'context-active': contextItem?.id === item.id }]"
             @contextmenu="handleContextMenu($event, item)"
           >
           <!-- 图片与视频 -->
@@ -128,6 +128,10 @@ const props = defineProps({
   source: {
     type: String,
     default: 'collect'
+  },
+  contextItem: {
+    type: Object,
+    default: null
   }
 })
 
@@ -494,6 +498,11 @@ defineExpose({
     .search-result-item-content {
       flex: 1;
       min-width: 0;
+      background-color: #ffffff;
+      border-radius: 8px;
+      &.context-active {
+        background-color: #e1e0e0;
+      }
     }
     
     .result-item {

@@ -6,6 +6,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 import { createMessage } from '@/common/plugins/globalMessage'
+import defaultAvatar from "@/assets/images/default_avatar.png";
 
 const props = defineProps({
   modelValue: {
@@ -206,13 +207,21 @@ const handleClickNotice = async (item) => {
 const getAvatarUrl = (item) => {
   // 如果是不支持的通知类型，使用notice.png
   if (!isSupportedNoticeType(item.noticeScene)) {
-    return new URL('@/assets/images/notice.png', import.meta.url).href;
+    return new URL('@/assets/images/tz.png', import.meta.url).href;
   }
   // noticeType: 2-社区通知，3-互动通知
   return item.noticeType === 2 ? item.communityHeadUrl : item.otherHeadUrl;
 };
 
+// 处理头像加载失败
+const handleAvatarError = (event) => {
+  event.target.src = defaultAvatar;
+};
 
+const default_image = new URL('@/assets/images/default_image.png', import.meta.url).href;
+const handleImageError = (event) => {
+  event.target.src = default_image;
+};
 // noticeScene场景: 1好友申请 2聊天 3群聊绑定成功 4群聊绑定失败 5评论 6回评 7点赞 8被关注 9社区解散 10被社区踢 11帖子被删 12大V 13被设置管理员 14群聊绑定申请 15被冻结 16后台推送 17被禁止申请好友 18封号
 const getNoticeContent = item => {
   // 如果是不支持的通知类型，返回固定文案
@@ -352,6 +361,7 @@ watch(activeTab, (newVal) => {
                               :src="getAvatarUrl(item)" 
                               class="avatar-img" 
                               alt=""
+                              @error="handleAvatarError"
                             >
                           </div>
                         </div>
@@ -372,7 +382,7 @@ watch(activeTab, (newVal) => {
                           </div>
                           
                            <div class="thumb" v-if="item.articlePicList && item.articlePicList.length > 0">
-                            <img :src="item.articlePicList[0]" class="thumb-img" alt="">
+                            <img @error="handleImageError" :src="item.articlePicList[0]" class="thumb-img" alt="">
                           </div>
                         </div>
                       </div>
@@ -606,7 +616,7 @@ watch(activeTab, (newVal) => {
     width: 60px;
     height: 60px;
     object-fit: cover;
-    border-radius: 4px;
+    // border-radius: 4px;
     background: #f5f5f5;
   }
 }

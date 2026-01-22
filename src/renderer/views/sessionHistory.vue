@@ -2,7 +2,7 @@
     <div class="session-history-container">
         <!-- 头部标题 -->
         <div class="header">
-            <div class="title">{{ sessionName.substring(0,20) }}<span v-if="sessionName.length>20">...</span> 的聊天记录 <span v-if="thirdType === 1">({{ groupUserList.length }})</span></div>
+            <div class="title">{{ sessionName.substring(0,10) }}<span v-if="sessionName.length>20">...</span> 的聊天记录 <span v-if="thirdType === 1">({{ groupUserList.length }})</span></div>
         </div>
 
         <!-- 搜索框 -->
@@ -10,9 +10,9 @@
             <el-input
                 v-model.trim="searchText"
                 class="search-input"
-                placeholder="搜索"
+                :placeholder="$t('message.main.sessionHistory.searchPlaceholder')"
                 clearable
-                @input="search"
+                @input="debounceSearch"
             >
                 <template #prefix>
                     <div class="prefix-container">
@@ -45,7 +45,8 @@
                     v-if="tab.key === 'date'" 
                     ref="calendarPopoverRef"
                     trigger="click"
-                    :width="290"
+                    :placement="thirdType !== 1 ? 'bottom-start' : 'bottom'"
+                    :width="240"
                     :visible="calendarVisible"
                 >
                     <template #reference>
@@ -59,24 +60,54 @@
                 <el-popover 
                     v-else-if="tab.key === 'member'" 
                     trigger="click"
-                    :width="200"
+                    :width="250"
                     placement="bottom-end"
+                    :visible="memberPopoverVisible"
+                    @update:visible="memberPopoverVisible = $event"
                 >
                     <template #reference>
-                        <span @click.prevent.stop="">{{ tab.label }}</span>
+                        <span @click.prevent.stop="calendarVisible=false">{{ tab.label }}</span>
                     </template>
                     <div class="userList">
-                        <div class="group-item" v-for="group in groupedUserList" :key="group.groupType">
-                            <div class="groupType">
-                                {{ group.groupType }}
+                        <div class="member-search-input-container">
+                            <el-input
+                            v-model.trim="memberSearchText"
+                            class="member-search-input"
+                            :placeholder="$t('message.main.sessionHistory.memberSearchPlaceholder')"
+                            clearable
+                            size="small"
+                        >
+                            <template #prefix>
+                                <el-icon class="search-icon"><Search /></el-icon>
+                            </template>
+                        </el-input>
+                        </div>
+                        <!-- 吸顶分组标题 -->
+                        <div v-if="currentStickyGroup" class="sticky-group-header">
+                            {{ currentStickyGroup }}
+                        </div>
+                        <RecycleScroller
+                            ref="userListScrollerRef"
+                            class="virtual-user-list"
+                            :items="flattenedUserList"
+                            :item-size="50"
+                            key-field="id"
+                            :buffer="200"
+                            v-slot="{ item }"
+                            @scroll="onUserListScroll"
+                        >
+                            <div v-if="item.type === 'group'" class="groupType">
+                                {{ item.groupType }}
                             </div>
-                            <div class="user-item" v-for="user in group.groups" @click="getUserData(user)">
-                                <CommonAvatar :url="user.avatar" :name="`user-${user.userId}`" class="avatar" />
+                            <div v-else class="user-item" @click="getUserData(item)">
+                                <CommonAvatar :url="item.userHeadUrl" :name="`user-${item.userId}`" class="avatar" />
                                 <div>
-                                    <div class="userNick">
+                                <div class="userNick" v-if="memberPopoverVisible">
+                                        <span v-if="memberSearchText" v-html="highlightText(item.userMarkName || item.markName || item.nickName || item.userNick)"></span>
                                         <authBadge 
-                                            :nickname="user.markName || user.nickName || user.userNick"
-                                            :user-id="user.userId"
+                                            v-else
+                                            :nickname="item.userMarkName || item.markName || item.nickName || item.userNick"
+                                            :user-id="item.userId"
                                             type="user"
                                             :border-radius="4"
                                             custom-padding="1px 2px"
@@ -84,11 +115,10 @@
                                             class="chat-item-auth-badge"
                                         />
                                     </div>
-                                    <div>ID:{{ user.userName }}</div>
+                                    <div>ID:<span v-if="memberSearchText" v-html="highlightText(item.userName)"></span><template v-else>{{ item.userName }}</template></div>
                                 </div>
                             </div>
-                            
-                        </div>
+                        </RecycleScroller>
                     </div>
                 </el-popover>
                 <span v-else>{{ tab.label }}</span>
@@ -99,105 +129,194 @@
         <div class="result-list">
             <CustomScrollContainer
                 thumbColor="#a9a9a9"
+                ref="customScrollContainerRef"
                 :scroll-buttons="true"
                 @scroll-to-bottom="onScrollToBottom"
                 @scroll-to-top="onScrollToTop"
             >
             <div id="historyList">
             <div v-if="!selectedType" ref="commonList">
-                <HistoryList :data="resultList" />
+                <HistoryList v-if="resultList.length > 0" :data="resultList" />
+                <div v-else-if="isLoading" class="loading-container">
+                    <el-icon class="loading-icon"><Loading /></el-icon>
+                    <span class="loading-text">{{ $t('message.main.sessionHistory.loading') || '加载中...' }}</span>
+                </div>
+                <el-empty v-else :description="$t('message.main.sessionHistory.noData')" />
             </div>
             
             <div v-else-if="selectedType.key === 'file'">
-                <div class="file-item" v-for="(item, index) in files" :key="index" @click="handleFileClick(item)">
-                    <div class="icon">
-                        <!-- 下载进度环 -->
-                        <div v-if="fileDownloadProgress[item.clientMsgID] !== undefined && fileDownloadProgress[item.clientMsgID] < 100" class="progress-ring">
-                            <svg class="progress-svg" viewBox="0 0 36 36">
-                                <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="#e6e6e6" stroke-width="3"/>
-                                <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" stroke="#3988FF" stroke-width="3"
-                                    :stroke-dasharray="`${fileDownloadProgress[item.clientMsgID]}, 100`"
-                                    stroke-linecap="round"/>
-                            </svg>
-                            <span class="progress-text">{{ fileDownloadProgress[item.clientMsgID] }}%</span>
+                <template v-if="files.length > 0">
+                    <div class="file-item" v-for="(item, index) in files" :key="index" @click="handleFileClick(item)" @contextmenu.prevent="showContextMenu($event, item)" :id="item.clientMsgID">
+                        <div class="icon">
+                            <!-- 下载进度环：当 fileState 为 0（下载中）或 2（暂停）时显示 -->
+                            <div v-if="getFileState(item) === 0 || getFileState(item) === 2" class="progress-ring">
+                                <svg class="progress-svg" viewBox="0 0 36 36">
+                                    <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="#e6e6e6" stroke-width="3"/>
+                                    <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" :stroke="getFileState(item) === 2 ? '#999' : '#3988FF'" stroke-width="3"
+                                        :stroke-dasharray="`${getFileProgress(item)}, 100`"
+                                        stroke-linecap="round"/>
+                                </svg>
+                                <span class="progress-text">{{ getFileProgress(item) }}%</span>
+                                <!-- 暂停/继续按钮 -->
+                                <div class="download-control" @click.stop="toggleFileDownload(item)">
+                                    <!-- 继续下载按钮：进度为0 或 状态为暂停(2)且不在loading -->
+                                    <img
+                                        src="@/assets/images/upload.png"
+                                        v-if="(getFileState(item) === 0 && getFileProgress(item) === 0) || (getFileState(item) === 2 && !fileDownloadLoading[item.clientMsgID])"
+                                        alt=""
+                                        class="control-icon rotated"
+                                    />
+                                    <!-- 暂停按钮：状态为下载中(0) 且 进度>0 且 不在loading -->
+                                    <img
+                                        src="@/assets/images/pause.png"
+                                        v-else-if="getFileState(item) === 0 && getFileProgress(item) > 0 && !fileDownloadLoading[item.clientMsgID]"
+                                        alt=""
+                                        class="control-icon"
+                                    />
+                                    <!-- Loading状态 -->
+                                    <el-icon v-if="fileDownloadLoading[item.clientMsgID] && getFileProgress(item) > 0" class="control-icon loading-icon"><Loading /></el-icon>
+                                </div>
+                            </div>
+                            <img v-else :src="getFileTypeImagesByUrlOrType(item.msgContent.fileURL,item.msgContent.fileType)" alt="">
                         </div>
-                        <img v-else :src="getFileTypeImagesByUrlOrType(item.msgContent.fileURL,item.msgContent.fileType)" alt="">
+                        <div class="info">
+                            <div class="basic">
+                                <div class="name">{{ item.msgContent.fileName }}</div>
+                                <div class="userName">{{ getUserName(item.senderID) }}</div>
+                            </div>
+                            <div class="date">
+                                <span class="time">{{ formatDate(item.msgTime) }}</span>
+                                <span class="fileSize">{{ item.msgContent.fileSize }}</span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="info">
-                        <div class="basic">
-                            <div class="name">{{ item.msgContent.fileName }}</div>
-                            <div class="userName">{{ getUserName(item.senderID) }}</div>
-                        </div>
-                        <div class="date">
-                            <span class="time">{{ formatDate(item.msgTime) }}</span>
-                            <span class="fileSize">{{ item.msgContent.fileSize }}</span>
-                        </div>
-                    </div>
-
+                </template>
+                <div v-else-if="isLoading" class="loading-container">
+                    <el-icon class="loading-icon"><Loading /></el-icon>
+                    <span class="loading-text">{{ $t('message.main.sessionHistory.loading') || '加载中...' }}</span>
                 </div>
+                <el-empty v-else :description="$t('message.main.sessionHistory.noFile')" />
             </div>
             <div v-else-if="selectedType.key === 'media'" class="media-container">
-                <!-- 日期分组 -->
-                <div class="date-group" v-for="(item, index) in medias" :key="index">
-                    <div class="date-label">{{ item.month }}</div>
-                    <div class="media-grid">
-                        <!-- 媒体项 -->
-                        <div class="media-item" v-for="(mediaItem, index) in item.items" :key="index" @click="showMedia(mediaItem)">
-                            <img v-if="mediaItem.fileUrl" :src="`file://${mediaItem.fileUrl}`" />
-                            <img class="emptyImage" v-else :src="mediaItem.msgType === MESSAGE_TYPE.VIDEO ? emptyVideo : emptyImage" />
-                            <!-- 下载进度显示 -->
-                            <div class="media-loading" v-if="mediaDownloading[mediaItem.clientMsgID] || (videoDownloadProgress[mediaItem.clientMsgID] !== undefined && videoDownloadProgress[mediaItem.clientMsgID] < 100)">
-                                <div v-if="videoDownloadProgress[mediaItem.clientMsgID] !== undefined" class="video-progress">
-                                    <svg class="progress-svg" viewBox="0 0 36 36">
-                                        <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
-                                        <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" stroke="#fff" stroke-width="3"
-                                            :stroke-dasharray="`${videoDownloadProgress[mediaItem.clientMsgID]}, 100`"
-                                            stroke-linecap="round"/>
-                                    </svg>
-                                    <span class="progress-text">{{ videoDownloadProgress[mediaItem.clientMsgID] }}%</span>
+                <template v-if="medias.length > 0">
+                    <!-- 日期分组 -->
+                    <div class="date-group" v-for="(item, index) in medias" :key="index">
+                        <div class="date-label">{{ item.month }}</div>
+                        <div class="media-grid">
+                            <!-- 媒体项 -->
+                            <div class="media-item" v-for="(mediaItem, index) in item.items" :key="index" @click="showMedia(mediaItem)" @contextmenu.prevent="showContextMenu($event, mediaItem)" :id="mediaItem.clientMsgID">
+                                <img v-if="mediaItem.fileUrl" :src="`file://${mediaItem.fileUrl}`" />
+                                <img class="emptyImage" v-else :src="mediaItem.msgType === MESSAGE_TYPE.VIDEO ? emptyVideo : emptyImage" />
+                                <!-- 下载进度显示 -->
+                                <div class="media-loading" v-if="mediaDownloading[mediaItem.clientMsgID] || (videoDownloadProgress[mediaItem.clientMsgID] !== undefined && videoDownloadProgress[mediaItem.clientMsgID] < 100)">
+                                    <div v-if="getVideoState(mediaItem) === 0 || getVideoState(mediaItem) === 2" class="video-progress">
+                                        <svg class="progress-svg" viewBox="0 0 36 36">
+                                            <circle class="progress-bg" cx="18" cy="18" r="15.9" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
+                                            <circle class="progress-bar" cx="18" cy="18" r="15.9" fill="none" :stroke="getVideoState(mediaItem) === 2 ? '#999' : '#fff'" stroke-width="3"
+                                                :stroke-dasharray="`${videoDownloadProgress[mediaItem.clientMsgID]}, 100`"
+                                                stroke-linecap="round"/>
+                                        </svg>
+                                        <span class="progress-text" v-if="getVideoState(mediaItem) === 0">{{ videoDownloadProgress[mediaItem.clientMsgID] }}%</span>
+                                        <!-- 暂停/继续按钮 -->
+                                        <div class="download-control" :class="{ 'control-hidden': getVideoState(mediaItem) === 0 }" @click.stop="toggleVideoDownload(mediaItem)">
+                                            
+                                            <img
+                                                src="@/assets/images/upload.png"
+                                                v-if="(getVideoState(mediaItem) === 0 && getVideoProgress(mediaItem) === 0) || (getVideoState(mediaItem) === 2 && !videoDownloadLoading[mediaItem.clientMsgID])"
+                                                alt=""
+                                                class="control-icon rotated"
+                                            />
+                                            
+                                            <img
+                                                src="@/assets/images/pause.png"
+                                                v-else-if="getVideoState(mediaItem) === 0 && getVideoProgress(mediaItem) > 0 && !videoDownloadLoading[mediaItem.clientMsgID]"
+                                                alt=""
+                                                class="control-icon"
+                                            />
+                                            
+                                            <el-icon v-if="videoDownloadLoading[mediaItem.clientMsgID] && getVideoProgress(mediaItem) > 0" class="control-icon loading-icon"><Loading /></el-icon>
+                                        </div>
+                                    </div>
+                                    <el-icon v-else class="loading-spin"><Loading /></el-icon>
                                 </div>
-                                <el-icon v-else class="loading-spin"><Loading /></el-icon>
-                            </div>
-                            <div class="media-thumbnail" v-if="mediaItem.msgType === MESSAGE_TYPE.VIDEO">
-                                <!-- 视频标识 -->
-                                <div class="video-info">
-                                    <svg class="video-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M17 10.5V7C17 6.44772 16.5523 6 16 6H4C3.44772 6 3 6.44772 3 7V17C3 17.5523 3.44772 18 4 18H16C16.5523 18 17 17.5523 17 17V13.5L21 16.5V7.5L17 10.5Z" fill="currentColor"/>
-                                    </svg>
-                                    <!-- <span class="duration">{{getDuration(mediaItem)}}</span> -->
+                                <div class="media-thumbnail" v-if="mediaItem.msgType === MESSAGE_TYPE.VIDEO">
+                                    <!-- 视频播放按钮 -->
+                                    <div class="playClass-container">
+                                        <div class="playClass"></div>
+                                    </div>
+                                    <!-- 视频标识 -->
+                                    <!-- <div class="video-info">
+                                        <svg class="video-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M17 10.5V7C17 6.44772 16.5523 6 16 6H4C3.44772 6 3 6.44772 3 7V17C3 17.5523 3.44772 18 4 18H16C16.5523 18 17 17.5523 17 17V13.5L21 16.5V7.5L17 10.5Z" fill="currentColor"/>
+                                        </svg>
+                                        <span class="duration">{{getDuration(mediaItem)}}</span>
+                                    </div> -->
                                 </div>
                             </div>
                         </div>
                     </div>
+                </template>
+                <div v-else-if="isLoading" class="loading-container">
+                    <el-icon class="loading-icon"><Loading /></el-icon>
+                    <span class="loading-text">{{ $t('message.main.sessionHistory.loading') || '加载中...' }}</span>
                 </div>
+                <el-empty v-else :description="$t('message.main.sessionHistory.noMediaAndVideo')" />
             </div>
 
             <div v-else-if="selectedType.key === 'link'">
-                <div class="link-item" v-for="(item, index) in links" :key="index" @click="openLink(item.msgContent.content)">
-                    <div class="icon">
-                        <img class="default" src="@/assets/collect-link.png" alt="">
-                        <img :src="item.msgContent.logo" alt="">
-                    </div>
-                    <div class="info">
-                        <div class="basic">
-                            <div class="name">{{ item.msgContent.name }}</div>
-                            <div class="user">{{ getUserName(item.senderID) }}</div>
+                <template v-if="links.length > 0">
+                    <div class="link-item" v-for="(item, index) in links" :key="index" @click="openLink(item.msgContent.content)" @contextmenu.prevent="showContextMenu($event, item)" :id="item.clientMsgID">
+                        <div class="icon">
+                            <img class="default" src="@/assets/collect-link.png" alt="">
+                            <img :src="item.msgContent.logo" alt="">
                         </div>
-                        <div class="date">
-                            <span>{{ formatDate(item.msgTime) }}</span>
+                        <div class="info">
+                            <div class="basic">
+                                <div class="name">{{ item.msgContent.name }}</div>
+                                <div class="user">{{ getUserName(item.senderID) }}</div>
+                            </div>
+                            <div class="date">
+                                <span>{{ formatDate(item.msgTime) }}</span>
+                            </div>
                         </div>
                     </div>
+                </template>
+                <div v-else-if="isLoading" class="loading-container">
+                    <el-icon class="loading-icon"><Loading /></el-icon>
+                    <span class="loading-text">{{ $t('message.main.sessionHistory.loading') || '加载中...' }}</span>
                 </div>
+                <el-empty v-else :description="$t('message.main.sessionHistory.noLink')" />
             </div>
             <div v-else-if="selectedType.key === 'date'" class="dateListContain">
-                <div class="dateDisplay">日期: {{ displayDate }}</div>
-                <HistoryList :data="dateList" />         
+                <div class="dateDisplay" v-if="selectedType.key === 'date'">日期: {{ displayDate }}</div>
+                <HistoryList v-if="dateList.length > 0" :data="dateList" />
+                <div v-else-if="isLoading" class="loading-container">
+                    <el-icon class="loading-icon"><Loading /></el-icon>
+                    <span class="loading-text">{{ $t('message.main.sessionHistory.loading') || '加载中...' }}</span>
+                </div>
+                <el-empty v-else :description="$t('message.main.sessionHistory.noData')" />
             </div>
             <div v-else-if="selectedType.key === 'member'">
-                <HistoryList :data="userData" />
+                <HistoryList v-if="userData.length > 0" :data="userData" />
+                <div v-else-if="isLoading" class="loading-container">
+                    <el-icon class="loading-icon"><Loading /></el-icon>
+                    <span class="loading-text">{{ $t('message.main.sessionHistory.loading') || '加载中...' }}</span>
+                </div>
+                <el-empty v-else :description="$t('message.main.sessionHistory.noData')" />
             </div>
             </div>
         </CustomScrollContainer>
+        </div>
+        
+        <!-- 右键菜单 -->
+        <div 
+            v-if="contextMenuVisible" 
+            class="context-menu"
+            :style="{ left: contextMenuPosition.x + 'px', top: contextMenuPosition.y + 'px' }"
+        >
+            <div class="context-menu-item" @click="handleLocateToChat">
+                {{ $t('message.main.sessionHistory.locateToChat') }}
+            </div>
         </div>
     </div>
 </template>
@@ -206,7 +325,7 @@
 import { ref, onMounted, onUnmounted, watch, computed, nextTick, reactive } from "vue";
 import { dayjs } from "element-plus";
 import CustomScrollContainer from "@/components/customScrollContainer.vue";
-import { Grid, Close, Loading } from "@element-plus/icons-vue";
+import { Grid, Close, Loading, CaretRight, VideoPause } from "@element-plus/icons-vue";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import CalendarPicker from "@/components/calendarPicker.vue";
@@ -216,15 +335,17 @@ import authBadge from "@/components/authBadge.vue";
 import { getFileTypeImagesByUrlOrType } from "@/common/utils/file";
 import { getUserInfo } from "@/store";
 import HistoryList from "../components/chatItemDisplay/historyList.vue";
-import { searchAndHighlight } from "@/common/utils";
+import { searchAndHighlight, debounce } from "@/common/utils";
+import { RecycleScroller } from "vue-virtual-scroller";
 import { ElMessage } from "element-plus";
 
 const emptyImage = new URL('@/assets/images/emptyImg.png', import.meta.url).href;
 const emptyVideo = new URL('@/assets/images/emptyVideo.png', import.meta.url).href;
 
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath, $t } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 
+const customScrollContainerRef = ref(null);
 const userInfo = ref({});
 const searchText = ref('');
 const activeTab = ref('');
@@ -239,13 +360,27 @@ const links = ref([]);
 const dateList = ref([]);
 const calendarVisible = ref(false);
 const calendarPopoverRef = ref(null);
+const memberPopoverVisible = ref(false);
 const displayDate = ref('');
 const userData = ref([]);
 const fileDownloadProgress = reactive({});
+const fileDownloadStatus = reactive({}); // 'downloading' | 'paused' | undefined
+const fileDownloadLoading = reactive({}); // 加载状态
 const videoDownloadProgress = reactive({});
+const videoDownloadStatus = reactive({});
+const videoDownloadLoading = reactive({});
 const mediaDownloading = reactive({});
 const thirdType = ref(null);
 const selectedDate = ref(null);
+const memberSearchText = ref('');
+const contextMenuVisible = ref(false);
+const contextMenuPosition = reactive({ x: 0, y: 0 });
+const contextMenuItem = ref(null);
+const currentStickyGroup = ref('');
+const userListScrollerRef = ref(null);
+let currentVisibleNode = null
+const isLoading = ref(false);
+let loadingStartTime = 0;
 
 const tabs = [
     { key: 'file', label: '文件' },
@@ -268,6 +403,15 @@ const resultList = ref([]);
 
 // 点击页面其它部分时关闭日历弹窗
 function handleClickOutside(event) {
+    // 隐藏右键菜单
+    if (contextMenuVisible.value) {
+        const contextMenu = document.querySelector('.context-menu');
+        if (contextMenu && !contextMenu.contains(event.target)) {
+            contextMenuVisible.value = false;
+            contextMenuItem.value = null;
+        }
+    }
+    
     if (!calendarVisible.value) return;
     
     // 检查点击是否在日历弹窗内
@@ -300,10 +444,16 @@ onMounted(async () => {
 
     ipcRenderer.on("search-result", (e, data) => {
         console.log('common-list',data)
+        data.forEach(item=>{
+            item.showName = getUserName(item.senderID);
+            item.userHeadUrl = getUserHeadUrl(item.senderID);
+        })
         resultList.value = resultList.value.concat(data);
+        stopLoading();
     });
 
     ipcRenderer.on("group-user-list", (e, data) => {
+        console.log('group-user-list',data)
         groupUserList.value = data;
     })
 
@@ -323,33 +473,76 @@ onMounted(async () => {
             return { ...group, items: processedItems };
         }));
         medias.value = processedData;
+        stopLoading();
     })
 
     ipcRenderer.on("history-files", (e, data) => {
         // console.log('files',data)
         files.value = data || [];
+        stopLoading();
     })
 
     ipcRenderer.on("history-links", (e, data) => {
         // console.log('links',data)
         links.value = data || [];
+        stopLoading();
     })
 
     ipcRenderer.on("history-day", (e, data) => {
         // console.log('dates',data)
+        const scrollContainer = customScrollContainerRef.value?.getScrollContainer();
+        const oldScrollHeight = scrollContainer?.scrollHeight || 0;
+        const oldScrollTop = scrollContainer?.scrollTop || 0;
+
+        let isScrollToTop = dateList.value.length === 0;
+        data.rows.forEach(item=>{
+            item.showName = getUserName(item.senderID);
+            item.userHeadUrl = getUserHeadUrl(item.senderID);
+        })
         if(data.type === "before"){
             dateList.value = [...data.rows, ...dateList.value] || [];
         }else{
             dateList.value = [...dateList.value, ...data.rows] || [];
         }
+
+        if(isScrollToTop && dateList.value.length<10){
+            // 获取当前选中日期在 activeDates 中的索引
+            const day = dayjs(selectedDate.value).format('YYYY-MM-DD');
+            const index = activeDates.value.findIndex(item => item === day);
+            // 如果已经是最后一天，则不再查询
+            if(index !== -1 && index < activeDates.value.length - 1){
+                const nextDay = activeDates.value[index + 1];
+                getDateList({
+                    start: dayjs(nextDay).startOf('day').valueOf(),
+                    end: dayjs(nextDay).endOf('day').valueOf(),
+                    type: 'after'
+                });
+            }
+        }
+        
         nextTick(()=>{
             addDateObserver();
+            if (data.type === "before" && !isScrollToTop && scrollContainer) {
+                const newScrollHeight = scrollContainer.scrollHeight;
+                const newScrollTop = newScrollHeight - oldScrollHeight + oldScrollTop;
+                customScrollContainerRef.value?.scrollTo(newScrollTop, 'auto');
+            } else if (isScrollToTop) {
+                customScrollContainerRef.value?.scrollTo(100);
+            }
+            // console.log(currentVisibleNode)
+            
         })
+        stopLoading();
     })
 
     ipcRenderer.on("history-user", (e, data) => {
         // console.log('user',data)   
+        data.forEach(item=>{
+            item.showName = getUserName(item.senderID);
+            item.userHeadUrl = getUserHeadUrl(item.senderID);
+        })
         userData.value = data || [];
+        stopLoading();
     })
 
     getGroupUserList();
@@ -373,6 +566,7 @@ onMounted(async () => {
             // 延迟一下再清除进度，让用户看到100%
             setTimeout(async () => {
                 delete videoDownloadProgress[data.downloadId];
+                delete videoDownloadStatus[data.downloadId];
                 // 视频下载完成后打开预览
                 if (data.localPath) {
                     // 查找对应的媒体项并更新状态
@@ -391,6 +585,7 @@ onMounted(async () => {
                                 },
                                 source: PREVIEW_SOURCE.CHAT,
                             });
+                            mediaItem.msgContent.fileState = 1;
                             updateFileToChatOrGroup({
                                 thirdID: mediaItem.sessionID,
                                 thirdType: mediaItem.chatType,
@@ -407,6 +602,20 @@ onMounted(async () => {
             // 延迟一下再清除进度，让用户看到100%
             setTimeout(async () => {
                 delete fileDownloadProgress[data.downloadId];
+                delete fileDownloadStatus[data.downloadId];
+                const mediaItem = files.value.find(item => item.clientMsgID === data.downloadId);
+                mediaItem.fileUrl = data.localPath;
+                mediaItem.msgContent.localUrl = data.localPath;
+                mediaItem.msgContent.downloadStatus = 1;
+                mediaItem.msgContent.fileState = 1;
+                
+                // 同步到数据库
+                updateFileToChatOrGroup({
+                    thirdID: mediaItem.sessionID,
+                    thirdType: mediaItem.chatType,
+                    clientMsgID: mediaItem.clientMsgID,
+                    msgContent: JSON.stringify(mediaItem.msgContent),
+                });
                 // 下载完成后打开文件
                 if (data.localPath) {
                     try {
@@ -426,10 +635,30 @@ onMounted(async () => {
     ipcRenderer.on("common-download-error", (e, data) => {
         if (data.isVideo) {
             delete videoDownloadProgress[data.downloadId];
+            delete videoDownloadStatus[data.downloadId];
             console.error('视频下载失败:', data.error);
         } else {
             delete fileDownloadProgress[data.downloadId];
+            delete fileDownloadStatus[data.downloadId];
             console.error('文件下载失败:', data.error);
+        }
+    });
+    
+    // 监听下载暂停
+    ipcRenderer.on("common-download-paused", (e, data) => {
+        if (!data.isVideo) {
+            fileDownloadStatus[data.downloadId] = 'paused';
+        } else {
+            videoDownloadStatus[data.downloadId] = 'paused';
+        }
+    });
+    
+    // 监听下载继续
+    ipcRenderer.on("common-download-resumed", (e, data) => {
+        if (!data.isVideo) {
+            fileDownloadStatus[data.downloadId] = 'downloading';
+        } else {
+            videoDownloadStatus[data.downloadId] = 'downloading';
         }
     });
 });
@@ -439,6 +668,8 @@ onUnmounted(() => {
     ipcRenderer.removeAllListeners("common-download-progress");
     ipcRenderer.removeAllListeners("common-download-complete");
     ipcRenderer.removeAllListeners("common-download-error");
+    ipcRenderer.removeAllListeners("common-download-paused");
+    ipcRenderer.removeAllListeners("common-download-resumed");
     ipcRenderer.removeAllListeners("video-download-progress");
     ipcRenderer.removeAllListeners("video-download-complete");
     ipcRenderer.removeAllListeners("video-download-error");
@@ -449,7 +680,7 @@ watch([resultList,files,medias,links,userData,dateList], (newVal, oldVal) => {
         nextTick(() => {
             setTimeout(() => {
                 searchAndHighlight(searchText.value,document.getElementById("historyList"),(node)=>{
-                    return node.classList.contains("msgTime") || node.classList.contains("dateDisplay")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
+                    return node.classList.contains("userNick") || node.classList.contains("date") || node.classList.contains("msgTime") || node.classList.contains("dateDisplay")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
                 });
             }, 200);
             
@@ -462,11 +693,11 @@ const groupedUserList = computed(() => {
     const grouped = groupUserList.value.reduce((groups, user) => {
         let key;
         if (user.isGroupMaster) {
-            key = '群主';
+            key = $t('message.main.sessionHistory.groupOwner');
         } else if (user.isDeputyGroupMaster) {
-            key = '管理员';
+            key = $t('message.main.sessionHistory.groupAdmin');
         } else {
-            key = user.groupType || '未分组';
+            key = user.groupType || $t('message.main.sessionHistory.ungrouped');
         }
         if (!groups[key]) {
             groups[key] = [];
@@ -476,7 +707,7 @@ const groupedUserList = computed(() => {
     }, {});
     
     // 定义排序优先级：群主 > 管理员 > 其他
-    const priorityOrder = ['群主', '管理员'];
+    const priorityOrder = [$t('message.main.sessionHistory.groupOwner'), $t('message.main.sessionHistory.groupAdmin')];
     const data = Object.keys(grouped)
         .sort((a, b) => {
             const aIndex = priorityOrder.indexOf(a);
@@ -486,6 +717,8 @@ const groupedUserList = computed(() => {
             }
             if (aIndex !== -1) return -1;
             if (bIndex !== -1) return 1;
+            if(a === "#") return 1;
+            if(b === "#") return -1;
             return a.localeCompare(b);
         })
         .map(key => ({
@@ -495,11 +728,94 @@ const groupedUserList = computed(() => {
     return data;
 });
 
-let current = null
+const filteredGroupedUserList = computed(() => {
+    const searchKeyword = memberSearchText.value.toLowerCase();
+    if (!searchKeyword) {
+        return groupedUserList.value;
+    }
+    
+    return groupedUserList.value
+        .map(group => ({
+            groupType: group.groupType,
+            groups: group.groups.filter(user => {
+                const nickName = (user.nickName || '').toLowerCase();
+                const markName = (user.markName || '').toLowerCase();
+                const userNick = (user.userNick || '').toLowerCase();
+                const userName = (user.userName || '').toLowerCase();
+                const userMarkName = (user.userMarkName || '').toLowerCase();
+                return userMarkName.includes(searchKeyword) ||
+                       nickName.includes(searchKeyword) ||
+                       markName.includes(searchKeyword) ||
+                       userNick.includes(searchKeyword) ||
+                       userName.includes(searchKeyword) 
+            })
+        }))
+        .filter(group => group.groups.length > 0);
+});
+
+// 将分组用户列表扁平化，用于虚拟滚动
+const flattenedUserList = computed(() => {
+    const result = [];
+    filteredGroupedUserList.value.forEach((group, groupIndex) => {
+        // 添加分组标题
+        result.push({
+            id: `group-${groupIndex}-${group.groupType}`,
+            type: 'group',
+            groupType: group.groupType,
+            size: 35
+        });
+        // 添加该分组下的用户
+        group.groups.forEach(user => {
+            result.push({
+                ...user,
+                id: `user-${user.userId}`,
+                type: 'user',
+                size: 50
+            });
+        });
+    });
+    return result;
+});
+
+function highlightText(text) {
+    if (!text || !memberSearchText.value) return text || '';
+    const keyword = memberSearchText.value;
+    const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    return text.replace(regex, '<span class="highlight">$1</span>');
+}
+
+
+// 处理用户列表滚动，更新吸顶分组标题
+function onUserListScroll(e) {
+    const scrollTop = e.target.scrollTop;
+    const itemSize = 50; // 与 RecycleScroller 的 item-size 保持一致
+    
+    // 计算当前滚动到的项目索引
+    const currentIndex = Math.floor(scrollTop / itemSize);
+    
+    // 在 flattenedUserList 中向上查找最近的 group 类型项
+    let currentGroup = '';
+    for (let i = currentIndex; i >= 0; i--) {
+        const item = flattenedUserList.value[i];
+        if (item && item.type === 'group') {
+            currentGroup = item.groupType;
+            break;
+        }
+    }
+    
+    // 只有当滚动超过第一个分组标题时才显示吸顶
+    if (scrollTop > 0) {
+        currentStickyGroup.value = currentGroup;
+    } else {
+        currentStickyGroup.value = '';
+    }
+}
+
+
 const observer = new IntersectionObserver((entries) => {
     const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-    if (visible[0] && visible[0].target !== current) {
-        current = visible[0].target
+    if (visible[0] && visible[0].target !== currentVisibleNode) {
+        currentVisibleNode = visible[0].target
         const time = visible[0].target.id;
         if(time){
             displayDate.value = dayjs(Number(time)).format("YYYY年MM月DD日");
@@ -520,7 +836,29 @@ function handleBottom(){
     console.log("bottom")
 }
 
+// 开启loading
+function startLoading() {
+    isLoading.value = true;
+    loadingStartTime = Date.now();
+}
+
+// 关闭loading（确保最少显示1秒）
+function stopLoading() {
+    const elapsed = Date.now() - loadingStartTime;
+    const minDuration = 1000; // 最少1秒
+    const remaining = minDuration - elapsed;
+    
+    if (remaining > 0) {
+        setTimeout(() => {
+            isLoading.value = false;
+        }, remaining);
+    } else {
+        isLoading.value = false;
+    }
+}
+
 function getCommonList(){
+    startLoading();
     ipcRenderer.send("sessionHistory", {
         method: "getSearchResult",
         data:{
@@ -613,7 +951,10 @@ function onScrollToTop(){
 function clearSelectedType() {
     activeTab.value = '';
     selectedType.value = null;
+    getCommonList();
 }
+
+const debounceSearch = debounce(search, 500);
 
 function search() {
     // 清空现有结果
@@ -673,8 +1014,35 @@ function locateToChat(item) {
     });
 }
 
+function showContextMenu(event, item) {
+    // 日期列表不需要右键菜单，直接返回
+    if (selectedType.value?.key === 'date') return;
+
+    contextMenuItem.value = item;
+    // 避免菜单超出左侧或右侧边界
+    const menuWidth = 180;
+    const maxX = Math.max(0, window.innerWidth - menuWidth);
+    contextMenuPosition.x = Math.min(Math.max(event.clientX, 0), maxX);
+    contextMenuPosition.y = event.clientY;
+    contextMenuVisible.value = true;
+}
+
+function handleLocateToChat() {
+    if (contextMenuItem.value) {
+        locateToChat(contextMenuItem.value);
+    }
+    contextMenuVisible.value = false;
+    contextMenuItem.value = null;
+}
+
+function hideContextMenu() {
+    contextMenuVisible.value = false;
+    contextMenuItem.value = null;
+}
+
 function handleDateClick(dateInfo) {
     console.log('Selected date:', dateInfo);
+    memberPopoverVisible.value = false;
     selectedDate.value = dateInfo;
     displayDate.value = dateInfo.date;
     calendarVisible.value = false;
@@ -688,6 +1056,7 @@ function handleDateClick(dateInfo) {
 }
 
 function getDateList({start,end,type}){
+    startLoading();
     ipcRenderer.send("sessionHistory", {
         method: "getDateList",
         data:{
@@ -709,6 +1078,10 @@ function getGroupUserList(){
 }
 
 function getActiveDays(){
+    if(calendarVisible.value){
+        calendarVisible.value = false;
+        return;
+    }
     calendarVisible.value = true;
     ipcRenderer.send("sessionHistory", {
         method: "getActiveDays",
@@ -719,6 +1092,7 @@ function getActiveDays(){
 }
 
 function getImages(){
+    startLoading();
     ipcRenderer.send("sessionHistory", {
         method: "getImages",
         data:{
@@ -728,6 +1102,7 @@ function getImages(){
 }
 
 function getFiles(){
+    startLoading();
     ipcRenderer.send("sessionHistory", {
         method: "getFiles",
         data:{
@@ -737,6 +1112,7 @@ function getFiles(){
 }
 
 function getLinks(){
+    startLoading();
     ipcRenderer.send("sessionHistory", {
         method: "getLinks",
         data:{
@@ -748,8 +1124,11 @@ function getLinks(){
 const selectedUserId = ref(null);
 
 function getUserData(user){
+    calendarVisible.value = false;
+    memberPopoverVisible.value = false;
     selectedType.value = tabs.find(item=> item.key === 'member');
     selectedUserId.value = user.userId;
+    startLoading();
     ipcRenderer.send("sessionHistory", {
         method: "getUserData",
         data:{
@@ -778,7 +1157,13 @@ async function getFileUrl(data){
 }
 
 function getUserName(userId){
-    return groupUserList.value.find(item => item.userId === userId)?.userNick;
+    const user = groupUserList.value.find(item => item.userId === userId)
+    return user?.userMarkName || user?.userNick;
+}
+
+function getUserHeadUrl(userId){
+    const user = groupUserList.value.find(item => item.userId === userId)
+    return user?.userHeadUrl;
 }
 
 function openLink(url){
@@ -796,10 +1181,28 @@ async function showMedia(mediaItem){
         return;
     }
     
+    if (mediaItem.msgType === MESSAGE_TYPE.VIDEO && getVideoState(mediaItem) === 0) {
+        return;
+    }
+    
+    // 对于视频，需要检查实际的视频文件（localUrl）是否存在
+    // 对于图片，检查图片文件（fileUrl 或 localUrl）是否存在
+    let filePathToCheck = null;
+    if (mediaItem.msgType === MESSAGE_TYPE.VIDEO) {
+        // 视频类型：检查视频文件本身
+        filePathToCheck = mediaItem.msgContent.localUrl;
+    } else if (mediaItem.msgType === MESSAGE_TYPE.IMAGE) {
+        // 图片类型：检查图片文件
+        filePathToCheck = mediaItem.fileUrl || mediaItem.msgContent.localUrl;
+    }
+    
+    console.log('check file path:', filePathToCheck);
+    
     // 检查文件是否存在
-    if (mediaItem.fileUrl) {
+    if (filePathToCheck) {
         try {
-            const result = await window.api.checkFileExists(mediaItem.fileUrl);
+            const result = await window.api.checkFileExists(filePathToCheck);
+            console.log('file exists result:', result);
             if (result.exists) {
                 // 文件存在，直接预览
                 openMediaPreview(mediaItem);
@@ -842,6 +1245,7 @@ async function downloadAndShowMedia(mediaItem){
                 mediaItem.fileUrl = result.localUrl;
                 msgContent.localUrl = result.localUrl;
                 msgContent.downloadStatus = 1;
+                msgContent.fileState = 0;
                 
                 // 同步到数据库
                 updateFileToChatOrGroup({
@@ -894,6 +1298,7 @@ async function downloadAndShowMedia(mediaItem){
             if (fileURL) {
                 // 初始化下载进度
                 videoDownloadProgress[clientMsgID] = 0;
+                videoDownloadStatus[clientMsgID] = 'downloading';
                 
                 try {
                     const result = await window.electron.ipcRenderer.invoke('common-download-file', {
@@ -907,6 +1312,7 @@ async function downloadAndShowMedia(mediaItem){
                     
                     if (!result.success) {
                         delete videoDownloadProgress[clientMsgID];
+                        delete videoDownloadStatus[clientMsgID];
                         console.error('视频下载失败:', result.error);
                         ElMessage({
                             type: "error",
@@ -915,6 +1321,7 @@ async function downloadAndShowMedia(mediaItem){
                     }
                 } catch (error) {
                     delete videoDownloadProgress[clientMsgID];
+                    delete videoDownloadStatus[clientMsgID];
                     console.error('视频下载请求失败:', error);
                     ElMessage({
                         type: "error",
@@ -1000,8 +1407,9 @@ async function handleFileClick(item) {
         return;
     }
     
-    // 初始化下载进度
+    // 初始化下载进度和状态
     fileDownloadProgress[downloadId] = 0;
+    fileDownloadStatus[downloadId] = 'downloading';
     
     try {
         const result = await window.electron.ipcRenderer.invoke('common-download-file', {
@@ -1014,6 +1422,7 @@ async function handleFileClick(item) {
         
         if (!result.success) {
             delete fileDownloadProgress[downloadId];
+            delete fileDownloadStatus[downloadId];
             console.error('下载失败:', result.error);
             ElMessage({
                 type: "error",
@@ -1022,12 +1431,195 @@ async function handleFileClick(item) {
         }
     } catch (error) {
         delete fileDownloadProgress[downloadId];
+        delete fileDownloadStatus[downloadId];
         console.error('下载请求失败:', error);
         ElMessage({
             type: "error",
             message: "下载请求失败"
         });
     }
+}
+
+// 获取文件状态：0-下载中, 1-已完成, 2-暂停
+function getFileState(item) {
+    const downloadId = item.clientMsgID;
+    // 如果有明确的暂停状态
+    if (fileDownloadStatus[downloadId] === 'paused') {
+        return 2;
+    }
+    // 如果有下载进度且未完成
+    if (fileDownloadProgress[downloadId] !== undefined && fileDownloadProgress[downloadId] < 100) {
+        return 0;
+    }
+    // 如果进度为100或没有进度记录，检查文件本身状态
+    if (item.msgContent?.downloadStatus === 1 || item.msgContent?.fileState === 1) {
+        return 1;
+    }
+    // 默认返回已完成（显示图标）
+    return 1;
+}
+
+// 获取文件下载进度
+function getFileProgress(item) {
+    const downloadId = item.clientMsgID;
+    return fileDownloadProgress[downloadId] ?? 0;
+}
+
+// 切换文件下载状态（暂停/继续）
+function toggleFileDownload(item) {
+    const downloadId = item.clientMsgID;
+    if (fileDownloadLoading[downloadId]) return; // 如果正在加载，直接返回
+    
+    const fileState = getFileState(item);
+    const progress = getFileProgress(item);
+    
+    // 当进度为0或状态为暂停时，继续/开始下载
+    if ((fileState === 0 && progress === 0) || fileState === 2) {
+        resumeFileDownload(item);
+    } else {
+        // 否则暂停下载
+        pauseFileDownload(item);
+    }
+}
+
+// 暂停文件下载
+async function pauseFileDownload(item) {
+    const downloadId = item.clientMsgID;
+    fileDownloadLoading[downloadId] = true;
+    try {
+        const result = await window.electron.ipcRenderer.invoke('pause-common-download', {
+            downloadId
+        });
+        if (!result.success) {
+            console.error('暂停下载失败:', result.error);
+            ElMessage({
+                type: "error",
+                message: result.error || "暂停下载失败"
+            });
+        }
+    } catch (error) {
+        console.error('暂停下载请求失败:', error);
+        ElMessage({
+            type: "error",
+            message: "暂停下载失败"
+        });
+    }
+    setTimeout(() => {
+        fileDownloadLoading[downloadId] = false;
+    }, 1000);
+}
+
+// 继续文件下载
+async function resumeFileDownload(item) {
+    const downloadId = item.clientMsgID;
+    fileDownloadLoading[downloadId] = true;
+    try {
+        const result = await window.electron.ipcRenderer.invoke('resume-common-download', {
+            downloadId
+        });
+        if (!result.success) {
+            console.error('继续下载失败:', result.error);
+            // 如果实例不存在，需要重新开始下载
+            if (result.error === "下载实例不存在，请重新下载") {
+                delete fileDownloadProgress[downloadId];
+                delete fileDownloadStatus[downloadId];
+                delete fileDownloadLoading[downloadId];
+                // 重新开始下载
+                handleFileClick(item);
+            } else {
+                ElMessage({
+                    type: "error",
+                    message: result.error || "继续下载失败"
+                });
+            }
+        }
+    } catch (error) {
+        console.error('继续下载请求失败:', error);
+        ElMessage({
+            type: "error",
+            message: "继续下载失败"
+        });
+    }
+    setTimeout(() => {
+        fileDownloadLoading[downloadId] = false;
+    }, 1000);
+}
+
+// 获取视频状态：0-下载中, 2-暂停
+function getVideoState(item) {
+    const downloadId = item.clientMsgID;
+    if (videoDownloadStatus[downloadId] === 'paused') {
+        return 2;
+    }
+    if (videoDownloadProgress[downloadId] !== undefined && videoDownloadProgress[downloadId] < 100) {
+        return 0;
+    }
+    return 1;
+}
+
+// 获取视频下载进度
+function getVideoProgress(item) {
+    const downloadId = item.clientMsgID;
+    return videoDownloadProgress[downloadId] ?? 0;
+}
+
+// 切换视频下载状态
+function toggleVideoDownload(item) {
+    const downloadId = item.clientMsgID;
+    if (videoDownloadLoading[downloadId]) return;
+    
+    const state = getVideoState(item);
+    const progress = getVideoProgress(item);
+    
+    if ((state === 0 && progress === 0) || state === 2) {
+        resumeVideoDownload(item);
+    } else {
+        pauseVideoDownload(item);
+    }
+}
+
+// 暂停视频下载
+async function pauseVideoDownload(item) {
+    const downloadId = item.clientMsgID;
+    videoDownloadLoading[downloadId] = true;
+    try {
+        const result = await window.electron.ipcRenderer.invoke('pause-common-download', {
+            downloadId
+        });
+        if (!result.success) {
+            console.error('暂停视频下载失败:', result.error);
+        }
+    } catch (error) {
+        console.error('暂停视频下载请求失败:', error);
+    }
+    setTimeout(() => {
+        videoDownloadLoading[downloadId] = false;
+    }, 1000);
+}
+
+// 继续视频下载
+async function resumeVideoDownload(item) {
+    const downloadId = item.clientMsgID;
+    videoDownloadLoading[downloadId] = true;
+    try {
+        const result = await window.electron.ipcRenderer.invoke('resume-common-download', {
+            downloadId
+        });
+        if (!result.success) {
+             console.error('继续视频下载失败:', result.error);
+             if (result.error === "下载实例不存在，请重新下载") {
+                delete videoDownloadProgress[downloadId];
+                delete videoDownloadStatus[downloadId];
+                delete videoDownloadLoading[downloadId];
+                downloadAndShowMedia(item);
+            }
+        }
+    } catch (error) {
+        console.error('继续视频下载请求失败:', error);
+    }
+    setTimeout(() => {
+        videoDownloadLoading[downloadId] = false;
+    }, 1000);
 }
 
 </script>
@@ -1139,18 +1731,21 @@ async function handleFileClick(item) {
             font-size: 14px;
             color: #3D8AF5;
             cursor: pointer;
-            padding: 6px 12px;
+            
             position: relative;
             transition: color 0.2s;
             
             &:hover {
                 color: #3988FF;
+                background: rgba(0,0,0,0.05);
             }
             
             &.active {
                 color: #3988FF;
                 font-weight: 500;
             }
+
+            &>span{padding: 6px 12px; display: inline-block;}
         }
     }
     
@@ -1252,6 +1847,48 @@ async function handleFileClick(item) {
                                     color: #fff;
                                     font-weight: 500;
                                 }
+
+                                .download-control {
+                                    position: absolute;
+                                    top: 0;
+                                    left: 0;
+                                    width: 100%;
+                                    height: 100%;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    cursor: pointer;
+                                    z-index: 10;
+                                    transition: opacity 0.2s;
+
+                                    &.control-hidden {
+                                        opacity: 0; 
+                                    }
+                                    
+                                    &:hover {
+                                        opacity: 1;
+                                    }
+                                    
+                                    .control-icon {
+                                        width: 50%;
+                                        height: 50%;
+                                        color: #fff;
+                                        position: absolute;
+                                        top: 25%;
+                                        left: 25%;
+                                        
+                                        &.rotated {
+                                            transform: rotate(180deg);
+                                        }
+                                        
+                                        &.loading-icon {
+                                            width: 20px;
+                                            height: 20px;
+                                            color: #fff;
+                                            animation: loading-rotate 1s linear infinite;
+                                        }
+                                    }
+                                }
                             }
                         }
                         
@@ -1266,6 +1903,33 @@ async function handleFileClick(item) {
                             
                             &:hover {
                                 opacity: 0.9;
+                            }
+                            
+                            .playClass-container {
+                                cursor: pointer;
+                                position: absolute;
+                                top: 50%;
+                                left: 50%;
+                                transform: translate(-50%, -50%);
+                                width: 36px;
+                                height: 36px;
+                                border-radius: 50%;
+                                border: 1px solid #fff;
+                                background: rgba(0, 0, 0, 0.3);
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                z-index: 2;
+                                
+                                .playClass {
+                                    width: 0;
+                                    height: 0;
+                                    border-top: 8px solid transparent;
+                                    border-bottom: 8px solid transparent;
+                                    border-left: 12px solid white;
+                                    cursor: pointer;
+                                    transform: translate(1px);
+                                }
                             }
                             
                             .video-info {
@@ -1313,6 +1977,7 @@ async function handleFileClick(item) {
                     display: flex;
                     align-items: center;
                     justify-content: center;
+                    background: rgba(0, 0, 0, 0.3);
                     
                     .progress-svg {
                         width: 100%;
@@ -1324,7 +1989,7 @@ async function handleFileClick(item) {
                         }
                         
                         .progress-bar {
-                            transition: stroke-dasharray 0.3s ease;
+                            transition: stroke-dasharray 0.3s ease, stroke 0.3s ease;
                         }
                     }
                     
@@ -1333,6 +1998,37 @@ async function handleFileClick(item) {
                         font-size: 8px;
                         color: #3988FF;
                         font-weight: 500;
+                        opacity: 1;
+                        transition: opacity 0.2s ease;
+                    }
+                    
+                    .download-control {
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        cursor: pointer;
+                        
+                        .control-icon {
+                            width: 15px;
+                            height: 15px;
+                            color: #fff;
+                            
+                            &.rotated {
+                                transform: rotate(180deg);
+                            }
+                            
+                            &.loading-icon {
+                                width: 20px;
+                                height: 20px;
+                                color: #fff;
+                                animation: loading-rotate 1s linear infinite;
+                            }
+                        }
                     }
                 }
             }
@@ -1383,22 +2079,85 @@ async function handleFileClick(item) {
     }
 }
 
+::-webkit-scrollbar{
+    width: 5px;
+    z-index: 100;
+}
 .userList{
-    max-height: calc(100vh - 200px); overflow: auto;
+    position: relative;
+    max-height: calc(100vh - 200px); overflow: hidden;
+    padding: 5px; box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    .virtual-user-list {
+        flex: 1;
+        height: 300px;
+        max-height: calc(100vh - 280px);
+        overflow-y: auto;
+        :deep(.vue-recycle-scroller__item-wrapper) {
+            overflow: visible;
+            margin-top: -20px;
+
+            
+        }
+    }
+    .member-search-input-container{
+        background: #FFF;
+        padding: 5px 0;
+        position: sticky;
+        top: -5px;
+        z-index: 1;
+    }
+    .member-search-input{
+        height: 30px;
+        margin-bottom: 5px;
+        background: #fff;
+        .search-icon{
+            color: #969696;
+        }
+    }
+    .sticky-group-header {
+        position: absolute;
+        top: 40px;
+        left: 0;
+        right: 10px;
+        color: #9d9d9d;
+        font-size: 16px;
+        height: 50px;
+        line-height: 40px;
+        padding-left: 5px;
+        border-bottom: 1px solid #f5f5f5;
+        box-sizing: border-box;
+        background-color: #fff;
+        z-index: 10;
+    }
     .groupType{
         color: #9d9d9d;
         font-size: 16px;
-        margin-bottom: 5px;
+        height: 50px;
+        line-height: 40px;
+        padding-top: 10px;
+        border-bottom: 1px solid #f5f5f5;
+        box-sizing: border-box;
+        background-color: #fff;
     }
     .user-item{
         display: flex;
         align-items: center;
-        margin-bottom: 12px;
+        height: 50px;
         gap: 10px;
         cursor: pointer;
         width: 100%;
+        box-sizing: border-box;
         .userNick{
-            max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        :deep{
+            .auth-container{max-width: 150px;}
+        }
+        .highlight{
+            background-color: #3988ff;
+            color: inherit;
         }
         &>img{
             width: 32px; height: 32px; border-radius: 5px;
@@ -1422,12 +2181,64 @@ async function handleFileClick(item) {
     box-sizing: border-box;    
 }
 
+:global(.highlight){
+    color: #3988ff;
+}
+
+:global(mark) {
+    color: #3988FF;
+    background-color: transparent;
+}
+
 @keyframes loading-rotate {
     0% {
         transform: rotate(0deg);
     }
     100% {
         transform: rotate(360deg);
+    }
+}
+
+.context-menu {
+    position: fixed;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    z-index: 9999;
+    min-width: 120px;
+    padding: 4px 0;
+    
+    .context-menu-item {
+        padding: 8px 16px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #333;
+        transition: background-color 0.2s;
+        
+        &:hover {
+            background-color: #f5f5f5;
+        }
+    }
+}
+
+// Loading 容器样式（与el-empty位置一致）
+.loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 0;
+    
+    .loading-icon {
+        font-size: 32px;
+        color: #3988FF;
+        animation: loading-rotate 1s linear infinite;
+    }
+    
+    .loading-text {
+        margin-top: 12px;
+        font-size: 14px;
+        color: #909399;
     }
 }
 </style>

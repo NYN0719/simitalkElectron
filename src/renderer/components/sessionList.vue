@@ -156,6 +156,7 @@ const selectSession = async (items) => {
   
   // 处理群组信息
   if (items.thirdType === 1) {
+    chatStore.loadGroupPinnedMessages(items.thirdID)
     const nowGroup = await window.api.getGroupByGroupId(items.thirdID)
     if (nowGroup) {
       chatStore.setNowGroup(nowGroup);

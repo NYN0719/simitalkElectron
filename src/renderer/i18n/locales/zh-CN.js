@@ -53,6 +53,10 @@ export default {
         managerRevoke: "该消息已被群管理撤回",
         noParseMsg: "该消息内容无法解析",
       },
+      pinMessage: {
+        pinMsgTips: "置顶了一条消息",
+        removePinMsgTips: "移除了一条置顶消息",
+      },
       index: {
         mainPage: "显示主界面",
         outSimi: "退出私米",
@@ -107,6 +111,22 @@ export default {
           banBlack: "您已被该用户拉黑",
         },
       },
+      sessionHistory: {
+        today: "今天",
+        week: "最近七天",
+        month: "最近三十天",
+        noData: "暂无数据",
+        noFile: "暂无文件",
+        noMediaAndVideo: "暂无图片与视频",
+        noLink: "暂无链接",
+        locateToChat: "定位到聊天位置",
+        memberSearchPlaceholder: "支持备注、昵称、ID搜索",
+        groupOwner: "群主",
+        groupAdmin: "管理员",
+        ungrouped: "未分组",
+        searchPlaceholder: "搜索",
+        loading: "加载中...",
+      },
     },
     renderer: {
       components: {
@@ -151,6 +171,7 @@ export default {
             audio: "[视频]",
             article: "[文章]",
             voiceCall: "[语音通话]",
+            systemNotice: "[系统公告]",
             noSupportMsgType: "暂不支持该消息类型",
           },
           voiceNode: {
@@ -224,6 +245,7 @@ export default {
             groupChat: "群聊",
             and: "与",
             outLink: "[外部转发]",
+            systemNotice: "[系统公告]",
           },
           chatItemImage: {
             //图片消息
@@ -243,6 +265,7 @@ export default {
             and: "与",
             noSupportMsgType: "暂不支持该消息类型",
             outLink: "[外部转发]",
+            systemNotice: "【系统公告】",
             noFileTips: "文件不存在,请重新下载",
             openFileFail: "打开文件失败",
           },
@@ -372,15 +395,6 @@ export default {
           builtInDisplay: "内置显示屏",
           operationTooFrequent: "操作太频繁，请稍后重试！",
           pleaseQuestion: "请输入问题描述",
-        },
-        sidebar: {
-          chat: "聊天",
-          contacts: "通讯录",
-          notification: "通知",
-          favorites: "收藏",
-          community: "社区",
-          communityManagement: "社区管理",
-          personalCenter: "个人中心"
         },
         addFriend: {
           //通讯录 搜索添加好友
@@ -521,6 +535,8 @@ export default {
           collect: "收藏",
           collectSuccess: "收藏成功",
           collectFailed: "收藏失败",
+          stick:'置顶',
+          removeStick:'取消置顶'
         },
         createChatList: {
           //创建会话&群聊添加删除
@@ -595,6 +611,7 @@ export default {
           messageTooLong: "消息过长，请重新输入！",
           notActive: "未注册",
           outLink: "【外部转发】",
+          systemNotice: "【系统公告】",
           sendTips: "您可通过点击此处更换消息发送方式",
           enterSend: "按 Enter 发送",
           ctrlEnterSend: "按 Ctrl + Enter 发送",
@@ -805,6 +822,16 @@ export default {
           communityPending: "申请中",
           communityRevokeSuccess: "撤销成功",
           searchChatHistory: "查找聊天记录",
+          messageNotExist: "该消息不存在",
+          deletPinMsg:'确定要移除这条消息的置顶吗？',
+          confirmRemovePin:'确认移除置顶',
+          deletPinMsgFail: "移除置顶失败",
+          deletPinMsgSuccess: "已移除置顶",
+          all:'共',
+          tiao:'条',
+          remove:'移除',
+          pinMsgTips:'置顶了一条消息',
+          removePinMsgTips:'移除了一条置顶消息',
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
@@ -819,6 +846,8 @@ export default {
           delete: "删除",
           collect: "收藏",
           collectSuccess: "收藏成功",
+          saveSystemNoticeNotSupport: "暂不支持保存系统公告",
+          collectSystemNoticeNotSupport: "暂不支持收藏系统公告",
         },
         notificationList: {
           added: "已添加",
@@ -1240,6 +1269,8 @@ export default {
           checkWordsFail: "敏感词检查失败",
           managerRevoke: "该消息已被群管理撤回",
           messageNotExist: "该消息不存在",
+          youPinTips:'你置顶了一条消息',
+          youRemovePinTips:'你移除了一条置顶消息',
         },
       },
       views: {
