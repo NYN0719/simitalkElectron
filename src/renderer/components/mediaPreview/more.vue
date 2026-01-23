@@ -73,12 +73,14 @@ const showCopy = computed(() => {
 const showLocate = computed(() => {
   // 只有聊天模块显示定位选项，系统公告不显示
   return props.moduleName === PREVIEW_MODULE.CHAT && 
-         props.source !== PREVIEW_SOURCE.SYSTEM_NOTICE;
+         props.source !== PREVIEW_SOURCE.SYSTEM_NOTICE && 
+         props.source !== PREVIEW_SOURCE.HEBING_MSG
 });
 
 const showForward = computed(() => {
   // 收藏和预览模块不显示转发，系统公告不显示
-  return props.source !== PREVIEW_SOURCE.SYSTEM_NOTICE;
+  return props.source !== PREVIEW_SOURCE.SYSTEM_NOTICE &&
+         props.source !== PREVIEW_SOURCE.HEBING_MSG
 });
 
 const showCollect = computed(() => {

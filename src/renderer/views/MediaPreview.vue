@@ -244,7 +244,7 @@ let player = null;
 const msgSource = ref('')
 // 初始化URL和获取媒体列表
 const initUrl = async (query) => {
-  console.log('initUrl',query)
+  // console.log('initUrl',query)
   if(query.source === PREVIEW_SOURCE.SYSTEM_NOTICE){
     return;
   }
@@ -408,7 +408,7 @@ const handleForwardComplete = () => {
 
 // More 菜单 - 转发
 const handleMoreForward = async () => {
-  const forwardConfig = forwardMediaMessage(currentMedia.value, getI18nPath, createMessage);
+  const forwardConfig = forwardMediaMessage(currentMedia.value, getI18nPath, createMessage,{source:source.value});
   if (forwardConfig) {
     forwardMsgList.value = forwardConfig.forwardMsgList;
     forwardType.value = forwardConfig.forwardType;

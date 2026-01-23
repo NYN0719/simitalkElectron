@@ -114,14 +114,18 @@ export function locateToChatPosition(mediaData, getI18nPath, createMessage, opti
  * @param {Function} createMessage - 消息提示方法
  * @returns {Object} 返回转发配置数据，供父组件打开转发弹窗
  */
-export function forwardMediaMessage(mediaData, getI18nPath, createMessage) {
+export function forwardMediaMessage(mediaData, getI18nPath, createMessage,{source}) {
   if (!mediaData) return null;
-  
+  // console.log("mediaData in forwardMediaMessage:", mediaData);
+  const msgType = mediaData.msgType||mediaData.messageType;
   // 只支持图片和视频类型
-  if (mediaData.msgType !== MESSAGE_TYPE.IMAGE && mediaData.msgType !== MESSAGE_TYPE.VIDEO) {
+  if (msgType !== MESSAGE_TYPE.IMAGE && msgType !== MESSAGE_TYPE.VIDEO) {
     createMessage(getI18nPath('unsupportedForwardType'));
     return null;
   }
+  Object.assign(mediaData, {msgType: msgType});
+  // hebing消息不支持转发 若需要，需要重新构建数据结构
+  
   // 检查视频是否已下载
   // if (mediaData.msgType === MESSAGE_TYPE.VIDEO ) {
   //   createMessage(getI18nPath('forwardTips'));
