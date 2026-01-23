@@ -1271,6 +1271,9 @@ export default {
           noticeScene4ApplyTime: "申请时间：",
           noticeScene4ApplyReason: "申请绑定原因",
           noticeScene4Result: "申请结果",
+          noticeScene10NoData: "暂无数据",
+          noticeScene10Title: "您已被【{communityName}】移除",
+          noticeScene10ReasonLabel: "原因：",
         },
       },
       hook: {

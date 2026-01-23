@@ -176,7 +176,7 @@ const submit = async () => {
       data = {
         communityId: props.nowSession.communityId, // 子社区ID
         articleId: props.nowSession.thirdID, // 帖子ID
-        extandReason: textarea.value, // 举报理由
+        extendReason: textarea.value, // 举报理由
         reasonId: reasonItem ? reasonItem.value : null // 举报原因ID
       };
       // 如果上传了图片，添加 fileUrl 参数

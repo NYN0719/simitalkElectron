@@ -1267,6 +1267,9 @@ export default {
           noticeScene4ApplyTime: "Время подачи заявки: ",
           noticeScene4ApplyReason: "Причина заявки на привязку",
           noticeScene4Result: "Результат заявки",
+          noticeScene10NoData: "Нет данных",
+          noticeScene10Title: "Вы были удалены из [{communityName}]",
+          noticeScene10ReasonLabel: "Причина:",
         },
       },
       hook: {

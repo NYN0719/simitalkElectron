@@ -8,8 +8,10 @@ const { ipcRenderer } = window.electron;
 import { createMessage } from '@/common/plugins/globalMessage'
 import defaultAvatar from "@/assets/images/default_avatar.png";
 import { useChatStore } from "@/store/pinia";
-import simiTalkPng from "@/assets/images/simiTalk.png";
+import simiTalkPng from "@/assets/images/simitalk.png";
 import NoticeDialog from "./notice/noticeDialog.vue";
+import { DynamicScroller, DynamicScrollerItem } from "vue-virtual-scroller";
+
 const chatStore = useChatStore();
 const props = defineProps({
   modelValue: {
@@ -28,9 +30,61 @@ const tabList = computed(() => [
   { label: getI18nPath('tabFollow'), value: "5" },// 5代表关注通知
 ]);
 const notices = ref([]);
+
+// 扁平化的通知列表用于虚拟滚动
+const flattenedNotices = computed(() => {
+  const result = [];
+  notices.value.forEach(section => {
+    // 添加分组标题
+    result.push({
+      type: 'section-title',
+      title: section.title,
+      id: `section-${section.title}`
+    });
+    // 添加该分组下的所有通知项
+    section.items.forEach((item, idx) => {
+      result.push({
+        type: 'notice-item',
+        data: item,
+        id: `${section.title}-${item.id || idx}`,
+        sectionTitle: section.title
+      });
+    });
+  });
+  return result;
+});
+
 const filteredNotices = computed(() => {
   return notices.value;
 });
+
+// 当前吸顶的标题
+const stickyTitle = ref('');
+
+// 监听滚动事件，更新吸顶标题
+const handleScroll = (event) => {
+  const scrollTop = event.target.scrollTop;
+  
+  // 找到当前滚动位置对应的分组
+  let currentSection = '';
+  let accumulatedHeight = 0;
+  
+  for (const item of flattenedNotices.value) {
+    if (item.type === 'section-title') {
+      if (accumulatedHeight <= scrollTop) {
+        currentSection = item.title;
+      } else {
+        break;
+      }
+      accumulatedHeight += 50; // section-title 的高度
+    } else {
+      // 通知项的预估高度
+      accumulatedHeight += 100;
+    }
+  }
+  
+  stickyTitle.value = currentSection;
+};
 
 // 通知详情弹框控制
 const showNoticeDialog = ref(false);
@@ -191,7 +245,7 @@ const readNoticeById = async (item) => {
 // 12-大V, 13-设置管理员 9社区解散 10被社区踢 14群聊绑定申请 15被冻结 17被禁止申请好友
 // 19二级评论 20社区主转让 21关注人发帖
 const isSupportedNoticeType = (noticeScene) => {
-  return [3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 17, 19, 20, 21].includes(noticeScene);
+  return [3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 17, 20, 21].includes(noticeScene);
 };
 
 const handleClickNotice = async (item) => {
@@ -250,9 +304,9 @@ const handleClickNotice = async (item) => {
   }
 
   // 根据 noticeType 和 noticeScene 判断是否需要打开社区窗口
-  // noticeType: 2-社区通知，3-互动通知
+  // noticeType: 2-社区通知，3-互动通知 5-关注通知
   // noticeScene: 5-评论, 6-回评, 7-点赞 (这些需要跳转到帖子详情)
-  const needOpenCommunity = [2,3].includes(item.noticeType) && [5, 6, 7,12,13,15,19,20,21].includes(item.noticeScene);
+  const needOpenCommunity = [2,3,5].includes(item.noticeType) && [5, 6, 7,12,13,15,19,20,21].includes(item.noticeScene);
   
   if (needOpenCommunity) {
     try {
@@ -284,8 +338,10 @@ const getAvatarUrl = (item) => {
   if(item.noticeScene === 17){ // 好友申请
     return simiTalkPng;
   }
+  let avatarUrl = '';
   // noticeType: 2-社区通知，3-互动通知
-  return item.noticeType === 2 ? item.communityHeadUrl : item.otherHeadUrl;
+  avatarUrl = item.noticeType === 2 ? item.communityHeadUrl : item.otherHeadUrl;
+  return avatarUrl?? defaultAvatar;
 };
 
 // 处理头像加载失败
@@ -396,6 +452,7 @@ watch(visible, (newVal) => {
 
 watch(activeTab, (newVal) => {
   getNoticeListByType(newVal);
+  handleScroll({ target: { scrollTop: 0 } });
 });
 
 const markAllAsRead = async () => {
@@ -452,33 +509,53 @@ const markAllAsRead = async () => {
               </el-tab-pane>
             </el-tabs>
           </header>
-          <div class="notice-body" v-custom-scroll v-loading="loading">
-            <div>
-              <template v-if="!loading && (!notices || notices.length == 0)">
-                <div class="empty-state emptyClass" >
-                  <div class="empty-icon">
-                    <img src="@/assets/emptyNotice.png" alt="">
-                  </div>
-                  <div class="empty-text">{{ getI18nPath('noNotificationsDesc') || '暂无通知' }}</div>
+          <div class="notice-body" v-loading="loading">
+            <template v-if="!loading && (!notices || notices.length == 0)">
+              <div class="empty-state emptyClass">
+                <div class="empty-icon">
+                  <img src="@/assets/emptyNotice.png" alt="">
                 </div>
-              </template>
-              <template v-else>
-                <template v-for="section in notices" :key="section.title">
-                  <div class="section-title">{{ section.title }}</div>
-                  <div
-                    class="notice-item-wrapper"
-                    v-for="(item, idx) in section.items"
-                    :key="`${section.title}-${idx}`"
-                  >
-                    <span class="dot" :style="{ visibility: item.isRead === 0 ? 'visible' : 'hidden' }"></span>
+                <div class="empty-text">{{ getI18nPath('noNotificationsDesc') || '暂无通知' }}</div>
+              </div>
+            </template>
+            <template v-else>
+              <!-- 吸顶标题 -->
+              <div v-if="stickyTitle" class="sticky-title">{{ stickyTitle }}</div>
+              
+              <DynamicScroller
+                :items="flattenedNotices"
+                :min-item-size="75"
+                class="scroller"
+                key-field="id"
+                @scroll="handleScroll"
+                
+              >
+              <template v-slot="{ item, index, active }">
+                <DynamicScrollerItem
+                  :item="item"
+                  :active="active"
+                  :size-dependencies="[
+                    item.data?.desc,
+                    item.data?.articleContent,
+                  ]"
+                  :data-index="index"
+                >
+                  <!-- 分组标题 -->
+                  <div v-if="item.type === 'section-title'" class="section-title-wrapper">
+                    <div class="section-title">{{ item.title }}</div>
+                  </div>
 
-                    <div class="notice-item" @click="handleClickNotice(item)">
+                  <!-- 通知项 -->
+                  <div v-else-if="item.type === 'notice-item'" class="notice-item-wrapper">
+                    <span class="dot" :style="{ visibility: item.data.isRead === 0 ? 'visible' : 'hidden' }"></span>
+
+                    <div class="notice-item" @click="handleClickNotice(item.data)">
                       <div class="notice-main">
                         <div class="icon-col">
                           <div class="avatar">
                             <img 
-                              v-if="getAvatarUrl(item)" 
-                              :src="getAvatarUrl(item)" 
+                              v-if="getAvatarUrl(item.data)" 
+                              :src="getAvatarUrl(item.data)" 
                               class="avatar-img" 
                               alt=""
                               @error="handleAvatarError"
@@ -486,31 +563,31 @@ const markAllAsRead = async () => {
                           </div>
                         </div>
                         <div class="content-col">
-                          <div class="desc">{{ item.desc }}</div>
+                          <div class="desc">{{ item.data.desc }}</div>
                           <div class="meta">
-                            <span class="time">{{ item.time }}</span>
+                            <span class="time">{{ item.data.time }}</span>
                           </div>
                         </div>
-                       
                       </div>
                       <!-- 评论和点赞的内容预览区域 -->
-                      <div class="notice-preview" v-if="[5, 6, 7, 11, 21].includes(item.noticeScene) && item.articleContent">
+                      <div class="notice-preview" v-if="[5, 6, 7, 11, 21].includes(item.data.noticeScene) && item.data.articleContent">
                         <div class="preview-content">
                           <div class="text-content">
-                            <span class="preview-at">@{{ item.articleUserNick }}</span>
-                            <p class="preview-text">{{ item.articleContent }}</p>
+                            <span class="preview-at">@{{ item.data.articleUserNick }}</span>
+                            <p class="preview-text">{{ item.data.articleContent }}</p>
                           </div>
                           
-                           <div class="thumb" v-if="item.articlePicList && item.articlePicList.length > 0">
-                            <img @error="handleImageError" :src="item.articlePicList[0]" class="thumb-img" alt="">
+                          <div class="thumb" v-if="item.data.articlePicList && item.data.articlePicList.length > 0">
+                            <img @error="handleImageError" :src="item.data.articlePicList[0]" class="thumb-img" alt="">
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </template>
+                </DynamicScrollerItem>
               </template>
-            </div>
+            </DynamicScroller>
+            </template>
           </div>
         </div>
       </div>
@@ -535,7 +612,6 @@ const markAllAsRead = async () => {
 .notice-drawer-leave-to {
   transform: translateX(-100%);
 }
-
 // 背景遮罩层
 .notice-backdrop {
   position: absolute;
@@ -648,21 +724,44 @@ const markAllAsRead = async () => {
   }
 }
 .notice-body {
-  overflow-y: auto;
   flex: 1;
+  position: relative;
+  overflow: hidden;
 }
+
+// 吸顶标题
+.sticky-title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 8px;
+  z-index: 10;
+  background: #fff;
+  font-weight: 600;
+  font-size: 16px;
+  color: #333;
+  padding: 16px 20px 14px 20px;
+  box-shadow: 0 2px 0px rgba(0, 0, 0, 0.05);
+}
+
+.section-title-wrapper {
+  padding: 0;
+}
+
 .section-title {
   font-weight: 600;
   font-size: 16px;
   color: #333;
   margin: 16px 0 0px;
-  padding: 0 20px;
+  padding: 0px 20px 14px 20px;
 }
 .notice-item-wrapper {
   border-bottom: 1px solid #e1e1e1;
   position: relative;
   padding: 12px 20px 20px;
-
+   &:first-child {
+    padding-top: 24px
+  }
    .dot {
     width: 8px;
     height: 8px;
@@ -771,7 +870,7 @@ const markAllAsRead = async () => {
     .preview-text {
       font-size: 13px;
       color: #666;
-      line-height: 1;
+      line-height: 1.1;
       margin: 0;
       word-break: break-word;
       display: -webkit-box;
@@ -820,5 +919,20 @@ const markAllAsRead = async () => {
   min-height: 300px;
 }
 
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
+.scroller {
+    height: 100%;
+
+    // 优化虚拟滚动的性能
+    :deep(.vue-recycle-scroller__item-wrapper) {
+      overflow: visible;
+    }
+
+    :deep(.vue-recycle-scroller__item-view) {
+      overflow: visible;
+    }
+  }
 </style>
 

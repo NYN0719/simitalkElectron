@@ -1278,6 +1278,9 @@ export default {
           noticeScene4ApplyTime: "Apply Time: ",
           noticeScene4ApplyReason: "Binding Application Reason",
           noticeScene4Result: "Application Result",
+          noticeScene10NoData: "No data available",
+          noticeScene10Title: "You have been removed from [{communityName}]",
+          noticeScene10ReasonLabel: "Reason:",
         },
         settingWindow: {
           newFriendSetting: {

@@ -4,6 +4,7 @@ import { ElDialog, ElButton } from "element-plus";
 import useI18nPath from "@/hook/useI18n";
 import NoticeScene17 from "./noticeScene17.vue";
 import NoticeScene4 from "./noticeScene4.vue";
+import NoticeScene10 from "./noticeScene10.vue";
 const { getI18nPath } = useI18nPath('message.renderer.components.notificationDrawer');
 
 const props = defineProps({
@@ -49,7 +50,7 @@ const dilogWidth= computed(() => {
     case 4: // 群聊绑定失败
       return '500px';
     case 10: // 被社区踢出
-      return '400px';
+      return '500px';
     case 17: // 被禁止申请好友
       return '400px';
     default:
@@ -71,6 +72,13 @@ const dilogWidth= computed(() => {
       <!-- Scene 4: 群聊绑定失败 -->
       <NoticeScene4 
         v-if="props.noticeData.noticeScene === 4"
+        :notice-data="props.noticeData"
+        :visible="visible"
+      />
+      
+      <!-- Scene 10: 被社区踢出 -->
+      <NoticeScene10 
+        v-else-if="props.noticeData.noticeScene === 10"
         :notice-data="props.noticeData"
         :visible="visible"
       />
