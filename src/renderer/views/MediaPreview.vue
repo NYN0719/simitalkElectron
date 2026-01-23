@@ -59,7 +59,7 @@
         </div>  
       </div>
     </div>
-    <div class="media-container-wrapper" @contextmenu.stop="handleContextMenu">
+    <div class="media-container-wrapper" @contextmenu.stop="handleContextMenu($event)">
       <div
         class="media-container"
         @mousemove="showNavigation = true"
@@ -239,6 +239,7 @@ const queryState = ref({});
 // 控制导航按钮显示
 const showNavigation = ref(false);
 const showMore = computed(() => {
+  if (source.value === PREVIEW_SOURCE.SYSTEM_NOTICE) return false;
   return moduleName.value == 'chat' || moduleName.value == PREVIEW_MODULE.COLLECT
 });
 let player = null;
@@ -366,7 +367,7 @@ const sessionListData = ref([]);
 
 // 处理右键菜单
 const handleContextMenu = (e) => {
-  if(moduleName.value !== PREVIEW_MODULE.CHAT && moduleName.value !== PREVIEW_MODULE.COLLECT){
+  if(moduleName.value !== PREVIEW_MODULE.CHAT && moduleName.value !== PREVIEW_MODULE.COLLEC||(source.value === PREVIEW_SOURCE.SYSTEM_NOTICE )){
     return;
   }
   e.preventDefault();
