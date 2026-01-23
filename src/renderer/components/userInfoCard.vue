@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, nextTick, watch,getCurrentInstance } from "vue";
+import { ref, computed, nextTick, watch,getCurrentInstance,onMounted } from "vue";
 import { useAsyncData } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
@@ -387,6 +387,30 @@ const openPersonManagement = async () => {
     console.error('打开个人中心失败:', error);
   }
 };
+const getlistOfPreviewImages = async () => {
+  const res = await useAsyncData("listOfPreviewImagesInUserCenter", {
+    userId: userInfoCardObj.value.userInfo.userId,
+    size:3
+  });
+  if(res.resultCode == 200){
+    chatStore.setUserInfoCard({
+      ...userInfoCardObj.value,
+      previewImages: res.content.data || [],
+      userInfo: {
+        ...userInfoCardObj.value.userInfo,
+      },
+    });
+  }
+};
+// 切换不同用户时也拉取预览图，避免卡片保持展示状态时不触发
+watch(
+  () => userInfoCardObj.value.userInfo?.userId,
+  (userId) => {
+    if (userInfoCardObj.value.show && userId) {
+      getlistOfPreviewImages();
+    }
+  }
+);
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
@@ -554,9 +578,13 @@ const openPersonManagement = async () => {
           <p class="userinfo-title">共同群聊</p>
           <p class="userinfo-value">0个</p>
         </li> -->
-        <li class="userinfo-list-bot" @click="openPersonManagement" style="cursor: pointer;">
+        <li class="userinfo-list-bot personal-center" @click="openPersonManagement" style="cursor: pointer;">
           <p class="userinfo-title">{{ getI18nPath("personalCenter") }}</p>
-          <p class="center-value"></p>
+          <div class="personal-center__preview">
+            <div v-for="item in userInfoCardObj.previewImages" :key="item.thumbnailImages" class="personal-center__preview-item">
+              <img :src="item.thumbnailImages" alt="" />
+            </div>
+          </div>
           <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
         </li>
       </ul>
@@ -754,6 +782,7 @@ const openPersonManagement = async () => {
           font-size: calc(var(--global-font-size) * 0.75);
           color: #7f7f7f;
           width: 25%;
+          flex-shrink: 0;
         }
         .center-value{
           width: 80%;
@@ -792,9 +821,9 @@ const openPersonManagement = async () => {
           }
         }
       }
-      li:last-child {
-        border-bottom: none;
-      }
+      // li:last-child {
+      //   border-bottom: none;
+      // }
     }
     .friend-operating-list {
       width: 100%;
@@ -879,5 +908,39 @@ const openPersonManagement = async () => {
   cursor: pointer;
   margin-left: 15px;
   /* margin: 0 10px; */
+}
+.personal-center {
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #ebebeb;
+}
+
+.personal-center__preview {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 36px;
+  gap: 8px;
+  flex: 1;
+  align-items: center;
+  min-height: 36px;
+}
+
+.personal-center__preview-item {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e2e2e2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.personal-center__preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 </style>

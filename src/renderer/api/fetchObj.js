@@ -713,5 +713,10 @@ export default {
   queryUnread:{
     method: 'post',
     glbUrl: '/notice/queryUnread'
+  },
+  // 个人卡片-最新发布的文章图片
+  listOfPreviewImagesInUserCenter: {
+    method: 'post',
+    glbUrl: '/v1/shequ/listOfPreviewImagesInUserCenter'
   }
 };

@@ -195,7 +195,7 @@ const selectFriend = async (item) => {
   if(res.resultCode == 200){
     selectedfriend.value.labels = res.content.data.labels;
   }
-
+  getCommunityImg(selectedfriend.value.userId);
 };
 
 const updateFriendInfo = async () => {
@@ -807,6 +807,18 @@ const handleAvatarClick = () => {
     },
   });
 };
+const previewImageList = ref([]);
+// 获取个人中心头像
+const getCommunityImg = async (userId) => {
+  const res = await useAsyncData("listOfPreviewImagesInUserCenter", {
+    userId: userId,
+    size:3
+  });
+  if(res.resultCode == 200){
+    previewImageList.value = res.content.data;
+  }
+};
+
 
 onMounted(() => {
   ipcRenderer.on("refreshAddressBook", refreshAddressBook);
@@ -1053,9 +1065,17 @@ onUnmounted(() => {
               @labelChanged="updateFriendInfo"
             />
           </li>
-          <li @click="openPersonManagement" style="cursor: pointer;">
+          <li class="personal-center-row" @click="openPersonManagement" style="cursor: pointer;">
             <p class="friend-info-title">{{ getI18nPath("personalCenter") }}</p>
-            <p class="center-value"></p>
+            <div class="personal-center__preview">
+              <div
+                v-for="item in previewImageList"
+                :key="item.thumbnailImages"
+                class="personal-center__preview-item"
+              >
+                <img :src="item.thumbnailImages" :alt="item.description || ''" />
+              </div>
+            </div>
             <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
           </li>
           <!-- 产品说先不展示 -->
@@ -1489,6 +1509,45 @@ onUnmounted(() => {
           }
           .center-value {
             flex: 1;
+            display: flex;
+            img{
+              width: 36px;
+              height: 36px;
+              border-radius: 6px;
+            }
+          }
+          &.personal-center-row {
+            align-items: center;
+            gap: 12px;
+            padding: 16px 0;
+
+            .personal-center__preview {
+              display: grid;
+              grid-auto-flow: column;
+              grid-auto-columns: 36px;
+              gap: 8px;
+              flex: 1;
+              align-items: center;
+              min-height: 36px;
+            }
+
+            .personal-center__preview-item {
+              width: 36px;
+              height: 36px;
+              border-radius: 6px;
+              overflow: hidden;
+              background: #e2e2e2;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            }
+
+            .personal-center__preview-item img {
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+              display: block;
+            }
           }
           .icon-arrow {
             width: 18px;

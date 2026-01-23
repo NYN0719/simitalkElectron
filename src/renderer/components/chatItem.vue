@@ -72,7 +72,7 @@ const showCard = async (event, id, objInfo) => {
   chatStore.setUserInfoCard({
     show: true,
     x: event.pageX,
-    y: event.pageY,
+    y: event.pageY>410 ? event.pageY - 100 : event.pageY,
     userInfo: {
       ...(friend ? friend : objInfo),
       isFriend: isMyFriend,
@@ -83,7 +83,7 @@ const showCard = async (event, id, objInfo) => {
     const userInfoCardObj = {
       show: true,
       x: event.pageX,
-      y: event.pageY,
+      y: event.pageY>410 ? event.pageY - 100 : event.pageY ,
       userInfo: {
         isFriend: isMyFriend,
         isMe: false,
@@ -109,7 +109,7 @@ const showCard = async (event, id, objInfo) => {
       const userInfoCardObj = {
         show: userInfo.id == id ? false : true,
         x: userInfo.id != id ? event.pageX : event.pageX - 300,
-        y: event.pageY,
+        y: event.pageY>410 ? event.pageY - 100 : event.pageY,
         userInfo: {
           isFriend: isMyFriend,
           isMe: userInfo.id == id ? true : false,

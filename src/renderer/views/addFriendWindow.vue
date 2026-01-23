@@ -68,6 +68,15 @@
                 <!-- 个人中心入口 -->
                 <div class="personal-center-entry" v-if="item.isFriend == 1 && userInfo.id !== item.userId" @click="openPersonManagement(item)">
                   <p class="entry-title">{{ getI18nPath('personalCenter') }}</p>
+                  <div class="personal-center-preview">
+                    <div
+                      v-for="img in previewImagesMap"
+                      :key="img.thumbnailImages"
+                      class="personal-center-preview__item"
+                    >
+                      <img :src="img.thumbnailImages" :alt="img.description || ''" />
+                    </div>
+                  </div>
                   <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
                 </div>
                 
@@ -180,6 +189,7 @@ getUserInfo();
 const keyWord = ref("");
 const addFriendSearchResultList = ref([]);
 const friendMarkNames = ref({}); // 存储好友备注
+const previewImagesMap = ref([]); // 存储个人中心预览图
 
 // 获取好友备注
 const getFriendMarkName = async (userId) => {
@@ -216,6 +226,7 @@ const fnkeyWordChange = async () => {
     for (const item of addFriendSearchResultList.value) {
       if (item.isFriend == 1) {
         await getFriendMarkName(item.userId);
+        await loadPreviewImages(item.userId);
       }
     }
   }
@@ -290,6 +301,7 @@ const addFriendSend = async () => {
     if(userAddFriendObj.content.friendAutoProcessStrategy === 1){
       addFriendSearchResultList.value.find(item=>item.userId === friendUserId.value).isFriend = 1;
       getFriendList();
+      await loadPreviewImages(friendUserId.value);
       // friendMarkNames.value[friendUserId.value] = notesWord.value;
       // getFriendMarkName(friendUserId.value);
     }
@@ -308,6 +320,19 @@ const startVoiceCall = (item) => {
   ipcRenderer?.send("voice-call-start", {
     thirdID: item.userId,
   });
+};
+
+// 获取个人中心预览图（缓存，防止重复请求）
+const loadPreviewImages = async (userId) => {
+  if (!userId) return;
+  const res = await useAsyncData("listOfPreviewImagesInUserCenter", {
+    userId,
+    size: 3,
+  });
+  console.log('个人中心预览图结果:', res);
+  if (res?.resultCode == 200) {
+    previewImagesMap.value = res.content?.data
+  }
 };
 
 // 打开个人中心
@@ -415,17 +440,25 @@ const openPersonManagement = async (item) => {
                 margin-top: -15px;
             }
             .id-sign-desc{ 
+                flex: 1;
+                min-width: 0; // 允许内容在父级内收缩，避免溢出
                 display: flex;
                 flex-direction: column;
                 gap: 5px;
                 margin-top: 15px;
+                overflow: hidden;
+                :deep(.auth-container){
+                  max-width: 90%;
+                  min-width: 0;
+                }
             }
             .userdesc{
                 font-size: 12px;
                 color: #7F7F7F;
                 word-break: break-all;
                 overflow-wrap: break-word;
-                white-space: normal;
+                white-space: pre-wrap;
+                line-height: 1.2;
             }
             .line{
               width: 100%;
@@ -466,6 +499,8 @@ const openPersonManagement = async (item) => {
               width: 100%;
               cursor: pointer;
               padding: 0;
+              padding-bottom: 20px;
+              border-bottom: 1px solid #EBEBEB;
               
               &:hover {
                 opacity: 0.8;
@@ -477,6 +512,36 @@ const openPersonManagement = async (item) => {
                 font-size: 16px;
                 color: #7F7F7F;
                 margin: 0;
+              }
+
+              .personal-center-preview {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: 36px;
+                gap: 8px;
+                flex: 1;
+                align-items: center;
+                min-height: 36px;
+                padding: 0 12px;
+                box-sizing: border-box;
+              }
+
+              .personal-center-preview__item {
+                width: 36px;
+                height: 36px;
+                border-radius: 6px;
+                overflow: hidden;
+                background: #e2e2e2;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              }
+
+              .personal-center-preview__item img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
               }
               
               .icon-arrow {
