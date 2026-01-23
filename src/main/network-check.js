@@ -5,6 +5,9 @@ import NetworkService from "./utils/networkService";
 import { notifyRenderer } from "./ipcMain/ipcMainEvents";
 import { fileSliceUploaderMap, fileSliceDownloaderMap } from './ipcMain/ipcMainFile'
 import ChatManager from './SQLite/chatManager' 
+
+let networkServiceInstance = null;
+let networkChangedHandler = null;
 function setState(newGlobal, attribute) {
   try {
     updateState("update-state", newGlobal, attribute);
@@ -34,8 +37,17 @@ const buildHealthCheckUrl = (baseUrl) => {
 // 启动网络监听
 const startNetworkService = function (baseUrl) {
   const healthCheckUrl = buildHealthCheckUrl(baseUrl);
-  const networkService = new NetworkService(healthCheckUrl, 30000);
-  networkService.on('networkChanged', async (isOnline) => {
+  // 如果已有实例，先解绑并停止旧轮询
+  if (networkServiceInstance) {
+    if (networkChangedHandler) {
+      networkServiceInstance.off('networkChanged', networkChangedHandler);
+    }
+    networkServiceInstance.stopChecking();
+    networkServiceInstance = null;
+  }
+
+  networkServiceInstance = new NetworkService(healthCheckUrl, 30000);
+  networkChangedHandler = async (isOnline) => {
       notifyRenderer('network-status-changed', isOnline);
       // 网络状态改变，停止上传或者下载，删除任务
       for (const [key, uploader] of fileSliceUploaderMap.entries()) {
@@ -54,7 +66,9 @@ const startNetworkService = function (baseUrl) {
           parsedContent.fileState = 2
           await ChatManager.updateChatData(key, { msgContent: JSON.stringify(parsedContent),msgState: 3 })
       }
-  });
+  };
+
+  networkServiceInstance.on('networkChanged', networkChangedHandler);
 }
 const requests = function (list,type="api") {
   const path = getCheckPath(type);
