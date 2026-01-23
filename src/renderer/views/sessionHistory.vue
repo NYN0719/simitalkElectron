@@ -443,7 +443,6 @@ onMounted(async () => {
     });
 
     ipcRenderer.on("search-result", (e, data) => {
-        console.log('common-list',data)
         data.forEach(item=>{
             item.showName = getUserName(item.senderID);
             item.userHeadUrl = getUserHeadUrl(item.senderID);
@@ -453,7 +452,6 @@ onMounted(async () => {
     });
 
     ipcRenderer.on("group-user-list", (e, data) => {
-        console.log('group-user-list',data)
         groupUserList.value = data;
     })
 
