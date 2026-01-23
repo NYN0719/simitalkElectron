@@ -574,14 +574,14 @@ export default {
           editProfile: "編輯個人資料",
           newFriend: "新消息通知",
           aboutSimi: "關於SimiTalk",
-          set: "设置",
+          set: "設置",
           more: "更多",
           chat: "聊天",
-          contacts: "聯絡人",
+          contacts: "通訊錄",
           notification: "通知",
           favorites: "收藏",
-          community: "社群",
-          communityManagement: "社群管理",
+          community: "社區",
+          communityManagement: "社區管理",
           personalCenter: "個人中心"
         },
         collectWindow: {
