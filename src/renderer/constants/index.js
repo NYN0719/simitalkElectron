@@ -198,5 +198,42 @@ const MESSAGE_TRANSLATE_STATUS = {
 }
 // 消息最大长度
 const MESSAGE_MAX_LENGTH = 10922
-
-export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE, MESSAGE_TRANSLATE_STATUS, MESSAGE_MAX_LENGTH, PREVIEW_SOURCE, LOCALMESSAGE, PREVIEW_MODULE, PIN_MESSAGE_CONFIG, isSuccessCode };
+const reasonIdList = [
+  {
+    name: '赌博',
+    value: 1,
+  },
+  {
+    name: '色情低俗',
+    value: 2,
+  },
+  {
+    name: '政治谣言',
+    value: 3,
+  },
+  {
+    name: '暴恐血腥',
+    value: 4,
+  },
+  {
+    name: '违法犯罪及违禁品',
+    value: 5,
+  },
+  {
+    name: '传播谣言信息',
+    value: 6,
+  },
+  {
+    name: '欺诈',
+    value: 7,
+  },
+  {
+    name: '骚扰',
+    value: 8,
+  },
+  {
+    name: '其他行为',
+    value: 9,
+  },
+];
+export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE, MESSAGE_TRANSLATE_STATUS, MESSAGE_MAX_LENGTH, PREVIEW_SOURCE, LOCALMESSAGE, PREVIEW_MODULE, PIN_MESSAGE_CONFIG, isSuccessCode, reasonIdList };

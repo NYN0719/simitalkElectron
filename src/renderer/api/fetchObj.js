@@ -735,4 +735,26 @@ export default {
     method: 'post',
     glbUrl: '/v1/group/messagePin/read'
   },
+  // 通知全部已读/notice/allRead
+  notifyAllRead: {
+    method: 'post',
+    glbUrl: '/notice/allRead'
+  },
+  //  取好友禁言时间/v1/user/friendBanTime
+  friendBanTime:{
+    method: 'post',
+    glbUrl: '/v1/user/friendBanTime'
+  },
+  // 群聊绑定申请详细信息 /community/groupBindCommunityInfo
+  groupBindCommunityInfo: {
+    method: 'post',
+    url: '/community/groupBindCommunityInfo',
+    glbUrl: '/community/groupBindCommunityInfo'
+  },
+  // 查询社区日志
+  getCommunityLogInfo: {
+    method: 'post',
+    url: '/community/getCommunityLogInfo',
+    glbUrl: '/community/getCommunityLogInfo'
+  }
 };

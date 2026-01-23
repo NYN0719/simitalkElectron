@@ -1,13 +1,18 @@
 <script setup>
 import { computed, defineProps, defineEmits ,ref ,watch } from "vue";
-import { ElTabs, ElTabPane } from "element-plus";
+import { ElTabs, ElTabPane, ElMessageBox } from "element-plus";
 import { useAsyncData } from "@/api";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 import { createMessage } from '@/common/plugins/globalMessage'
 import defaultAvatar from "@/assets/images/default_avatar.png";
+import { useChatStore } from "@/store/pinia";
+import simiTalkPng from "@/assets/images/simitalk.png";
+import NoticeDialog from "./notice/noticeDialog.vue";
+import { DynamicScroller, DynamicScrollerItem } from "vue-virtual-scroller";
 
+const chatStore = useChatStore();
 const props = defineProps({
   modelValue: {
     type: Boolean,
@@ -22,11 +27,79 @@ const tabList = computed(() => [
   { label: getI18nPath('tabAll'), value: "all" },
   { label: getI18nPath('tabInteraction'), value: "3" },
   { label: getI18nPath('tabCommunity'), value: "2" },
+  { label: getI18nPath('tabFollow'), value: "5" },// 5代表关注通知
 ]);
 const notices = ref([]);
+
+// 扁平化的通知列表用于虚拟滚动
+const flattenedNotices = computed(() => {
+  const result = [];
+  notices.value.forEach(section => {
+    // 添加分组标题
+    result.push({
+      type: 'section-title',
+      title: section.title,
+      id: `section-${section.title}`
+    });
+    // 添加该分组下的所有通知项
+    section.items.forEach((item, idx) => {
+      result.push({
+        type: 'notice-item',
+        data: item,
+        id: `${section.title}-${item.id || idx}`,
+        sectionTitle: section.title
+      });
+    });
+  });
+  return result;
+});
+
 const filteredNotices = computed(() => {
   return notices.value;
 });
+
+// 当前吸顶的标题
+const stickyTitle = ref('');
+
+// 监听滚动事件，更新吸顶标题
+const handleScroll = (event) => {
+  const scrollTop = event.target.scrollTop;
+  
+  // 找到当前滚动位置对应的分组
+  let currentSection = '';
+  let accumulatedHeight = 0;
+  
+  for (const item of flattenedNotices.value) {
+    if (item.type === 'section-title') {
+      if (accumulatedHeight <= scrollTop) {
+        currentSection = item.title;
+      } else {
+        break;
+      }
+      accumulatedHeight += 50; // section-title 的高度
+    } else {
+      // 通知项的预估高度
+      accumulatedHeight += 100;
+    }
+  }
+  
+  stickyTitle.value = currentSection;
+};
+
+// 通知详情弹框控制
+const showNoticeDialog = ref(false);
+const currentNoticeData = ref({});
+
+const openNoticeDialog = (item) => {
+  currentNoticeData.value = item;
+  showNoticeDialog.value = true;
+};
+
+const handleDialogConfirm = (data) => {
+  // 确认后的处理逻辑，可以在这里添加后续操作
+  console.log('Dialog confirmed:', data);
+};
+
 const closeDrawer = () => {
   emit("update:modelValue", false);
   emit("close");
@@ -97,18 +170,30 @@ const getNoticeListByType = async (type="all") => {
   loading.value = true;
   try {
     const res = await useAsyncData("getSubscribeNoticeList", params);
-  loading.value = false;
+    loading.value = false;
   if(res.resultCode == '200'){
     const rawList = res?.content?.data.list || [];
     
-    // 按时间分组
+    // 分离重要通知（noticeType === 4）和普通通知
+    const importantNotices = [];
+    const normalNotices = [];
+    
+    rawList.forEach(item => {
+      if (item.noticeType === 4) {
+        importantNotices.push(item);
+      } else {
+        normalNotices.push(item);
+      }
+    });
+    
+    // 按时间分组普通通知
     const groupedData = {
       [getI18nPath('timeToday')]: [],
       [getI18nPath('timeThisWeek')]: [],
       [getI18nPath('timeEarlier')]: []
     };
     
-    rawList.forEach(item => {
+    normalNotices.forEach(item => {
       const group = getTimeGroup(item.msgTime);
       const processedItem = {
         ...item,
@@ -120,6 +205,20 @@ const getNoticeListByType = async (type="all") => {
     
     // 转换为数组格式，只包含有数据的分组
     const result = [];
+    
+    // 如果是"全部"标签页且有重要通知，添加到最前面
+    if (type === 'all' && importantNotices.length > 0) {
+      result.push({
+        title: getI18nPath('timeImportant'),
+        items: importantNotices.map(item => ({
+          ...item,
+          desc: getNoticeContent(item),
+          time: formatNoticeTime(item.msgTime)
+        }))
+      });
+    }
+    
+    // 添加其他时间分组
     [getI18nPath('timeToday'), getI18nPath('timeThisWeek'), getI18nPath('timeEarlier')].forEach(title => {
       if (groupedData[title].length > 0) {
         result.push({
@@ -142,9 +241,11 @@ const readNoticeById = async (item) => {
 };
 
 // 判断是否为支持的通知类型
-// 支持的类型：5-评论, 6-回评, 7-点赞, 12-大V, 13-设置管理员
+// 支持的类型：3群聊绑定成功 4 群聊绑定失败 5-评论, 6-回评, 7-点赞,11帖子被删  
+// 12-大V, 13-设置管理员 9社区解散 10被社区踢 14群聊绑定申请 15被冻结 17被禁止申请好友
+// 19二级评论 20社区主转让 21关注人发帖
 const isSupportedNoticeType = (noticeScene) => {
-  return [5, 6, 7, 12, 13].includes(noticeScene);
+  return [3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 17, 20, 21].includes(noticeScene);
 };
 
 const handleClickNotice = async (item) => {
@@ -155,6 +256,22 @@ const handleClickNotice = async (item) => {
   
   // 如果是不支持的通知类型，只标记已读，不做其他处理
   if (!isSupportedNoticeType(item.noticeScene)) {
+    return;
+  }
+  // 3群聊绑定成功 跳转群聊位置
+  if(item.noticeScene === 3){
+     ipcRenderer.send("messageToMain", {
+        type: "navigate-to-session",
+        data: { id:item.groupId,name:item.groupName, type:'group' }
+      });
+    return;
+  }
+  // 打开dialog 展示原因
+  // 4 群聊绑定失败
+  // 10 被社区踢
+  // 17 被禁止申请好友
+  if([4, 10, 17].includes(item.noticeScene)){
+    openNoticeDialog(item);
     return;
   }
   
@@ -176,11 +293,20 @@ const handleClickNotice = async (item) => {
     createMessage(getI18nPath('articleDeleted'));
     return;
   }
-  
+  // 14群聊绑定申请 打开跳转社区管理对应的社区
+  if(item.noticeScene===14){
+     const result = await ipcRenderer.invoke('open-community-window', {
+      module: 'admin',
+      openAdmin:true,
+      communityId: item.communityId
+    });
+    return;
+  }
+
   // 根据 noticeType 和 noticeScene 判断是否需要打开社区窗口
-  // noticeType: 2-社区通知，3-互动通知
+  // noticeType: 2-社区通知，3-互动通知 5-关注通知
   // noticeScene: 5-评论, 6-回评, 7-点赞 (这些需要跳转到帖子详情)
-  const needOpenCommunity = [2,3].includes(item.noticeType) && [5, 6, 7,12,13].includes(item.noticeScene);
+  const needOpenCommunity = [2,3,5].includes(item.noticeType) && [5, 6, 7,12,13,15,19,20,21].includes(item.noticeScene);
   
   if (needOpenCommunity) {
     try {
@@ -209,8 +335,13 @@ const getAvatarUrl = (item) => {
   if (!isSupportedNoticeType(item.noticeScene)) {
     return new URL('@/assets/images/tz.png', import.meta.url).href;
   }
+  if(item.noticeScene === 17){ // 好友申请
+    return simiTalkPng;
+  }
+  let avatarUrl = '';
   // noticeType: 2-社区通知，3-互动通知
-  return item.noticeType === 2 ? item.communityHeadUrl : item.otherHeadUrl;
+  avatarUrl = item.noticeType === 2 ? item.communityHeadUrl : item.otherHeadUrl;
+  return avatarUrl?? defaultAvatar;
 };
 
 // 处理头像加载失败
@@ -222,7 +353,10 @@ const default_image = new URL('@/assets/images/default_image.png', import.meta.u
 const handleImageError = (event) => {
   event.target.src = default_image;
 };
-// noticeScene场景: 1好友申请 2聊天 3群聊绑定成功 4群聊绑定失败 5评论 6回评 7点赞 8被关注 9社区解散 10被社区踢 11帖子被删 12大V 13被设置管理员 14群聊绑定申请 15被冻结 16后台推送 17被禁止申请好友 18封号
+// noticeScene场景: 
+// 1好友申请 2聊天 3群聊绑定成功 4 群聊绑定失败 5评论 6回评 7点赞 8被关注 
+// 9社区解散 10被社区踢 11帖子被删 12大V 13被设置管理员 14群聊绑定申请 15被冻结 16后台推送 
+// 17被禁止申请好友 18封号 19二级评论 20社区主转让 21关注人发帖
 const getNoticeContent = item => {
   // 如果是不支持的通知类型，返回固定文案
   if (!isSupportedNoticeType(item.noticeScene)) {
@@ -231,6 +365,7 @@ const getNoticeContent = item => {
   
   let content = '';
   const userName = (item.otherHeadNick || '') ;
+  const groupName = item.groupName || '';
   const communityName = item.communityName || '';
   const articleContent = item.articleContent || '';
   const commentContent = item.commentContent || '';
@@ -242,10 +377,10 @@ const getNoticeContent = item => {
     case 2: // 聊天
       content = item.noticeInfo || getI18nPath('scene2');
       break;
-    case 3: // 群聊绑定成功
+    case 3: // 群聊绑定成功：您向【社区名称】申请的群聊绑定已通过
       content = getI18nPath('scene3', { communityName });
       break;
-    case 4: // 群聊绑定失败
+    case 4: // 群聊绑定失败：您向【社区名称】申请的群聊绑定被拒绝
       content = getI18nPath('scene4', { communityName });
       break;
     case 5: // 评论
@@ -261,10 +396,10 @@ const getNoticeContent = item => {
     case 8: // 被关注
       content = getI18nPath('scene8', { userName });
       break;
-    case 9: // 社区解散
+    case 9: // 社区解散： 您所在的社区【社区名称】已被解散
       content = getI18nPath('scene9', { communityName });
       break;
-    case 10: // 被社区踢
+    case 10: // 被社区踢： 您已被社区【社区名称】踢出
       content = getI18nPath('scene10', { communityName });
       break;
     case 11: // 帖子被删
@@ -276,20 +411,29 @@ const getNoticeContent = item => {
     case 13: // 被设置管理员
       content = getI18nPath('scene13', { communityName });
       break;
-    case 14: // 群聊绑定申请
-      content = getI18nPath('scene14', { userName, communityName });
+    case 14: // 群聊绑定申请：【群名称】向您的【社区名称】申请绑定
+      content = getI18nPath('scene14', { groupName, communityName });
       break;
-    case 15: // 被冻结
+    case 15: // 被冻结：【群名称】被官方冻结
       content = getI18nPath('scene15');
       break;
     case 16: // 后台推送
       content = item.noticeInfo || item.extraInfo || getI18nPath('scene16');
       break;
-    case 17: // 被禁止申请好友
+    case 17: // 被禁止申请好友： 您已被系统认定为风险账号，期间您将不能再主动申请好友
       content = getI18nPath('scene17');
       break;
     case 18: // 封号
       content = getI18nPath('scene18');
+      break;
+    case 19: // 二级评论：用户回复了您的评论：【评论摘要】
+      content = getI18nPath('scene19', { userName })+`\n${commentContent}`;
+      break;
+    case 20: // 社区主转让： 用户已将社区【社区名称】转让给您
+      content = getI18nPath('scene20', { userName, communityName });
+      break;
+    case 21: // 关注人发帖： 您关注的【用户】发布了新帖子
+      content = getI18nPath('scene21', { userName });
       break;
     default:
       content = item.noticeInfo || item.extraInfo || '';
@@ -308,8 +452,38 @@ watch(visible, (newVal) => {
 
 watch(activeTab, (newVal) => {
   getNoticeListByType(newVal);
+  handleScroll({ target: { scrollTop: 0 } });
 });
 
+const markAllAsRead = async () => {
+  try {
+    await ElMessageBox.confirm(
+      getI18nPath('markAllAsReadConfirm'),
+      getI18nPath('tips'),
+      {
+        confirmButtonText: getI18nPath('confirm'),
+        cancelButtonText: getI18nPath('cancel'),
+        type: 'warning',
+      }
+    );
+    
+    loading.value = true;
+    try {
+      await useAsyncData("notifyAllRead", {});
+      // 全部标记已读后，更新本地状态
+      notices.value.forEach(section => {
+        section.items.forEach(item => {
+          item.isRead = 1;
+        });
+      });
+    } finally {
+      loading.value = false;
+    }
+  } catch (error) {
+    // 用户取消操作
+    console.log('用户取消全部已读操作');
+  }
+};
 </script>
 
 <template>
@@ -318,7 +492,10 @@ watch(activeTab, (newVal) => {
     <div v-if="visible" class="notice-backdrop" @click="handleBackdropClick">
         <!-- 实际的通知面板 -->
         <div class="notice-panel" @click.stop>
-          <div class="noticeHeader">{{ getI18nPath('title') }}</div>
+          <div class="noticeHeader">
+            {{ getI18nPath('title') }}
+            <el-link type="primary" underline="never" @click="markAllAsRead">{{ getI18nPath('markAllAsRead') }}</el-link>
+          </div>
           <header class="notice-header">
             <el-tabs v-model="activeTab" class="tabs">
               <el-tab-pane
@@ -332,33 +509,53 @@ watch(activeTab, (newVal) => {
               </el-tab-pane>
             </el-tabs>
           </header>
-          <div class="notice-body" v-custom-scroll v-loading="loading">
-            <div>
-              <template v-if="!loading && (!notices || notices.length == 0)">
-                <div class="empty-state emptyClass" >
-                  <div class="empty-icon">
-                    <img src="@/assets/emptyNotice.png" alt="">
-                  </div>
-                  <div class="empty-text">{{ getI18nPath('noNotificationsDesc') || '暂无通知' }}</div>
+          <div class="notice-body" v-loading="loading">
+            <template v-if="!loading && (!notices || notices.length == 0)">
+              <div class="empty-state emptyClass">
+                <div class="empty-icon">
+                  <img src="@/assets/emptyNotice.png" alt="">
                 </div>
-              </template>
-              <template v-else>
-                <template v-for="section in notices" :key="section.title">
-                  <div class="section-title">{{ section.title }}</div>
-                  <div
-                    class="notice-item-wrapper"
-                    v-for="(item, idx) in section.items"
-                    :key="`${section.title}-${idx}`"
-                  >
-                    <span class="dot" :style="{ visibility: item.isRead === 0 ? 'visible' : 'hidden' }"></span>
+                <div class="empty-text">{{ getI18nPath('noNotificationsDesc') || '暂无通知' }}</div>
+              </div>
+            </template>
+            <template v-else>
+              <!-- 吸顶标题 -->
+              <div v-if="stickyTitle" class="sticky-title">{{ stickyTitle }}</div>
+              
+              <DynamicScroller
+                :items="flattenedNotices"
+                :min-item-size="75"
+                class="scroller"
+                key-field="id"
+                @scroll="handleScroll"
+                
+              >
+              <template v-slot="{ item, index, active }">
+                <DynamicScrollerItem
+                  :item="item"
+                  :active="active"
+                  :size-dependencies="[
+                    item.data?.desc,
+                    item.data?.articleContent,
+                  ]"
+                  :data-index="index"
+                >
+                  <!-- 分组标题 -->
+                  <div v-if="item.type === 'section-title'" class="section-title-wrapper">
+                    <div class="section-title">{{ item.title }}</div>
+                  </div>
 
-                    <div class="notice-item" @click="handleClickNotice(item)">
+                  <!-- 通知项 -->
+                  <div v-else-if="item.type === 'notice-item'" class="notice-item-wrapper">
+                    <span class="dot" :style="{ visibility: item.data.isRead === 0 ? 'visible' : 'hidden' }"></span>
+
+                    <div class="notice-item" @click="handleClickNotice(item.data)">
                       <div class="notice-main">
                         <div class="icon-col">
                           <div class="avatar">
                             <img 
-                              v-if="getAvatarUrl(item)" 
-                              :src="getAvatarUrl(item)" 
+                              v-if="getAvatarUrl(item.data)" 
+                              :src="getAvatarUrl(item.data)" 
                               class="avatar-img" 
                               alt=""
                               @error="handleAvatarError"
@@ -366,35 +563,42 @@ watch(activeTab, (newVal) => {
                           </div>
                         </div>
                         <div class="content-col">
-                          <div class="desc">{{ item.desc }}</div>
+                          <div class="desc">{{ item.data.desc }}</div>
                           <div class="meta">
-                            <span class="time">{{ item.time }}</span>
+                            <span class="time">{{ item.data.time }}</span>
                           </div>
                         </div>
-                       
                       </div>
                       <!-- 评论和点赞的内容预览区域 -->
-                      <div class="notice-preview" v-if="[5, 6, 7].includes(item.noticeScene) && item.articleContent">
+                      <div class="notice-preview" v-if="[5, 6, 7, 11, 21].includes(item.data.noticeScene) && item.data.articleContent">
                         <div class="preview-content">
                           <div class="text-content">
-                            <span class="preview-at">@{{ item.articleUserNick }}</span>
-                           <p class="preview-text">{{ item.articleContent }}</p>
+                            <span class="preview-at">@{{ item.data.articleUserNick }}</span>
+                            <p class="preview-text">{{ item.data.articleContent }}</p>
                           </div>
                           
-                           <div class="thumb" v-if="item.articlePicList && item.articlePicList.length > 0">
-                            <img @error="handleImageError" :src="item.articlePicList[0]" class="thumb-img" alt="">
+                          <div class="thumb" v-if="item.data.articlePicList && item.data.articlePicList.length > 0">
+                            <img @error="handleImageError" :src="item.data.articlePicList[0]" class="thumb-img" alt="">
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </template>
+                </DynamicScrollerItem>
               </template>
-            </div>
+            </DynamicScroller>
+            </template>
           </div>
         </div>
       </div>
   </transition>
+  
+  <!-- 通知详情弹框 -->
+  <NoticeDialog
+    v-model="showNoticeDialog"
+    :notice-data="currentNoticeData"
+    @confirm="handleDialogConfirm"
+  />
 </template>
 
 <style scoped lang="less">
@@ -408,7 +612,6 @@ watch(activeTab, (newVal) => {
 .notice-drawer-leave-to {
   transform: translateX(-100%);
 }
-
 // 背景遮罩层
 .notice-backdrop {
   position: absolute;
@@ -419,13 +622,16 @@ watch(activeTab, (newVal) => {
   background: transparent;
   pointer-events: auto;
   -webkit-app-region: no-drag;
-  z-index: 8;
+  z-index: 800;
 }
 .noticeHeader{
   padding: 20px 20px 0;
   font-size: 16px;
   font-weight: 600;
   color: #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .notice-panel {
@@ -518,21 +724,44 @@ watch(activeTab, (newVal) => {
   }
 }
 .notice-body {
-  overflow-y: auto;
   flex: 1;
+  position: relative;
+  overflow: hidden;
 }
+
+// 吸顶标题
+.sticky-title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 8px;
+  z-index: 10;
+  background: #fff;
+  font-weight: 600;
+  font-size: 16px;
+  color: #333;
+  padding: 16px 20px 14px 20px;
+  box-shadow: 0 2px 0px rgba(0, 0, 0, 0.05);
+}
+
+.section-title-wrapper {
+  padding: 0;
+}
+
 .section-title {
   font-weight: 600;
   font-size: 16px;
   color: #333;
   margin: 16px 0 0px;
-  padding: 0 20px;
+  padding: 0px 20px 14px 20px;
 }
 .notice-item-wrapper {
   border-bottom: 1px solid #e1e1e1;
   position: relative;
   padding: 12px 20px 20px;
-
+   &:first-child {
+    padding-top: 24px
+  }
    .dot {
     width: 8px;
     height: 8px;
@@ -641,7 +870,7 @@ watch(activeTab, (newVal) => {
     .preview-text {
       font-size: 13px;
       color: #666;
-      line-height: 1;
+      line-height: 1.1;
       margin: 0;
       word-break: break-word;
       display: -webkit-box;
@@ -690,5 +919,20 @@ watch(activeTab, (newVal) => {
   min-height: 300px;
 }
 
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
+.scroller {
+    height: 100%;
+
+    // 优化虚拟滚动的性能
+    :deep(.vue-recycle-scroller__item-wrapper) {
+      overflow: visible;
+    }
+
+    :deep(.vue-recycle-scroller__item-view) {
+      overflow: visible;
+    }
+  }
 </style>
 
