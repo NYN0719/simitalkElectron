@@ -296,6 +296,20 @@ const reportclcik = async () => {
   window.electron.ipcRenderer.send("open-report-window", reportData);
 };
 
+const openHistory = async () => {
+  const status = await ipcRenderer.invoke("history-window-status");
+  if (status?.open && status.sessionId === session.value.thirdID) {
+    if (!status.focused) {
+      ipcRenderer.send("focus-history-window");
+    }
+    return;
+  }
+  ipcRenderer.send("open-history-window", {
+    sessionId: session.value.thirdID,
+    thirdType: session.value.thirdType,
+  });
+};
+
 function clearMsg() {
   drawerVisible.value = false;
   ElMessageBox.confirm(getI18nPath("cleanMsgHistoryTips"), {
@@ -1143,6 +1157,12 @@ const groupNameClassVisible = computed(() => !groupDetails.value);
                 <div @click="reportclcik">
                   <div>
                     <p class="top-box-title">{{ getI18nPath("report") }}</p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
+                </div>
+                <div v-if="session.thirdType != 2" @click="openHistory">
+                  <div>
+                    <p class="top-box-title">{{ getI18nPath("searchChatHistory") }}</p>
                   </div>
                   <img src="../assets/images/icon_arrow.png" alt="" />
                 </div>

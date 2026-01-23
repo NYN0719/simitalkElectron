@@ -34,20 +34,34 @@
         class="session-title__name"
         @click="$emit('show-more')"
       />
-      <img
-        v-if="session.thirdType != 2"
-        src="@/assets/images/icon_more.png"
-        alt=""
-        class="session-title__more"
-        :style="{ marginTop: !isMac ? '10px' : '0px' }"
-        @click="$emit('show-more')"
-      />
+      <div class="session-title__actions">
+        <!-- 查看历史按钮 -->
+        <img
+          v-if="session.thirdType != 2"
+          src="@/assets/images/chat.png"
+          alt=""
+          class="session-title__history"
+          :style="{ marginTop: !isMac ? '10px' : '0px' }"
+          @click="openHistory"
+          title="查看历史"
+        />
+        <img
+          v-if="session.thirdType != 2"
+          src="@/assets/images/icon_more.png"
+          alt=""
+          class="session-title__more"
+          :style="{ marginTop: !isMac ? '10px' : '0px' }"
+          @click="$emit('show-more')"
+        />
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
 import authBadge from '@/components/authBadge.vue';
+
+const { ipcRenderer } = window.electron;
 
 const props = defineProps({
   session: {
@@ -71,6 +85,23 @@ const props = defineProps({
     default: true,
   },
 });
+
+// 打开聊天历史记录
+const openHistory = async () => {
+  // 打开聊天记录；同一会话且窗口已前台时不再刷新
+  const status = await ipcRenderer.invoke('history-window-status');
+  if (status?.open && status.sessionId === props.session.thirdID) {
+    if (!status.focused) {
+      ipcRenderer.send('focus-history-window');
+    }
+    return;
+  }
+
+  ipcRenderer.send("open-history-window", {
+    sessionId: props.session.thirdID,
+    thirdType: props.session.thirdType,
+  });
+};
 </script>
 
 <style scoped lang="less">
@@ -93,6 +124,12 @@ const props = defineProps({
   flex: 1;
   min-width: 0;
   justify-content: space-between;
+}
+
+.session-title__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .session-title__system {
@@ -128,9 +165,22 @@ const props = defineProps({
   color: #8d8d8d;
 }
 
+.session-title__history {
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+  
+  &:hover {
+    opacity: 1;
+  }
+}
+
 .session-title__more {
-  width: 16px;
-  height: 16px;
+  width: 26px;
+  height: 26px;
   cursor: pointer;
   -webkit-app-region: no-drag;
 }
