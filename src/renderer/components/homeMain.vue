@@ -2860,7 +2860,7 @@ const removePinnedMessage = async (event, item) => {
       width: 100%;
       height: 100%;
       background-size: auto auto;
-      app-region: drag;
+      -webkit-app-region: drag;
     }
 
     .main-box {
@@ -2889,7 +2889,7 @@ const removePinnedMessage = async (event, item) => {
         }
       }
       .main-box-top {
-        app-region: drag;
+        -webkit-app-region: drag;
         width: 99%;
         /* height: 66px; */
         background-color: #f3f3f3;
@@ -2943,7 +2943,7 @@ const removePinnedMessage = async (event, item) => {
           align-items: center;
           justify-content: flex-start;
           gap: 10px;
-          app-region: no-drag;
+          -webkit-app-region: no-drag;
           .main-box-top-title-text {
             color: #5388f4;
             font-size: 16px;
@@ -3000,7 +3000,7 @@ const removePinnedMessage = async (event, item) => {
           margin-left: auto;
           margin-right: 30px;
           cursor: pointer;
-          app-region: no-drag;
+          -webkit-app-region: no-drag;
         }
         .group-invite-tips {
           display: flex;
@@ -3043,7 +3043,7 @@ const removePinnedMessage = async (event, item) => {
   .moredrawer {
     width: 100%;
     line-height: 1.1; //部分文字显示不全，yg等字母会被遮住底部一点，增加行高；或者更换字体也可
-    app-region: no-drag;
+    -webkit-app-region: no-drag;
     .moredrawer-content{
       height: calc(100vh - 160px);
     }
@@ -3387,7 +3387,7 @@ const removePinnedMessage = async (event, item) => {
   align-items: center;
   p,
   span {
-    app-region: no-drag;
+    -webkit-app-region: no-drag;
   }
   span {
     font-weight: 500;
@@ -3402,7 +3402,7 @@ const removePinnedMessage = async (event, item) => {
   min-width: 180px;
   max-height: 300px;
   overflow-y: auto;
-  app-region: no-drag;
+  -webkit-app-region: no-drag;
   cursor: pointer;
   :deep::-webkit-scrollbar {
     width: 8px; /* 滚动条宽度 */
@@ -3533,9 +3533,6 @@ const removePinnedMessage = async (event, item) => {
   align-items: center;
   justify-content: center;
 }
-.remark-input {
-  // flex-shrink: 0;
-}
 .userHead {
   position: relative;
 }
@@ -3650,7 +3647,7 @@ const removePinnedMessage = async (event, item) => {
   position: relative;
   margin-left: 10px;
   cursor: pointer;
-  app-region: no-drag !important;
+  -webkit-app-region: no-drag !important;
 }
 .addImg {
   width: 32px;

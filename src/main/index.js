@@ -61,6 +61,7 @@ import './ipcMain/ipcMainThirdParty'; // 导入第三方内容IPC处理器
 import './ipcMain/ipcMainCommunitySelect'; // 社区选择窗口
 import './ipcMain/ipcMainCollectWindow'; // 收藏窗口
 import './ipcMain/ipcMainMediaCopy'; // 媒体复制功能
+import './ipcMain/ipcMainChatWindow';
 import { registerMediaHandlers } from "./mediaManager";
 import { registerHotkeyIpcHandlers } from "./ipcMain/ipcMainHotKey.js";
 import "./appShortcuts.js"; // 导入应用内快捷键管理器

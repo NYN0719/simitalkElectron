@@ -2597,6 +2597,7 @@ function startVoiceCall(){
   margin-bottom: 10px;
   flex-direction: row-reverse;
   // margin-top: 10px;
+  box-sizing: border-box;
   .submit {
     margin-right: 20px;
   }

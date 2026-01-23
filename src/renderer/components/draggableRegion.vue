@@ -369,7 +369,7 @@ onBeforeUnmount(() => {
       </li>
     </ul>
     <!-- 通知 -->
-    <div class="notification-icon" @click.stop="openNoticeDrawer">
+    <div class="notification-icon" @click="openNoticeDrawer">
       <div class="nav-item" :data-title="getI18nPath('notification') || '通知'">
         <img
           src="../assets/images/notice.png"

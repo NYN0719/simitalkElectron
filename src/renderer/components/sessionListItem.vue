@@ -3,6 +3,7 @@
     :class="{
       act: nowSession.thirdID === item.thirdID,
       act1: item.isTop === 1,
+      ctx: isContextSelected,
     }"
     v-show="item.sessionPic"
     @click="handleClick"
@@ -73,7 +74,8 @@ const props = defineProps({
   selectSession: Function,
   showSessionMenu: Function,
   type:String,
-  allUtilsTransData:Object
+  allUtilsTransData:Object,
+  contextItem: Object,
 });
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
@@ -96,6 +98,14 @@ const showInviteFlag = computed(()=>{
     props.item?.thirdType === 1 &&
     chatStore.isGroupInviteBannerVisible(props.item.thirdID) &&
     !localStorage.getItem(seenKey.value)
+  );
+});
+
+const isContextSelected = computed(() => {
+  if (!props.contextItem) return false;
+  return (
+    String(props.contextItem.thirdID) === String(props.item.thirdID) &&
+    Number(props.contextItem.thirdType) === Number(props.item.thirdType)
   );
 });
 
@@ -283,6 +293,12 @@ li{
     }
   }
   &.act1 {background-color: #eaeaea;}
+  &.ctx {
+    background-color: #ededed;
+    &:hover {
+      background-color: #ededed;
+    }
+  }
 }
 :deep(.el-badge__content--danger){
   background-color: #ff0000 !important;

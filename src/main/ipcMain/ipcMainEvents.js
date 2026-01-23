@@ -29,7 +29,16 @@ import BlacklistManager from '../SQLite/blacklistManager'
 import '../localMessage/index'
 import FileDownloader from '../file/commonFileSliceDown'
 function notifyRenderer(methodName, data) {
-  myWindow.webContents.send(methodName, data);
+  const windows = BrowserWindow.getAllWindows();
+  windows.forEach((win) => {
+    if (!win.isDestroyed()) {
+      try {
+        win.webContents.send(methodName, data);
+      } catch (err) {
+        console.warn('notifyRenderer failed', methodName, err?.message);
+      }
+    }
+  });
 }
 
 export function notifySearchWindow(methodName, data) {

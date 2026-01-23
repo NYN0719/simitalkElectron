@@ -200,9 +200,12 @@ const scrollToSelectedSession = (thirdID) => {
 };
 // 右键左侧会话列表弹出menu
 const showSessionMenu = (event, item) => {
-  return false;
+  if (!item) return;
+  if(item.thirdType == 2) return; // 系统消息不弹菜单
+  event.preventDefault();
+  event.stopPropagation();
   contextItem.value = item;
-  contextPosition.value = {x:event.pageX,y:event.pageY};
+  contextPosition.value = { x: event.clientX, y: event.clientY };
 };
 
 // 过滤左侧消息列表
@@ -273,11 +276,16 @@ onMounted(async () => {
   window.electron.ipcRenderer.on("scrollToSession", (event, thirdID) => {
     scrollToSelectedSession(thirdID);
   });
+  window.electron.ipcRenderer.on("clear-selected-session", () => {
+    chatStore.setNowSession({});
+    chatStore.setLastSelectedThirdID(null);
+  });
 });
 
 // 在组件的 unmounted 钩子中移除事件监听
 onUnmounted(() => {
   window.electron.ipcRenderer.removeAllListeners("scrollToSession");
+  window.electron.ipcRenderer.removeAllListeners("clear-selected-session");
 });
 
 defineExpose({currentUnreadNum,selectSession})
@@ -294,6 +302,7 @@ defineExpose({currentUnreadNum,selectSession})
       :showSessionMenu="showSessionMenu"
       :selectSession="selectSession"
       :allUtilsTransData="allUtilsTransData"
+      :contextItem="contextItem"
       type="unReadList"
     />
   </ul>
@@ -307,6 +316,7 @@ defineExpose({currentUnreadNum,selectSession})
       :showSessionMenu="showSessionMenu"
       :selectSession="selectSession"
       :allUtilsTransData="allUtilsTransData"
+      :contextItem="contextItem"
       type="canFoldList"
     />
   </ul>
@@ -331,17 +341,18 @@ defineExpose({currentUnreadNum,selectSession})
       :showSessionMenu="showSessionMenu"
       :selectSession="selectSession"
       :allUtilsTransData="allUtilsTransData"
+      :contextItem="contextItem"
       type="normalList"
     />
   </ul>
   <playvoice></playvoice>
   <SessionMenu 
-    v-if="!!contextItem" 
+    v-if="contextItem" 
+    :key="contextItem.thirdType + '_' + contextItem.thirdID"
     :contextItem="contextItem" 
     :contextPosition="contextPosition"
     @hide="()=>{contextItem = null;}"
-    >
-  </SessionMenu>
+    />
 </div>
 </template>
 <style scoped lang="less">
