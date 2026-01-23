@@ -206,6 +206,7 @@ import {
   forwardMediaMessage,
   collectMediaMessage,
 } from '@/utils/mediaPreviewUtils';
+import HebingMsg from "../components/message/hebingMsg.vue";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
 const mediaUrl = ref("");
@@ -238,7 +239,7 @@ const queryState = ref({});
 // 控制导航按钮显示
 const showNavigation = ref(false);
 const showMore = computed(() => {
-  return moduleName.value !== 'preview' && source.value !== PREVIEW_SOURCE.SYSTEM_NOTICE;
+  return moduleName.value == 'chat' || moduleName.value == PREVIEW_MODULE.COLLECT
 });
 let player = null;
 const msgSource = ref('')
@@ -325,6 +326,11 @@ const initCollectMedia = async (query)=>{
         (item) => item._id == id
       );
     }
+     nextTick(() => {
+      if(mediaType.value === 'image'){
+        isFitWindow.value ? fitToWindow(url) : scaleToOriginal()
+      }
+    });
   }
 }
 const currentMedia = computed(() => {
@@ -360,7 +366,7 @@ const sessionListData = ref([]);
 
 // 处理右键菜单
 const handleContextMenu = (e) => {
-  if(moduleName.value !== 'chat'|| source.value == PREVIEW_SOURCE.SYSTEM_NOTICE || moduleName.value === 'preview'){
+  if(moduleName.value !== PREVIEW_MODULE.CHAT && moduleName.value !== PREVIEW_MODULE.COLLECT){
     return;
   }
   e.preventDefault();
@@ -378,7 +384,7 @@ const handleContextCopy = () => {
 
 // 右键菜单 - 转发
 const handleContextForward = async () => {
-  const forwardConfig = forwardMediaMessage(currentMedia.value, getI18nPath, createMessage);
+  const forwardConfig = await forwardMediaMessage(currentMedia.value, getI18nPath, createMessage,{module:moduleName.value});
   if (forwardConfig) {
     forwardMsgList.value = forwardConfig.forwardMsgList;
     forwardType.value = forwardConfig.forwardType;
@@ -408,7 +414,7 @@ const handleForwardComplete = () => {
 
 // More 菜单 - 转发
 const handleMoreForward = async () => {
-  const forwardConfig = forwardMediaMessage(currentMedia.value, getI18nPath, createMessage,{source:source.value});
+  const forwardConfig = await forwardMediaMessage(currentMedia.value, getI18nPath, createMessage,{module:moduleName.value});
   if (forwardConfig) {
     forwardMsgList.value = forwardConfig.forwardMsgList;
     forwardType.value = forwardConfig.forwardType;
@@ -718,6 +724,7 @@ const updateCurrentMedia = async () => {
   if (mediaType.value === "image") {
     // 延迟应用自适应，等待图片加载
     nextTick(() => {
+      console.log('isFitWindow',isFitWindow.value)
       if(isFitWindow.value) {
         fitToWindow();
       }else{
@@ -760,10 +767,26 @@ const saveMedia = async () => {
   let localUrl = currentMedia.value.localUrl;
 
   if(moduleName.value===PREVIEW_MODULE.COLLECT){
-    fileName = currentMedia.value.fileName
-    if(!fileName.includes(".")){
-      fileName=fileName+'.'+currentMedia.value.oriFileUrl.split('.').pop()
+    if(source.value === PREVIEW_SOURCE.HEBING_MSG){
+      // 获取图片真实文件名
+      if(currentMedia.value.type=='image'){
+        let url = currentMedia.value.picOriginalURL || currentMedia.value.originalURL||currentMedia.value.originalURL.image||localUrl
+        const name = url.substring(url.lastIndexOf('/') + 1);
+        const ext = name.includes('.') ? '' : '.' + url.split('.').pop();
+        fileName = name + ext
+      }else if(currentMedia.value.type=='video'){
+        let url = currentMedia.value.video || localUrl
+        const name = url.substring(url.lastIndexOf('/') + 1);
+        const ext = name.includes('.') ? '' : '.' + url.split('.').pop();
+        fileName = currentMedia.value.videoName?? name + ext
+      }
+    }else{
+       fileName = currentMedia.value.fileName
+      if(!fileName.includes(".")){
+        fileName=fileName+'.'+currentMedia.value.oriFileUrl.split('.').pop()
+      }
     }
+   
   }else{
     fileName = await window.api.getFileBaseName(mediaUrl.value);
     if(source.value === PREVIEW_SOURCE.SYSTEM_NOTICE){
@@ -967,12 +990,13 @@ const initMedia = async (query) => {
 
   // 区分模块，聊天module默认为空，收藏collect
   const { module=PREVIEW_MODULE.CHAT } = query
+  moduleName.value = module
+
   if(module === PREVIEW_MODULE.COLLECT){
     await initCollectMedia(query)
   }else{
     await initUrl(query);
   }
-  moduleName.value = module
 
   if (mediaType.value === "video") {
     readyShow.value = false;
@@ -1004,6 +1028,9 @@ watch(
   { immediate: true }
 );
 const getCurrentImageIsBigImage = () => {
+  if(moduleName.value !== PREVIEW_MODULE.CHAT){
+    return;
+  }
   const current = currentMediaList.value[currentIndex.value]
   if(current?.type === 'image'){
     const jsonMsgContent = JSON.parse(current.msgContent)

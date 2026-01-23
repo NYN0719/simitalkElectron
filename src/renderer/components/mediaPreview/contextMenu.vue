@@ -169,7 +169,6 @@ onBeforeUnmount(() => {
   document.removeEventListener('contextmenu', handleClickOutside);
 });
 watch(() => props.visible, (newVal) => {
-  console.log("contextMenuVisible changed:", newVal);
   if (newVal) {
     // 右键菜单显示时，添加事件监听
     document.addEventListener('click', handleClickOutside);

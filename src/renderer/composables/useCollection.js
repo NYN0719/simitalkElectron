@@ -1239,3 +1239,8 @@ const generateQuoteData = (chatItem) => {
   }
   return quoteData
 }
+
+export {
+  createImageMessage,
+  createVideoMessage,
+}

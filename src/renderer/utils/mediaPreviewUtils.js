@@ -2,8 +2,9 @@
  * 媒体预览相关工具方法
  */
 
-import { collectMessage } from "@/composables/useCollection";
-import { MESSAGE_TYPE, MESSAGE_MAX_LENGTH, FORWARD_MSG_TYPE } from "@/constants";
+import { collectMessage,createImageMessage,createVideoMessage } from "@/composables/useCollection";
+import { MESSAGE_TYPE, MESSAGE_MAX_LENGTH, FORWARD_MSG_TYPE, PREVIEW_MODULE } from "@/constants";
+import { getUserInfo } from "@/store";
 
 const { ipcRenderer } = window.electron;
 // 处理媒体数据，解析msgContent字段
@@ -114,27 +115,28 @@ export function locateToChatPosition(mediaData, getI18nPath, createMessage, opti
  * @param {Function} createMessage - 消息提示方法
  * @returns {Object} 返回转发配置数据，供父组件打开转发弹窗
  */
-export function forwardMediaMessage(mediaData, getI18nPath, createMessage,{source}) {
+export async function forwardMediaMessage(mediaData, getI18nPath, createMessage,{module=PREVIEW_MODULE.CHAT}) {
   if (!mediaData) return null;
-  // console.log("mediaData in forwardMediaMessage:", mediaData);
-  const msgType = mediaData.msgType||mediaData.messageType;
-  // 只支持图片和视频类型
-  if (msgType !== MESSAGE_TYPE.IMAGE && msgType !== MESSAGE_TYPE.VIDEO) {
-    createMessage(getI18nPath('unsupportedForwardType'));
-    return null;
+  let forwardMsgList = []
+  if(module == PREVIEW_MODULE.CHAT){
+    const msgType = mediaData.msgType || mediaData.messageType;
+    Object.assign(mediaData, {msgType: msgType});
+    forwardMsgList = [mediaData];
+   // todo: hebing消息不支持转发 若需要，需要重新构建数据结构 
+  } else if(module == PREVIEW_MODULE.COLLECT){
+    // 收藏的转发
+    const type = mediaData.type;
+    const userInfo = await getUserInfo();
+    if(type === 'image'){
+      forwardMsgList = createImageMessage(mediaData,userInfo);
+    }else if(type === 'video'){
+      forwardMsgList = createVideoMessage(mediaData,userInfo);
+    }
   }
-  Object.assign(mediaData, {msgType: msgType});
-  // hebing消息不支持转发 若需要，需要重新构建数据结构
-  
-  // 检查视频是否已下载
-  // if (mediaData.msgType === MESSAGE_TYPE.VIDEO ) {
-  //   createMessage(getI18nPath('forwardTips'));
-  //   return null;
-  // }
   
   // 返回转发配置数据
   return {
-    forwardMsgList: [mediaData],
+    forwardMsgList: forwardMsgList,
     forwardType: FORWARD_MSG_TYPE.SINGLE
   };
 }
