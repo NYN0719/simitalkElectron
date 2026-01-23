@@ -126,6 +126,11 @@ export default {
         ungrouped: "Без группы",
         searchPlaceholder: "Поиск",
         loading: "Загрузка...",
+        tabFile: "Файлы",
+        tabMedia: "Изображения и видео",
+        tabLink: "Ссылки",
+        tabDate: "Даты",
+        tabMember: "Участники",
       },
     },
     renderer: {

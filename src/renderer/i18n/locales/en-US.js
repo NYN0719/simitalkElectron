@@ -126,6 +126,11 @@ export default {
         ungrouped: "Ungrouped",
         searchPlaceholder: "Search",
         loading: "Loading...",
+        tabFile: "Files",
+        tabMedia: "Images & Videos",
+        tabLink: "Links",
+        tabDate: "Dates",
+        tabMember: "Members",
       },
     },
     renderer: {

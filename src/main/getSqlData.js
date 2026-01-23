@@ -159,7 +159,7 @@ export async function modifyChatItem(item, nowSession,userInfo,) {
         Object.assign(item, parsedContent);
       }
     } catch (error) {
-      console.error("JSON parse error for item:", item, error);
+      // console.error("JSON parse error for item:", item, error);
     }
   }
   // if (item.msgType == 1 && !item.localUrl && item.msgBelong ==1) {
@@ -334,7 +334,7 @@ async function modifyGroupItem(item, nowSession,userInfo) {
         Object.assign(item, {...parsedContent, ...item});
       }
     } catch (error) {
-      console.log("JSON parse error for item:", item, error);
+      // console.log("JSON parse error for item:", item, error);
     }
   }
   // if (item.msgType == 1 && !item.localUrl && item.msgBelong ==1) {

@@ -126,6 +126,11 @@ export default {
         ungrouped: "未分组",
         searchPlaceholder: "搜索",
         loading: "加载中...",
+        tabFile: "文件",
+        tabMedia: "图片与视频",
+        tabLink: "链接",
+        tabDate: "日期",
+        tabMember: "群成员",
       },
     },
     renderer: {

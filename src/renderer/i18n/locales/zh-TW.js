@@ -126,6 +126,11 @@ export default {
         ungrouped: "未分組",
         searchPlaceholder: "搜索",
         loading: "載入中...",
+        tabFile: "文件",
+        tabMedia: "圖片與影片",
+        tabLink: "連結",
+        tabDate: "日期",
+        tabMember: "群成員",
       },
     },
     renderer: {

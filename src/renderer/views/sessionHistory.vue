@@ -383,11 +383,11 @@ const isLoading = ref(false);
 let loadingStartTime = 0;
 
 const tabs = [
-    { key: 'file', label: '文件' },
-    { key: 'media', label: '图片与视频' },
-    { key: 'link', label: '链接' },
-    { key: 'date', label: '日期' },
-    { key: 'member', label: '群成员' },
+    { key: 'file', label: $t('message.main.sessionHistory.tabFile') },
+    { key: 'media', label: $t('message.main.sessionHistory.tabMedia') },
+    { key: 'link', label: $t('message.main.sessionHistory.tabLink') },
+    { key: 'date', label: $t('message.main.sessionHistory.tabDate') },
+    { key: 'member', label: $t('message.main.sessionHistory.tabMember') },
 ];
 
 function getTabs(){
@@ -400,6 +400,223 @@ function getTabs(){
 
 // 示例数据
 const resultList = ref([]);
+
+const timeoutIds = new Set();
+function scheduleTimeout(fn, delay) {
+    const id = window.setTimeout(() => {
+        timeoutIds.delete(id);
+        fn();
+    }, delay);
+    timeoutIds.add(id);
+    return id;
+}
+
+function clearAllTimeouts() {
+    timeoutIds.forEach((id) => window.clearTimeout(id));
+    timeoutIds.clear();
+}
+
+const onSessionInfo = (_e, data) => {
+    if (data?.sessionName) {
+        sessionName.value = data.sessionName;
+        thirdType.value = data.thirdType;
+    }
+};
+
+const onSearchResult = (_e, data) => {
+    (data || []).forEach(item => {
+        item.showName = getUserName(item.senderID);
+        item.userHeadUrl = getUserHeadUrl(item.senderID);
+    });
+    resultList.value = resultList.value.concat(data || []);
+    stopLoading();
+};
+
+const onGroupUserList = (_e, data) => {
+    groupUserList.value = data;
+};
+
+const onActiveDays = (_e, data) => {
+    activeDates.value = data;
+};
+
+const onHistoryImages = async (_e, data) => {
+    const processedData = await Promise.all((data || []).map(async (group) => {
+        const processedItems = await Promise.all(group.items.map(async (item) => {
+            const fileUrl = await getFileUrl(item);
+            return { ...item, fileUrl };
+        }));
+        return { ...group, items: processedItems };
+    }));
+    medias.value = processedData;
+    stopLoading();
+};
+
+const onHistoryFiles = (_e, data) => {
+    files.value = data || [];
+    stopLoading();
+};
+
+const onHistoryLinks = (_e, data) => {
+    links.value = data || [];
+    stopLoading();
+};
+
+const onHistoryDay = (_e, data) => {
+    const scrollContainer = customScrollContainerRef.value?.getScrollContainer();
+    const oldScrollHeight = scrollContainer?.scrollHeight || 0;
+    const oldScrollTop = scrollContainer?.scrollTop || 0;
+
+    let isScrollToTop = dateList.value.length === 0;
+    (data?.rows || []).forEach(item => {
+        item.showName = getUserName(item.senderID);
+        item.userHeadUrl = getUserHeadUrl(item.senderID);
+    });
+    if (data?.type === "before") {
+        dateList.value = [...(data.rows || []), ...dateList.value] || [];
+    } else {
+        dateList.value = [...dateList.value, ...(data?.rows || [])] || [];
+    }
+
+    if (isScrollToTop && dateList.value.length < 10) {
+        const day = dayjs(selectedDate.value).format('YYYY-MM-DD');
+        const index = activeDates.value.findIndex(item => item === day);
+        if (index !== -1 && index < activeDates.value.length - 1) {
+            const nextDay = activeDates.value[index + 1];
+            getDateList({
+                start: dayjs(nextDay).startOf('day').valueOf(),
+                end: dayjs(nextDay).endOf('day').valueOf(),
+                type: 'after'
+            });
+        }
+    }
+
+    nextTick(() => {
+        addDateObserver();
+        if (data?.type === "before" && !isScrollToTop && scrollContainer) {
+            const newScrollHeight = scrollContainer.scrollHeight;
+            const newScrollTop = newScrollHeight - oldScrollHeight + oldScrollTop;
+            customScrollContainerRef.value?.scrollTo(newScrollTop, 'auto');
+        } else if (isScrollToTop) {
+            customScrollContainerRef.value?.scrollTo(100);
+        }
+    });
+    stopLoading();
+};
+
+const onHistoryUser = (_e, data) => {
+    (data || []).forEach(item => {
+        item.showName = getUserName(item.senderID);
+        item.userHeadUrl = getUserHeadUrl(item.senderID);
+    });
+    userData.value = data || [];
+    stopLoading();
+};
+
+const onCommonDownloadProgress = (_e, data) => {
+    if (data?.isVideo) {
+        videoDownloadProgress[data.downloadId] = data.progress;
+    } else {
+        fileDownloadProgress[data.downloadId] = data.progress;
+    }
+};
+
+const onCommonDownloadComplete = async (_e, data) => {
+    if (!data?.downloadId) return;
+
+    if (data.isVideo) {
+        videoDownloadProgress[data.downloadId] = 100;
+        scheduleTimeout(async () => {
+            delete videoDownloadProgress[data.downloadId];
+            delete videoDownloadStatus[data.downloadId];
+            if (data.localPath) {
+                for (const group of medias.value) {
+                    const mediaItem = group.items.find(item => item.clientMsgID === data.downloadId);
+                    if (mediaItem) {
+                        mediaItem.msgContent.localUrl = data.localPath;
+                        window.electron.ipcRenderer.send('open-media-preview', {
+                            clientMsgID: mediaItem.clientMsgID,
+                            url: data.localPath,
+                            type: 'video',
+                            nowSession: {
+                                thirdID: mediaItem.sessionID,
+                                thirdType: mediaItem.chatType,
+                            },
+                            source: PREVIEW_SOURCE.CHAT,
+                        });
+                        mediaItem.msgContent.fileState = 1;
+                        updateFileToChatOrGroup({
+                            thirdID: mediaItem.sessionID,
+                            thirdType: mediaItem.chatType,
+                            clientMsgID: mediaItem.clientMsgID,
+                            msgContent: JSON.stringify(mediaItem.msgContent),
+                        });
+                        break;
+                    }
+                }
+            }
+        }, 500);
+    } else {
+        fileDownloadProgress[data.downloadId] = 100;
+        scheduleTimeout(async () => {
+            delete fileDownloadProgress[data.downloadId];
+            delete fileDownloadStatus[data.downloadId];
+            const mediaItem = files.value.find(item => item.clientMsgID === data.downloadId);
+            if (mediaItem) {
+                mediaItem.fileUrl = data.localPath;
+                mediaItem.msgContent.localUrl = data.localPath;
+                mediaItem.msgContent.downloadStatus = 1;
+                mediaItem.msgContent.fileState = 1;
+
+                updateFileToChatOrGroup({
+                    thirdID: mediaItem.sessionID,
+                    thirdType: mediaItem.chatType,
+                    clientMsgID: mediaItem.clientMsgID,
+                    msgContent: JSON.stringify(mediaItem.msgContent),
+                });
+            }
+
+            if (data.localPath) {
+                try {
+                    const result = await window.electron.ipcRenderer.invoke('open-file', data.localPath);
+                    if (!result.success) {
+                        console.error('打开文件失败:', result.error);
+                    }
+                } catch (e) {
+                    console.error('打开文件失败:', e);
+                }
+            }
+        }, 500);
+    }
+};
+
+const onCommonDownloadError = (_e, data) => {
+    if (data?.isVideo) {
+        delete videoDownloadProgress[data.downloadId];
+        delete videoDownloadStatus[data.downloadId];
+        console.error('视频下载失败:', data.error);
+    } else {
+        delete fileDownloadProgress[data.downloadId];
+        delete fileDownloadStatus[data.downloadId];
+        console.error('文件下载失败:', data.error);
+    }
+};
+
+const onCommonDownloadPaused = (_e, data) => {
+    if (!data?.isVideo) {
+        fileDownloadStatus[data.downloadId] = 'paused';
+    } else {
+        videoDownloadStatus[data.downloadId] = 'paused';
+    }
+};
+
+const onCommonDownloadResumed = (_e, data) => {
+    if (!data?.isVideo) {
+        fileDownloadStatus[data.downloadId] = 'downloading';
+    } else {
+        videoDownloadStatus[data.downloadId] = 'downloading';
+    }
+};
 
 // 点击页面其它部分时关闭日历弹窗
 function handleClickOutside(event) {
@@ -435,113 +652,15 @@ onMounted(async () => {
     ipcRenderer.send("sessionHistory", {
         method: "getSessionInfo",
     });
-    ipcRenderer.on("session-info", (e, data) => {
-        if (data.sessionName) {
-            sessionName.value = data.sessionName;
-            thirdType.value = data.thirdType;
-        }
-    });
-
-    ipcRenderer.on("search-result", (e, data) => {
-        data.forEach(item=>{
-            item.showName = getUserName(item.senderID);
-            item.userHeadUrl = getUserHeadUrl(item.senderID);
-        })
-        resultList.value = resultList.value.concat(data);
-        stopLoading();
-    });
-
-    ipcRenderer.on("group-user-list", (e, data) => {
-        groupUserList.value = data;
-    })
-
-    ipcRenderer.on("active-days", (e, data) => {
-        // console.log('active-days',data)
-        activeDates.value = data;
-    })
-
-    ipcRenderer.on("history-images", async (e, data) => {
-        // console.log('images',data)
-        // 预计算每个媒体项的文件URL
-        const processedData = await Promise.all((data || []).map(async (group) => {
-            const processedItems = await Promise.all(group.items.map(async (item) => {
-                const fileUrl = await getFileUrl(item);
-                return { ...item, fileUrl };
-            }));
-            return { ...group, items: processedItems };
-        }));
-        medias.value = processedData;
-        stopLoading();
-    })
-
-    ipcRenderer.on("history-files", (e, data) => {
-        // console.log('files',data)
-        files.value = data || [];
-        stopLoading();
-    })
-
-    ipcRenderer.on("history-links", (e, data) => {
-        // console.log('links',data)
-        links.value = data || [];
-        stopLoading();
-    })
-
-    ipcRenderer.on("history-day", (e, data) => {
-        // console.log('dates',data)
-        const scrollContainer = customScrollContainerRef.value?.getScrollContainer();
-        const oldScrollHeight = scrollContainer?.scrollHeight || 0;
-        const oldScrollTop = scrollContainer?.scrollTop || 0;
-
-        let isScrollToTop = dateList.value.length === 0;
-        data.rows.forEach(item=>{
-            item.showName = getUserName(item.senderID);
-            item.userHeadUrl = getUserHeadUrl(item.senderID);
-        })
-        if(data.type === "before"){
-            dateList.value = [...data.rows, ...dateList.value] || [];
-        }else{
-            dateList.value = [...dateList.value, ...data.rows] || [];
-        }
-
-        if(isScrollToTop && dateList.value.length<10){
-            // 获取当前选中日期在 activeDates 中的索引
-            const day = dayjs(selectedDate.value).format('YYYY-MM-DD');
-            const index = activeDates.value.findIndex(item => item === day);
-            // 如果已经是最后一天，则不再查询
-            if(index !== -1 && index < activeDates.value.length - 1){
-                const nextDay = activeDates.value[index + 1];
-                getDateList({
-                    start: dayjs(nextDay).startOf('day').valueOf(),
-                    end: dayjs(nextDay).endOf('day').valueOf(),
-                    type: 'after'
-                });
-            }
-        }
-        
-        nextTick(()=>{
-            addDateObserver();
-            if (data.type === "before" && !isScrollToTop && scrollContainer) {
-                const newScrollHeight = scrollContainer.scrollHeight;
-                const newScrollTop = newScrollHeight - oldScrollHeight + oldScrollTop;
-                customScrollContainerRef.value?.scrollTo(newScrollTop, 'auto');
-            } else if (isScrollToTop) {
-                customScrollContainerRef.value?.scrollTo(100);
-            }
-            // console.log(currentVisibleNode)
-            
-        })
-        stopLoading();
-    })
-
-    ipcRenderer.on("history-user", (e, data) => {
-        // console.log('user',data)   
-        data.forEach(item=>{
-            item.showName = getUserName(item.senderID);
-            item.userHeadUrl = getUserHeadUrl(item.senderID);
-        })
-        userData.value = data || [];
-        stopLoading();
-    })
+    ipcRenderer.on("session-info", onSessionInfo);
+    ipcRenderer.on("search-result", onSearchResult);
+    ipcRenderer.on("group-user-list", onGroupUserList);
+    ipcRenderer.on("active-days", onActiveDays);
+    ipcRenderer.on("history-images", onHistoryImages);
+    ipcRenderer.on("history-files", onHistoryFiles);
+    ipcRenderer.on("history-links", onHistoryLinks);
+    ipcRenderer.on("history-day", onHistoryDay);
+    ipcRenderer.on("history-user", onHistoryUser);
 
     getGroupUserList();
     getCommonList();
@@ -549,134 +668,39 @@ onMounted(async () => {
     // getImages();
     
     // 监听下载进度
-    ipcRenderer.on("common-download-progress", (e, data) => {
-        if (data.isVideo) {
-            videoDownloadProgress[data.downloadId] = data.progress;
-        } else {
-            fileDownloadProgress[data.downloadId] = data.progress;
-        }
-    });
-    
-    // 监听下载完成
-    ipcRenderer.on("common-download-complete", async (e, data) => {
-        if (data.isVideo) {
-            videoDownloadProgress[data.downloadId] = 100;
-            // 延迟一下再清除进度，让用户看到100%
-            setTimeout(async () => {
-                delete videoDownloadProgress[data.downloadId];
-                delete videoDownloadStatus[data.downloadId];
-                // 视频下载完成后打开预览
-                if (data.localPath) {
-                    // 查找对应的媒体项并更新状态
-                    for (const group of medias.value) {
-                        const mediaItem = group.items.find(item => item.clientMsgID === data.downloadId);
-                        if (mediaItem) {
-                            mediaItem.msgContent.localUrl = data.localPath;
-                            // 打开预览
-                            window.electron.ipcRenderer.send('open-media-preview', {
-                                clientMsgID: mediaItem.clientMsgID,
-                                url: data.localPath,
-                                type: 'video',
-                                nowSession: {
-                                    thirdID: mediaItem.sessionID,
-                                    thirdType: mediaItem.chatType,
-                                },
-                                source: PREVIEW_SOURCE.CHAT,
-                            });
-                            mediaItem.msgContent.fileState = 1;
-                            updateFileToChatOrGroup({
-                                thirdID: mediaItem.sessionID,
-                                thirdType: mediaItem.chatType,
-                                clientMsgID: mediaItem.clientMsgID,
-                                msgContent: JSON.stringify(mediaItem.msgContent),
-                            });
-                            break;
-                        }
-                    }
-                }
-            }, 500);
-        } else {
-            fileDownloadProgress[data.downloadId] = 100;
-            // 延迟一下再清除进度，让用户看到100%
-            setTimeout(async () => {
-                delete fileDownloadProgress[data.downloadId];
-                delete fileDownloadStatus[data.downloadId];
-                const mediaItem = files.value.find(item => item.clientMsgID === data.downloadId);
-                mediaItem.fileUrl = data.localPath;
-                mediaItem.msgContent.localUrl = data.localPath;
-                mediaItem.msgContent.downloadStatus = 1;
-                mediaItem.msgContent.fileState = 1;
-                
-                // 同步到数据库
-                updateFileToChatOrGroup({
-                    thirdID: mediaItem.sessionID,
-                    thirdType: mediaItem.chatType,
-                    clientMsgID: mediaItem.clientMsgID,
-                    msgContent: JSON.stringify(mediaItem.msgContent),
-                });
-                // 下载完成后打开文件
-                if (data.localPath) {
-                    try {
-                        const result = await window.electron.ipcRenderer.invoke('open-file', data.localPath);
-                        if (!result.success) {
-                            console.error('打开文件失败:', result.error);
-                        }
-                    } catch (e) {
-                        console.error('打开文件失败:', e);
-                    }
-                }
-            }, 500);
-        }
-    });
-    
-    // 监听下载错误
-    ipcRenderer.on("common-download-error", (e, data) => {
-        if (data.isVideo) {
-            delete videoDownloadProgress[data.downloadId];
-            delete videoDownloadStatus[data.downloadId];
-            console.error('视频下载失败:', data.error);
-        } else {
-            delete fileDownloadProgress[data.downloadId];
-            delete fileDownloadStatus[data.downloadId];
-            console.error('文件下载失败:', data.error);
-        }
-    });
-    
-    // 监听下载暂停
-    ipcRenderer.on("common-download-paused", (e, data) => {
-        if (!data.isVideo) {
-            fileDownloadStatus[data.downloadId] = 'paused';
-        } else {
-            videoDownloadStatus[data.downloadId] = 'paused';
-        }
-    });
-    
-    // 监听下载继续
-    ipcRenderer.on("common-download-resumed", (e, data) => {
-        if (!data.isVideo) {
-            fileDownloadStatus[data.downloadId] = 'downloading';
-        } else {
-            videoDownloadStatus[data.downloadId] = 'downloading';
-        }
-    });
+    ipcRenderer.on("common-download-progress", onCommonDownloadProgress);
+    ipcRenderer.on("common-download-complete", onCommonDownloadComplete);
+    ipcRenderer.on("common-download-error", onCommonDownloadError);
+    ipcRenderer.on("common-download-paused", onCommonDownloadPaused);
+    ipcRenderer.on("common-download-resumed", onCommonDownloadResumed);
 });
 
 onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);
-    ipcRenderer.removeAllListeners("common-download-progress");
-    ipcRenderer.removeAllListeners("common-download-complete");
-    ipcRenderer.removeAllListeners("common-download-error");
-    ipcRenderer.removeAllListeners("common-download-paused");
-    ipcRenderer.removeAllListeners("common-download-resumed");
-    ipcRenderer.removeAllListeners("video-download-progress");
-    ipcRenderer.removeAllListeners("video-download-complete");
-    ipcRenderer.removeAllListeners("video-download-error");
+
+    ipcRenderer.removeListener("session-info", onSessionInfo);
+    ipcRenderer.removeListener("search-result", onSearchResult);
+    ipcRenderer.removeListener("group-user-list", onGroupUserList);
+    ipcRenderer.removeListener("active-days", onActiveDays);
+    ipcRenderer.removeListener("history-images", onHistoryImages);
+    ipcRenderer.removeListener("history-files", onHistoryFiles);
+    ipcRenderer.removeListener("history-links", onHistoryLinks);
+    ipcRenderer.removeListener("history-day", onHistoryDay);
+    ipcRenderer.removeListener("history-user", onHistoryUser);
+    ipcRenderer.removeListener("common-download-progress", onCommonDownloadProgress);
+    ipcRenderer.removeListener("common-download-complete", onCommonDownloadComplete);
+    ipcRenderer.removeListener("common-download-error", onCommonDownloadError);
+    ipcRenderer.removeListener("common-download-paused", onCommonDownloadPaused);
+    ipcRenderer.removeListener("common-download-resumed", onCommonDownloadResumed);
+
+    observer.disconnect();
+    clearAllTimeouts();
 });
 
 watch([resultList,files,medias,links,userData,dateList], (newVal, oldVal) => {
     if(newVal.length && searchText.value){
         nextTick(() => {
-            setTimeout(() => {
+            scheduleTimeout(() => {
                 searchAndHighlight(searchText.value,document.getElementById("historyList"),(node)=>{
                     return node.classList.contains("userNick") || node.classList.contains("date") || node.classList.contains("msgTime") || node.classList.contains("dateDisplay")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
                 });
@@ -825,6 +849,7 @@ const observer = new IntersectionObserver((entries) => {
 })
 
 function addDateObserver(){
+    observer.disconnect();
     const items = document.querySelectorAll('.date')
     items.forEach(item => observer.observe(item))
 
@@ -847,7 +872,7 @@ function stopLoading() {
     const remaining = minDuration - elapsed;
     
     if (remaining > 0) {
-        setTimeout(() => {
+        scheduleTimeout(() => {
             isLoading.value = false;
         }, remaining);
     } else {
@@ -1502,7 +1527,7 @@ async function pauseFileDownload(item) {
             message: "暂停下载失败"
         });
     }
-    setTimeout(() => {
+    scheduleTimeout(() => {
         fileDownloadLoading[downloadId] = false;
     }, 1000);
 }
@@ -1538,7 +1563,7 @@ async function resumeFileDownload(item) {
             message: "继续下载失败"
         });
     }
-    setTimeout(() => {
+    scheduleTimeout(() => {
         fileDownloadLoading[downloadId] = false;
     }, 1000);
 }
@@ -1590,7 +1615,7 @@ async function pauseVideoDownload(item) {
     } catch (error) {
         console.error('暂停视频下载请求失败:', error);
     }
-    setTimeout(() => {
+    scheduleTimeout(() => {
         videoDownloadLoading[downloadId] = false;
     }, 1000);
 }
@@ -1615,7 +1640,7 @@ async function resumeVideoDownload(item) {
     } catch (error) {
         console.error('继续视频下载请求失败:', error);
     }
-    setTimeout(() => {
+    scheduleTimeout(() => {
         videoDownloadLoading[downloadId] = false;
     }, 1000);
 }
