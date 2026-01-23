@@ -2,12 +2,17 @@
   <div class="media-preview">
     <!-- 顶部工具栏 -->
     <div class="toolbar" :style="{ paddingLeft: isMac ? '80px' : '20px' }">
-      <!-- 仅仅预览的模块，不支持其他功能 -->
+      <!-- 仅仅预览的模块，不支持其他功能 欢迎语中使用-->
       <div class="toolbar-left" v-if="moduleName === 'preview'">
         <template v-if="mediaType === 'image'">
           <div class="nav-item" :data-title="getI18nPath('zoomOut')"><el-icon @click="zoomOut"><ZoomOut /></el-icon></div>
           <div class="nav-item" :data-title="getI18nPath('zoomIn')"><el-icon @click="zoomIn"><ZoomIn /></el-icon></div>
-          <div class="nav-item" :data-title="getI18nPath('scaleToOriginal')"><el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon></div>
+          <div class="nav-item" :data-title="isFitWindow ? getI18nPath('scaleToOriginal') : getI18nPath('fitToWindow')" @click="toggleFitMode">
+            <el-icon>
+              <ScaleToOriginal v-if="isFitWindow"/>
+              <img v-else :src="bigWindow" class="icon-big-window" alt="">
+          </el-icon>
+          </div>
           <div class="nav-item" :data-title="getI18nPath('rotateLeft')"><el-icon @click="rotateLeft"><RefreshLeft /></el-icon></div>
           <div class="nav-item" :data-title="getI18nPath('rotateRight')"><el-icon @click="rotateRight"><RefreshRight /></el-icon></div>
         </template>
@@ -20,15 +25,41 @@
         <template v-if="mediaType === 'image'">
           <div class="nav-item" :data-title="getI18nPath('zoomOut')"><el-icon @click="zoomOut"><ZoomOut /></el-icon></div>
           <div class="nav-item" :data-title="getI18nPath('zoomIn')"><el-icon @click="zoomIn"><ZoomIn /></el-icon></div>
-          <div class="nav-item" :data-title="getI18nPath('scaleToOriginal')"><el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon></div>
+          <div class="nav-item" :data-title="isFitWindow ? getI18nPath('scaleToOriginal') : getI18nPath('fitToWindow')" @click="toggleFitMode">
+            <el-icon >
+              <ScaleToOriginal v-if="isFitWindow"/>
+              <img v-else src="@/assets/bigwindow.png" class="icon-big-window" alt="">
+            </el-icon>
+          </div>
           <div class="nav-item" :data-title="getI18nPath('rotateLeft')"><el-icon @click="rotateLeft"><RefreshLeft /></el-icon></div>
           <div class="nav-item" :data-title="getI18nPath('rotateRight')"><el-icon @click="rotateRight"><RefreshRight /></el-icon></div>
         </template>
         <div class="nav-item" :data-title="getI18nPath('save')"><el-icon @click="saveMedia"><Download /></el-icon></div>
         <el-button type="primary" plain class="view-big-image" size="small"  v-if="showBigImage" @click="downLoadBigImage">{{getI18nPath('viewBigImage')}}</el-button>
       </div>
+      <!-- 更多 -->
+      <div class="toolbar-right" :style="{ paddingRight: isMac ? '1px' : '100px' }">
+        <MediaPreviewMore 
+          v-if="showMore"
+          :moduleName="moduleName"
+          :currentMedia="currentMedia"
+          :source="source"
+          @forward="handleMoreForward"
+          @collect="handleMoreCollect"
+        />
+        <el-divider v-if="showMore" direction="vertical" :style="{ borderColor: '#ccc' }" />
+
+        <div class="nav-item" :class="{macTitleLeft:isMac}" :data-title="getI18nPath(isPinned ? 'unpin' : 'pin')" @click="pins">
+          <el-icon :class="{ 'pinned': isPinned }">
+            <svg class="icon-pins" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+              <path d="M697.9 192.1c-4.5 23.1-11.4 45.2-20.7 66-13.1 29.5-30.3 55-51 75.6-21 21-31 49.9-27.4 79.3 3.6 29.6 20.3 55.4 45.9 70.8 33.2 20 62 47.8 83.1 80.4 15 23.1 26.3 48.8 33.1 75.5H264.1c6.9-26.7 18.1-52.4 33.1-75.5 21.1-32.5 49.9-60.3 83.1-80.4 25.6-15.4 42.3-41.2 45.9-70.8 3.6-29.5-6.4-58.4-27.4-79.3-20.7-20.7-37.9-46.1-51-75.6-9.3-20.8-16.2-43-20.7-66h370.8m36.7-64H290.3c-18.7 0-33.5 15.9-31.9 34.5 7.5 87.5 43 164.5 95.1 216.4 14.7 14.7 11.5 39.3-6.3 50.1-83.4 50.3-142.1 137.5-153.3 239-2.1 19 12.7 35.6 31.8 35.6h573.5c19.1 0 33.9-16.6 31.8-35.6-11.2-101.5-69.9-188.8-153.3-239-17.8-10.8-21.1-35.4-6.3-50.1 52.1-52 87.7-128.9 95.1-216.4 1.6-18.5-13.2-34.5-31.9-34.5z" fill="currentColor"></path>
+              <path d="M513 643c-17.6 0-32 14.4-32 32v218c0 17.6 14.4 32 32 32s32-14.4 32-32V675c0-17.6-14.4-32-32-32z" fill="currentColor"></path>
+            </svg>
+          </el-icon>
+        </div>  
+      </div>
     </div>
-    <div class="media-container-wrapper">
+    <div class="media-container-wrapper" @contextmenu.stop="handleContextMenu">
       <div
         class="media-container"
         @mousemove="showNavigation = true"
@@ -39,7 +70,6 @@
           v-if="mediaType === 'image'"
           :src="mediaUrl"
           class="preview-media preview-image"
-          @load="onImageLoaded"
           @error="onImageError"
           :style="imageStyle"
           @mousedown="startDrag"
@@ -109,6 +139,30 @@
         </VirtualGrid>
       </div>
     </div>
+    
+    <!-- 右键菜单 -->
+    <MediaContextMenu
+      :visible="contextMenuVisible"
+      :position="contextMenuPosition"
+      :mediaType="mediaType"
+      :moduleName="moduleName"
+      :source="source"
+      @close="contextMenuVisible = false"
+      @copy="handleContextCopy"
+      @forward="handleContextForward"
+      @saveAs="handleContextSaveAs"
+      @collect="handleContextCollect"
+    />
+    
+    <!-- 转发弹窗 -->
+    <ForwardSession
+      v-if="forwardSessionShow"
+      v-model:forwardSessionShow="forwardSessionShow"
+      :forwardMsgList="forwardMsgList"
+      :forwardType="forwardType"
+      :sessionListData="sessionListData"
+      @submitForwardComplete="handleForwardComplete"
+    />
   </div>
 </template>
 
@@ -135,6 +189,7 @@ import {
   Back,
   Right,
   Menu,
+  MoreFilled
 } from "@element-plus/icons-vue";
 import { createMessage } from "@/common/plugins/globalMessage";
 import videojs from "video.js";
@@ -143,7 +198,15 @@ import useI18nPath from "@/hook/useI18n";
 import VirtualGrid from "@/components/VirtualGrid.vue";
 import { PREVIEW_SOURCE , PREVIEW_MODULE } from "@/constants/index";
 import { encodeFileUrl } from "@/common/utils";
-
+import MediaPreviewMore from "@/components/mediaPreview/more.vue";
+import MediaContextMenu from "@/components/mediaPreview/contextMenu.vue";
+import ForwardSession from "@/components/forwardSession.vue";
+import {
+  copyFileToClipboard,
+  forwardMediaMessage,
+  collectMediaMessage,
+} from '@/utils/mediaPreviewUtils';
+import HebingMsg from "../components/message/hebingMsg.vue";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
 const mediaUrl = ref("");
@@ -167,18 +230,22 @@ const rotation = ref(0);
 const position = ref({ x: 0, y: 0 });
 const isDragging = ref(false);
 const dragStart = ref({ x: 0, y: 0 });
+const isFitWindow = ref(true); // 是否自适应窗口（默认true）
+const fitScale = ref(1); // 自适应窗口时的缩放比例
 const moduleName= ref('')
 const source = ref('');
 const queryState = ref({});
 
 // 控制导航按钮显示
 const showNavigation = ref(false);
-
+const showMore = computed(() => {
+  return moduleName.value == 'chat' || moduleName.value == PREVIEW_MODULE.COLLECT
+});
 let player = null;
 const msgSource = ref('')
 // 初始化URL和获取媒体列表
 const initUrl = async (query) => {
-  console.log('initUrl',query)
+  // console.log('initUrl',query)
   if(query.source === PREVIEW_SOURCE.SYSTEM_NOTICE){
     return;
   }
@@ -192,8 +259,11 @@ const initUrl = async (query) => {
   scale.value = 1;
   rotation.value = 0;
   position.value = { x: 0, y: 0 };
-  updateImageStyle();
-
+  nextTick(() => {
+    if(mediaType.value === 'image'){
+      isFitWindow.value ? fitToWindow(url) : scaleToOriginal()
+    }
+  });
   // 从主进程获取媒体列表
   const result = await ipcRenderer.invoke("get-media-list", {
     thirdID,
@@ -256,6 +326,11 @@ const initCollectMedia = async (query)=>{
         (item) => item._id == id
       );
     }
+     nextTick(() => {
+      if(mediaType.value === 'image'){
+        isFitWindow.value ? fitToWindow(url) : scaleToOriginal()
+      }
+    });
   }
 }
 const currentMedia = computed(() => {
@@ -270,13 +345,114 @@ const showBigImage = computed(()=>{
   return false
 })
 
+// 置顶状态
+const isPinned = ref(false);
+
+// 置顶/取消置顶
+const pins = async () => {
+  isPinned.value = !isPinned.value;
+  await ipcRenderer.invoke('set-window-always-on-top', isPinned.value);
+};
+
+// 右键菜单相关
+const contextMenuVisible = ref(false);
+const contextMenuPosition = ref({ x: 0, y: 0 });
+
+// 转发相关状态
+const forwardSessionShow = ref(false);
+const forwardMsgList = ref([]);
+const forwardType = ref('');
+const sessionListData = ref([]);
+
+// 处理右键菜单
+const handleContextMenu = (e) => {
+  if(moduleName.value !== PREVIEW_MODULE.CHAT && moduleName.value !== PREVIEW_MODULE.COLLECT){
+    return;
+  }
+  e.preventDefault();
+  contextMenuPosition.value = {
+    x: e.clientX,
+    y: e.clientY
+  };
+  contextMenuVisible.value = true;
+};
+
+// 右键菜单 - 复制
+const handleContextCopy = () => {
+  copyFileToClipboard(currentMedia.value, getI18nPath, createMessage);
+};
+
+// 右键菜单 - 转发
+const handleContextForward = async () => {
+  const forwardConfig = await forwardMediaMessage(currentMedia.value, getI18nPath, createMessage,{module:moduleName.value});
+  if (forwardConfig) {
+    forwardMsgList.value = forwardConfig.forwardMsgList;
+    forwardType.value = forwardConfig.forwardType;
+    // 获取会话列表
+    if (sessionListData.value.length === 0) {
+      sessionListData.value = await getMainPiniaData('sessionList');
+    }
+    forwardSessionShow.value = true;
+  }
+};
+
+// 右键菜单 - 另存为
+const handleContextSaveAs = () => {
+  saveMedia();
+};
+
+// 右键菜单 - 收藏
+const handleContextCollect = () => {
+  collectMediaMessage(currentMedia.value, getI18nPath, createMessage);
+};
+
+// 转发完成回调
+const handleForwardComplete = () => {
+  forwardSessionShow.value = false;
+  createMessage(getI18nPath('forwardSuccess'));
+};
+
+// More 菜单 - 转发
+const handleMoreForward = async () => {
+  const forwardConfig = await forwardMediaMessage(currentMedia.value, getI18nPath, createMessage,{module:moduleName.value});
+  if (forwardConfig) {
+    forwardMsgList.value = forwardConfig.forwardMsgList;
+    forwardType.value = forwardConfig.forwardType;
+    // 获取会话列表
+    if (sessionListData.value.length === 0) {
+      sessionListData.value = await getMainPiniaData('sessionList');
+    }
+    forwardSessionShow.value = true;
+  }
+};
+
+// More 菜单 - 收藏
+const handleMoreCollect = () => {
+  collectMediaMessage(currentMedia.value, getI18nPath, createMessage);
+};
+
+// 获取主渲染进程的 pinia 数据
+const getMainPiniaData = (dataPath) => {
+  return new Promise((resolve, reject) => {
+    const requestId = Date.now() + Math.random();
+    ipcRenderer.once(`main-pinia-data-response-${requestId}`, (event, data) => {
+      if (data.error) {
+        reject(new Error(data.error));
+      } else {
+        resolve(data.result);
+      }
+    });
+    ipcRenderer.send("get-main-pinia-data", { dataPath, requestId });
+  });
+};
+
 const selectMedia = (index) => {
   currentIndex.value = index;
   updateCurrentMedia();
 };
 const updateImageStyle = () => {
   // 根据缩放级别和拖拽状态设置不同的鼠标样式
-  let cursorStyle = "zoom-in"; // 默认为放大镜
+  let cursorStyle = ""; // 默认为放大镜
 
   if (isDragging.value) {
     cursorStyle = "grabbing"; // 拖拽中
@@ -295,32 +471,104 @@ const updateImageStyle = () => {
 // 图片操作
 const zoomIn = () => {
   scale.value = Math.min(scale.value + 0.2, maxScale);
+  isFitWindow.value = false; // 手动缩放退出自适应模式
   updateImageStyle();
 };
 
 const zoomOut = () => {
   scale.value = Math.max(scale.value - 0.2, 0.2);
+  isFitWindow.value = false; // 手动缩放退出自适应模式
   updateImageStyle();
 };
 
 const rotateLeft = () => {
   rotation.value = rotation.value - 90;
-  // 旋转后重新检查边界
-  scaleToOriginal();
+  // 旋转后重新应用当前模式
+  if (isFitWindow.value) {
+    nextTick(() => fitToWindow());
+  }
   updateImageStyle();
 };
 
 const rotateRight = () => {
   rotation.value = rotation.value + 90;
-  // 旋转后重新检查边界
-  scaleToOriginal();
+  // 旋转后重新应用当前模式
+  if (isFitWindow.value) {
+    nextTick(() => fitToWindow());
+  }
   updateImageStyle();
 };
 
 const scaleToOriginal = () => {
-  scale.value = 1;
+  const imgElement = document.querySelector('.preview-image');
+  if (!imgElement) return;
+  
+  // 获取图片原始尺寸（真实像素尺寸）
+  const naturalWidth = imgElement.naturalWidth;
+  const naturalHeight = imgElement.naturalHeight;
+  
+  // 获取图片当前显示尺寸（受CSS max-width/max-height影响后的尺寸）
+  const displayWidth = imgElement.width;
+  const displayHeight = imgElement.height;
+  
+  // 计算需要的缩放比例以显示1:1原始像素大小
+  // 如果图片被CSS缩小了，这个比例会>1，需要放大
+  const scaleX = naturalWidth / displayWidth;
+  const scaleY = naturalHeight / displayHeight;
+  const originalScale = Math.max(scaleX, scaleY);
+  
+  scale.value = originalScale;
   position.value = { x: 0, y: 0 };
+  isFitWindow.value = false;
   updateImageStyle();
+};
+
+// 计算自适应窗口的缩放比例
+const fitToWindow = async(url) => {
+  const localUrl = url || currentMedia.value?.localUrl
+  let imgWidth = 0,imgHeight = 0
+  if(localUrl){
+    const { width, height } = await ipcRenderer.invoke('getImageWidthAndHeight', localUrl);
+    imgWidth = width;
+    imgHeight = height;
+  }else{
+  const imgElement = document.querySelector('.preview-image');
+    imgWidth = imgElement.naturalWidth;
+    imgHeight = imgElement.naturalHeight;
+  }
+  const containerElement = document.querySelector('.media-container-wrapper');
+  if (!containerElement) return;
+  // 获取图片原始尺寸
+  const imgNaturalWidth = imgWidth;
+  const imgNaturalHeight = imgHeight;
+  
+  // 获取容器尺寸
+  const containerWidth = containerElement.clientWidth;
+  const containerHeight = containerElement.clientHeight;
+  // 计算缩放比例，留出边距
+  const scaleX = containerWidth / imgNaturalWidth;
+  const scaleY = containerHeight / imgNaturalHeight;
+  
+  // 取较小的缩放比例，确保图片完全显示在窗口内
+  let newScale = Math.min(scaleX, scaleY); 
+  newScale = Math.max(newScale, 1); 
+
+  scale.value = newScale;
+  fitScale.value = newScale;
+  position.value = { x: 0, y: 0 };
+  isFitWindow.value = true;
+  updateImageStyle();
+};
+
+// 切换自适应/原始大小模式
+const toggleFitMode = () => {
+  if (isFitWindow.value) {
+    // 当前是自适应模式，切换到原始大小
+    scaleToOriginal();
+  } else {
+    // 当前是原始大小，切换到自适应
+    fitToWindow();
+  }
 };
 
 // 拖拽功能
@@ -435,6 +683,7 @@ const handleWheel = (e) => {
 
   // 更新缩放值
   scale.value = newScale;
+  isFitWindow.value = false; // 滚轮缩放退出自适应模式
 
   // 根据鼠标位置调整图片位置，实现以鼠标位置为中心的缩放效果
   if (oldScale !== 1 || newScale !== 1) {
@@ -473,11 +722,15 @@ const updateCurrentMedia = async () => {
   mediaType.value = current.type;
   // 重置图片样式
   if (mediaType.value === "image") {
-    scale.value = 1;
-    rotation.value = 0;
-    position.value = { x: 0, y: 0 };
-    updateImageStyle();
-    scaleToOriginal();
+    // 延迟应用自适应，等待图片加载
+    nextTick(() => {
+      console.log('isFitWindow',isFitWindow.value)
+      if(isFitWindow.value) {
+        fitToWindow();
+      }else{
+        scaleToOriginal()
+      }
+    });
   } else if (mediaType.value === "video") {
     // 这部分作用是防止视频播放器初始化失败 所以需要等待dom更新
     readyShow.value = false;
@@ -488,6 +741,7 @@ const updateCurrentMedia = async () => {
     });
   }
 };
+
 
 // 错误处理
 const onImageError = (e) => {
@@ -513,10 +767,26 @@ const saveMedia = async () => {
   let localUrl = currentMedia.value.localUrl;
 
   if(moduleName.value===PREVIEW_MODULE.COLLECT){
-    fileName = currentMedia.value.fileName
-    if(!fileName.includes(".")){
-      fileName=fileName+'.'+currentMedia.value.oriFileUrl.split('.').pop()
+    if(source.value === PREVIEW_SOURCE.HEBING_MSG){
+      // 获取图片真实文件名
+      if(currentMedia.value.type=='image'){
+        let url = currentMedia.value.picOriginalURL || currentMedia.value.originalURL||currentMedia.value.originalURL.image||localUrl
+        const name = url.substring(url.lastIndexOf('/') + 1);
+        const ext = name.includes('.') ? '' : '.' + url.split('.').pop();
+        fileName = name + ext
+      }else if(currentMedia.value.type=='video'){
+        let url = currentMedia.value.video || localUrl
+        const name = url.substring(url.lastIndexOf('/') + 1);
+        const ext = name.includes('.') ? '' : '.' + url.split('.').pop();
+        fileName = currentMedia.value.videoName?? name + ext
+      }
+    }else{
+       fileName = currentMedia.value.fileName
+      if(!fileName.includes(".")){
+        fileName=fileName+'.'+currentMedia.value.oriFileUrl.split('.').pop()
+      }
     }
+   
   }else{
     fileName = await window.api.getFileBaseName(mediaUrl.value);
     if(source.value === PREVIEW_SOURCE.SYSTEM_NOTICE){
@@ -715,14 +985,18 @@ onBeforeUnmount(() => {
 });
 
 const initMedia = async (query) => {
+  contextMenuVisible.value = false;
+  source.value = query.source;
+
   // 区分模块，聊天module默认为空，收藏collect
   const { module=PREVIEW_MODULE.CHAT } = query
+  moduleName.value = module
+
   if(module === PREVIEW_MODULE.COLLECT){
     await initCollectMedia(query)
   }else{
     await initUrl(query);
   }
-  moduleName.value = module
 
   if (mediaType.value === "video") {
     readyShow.value = false;
@@ -754,6 +1028,9 @@ watch(
   { immediate: true }
 );
 const getCurrentImageIsBigImage = () => {
+  if(moduleName.value !== PREVIEW_MODULE.CHAT){
+    return;
+  }
   const current = currentMediaList.value[currentIndex.value]
   if(current?.type === 'image'){
     const jsonMsgContent = JSON.parse(current.msgContent)
@@ -791,7 +1068,6 @@ onMounted(async () => {
       mediaType.value = query.type || 'image';
 
       initMedia(query);
-      source.value = query.source;
       queryState.value = {...query};
     } else if(query.module === 'userCard'){
       // 处理用户卡片头像预览
@@ -870,6 +1146,12 @@ onMounted(async () => {
         transform: translateY(0);
       }
     }
+    .toolbar-right{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+    }
     .active-menu {
       color: rgb(0, 153, 255) !important;
     }
@@ -883,8 +1165,20 @@ onMounted(async () => {
       justify-content: center;
       border-radius: 8px;
       padding: 4px;
-      margin-right: 8px;
       -webkit-app-region: no-drag;
+      .icon-big-window {
+        width: 18px;
+        height: 18px;
+      }
+      .icon-pins{
+        width: 18px;
+        height: 18px;
+        display: block;
+      }
+      
+      .pinned {
+        color: rgb(0, 153, 255) !important;
+      }
     }
     /* custom mouse hint like draggableRegion */
     .nav-item::after {
@@ -904,10 +1198,11 @@ onMounted(async () => {
       transition: opacity 0.06s ease, transform 0.06s ease;
       transform-origin: center top;
       z-index: 9999;
+      box-sizing: border-box;
     }
     .nav-item:hover::after {
       opacity: 1;
-      transform: translateX(-50%);
+      transform: translateX(-10%);
     }
     .nav-item:hover::before {
       opacity: 1;
@@ -915,6 +1210,11 @@ onMounted(async () => {
     
     .view-big-image{
       -webkit-app-region: no-drag;
+    }
+    .macTitleLeft::after {
+      right: 0%;
+      left: auto;
+      transform: translateX(-100px);
     }
   }
 
@@ -938,7 +1238,7 @@ onMounted(async () => {
     }
 
     .preview-image {
-      transition: transform 0.1s ease;
+      transition: transform 0s ease;
       user-select: none;
       -webkit-user-drag: none;
       will-change: transform; /* 优化性能 */

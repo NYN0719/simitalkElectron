@@ -127,7 +127,7 @@
               @error="handleImageErrorQute(parsedQutamsg)"
               lazy
               @contextmenu.prevent
-              @click="handleClickPreviewImage(parsedQutamsg?.localUrl)"
+              @click="handleClickPreviewImage(parsedQutamsg,parsedData.quoteData)"
             />
           </div>
           <div v-else>
@@ -904,11 +904,13 @@ const handleClickOutLink = () => {
     window.open(parseMsgContent.content, "_blank");
   }
 };
-const handleClickPreviewImage = async (localUrl) => {
+const handleClickPreviewImage = async (parsedQutamsg, quoteData) => {
+  const localUrl = parsedQutamsg.localUrl;
+  const clientMsgID = quoteData._id;
   const result = await window.api.checkFileExists(localUrl);
   if (result.exists) {
     window.electron.ipcRenderer.send("open-media-preview", {
-      clientMsgID: props.chatItem.clientMsgID,
+      clientMsgID: clientMsgID,
       url: localUrl,
       type: "image",
       nowSession: JSON.parse(JSON.stringify(props.nowSession)),

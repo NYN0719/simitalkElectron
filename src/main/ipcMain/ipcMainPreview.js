@@ -207,4 +207,18 @@ ipcMain.on('save-name-card', async (event, { fileName, captureArea }) => {
   } catch (error) {
     event.reply('save-name-card-response', { success: false, error: error.message });
   }
-}); 
+});
+
+// 处理预览窗口置顶/取消置顶
+ipcMain.handle('set-window-always-on-top', (event, isAlwaysOnTop) => {
+  try {
+    const window = windowManager.getWindow('media-preview');
+    if (window && !window.isDestroyed()) {
+      window.setAlwaysOnTop(isAlwaysOnTop);
+      return { success: true };
+    }
+    return { success: false, error: 'Window not found' };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+});
