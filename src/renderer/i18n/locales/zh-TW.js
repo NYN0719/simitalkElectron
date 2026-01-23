@@ -1123,6 +1123,7 @@ export default {
             syncing: '內容同步中',
             openFailed: '打開失敗',
             maxSelectCount: '超出最大選中數量99條',
+            systemForward: "官方推薦",
           },
           collectCard: {
             unknownUser: "未知用戶",

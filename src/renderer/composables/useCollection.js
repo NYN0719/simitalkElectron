@@ -17,6 +17,7 @@ const FILE_TYPE = {
   SINGLE_CHAT: '9',
   GROUP_CHAT: '10',
   AUDIO: '13',
+  SYSTEM_FORWARD: '14',
 }
 export function useCollection() {
   const loading = ref(false)
@@ -175,6 +176,21 @@ export function useCollection() {
           console.log('chatContent解析失败',error)
         }
       }
+      
+      // 搜索系统转发内容
+      if (item.fileType === FILE_TYPE.SYSTEM_FORWARD && item.chatContent) {
+        try {
+          const systemForward = JSON.parse(item.chatContent)?.systemForward
+          if (systemForward) {
+            // 搜索标题
+            if (systemForward.title && systemForward.title.toLowerCase().includes(lowerKeyword)) {
+              return true
+            }
+          }
+        } catch (error) {
+          console.log('系统转发内容解析失败', error)
+        }
+      }
 
       return false
     })
@@ -280,6 +296,9 @@ export function useCollection() {
           break
         case '13': // 语音类型
           forwardMsg = createVoiceMessage(item, userInfo)
+          break
+        case '14': // 官方转发
+          forwardMsg = createSystemForwardMessage(item, userInfo)
           break
         default:
           // 默认作为文本消息处理
@@ -730,6 +749,62 @@ function createVoiceMessage(item, userInfo) {
 }
 
 /**
+ * 创建官方转发消息结构
+ */
+function createSystemForwardMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = messageIdGenerator()
+
+  // 解析收藏时存储的内容
+  let content = {}
+  try {
+    const parsed = item.content || item.chatContent || ''
+    const data = parsed ? JSON.parse(parsed) : []
+    const payload = Array.isArray(data) ? data[0] : data
+    if (payload?.systemForward) {
+      content = payload.systemForward
+    } else if (payload?.msgContent) {
+      content = JSON.parse(payload.msgContent)
+    } else {
+      content = payload || {}
+    }
+  } catch (error) {
+    content = {}
+  }
+
+  // 原始 msgContent（优先使用收藏时保存的）
+  let rawMsgContent = ''
+  try {
+    if (item.content) {
+      const data = JSON.parse(item.content)
+      rawMsgContent = Array.isArray(data) && data[0]?.msgContent ? data[0].msgContent : ''
+    }
+  } catch (error) {
+    rawMsgContent = ''
+  }
+  if (!rawMsgContent && Object.keys(content).length) {
+    rawMsgContent = JSON.stringify(content)
+  }
+
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.SYSTEM_FORWARD,
+    msgType: MESSAGE_TYPE.SYSTEM_FORWARD,
+    createdAt: msgTime,
+    msgTime: msgTime,
+    user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    msgContent: rawMsgContent || item.msgContent || '',
+    systemForward: content
+  }]
+}
+
+/**
  * 获取文件后缀
  */
 function getFileSuffix(fileName) {
@@ -1013,6 +1088,8 @@ function getMsgType(chatItem, nowSession) {
       return '12' // 视频类型
     case MESSAGE_TYPE.VOICE: // 语音消息
       return '13' // 语音类型
+    case MESSAGE_TYPE.SYSTEM_FORWARD:
+      return '14' // 官方转发消息
     default:
       return '7' // 默认文件类型
   }
@@ -1119,6 +1196,23 @@ function getChatContent(chatItem, nowSession, userInfo) {
       chatData.messageType = MESSAGE_TYPE.TEXT
       chatData.text = getI18nPath('voiceCall')
       break
+    case MESSAGE_TYPE.SYSTEM_FORWARD:
+      chatData.msgContent = chatItem.msgContent || ''
+      try {
+        const content = chatItem.msgContent ? JSON.parse(chatItem.msgContent) : {}
+        chatData.systemForward = {
+          title: content.title || '',
+          mainBody: content.mainBody || '',
+          images: content.images || [],
+          video: content.video || '',
+          videoCover: content.videoCover || ''
+        }
+        chatData.text = content.mainBody || content.title || ''
+      } catch (error) {
+        chatData.systemForward = {}
+        chatData.text = ''
+      }
+      return JSON.stringify(chatData)
     default:
       chatData.text = '[不支持的消息类型]'
       return ''
@@ -1132,7 +1226,7 @@ function getChatContent(chatItem, nowSession, userInfo) {
  */
 export function canCollectMessage(chatItem) {
   // 支持收藏的消息类型
-  const supportedTypes = [0, 1, 2, 5, 13, 25, 70]
+  const supportedTypes = [0, 1, 2, 5, 13, 25, 70, MESSAGE_TYPE.SYSTEM_FORWARD]
 
   // 检查消息类型
   if (!supportedTypes.includes(chatItem.msgType)) {

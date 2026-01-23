@@ -131,6 +131,12 @@
                 :ref="el => setCollectionItemRef(el, item.id)"
                 :item="item"
               />
+              <!-- 系统转发 -->
+              <SystemForwardItem
+                v-else-if="item.fileType === '14'"
+                :ref="el => setCollectionItemRef(el, item.id)"
+                :item="item"
+              />
               <div v-else-if="oldCompatibleType.includes(item.fileType)">
                 <OldCompatibleType :item="item"  
                 :ref="el => setCollectionItemRef(el, item.id)"/>
@@ -184,7 +190,7 @@
 <script setup>
 import { ref, computed, onMounted, nextTick, provide } from 'vue'
 import { useCollection } from '@/composables/useCollection'
-import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem, OldCompatibleType } from './MessageTypes'
+import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem, OldCompatibleType, SystemForwardItem } from './MessageTypes'
 import CollectionContextMenu from './CollectionContextMenu.vue'
 import CollectMultiBar from './collectMultiBar.vue'
 import SearchResult from './SearchResult.vue'
@@ -195,6 +201,7 @@ import img from '@/assets/images/collect/img.png'
 import message from '@/assets/images/collect/message.png'
 import file from '@/assets/images/collect/file.png'
 import audio from '@/assets/images/collect/audio.png'
+import system from '@/assets/images/collect/system.png'
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { createMessage } from "@/common/plugins/globalMessage";
@@ -281,7 +288,8 @@ const categoryList = ref([
   { type: '6', label: getI18nPath('img'), icon: img },
   { type: 'message', label: getI18nPath('message'), icon: message },
   { type: '7', label: getI18nPath('file'), icon: file },
-  { type: '13', label: getI18nPath('audio'), icon: audio }
+  { type: '13', label: getI18nPath('audio'), icon: audio },
+  { type: '14', label: getI18nPath('systemForward'), icon: system }
 ])
 
 // 获取当前分类标签

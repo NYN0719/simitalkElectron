@@ -1117,6 +1117,7 @@ export default {
             syncing: "内容同步中",
             openFailed: "打开失败",
             maxSelectCount: "超出最大选中数量99条",
+            systemForward: "官方推送"
           },
           collectCard: {
             unknownUser: "未知用户",

@@ -1139,6 +1139,7 @@ export default {
             syncing: "Content syncing",
             openFailed: "Open failed",
             maxSelectCount: "Maximum selection of 99 items exceeded",
+            systemForward: "Official Push"
           },
           collectCard: {
             unknownUser: "Unknown user",
