@@ -665,7 +665,7 @@ const activeCommunityColumns = computed(() => {
           </li>
           <li @click="startVoiceCall()" v-if="!userInfoCardObj.userInfo.isMe">
             <img
-              src="../assets/images/svg/call.png"
+              src="../assets/images/call.png"
               alt=""
               class="icon-operating"
             />
