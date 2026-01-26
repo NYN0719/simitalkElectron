@@ -3,9 +3,9 @@ import windowManager from "../utils/windowManager";
 
 const addFriendWindowOptions = {
   width: 420,
-  height: 500,
+  height: 600,
   minWidth: 420,
-  minHeight: 400,
+  minHeight: 600,
   minimizable: false,
   maximizable: false,
   backgroundColor: "#f5f5f5",

@@ -18,6 +18,14 @@ let ws = null
 let timer = null
 let accident = true
 let isConnnecting = false;
+const REFRESH_TOKEN_COOLDOWN = 60 * 1000; // 最小刷token间隔，避免在断网时高频调用
+const MAX_REFRESH_RETRY = 3;
+let lastRefreshTokenAt = 0;
+let refreshTokenRunning = false;
+const FORCE_REFRESH_401_COOLDOWN = 10 * 1000; // 401 强制刷新最小间隔
+const MAX_FORCE_REFRESH_401 = 3; // 401 强制刷新最大次数
+let lastForce401RefreshAt = 0;
+let force401RefreshCount = 0;
 // 发送的消息队列
 let messageQueue = new MessageQueue()
 
@@ -27,43 +35,76 @@ function isWebSocketConnected() {
 	return ws && ws.readyState === ws.OPEN
 }
 
-async function refreshToken(time) {
+async function refreshToken(time, { force = false } = {}) {
+	// 防止在网络异常时高频刷新 token
+	const now = Date.now();
+	if (!force) {
+		if (refreshTokenRunning) {
+			console.log('Token refresh already running, skip.');
+			return;
+		}
+		if (now - lastRefreshTokenAt < REFRESH_TOKEN_COOLDOWN) {
+			console.log(`Skip token refresh, in cooldown ${(now - lastRefreshTokenAt)}ms < ${REFRESH_TOKEN_COOLDOWN}ms`);
+			return;
+		}
+	}
+
+	refreshTokenRunning = true;
+	let retryDelay = time || 0;
+	let retryCount = 0;
+
 	try {
-		await new Promise(resolve => setTimeout(resolve, time));
-		// 检查WebSocket状态，包括未连接和正在连接中的状态
-		if (!ws || ![WebSocket.OPEN, WebSocket.CONNECTING].includes(ws?.readyState)) {
-			console.log(`Attempting to refresh token... (time: ${new Date().toLocaleString()})`);
-			// 在刷新token前先检查store中的状态
-			const state = await getState();
-			if (!state || !state.userInfo || !state.userInfo.id) {
-				console.log('No valid user state found, skipping token refresh');
-				return;
+		while (retryCount <= MAX_REFRESH_RETRY) {
+			if (retryDelay) {
+				await new Promise(resolve => setTimeout(resolve, retryDelay));
 			}
-			let startTime = Date.now();
-			const res = await sendRefreshToken({});
-			const endTime = Date.now();
-			statistics.push({eventName:"refresh_token",value:{start:startTime,end:endTime,time:endTime-startTime}})
-			if (res.type === 2) {
-				console.log('Token refresh returned type 2, retrying...');
-				await refreshToken(Math.min(time + 1000, 5000));
-			} else {
+
+			// 检查WebSocket状态，包括未连接和正在连接中的状态
+			if (!ws || ![WebSocket.OPEN, WebSocket.CONNECTING].includes(ws?.readyState)) {
+				console.log(`Attempting to refresh token... (time: ${new Date().toLocaleString()}, retry: ${retryCount})`);
+				const state = await getState();
+				if (!state || !state.userInfo || !state.userInfo.id) {
+					console.log('No valid user state found, skipping token refresh');
+					return;
+				}
+				const startTime = Date.now();
+				const res = await sendRefreshToken({});
+				const endTime = Date.now();
+				lastRefreshTokenAt = Date.now();
+				statistics.push({eventName:"refresh_token",value:{start:startTime,end:endTime,time:endTime-startTime}})
+
+				if (res.type === 2) {
+					retryCount++;
+					retryDelay = Math.min((retryDelay || 0) + 1000, 5000);
+					console.log(`Token refresh returned type 2, will retry after ${retryDelay}ms`);
+					continue;
+				}
+
 				const headers = getHeader({});
 				createWebSocket('',{ headers });
-				// 重置重连计数
 				reconnectAttempts = 0;
 			}
+			break;
 		}
 	} catch (error) {
 		console.error('Token refresh failed:', error);
-		// 如果刷新token失败，使用指数退避策略
-		const nextRetryTime = Math.min(time * 1.5, 30000);
+		const nextRetryTime = Math.min((retryDelay || 1000) * 1.5, 30000);
 		console.log(`Will retry token refresh in ${nextRetryTime}ms`);
-		// 检查错误类型，如果是认证错误则不再重试
 		if (error.message && error.message.includes('401')) {
 			console.log('Authentication failed, stopping retry attempts');
 			return;
 		}
-		await refreshToken(nextRetryTime);
+		// 仅当未达到最大次数时重试
+		if (retryCount < MAX_REFRESH_RETRY) {
+			retryCount++;
+			retryDelay = nextRetryTime;
+			await refreshToken(retryDelay, { force: true });
+		}
+	} finally {
+		refreshTokenRunning = false;
+		if (!lastRefreshTokenAt) {
+			lastRefreshTokenAt = Date.now();
+		}
 	}
 }
 
@@ -113,16 +154,32 @@ async function createWebSocket(event, config) {
 		await new Promise(resolve => setTimeout(resolve, 1000));
 	}
 
-	// 确保在创建新连接前已经获取有效token
+	// 确保在创建新连接前已经获取有效token，且避免高频刷新
 	try {
 		const state = await getState();
 		if (!state || !state.userInfo || !state.userInfo.id) {
 			console.log('No valid user state found, cannot create WebSocket');
 			return;
 		}
-		// 刷新token以确保有效性
-		await sendRefreshToken({});
+		if (!refreshTokenRunning && (Date.now() - lastRefreshTokenAt >= REFRESH_TOKEN_COOLDOWN)) {
+			refreshTokenRunning = true;
+			const startTime = Date.now();
+			const res = await sendRefreshToken({});
+			const endTime = Date.now();
+			lastRefreshTokenAt = Date.now();
+			statistics.push({eventName:"refresh_token",value:{start:startTime,end:endTime,time:endTime-startTime}})
+			if (res.type === 2) {
+				console.log('Pre-connect token refresh returned type 2, delaying socket creation');
+				refreshTokenRunning = false;
+				await refreshToken(1000);
+				return;
+			}
+			refreshTokenRunning = false;
+		} else {
+			console.log('Skip pre-connect token refresh due to cooldown or ongoing refresh');
+		}
 	} catch (error) {
+		refreshTokenRunning = false;
 		console.error('Failed to refresh token before creating WebSocket:', error);
 		return;
 	}
@@ -168,6 +225,8 @@ async function createWebSocket(event, config) {
 		console.log('WebSocket状态: ' + ws.readyState);
 		let endTime = Date.now();
 		statistics.push({eventName:"socket_connect",value:{start:startTime,end:endTime,time:endTime-startTime}})
+		force401RefreshCount = 0;
+		lastForce401RefreshAt = 0;
 
 		reconnectAttempts = 0;
 		messageQueue.reset(); // 重置消息队列
@@ -198,8 +257,20 @@ async function createWebSocket(event, config) {
 		
 		if (error.message?.includes('401')) {
 			console.error('Unauthorized access: 401 error - Attempting token refresh');
-			// 立即尝试刷新token
-			refreshToken(0);
+			// 401 时的强制刷新需要节流，防止循环刷
+			const now = Date.now();
+			if (force401RefreshCount >= MAX_FORCE_REFRESH_401) {
+				console.log('401 refresh limit reached, skip further token refresh attempts');
+				return;
+			}
+			if (now - lastForce401RefreshAt < FORCE_REFRESH_401_COOLDOWN) {
+				console.log('Skip force token refresh due to 401 cooldown');
+				attemptReconnect();
+				return;
+			}
+			force401RefreshCount++;
+			lastForce401RefreshAt = now;
+			refreshToken(0, { force: true });
 		} else if (error.code === 'ECONNREFUSED') {
 			console.error('Connection refused - Server may not be ready');
 			attemptReconnect();

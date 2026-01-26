@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, nextTick, watch,getCurrentInstance } from "vue";
+import { ref, computed, nextTick, watch,getCurrentInstance,onMounted } from "vue";
 import { useAsyncData } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
@@ -375,6 +375,71 @@ const handleAvatarClick = async () => {
     },
   });
 };
+
+// 打开个人中心
+const openPersonManagement = async () => {
+  try {
+    const result = await ipcRenderer.invoke('open-community-window', {
+      openPersonalCenter: true,
+      userId: userInfoCardObj.value.userInfo.userId
+    });
+  } catch (error) {
+    console.error('打开个人中心失败:', error);
+  }
+};
+const getlistOfPreviewImages = async () => {
+  const userId = userInfoCardObj.value.userInfo?.userId;
+  if (!userId) return;
+
+  try {
+    const [previewRes, communityRes] = await Promise.all([
+      useAsyncData("listOfPreviewImagesInUserCenter", { userId, size: 3 }),
+      useAsyncData("lastActiveCommunity", { userId, size: 3 }),
+    ]);
+
+    const nextCard = { ...userInfoCardObj.value };
+
+    if (previewRes?.resultCode === "200") {
+      nextCard.previewImages = previewRes.content?.data || [];
+    }
+
+    if (communityRes?.resultCode === "200") {
+      nextCard.lastActiveCommunity = communityRes.content?.data || [];
+    }
+
+    chatStore.setUserInfoCard(nextCard);
+  } catch (error) {
+    console.error("Failed to load preview or community data", error);
+  }
+};
+// 切换不同用户时也拉取预览图，避免卡片保持展示状态时不触发
+watch(
+  () => userInfoCardObj.value.userInfo?.userId,
+  (userId) => {
+    if (userInfoCardObj.value.show && userId) {
+      getlistOfPreviewImages();
+    }
+  }
+);
+/**
+ * 打开指定社区的新窗口
+ * 
+ * @param {string|number} communityId - 社区ID
+ */
+const goToCommunity = async (communityId) => {
+  await ipcRenderer.invoke('open-community-window', {
+        communityHomeId: communityId,
+      });
+}
+
+// 动态列宽：1 条用内容宽，多条均分至多三列
+const activeCommunityColumns = computed(() => {
+  const len = userInfoCardObj.value.lastActiveCommunity?.length || 0;
+  if (len <= 1) return "max-content";
+  const cols = Math.min(Math.max(len, 1), 3);
+  return `repeat(${cols}, minmax(0, 1fr))`;
+});
+
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
@@ -401,7 +466,7 @@ const handleAvatarClick = async () => {
           @update:reportShow="reportShow = $event"
         />
       </div>
-      <ul class="userinfo-list">
+      <ul class="userinfo-list" :class="{ 'is-me': userInfoCardObj.userInfo.isMe }">
         <div class="userinfo-list-top">
           <li>
             <CommonAvatarImage
@@ -531,7 +596,7 @@ const handleAvatarClick = async () => {
         <li
           class="userinfo-list-bot"
           v-if="userInfoCardObj.userInfo.addCardType !== 0"
-          style="border-bottom: solid 1px #ebebeb; height: auto; padding: 5px 0"
+          style=" height: auto; padding: 5px 0"
         >
           <p class="userinfo-text userInfoSign">
             {{ getI18nPath("sign") }}:
@@ -542,13 +607,55 @@ const handleAvatarClick = async () => {
           <p class="userinfo-title">共同群聊</p>
           <p class="userinfo-value">0个</p>
         </li> -->
+        <li class="userinfo-list-bot personal-center" @click="openPersonManagement" style="cursor: pointer;">
+          <p class="userinfo-title">{{ getI18nPath("personalCenter") }}</p>
+          <div class="personal-center__preview">
+            <div v-for="item in userInfoCardObj.previewImages" :key="item.thumbnailImages" class="personal-center__preview-item">
+              <img :src="item.thumbnailImages" alt="" />
+            </div>
+          </div>
+          <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
+        </li>
+        <li class="userinfo-list-bot" style="border: none;padding-top: 10px;">
+          <p class="userinfo-title">{{ getI18nPath("recentlyActive") }}</p>
+          <div class="active-community-list" :style="{ gridTemplateColumns: activeCommunityColumns }">
+            <el-tooltip
+              v-for="(item,index) in userInfoCardObj.lastActiveCommunity"
+              :key="index"
+              effect="light"
+              placement="top-start"
+              :content="item.communityName"
+              :show-after="200"
+              popper-class="active-community-tooltip"
+              :teleported="true"
+              :popper-options="{
+                strategy: 'fixed',
+                modifiers: [
+                  { name: 'offset', options: { offset: [0, 8] } },
+                  { name: 'preventOverflow', options: { boundary: 'viewport', padding: 12 } },
+                  { name: 'flip', options: { fallbackPlacements: ['bottom-start', 'right-start', 'left-start'] } },
+                ],
+              }"
+            >
+              <button
+                type="button"
+                class="activeCommunity"
+                :style="{ width: (userInfoCardObj.lastActiveCommunity?.length || 0) === 1 ? 'auto' : '100%' }"
+                @click="goToCommunity(item.communityId)"
+              >
+                <span class="name">{{ item.communityName }}</span>
+              </button>
+            </el-tooltip>
+          </div>
+        </li>
       </ul>
-      <div v-if="!userInfoCardObj.userInfo.isMe">
+      <div>
         <ul
           class="friend-operating-list"
-          v-if="userInfoCardObj.userInfo.isFriend"
+          :class="{ 'is-me': userInfoCardObj.userInfo.isMe }"
+          v-if="userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe"
         >
-          <li @click="sendMsg(0, userInfoCardObj.userInfo)">
+          <li @click="sendMsg(0, userInfoCardObj.userInfo)" v-if="!userInfoCardObj.userInfo.isMe">
             <img
               src="../assets/images/xiaoxi.png"
               alt=""
@@ -556,7 +663,7 @@ const handleAvatarClick = async () => {
             />
             <p>{{ getI18nPath("sendMsg") }}</p>
           </li>
-          <li @click="startVoiceCall()">
+          <li @click="startVoiceCall()" v-if="!userInfoCardObj.userInfo.isMe">
             <img
               src="../assets/images/svg/call.png"
               alt=""
@@ -575,7 +682,7 @@ const handleAvatarClick = async () => {
         </ul>
         <p
           class="add-friend-btn"
-          v-if="!userInfoCardObj.userInfo.isFriend"
+          v-if="!userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe"
           @click="sendFriendFun"
         >
           {{ getI18nPath("addFriend") }}
@@ -672,6 +779,11 @@ const handleAvatarClick = async () => {
       width: 100%;
       padding: 20px 26px 20px;
       box-sizing: border-box;
+      
+      &.is-me {
+        padding: 20px 26px 15px;
+      }
+      
       li {
         display: flex;
         align-items: center;
@@ -732,6 +844,15 @@ const handleAvatarClick = async () => {
           font-size: calc(var(--global-font-size) * 0.75);
           color: #7f7f7f;
           width: 25%;
+          flex-shrink: 0;
+        }
+        .center-value{
+          width: 80%;
+        }
+        .icon-arrow{
+          width: 18px;
+          height: 18px;
+         
         }
         .remark-input {
           height: 18px;
@@ -762,9 +883,9 @@ const handleAvatarClick = async () => {
           }
         }
       }
-      li:last-child {
-        border-bottom: none;
-      }
+      // li:last-child {
+      //   border-bottom: none;
+      // }
     }
     .friend-operating-list {
       width: 100%;
@@ -772,6 +893,16 @@ const handleAvatarClick = async () => {
       align-items: center;
       padding-bottom: 20px;
       justify-content: center;
+      
+      &.is-me {
+        padding-bottom: 10px;
+        
+        li .icon-operating {
+          width: 22px;
+          height: 22px;
+        }
+      }
+      
       li {
         display: flex;
         flex-direction: column;
@@ -819,7 +950,7 @@ const handleAvatarClick = async () => {
     min-height: 40px;
     height: auto;
     border-top: solid 1px #ebebeb;
-    border-bottom: solid 1px #ebebeb;
+    // border-bottom: solid 1px #ebebeb;
     .userinfo-text {
       margin-top: 4px;
       font-size: calc(var(--global-font-size) * 0.75);
@@ -846,5 +977,94 @@ const handleAvatarClick = async () => {
   cursor: pointer;
   margin-left: 15px;
   /* margin: 0 10px; */
+}
+.personal-center {
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #ebebeb;
+}
+
+.personal-center__preview {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 36px;
+  gap: 8px;
+  flex: 1;
+  align-items: center;
+  min-height: 36px;
+}
+
+.personal-center__preview-item {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e2e2e2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.personal-center__preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.active-community-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+
+.active-community-list {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.activeCommunity {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 10px;
+  background: #f6f8fb;
+  border: 1px solid #e5e9f0;
+  border-radius: 8px;
+  color: #000;
+  font-size: 13px;
+  transition: all 0.2s ease;
+  min-height: 34px;
+  line-height: 1.4;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+
+  .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+:deep(.active-community-tooltip) {
+  z-index: 2147483647 !important;
+  pointer-events: auto;
+  max-width: 320px;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.5;
+  padding: 10px 12px;
+}
+
+:global(.active-community-tooltip) {
+  z-index: 2147483647 !important;
 }
 </style>

@@ -756,5 +756,14 @@ export default {
     method: 'post',
     url: '/community/getCommunityLogInfo',
     glbUrl: '/community/getCommunityLogInfo'
+  },
+  // 个人卡片-最新发布的文章图片
+  listOfPreviewImagesInUserCenter: {
+    method: 'post',
+    glbUrl: '/v1/shequ/listOfPreviewImagesInUserCenter'
+  },
+  lastActiveCommunity:{
+    method: 'post',
+    glbUrl: '/v1/shequ/lastActiveCommunity'
   }
 };

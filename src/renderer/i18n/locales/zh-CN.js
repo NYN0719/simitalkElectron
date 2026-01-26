@@ -426,6 +426,10 @@ export default {
           noRemark: "暂无备注",
           label: "标签",
           notAcceptFriendReq: "对方暂不接受好友请求",
+          sendMsg:'发消息',
+          startVoiceCall:'语音通话',
+          personalCenter:'个人中心',
+          recentlyActive:'最近活跃',
         },
         announcement: {
           //群公告
@@ -743,6 +747,8 @@ export default {
           cancel: "取消",
           getUserInfoFail:'获取用户信息失败',
 
+          personalCenter: "个人中心",
+          recentlyActive: "最近活跃",
         },
         groupFileList: {
           //群文件
@@ -1006,7 +1012,7 @@ export default {
           sended: "已发送",
           copySuccess: "复制成功",
           name: "昵称",
-          chainlessId: "无链ID：",
+          chainlessId: "无链ID",
           remark: "备注",
           iuputRemark: "请输入备注名",
           sign: "个性签名",
@@ -1024,6 +1030,8 @@ export default {
           netWorkTip: '当前网络不可用，无法语音聊天，检查网络设置后再试',
           tags: "标签",
           noTag: "无标签",
+          personalCenter: "个人中心",
+          recentlyActive:'最近活跃',
         },
         virtuaScroller: {},
         WarnComponent: {

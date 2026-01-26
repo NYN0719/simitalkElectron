@@ -430,6 +430,10 @@ export default {
           noRemark: "No remark",
           label: "Label",
           notAcceptFriendReq: "The other party is not accepting friend requests for now",
+          sendMsg:'Chat',
+          startVoiceCall:'Call',
+          personalCenter:'Personal Center',
+          recentlyActive:'Recently active'
         },
         announcement: {
           //Group announcement
@@ -752,6 +756,9 @@ export default {
           tips:'Tips',
           cancel: "Cancel",
           getUserInfoFail:'Failed to get user information',
+          personalCenter: 'Personal Center',
+          recentActive: 'Recently active',
+
         },
         groupFileList: {
           //Group files
@@ -1026,7 +1033,7 @@ export default {
           sended: "Sent",
           copySuccess: "Copy successful",
           name: "Nickname",
-          chainlessId: "Chainless ID: ",
+          chainlessId: "Chainless ID",
           remark: "Remark",
           iuputRemark: "Please enter remark name",
           sign: "Personal signature",
@@ -1044,6 +1051,11 @@ export default {
           netWorkTip: 'Current network is unavailable, cannot voice chat, please check network settings and try again',
           tags: "Tags",
           noTag: "No Tags",
+          personalCenter: "Monmet",
+          recentlyActive: "Recently active"
+        },
+        sensitiveWordsCheck: {
+          tips: "[Attention!]",
         },
         virtuaScroller: {},
         WarnComponent: {

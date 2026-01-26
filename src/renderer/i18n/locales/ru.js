@@ -426,6 +426,10 @@ export default {
           noRemark: "Нет заметок",
           label: "Этикетка",
           notAcceptFriendReq: "Собеседник временно не принимает заявки в друзья",
+          sendMsg:'чат',
+          startVoiceCall:'вызов',
+          personalCenter:'момент',
+          recentlyActive:'Последняя',
         },
         addFriendReqDialog: {
           addFriendTittle: "Отправить заявку в друзья",
@@ -750,7 +754,9 @@ export default {
           tips:'Подсказка',
           cancel: "Отмена",
           getUserInfoFail:'Не удалось получить информацию о пользователе',
-        },  
+          personalCenter: "Персональный центр",
+          recentActive: "Последняя активность",
+        },
         groupFileList: {
           //群文件
           noDownFileList: "Пока нет загруженных файлов",
@@ -1013,7 +1019,7 @@ export default {
           sended: "Отправлено",
           copySuccess: "Скопировано успешно",
           name: "Никнейм",
-          chainlessId: "Chainless ID:",
+          chainlessId: "Chainless ID",
           remark: "Заметка",
           iuputRemark: "Пожалуйста, введите заметку",
           sign: "Личная подпись",
@@ -1031,6 +1037,9 @@ export default {
           netWorkTip: 'Текущая сеть недоступна, голосовой чат невозможен, проверьте настройки сети и попробуйте снова',
           tags: "Теги",
           noTag: "Без тегов",
+          personalCenter: "момент",
+          recentlyActive: "Последняя",
+         
         },
         virtuaScroller: {},
         WarnComponent: {
