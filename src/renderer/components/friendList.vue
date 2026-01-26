@@ -167,6 +167,9 @@ const initFriendList = async () => {
   }
   if (selectedfriendObj && (selectedfriendObj.userId || selectedfriendObj.id)) {
     selectedfriend.value = selectedfriendObj;
+    if (selectedfriendObj.userId) {
+      getCommunityImg(selectedfriendObj.userId);
+    }
   }
 };
 initFriendList();
@@ -808,14 +811,53 @@ const handleAvatarClick = () => {
   });
 };
 const previewImageList = ref([]);
-// 获取个人中心头像
+const lastActiveCommunityList = ref([]);
+const activeCommunityColumns = computed(() => {
+  const len = lastActiveCommunityList.value?.length || 0;
+  if (len <= 1) return "max-content";
+  const cols = Math.min(Math.max(len, 1), 3);
+  return `repeat(${cols}, minmax(0, 1fr))`;
+});
+
+const goToCommunity = async (communityId) => {
+  if (!communityId) return;
+  try {
+    await ipcRenderer.invoke("open-community-window", {
+      communityHomeId: communityId,
+    });
+  } catch (error) {
+    console.error("打开社区失败:", error);
+  }
+};
+
+// 获取个人中心头像与最近活跃社区
 const getCommunityImg = async (userId) => {
-  const res = await useAsyncData("listOfPreviewImagesInUserCenter", {
-    userId: userId,
-    size:3
-  });
-  if(res.resultCode == 200){
-    previewImageList.value = res.content.data;
+  if (!userId) {
+    previewImageList.value = [];
+    lastActiveCommunityList.value = [];
+    return;
+  }
+
+  try {
+    const [previewRes, communityRes] = await Promise.all([
+      useAsyncData("listOfPreviewImagesInUserCenter", {
+        userId,
+        size: 3,
+      }),
+      useAsyncData("lastActiveCommunity", {
+        userId,
+        size: 3,
+      }),
+    ]);
+
+    previewImageList.value =
+      previewRes?.resultCode == 200 ? previewRes.content?.data || [] : [];
+    lastActiveCommunityList.value =
+      communityRes?.resultCode == 200 ? communityRes.content?.data || [] : [];
+  } catch (error) {
+    console.error("getCommunityImg failed:", error);
+    previewImageList.value = [];
+    lastActiveCommunityList.value = [];
   }
 };
 
@@ -1078,6 +1120,44 @@ onUnmounted(() => {
             </div>
             <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
           </li>
+          <li
+            v-if="lastActiveCommunityList && lastActiveCommunityList.length"
+            class="recent-active-row"
+          >
+            <p class="friend-info-title">{{ getI18nPath("recentlyActive") }}</p>
+            <div
+              class="recent-active__list"
+              :style="{ gridTemplateColumns: activeCommunityColumns }"
+            >
+              <el-tooltip
+                v-for="item in lastActiveCommunityList"
+                :key="item.communityId"
+                effect="light"
+                placement="top-start"
+                :content="item.communityName"
+                :show-after="200"
+                popper-class="recent-active-tooltip"
+                :teleported="true"
+                :popper-options="{
+                  strategy: 'fixed',
+                  modifiers: [
+                    { name: 'offset', options: { offset: [0, 8] } },
+                    { name: 'preventOverflow', options: { boundary: 'viewport', padding: 12 } },
+                    { name: 'flip', options: { fallbackPlacements: ['bottom-start', 'right-start', 'left-start'] } },
+                  ],
+                }"
+              >
+                <button
+                  type="button"
+                  class="activeCommunity"
+                  :style="{ width: lastActiveCommunityList.length === 1 ? 'auto' : '100%' }"
+                  @click="goToCommunity(item.communityId)"
+                >
+                  <span class="name">{{ item.communityName }}</span>
+                </button>
+              </el-tooltip>
+            </div>
+          </li>
           <!-- 产品说先不展示 -->
           <!-- <li>
             <p class="friend-info-title">共同群聊</p>
@@ -1226,6 +1306,14 @@ onUnmounted(() => {
     background: #eaeaea !important;
     border-radius: 6px !important;
     outline: none !important;
+  }
+  :deep(.recent-active-tooltip) {
+    z-index: 2147483647 !important;
+    max-width: 320px;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.5;
+    padding: 10px 12px;
   }
   .list-box {
     display: flex;
@@ -1547,6 +1635,52 @@ onUnmounted(() => {
               height: 100%;
               object-fit: cover;
               display: block;
+            }
+          }
+          &.recent-active-row {
+            gap: 12px;
+            padding: 16px 0;
+            display: flex;/*  */
+            align-items:center;
+
+            .recent-active__list {
+              display: grid;
+              gap: 8px;
+              width: 100%;
+              justify-content: flex-start;
+            }
+
+            .activeCommunity {
+              cursor: pointer;
+              display: inline-flex;
+              align-items: center;
+              justify-content: flex-start;
+              padding: 8px 10px;
+              background: #f6f8fb;
+              border: 1px solid #e5e9f0;
+              border-radius: 8px;
+              color: #1a1a1a;
+              font-size: 12px;
+              min-height: 32px;
+              line-height: 1.3;
+              overflow: hidden;
+              white-space: nowrap;
+              text-overflow: ellipsis;
+              box-sizing: border-box;
+              width: auto;
+
+              &:hover {
+                background: #eef3ff;
+                border-color: #d2defe;
+              }
+
+              .name {
+                flex: 1;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+              }
             }
           }
           .icon-arrow {

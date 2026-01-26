@@ -396,7 +396,8 @@ export default {
           notAcceptFriendReq: "Собеседник временно не принимает заявки в друзья",
           sendMsg:'чат',
           startVoiceCall:'вызов',
-          personalCenter:'момент'
+          personalCenter:'момент',
+          recentlyActive:'Последняя',
         },
         addFriendReqDialog: {
           addFriendTittle: "Отправить заявку в друзья",
@@ -689,7 +690,8 @@ export default {
           totalLengthTips: "Общее количество не должно превышать 20 символов",
           noTag: "Без тегов",
           labels: "Теги",
-          personalCenter: "момент",
+          personalCenter: "Персональный центр",
+          recentActive: "Последняя активность",
         },
         groupFileList: {
           //群文件
@@ -948,6 +950,8 @@ export default {
           tags: "Теги",
           noTag: "Без тегов",
           personalCenter: "момент",
+          recentlyActive: "Последняя",
+         
         },
         virtuaScroller: {},
         WarnComponent: {

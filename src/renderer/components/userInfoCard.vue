@@ -388,18 +388,28 @@ const openPersonManagement = async () => {
   }
 };
 const getlistOfPreviewImages = async () => {
-  const res = await useAsyncData("listOfPreviewImagesInUserCenter", {
-    userId: userInfoCardObj.value.userInfo.userId,
-    size:3
-  });
-  if(res.resultCode == 200){
-    chatStore.setUserInfoCard({
-      ...userInfoCardObj.value,
-      previewImages: res.content.data || [],
-      userInfo: {
-        ...userInfoCardObj.value.userInfo,
-      },
-    });
+  const userId = userInfoCardObj.value.userInfo?.userId;
+  if (!userId) return;
+
+  try {
+    const [previewRes, communityRes] = await Promise.all([
+      useAsyncData("listOfPreviewImagesInUserCenter", { userId, size: 3 }),
+      useAsyncData("lastActiveCommunity", { userId, size: 3 }),
+    ]);
+
+    const nextCard = { ...userInfoCardObj.value };
+
+    if (previewRes?.resultCode === "200") {
+      nextCard.previewImages = previewRes.content?.data || [];
+    }
+
+    if (communityRes?.resultCode === "200") {
+      nextCard.lastActiveCommunity = communityRes.content?.data || [];
+    }
+
+    chatStore.setUserInfoCard(nextCard);
+  } catch (error) {
+    console.error("Failed to load preview or community data", error);
   }
 };
 // 切换不同用户时也拉取预览图，避免卡片保持展示状态时不触发
@@ -411,6 +421,25 @@ watch(
     }
   }
 );
+/**
+ * 打开指定社区的新窗口
+ * 
+ * @param {string|number} communityId - 社区ID
+ */
+const goToCommunity = async (communityId) => {
+  await ipcRenderer.invoke('open-community-window', {
+        communityHomeId: communityId,
+      });
+}
+
+// 动态列宽：1 条用内容宽，多条均分至多三列
+const activeCommunityColumns = computed(() => {
+  const len = userInfoCardObj.value.lastActiveCommunity?.length || 0;
+  if (len <= 1) return "max-content";
+  const cols = Math.min(Math.max(len, 1), 3);
+  return `repeat(${cols}, minmax(0, 1fr))`;
+});
+
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
@@ -586,6 +615,38 @@ watch(
             </div>
           </div>
           <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
+        </li>
+        <li class="userinfo-list-bot" style="border: none;padding-top: 10px;">
+          <p class="userinfo-title">{{ getI18nPath("recentlyActive") }}</p>
+          <div class="active-community-list" :style="{ gridTemplateColumns: activeCommunityColumns }">
+            <el-tooltip
+              v-for="(item,index) in userInfoCardObj.lastActiveCommunity"
+              :key="index"
+              effect="light"
+              placement="top-start"
+              :content="item.communityName"
+              :show-after="200"
+              popper-class="active-community-tooltip"
+              :teleported="true"
+              :popper-options="{
+                strategy: 'fixed',
+                modifiers: [
+                  { name: 'offset', options: { offset: [0, 8] } },
+                  { name: 'preventOverflow', options: { boundary: 'viewport', padding: 12 } },
+                  { name: 'flip', options: { fallbackPlacements: ['bottom-start', 'right-start', 'left-start'] } },
+                ],
+              }"
+            >
+              <button
+                type="button"
+                class="activeCommunity"
+                :style="{ width: (userInfoCardObj.lastActiveCommunity?.length || 0) === 1 ? 'auto' : '100%' }"
+                @click="goToCommunity(item.communityId)"
+              >
+                <span class="name">{{ item.communityName }}</span>
+              </button>
+            </el-tooltip>
+          </div>
         </li>
       </ul>
       <div>
@@ -942,5 +1003,60 @@ watch(
   height: 100%;
   object-fit: cover;
   display: block;
+}
+.active-community-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+
+.active-community-list {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.activeCommunity {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 10px;
+  background: #f6f8fb;
+  border: 1px solid #e5e9f0;
+  border-radius: 8px;
+  color: #000;
+  font-size: 13px;
+  transition: all 0.2s ease;
+  min-height: 34px;
+  line-height: 1.4;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+
+  .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+:deep(.active-community-tooltip) {
+  z-index: 2147483647 !important;
+  pointer-events: auto;
+  max-width: 320px;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.5;
+  padding: 10px 12px;
+}
+
+:global(.active-community-tooltip) {
+  z-index: 2147483647 !important;
 }
 </style>

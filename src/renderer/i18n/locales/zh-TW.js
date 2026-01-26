@@ -395,7 +395,8 @@ export default {
           notAcceptFriendReq: "對方暫不接受好友請求",
           sendMsg:'發訊息',
           startVoiceCall:'語音通話',
-          personalCenter:'個人中心'
+          personalCenter:'個人中心',
+          recentlyActive:'最近活躍',
         },
         addFriendReqDialog: {
           addFriendTittle: "發送好友申請信息",
@@ -689,6 +690,7 @@ export default {
           noTag: "無標籤",
           labels: "標籤",
           personalCenter: "個人中心",
+          recentlyActive: "最近活躍",
         },
         groupFileList: {
           //群組文件
@@ -948,6 +950,7 @@ export default {
           tags: "標籤",
           noTag: "無標籤",
           personalCenter: "個人中心",
+          recentlyActive: "最近活躍"
         },
         virtuaScroller: {},
         WarnComponent: {

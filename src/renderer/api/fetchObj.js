@@ -718,5 +718,9 @@ export default {
   listOfPreviewImagesInUserCenter: {
     method: 'post',
     glbUrl: '/v1/shequ/listOfPreviewImagesInUserCenter'
+  },
+  lastActiveCommunity:{
+    method: 'post',
+    glbUrl: '/v1/shequ/lastActiveCommunity'
   }
 };

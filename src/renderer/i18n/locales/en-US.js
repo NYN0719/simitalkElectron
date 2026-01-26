@@ -404,7 +404,8 @@ export default {
           notAcceptFriendReq: "The other party is not accepting friend requests for now",
           sendMsg:'Chat',
           startVoiceCall:'Call',
-          personalCenter:'Monment'
+          personalCenter:'Personal Center',
+          recentlyActive:'Recently active'
         },
         announcement: {
           //Group announcement
@@ -695,7 +696,8 @@ export default {
           totalLengthTips: "Total cannot exceed 20 characters",
           noTag: "No Tags",
           labels: "Labels",
-          personalCenter: 'Monment'
+          personalCenter: 'Personal Center',
+          recentActive: 'Recently active',
 
         },
         groupFileList: {
@@ -966,6 +968,10 @@ export default {
           tags: "Tags",
           noTag: "No Tags",
           personalCenter: "Monmet",
+          recentlyActive: "Recently active"
+        },
+        sensitiveWordsCheck: {
+          tips: "[Attention!]",
         },
         virtuaScroller: {},
         WarnComponent: {

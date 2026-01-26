@@ -405,7 +405,8 @@ export default {
           notAcceptFriendReq: "对方暂不接受好友请求",
           sendMsg:'发消息',
           startVoiceCall:'语音通话',
-          personalCenter:'个人中心'
+          personalCenter:'个人中心',
+          recentlyActive:'最近活跃',
         },
         announcement: {
           //群公告
@@ -691,6 +692,7 @@ export default {
           noTag: "无标签",
           labels: "标签",
           personalCenter: "个人中心",
+          recentlyActive: "最近活跃",
         },
         groupFileList: {
           //群文件
@@ -949,6 +951,7 @@ export default {
           tags: "标签",
           noTag: "无标签",
           personalCenter: "个人中心",
+          recentlyActive:'最近活跃',
         },
         virtuaScroller: {},
         WarnComponent: {
