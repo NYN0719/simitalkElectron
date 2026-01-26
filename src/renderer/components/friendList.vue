@@ -532,12 +532,13 @@ const selectNewFriend = async (item) => {
     const res = await useAsyncData("userUserInfo", {
       userId: item.requestUserId,
     });
-    
+
     if (res.resultCode == 200) {
       // 将好友请求数据转换为 selectedfriend 格式
       const friendData = convertFriendRequestToSelectedFriend(item, res.content.data);
       
       selectedfriend.value = friendData;
+      await getCommunityImg(item.requestUserId)
       setState(friendData, "selectedfriend");
     } else {
       createMessage(getI18nPath("getUserInfoFail") || "获取用户信息失败");
