@@ -108,8 +108,9 @@ const loginPassword = ref("");
 const loading = ref(false);
 // 手机未注册弹窗是否展示
 const dialogVisible = ref(false);
+const banDialogVisible = ref(false);
 let schemaPopoverData = reactive({
-  default: "86",
+  default: "852",
   defaultVisible: false,
   defaultVisible2: false,
 });
@@ -235,7 +236,11 @@ const onLogin = async () => {
       }
       
       loading.value = false;
-    } else {
+    } else if (loginObj.resultNewCode === "ER531") {
+      // 账号被封禁，展示提示弹框（固定内容）
+      banDialogVisible.value = true;
+      loading.value = false;
+    }else {
       const { resultCode, resultDesc } = loginObj;
       $message.error(code2Translate(resultCode, resultDesc));
       loading.value = false;
@@ -408,7 +413,7 @@ const goToLogin = () => {
 };
 const goRotate = () => {
   isRotate.value = true;
-  schemaPopoverData.default = "86";
+  schemaPopoverData.default = "852";
   setTimeout(() => {
     isRotate.value = false;
   }, 300);
@@ -809,6 +814,9 @@ const onCheckAccountExist = async (phone, countryCode) => {
     hasCheckedAccount.value = false
     console.error('checkAccountExist error:', e)
   }
+}
+const tallMe  = () => {
+    window.open('https://simitalk.top', '_blank')
 }
 </script>
 
@@ -1326,6 +1334,32 @@ const onCheckAccountExist = async (phone, countryCode) => {
         <p class="update-subtitle">{{ getI18nPath("doNotClose") }}</p>
       </div>
     </el-dialog>
+
+    <!-- 账号封禁提示弹窗 -->
+    <el-dialog
+      v-model="banDialogVisible"
+      width="450px"
+      :show-close="false"
+      class="ban-dialog"
+      center
+      style="border-radius: 10px;"
+    >
+      <div class="fj-card">
+        <div class="ban-icon">
+         <img src="@/assets/images/waringIcon.png" alt="">
+        </div>
+        <h3 class="fj-title">{{ getI18nPath('banedTitle') }}</h3>
+        <p class="fj-message">
+          {{ getI18nPath('banedMsgPart1') }}
+          <span class="fj-highlight">{{ getI18nPath('banedMsgPart2') }}</span>
+          {{ getI18nPath('banedMsgPart3') }}
+          <span @click="tallMe()">{{ getI18nPath('banedMsgPart4') }}</span>
+        </p>
+        <div class="fj-actions">
+          <el-button type="primary" class="fj-confirm" @click="banDialogVisible = false">{{ getI18nPath('banedMsgPart5')}}</el-button>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 <style lang="less">
@@ -1503,6 +1537,36 @@ const onCheckAccountExist = async (phone, countryCode) => {
         color: #585e6d;
         cursor: pointer;
         margin-bottom: 15px;
+      }
+      /* Ban dialog styles */
+      .ban-dialog .ban-content {
+        display: flex;
+        align-items: center;
+        padding: 24px 12px;
+      }
+      .ban-dialog .ban-icon {
+        width: 96px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+      }
+      .ban-dialog .ban-body {
+        flex: 1;
+        padding-left: 12px;
+      }
+      .ban-dialog .ban-title {
+        margin: 0 0 8px 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: #1a1a1a;
+      }
+      .ban-dialog .ban-message {
+        color: #606266;
+        line-height: 1.6;
+        margin-bottom: 16px;
+      }
+      .ban-dialog .ban-actions {
+        text-align: left;
       }
       input {
         width: 288px;
@@ -1887,5 +1951,32 @@ font-size: 16px;
 color: #3D8AF5;
 margin-bottom: 20px;
 cursor: pointer;
+}
+.fj-card{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fj-title{
+  color: #000;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 20px 0 20px;
+}
+.fj-message{
+  color: #000;
+  font-weight: 400;
+  margin-bottom: 20px;
+  text-align: center;
+  line-height: 1.6;
+}
+.fj-message span:first-child{
+  color:#FA5151;
+  cursor: pointer;
+}
+.fj-message span:last-child{
+  color:#3D8AF5;
+  cursor: pointer;
 }
 </style>

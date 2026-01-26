@@ -1430,7 +1430,12 @@ export default {
             communityOpenError: "打開社區失敗",
             adminModule: "管理模組",
             adminModuleError: "打開管理模組失敗",
-            authRequired: "請先登錄"
+            authRequired: "請先登錄",
+            banedMsgPart1:'檢測帳號被臨時封禁,',
+            banedMsgPart2:'涉嫌詐騙欺詐,',
+            banedMsgPart3:'已被限制登錄如有異議,可',
+            banedMsgPart4:'聯繫我們',
+            banedMsgPart5:'我知道了',
           },
         },
         searchWindow: {

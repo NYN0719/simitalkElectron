@@ -1421,6 +1421,11 @@ export default {
             adminModule: "Модуль администратора",
             adminModuleError: "Ошибка открытия модуля администратора",
             authRequired: "Требуется авторизация",
+            banedMsgPart1:'Обнаружено, что аккаунт был временно заблокирован,',
+            banedMsgPart2:'за подозрением в мошенничестве,',
+            banedMsgPart3:'и был запрещен на вход. При наличии сомнений, пожалуйста,',
+            banedMsgPart4:'свяжитесь с нами',
+            banedMsgPart5:'Понятно',
           },
         },
         searchWindow: {
