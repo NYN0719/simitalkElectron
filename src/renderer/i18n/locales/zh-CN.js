@@ -1424,6 +1424,12 @@ export default {
             adminModule: "管理模块",
             adminModuleError: "打开管理模块失败",
             authRequired: "请先登录",
+            banedTitle:'检测账号被临时封禁',
+            banedMsgPart1:'由用户投诉并经平台审核确认,',
+            banedMsgPart2:'涉嫌诈骗欺诈,',
+            banedMsgPart3:'已被限制登录如有异议,可',
+            banedMsgPart4:'联系我们',
+            banedMsgPart5:'我知道了',
           },
         },
         searchWindow: {

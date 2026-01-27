@@ -11,7 +11,7 @@ import prviewDialong from '@/components/prviewDialong.vue';
 import MultiSelectBar from '@/components/MultiSelectBar.vue';
 import forwardSession from '@/components/forwardSession.vue';
 import SaveFileDialog from '@/components/SaveFileDialog.vue';
-import SessionTitle from '@/components/SessionTitle.vue';
+import SessionTitle from '@/components/sessionTitle.vue';
 import sessionDetailDrawer from '@/components/sessionDetailDrawer.vue';
 import useI18nPath from '@/hook/useI18n';
 import { getUserInfo, setState } from "@/store";
