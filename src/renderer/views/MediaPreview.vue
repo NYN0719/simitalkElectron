@@ -500,13 +500,26 @@ const rotateRight = () => {
   updateImageStyle();
 };
 
-const scaleToOriginal = () => {
+const scaleToOriginal = async (url) => {
+  const localUrl = url || currentMedia.value?.localUrl
+  let imgWidth = 0, imgHeight = 0
+  
+  if (localUrl) {
+    const { width, height } = await ipcRenderer.invoke('getImageWidthAndHeight', localUrl);
+    imgWidth = width;
+    imgHeight = height;
+  } else {
+    const imgElement = document.querySelector('.preview-image');
+    if (!imgElement) return;
+    imgWidth = imgElement.naturalWidth;
+    imgHeight = imgElement.naturalHeight;
+  }
+  
+  // 防止尺寸为0
+  if (imgWidth === 0 || imgHeight === 0) return;
+  
   const imgElement = document.querySelector('.preview-image');
   if (!imgElement) return;
-  
-  // 获取图片原始尺寸（真实像素尺寸）
-  const naturalWidth = imgElement.naturalWidth;
-  const naturalHeight = imgElement.naturalHeight;
   
   // 获取图片当前显示尺寸（受CSS max-width/max-height影响后的尺寸）
   const displayWidth = imgElement.width;
@@ -514,8 +527,8 @@ const scaleToOriginal = () => {
   
   // 计算需要的缩放比例以显示1:1原始像素大小
   // 如果图片被CSS缩小了，这个比例会>1，需要放大
-  const scaleX = naturalWidth / displayWidth;
-  const scaleY = naturalHeight / displayHeight;
+  const scaleX = imgWidth / displayWidth;
+  const scaleY = imgHeight / displayHeight;
   const originalScale = Math.max(scaleX, scaleY);
   
   scale.value = originalScale;
@@ -724,14 +737,12 @@ const updateCurrentMedia = async () => {
   // 重置图片样式
   if (mediaType.value === "image") {
     // 延迟应用自适应，等待图片加载
-    nextTick(() => {
-      console.log('isFitWindow',isFitWindow.value)
-      if(isFitWindow.value) {
-        fitToWindow();
-      }else{
-        scaleToOriginal()
-      }
-    });
+    await nextTick();
+    if(isFitWindow.value) {
+      await fitToWindow();
+    }else{
+      await scaleToOriginal()
+    }
   } else if (mediaType.value === "video") {
     // 这部分作用是防止视频播放器初始化失败 所以需要等待dom更新
     readyShow.value = false;
