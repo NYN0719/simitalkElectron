@@ -36,3 +36,14 @@ ipcMain.on('open-chat-window', (_event, payload = {}) => {
     '',
   );
 });
+
+ipcMain.on('close-chat-window', (_event, payload = {}) => {
+  const { thirdID, thirdType } = payload;
+  if (thirdID === undefined || thirdType === undefined) return;
+
+  // 根据会话标识构造窗口名称
+  const windowName = `chat-window-${thirdType}-${thirdID}`;
+  
+  // 关闭对应的独立窗口
+  windowManager.closeWindow(windowName);
+});

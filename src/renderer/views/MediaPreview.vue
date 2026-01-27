@@ -367,15 +367,15 @@ const sessionListData = ref([]);
 
 // 处理右键菜单
 const handleContextMenu = (e) => {
-  if(moduleName.value !== PREVIEW_MODULE.CHAT && moduleName.value !== PREVIEW_MODULE.COLLEC||(source.value === PREVIEW_SOURCE.SYSTEM_NOTICE )){
-    return;
+  // 只有聊天或收藏模块，且不是系统公告来源时，才显示右键菜单
+  if((moduleName.value === PREVIEW_MODULE.CHAT || moduleName.value === PREVIEW_MODULE.COLLECT) && source.value !== PREVIEW_SOURCE.SYSTEM_NOTICE){
+    e.preventDefault();
+    contextMenuPosition.value = {
+      x: e.clientX,
+      y: e.clientY
+    };
+    contextMenuVisible.value = true;
   }
-  e.preventDefault();
-  contextMenuPosition.value = {
-    x: e.clientX,
-    y: e.clientY
-  };
-  contextMenuVisible.value = true;
 };
 
 // 右键菜单 - 复制

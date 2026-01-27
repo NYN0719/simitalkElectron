@@ -404,6 +404,8 @@ provide('source', props.source)
 // 处理多选
 const handleMultiSelect = (item) => {
   multiSelectShow.value = true
+  // 清除右键菜单阴影状态
+  currentContextItem.value = null
   // 清空之前的选中，只选中当前项
   selectedIds.value.clear()
   selectedCollectionsMap.value.clear()

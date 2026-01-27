@@ -199,16 +199,25 @@ const hideSession = () => {
   const payload = { thirdID: detail.value.thirdID, thirdType: detail.value.thirdType };
   deleteSessionGroud(payload);
   chatStore.delSessionDraft(payload);
+  
+  // 只有点击会话和当前会话一致，才清除主渲染进程当前选中会话
   if (
     chatStore.nowSession &&
     String(chatStore.nowSession.thirdID) === String(detail.value.thirdID) &&
     Number(chatStore.nowSession.thirdType) === Number(detail.value.thirdType)
   ) {
-   // 清除主渲染进程当前选中会话
+    // 清除主渲染进程当前选中会话
     ipcRenderer.send("messageToMain", {
       type: "clear-selected-session",
     });
-  } 
+  }
+  
+  // 如果该会话有独立窗口打开，关闭独立窗口
+  ipcRenderer.send("close-chat-window", {
+    thirdID: detail.value.thirdID,
+    thirdType: detail.value.thirdType,
+  });
+  
   emit('hide');
 };
 
@@ -258,10 +267,16 @@ const openInNewWindow = () => {
     sessionName,
     sessionPic,
   });
-  // 清除主渲染进程当前选中会话
-  ipcRenderer.send("messageToMain", {
-    type: "clear-selected-session",
-  });
+  // 只有点击会话和当前会话一致，才清除主渲染进程当前选中会话
+  if (
+    chatStore.nowSession &&
+    String(chatStore.nowSession.thirdID) === String(thirdID) &&
+    Number(chatStore.nowSession.thirdType) === Number(thirdType)
+  ) {
+    ipcRenderer.send("messageToMain", {
+      type: "clear-selected-session",
+    });
+  }
   emit('hide');
 };
 
