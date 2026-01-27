@@ -3,6 +3,7 @@ import thirdPartyWindowManager from '../utils/thirdPartyWindowManager';
 import { getState } from '../ele-store';
 import video_spider from '../utils/video_spider';
 import video_spider_overseas from '../utils/video_spider_overseas';
+import web_link_spider from '../utils/web_link_spider';
 import axios from 'axios';
 import fs from 'fs';
 import path from 'path';
@@ -267,5 +268,35 @@ ipcMain.handle('get-video-info', async (event, data) => {
   return {
     success: false,
     error: '不支持的视频类型'
+  }
+});
+
+ipcMain.handle('get-web-link-info', async (event, data) => {
+  const { url } = data || {};
+  if (!url) {
+    return {
+      success: false,
+      error: '缺少链接路径'
+    };
+  }
+  console.log(url);
+  try {
+    const data = await web_link_spider(url);
+    if (!data) {
+      return {
+        success: false,
+        error: '抓取失败'
+      };
+    }
+    return {
+      success: true,
+      data,
+    }
+  } catch (error) {
+    console.error('抓取失败:', error);
+    return {
+      success: false,
+      error: '抓取失败'
+    };
   }
 });
