@@ -4,11 +4,15 @@
       act: nowSession.thirdID === item.thirdID,
       act1: item.isTop === 1,
       ctx: isContextSelected,
+      dragging: isDragging,
     }"
     v-show="item.sessionPic"
     @click="handleClick"
     @contextmenu="showSessionMenu($event, item)"
+    @dragstart="handleDragStart"
+    @dragend="handleDragEnd"
     :data-session-id="item.thirdID"
+    draggable="true"
   >
     <div class="img-head">
       <el-badge is-dot :hidden="!item.disturbSetting || !item.unreadNum || item.unreadNum==0">
@@ -79,6 +83,8 @@ const props = defineProps({
 });
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
+const isDragging = ref(false);
+const dragStartPos = ref({ x: 0, y: 0 });
 
 const draftPreview = computed(() => {
   const raw = props.item?.draft?.content || '';
@@ -113,6 +119,36 @@ const isContextSelected = computed(() => {
 const handleClick = (e) => {
   try { localStorage.setItem(seenKey.value, '1'); } catch(_) {}
   props.selectSession(props.item, props.type);
+};
+
+const handleDragStart = (e) => {
+  isDragging.value = true;
+  dragStartPos.value = { x: e.clientX, y: e.clientY };
+  e.dataTransfer.effectAllowed = 'move';
+  // 必须设置 dataTransfer 才能触发拖拽流程
+  e.dataTransfer.setData('text/plain', `${props.item.thirdID}_${props.item.thirdType}`);
+};
+
+const handleDragEnd = (e) => {
+  isDragging.value = false;
+  const dx = Math.abs(e.clientX - dragStartPos.value.x);
+  const dy = Math.abs(e.clientY - dragStartPos.value.y);
+  // 接近原位置，视为选中
+  if (dx <= 30 && dy <= 30) {
+    props.selectSession(props.item, props.type);
+    return;
+  }
+  // 拖拽完成，直接打开已有独立聊天窗口
+  try {
+    ipcRenderer.send('open-chat-window', {
+      thirdID: props.item.thirdID,
+      thirdType: props.item.thirdType,
+      sessionName: props.item.sessionName,
+      sessionPic: props.item.sessionPic,
+    });
+  } catch (error) {
+    console.error('拖拽打开独立窗口失败:', error);
+  }
 };
 
 
@@ -169,6 +205,11 @@ li{
   box-sizing: border-box;
   padding: 10px 15px;
   cursor: pointer;
+  &.dragging{
+    opacity: 0.75;
+    transform: scale(0.99);
+    background-color: #f0f0f0;
+  }
   .img-head {
     width: 36px;
     height: 36px;
