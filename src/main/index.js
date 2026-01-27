@@ -13,7 +13,7 @@ import {
   session,
 } from "electron";
 const path = require("path");
-
+console.log('Node version:', process.version);
 
 // ====== 开发/生产环境隔离设置 ======
 const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development";

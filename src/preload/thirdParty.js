@@ -69,6 +69,9 @@ const thirdPartyAPI = {
   getVideoInfo: (data) => {
     return ipcRenderer.invoke('get-video-info', data)
   },
+  getWebLinkInfo: (data) => {
+    return ipcRenderer.invoke('get-web-link-info', data)
+  },
   // 获取好友列表
   getFriendList: () => {
     return ipcRenderer.invoke('get-friend-list')
