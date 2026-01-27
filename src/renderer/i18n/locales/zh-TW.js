@@ -426,6 +426,10 @@ export default {
           noRemark: "暫無備註",
           label: "標籤",
           notAcceptFriendReq: "對方暫不接受好友請求",
+          sendMsg:'發訊息',
+          startVoiceCall:'語音通話',
+          personalCenter:'個人中心',
+          recentlyActive:'最近活躍',
         },
         addFriendReqDialog: {
           addFriendTittle: "發送好友申請信息",
@@ -750,6 +754,8 @@ export default {
           tips:'提示',
           cancel: "取消",
           getUserInfoFail: "獲取用戶信息失敗",
+          personalCenter: "個人中心",
+          recentlyActive: "最近活躍",
         },
         groupFileList: {
           //群組文件
@@ -1014,7 +1020,7 @@ export default {
           sended: "已發送",
           copySuccess: "複製成功",
           name: "暱稱",
-          chainlessId: "無鏈ID：",
+          chainlessId: "無鏈ID",
           remark: "備註",
           iuputRemark: "請輸入備註名",
           sign: "個性簽名",
@@ -1032,6 +1038,8 @@ export default {
           netWorkTip: '當前網路不可用，無法語音聊天，檢查網路設置後再試',
           tags: "標籤",
           noTag: "無標籤",
+          personalCenter: "個人中心",
+          recentlyActive: "最近活躍"
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -1422,7 +1430,12 @@ export default {
             communityOpenError: "打開社區失敗",
             adminModule: "管理模組",
             adminModuleError: "打開管理模組失敗",
-            authRequired: "請先登錄"
+            authRequired: "請先登錄",
+            banedMsgPart1:'檢測帳號被臨時封禁,',
+            banedMsgPart2:'涉嫌詐騙欺詐,',
+            banedMsgPart3:'已被限制登錄如有異議,可',
+            banedMsgPart4:'聯繫我們',
+            banedMsgPart5:'我知道了',
           },
         },
         searchWindow: {

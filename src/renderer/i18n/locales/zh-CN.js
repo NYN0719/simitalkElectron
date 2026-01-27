@@ -426,6 +426,10 @@ export default {
           noRemark: "暂无备注",
           label: "标签",
           notAcceptFriendReq: "对方暂不接受好友请求",
+          sendMsg:'发消息',
+          startVoiceCall:'语音通话',
+          personalCenter:'个人中心',
+          recentlyActive:'最近活跃',
         },
         announcement: {
           //群公告
@@ -743,6 +747,8 @@ export default {
           cancel: "取消",
           getUserInfoFail:'获取用户信息失败',
 
+          personalCenter: "个人中心",
+          recentlyActive: "最近活跃",
         },
         groupFileList: {
           //群文件
@@ -1006,7 +1012,7 @@ export default {
           sended: "已发送",
           copySuccess: "复制成功",
           name: "昵称",
-          chainlessId: "无链ID：",
+          chainlessId: "无链ID",
           remark: "备注",
           iuputRemark: "请输入备注名",
           sign: "个性签名",
@@ -1024,6 +1030,8 @@ export default {
           netWorkTip: '当前网络不可用，无法语音聊天，检查网络设置后再试',
           tags: "标签",
           noTag: "无标签",
+          personalCenter: "个人中心",
+          recentlyActive:'最近活跃',
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -1416,6 +1424,12 @@ export default {
             adminModule: "管理模块",
             adminModuleError: "打开管理模块失败",
             authRequired: "请先登录",
+            banedTitle:'检测账号被临时封禁',
+            banedMsgPart1:'由用户投诉并经平台审核确认,',
+            banedMsgPart2:'涉嫌诈骗欺诈,',
+            banedMsgPart3:'已被限制登录如有异议,可',
+            banedMsgPart4:'联系我们',
+            banedMsgPart5:'我知道了',
           },
         },
         searchWindow: {

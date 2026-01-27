@@ -385,11 +385,11 @@ onBeforeUnmount(() => {
         </div>
       </div>
      <!-- 个人中心 -->
-      <div class="personal-center" @click="openPersonManagement">
+      <!-- <div class="personal-center" @click="openPersonManagement">
         <div class="nav-item" :data-title="getI18nPath('personalCenter') || '个人中心'">
           <img src="../assets/images/personal-center.png" alt="个人中心" />
         </div>
-      </div>
+      </div> -->
     <div class="img-menu" ref="menu">
       <div class="nav-item" :data-title="getI18nPath('more') || '更多'" @click="setMsgShow = !setMsgShow">
         <img
@@ -529,7 +529,7 @@ onBeforeUnmount(() => {
   }
   .notification-icon {
     position: absolute;
-    bottom: 180px;
+    bottom: 120px;
     z-index: 2;
     width: 40px;
     height: 40px;
@@ -565,7 +565,7 @@ onBeforeUnmount(() => {
   }
   .community-management {
     position: absolute;
-    bottom: 132px;
+    bottom: 75px;
     z-index: 2;
     width: 40px;
     height: 40px;
