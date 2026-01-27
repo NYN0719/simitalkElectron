@@ -336,7 +336,7 @@ export default {
   setFriendDisturb: {
     method: 'post',
     url: '/v2/userfriend/setFriendDisturb',
-    glbUrl: 'changeDisturb'
+    glbUrl: '/v2/friend/changeDisturb'
   },
   // 问题反馈
   questionFeedback: {

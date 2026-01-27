@@ -13,11 +13,10 @@ import forwardSession from '@/components/forwardSession.vue';
 import SaveFileDialog from '@/components/SaveFileDialog.vue';
 import SessionTitle from '@/components/sessionTitle.vue';
 import sessionDetailDrawer from '@/components/sessionDetailDrawer.vue';
-import useI18nPath from '@/hook/useI18n';
-import { getUserInfo, setState } from "@/store";
+import { getUserInfo, setState} from "@/store";
 import { useAsyncData } from "@/api";
+import { setUserState, getUserState } from "@/store/userStore";
 
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 const route = useRoute();
 const chatStore = useChatStore();
@@ -94,22 +93,32 @@ const getGroupInfo = async () => {
       if (res.resultCode == '200') {
         groupDetail.value = res.content.groupInfo;
         groupDetail.value.groupType = true;
+        
+        // 设置撤回/置顶权限
+        const currentGroupUserList = await ipcRenderer.invoke("getGroupAllUsersByGroupId", thirdID);
+        const resUser = currentGroupUserList?.find((user) => user.userId === userInfo.id);
+        const isGroupMaster = resUser?.isGroupMaster == 1;
+        const isDeputyGroupMaster = resUser?.isDeputyGroupMaster == 1;
+        const hasPinPermission = isGroupMaster || isDeputyGroupMaster;
+        chatStore.setHasRevokePermission(hasPinPermission);
       }else{
         groupDetail.value.groupType = false;
+        chatStore.setHasRevokePermission(false);
       }
     } catch (error) {
       console.error("获取群信息失败", error);
+      chatStore.setHasRevokePermission(false);
       return null;
     }
 };
-onMounted(() => {
+onMounted(async () => {
   ensureSessionList();
-  applySessionFromQuery();
-  getGroupInfo()
+  await applySessionFromQuery();
+  await getGroupInfo();
 });
 
 const showMore = () => {
-  detailVisible.value = true;
+  detailVisible.value = !detailVisible.value;
 };
 
 watch(
@@ -120,6 +129,7 @@ watch(
     }
   }
 );
+
 </script>
 
 <template>
@@ -198,7 +208,7 @@ watch(
   align-items: center;
   justify-content: space-between;
   padding: 34px 18px 10px;
-  background: #ffffff;
+  background: #f3f3f3;
   border-bottom: 1px solid #ededed;
   min-height: 52px;
   box-sizing: border-box;
