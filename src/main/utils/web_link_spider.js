@@ -40,6 +40,13 @@ export default async function extractArticleContent(url) {
       .map(img => img.src)
       .filter(src => src && !src.startsWith('data:')); // 过滤掉可能的数据URI内嵌图片
 
+    if(imageUrls.length == 0){
+      const icon = contentDom.window.document.querySelector('link[rel="icon"]')
+      if(icon){
+        imageUrls.push(icon.href)
+      }
+    }
+
 
     // 从article对象中提取你需要的字段
     return {
