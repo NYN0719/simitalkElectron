@@ -12,6 +12,7 @@ import { useChatStore } from "@/store/pinia";
 import {
   deleteChatFromTable,
   sendMessage,
+  updateSessionTable,
 } from "@/common/utils/ipcRendererEvents";
 import { setState, getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
@@ -662,6 +663,27 @@ const deleteChatDialogVisible = ref(false);
 const deleteChat = () => {
   deleteChatDialogVisible.value = false;
   deleteChatFromTable(chatItemObj.value);
+  // 如果删除的是当前会话最后一条消息，更新左侧会话内容
+  const list = chatStore.chatList || [];
+  const lastMsg = list[list.length - 1];
+  if (lastMsg && lastMsg.clientMsgID === chatItemObj.value.clientMsgID) {
+    const prevMsg = list[list.length - 2];
+    const nextContent = prevMsg ? getChatItemContent(prevMsg) : "";
+    const nextTime = prevMsg?.msgTime || 0;
+    updateSessionTable({
+      thirdID: chatStore.nowSession.thirdID,
+      thirdType: chatStore.nowSession.thirdType,
+      sessionContent: nextContent,
+      sessionTime: nextTime,
+    });
+    const target = chatStore.sessionList.find(
+      (s) => String(s.thirdID) === String(chatStore.nowSession.thirdID) && Number(s.thirdType) === Number(chatStore.nowSession.thirdType)
+    );
+    if (target) {
+      target.sessionContent = nextContent;
+      target.sessionTime = nextTime;
+    }
+  }
   createMessage(getI18nPath('deleteSuccess'))
   // $message.success("删除");
   hideMenu();

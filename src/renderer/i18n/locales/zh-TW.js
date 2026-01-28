@@ -176,7 +176,7 @@ export default {
             audio: "[視頻]",
             article: "[文章]",
             voiceCall: "[語音通話]",
-            systemNotice: "[系統公告]",
+            systemNotice: "[官方內容介紹]",
             noSupportMsgType: "暫不支持該消息類型",
           },
           voiceNode: {
@@ -250,7 +250,7 @@ export default {
             groupChat: "群組聊天",
             and: "與",
             outLink: "[外部转发]",
-            systemNotice: "[系統公告]",
+            systemNotice: "[官方內容介紹]",
           },
           chatItemImage: {
             //圖片消息
@@ -270,7 +270,7 @@ export default {
             and: "與",
             noSupportMsgType: "暫不支持該消息類型",
             outLink: "【外部转发】",
-            systemNotice: "【系統公告】",
+            systemNotice: "【官方內容介紹】",
             noFileTips: "文件不存在,請重新下載",
             openFileFail: "打開文件失敗",
           },
@@ -628,7 +628,7 @@ export default {
           messageTooLong: "消息過長，請重新輸入！",
           notActive: "未注册",
           outLink: "[外部转发]",
-          systemNotice: "【系統通知】",
+          systemNotice: "【官方内容介紹】",
           sendTips: "您可通過點擊此處更換消息發送方式",
           enterSend: "按 Enter 發送",
           ctrlEnterSend: "按 Ctrl + Enter 發送",
@@ -864,8 +864,8 @@ export default {
           delete: "刪除",
           collect: "收藏",
           collectSuccess: "收藏成功",
-          saveSystemNoticeNotSupport: "暫不支持保存系統公告",
-          collectSystemNoticeNotSupport: "暫不支持收藏系統公告",
+          saveSystemNoticeNotSupport: "暫不支持保存官方內容介紹",
+          collectSystemNoticeNotSupport: "暫不支持收藏官方內容介紹",
         },
         notificationList: {
           //添加好友提示
@@ -1142,7 +1142,7 @@ export default {
             syncing: '內容同步中',
             openFailed: '打開失敗',
             maxSelectCount: '超出最大選中數量99條',
-            systemForward: "官方推薦",
+            systemForward: "官方内容介紹",
           },
           collectCard: {
             unknownUser: "未知用戶",

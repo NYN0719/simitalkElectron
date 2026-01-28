@@ -9,7 +9,7 @@ import {
   getSystemNotice
 } from "@/common/utils/ipcRender/ipcRenderChat";
 import eventBus from "@/common/utils/eventBus";
-import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
+import { updateSessionobj, updateSessionTable } from "@/common/utils/ipcRendererEvents";
 import { getState } from "@/store";
 import { getUserState, setUserState } from "@/store/userStore";
 import useI18nPath from "@/hook/useI18n";
@@ -21,6 +21,7 @@ import { FORWARD_MSG_TYPE } from "@/constants";
 const { ipcRenderer } = window.electron;
 import { getFriendList } from "@/common/utils/init";
 import { createMessage } from '@/common/plugins/globalMessage'
+import { getChatItemContent } from "@/common/utils/index";
 
 export const useChatStore = defineStore("SimiTalk", () => {
   const translateMsgMap = ref({});
@@ -512,6 +513,27 @@ export const useChatStore = defineStore("SimiTalk", () => {
             Object.assign(item, { qutamsg: getI18nPath("disappearMsg") });
           }
         }
+      }
+
+      // 更新左侧会话内容（以当前会话剩余最新消息为准）
+      const validList = chatList.value.filter(
+        (item) => item.clientMsgID && item.clientMsgID !== 'system'
+      );
+      const lastMsg = validList[validList.length - 1];
+      const nextContent = lastMsg ? getChatItemContent(lastMsg) : "";
+      const nextTime = lastMsg?.msgTime || 0;
+      updateSessionTable({
+        thirdID: nowSession.value.thirdID,
+        thirdType: nowSession.value.thirdType,
+        sessionContent: nextContent,
+        sessionTime: nextTime,
+      });
+      const target = sessionList.value.find(
+        (s) => String(s.thirdID) === String(nowSession.value.thirdID) && Number(s.thirdType) === Number(nowSession.value.thirdType)
+      );
+      if (target) {
+        target.sessionContent = nextContent;
+        target.sessionTime = nextTime;
       }
     }
   }

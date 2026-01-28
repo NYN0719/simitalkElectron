@@ -177,7 +177,7 @@ export default {
             audio: "[Video]",
             article: "[Article]",
             voiceCall: "[Voice call]",
-            systemNotice: "[System notice]",
+            systemNotice: "[Official content introduction]",
             noSupportMsgType: "This message type is not supported",
           },
           voiceNode: {
@@ -253,7 +253,7 @@ export default {
             groupChat: "Group chat",
             and: "and",
             outLink: "[Out forward]",
-            systemNotice: "[System notice]",
+            systemNotice: "[Official content introduction]",
           },
           chatItemImage: {
             //Image message
@@ -273,7 +273,7 @@ export default {
             and: "and",
             noSupportMsgType: "This message type is not supported",
             outLink: "【Out forward】",
-            systemNotice: "【System notice】",
+            systemNotice: "【Official content introduction】",
             noFileTips: "File does not exist, please re-download",
             openFileFail: "fail to open file",
           },
@@ -626,7 +626,7 @@ export default {
           messageTooLong: "Message too long, please re-enter!",
           notActive: "Unregistered",
           outLink: "【Out forward】",
-          systemNotice: "【System notice】",
+          systemNotice: "【Official content introduction】",
           sendTips:
             "You can change the message sending method by clicking here",
           enterSend: "Press Enter to send",
@@ -873,8 +873,8 @@ export default {
           delete: "Delete",
           collect: "Collect",
           collectSuccess: "Collect Success",
-          saveSystemNoticeNotSupport: "Saving system notice is not supported yet",
-          collectSystemNoticeNotSupport: "Collecting system notice is not supported yet",
+          saveSystemNoticeNotSupport: "Saving official content introduction is not supported yet",
+          collectSystemNoticeNotSupport: "Collecting official content introduction is not supported yet",
         },
         notificationList: {
           //Add friend tips
@@ -1161,7 +1161,7 @@ export default {
             syncing: "Content syncing",
             openFailed: "Open failed",
             maxSelectCount: "Maximum selection of 99 items exceeded",
-            systemForward: "Official Push"
+            systemForward: "Official content introduction"
           },
           collectCard: {
             unknownUser: "Unknown user",
