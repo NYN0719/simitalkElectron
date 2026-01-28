@@ -34,7 +34,7 @@
           <div class="nav-item" :data-title="getI18nPath('rotateLeft')"><el-icon @click="rotateLeft"><RefreshLeft /></el-icon></div>
           <div class="nav-item" :data-title="getI18nPath('rotateRight')"><el-icon @click="rotateRight"><RefreshRight /></el-icon></div>
         </template>
-        <div class="nav-item" :data-title="getI18nPath('save')"><el-icon @click="saveMedia"><Download /></el-icon></div>
+        <div class="nav-item" :data-title="getI18nPath('save')" v-if="source !== PREVIEW_SOURCE.SYSTEM_NOTICE"><el-icon @click="saveMedia"><Download /></el-icon></div>
         <el-button type="primary" plain class="view-big-image" size="small"  v-if="showBigImage" @click="downLoadBigImage">{{getI18nPath('viewBigImage')}}</el-button>
       </div>
       <!-- 更多 -->
