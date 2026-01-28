@@ -18,6 +18,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  hasUnreadNotice: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(["update:modelValue", "close"]);
@@ -494,7 +498,7 @@ const markAllAsRead = async () => {
         <div class="notice-panel" @click.stop>
           <div class="noticeHeader">
             {{ getI18nPath('title') }}
-            <el-link type="primary" underline="never" @click="markAllAsRead">{{ getI18nPath('markAllAsRead') }}</el-link>
+            <el-link type="primary" underline="never" @click="markAllAsRead" :disabled="!hasUnreadNotice">{{ getI18nPath('markAllAsRead') }}</el-link>
           </div>
           <header class="notice-header">
             <el-tabs v-model="activeTab" class="tabs">
@@ -632,6 +636,11 @@ const markAllAsRead = async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  
+  :deep(.el-link.is-disabled) {
+    color: #c0c4cc;
+    cursor: not-allowed;
+  }
 }
 
 .notice-panel {

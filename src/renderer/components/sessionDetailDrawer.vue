@@ -352,6 +352,12 @@ const exitChat = async () => {
           session.value.sessionContent = "";
           setState({}, "selectedfriend");
         }
+        // 关闭独立窗口
+        ipcRenderer.send("close-chat-window", { 
+          thirdID: session.value.thirdID, 
+          thirdType: session.value.thirdType 
+        });
+        closeChatWindowIfNeeded();
       } else {
         createMessage("退出群聊失败");
       }

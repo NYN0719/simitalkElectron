@@ -69,6 +69,13 @@ function registerListeners() {
   // 社区选择窗口内部选择完成后，通知主窗口转发给主界面
   ipcMain.on("community-selected-from-window", (_event, payload) => {
     // 向所有渲染进程广播选择结果，保证独立窗口也能收到
+   const mainWindow = windowManager.getMainWindow();
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    try {
+      mainWindow.webContents.send("community-selected", payload || {});
+    } catch (e) {
+      console.error("forward community-selected fail", e);
+    }
     windowManager.windows?.forEach((win) => {
       if (win && !win.isDestroyed()) {
         try {

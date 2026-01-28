@@ -236,6 +236,7 @@ const handleLinkClick = async (event) => {
     <!-- 通知抽屉 -->
     <NotificationDrawer
       v-model="showNoticeDrawer"
+      :hasUnreadNotice="hasUnreadNotice"
       @close="closeNoticeDrawer"
     />
   </div>

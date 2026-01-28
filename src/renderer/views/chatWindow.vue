@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useChatStore } from '@/store/pinia';
 import ChatList from '@/components/chatList.vue';
@@ -16,6 +16,11 @@ import sessionDetailDrawer from '@/components/sessionDetailDrawer.vue';
 import { getUserInfo, setState} from "@/store";
 import { useAsyncData } from "@/api";
 import { setUserState, getUserState } from "@/store/userStore";
+import useTranslate from "@/hook/useTranslate";
+import { useOnline } from "@/store/store";
+
+const useOnlineStore = useOnline();
+const online = useOnlineStore.getterIsOnline;
 
 const { ipcRenderer } = window.electron;
 const route = useRoute();
@@ -86,13 +91,37 @@ watch(querySession, () => {
 const getGroupInfo = async () => {
   const { thirdID, thirdType } = route.query || {};
   if(thirdType!=1) return;
+  
+  // 离线时直接返回，保持groupType为true
+  if (!online.value) {
+    groupDetail.value.groupType = true;
+    return;
+  }
+  
    const userInfo = await getUserInfo();
    const reData = { userId: userInfo.id, groupId: thirdID };
     try {
       const res = await useAsyncData("simpleGroupInfo", reData)
       if (res.resultCode == '200') {
         groupDetail.value = res.content.groupInfo;
-        groupDetail.value.groupType = true;
+        
+        // 设置群组自动翻译开关
+        const { setSessionAutoTranslate } = useTranslate();
+        setSessionAutoTranslate(
+          thirdID,
+          res.content.groupInfo.autoTranslate
+        );
+        chatStore.setChatAutoTranslate(
+          res.content.groupInfo.autoTranslate
+        );
+        
+        // 如果不是当前群成员，接口也返回群信息，但是设置为不可操作
+        // notThisGroup 为true时，是不在该群
+        if(groupDetail.value.notThisGroup){
+          groupDetail.value.groupType = false;
+        } else {
+          groupDetail.value.groupType = true;
+        }
         
         // 设置撤回/置顶权限
         const currentGroupUserList = await ipcRenderer.invoke("getGroupAllUsersByGroupId", thirdID);
@@ -111,10 +140,46 @@ const getGroupInfo = async () => {
       return null;
     }
 };
+
 onMounted(async () => {
   ensureSessionList();
   await applySessionFromQuery();
   await getGroupInfo();
+  
+  // 监听网络状态变化
+  ipcRenderer.on('network-status-changed', (event, isOnline) => {
+    // 存储到pinia
+    useOnlineStore.setIsOnline(isOnline);
+    // 存储到本地文件
+    setState(isOnline, "isOnline");
+    // 网络恢复时重新获取群信息
+    if (isOnline) {
+      getGroupInfo();
+    }
+  });
+  
+  // 监听群详情刷新事件（群解散、成员变更等）
+  ipcRenderer.on("refreshGroupDetail", () => {
+    getGroupInfo();
+  });
+  
+  // 监听群禁言事件
+  ipcRenderer.on("user-mute", () => {
+    getGroupInfo();
+  });
+  
+  // 监听群主转让事件
+  ipcRenderer.on("transfer-owner", () => {
+    getGroupInfo();
+  });
+});
+
+onBeforeUnmount(() => {
+  // 清理IPC监听器
+  ipcRenderer.removeAllListeners("network-status-changed");
+  ipcRenderer.removeAllListeners("refreshGroupDetail");
+  ipcRenderer.removeAllListeners("user-mute");
+  ipcRenderer.removeAllListeners("transfer-owner");
 });
 
 const showMore = () => {
@@ -126,6 +191,31 @@ watch(
   (newVal) => {
     if (newVal.length > 0) {
       forwardSessionShow.value = true;
+    }
+  }
+);
+
+// 监听会话变更，刷新群信息
+watch(
+  () => nowSession.value?.thirdID,
+  async (newVal, oldVal) => {
+    if (newVal && newVal !== oldVal) {
+      await getGroupInfo();
+    }
+  }
+);
+
+// 监听checkSessionStatusId变化（有人退出、重进群时）
+watch(
+  () => chatStore.checkSessionStatusId,
+  (sessionId) => {
+    const { thirdID, thirdType } = route.query || {};
+    if (
+      sessionId &&
+      thirdType == 1 &&
+      String(thirdID) === String(sessionId)
+    ) {
+      getGroupInfo();
     }
   }
 );
