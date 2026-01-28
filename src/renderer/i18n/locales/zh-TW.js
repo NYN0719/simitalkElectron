@@ -429,7 +429,7 @@ export default {
           sendMsg:'發訊息',
           startVoiceCall:'語音通話',
           personalCenter:'個人中心',
-          recentlyActive:'最近活躍',
+          recentlyActive:'活躍社區',
         },
         addFriendReqDialog: {
           addFriendTittle: "發送好友申請信息",
@@ -755,7 +755,7 @@ export default {
           cancel: "取消",
           getUserInfoFail: "獲取用戶信息失敗",
           personalCenter: "個人中心",
-          recentlyActive: "最近活躍",
+          recentlyActive: "活躍社區",
         },
         groupFileList: {
           //群組文件
@@ -1039,7 +1039,7 @@ export default {
           tags: "標籤",
           noTag: "無標籤",
           personalCenter: "個人中心",
-          recentlyActive: "最近活躍"
+          recentlyActive: "活躍社區"
         },
         virtuaScroller: {},
         WarnComponent: {

@@ -429,7 +429,7 @@ export default {
           sendMsg:'发消息',
           startVoiceCall:'语音通话',
           personalCenter:'个人中心',
-          recentlyActive:'最近活跃',
+          recentlyActive:'活跃社区',
         },
         announcement: {
           //群公告
@@ -746,9 +746,8 @@ export default {
           tips:'提示',
           cancel: "取消",
           getUserInfoFail:'获取用户信息失败',
-
           personalCenter: "个人中心",
-          recentlyActive: "最近活跃",
+          recentlyActive: "活跃社区",
         },
         groupFileList: {
           //群文件
@@ -1031,7 +1030,7 @@ export default {
           tags: "标签",
           noTag: "无标签",
           personalCenter: "个人中心",
-          recentlyActive:'最近活跃',
+          recentlyActive:'活跃社区',
         },
         virtuaScroller: {},
         WarnComponent: {

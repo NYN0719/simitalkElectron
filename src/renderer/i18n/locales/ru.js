@@ -429,7 +429,7 @@ export default {
           sendMsg:'чат',
           startVoiceCall:'вызов',
           personalCenter:'момент',
-          recentlyActive:'Последняя',
+          recentlyActive:'сообщество',
         },
         addFriendReqDialog: {
           addFriendTittle: "Отправить заявку в друзья",
@@ -755,7 +755,7 @@ export default {
           cancel: "Отмена",
           getUserInfoFail:'Не удалось получить информацию о пользователе',
           personalCenter: "Персональный центр",
-          recentActive: "Последняя активность",
+          recentlyActive: "сообщество",
         },
         groupFileList: {
           //群文件
@@ -1038,8 +1038,7 @@ export default {
           tags: "Теги",
           noTag: "Без тегов",
           personalCenter: "момент",
-          recentlyActive: "Последняя",
-         
+          recentlyActive: "сообщество",
         },
         virtuaScroller: {},
         WarnComponent: {

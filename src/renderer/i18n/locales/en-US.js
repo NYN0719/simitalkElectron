@@ -433,7 +433,7 @@ export default {
           sendMsg:'Chat',
           startVoiceCall:'Call',
           personalCenter:'Personal Center',
-          recentlyActive:'Recently active'
+          recentlyActive:'Active community'
         },
         announcement: {
           //Group announcement
@@ -757,8 +757,7 @@ export default {
           cancel: "Cancel",
           getUserInfoFail:'Failed to get user information',
           personalCenter: 'Personal Center',
-          recentActive: 'Recently active',
-
+          recentlyActive: 'Active community',
         },
         groupFileList: {
           //Group files
@@ -1052,7 +1051,7 @@ export default {
           tags: "Tags",
           noTag: "No Tags",
           personalCenter: "Monmet",
-          recentlyActive: "Recently active"
+          recentlyActive: "Active community"
         },
         sensitiveWordsCheck: {
           tips: "[Attention!]",
