@@ -618,7 +618,7 @@ const activeCommunityColumns = computed(() => {
           </div>
           <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
         </li>
-        <li class="userinfo-list-bot" style="border: none;padding-top: 10px;">
+        <li class="userinfo-list-bot" style="border: none;padding-top: 10px;" v-if="userInfoCardObj.lastActiveCommunity?.length>0">
           <p class="userinfo-title">{{ getI18nPath("recentlyActive") }}</p>
           <div class="active-community-list" :style="{ gridTemplateColumns: activeCommunityColumns }">
             <el-tooltip

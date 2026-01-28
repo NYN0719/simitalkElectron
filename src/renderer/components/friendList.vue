@@ -1421,7 +1421,7 @@ onActivated(() => {
             <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
           </li>
           <li
-            v-if="lastActiveCommunityList && lastActiveCommunityList.length"
+            v-if="lastActiveCommunityList && lastActiveCommunityList.length>0"
             class="recent-active-row"
           >
             <p class="friend-info-title">{{ getI18nPath("recentlyActive") }}</p>

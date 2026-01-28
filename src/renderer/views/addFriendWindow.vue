@@ -110,7 +110,7 @@
                   class="icon-arrow"
                 />
               </div>
-              <div class="personal-center-entry recent-active" v-if="lastActiveCommunityList?.length">
+              <div class="personal-center-entry recent-active" v-if="lastActiveCommunityList?.length>0">
                 <p class="entry-title">{{ getI18nPath("recentlyActive") }}</p>
                 <div class="active-community-list" :style="{ gridTemplateColumns: activeCommunityColumns }">
                   <el-tooltip
