@@ -765,5 +765,18 @@ export default {
   lastActiveCommunity:{
     method: 'post',
     glbUrl: '/v1/shequ/lastActiveCommunity'
+  },
+
+  //帖子转发
+  forwardPost:{
+    method: 'post',
+    url: '/v1/shequ/transfer',
+    glbUrl: '/v1/shequ/transfer'
+  },
+  // 转发窗口中使用，查看我的社区
+  // type 1 我创建的。type 2 我加入的,还有 page size
+  myCommunityList:{
+    method: 'post',
+    glbUrl: 'community/queryCommunityPage'
   }
 };

@@ -394,16 +394,18 @@ const getlistOfPreviewImages = async () => {
   try {
     const [previewRes, communityRes] = await Promise.all([
       useAsyncData("listOfPreviewImagesInUserCenter", { userId, size: 3 }),
-      useAsyncData("lastActiveCommunity", { userId, size: 3 }),
+      useAsyncData("lastActiveCommunity", { userId, size: 2 }),
     ]);
 
     const nextCard = { ...userInfoCardObj.value };
 
-    if (previewRes?.resultCode === "200") {
-      nextCard.previewImages = previewRes.content?.data || [];
+    if (previewRes?.resultCode == "200") {
+      const rawList = previewRes.content?.data || [];
+      const flatImages = rawList.flatMap((item) => item?.reduceImages || []);
+      nextCard.previewImages = flatImages.slice(0, 3);
     }
 
-    if (communityRes?.resultCode === "200") {
+    if (communityRes?.resultCode == "200") {
       nextCard.lastActiveCommunity = communityRes.content?.data || [];
     }
 
@@ -607,16 +609,16 @@ const activeCommunityColumns = computed(() => {
           <p class="userinfo-title">共同群聊</p>
           <p class="userinfo-value">0个</p>
         </li> -->
-        <li class="userinfo-list-bot personal-center" @click="openPersonManagement" style="cursor: pointer;">
+        <li class="userinfo-list-bot personal-center" @click="openPersonManagement" style="cursor: pointer;" v-if="userInfoCardObj.previewImages.length>0">
           <p class="userinfo-title">{{ getI18nPath("personalCenter") }}</p>
           <div class="personal-center__preview">
-            <div v-for="item in userInfoCardObj.previewImages" :key="item.thumbnailImages" class="personal-center__preview-item">
-              <img :src="item.thumbnailImages" alt="" />
+            <div v-for="(item, index) in userInfoCardObj.previewImages" :key="`${item}-${index}`" class="personal-center__preview-item">
+              <img :src="item" alt="" />
             </div>
           </div>
           <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
         </li>
-        <li class="userinfo-list-bot" style="border: none;padding-top: 10px;">
+        <li class="userinfo-list-bot" style="border: none;padding-top: 10px;" v-if="userInfoCardObj.lastActiveCommunity?.length>0">
           <p class="userinfo-title">{{ getI18nPath("recentlyActive") }}</p>
           <div class="active-community-list" :style="{ gridTemplateColumns: activeCommunityColumns }">
             <el-tooltip

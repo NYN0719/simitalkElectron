@@ -176,7 +176,7 @@ export default {
             audio: "[视频]",
             article: "[文章]",
             voiceCall: "[语音通话]",
-            systemNotice: "[系统公告]",
+            systemNotice: "[官方内容介绍]",
             noSupportMsgType: "暂不支持该消息类型",
           },
           voiceNode: {
@@ -270,7 +270,7 @@ export default {
             and: "与",
             noSupportMsgType: "暂不支持该消息类型",
             outLink: "[外部转发]",
-            systemNotice: "【系统公告】",
+            systemNotice: "【官方内容介绍】",
             noFileTips: "文件不存在,请重新下载",
             openFileFail: "打开文件失败",
           },
@@ -429,7 +429,7 @@ export default {
           sendMsg:'发消息',
           startVoiceCall:'语音通话',
           personalCenter:'个人中心',
-          recentlyActive:'最近活跃',
+          recentlyActive:'活跃社区',
         },
         announcement: {
           //群公告
@@ -620,7 +620,7 @@ export default {
           messageTooLong: "消息过长，请重新输入！",
           notActive: "未注册",
           outLink: "【外部转发】",
-          systemNotice: "【系统公告】",
+          systemNotice: "【官方内容介绍】",
           sendTips: "您可通过点击此处更换消息发送方式",
           enterSend: "按 Enter 发送",
           ctrlEnterSend: "按 Ctrl + Enter 发送",
@@ -746,9 +746,8 @@ export default {
           tips:'提示',
           cancel: "取消",
           getUserInfoFail:'获取用户信息失败',
-
           personalCenter: "个人中心",
-          recentlyActive: "最近活跃",
+          recentlyActive: "活跃社区",
         },
         groupFileList: {
           //群文件
@@ -857,8 +856,8 @@ export default {
           delete: "删除",
           collect: "收藏",
           collectSuccess: "收藏成功",
-          saveSystemNoticeNotSupport: "暂不支持保存系统公告",
-          collectSystemNoticeNotSupport: "暂不支持收藏系统公告",
+          saveSystemNoticeNotSupport: "暂不支持保存官方内容介绍",
+          collectSystemNoticeNotSupport: "暂不支持收藏官方内容介绍",
         },
         notificationList: {
           added: "已添加",
@@ -1031,7 +1030,7 @@ export default {
           tags: "标签",
           noTag: "无标签",
           personalCenter: "个人中心",
-          recentlyActive:'最近活跃',
+          recentlyActive:'活跃社区',
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -1136,7 +1135,7 @@ export default {
             syncing: "内容同步中",
             openFailed: "打开失败",
             maxSelectCount: "超出最大选中数量99条",
-            systemForward: "官方推送"
+            systemForward: "官方内容介绍"
           },
           collectCard: {
             unknownUser: "未知用户",

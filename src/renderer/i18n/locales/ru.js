@@ -176,7 +176,7 @@ export default {
             audio: "[Видео]",
             article: "[Статья]",
             voiceCall: "[Голосовой звонок]",
-            systemNotice: "[Системное уведомление]",
+            systemNotice: "[Официальное содержание сообщения]",
             noSupportMsgType: "Этот тип сообщения пока не поддерживается",
           },
           voiceNode: {
@@ -250,7 +250,7 @@ export default {
             groupChat: "Групповой чат",
             and: "и",
             outLink: "[Внешняя пересылка]",
-            systemNotice: "[Системное уведомление]",
+            systemNotice: "[Официальное содержание сообщения]",
           },
           chatItemImage: {
             //图片消息
@@ -270,7 +270,7 @@ export default {
             and: "и",
             noSupportMsgType: "Этот тип сообщения пока не поддерживается",
             outLink: "[Внешняя пересылка]",
-            systemNotice: "【Системное уведомление】",
+            systemNotice: "【Официальное содержание сообщения】",
             noFileTips: "Файл не существует, пожалуйста, загрузите заново",
             openFileFail: "не удалось открыть файл",
           },
@@ -429,7 +429,7 @@ export default {
           sendMsg:'чат',
           startVoiceCall:'вызов',
           personalCenter:'момент',
-          recentlyActive:'Последняя',
+          recentlyActive:'сообщество',
         },
         addFriendReqDialog: {
           addFriendTittle: "Отправить заявку в друзья",
@@ -628,7 +628,7 @@ export default {
           messageTooLong: 'Сообщение слишком длинное, пожалуйста, введите заново!',
           notActive: 'Не зарегистрирован',
           outLink: '【Внешняя пересылка】',
-          systemNotice: '【Системное уведомление】',
+          systemNotice: '【Официальное содержание сообщения】',
           sendTips: 'Вы можете изменить способ отправки сообщений, нажав здесь',
           enterSend: 'Нажмите Enter для отправки',
           ctrlEnterSend: 'Нажмите Ctrl + Enter для отправки',
@@ -755,7 +755,7 @@ export default {
           cancel: "Отмена",
           getUserInfoFail:'Не удалось получить информацию о пользователе',
           personalCenter: "Персональный центр",
-          recentActive: "Последняя активность",
+          recentlyActive: "сообщество",
         },
         groupFileList: {
           //群文件
@@ -864,8 +864,8 @@ export default {
           delete: "Удалить",
           collect: "Избранное",
           collectSuccess: "Добавлено в избранное",
-          saveSystemNoticeNotSupport: "Сохранение системных уведомлений пока не поддерживается",
-          collectSystemNoticeNotSupport: "Добавление системных уведомлений в избранное пока не поддерживается",
+          saveSystemNoticeNotSupport: "Сохранение официального содержания сообщения пока не поддерживается",
+          collectSystemNoticeNotSupport: "Добавление официального содержания сообщения в избранное пока не поддерживается",
         },
         notificationList: {
           added: "Добавлено",
@@ -1038,8 +1038,7 @@ export default {
           tags: "Теги",
           noTag: "Без тегов",
           personalCenter: "момент",
-          recentlyActive: "Последняя",
-         
+          recentlyActive: "сообщество",
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -1166,7 +1165,7 @@ export default {
             syncing: "Содержимое синхронизируется",
             openFailed: "Не удалось открыть",
             maxSelectCount: "Превышено максимальное количество 99 элементов",
-            systemForward: "Официальное"
+            systemForward: "Официальное описание содержания"
           },
           collectCard: {
             unknownUser: "Неизвестный пользователь",
@@ -1421,6 +1420,7 @@ export default {
             adminModule: "Модуль администратора",
             adminModuleError: "Ошибка открытия модуля администратора",
             authRequired: "Требуется авторизация",
+            banedTitle:'Обнаружено, что аккаунт заблокирован',
             banedMsgPart1:'Обнаружено, что аккаунт был временно заблокирован,',
             banedMsgPart2:'за подозрением в мошенничестве,',
             banedMsgPart3:'и был запрещен на вход. При наличии сомнений, пожалуйста,',
