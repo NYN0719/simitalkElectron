@@ -30,14 +30,23 @@
     "dev:global": "electron-vite dev --mode globalDev",
     "build:dev:global": "electron-vite build --mode globalDev",
     "build:global": "electron-vite build --mode globalProduction",
+    "build:test:global": "electron-vite build --mode globalTest",
+
     "build:win:dev:global": "npm run build:dev:global && electron-builder --win -c electron-builder-global.dev.yml",
     "build:mac:dev:global": "npm run build:dev:global && electron-builder --mac -c electron-builder-global.dev.yml",
     "build:linux:dev:global": "npm run build:dev:global && electron-builder --linux -c electron-builder-global.dev.yml",
+    "build:mac:dev:global:noSign": "npm run build:dev:global && electron-builder --mac -c electron-builder-global.dev.noSign.yml",
+
+    "build:win:test:global": "npm run build:test:global && electron-builder --win -c electron-builder-global.dev.yml",
+    "build:mac:test:global": "npm run build:test:global && electron-builder --mac -c electron-builder-global.dev.yml",
+    "build:linux:test:global": "npm run build:test:global && electron-builder --linux -c electron-builder-global.dev.yml",
+    "build:mac:test:global:noSign": "npm run build:test:global && electron-builder --mac -c electron-builder-global.dev.noSign.yml",
+
     "build:mac:global": "npm run build:global && electron-builder --mac -c electron-builder-global.yml",
     "build:mac:global:noSign": "npm run build:global && electron-builder --mac -c electron-builder-global.noSign.yml",
     "build:win:global": "npm run build:global && electron-builder --win -c electron-builder-global.yml",
     "build:linux:global": "npm run build:global && electron-builder --linux -c electron-builder-global.yml",
-    "build:mac:dev:global:noSign": "npm run build:dev:global && electron-builder --mac -c electron-builder-global.dev.noSign.yml",
+
     "i18n:check:equal:report": "node scripts/i18n-checker.js --output i18n-equal-report.json",
     "i18n:check:missing": "node scripts/i18n-missing-checker.js --output i18n-missing-report.json"
   },
