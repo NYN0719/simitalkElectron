@@ -453,7 +453,7 @@
             </div>
             <div class="dialog-footer">
               <el-button @click="cancle" :loading="loading" class="cancel-btn">{{ getI18nPath("cancel") }}</el-button>
-              <el-button type="primary" @click="submit" :loading="loading" :disabled="selectList.length == 0 && communitySelectedList.length == 0">{{
+              <el-button type="primary" @click="submit" :loading="loading" :disabled="selectList.length == 0 && communitySelectedList.length == 0 && !chatEnabled && !communityEnabled">{{
                 getI18nPath("confirm") }}</el-button>
             </div>
           </div>
@@ -526,6 +526,17 @@ const communityEnabled = ref(true);
 const currentTab = ref('recent');
 const chatSelectedList = ref([]);
 const communitySelectedList = ref([]);
+// 社区选中状态映射，驱动左侧列表 checkBox 同步
+const selectedCommunityMap = computed(() => {
+  const map = new Map();
+  communitySelectedList.value.forEach(item => {
+    const key = item.id || item.communityId;
+    if (key) {
+      map.set(key, true);
+    }
+  });
+  return map;
+});
 const logoLoadFailedMap = ref({});
 const mergedForwardMsg = ref(null);
 const sessionList = ref([]);
@@ -536,60 +547,72 @@ const myJoinedCommunities = ref([]);   // 我加入的社区 (type: 2)
 
 // 合并社区列表数据（用于显示）
 const communityList = computed(() => {
+  const map = selectedCommunityMap.value;
   const allCommunities = [
     ...(myCreatedCommunities.value || []),
     ...(myJoinedCommunities.value || [])
   ];
   
   // 为每个社区添加必要的属性以适配现有的选择逻辑
-  return allCommunities.map(community => ({
-    ...community,
-    // 确保有唯一标识
-    uniqueKey: community.id || community.communityId || `community-${Math.random()}`,
-    // 映射社区属性到用户属性以复用现有逻辑
-    userId: null, // 社区不是用户
-    id: community.id || community.communityId,
-    groupName: community.name || community.communityName,
-    groupHeadUrl: community.headUrl || community.avatar || community.icon || community.coverImage,
-    markName: community.name || community.communityName,
-    userNick: null,
-    checkBox: false,
-    // 社区类型标识
-    isCommunity: true
-  }));
+  return allCommunities.map(community => {
+    const id = community.id || community.communityId;
+    return {
+      ...community,
+      // 确保有唯一标识
+      uniqueKey: id || `community-${Math.random()}`,
+      // 映射社区属性到用户属性以复用现有逻辑
+      userId: null, // 社区不是用户
+      id,
+      groupName: community.name || community.communityName,
+      groupHeadUrl: community.headUrl || community.avatar || community.icon || community.coverImage,
+      markName: community.name || community.communityName,
+      userNick: null,
+      checkBox: map.has(id) || community.checkBox,
+      // 社区类型标识
+      isCommunity: true
+    };
+  });
 });
 
 // 分别处理创建的和加入的社区数据
 const createdCommunitiesList = computed(() => {
-  return (myCreatedCommunities.value || []).map(community => ({
-    ...community,
-    uniqueKey: community.id || community.communityId || `created-${Math.random()}`,
-    userId: null,
-    id: community.id || community.communityId,
-    groupName: community.name || community.communityName,
-    groupHeadUrl: community.headUrl || community.avatar || community.icon || community.coverImage,
-    markName: community.name || community.communityName,
-    userNick: null,
-    checkBox: false,
-    isCommunity: true,
-    communityType: 'created' // 标识为创建的社区
-  }));
+  const map = selectedCommunityMap.value;
+  return (myCreatedCommunities.value || []).map(community => {
+    const id = community.id || community.communityId;
+    return {
+      ...community,
+      uniqueKey: id || `created-${Math.random()}`,
+      userId: null,
+      id,
+      groupName: community.name || community.communityName,
+      groupHeadUrl: community.headUrl || community.avatar || community.icon || community.coverImage,
+      markName: community.name || community.communityName,
+      userNick: null,
+      checkBox: map.has(id) || community.checkBox,
+      isCommunity: true,
+      communityType: 'created' // 标识为创建的社区
+    };
+  });
 });
 
 const joinedCommunitiesList = computed(() => {
-  return (myJoinedCommunities.value || []).map(community => ({
-    ...community,
-    uniqueKey: community.id || community.communityId || `joined-${Math.random()}`,
-    userId: null,
-    id: community.id || community.communityId,
-    groupName: community.name || community.communityName,
-    groupHeadUrl: community.headUrl || community.avatar || community.icon || community.coverImage,
-    markName: community.name || community.communityName,
-    userNick: null,
-    checkBox: false,
-    isCommunity: true,
-    communityType: 'joined' // 标识为加入的社区
-  }));
+  const map = selectedCommunityMap.value;
+  return (myJoinedCommunities.value || []).map(community => {
+    const id = community.id || community.communityId;
+    return {
+      ...community,
+      uniqueKey: id || `joined-${Math.random()}`,
+      userId: null,
+      id,
+      groupName: community.name || community.communityName,
+      groupHeadUrl: community.headUrl || community.avatar || community.icon || community.coverImage,
+      markName: community.name || community.communityName,
+      userNick: null,
+      checkBox: map.has(id) || community.checkBox,
+      isCommunity: true,
+      communityType: 'joined' // 标识为加入的社区
+    };
+  });
 });
 
 // Props 定义 - 使用从 URL 获取的数据
@@ -969,6 +992,13 @@ const getChatList = () => {
 
 // 获取社区选中列表
 const getCommunityList = () => {
+  console.log('[forwardWindow] getCommunityList rendering', communitySelectedList.value.map(item => ({
+    id: item.id,
+    name: item.name,
+    markName: item.markName,
+    groupName: item.groupName,
+    communityName: item.communityName
+  })));
   return communitySelectedList.value;
 };
 
@@ -979,21 +1009,92 @@ const backToRecentChat = () => {
 
 // 点击整行切换选中状态
 function toggleItemCheck(item, index) {
+  console.log('[forwardWindow] toggleItemCheck', {
+    currentTab: currentTab.value,
+    itemId: item.id || item.userId,
+    communityType: item.communityType,
+    beforeCheck: item.checkBox
+  });
+  // 为社区直接更新源数据，避免计算属性重建导致状态丢失
+  if (currentTab.value === 'community' && item.isCommunity) {
+    const targetList = item.communityType === 'created' ? myCreatedCommunities.value : myJoinedCommunities.value;
+    const idx = targetList.findIndex(c => (c.id || c.communityId) === item.id);
+    if (idx !== -1) {
+      const target = targetList[idx];
+      const next = !target.checkBox;
+      target.checkBox = next;
+      checkChange(target, idx);
+      return;
+    }
+  }
+  // 其他情况按原逻辑
   item.checkBox = !item.checkBox;
   checkChange(item, index);
 }
 
 // 点击复选框
 function checkChange(val, i) {
+  console.log('[forwardWindow] checkChange', {
+    currentTab: currentTab.value,
+    checkBox: val.checkBox,
+    id: val.id || val.userId,
+    communityType: val.communityType,
+    selectListLen: selectList.value.length,
+    chatSelectedLen: chatSelectedList.value.length,
+    communitySelectedLen: communitySelectedList.value.length
+  });
   if (val.checkBox) {
     // 根据当前标签添加到对应的列表
     if (currentTab.value === 'recent') {
-      chatSelectedList.value.push(val);
+      if (!chatSelectedList.value.some(ele => ele.userId === val.userId)) {
+        chatSelectedList.value.push(val);
+      }
     } else if (currentTab.value === 'community') {
-      communitySelectedList.value.push(val);
+      const isCreated = myCreatedCommunities.value.some(c => (c.id || c.communityId) === (val.id || val.communityId));
+      const sourceCommunity = (isCreated ? myCreatedCommunities.value : myJoinedCommunities.value)
+        .find(c => (c.id || c.communityId) === (val.id || val.communityId)) || {};
+      const mergedCommunity = {
+        ...sourceCommunity,
+        ...val,
+        isCommunity: true,
+        communityType: val.communityType || (isCreated ? 'created' : 'joined'),
+        id: val.id || val.communityId,
+        markName: val.name || val.markName || val.groupName || val.communityName || sourceCommunity.name || sourceCommunity.markName || sourceCommunity.groupName || sourceCommunity.communityName,
+        groupName: val.name || val.groupName || sourceCommunity.groupName || val.communityName || sourceCommunity.communityName,
+        checkBox: true
+      };
+      if (!communitySelectedList.value.some(ele => (ele.id || ele.communityId) === mergedCommunity.id)) {
+        console.log('[forwardWindow] pushing to communitySelectedList', mergedCommunity);
+        communitySelectedList.value.push(mergedCommunity);
+      }
+      // 保持 val 引用也拥有完整名称，防止模板取名为空
+      val.markName = mergedCommunity.markName;
+      val.groupName = mergedCommunity.groupName;
+      val.isCommunity = true;
+      val.communityType = mergedCommunity.communityType;
+      val.id = mergedCommunity.id;
     }
     // 保持原有的 selectList 逻辑用于提交
-    selectList.value.push(val);
+    const merged = val.isCommunity || currentTab.value === 'community'
+      ? {
+          ...val,
+          isCommunity: true,
+          communityType: val.communityType || (myCreatedCommunities.value.some(c => (c.id || c.communityId) === (val.id || val.communityId)) ? 'created' : 'joined'),
+          id: val.id || val.communityId,
+          markName: val.name || val.markName || val.groupName || val.communityName,
+          groupName: val.name || val.groupName || val.communityName,
+          checkBox: true
+        }
+      : val;
+    if (!selectList.value.some(ele => (ele.id || ele.communityId || ele.userId) === (merged.id || merged.communityId || merged.userId))) {
+      console.log('[forwardWindow] pushing to selectList', merged);
+      selectList.value.push(merged);
+    }
+    console.log('[forwardWindow] after add selectList first/last', {
+      first: selectList.value[0]?.markName || selectList.value[0]?.groupName || selectList.value[0]?.name,
+      last: selectList.value[selectList.value.length-1]?.markName || selectList.value[selectList.value.length-1]?.groupName || selectList.value[selectList.value.length-1]?.name,
+      len: selectList.value.length
+    });
   } else {
     // 从所有列表中移除
     chatSelectedList.value = chatSelectedList.value.filter((ele) => {
@@ -1036,28 +1137,42 @@ function checkChange(val, i) {
 
 // 点击删除左侧取消选中并且右边删除
 function deleSelectFriend(data, i) {
-  // 提取 friendList 的数据
-  const friends = friendList.value;
-  // 遍历每个 friendList 项
-  friends.forEach((ele) => {
-    // 查找匹配的用户
-    const matchedFriend = ele.data.find((res) => {
-      if (!data.checkBox) {
-        return false;
-      }
-      if (data.userId) {
-        return data.userId == res.userId;
-      } else if (data.id) {
-        return data.id == res.id;
-      } else {
-        return false;
+  console.log('[forwardWindow] deleSelectFriend', {
+    id: data.id || data.userId,
+    isCommunity: data.isCommunity,
+    communityType: data.communityType,
+    index: i,
+    selectListLen: selectList.value.length
+  });
+  const isCommunity = data.isCommunity || (!data.userId && data.id);
+  if (isCommunity) {
+    const type = data.communityType || (myCreatedCommunities.value.some(c => (c.id || c.communityId) === data.id) ? 'created' : 'joined');
+    const targetList = type === 'created' ? myCreatedCommunities.value : myJoinedCommunities.value;
+    const idx = targetList.findIndex(c => (c.id || c.communityId) === data.id);
+    if (idx !== -1) {
+      targetList[idx].checkBox = false;
+    }
+  } else {
+    // 提取 friendList 的数据
+    const friends = friendList.value;
+    friends.forEach((ele) => {
+      const matchedFriend = ele.data.find((res) => {
+        if (!data.checkBox) {
+          return false;
+        }
+        if (data.userId) {
+          return data.userId == res.userId;
+        } else if (data.id) {
+          return data.id == res.id;
+        } else {
+          return false;
+        }
+      });
+      if (matchedFriend) {
+        matchedFriend.checkBox = false; // 取消选中
       }
     });
-    // 如果找到了匹配的用户
-    if (matchedFriend) {
-      matchedFriend.checkBox = false; // 取消选中
-    }
-  });
+  }
   
   // 从聊天和社区列表中移除
   chatSelectedList.value = chatSelectedList.value.filter((ele) => {
@@ -1078,8 +1193,15 @@ function deleSelectFriend(data, i) {
     return true;
   });
   
-  // 更新 selectList，移除对应的项
-  selectList.value = selectList.value.filter((_, index) => index !== i);
+  // 更新 selectList，根据实际的数据ID来移除对应的项
+  selectList.value = selectList.value.filter((ele) => {
+    if (data.userId) {
+      return data.userId !== ele.userId;
+    } else if (data.id) {
+      return data.id !== ele.id;
+    }
+    return true;
+  });
   nextTick(() => {
     if (selectedListRef.value) {
       selectedListRef.value.scrollTop = selectedListRef.value.scrollHeight;
@@ -3101,6 +3223,14 @@ const handleForwardComplete = () => {
 .community-container {
   height: 100%;
   overflow-y: auto;
+  
+  /* 隐藏滚动条 */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 10+ */
+}
+
+.community-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
 }
 
 .community-section {
