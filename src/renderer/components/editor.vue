@@ -2275,7 +2275,7 @@ function startVoiceCall(){
       right: 0;
       top: -8px;
       height: 18px;
-      z-index: 1000;
+      z-index: 10;
     }
   }
   .tool {

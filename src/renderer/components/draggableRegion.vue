@@ -441,7 +441,7 @@ onBeforeUnmount(() => {
   position: relative;
   flex-shrink: 0;
   app-region: drag;
-  z-index: 10;
+  z-index: 50;
   .draggable-region {
     width: 100%;
     height: 50%;

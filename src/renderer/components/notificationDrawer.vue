@@ -622,7 +622,7 @@ const markAllAsRead = async () => {
   background: transparent;
   pointer-events: auto;
   -webkit-app-region: no-drag;
-  z-index: 800;
+  z-index: 20;
 }
 .noticeHeader{
   padding: 20px 20px 0;
