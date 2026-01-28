@@ -20,7 +20,7 @@
                     </el-icon>
                 </template>
             </el-input>
-            <div class="searchResults"  v-if="resultVisible" @mouseenter="handleSearchResultsMouseEnter" @mouseleave="handleSearchResultsMouseLeave">
+            <div class="searchResults"  v-show="resultVisible" @mouseenter="handleSearchResultsMouseEnter" @mouseleave="handleSearchResultsMouseLeave">
                 <template v-if="friendList.length > 0 || groupList.length > 0 || chatHistoryList.length > 0">
                 <dl v-if="friendList.length > 0">
                     <dt>{{ getI18nPath('contact') }}</dt>

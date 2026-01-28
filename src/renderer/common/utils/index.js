@@ -128,7 +128,9 @@ function formDataToJson(formData) {
 }
 
 function formatTimestamp(timestamp) {
-  const date = new Date(timestamp);
+  const ts = Number(timestamp);
+  const normalized = Number.isFinite(ts) && ts > 0 && ts < 1e12 ? ts * 1000 : ts;
+  const date = new Date(normalized);
   const now = new Date();
 
   // Helper functions
@@ -186,7 +188,9 @@ function formatTimestamp(timestamp) {
 }
 
 function chatFormatTimestamp(timestamp) {
-  const date = new Date(timestamp);
+  const ts = Number(timestamp);
+  const normalized = Number.isFinite(ts) && ts > 0 && ts < 1e12 ? ts * 1000 : ts;
+  const date = new Date(normalized);
   const now = new Date();
 
   // Helper functions

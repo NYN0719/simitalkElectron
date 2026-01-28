@@ -99,7 +99,7 @@
                     class="personal-center-preview__item"
                   >
                     <img
-                      :src="img.thumbnailImages"
+                      :src="img"
                       :alt="img.description || ''"
                     />
                   </div>
@@ -429,8 +429,14 @@ const loadPreviewImages = async (userId) => {
       useAsyncData("lastActiveCommunity", { userId, size: 3 }),
     ]);
 
-    previewImagesMap.value = previewRes?.resultCode === "200" ? (previewRes.content?.data || []) : [];
-    lastActiveCommunityList.value = communityRes?.resultCode === "200" ? (communityRes.content?.data || []) : [];
+    if (previewRes?.resultCode == "200") {
+      const rawList = previewRes.content?.data || [];
+      const flatImages = rawList.flatMap((item) => item?.reduceImages || []);
+       previewImagesMap.value = flatImages.slice(0, 3);
+    }
+    if (communityRes?.resultCode == "200") {
+      lastActiveCommunityList.value = communityRes.content?.data || [];
+    }
   } catch (error) {
     console.error("loadPreviewImages failed", error);
     previewImagesMap.value = [];

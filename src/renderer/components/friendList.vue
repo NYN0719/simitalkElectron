@@ -1046,11 +1046,14 @@ const getCommunityImg = async (userId) => {
         size: 3,
       }),
     ]);
-
-    previewImageList.value =
-      previewRes?.resultCode == 200 ? previewRes.content?.data || [] : [];
-    lastActiveCommunityList.value =
-      communityRes?.resultCode == 200 ? communityRes.content?.data || [] : [];
+    if (previewRes?.resultCode == "200") {
+      const rawList = previewRes.content?.data || [];
+      const flatImages = rawList.flatMap((item) => item?.reduceImages || []);
+      previewImageList.value = flatImages.slice(0, 3);
+    }
+    if (communityRes?.resultCode == 200) {
+      lastActiveCommunityList.value = communityRes.content?.data || [];
+    }
   } catch (error) {
     console.error("getCommunityImg failed:", error);
     previewImageList.value = [];
@@ -1412,7 +1415,7 @@ onActivated(() => {
                 :key="item.thumbnailImages"
                 class="personal-center__preview-item"
               >
-                <img :src="item.thumbnailImages" :alt="item.description || ''" />
+                <img :src="item" :alt="item.description || ''" />
               </div>
             </div>
             <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
