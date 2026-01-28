@@ -673,13 +673,6 @@ const delSession = async () => {
         deleteSessionHistory(session.value);
         session.value.sessionContent = "";
         setState({}, "selectedfriend");
-        chatStore.setNowSession({});
-        chatStore.setLastSelectedThirdID(null);
-        session.value.ID = "";
-        // 通知主进程清除选中会话
-        ipcRenderer.send("messageToMain", {
-            type: "clear-selected-session",
-        });
         chatStore.clearChatList({ thirdID: session.value.thirdID });
       } else {
         deleteSessionGroud(session.value);
@@ -690,6 +683,13 @@ const delSession = async () => {
       }
       closeChatWindowIfNeeded();
     }
+    chatStore.setNowSession({});
+    chatStore.setLastSelectedThirdID(null);
+    session.value.ID = "";
+    // 通知主进程清除选中会话
+    ipcRenderer.send("messageToMain", {
+        type: "clear-selected-session",
+    });
   } catch (error) {
     console.error("删除会话操作失败:", error);
   }
