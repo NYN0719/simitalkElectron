@@ -1462,6 +1462,7 @@ export default {
             adminModule: "Admin Module",
             adminModuleError: "Failed to open admin module",
             authRequired: "Please login first",
+            banedTitle: "Detect account temporary ban",
             banedMsgPart1: "Detected that the account has been temporarily banned,",
             banedMsgPart2: "suspected of fraud and deception,",
             banedMsgPart3: "has been restricted from logging in. If you have any questions,",
