@@ -22,6 +22,7 @@ const { ipcRenderer } = window.electron;
 import { getFriendList } from "@/common/utils/init";
 import { createMessage } from '@/common/plugins/globalMessage'
 import { getChatItemContent } from "@/common/utils/index";
+import { getUserInfo } from "@/store";
 
 export const useChatStore = defineStore("SimiTalk", () => {
   const translateMsgMap = ref({});
@@ -836,7 +837,14 @@ export const useChatStore = defineStore("SimiTalk", () => {
     setNavInd(1);
     //当前会话
     if (chartType === 1) {
-      const nowGroup = await window.api.getGroupByGroupId(thirdID)
+      let nowGroup = await window.api.getGroupByGroupId(thirdID)
+      // 如果本地没有群信息，则调用接口获取
+      if(!nowGroup){
+        const userInfoData = await getUserInfo();
+        const reData = { userId: userInfoData.id, groupId: thirdID };
+        const res = await useAsyncData("simpleGroupInfo", reData)
+        nowGroup = res?.content?.groupInfo
+      }
       setNowGroup(nowGroup);
       sessionItem.sessionName = nowGroup.groupName;
       

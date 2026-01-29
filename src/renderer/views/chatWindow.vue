@@ -104,7 +104,8 @@ const getGroupInfo = async () => {
       const res = await useAsyncData("simpleGroupInfo", reData)
       if (res.resultCode == '200') {
         groupDetail.value = res.content.groupInfo;
-        
+        chatStore.setNowGroup(res.content.groupInfo);
+
         // 设置群组自动翻译开关
         const { setSessionAutoTranslate } = useTranslate();
         setSessionAutoTranslate(
