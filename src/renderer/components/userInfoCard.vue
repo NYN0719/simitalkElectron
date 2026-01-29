@@ -402,7 +402,9 @@ const getlistOfPreviewImages = async () => {
     if (previewRes?.resultCode == "200") {
       const rawList = previewRes.content?.data || [];
       const flatImages = rawList.flatMap((item) => item?.reduceImages || []);
-      nextCard.previewImages = flatImages.slice(0, 3);
+      nextCard.previewImages = flatImages
+        .slice(0, 3)
+        .map((img) => (typeof img === "string" ? img.replace(/^\[/, "") : img));
     }
 
     if (communityRes?.resultCode == "200") {
