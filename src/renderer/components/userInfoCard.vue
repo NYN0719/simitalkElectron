@@ -609,7 +609,7 @@ const activeCommunityColumns = computed(() => {
           <p class="userinfo-title">共同群聊</p>
           <p class="userinfo-value">0个</p>
         </li> -->
-        <li class="userinfo-list-bot personal-center" @click="openPersonManagement" style="cursor: pointer;" v-if="userInfoCardObj.previewImages.length>0">
+        <li class="userinfo-list-bot personal-center" @click="openPersonManagement" style="cursor: pointer;">
           <p class="userinfo-title">{{ getI18nPath("personalCenter") }}</p>
           <div class="personal-center__preview">
             <div v-for="(item, index) in userInfoCardObj.previewImages" :key="`${item}-${index}`" class="personal-center__preview-item">
