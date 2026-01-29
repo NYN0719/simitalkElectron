@@ -900,7 +900,7 @@ function clearMsg() {
 const exitChat = async () => {
   try {
     const result = await showExitGroupConfirm();
-
+    const copyNowSession = { ...nowSession.value };
     if (result.confirmed) {
       moredrawer.value = false;
 
@@ -924,10 +924,17 @@ const exitChat = async () => {
           nowSession.value.ID = "";
           nowSession.value.sessionContent = "";
           setState({}, "selectedfriend");
+          ipcRenderer.send("close-chat-window", {
+            thirdID: copyNowSession.thirdID,
+            thirdType: copyNowSession.thirdType,
+          });
           // TODO: 清理本地文件的逻辑
-        }
+        } 
+        ipcRenderer.send('messageToMain', {
+          type: 'refreshGroupDetail',
+        });
         getGroupList();
-        sessionGG(nowSession.value);
+        // sessionGG(nowSession.value);
       } else {
         createMessage("退出群聊失败");
       }

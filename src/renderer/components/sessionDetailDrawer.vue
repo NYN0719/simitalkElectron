@@ -363,6 +363,9 @@ const exitChat = async () => {
           thirdType: session.value.thirdType 
         });
         closeChatWindowIfNeeded();
+        ipcRenderer.send('messageToMain', {
+          type: 'refreshGroupDetail',
+        })
       } else {
         createMessage("退出群聊失败");
       }
