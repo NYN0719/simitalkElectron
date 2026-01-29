@@ -142,6 +142,7 @@ const getGroupInfo = async () => {
 };
 
 onMounted(async () => {
+  chatStore.userInfo = await getUserInfo();
   ensureSessionList();
   await applySessionFromQuery();
   await getGroupInfo();
