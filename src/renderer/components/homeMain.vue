@@ -1961,10 +1961,12 @@ const openHistory = async () => {
     }
     return;
   }
+  const currentWebContentsId = await ipcRenderer.invoke('get-current-webcontents-id');
 
   ipcRenderer.send("open-history-window",{
     sessionId: nowSession.value.thirdID,
     thirdType: nowSession.value.thirdType,
+    callerWindowId: currentWebContentsId,
   });
 };
 const locateMsg = async (itemOrId) => {

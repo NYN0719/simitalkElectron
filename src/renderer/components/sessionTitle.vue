@@ -611,9 +611,13 @@ const openHistory = async () => {
     return;
   }
 
+  // 获取当前窗口的 webContentsId 作为标识
+  const currentWebContentsId = await ipcRenderer.invoke('get-current-webcontents-id');
+  console.log('[SessionTitle] 打开历史记录，传递调用窗口 ID:', currentWebContentsId);
   ipcRenderer.send("open-history-window", {
     sessionId: props.session.thirdID,
     thirdType: props.session.thirdType,
+    callerWindowId: currentWebContentsId, // 传递调用窗口的 ID
   });
 };
 </script>

@@ -360,6 +360,12 @@ ipcMain.handle('update-state-sync', updateState)
 ipcMain.handle('update-state-sync-no-filter', updateStateNoFilter)
 
 ipcMain.handle('get-state', getState)
+
+// 获取当前窗口的 webContentsId
+ipcMain.handle('get-current-webcontents-id', (event) => {
+  return event.sender.id;
+});
+
 //初始化数据库
 ipcMain.on('initDB', initDB)
 ipcMain.on('closeDB', closeDB)

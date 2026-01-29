@@ -1,4 +1,4 @@
-import { BrowserWindow, ipcMain } from "electron";
+import { BrowserWindow, ipcMain, webContents } from "electron";
 import windowManager from "../utils/windowManager";
 import sessionManager from "../SQLite/sessionManager";
 import { getDatabaseConnection } from "../SQLite/SQLiteUtils";
@@ -10,12 +10,15 @@ const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development";
 
 let sessionId: number | null = null;
 let searchWindow: BrowserWindow | null = null;
+let callerWindowId: number | null = null; // 记录调用历史窗口的窗口 ID
 const pageSize = 20;
 const tableName = "msgTable";
 
 ipcMain.on("open-history-window", (event, arg) => {
 
     sessionId = arg.sessionId;
+    callerWindowId = arg.callerWindowId || null; // 保存调用窗口的 ID
+    
     if (searchWindow) {
         searchWindow.webContents.reload();
         searchWindow.focus();
@@ -57,6 +60,7 @@ ipcMain.on("open-history-window", (event, arg) => {
     window.on('closed', () => {
         sessionId = null;
         searchWindow = null;
+        callerWindowId = null; // 清除调用窗口 ID
     })
     searchWindow = window;
 });
@@ -73,6 +77,36 @@ ipcMain.on('focus-history-window', () => {
     if (searchWindow) {
         searchWindow.show();
         searchWindow.focus();
+    }
+});
+
+// 通知指定窗口（历史窗口对应的调用窗口）
+ipcMain.on("notifyTargetWindow", (e, data) => {
+    if (!data?.method) return;
+    
+    // 获取目标窗口（默认为调用历史窗口的窗口）
+    const targetWebContents = callerWindowId ? webContents.fromId(callerWindowId) : null;
+    
+    if (!targetWebContents || targetWebContents.isDestroyed()) {
+        console.warn("notifyTargetWindow: target window not available, callerWindowId:", callerWindowId);
+        return;
+    }
+
+    // 发送消息到指定窗口
+    targetWebContents.send(data.method, data.data || {});
+
+    // 如果需要聚焦窗口
+    if (data.focus) {
+        const targetWindow = BrowserWindow.fromWebContents(targetWebContents);
+        if (targetWindow) {
+            if (!targetWindow.isVisible()) {
+                targetWindow.show();
+            }
+            if (targetWindow.isMinimized()) {
+                targetWindow.restore();
+            }
+            targetWindow.focus();
+        }
     }
 });
 
