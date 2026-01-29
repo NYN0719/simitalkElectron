@@ -188,9 +188,19 @@ const markRead = async () => {
 const markUnread = async () => {
   if (!detail.value) return;
   const { thirdID } = detail.value;
+  
+  // 开启静默模式，避免触发提示音
+  chatStore.silentUpdateUnread = true;
+  
   updateSessionTable({ thirdID, unreadNum: 1 });
   await updateUserReadTime(0);
   patchSession({ unreadNum: 1 });
+  
+  // 重置静默模式
+  setTimeout(() => {
+    chatStore.silentUpdateUnread = false;
+  }, 100);
+  
   emit('hide');
 };
 

@@ -1,6 +1,6 @@
 // store.js
 import { defineStore } from "pinia";
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import {
   getChat,
   getGroupChat,
@@ -28,6 +28,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const userInfo = ref({});
   const sessionCallIds = ref(new Set());
   const sessionList = ref([]);
+  const silentUpdateUnread = ref(false); // 标志位：静默更新未读数，不播放提示音
   const chatList = ref([]);
   const locateClientMsgId = ref(null); //需要定位的消息ID
   const nowSession = ref({}); //当前选择的会话
@@ -167,8 +168,14 @@ export const useChatStore = defineStore("SimiTalk", () => {
       }
       return acc;
     }, 0);
-    ipcRenderer.send("setUnreadNum", total);
     return total;
+  });
+
+  // 监听未读数变化，只在非静默模式时发送 IPC 消息
+  watch(unreadNumber, (newTotal) => {
+    if (!silentUpdateUnread.value) {
+      ipcRenderer.send("setUnreadNum", newTotal);
+    }
   });
 
 
@@ -1261,6 +1268,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     userInfo,
     sessionCallIds,
     sessionList,
+    silentUpdateUnread,
     chatList,
     locateClientMsgId,
     nowSession,
