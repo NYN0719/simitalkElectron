@@ -1,4 +1,4 @@
-const { ipcMain } = require("electron");
+const { ipcMain, BrowserWindow } = require("electron");
 import windowManager from "../utils/windowManager";
 
 const announcementWindowOptions = {
@@ -81,11 +81,25 @@ ipcMain.on("open-announcement-window", (event, data) => {
   }
 });
 
-// 监听群公告刷新事件，转发给主窗口
+// 监听群公告刷新事件，广播到所有窗口（主窗口和独立聊天窗口）
 ipcMain.on('refresh-group-notice-from-announcement', (event) => {
-  // 获取主窗口并发送刷新消息
-  const mainWindow = windowManager.mainWindow;
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('refresh-group-notice');
-  }
+  // 获取所有窗口并广播刷新消息
+  const allWindows = BrowserWindow.getAllWindows();
+  allWindows.forEach(win => {
+    if (win && !win.isDestroyed()) {
+      win.webContents.send('refresh-group-notice');
+    }
+  });
+});
+
+// 监听置顶消息刷新事件，广播到所有窗口（主窗口和独立聊天窗口）
+ipcMain.on('refresh-pinned-messages', (event, data) => {
+  const { groupId } = data || {};
+  // 获取所有窗口并广播刷新消息
+  const allWindows = BrowserWindow.getAllWindows();
+  allWindows.forEach(win => {
+    if (win && !win.isDestroyed()) {
+      win.webContents.send('refresh-pinned-messages-from-all-windows', { groupId });
+    }
+  });
 });

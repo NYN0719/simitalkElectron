@@ -51,6 +51,7 @@ import eventBus from "../hook/eventBus.js";
 import { createMessage } from "@/common/plugins/globalMessage";
 import { PIN_MESSAGE_CONFIG, isSuccessCode } from "@/constants";
 import { formatPinnedMessageContent } from "@/utils/pinnedMessageFormatter";
+import { broadcastPinnedMessagesRefresh } from "@/utils/pinnedMessageBroadcast";
 import {
   updateSessionobj,
   deleteSessionHistory,
@@ -1650,6 +1651,15 @@ onMounted(async () => {
     // 重新获取群公告数据
     refreshGroupNotice();
   });
+  
+  // 监听置顶消息刷新事件
+  ipcRenderer.on("refresh-pinned-messages-from-all-windows", async (event, data) => {
+    const { groupId } = data || {};
+    // 只刷新当前群组的置顶消息
+    if (groupId && String(nowSession.value.thirdID) === String(groupId) && nowSession.value.thirdType === 1) {
+      await chatStore.refreshPinnedMessages(groupId);
+    }
+  });
 
   // 获取系统信息
   try {
@@ -2071,6 +2081,9 @@ const removePinnedMessage = async (event, item) => {
         nowSession.value.thirdID,
         nowSession.value.thirdType
       );
+      
+      // 广播置顶消息刷新事件到所有窗口
+      await broadcastPinnedMessagesRefresh(nowSession.value.thirdID);
     } else {
       createMessage(getI18nPath('deletPinMsgFail'));
     }

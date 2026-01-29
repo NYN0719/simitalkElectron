@@ -34,6 +34,7 @@ import { FORWARD_MSG_TYPE } from "@/constants";
 import {dayjs} from "element-plus";
 import { isMsgCanSelect } from "@/common/utils";
 import { formatPinnedMessageContent } from "@/utils/pinnedMessageFormatter";
+import { broadcastPinnedMessagesRefresh } from "@/utils/pinnedMessageBroadcast";
 const online = useOnlineStore.getterIsOnline
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
@@ -586,6 +587,9 @@ const confirmPinMessage = async () => {
         nowSession.value.thirdID,
         nowSession.value.thirdType
       );
+      
+      // 广播置顶消息刷新事件到所有窗口
+      await broadcastPinnedMessagesRefresh(nowSession.value.thirdID);
     } else {
       handlePinError(null, res.resultDesc || '置顶失败');
     }
@@ -643,6 +647,9 @@ const confirmUnpinMessage = async () => {
         nowSession.value.thirdID,
         nowSession.value.thirdType
       );
+      
+      // 广播置顶消息刷新事件到所有窗口
+      await broadcastPinnedMessagesRefresh(nowSession.value.thirdID);
       
       // 延迟刷新，给服务端一点时间更新数据
       setTimeout(async () => {

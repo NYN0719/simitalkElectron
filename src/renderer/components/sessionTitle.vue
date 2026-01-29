@@ -176,17 +176,19 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import authBadge from '@/components/authBadge.vue';
 import { useChatStore } from '@/store/pinia';
 import useI18nPath from '@/hook/useI18n';
 import { getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { formatPinnedMessageContent } from "@/utils/pinnedMessageFormatter";
+import { broadcastPinnedMessagesRefresh } from "@/utils/pinnedMessageBroadcast";
 import { ElMessageBox } from "element-plus";
 import { createMessage } from "@/common/plugins/globalMessage";
 import { isSuccessCode } from "@/constants";
 import { setUserState, getUserState } from "@/store/userStore";
+import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 const { ipcRenderer } = window.electron;
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { getI18nPath:getI18nPathHome } = useI18nPath('message.renderer.components.homeMain');
@@ -405,6 +407,9 @@ const removePinnedMessage = async (event, item) => {
         props.session.thirdID,
         props.session.thirdType
       );
+      
+      // 广播置顶消息刷新事件到所有窗口
+      await broadcastPinnedMessagesRefresh(props.session.thirdID);
     } else {
       createMessage(getI18nPathHome('deletPinMsgFail'));
     }
@@ -490,8 +495,22 @@ const handleBannerClick = () => {
   // 隐藏当前用户的横幅
   chatStore.hideGroupInviteBanner(props.session.thirdID);
   
-  // 打开群管理功能（通过详情抽屉）
-  emit('show-more');
+  // 打开群管理功能
+  showGroupManagement();
+};
+
+// 显示群组管理
+const showGroupManagement = async () => {
+  // 发送打开群管理窗口的请求
+  const data = {
+    groupId: props.session.thirdID,
+    groupName: props.session.sessionName,
+    isGroupMaster: props.groupDetail?.isGroupMaster || false,
+    isDeputyGroupMaster: props.groupDetail?.isDeputyGroupMaster || false,
+  };
+
+  ipcRenderer.send("open-group-management", data);
+  await syncReplaceGroupUsers(props.session.thirdID);
 };
 
 // 监听会话变更，刷新群数据
@@ -511,6 +530,75 @@ watch(
   },
   { immediate: true }
 );
+const getMainPiniaData = (dataPath) => {
+  return new Promise((resolve, reject) => {
+    const requestId = Date.now() + Math.random();
+    ipcRenderer.once(`main-pinia-data-response-${requestId}`, (event, data) => {
+      if (data.error) {
+        reject(new Error(data.error));
+      } else {
+        resolve(data.result);
+      }
+    });
+    ipcRenderer.send("get-main-pinia-data", { dataPath, requestId });
+  });
+};
+watch(()=>props.session.thirdType, async (newType)=>{
+  if(newType === 1){
+    const groupInviteBannersObj = await getMainPiniaData('groupInviteBanners')
+    console.log("从主进程获取群邀请横幅数据:", groupInviteBannersObj);
+    
+    // 获取当前群组的横幅数据
+    const currentGroupId = String(props.session.thirdID);
+    if (groupInviteBannersObj && groupInviteBannersObj[currentGroupId]) {
+      // 将普通对象数据同步到当前渲染进程的 pinia store
+      chatStore.setGroupInviteBanner(groupInviteBannersObj[currentGroupId].data);
+    }
+  }
+},{immediate:true})
+// ========== 生命周期：注册 IPC 监听器 ==========
+onMounted(async() => {
+  // 监听群邀请横幅事件
+  ipcRenderer.on("group-invite-banner", (event, data) => {
+    // 无论是否为当前会话，均更新到全局 banner 状态
+    chatStore.setGroupInviteBanner(data);
+  });
+
+  // 测试监听器：监听所有特殊事件
+  ipcRenderer.on("execute-special-event", (event, data) => {
+    // objectType 为 10 表示群邀请确认事件
+    if (data.objectType === 10) {
+      chatStore.setGroupInviteBanner({
+        groupId: data.groupId,
+        sendUserId: data.sendUserId,
+        userIdList: [],
+        messageId: data.messageId,
+      });
+    }
+  });
+
+  // 监听群公告刷新事件
+  ipcRenderer.on("refresh-group-notice", () => {
+    refreshGroupNotice();
+  });
+  
+  // 监听置顶消息刷新事件
+  ipcRenderer.on("refresh-pinned-messages-from-all-windows", async (event, data) => {
+    const { groupId } = data || {};
+    // 只刷新当前群组的置顶消息
+    if (groupId && String(props.session.thirdID) === String(groupId) && props.session.thirdType === 1) {
+      await chatStore.refreshPinnedMessages(groupId);
+    }
+  });
+});
+
+onUnmounted(() => {
+  // 清理 IPC 监听器
+  ipcRenderer.removeAllListeners("group-invite-banner");
+  ipcRenderer.removeAllListeners("execute-special-event");
+  ipcRenderer.removeAllListeners("refresh-group-notice");
+  ipcRenderer.removeAllListeners("refresh-pinned-messages-from-all-windows");
+});
 
 // 打开聊天历史记录
 const openHistory = async () => {

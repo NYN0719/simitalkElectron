@@ -129,6 +129,7 @@ const getGroupInfo = async () => {
         const isGroupMaster = resUser?.isGroupMaster == 1;
         const isDeputyGroupMaster = resUser?.isDeputyGroupMaster == 1;
         const hasPinPermission = isGroupMaster || isDeputyGroupMaster;
+        Object.assign(groupDetail.value, { isGroupMaster, isDeputyGroupMaster }); 
         chatStore.setHasRevokePermission(hasPinPermission);
       }else{
         groupDetail.value.groupType = false;

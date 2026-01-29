@@ -454,10 +454,18 @@ const callPiniaMethodByPath = (methodPath, ...args) => {
 const handleRequestPiniaData = (event, data) => {
   const { dataPath, requestId, senderId } = data;
   try {
-    const result = getPiniaDataByPath(dataPath);
+    let result = getPiniaDataByPath(dataPath);
+    
+    // 处理特殊数据结构：Map 和 Set
+    if (result instanceof Map) {
+      result = Object.fromEntries(result);
+    } else if (result instanceof Set) {
+      result = Array.from(result);
+    }
+    
     // 通过主进程转发给预览窗口
     ipcRenderer.send("response-pinia-data", {
-      result:JSON.parse(JSON.stringify(result)),
+      result: JSON.parse(JSON.stringify(result)),
       requestId,
       senderId,
     });
