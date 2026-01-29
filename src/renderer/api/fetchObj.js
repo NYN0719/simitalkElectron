@@ -504,6 +504,16 @@ export default {
     url: '/v1/user/isFriend',
     glbUrl: '/v1/user/checkFriend'
   },
+  isSpecial: {
+    method: 'post',
+    url: '/v2/friend/querySpecialFriend',
+    glbUrl: '/v2/friend/querySpecialFriend'
+  },
+  setSpecialFriend:{
+    method: 'post',
+    url: '/v2/friend/setSpecialFriend',
+    glbUrl: '/v2/friend/setSpecialFriend'
+  },
   getLabelList: {
     method: 'get',
     url: '/v1/user/labels',

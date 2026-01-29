@@ -842,6 +842,9 @@ export default {
           remove:'移除',
           pinMsgTips:'置顶了一条消息',
           removePinMsgTips:'移除了一条置顶消息',
+          addSpecial: "设为特别关注",
+          removeSpecial: "取消特别关注",
+          special: "特别关注"
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
@@ -1170,6 +1173,8 @@ export default {
           }
         },
         userMenuDropdown: {
+          addSpecial: "设为特别关注",
+          removeSpecial: "取消特别关注",
           recommendCard: "推荐名片给朋友",
           report: "举报",
           blacklist: "加入黑名单",

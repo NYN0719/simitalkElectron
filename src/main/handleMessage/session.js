@@ -204,6 +204,14 @@ async function notifyRendererSession() {
     if (new Date().getTime() - lastNotifyTime < 100 || oneForwarding) {
       // console.log('0.1秒内不重复通知')
       sessionArr = await SessionManager.getSessionAllFromTable()
+      for (const item of sessionArr) {
+        if (item.thirdType == 0) {
+          const friend = await FriendManager.getFriendByUserId(item.thirdID);
+          if (friend) {
+            item.isSpecial = friend.isSpecial == 1;
+          }
+        }
+      }
       // 以sessionArr构建Map，方便查找
       const sessionMap = new Map(sessionArr.map(item => [item.thirdID, item]))
       const newSessionList = []
@@ -230,6 +238,14 @@ async function notifyRendererSession() {
     } else {
       // console.log('排序')
       sessionArr = await SessionManager.getSessionAllFromTable()
+      for (const item of sessionArr) {
+        if (item.thirdType == 0) {
+          const friend = await FriendManager.getFriendByUserId(item.thirdID);
+          if (friend) {
+            item.isSpecial = friend.isSpecial == 1;
+          }
+        }
+      }
       oldSessionArr = sessionArr
       sessionArr = sessionArr.sort((a, b) => a.thirdID - b.thirdID)
       notifyRenderer('notifyRendererSession', sessionArr)

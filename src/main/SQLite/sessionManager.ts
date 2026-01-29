@@ -244,6 +244,7 @@ class SessionManager {
                 content[i].sessionTime = data.msgTime
                 if (data.callIdList) {
                 content[i].isCallShow = false;
+                content[i].isCallAll = false;
                 if(content[i].unreadNum === null) content[i].unreadNum = 0;
                 if (content[i].unreadNum != 0) {
                     const userInfo = store.get(`state.userInfo`);
@@ -256,6 +257,7 @@ class SessionManager {
                             )
                         ) {
                             content[i].isCallShow = true;
+                            if(callIdList.some((item) => typeof item === 'string' && item.includes("isCallAll"))) content[i].isCallAll = true;
                         }
                     } catch (parseError) {
                         console.error('解析 callIdList 失败:', parseError, 'data.callIdList:', data.callIdList);

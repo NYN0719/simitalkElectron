@@ -850,6 +850,9 @@ export default {
           remove:'Удалить',
           pinMsgTips:'Вы разместили сообщение в верхней части чата',
           removePinMsgTips:'Вы убрали сообщение из верхней части чата',
+          addSpecial: "Добавить в избранное",
+          removeSpecial: "Удалить из избранного",
+          special: "Избранное"
         },
         MultiSelectBar: {
           choseMsgTips: "Пожалуйста, выберите хотя бы одно сообщение",
@@ -1123,6 +1126,8 @@ export default {
           },
         },
         userMenuDropdown: {
+          addSpecial: "Добавить в избранное",
+          removeSpecial: "Удалить из избранного",
           recommendCard: "Рекомендовать карту другу",
           report: "Пожаловаться",
           blacklist: "Добавить в черный список",
