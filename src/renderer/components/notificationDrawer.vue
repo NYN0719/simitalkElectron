@@ -297,6 +297,10 @@ const handleClickNotice = async (item) => {
     createMessage(getI18nPath('articleDeleted'));
     return;
   }
+  if(item.noticeScene === 11){
+    createMessage(getI18nPath('articleDeleted'));
+    return;
+  }
   // 14群聊绑定申请 打开跳转社区管理对应的社区
   if(item.noticeScene===14){
      const result = await ipcRenderer.invoke('open-community-window', {
@@ -310,7 +314,7 @@ const handleClickNotice = async (item) => {
   // 根据 noticeType 和 noticeScene 判断是否需要打开社区窗口
   // noticeType: 2-社区通知，3-互动通知 5-关注通知
   // noticeScene: 5-评论, 6-回评, 7-点赞 (这些需要跳转到帖子详情)
-  const needOpenCommunity = [2,3,5].includes(item.noticeType) && [5, 6, 7,12,13,15,19,20,21].includes(item.noticeScene);
+  const needOpenCommunity = [2,3,5].includes(item.noticeType) && [5, 6, 7,12,13,15,19,21].includes(item.noticeScene);
   
   if (needOpenCommunity) {
     try {

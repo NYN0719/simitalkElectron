@@ -343,6 +343,7 @@ const exitChat = async () => {
           try {
             deleteSessionHistory(session.value);
             deleteSessionGroud(session.value);
+           
           } catch (error) {
             console.error("清理会话数据失败:", error);
           }
@@ -352,6 +353,10 @@ const exitChat = async () => {
           session.value.sessionContent = "";
           setState({}, "selectedfriend");
         }
+        ipcRenderer.send("messageToMain", { 
+          type:"deleteSessionHistory",
+          data:JSON.parse(JSON.stringify(session.value))
+        });
         // 关闭独立窗口
         ipcRenderer.send("close-chat-window", { 
           thirdID: session.value.thirdID, 
@@ -932,7 +937,11 @@ const moredrawerContentInit = async () => {
         moredrawerObj.value = groupInfoCentent;
         moredrawerObj.value.isDeputyGroupMaster =
           currentGroupUserList.find((user) => user.userId === userInfo.id)?.isDeputyGroupMaster == 1;
-        groupDetails.value = false;
+        
+        // groupDetails.value = false;
+        if(moredrawerObj.value.notThisGroup){
+          groupDetails.value = true;
+        }
         showMoreLoading.value = false;
         groupDetail.value = res.content.groupInfo;
         api.downloadAvatar?.(`group-${session.value.thirdID}`, groupInfoCentent?.groupHeadUrl);

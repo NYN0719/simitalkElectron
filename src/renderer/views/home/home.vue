@@ -22,7 +22,10 @@ import { useGlobalAppShortcuts } from "@/composables/useAppShortcuts";
 import forwardSession from "@/components/forwardSession.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
-
+import {
+  deleteSessionHistory,
+  deleteSessionGroud,
+} from "@/common/utils/ipcRendererEvents.js";
 // 通知抽屉
 const showNoticeDrawer = ref(false);
 const hasUnreadNotice = ref(false); // 是否有未读订阅通知
@@ -166,6 +169,17 @@ onMounted(() => {
     } else if (message.messageType === 2) {
       // 消息都已读
       hasUnreadNotice.value = false;
+    }
+  });
+
+  // 监听删除会话历史消息事件
+  ipcRenderer.on('deleteSessionHistory', (event, data) => {
+    console.log('收到删除会话历史消息请求:', data);
+    deleteSessionHistory(data)
+    deleteSessionGroud(data)
+    if(chatStore.nowSession.thirdID === data.thirdID){
+      chatStore.setNowSession({});
+      chatStore.setLastSelectedThirdID(null);
     }
   });
   
