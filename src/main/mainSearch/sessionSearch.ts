@@ -80,6 +80,14 @@ ipcMain.on('focus-history-window', () => {
     }
 });
 
+// 更新历史窗口的调用窗口 ID
+ipcMain.on('update-history-caller-window', (event, arg) => {
+    if (arg.callerWindowId !== undefined) {
+        callerWindowId = arg.callerWindowId;
+        console.log('[sessionSearch] 更新历史窗口调用者 ID:', callerWindowId);
+    }
+});
+
 // 通知指定窗口（历史窗口对应的调用窗口）
 ipcMain.on("notifyTargetWindow", (e, data) => {
     if (!data?.method) return;

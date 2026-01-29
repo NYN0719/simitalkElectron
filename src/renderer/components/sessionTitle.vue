@@ -602,17 +602,23 @@ onUnmounted(() => {
 
 // 打开聊天历史记录
 const openHistory = async () => {
+  // 获取当前窗口的 webContentsId 作为标识
+  const currentWebContentsId = await ipcRenderer.invoke('get-current-webcontents-id');
+  
   // 打开聊天记录；同一会话且窗口已前台时不再刷新
   const status = await ipcRenderer.invoke('history-window-status');
   if (status?.open && status.sessionId === props.session.thirdID) {
+    // 即使是同一会话，也要更新调用窗口 ID
+    ipcRenderer.send('update-history-caller-window', {
+      callerWindowId: currentWebContentsId
+    });
+    
     if (!status.focused) {
       ipcRenderer.send('focus-history-window');
     }
     return;
   }
 
-  // 获取当前窗口的 webContentsId 作为标识
-  const currentWebContentsId = await ipcRenderer.invoke('get-current-webcontents-id');
   console.log('[SessionTitle] 打开历史记录，传递调用窗口 ID:', currentWebContentsId);
   ipcRenderer.send("open-history-window", {
     sessionId: props.session.thirdID,
