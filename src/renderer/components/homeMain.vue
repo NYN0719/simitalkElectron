@@ -1312,7 +1312,7 @@ const isShow = computed(() => {
 const delSession = async () => {
   try {
     const result = await showDeleteSessionConfirm();
-
+    const copyNowSession = JSON.parse(JSON.stringify(nowSession.value));
     if (result.confirmed) {
       if (result.checkboxValue) {
         deleteSessionGroud(nowSession.value); // 删除会话
@@ -1331,6 +1331,10 @@ const delSession = async () => {
         nowSession.value.ID = "";
         setState({}, "selectedfriend");
       }
+      ipcRenderer.send("close-chat-window", {
+        thirdID: copyNowSession.thirdID,
+        thirdType: copyNowSession.thirdType,
+      });
     }
   } catch (error) {
     console.error("删除会话操作失败:", error);
