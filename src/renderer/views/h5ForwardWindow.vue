@@ -1496,9 +1496,31 @@ const submitCommunityForward = async () => {
     }
     
     try {
-      await useAsyncData("forwardPost", requestParams);
+      const result = await useAsyncData("forwardPost", requestParams);
     } catch (error) {
-      createMessage("转发到社区失败");
+      // 处理具体的错误码
+      let errorMessage = "转发到社区失败";
+      
+      if (error?.resultNewCode) {
+        switch (error.resultNewCode) {
+          case "ER504":
+            errorMessage = "被管理员禁言";
+            break;
+          case "ER641":
+            errorMessage = "帖子不存在";
+            break;
+          case "ER505":
+            errorMessage = "操作太频繁，请稍后再试";
+            break;
+          case "ER642":
+            errorMessage = "已经转载过帖子了";
+            break;
+          default:
+            errorMessage = error.resultDesc || "转发到社区失败";
+        }
+      }
+      
+      createMessage(errorMessage);
       return;
     }
 
@@ -1521,8 +1543,10 @@ const submitCommunityForward = async () => {
     
     createMessage(successMessage);
     
-    // 转发成功后关闭窗口
-    cancle();
+    // 转发成功后延迟1秒关闭窗口，让用户看到成功消息
+    setTimeout(() => {
+      cancle();
+    }, 1000);
   } catch (error) {
     createMessage("社区转发失败");
   }
