@@ -36,6 +36,7 @@ class SessionManager {
             sessionPic VARCHAR,
             sessionName VARCHAR,
             isTop INTEGER,
+            isSpecial INTEGER,
             sessionContent VARCHAR,
             sessionTime INTEGER,
             unreadNum INTEGER,
@@ -99,9 +100,9 @@ class SessionManager {
                 try {
                     const stmt = db?.prepare(
                         `INSERT OR REPLACE INTO ${this.tableName} 
-                        ( thirdID, thirdType, sessionPic, sessionName, isTop, sessionContent, sessionTime, unreadNum, show, disturbSetting)
+                        ( thirdID, thirdType, sessionPic, sessionName, isTop, isSpecial, sessionContent, sessionTime, unreadNum, show, disturbSetting)
                         VALUES
-                        ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                        ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
                     );
 
                     for (const session of sessions) {
@@ -111,6 +112,7 @@ class SessionManager {
                             session.sessionPic || null,
                             session.sessionName || null,
                             session.isTop || null,
+                            session.unreadNum == 0 ? 0 : session.isSpecial || null,
                             session.sessionContent || null,
                             session.sessionTime || null,
                             session.unreadNum || 0,
@@ -174,6 +176,9 @@ class SessionManager {
         const fields = Object.keys(data);
         if (fields.length === 0) {
             return Promise.resolve();
+        }
+        if(data.unreadNum && data.unreadNum == 0){
+            data.isSpecial = 0;
         }
 
         const setClause = fields.map(field => `${field} = ?`).join(', ');
