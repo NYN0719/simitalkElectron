@@ -38,6 +38,7 @@ const tempMarkName = ref(''); // 临时存储编辑中的备注名
 const showMenu = ref(false);
 const reportShow = ref(false);
 const menuCooldown = ref(false); // 菜单冷却期标志
+const isSpecial = ref(false);
 
 // 计算字符长度，中文算2个字符，其他算1个
 const calculateCharLength = (str) => {
@@ -420,9 +421,24 @@ watch(
   (userId) => {
     if (userInfoCardObj.value.show && userId) {
       getlistOfPreviewImages();
+      getIsSpecial();
     }
   }
 );
+
+const getIsSpecial = async () => {
+  const userId = userInfoCardObj.value.userInfo?.userId;
+  if (!userId) return;
+
+  try {
+    const res = await useAsyncData("isSpecial", { friendId:userId });
+    if (res?.resultCode == "200") {
+      isSpecial.value = res.content?.isSpecial;
+    }
+  } catch (error) {
+    console.error("Failed to load preview or community data", error);
+  }
+}
 
 /**
  * 打开指定社区的新窗口
@@ -469,6 +485,7 @@ const activeCommunityColumns = computed(() => {
           @update:reportShow="reportShow = $event"
         />
       </div>
+      <img class="specialStar" v-if="isSpecial" src="@/assets/images/star.png" :style="{width: '15px', height: '15px'}">
       <ul class="userinfo-list" :class="{ 'is-me': userInfoCardObj.userInfo.isMe }">
         <div class="userinfo-list-top">
           <li>
@@ -756,7 +773,7 @@ const activeCommunityColumns = computed(() => {
     position: absolute;
     z-index: 9999;
 
-    .userinfo-menu-btn {
+    .userinfo-menu-btn,.specialStar{
       position: absolute;
       top: 20px;
       right: 12px;
@@ -777,6 +794,10 @@ const activeCommunityColumns = computed(() => {
         font-size: 16px;
         color: #666;
       }
+    }
+    .specialStar{
+      top: 40px;
+      right: 15px;
     }
     .userinfo-list {
       width: 100%;

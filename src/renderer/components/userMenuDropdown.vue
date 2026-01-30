@@ -350,7 +350,7 @@ const toggleSpecial = async () => {
     friendId: props.userInfo.userId,
     isSpecial: isSpecial.value?0:1
   });
-  ipcRenderer.send("updateFriendStatus", nowSession.value.thirdID, { isSpecial: !nowSession.value.isSpecial });
+  ipcRenderer.send("updateFriendStatus", props.userInfo.userId, { isSpecial: !isSpecial.value });
   isSpecial.value = !isSpecial.value;
   emit("close");
   emit("hideCard");
