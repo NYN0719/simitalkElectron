@@ -563,7 +563,6 @@ export default {
           cancel: "Cancel",
           confirm: "Confirm",
           search: "Support search by remark、nickname、ID",
-          communtiySearch:'Support search by remark、nickname、ID、community',
           inputMessage: "Please enter your message",
           inviteMessageTooLong: "The message length cannot exceed 200 characters",
         },
@@ -673,6 +672,7 @@ export default {
         forwardSession: {
           //Forward
           search: "Support search by remark、nickname、group name",
+          communtiySearch:'Support search by remark、nickname、ID、community',
           sendUser: "Send to",
           voiceMsg: "Voice message",
           audioMsg: "Video message",

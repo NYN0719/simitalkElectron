@@ -1411,9 +1411,13 @@ const submit = async () => {
     // 分别处理社区转发和聊天转发
     const hasCommunitySelected = communitySelectedList.value.length > 0;
     const hasChatSelected = chatSelectedList.value.length > 0;
+    const hasSwitchEnabled = chatEnabled.value || communityEnabled.value;
     
     // 1. 先处理社区转发
     if (hasCommunitySelected) {
+      await submitCommunityForward();
+    } else if (hasSwitchEnabled) {
+      // 如果没有选中社区但开启了开关，也需要处理转发
       await submitCommunityForward();
     }
     
@@ -1440,16 +1444,12 @@ const submit = async () => {
       selectList.value = originalSelectList;
     }
     
-    // 如果都没有选中任何内容，给出提示
-    if (!hasCommunitySelected && !hasChatSelected) {
+    // 如果都没有选中任何内容且开关都关闭，给出提示
+    if (!hasCommunitySelected && !hasChatSelected && !hasSwitchEnabled) {
       return;
     }
     
   } finally {
-    // 发送完成后短延时恢复自动滚动
-    setTimeout(() => {
-      autoScrollEnabled.value = true;
-    }, 500);
     loading.value = false;
   }
 };
@@ -1476,42 +1476,55 @@ const submitCommunityForward = async () => {
     }
 
     if (!articleId) {
-      ElMessage({
-        type: "warning",
-        message: "文章信息缺失，无法转发到社区",
-      });
+      createMessage("文章信息缺失，无法转发到社区");
       return;
     }
 
-    // 为每个选中的社区调用转发接口
+    // 获取社区ID列表（如果选中了社区）或使用空数组（只转发到广场/个人中心）
     const communityIdList = communitySelectedList.value.map(community => community.id);
     
+    // 构建请求参数
+    const requestParams = {
+      sourceId: articleId,
+      toSquare: chatEnabled.value,    // 使用开关状态
+      toPersonalCenter: communityEnabled.value  // 使用开关状态
+    };
+    
+    // 只有选中了社区才添加 communityIdList 参数
+    if (communityIdList.length > 0) {
+      requestParams.communityIdList = communityIdList;
+    }
+    
     try {
-      await useAsyncData("forwardPost", {
-        sourceId: articleId,
-        communityIdList: communityIdList,
-        toSquare: true,    // 广场开关
-        toPersonalCenter: true  // 个人中心开关
-      });
+      await useAsyncData("forwardPost", requestParams);
     } catch (error) {
-      ElMessage({
-        type: "error",
-        message: "转发到社区失败",
-      });
+      createMessage("转发到社区失败");
+      return;
     }
 
     // 清空社区选中列表
     communitySelectedList.value = [];
     
-    ElMessage({
-      type: "success",
-      message: "社区转发成功",
-    });
+    // 根据转发结果显示不同的成功消息
+    let successMessage = "转发成功";
+    if (communityIdList.length === 0) {
+      if (chatEnabled.value && communityEnabled.value) {
+        successMessage = "已转发到广场和个人中心";
+      } else if (chatEnabled.value) {
+        successMessage = "已转发到广场";
+      } else if (communityEnabled.value) {
+        successMessage = "已转发到个人中心";
+      }
+    } else {
+      successMessage = "社区转发成功";
+    }
+    
+    createMessage(successMessage);
+    
+    // 转发成功后关闭窗口
+    cancle();
   } catch (error) {
-    ElMessage({
-      type: "error",
-      message: "社区转发失败",
-    });
+    createMessage("社区转发失败");
   }
 };
 

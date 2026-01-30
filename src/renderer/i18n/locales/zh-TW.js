@@ -565,7 +565,6 @@ export default {
           cancel: "取消",
           confirm: "確定",
           search: "支持備註、暱稱、ID搜索",
-          communtiySearch:'支持備註、暱稱、ID搜索搜索。',
           inputMessage: "輸入您的留言",
           inviteMessageTooLong: "留言長度不能超過200個字符",
         },
@@ -673,6 +672,7 @@ export default {
         forwardSession: {
           //轉發
           search: "支持備註、暱稱、群名稱搜索",
+          communtiySearch:'支持備註、暱稱、ID搜索搜索。',
           sendUser: "發送給",
           voiceMsg: "語音消息",
           audioMsg: "視頻消息",
