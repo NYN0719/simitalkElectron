@@ -696,9 +696,9 @@ getVersion();
          {{ getI18nPath('download') }}
         </div> -->
         <div class="footerGG" @click="goSimiTalkTop('2')">
-          <img src="@/assets/images/guanggao.png" alt="">
-          <div class="footerGGTitle">SimiTalk</div>
-          <div class="footerDec">{{getI18nPath('privateChatNoDataStorage')}}</div>
+          <img src="@/assets/images/guangao.png" alt="">
+          <!-- <div class="footerGGTitle">SimiTalk</div>
+          <div class="footerDec">{{getI18nPath('privateChatNoDataStorage')}}</div> -->
         </div>
     </el-dialog>
 
@@ -1087,11 +1087,13 @@ input[type="number"] {
 }
 .footerGG{
   max-width: 90%;
+  height: auto;
   margin: 0 auto;
   padding-bottom: 20px;
   // padding-bottom: 30px;
   position: relative;
   cursor: pointer;
+  object-fit: cover;
   img{
     width: 100%; 
     height: 100%;
