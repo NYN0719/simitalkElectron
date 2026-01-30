@@ -746,6 +746,7 @@ export default{
                         accountFrozenContact: '聯繫我們',
                         accountFrozenConfirm: '我知道了',
                         download: 'SimiTalk國際版下載',
+                        privateChatNoDataStorage:'私聊不存儲用戶數據',
                     },
                 },
                 searchWindow:{

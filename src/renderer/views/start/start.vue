@@ -692,8 +692,13 @@ getVersion();
             <span class="contactUs" @click="goSimiTalkTop('1')">{{ getI18nPath('accountFrozenContact') }}</span>
         </div>
       </div>
-      <div class="frozenFooter" @click="goSimiTalkTop('2')">
+       <!-- <div class="frozenFooter" @click="goSimiTalkTop('2')">
          {{ getI18nPath('download') }}
+        </div> -->
+        <div class="footerGG" @click="goSimiTalkTop('2')">
+          <img src="@/assets/images/guanggao.png" alt="">
+          <div class="footerGGTitle">SimiTalk</div>
+          <div class="footerDec">{{getI18nPath('privateChatNoDataStorage')}}</div>
         </div>
     </el-dialog>
 
@@ -1071,7 +1076,6 @@ input[type="number"] {
   cursor: pointer;
 }
 .frozenFooter{
-  width: 50%;
    margin: 0 auto;
   margin-top: 20px;
   text-align: center;
@@ -1080,5 +1084,34 @@ input[type="number"] {
   padding-bottom: 20px;
   font-size: 18px;
  
+}
+.footerGG{
+  max-width: 90%;
+  margin: 0 auto;
+  padding-bottom: 20px;
+  // padding-bottom: 30px;
+  position: relative;
+  cursor: pointer;
+  img{
+    width: 100%; 
+    height: 100%;
+  }
+}
+.footerGGTitle{
+  position: absolute;
+  top: 10px;
+  left: 20px;
+  background: var(--blue, linear-gradient(239deg, #3DF574 -2.57%, #3DD6F5 44.58%, #3D8AF5 91.55%));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 20px;
+}
+.footerDec{
+  position: absolute;
+  top: 40px;
+  left: 20px;
+  color: #000;
+  font-size: 12px;
 }
 </style>

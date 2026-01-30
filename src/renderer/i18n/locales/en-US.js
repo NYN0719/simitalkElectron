@@ -790,6 +790,7 @@ export default {
             accountFrozenContact: "contact us",
             accountFrozenConfirm: "Got it",
             download: "SimiTalk international version download",
+            privateChatNoDataStorage: "Private chat does not store user data",
           },
         },
         

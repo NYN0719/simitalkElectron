@@ -773,6 +773,7 @@ export default {
             accountFrozenContact: '联系我们',
             accountFrozenConfirm: '我知道了',
             download: 'SimiTalk国际版下载',
+            privateChatNoDataStorage:'私聊不存储用户数据'
           },
         },
         searchWindow: {
