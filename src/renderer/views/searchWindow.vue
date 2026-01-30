@@ -199,7 +199,7 @@ function formatTime(item){
 
 function changeSession(){
     if(!selected) return;
-    ipcRenderer.send("notifyMainWindow",{
+    ipcRenderer.send("notifyMainWindowOnly",{
         method: "changeNowSession",
         focus: true,
         data: {
@@ -213,7 +213,7 @@ function changeSession(){
 
 function locate(item){
     if(!selected) return;
-    ipcRenderer.send("notifyMainWindow",{
+    ipcRenderer.send("notifyMainWindowOnly",{
         method: "changeNowSession",
         focus: true,
         data: {

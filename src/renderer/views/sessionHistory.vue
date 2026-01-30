@@ -1025,7 +1025,7 @@ function formatDate(timestamp) {
 }
 
 function locateToChat(item) {
-    ipcRenderer.send("notifyMainWindow", {
+    ipcRenderer.send("notifyTargetWindow", {
         method: "changeNowSession",
         focus: true,
         data: {

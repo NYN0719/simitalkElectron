@@ -352,17 +352,21 @@ const exitChat = async () => {
           session.value.ID = "";
           session.value.sessionContent = "";
           setState({}, "selectedfriend");
+          // 关闭独立窗口
+          ipcRenderer.send("close-chat-window", { 
+            thirdID: session.value.thirdID, 
+            thirdType: session.value.thirdType 
+          });
+          closeChatWindowIfNeeded();
+          ipcRenderer.send("messageToMain", { 
+            type:"deleteSessionHistory",
+            data:JSON.parse(JSON.stringify(session.value))
+          });
         }
-        ipcRenderer.send("messageToMain", { 
-          type:"deleteSessionHistory",
-          data:JSON.parse(JSON.stringify(session.value))
-        });
-        // 关闭独立窗口
-        ipcRenderer.send("close-chat-window", { 
-          thirdID: session.value.thirdID, 
-          thirdType: session.value.thirdType 
-        });
-        closeChatWindowIfNeeded();
+        
+        ipcRenderer.send('messageToMain', {
+          type: 'refreshGroupDetail',
+        })
       } else {
         createMessage("退出群聊失败");
       }
@@ -725,6 +729,11 @@ const deleteGrounp = () => {
     session.value.ID = "";
     createMessage(getI18nPath("deleteSuccess"));
     setState({}, "selectedfriend");
+    closeChatWindowIfNeeded();
+    // 通知主进程清除选中会话
+    ipcRenderer.send("messageToMain", {
+        type: "clear-selected-session",
+    });
   });
 };
 

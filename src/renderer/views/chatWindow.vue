@@ -167,7 +167,9 @@ onMounted(async () => {
   });
   
   // 监听群禁言事件
-  ipcRenderer.on("user-mute", () => {
+  ipcRenderer.on("user-mute", async() => {
+    // 延迟200ms
+    await new Promise((resolve) => setTimeout(resolve, 200));
     getGroupInfo();
   });
   

@@ -900,7 +900,7 @@ function clearMsg() {
 const exitChat = async () => {
   try {
     const result = await showExitGroupConfirm();
-
+    const copyNowSession = { ...nowSession.value };
     if (result.confirmed) {
       moredrawer.value = false;
 
@@ -924,10 +924,17 @@ const exitChat = async () => {
           nowSession.value.ID = "";
           nowSession.value.sessionContent = "";
           setState({}, "selectedfriend");
+          ipcRenderer.send("close-chat-window", {
+            thirdID: copyNowSession.thirdID,
+            thirdType: copyNowSession.thirdType,
+          });
           // TODO: 清理本地文件的逻辑
-        }
+        } 
+        ipcRenderer.send('messageToMain', {
+          type: 'refreshGroupDetail',
+        });
         getGroupList();
-        sessionGG(nowSession.value);
+        // sessionGG(nowSession.value);
       } else {
         createMessage("退出群聊失败");
       }
@@ -1946,9 +1953,17 @@ const handleAddFriend = () => {
 };
 
 const openHistory = async () => {
+  // 获取当前窗口的 webContentsId 作为标识
+  const currentWebContentsId = await ipcRenderer.invoke('get-current-webcontents-id');
+  
   // 打开聊天记录；同一会话且窗口已前台时不再刷新
   const status = await ipcRenderer.invoke('history-window-status');
   if (status?.open && status.sessionId === nowSession.value.thirdID) {
+    // 即使是同一会话，也要更新调用窗口 ID
+    ipcRenderer.send('update-history-caller-window', {
+      callerWindowId: currentWebContentsId
+    });
+    
     if (!status.focused) {
       ipcRenderer.send('focus-history-window');
     }
@@ -1958,6 +1973,7 @@ const openHistory = async () => {
   ipcRenderer.send("open-history-window",{
     sessionId: nowSession.value.thirdID,
     thirdType: nowSession.value.thirdType,
+    callerWindowId: currentWebContentsId,
   });
 };
 const locateMsg = async (itemOrId) => {
