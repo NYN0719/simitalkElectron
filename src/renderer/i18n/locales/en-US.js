@@ -563,6 +563,7 @@ export default {
           cancel: "Cancel",
           confirm: "Confirm",
           search: "Support search by remark、nickname、ID",
+          communtiySearch:'Support search by remark、nickname、ID、community',
           inputMessage: "Please enter your message",
           inviteMessageTooLong: "The message length cannot exceed 200 characters",
         },

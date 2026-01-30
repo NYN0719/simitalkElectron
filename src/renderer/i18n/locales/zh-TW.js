@@ -565,6 +565,7 @@ export default {
           cancel: "取消",
           confirm: "確定",
           search: "支持備註、暱稱、ID搜索",
+          communtiySearch:'支持備註、暱稱、ID搜索搜索。',
           inputMessage: "輸入您的留言",
           inviteMessageTooLong: "留言長度不能超過200個字符",
         },

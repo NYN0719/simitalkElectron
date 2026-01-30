@@ -14,7 +14,7 @@
       <div class="friendBox forward">
         <div class="content">
           <div class="contentFrientList" v-loading="pageLoading">
-            <el-input ref="searchInputRef" v-model="searkey" :placeholder="getI18nPath('search')" @input="updateSearch">
+            <el-input ref="searchInputRef" v-model="searkey" :placeholder="getI18nPath('communtiySearch')" @input="updateSearch" clearable>
               <template #prefix>
                 <el-icon class="search-icon">
                   <Search />
@@ -108,11 +108,11 @@
               <!-- 社区标签：显示社区列表 -->
               <div v-else-if="currentTab === 'community'" class="community-container">
                 <!-- 我创建的社区 -->
-                <div v-if="createdCommunitiesList.length > 0" class="community-section">
+                <div v-if="filteredCreatedCommunitiesList.length > 0" class="community-section">
                   <div class="community-section-title">
                     <span>我创建的</span>
                   </div>
-                  <RecycleScroller class="scroller" :items="createdCommunitiesList" :item-size="64" key-field="uniqueKey"
+                  <RecycleScroller class="scroller" :items="filteredCreatedCommunitiesList" :item-size="64" key-field="uniqueKey"
                     :buffer="200" :prerender="10" v-slot="{ item, index }">
                     <div class="contentListItem" @click="toggleItemCheck(item, index)">
                       <div class="checkBox">
@@ -130,11 +130,11 @@
                 </div>
 
                 <!-- 我加入的社区 -->
-                <div v-if="joinedCommunitiesList.length > 0" class="community-section">
+                <div v-if="filteredJoinedCommunitiesList.length > 0" class="community-section">
                   <div class="community-section-title">
                     <span>我加入的</span>
                   </div>
-                  <RecycleScroller class="scroller" :items="joinedCommunitiesList" :item-size="64" key-field="uniqueKey"
+                  <RecycleScroller class="scroller" :items="filteredJoinedCommunitiesList" :item-size="64" key-field="uniqueKey"
                     :buffer="200" :prerender="10" v-slot="{ item, index }">
                     <div class="contentListItem" @click="toggleItemCheck(item, index)">
                       <div class="checkBox">
@@ -152,8 +152,8 @@
                 </div>
 
                 <!-- 空状态 -->
-                <div v-if="createdCommunitiesList.length === 0 && joinedCommunitiesList.length === 0" class="empty-communities">
-                  <p>暂无社区</p>
+                <div v-if="filteredCreatedCommunitiesList.length === 0 && filteredJoinedCommunitiesList.length === 0" class="empty-communities">
+                  <p>{{ debouncedSearchKey ? '未找到匹配的社区' : '暂无社区' }}</p>
                 </div>
               </div>
             </div>
@@ -613,6 +613,31 @@ const joinedCommunitiesList = computed(() => {
       communityType: 'joined' // 标识为加入的社区
     };
   });
+});
+
+// 过滤社区列表
+const filteredCreatedCommunitiesList = computed(() => {
+  const searchKeyLower = debouncedSearchKey.value.toLowerCase();
+  if (!searchKeyLower) return createdCommunitiesList.value;
+  
+  return createdCommunitiesList.value.filter(community =>
+    community.name?.toLowerCase().includes(searchKeyLower) ||
+    community.communityName?.toLowerCase().includes(searchKeyLower) ||
+    community.markName?.toLowerCase().includes(searchKeyLower) ||
+    community.groupName?.toLowerCase().includes(searchKeyLower)
+  );
+});
+
+const filteredJoinedCommunitiesList = computed(() => {
+  const searchKeyLower = debouncedSearchKey.value.toLowerCase();
+  if (!searchKeyLower) return joinedCommunitiesList.value;
+  
+  return joinedCommunitiesList.value.filter(community =>
+    community.name?.toLowerCase().includes(searchKeyLower) ||
+    community.communityName?.toLowerCase().includes(searchKeyLower) ||
+    community.markName?.toLowerCase().includes(searchKeyLower) ||
+    community.groupName?.toLowerCase().includes(searchKeyLower)
+  );
 });
 
 // Props 定义 - 使用从 URL 获取的数据
