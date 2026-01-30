@@ -409,6 +409,28 @@ ipcMain.on("notifyMainWindow", (e, data) => {
   }
 })
 
+// 只通知主窗口（不广播给其他窗口）
+ipcMain.on("notifyMainWindowOnly", (e, data) => {
+  if (!data?.method) return;
+  if (!myWindow || myWindow.isDestroyed()) {
+    console.warn("notifyMainWindowOnly: main window not available");
+    return;
+  }
+
+  // 只发送给主窗口
+  myWindow.webContents.send(data.method, data.data || {});
+
+  if (data.focus) {
+    if (!myWindow.isVisible()) {
+      myWindow.show();
+    }
+    if (myWindow.isMinimized()) {
+      myWindow.restore();
+    }
+    myWindow.focus();
+  }
+})
+
 ipcMain.on("mainSearch", (e, text) => mainSearch(text))
 ipcMain.on("showHistorySearchDetail", (e, data) => {
   const searchWindow = getSearchWindow(data);
