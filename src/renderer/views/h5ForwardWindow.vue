@@ -446,10 +446,10 @@
                 </span>
               </div>
               <!-- 留言 -->
-              <div class="messageInput">
+              <!-- <div class="messageInput">
                 <el-input v-model="leaveMessage" :placeholder="getI18nPath('friendMsg')" style="border-radius: 32px">
                 </el-input>
-              </div>
+              </div> -->
             </div>
             <div class="dialog-footer">
               <el-button @click="cancle" :loading="loading" class="cancel-btn">{{ getI18nPath("cancel") }}</el-button>
