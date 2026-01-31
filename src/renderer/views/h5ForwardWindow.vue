@@ -4,11 +4,6 @@
       <div class="toolbar-center">
         <!-- <span class="title">{{ getI18nPath("forwardTo") }}</span> -->
       </div>
-      <!-- <div class="toolbar-right">
-        <div class="close-btn" @click="handleClose">
-          <el-icon><Close /></el-icon>
-        </div>
-      </div> -->
     </div>
     <div class="forward-content">
       <div class="friendBox forward">
@@ -22,41 +17,6 @@
               </template>
             </el-input>
             <div class="recentForward" v-if="recentForwardUsers.length > 0">
-              <!-- <div class="recentForwardTitle">
-                <div class="recentTitle">
-                  {{ getI18nPath('recentForward') }}
-                </div>
-                <div class="recentDelete" @click="toggleRemoveMode">
-                  {{ isRemoveMode ? getI18nPath('recentForwardDone') : getI18nPath('recentForwardDelete') }}
-                </div>
-              </div> -->
-              <!-- <div class="recentForwardContainer">
-                <img v-if="canScrollLeft" :src="recentLeft" alt="left" class="scroll-button scroll-left"
-                  @click="scrollLeft" /> -->
-                <!-- <div class="recentForwardItem" ref="recentForwardRef" @scroll="checkScrollButtons">
-                  <div v-for="user in recentForwardUsers" :key="user.uniqueKey" class="recent-user-item"
-                    @click="handleRecentUserClick(user)">
-                    <div class="recent-user-avatar">
-                      <CommonAvatarImage :url="user.userHeadUrl || user.groupHeadUrl"
-                        :name="user.userId ? `user-${user.userId}` : `group-${user.id}`"
-                        style="width: 100%; height: 100%;object-fit: cover;" /> -->
-                      <!-- 移除模式显示关闭图标，否则显示选中状态图标 -->
-                      <!-- <div class="recent-user-check-icon" @click.stop="handleCheckIconClick(user)">
-                        <img v-if="isRemoveMode" :src="recentClose" alt="remove" width="18px" height="18px" />
-                        <img v-else :src="isRecentUserSelected(user) ? recentForward2 : recentForward1" alt="check" />
-                      </div>
-                    </div>
-                    <el-tooltip :content="user.markName || user.groupName || user.userNick" placement="bottom"
-                      :show-after="500" :disabled="!isNameTooLong(user.markName || user.groupName || user.userNick)"
-                      popper-class="recent-user-tooltip">
-                      <authBadge class="recent-user-name" :nickname="user.markName || user.groupName || user.userNick"
-                        :userId="user.userId" :groupId="user.id" :type="user.userId ? 'user' : 'group'" />
-                    </el-tooltip>
-                  </div>
-                </div> -->
-                <!-- <img v-if="canScrollRight" :src="recentRight" alt="right" class="scroll-button scroll-right"
-                  @click="scrollRight" />
-              </div> -->
               <div class="switch-container">
                 <div class="switch-item">
                   <span class="switch-label">广场</span>
