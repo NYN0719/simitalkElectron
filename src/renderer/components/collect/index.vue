@@ -31,7 +31,14 @@
             <div class="category-name">{{ category.label }}</div>
           </div>
         </div>
+         <!-- 云盘组件 -->
+        <CloudStorageSlider 
+          v-if="source === 'collect'"
+          ref="cloudStorageSliderRef"
+          @menu-click="handleCloudStorageMenu"
+        />
       </div>
+      
       <div class="collect-size" v-if="source == 'collect'">
         <p class="collect-size-progress">
           <el-progress :percentage="usedPercentage" :show-text="false"></el-progress>
@@ -42,9 +49,14 @@
 
     <!-- 右侧内容区域 -->
     <div class="collect-main">
+      <!-- 云盘页面 -->
+      <CloudStorage 
+        v-if="showCloudStorage"
+        :space-type="cloudStorageType"
+      />
       <!-- 搜索结果页面 -->
       <SearchResult 
-        v-if="showSearchResult"
+        v-else-if="showSearchResult"
         ref="searchResultRef"
         :search-keyword="searchKeyword"
         :search-results="collectionList"
@@ -194,6 +206,8 @@ import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem, OldCompa
 import CollectionContextMenu from './CollectionContextMenu.vue'
 import CollectMultiBar from './collectMultiBar.vue'
 import SearchResult from './SearchResult.vue'
+import CloudStorageSlider from '@/components/cloudStorage/slider.vue'
+import CloudStorage from '@/components/cloudStorage/index.vue'
 import all from '@/assets/images/collect/all.png'
 import recent from '@/assets/images/collect/recent.png'
 import link from '@/assets/images/collect/link.png'
@@ -249,6 +263,9 @@ const {
 // 响应式数据
 const searchKeyword = ref('')
 const activeCategory = ref('all')
+const showCloudStorage = ref(false)
+const cloudStorageType = ref('shared') // shared | hidden
+const cloudStorageSliderRef = ref(null)
 
 // 多选相关状态
 const MAX_SELECT_COUNT = 99
@@ -308,6 +325,9 @@ const collectConentRef = ref(null)
 // 切换分类
 const switchCategory = async (type) => {
   activeCategory.value = type
+  showCloudStorage.value = false // 切换分类时隐藏云盘
+  // 清除云盘菜单选中状态
+  cloudStorageSliderRef.value?.setActiveType('')
   // 如果在搜索状态下切换分类，清空搜索
   if (searchKeyword.value && searchKeyword.value.trim() !== '') {
     searchKeyword.value = ''
@@ -524,6 +544,16 @@ const getCollectFiSize = async () => {
   collectMaxFileSize.value = formatBytes(totalSize,1)
   collectFileSum.value = formatBytes(usedSize,1)
   usedPercentage.value = Number((usedSize/totalSize*100).toFixed(1))||0
+}
+
+// 处理云盘菜单点击
+const handleCloudStorageMenu = (type) => {
+  console.log('云盘菜单点击:', type)
+  showCloudStorage.value = true
+  cloudStorageType.value = type
+  // 清空搜索和分类选中状态
+  searchKeyword.value = ''
+  activeCategory.value = ''
 }
 // 组件挂载时获取数据
 onMounted(async() => {
