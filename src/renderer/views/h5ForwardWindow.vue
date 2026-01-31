@@ -72,7 +72,7 @@
                   <span class="chat-tab" :class="{ 'active': currentTab === 'recent' }" @click="currentTab = 'recent'">{{ getI18nPath('recentlyChat') }}</span>
                    <span class="chat-tab" :class="{ 'active': currentTab === 'community' }" @click="currentTab = 'community'">社区</span>
                 </div>
-                <div class="goChat" @click="openAddressBook">{{ getI18nPath('createChat') }}</div>
+                <!-- <div class="goChat" @click="openAddressBook">{{ getI18nPath('createChat') }}</div> -->
               </div>
               <div class="recentChat" v-else>
                 <div class="recentChatList" @click="backToRecentChat"
@@ -1017,13 +1017,6 @@ const getChatList = () => {
 
 // 获取社区选中列表
 const getCommunityList = () => {
-  console.log('[forwardWindow] getCommunityList rendering', communitySelectedList.value.map(item => ({
-    id: item.id,
-    name: item.name,
-    markName: item.markName,
-    groupName: item.groupName,
-    communityName: item.communityName
-  })));
   return communitySelectedList.value;
 };
 
@@ -1034,12 +1027,6 @@ const backToRecentChat = () => {
 
 // 点击整行切换选中状态
 function toggleItemCheck(item, index) {
-  console.log('[forwardWindow] toggleItemCheck', {
-    currentTab: currentTab.value,
-    itemId: item.id || item.userId,
-    communityType: item.communityType,
-    beforeCheck: item.checkBox
-  });
   // 为社区直接更新源数据，避免计算属性重建导致状态丢失
   if (currentTab.value === 'community' && item.isCommunity) {
     const targetList = item.communityType === 'created' ? myCreatedCommunities.value : myJoinedCommunities.value;
@@ -1059,19 +1046,20 @@ function toggleItemCheck(item, index) {
 
 // 点击复选框
 function checkChange(val, i) {
-  console.log('[forwardWindow] checkChange', {
-    currentTab: currentTab.value,
-    checkBox: val.checkBox,
-    id: val.id || val.userId,
-    communityType: val.communityType,
-    selectListLen: selectList.value.length,
-    chatSelectedLen: chatSelectedList.value.length,
-    communitySelectedLen: communitySelectedList.value.length
-  });
   if (val.checkBox) {
     // 根据当前标签添加到对应的列表
     if (currentTab.value === 'recent') {
-      if (!chatSelectedList.value.some(ele => ele.userId === val.userId)) {
+      // 检查是否已存在（支持用户和群组）
+      const isAlreadySelected = chatSelectedList.value.some(ele => {
+        if (val.userId && ele.userId) {
+          return ele.userId === val.userId;
+        } else if (val.id && ele.id) {
+          return ele.id === val.id;
+        }
+        return false;
+      });
+      
+      if (!isAlreadySelected) {
         chatSelectedList.value.push(val);
       }
     } else if (currentTab.value === 'community') {
@@ -1089,7 +1077,6 @@ function checkChange(val, i) {
         checkBox: true
       };
       if (!communitySelectedList.value.some(ele => (ele.id || ele.communityId) === mergedCommunity.id)) {
-        console.log('[forwardWindow] pushing to communitySelectedList', mergedCommunity);
         communitySelectedList.value.push(mergedCommunity);
       }
       // 保持 val 引用也拥有完整名称，防止模板取名为空
@@ -1112,14 +1099,8 @@ function checkChange(val, i) {
         }
       : val;
     if (!selectList.value.some(ele => (ele.id || ele.communityId || ele.userId) === (merged.id || merged.communityId || merged.userId))) {
-      console.log('[forwardWindow] pushing to selectList', merged);
       selectList.value.push(merged);
     }
-    console.log('[forwardWindow] after add selectList first/last', {
-      first: selectList.value[0]?.markName || selectList.value[0]?.groupName || selectList.value[0]?.name,
-      last: selectList.value[selectList.value.length-1]?.markName || selectList.value[selectList.value.length-1]?.groupName || selectList.value[selectList.value.length-1]?.name,
-      len: selectList.value.length
-    });
   } else {
     // 从所有列表中移除
     chatSelectedList.value = chatSelectedList.value.filter((ele) => {
@@ -1162,13 +1143,6 @@ function checkChange(val, i) {
 
 // 点击删除左侧取消选中并且右边删除
 function deleSelectFriend(data, i) {
-  console.log('[forwardWindow] deleSelectFriend', {
-    id: data.id || data.userId,
-    isCommunity: data.isCommunity,
-    communityType: data.communityType,
-    index: i,
-    selectListLen: selectList.value.length
-  });
   const isCommunity = data.isCommunity || (!data.userId && data.id);
   if (isCommunity) {
     const type = data.communityType || (myCreatedCommunities.value.some(c => (c.id || c.communityId) === data.id) ? 'created' : 'joined');
@@ -2218,18 +2192,12 @@ const handleForwardDataUpdate = (event, data) => {
 // 监听对话框显示状态，打开时聚焦搜索框
 watch(
   () => true, // 始终监听，因为现在没有 props.forwardSessionShow
-  async (newValue, oldValue) => {
-    // 对话框打开时，重新加载最近转发用户
-    await loadRecentForwardUsers();
-
-    // 延迟聚焦搜索框
-    setTimeout(() => {
+  () => {
+    nextTick(() => {
       try {
         if (searchInputRef.value) {
-          // Element Plus 输入框需要通过 input 属性访问原生输入框
-          const inputElement =
-            searchInputRef.value.input ||
-            searchInputRef.value.$el?.querySelector("input");
+          searchInputRef.value.focus();
+          const inputElement = searchInputRef.value.$el?.querySelector("input");
           if (inputElement && inputElement.focus) {
             inputElement.focus();
           }
@@ -2248,6 +2216,15 @@ watch(recentForwardUsers, () => {
     setTimeout(checkScrollButtons, 100);
   });
 }, { deep: true });
+
+// 监听 chatSelectedList 变化
+watch(
+  chatSelectedList,
+  (newList) => {
+    // 监听变化
+  },
+  { deep: true }
+);
 
 // 监听选中用户列表变化，更新滚动按钮状态
 watch(selectList, () => {
@@ -2529,7 +2506,6 @@ const handleForwardComplete = () => {
   gap: 0px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 8px 0;
   scroll-behavior: smooth;
 
   /* 完全隐藏滚动条 */
@@ -2794,7 +2770,6 @@ const handleForwardComplete = () => {
   gap: 0px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 8px 0;
   scroll-behavior: smooth;
   flex: 1;
 }
