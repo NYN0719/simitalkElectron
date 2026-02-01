@@ -691,6 +691,26 @@ export default {
           openFileFailed: '打开文件失败',
           articleInfoMissing: '文章信息缺失',
           openArticleFailed: '打开文章失败',
+          square:'广场',
+          center:'个人中心',
+          community:'社区',
+          myCreated:'我创建的',
+          myJoined:'我加入的',
+          noMatch:'未找到匹配的社区',
+          noCommunity:'暂无社区',
+          chat:'聊天',
+          forwardPostFailed:'文章信息缺失，无法转发到社区',
+          forwardPostFailed:'转发到社区失败',
+          noSay:'被管理员禁言',
+          noPost:'帖子不存在',
+          waitTry:'操作太频繁，请稍后再试',
+          forwardPosted:'已经转载过帖子了',
+          forwardToBoth:'已转发到广场和个人中心',
+          forwardToSquare:'已转发到广场',
+          forwardToHome:'已转发到个人中心',
+          forwardToCommunity:'社区转发成功',
+          forwardToCommunityFailed:'社区转发失败'
+
         },
         friendList: {
           //好友列表

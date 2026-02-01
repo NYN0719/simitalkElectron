@@ -19,18 +19,18 @@
             <div class="recentForward" v-if="recentForwardUsers.length > 0">
               <div class="switch-container">
                 <div class="switch-item">
-                  <span class="switch-label">广场</span>
+                  <span class="switch-label">{{ getI18nPath('square') }}</span>
                   <el-switch v-model="chatEnabled" active-color="#3D8AF5" inactive-color="#DCDFE6" />
                 </div>
                 <div class="switch-item">
-                  <span class="switch-label">个人中心</span>
+                  <span class="switch-label">{{ getI18nPath('center') }}</span>
                   <el-switch v-model="communityEnabled" active-color="#3D8AF5" inactive-color="#DCDFE6" />
                 </div>
               </div>
               <div class="recentChat" v-if="displayMode === 'recent'">
                 <div class="recentChatList"> 
                   <span class="chat-tab" :class="{ 'active': currentTab === 'recent' }" @click="currentTab = 'recent'">{{ getI18nPath('recentlyChat') }}</span>
-                   <span class="chat-tab" :class="{ 'active': currentTab === 'community' }" @click="currentTab = 'community'">社区</span>
+                   <span class="chat-tab" :class="{ 'active': currentTab === 'community' }" @click="currentTab = 'community'">{{ getI18nPath('communtiy') }}</span>
                 </div>
                 <!-- <div class="goChat" @click="openAddressBook">{{ getI18nPath('createChat') }}</div> -->
               </div>
@@ -70,7 +70,7 @@
                 <!-- 我创建的社区 -->
                 <div v-if="filteredCreatedCommunitiesList.length > 0" class="community-section">
                   <div class="community-section-title">
-                    <span>我创建的</span>
+                    <span>{{ getI18nPath('myCreated') }}</span>
                   </div>
                   <RecycleScroller class="scroller" :items="filteredCreatedCommunitiesList" :item-size="64" key-field="uniqueKey"
                     :buffer="200" :prerender="10" v-slot="{ item, index }">
@@ -92,7 +92,7 @@
                 <!-- 我加入的社区 -->
                 <div v-if="filteredJoinedCommunitiesList.length > 0" class="community-section">
                   <div class="community-section-title">
-                    <span>我加入的</span>
+                    <span>{{ getI18nPath('myJoined') }}</span>
                   </div>
                   <RecycleScroller class="scroller" :items="filteredJoinedCommunitiesList" :item-size="64" key-field="uniqueKey"
                     :buffer="200" :prerender="10" v-slot="{ item, index }">
@@ -113,7 +113,7 @@
 
                 <!-- 空状态 -->
                 <div v-if="filteredCreatedCommunitiesList.length === 0 && filteredJoinedCommunitiesList.length === 0" class="empty-communities">
-                  <p>{{ debouncedSearchKey ? '未找到匹配的社区' : '暂无社区' }}</p>
+                  <p>{{ debouncedSearchKey ? getI18nPath('noMatch') : getI18nPath('noCommunity') }}</p>
                 </div>
               </div>
             </div>
@@ -138,10 +138,10 @@
             </div>
           </div>
           <div class="selectFriient">
-            <div class="selectTitle">{{ getI18nPath("sendUser") }}<span v-if="chatEnabled"> 广场</span><span v-if="communityEnabled"> 个人中心</span></div>
+            <div class="selectTitle">{{ getI18nPath("sendUser") }} <span v-if="chatEnabled"> {{getI18nPath('square')}} </span><span v-if="communityEnabled"> {{ getI18nPath('center') }}</span></div>
             <div class="recentForwardContainer">
               <div class="recent-chose">
-                <p class="recent-left">聊天</p>
+                <p class="recent-left">{{ getI18nPath('chat') }}</p>
                 <!-- <p class="recent-right">完成</p> -->
               </div>
               <img v-if="canScrollLeftSelected" :src="recentLeft" alt="left" class="scroll-button scroll-left"
@@ -170,7 +170,7 @@
             </div>
             <div class="recentForwardContainer">
               <div class="recent-chose">
-                <p class="recent-left">社区</p>
+                <p class="recent-left">{{ getI18nPath('community') }}</p>
                 <!-- <p class="recent-right">完成</p> -->
               </div>
               <img v-if="canScrollLeftCommunity" :src="recentLeft" alt="left" class="scroll-button scroll-left"
@@ -1410,7 +1410,7 @@ const submitCommunityForward = async () => {
     }
 
     if (!articleId) {
-      createMessage("文章信息缺失，无法转发到社区");
+      createMessage(geti18nPath('forwardPostFailed'));
       return;
     }
 
@@ -1433,24 +1433,24 @@ const submitCommunityForward = async () => {
       const result = await useAsyncData("forwardPost", requestParams);
     } catch (error) {
       // 处理具体的错误码
-      let errorMessage = "转发到社区失败";
+      let errorMessage = geti18nPath('forwardPostFailed');
       
       if (error?.resultNewCode) {
         switch (error.resultNewCode) {
           case "ER504":
-            errorMessage = "被管理员禁言";
+            errorMessage = getI18nPath('noSay')
             break;
           case "ER641":
-            errorMessage = "帖子不存在";
+            errorMessage = getI18nPath('noPost');
             break;
           case "ER505":
-            errorMessage = "操作太频繁，请稍后再试";
+            errorMessage = getI18nPath('waitTry');
             break;
           case "ER642":
-            errorMessage = "已经转载过帖子了";
+            errorMessage = getI18nPath('forwardPosted')
             break;
           default:
-            errorMessage = error.resultDesc || "转发到社区失败";
+            errorMessage = error.resultDesc || geti18nPath('forwardPostFailed');
         }
       }
       
@@ -1462,17 +1462,17 @@ const submitCommunityForward = async () => {
     communitySelectedList.value = [];
     
     // 根据转发结果显示不同的成功消息
-    let successMessage = "转发成功";
+    let successMessage = getI18nPath('forwardSuccess');
     if (communityIdList.length === 0) {
       if (chatEnabled.value && communityEnabled.value) {
-        successMessage = "已转发到广场和个人中心";
+        successMessage = getI18nPath('forwardToBoth');
       } else if (chatEnabled.value) {
-        successMessage = "已转发到广场";
+        successMessage = getI18nPath('forwardToSquare');
       } else if (communityEnabled.value) {
-        successMessage = "已转发到个人中心";
+        successMessage = getI18nPath('forwardToHome');
       }
     } else {
-      successMessage = "社区转发成功";
+      successMessage = getI18nPath('forwardToCommunity');
     }
     
     createMessage(successMessage);
@@ -1482,7 +1482,7 @@ const submitCommunityForward = async () => {
       cancle();
     }, 1000);
   } catch (error) {
-    createMessage("社区转发失败");
+    createMessage(getI18nPath("forwardToCommunityFailed"))
   }
 };
 
@@ -1899,7 +1899,7 @@ const handleArticlePreview = async (item) => {
     if (!articleId && !articleUrl) {
       ElMessage({
         type: "warning",
-        message: getI18nPath("articleInfoMissing") || "文章信息缺失",
+        message: getI18nPath("articleInfoMissing"),
       });
       return;
     }
@@ -1922,7 +1922,7 @@ const handleArticlePreview = async (item) => {
     console.error('打开文章详情失败:', error);
     ElMessage({
       type: "error",
-      message: getI18nPath("openArticleFailed") || "打开文章失败",
+      message: getI18nPath("openArticleFailed"),
     });
   }
 };
