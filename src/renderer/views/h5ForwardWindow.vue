@@ -30,7 +30,7 @@
               <div class="recentChat" v-if="displayMode === 'recent'">
                 <div class="recentChatList"> 
                   <span class="chat-tab" :class="{ 'active': currentTab === 'recent' }" @click="currentTab = 'recent'">{{ getI18nPath('recentlyChat') }}</span>
-                   <span class="chat-tab" :class="{ 'active': currentTab === 'community' }" @click="currentTab = 'community'">{{ getI18nPath('communtiy') }}</span>
+                   <span class="chat-tab" :class="{ 'active': currentTab === 'community' }" @click="currentTab = 'community'">{{ getI18nPath('community') }}</span>
                 </div>
                 <!-- <div class="goChat" @click="openAddressBook">{{ getI18nPath('createChat') }}</div> -->
               </div>
