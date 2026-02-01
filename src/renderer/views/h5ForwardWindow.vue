@@ -1433,7 +1433,7 @@ const submitCommunityForward = async () => {
       const result = await useAsyncData("forwardPost", requestParams);
     } catch (error) {
       // 处理具体的错误码
-      let errorMessage = geti18nPath('forwardPostFailed');
+      let errorMessage = getI18nPath('forwardPostFailed');
       
       if (error?.resultNewCode) {
         switch (error.resultNewCode) {
@@ -1450,7 +1450,7 @@ const submitCommunityForward = async () => {
             errorMessage = getI18nPath('forwardPosted')
             break;
           default:
-            errorMessage = error.resultDesc || geti18nPath('forwardPostFailed');
+            errorMessage = error.resultDesc || geti18nPath('forwardPostFailed2');
         }
       }
       

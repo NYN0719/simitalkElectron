@@ -708,7 +708,7 @@ export default {
           noCommunity:'Нет сообществ',
           chat:'Чат',
           forwardPostFailed:'Информация о статье отсутствует',
-          forwardPostFailed:'Пересылка не удалась',
+          forwardPostFailed2:'Пересылка не удалась',
           noSay:'Заглушен администратором',
           noPost:'Пост не найден',
           waitTry:'Слишком часто, попробуйте позже',

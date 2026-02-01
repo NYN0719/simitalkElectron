@@ -708,7 +708,7 @@ export default {
           noCommunity:'暫無社區',
           chat:'聊天',
           forwardPostFailed:'文章資訊缺失，無法轉發到社區',
-          forwardPostFailed:'轉發到社區失敗',
+          forwardPostFailed2:'轉發到社區失敗',
           noSay:'被管理員禁言',
           noPost:'帖子不存在',
           waitTry:'操作太頻繁，請稍後再試',

@@ -709,7 +709,7 @@ export default {
           noCommunity:'No communities',
           chat:'Chat',
           forwardPostFailed:'Article info missing',
-          forwardPostFailed:'Forward failed',
+          forwardPostFailed2:'Forward failed',
           noSay:'Muted by admin',
           noPost:'Post not found',
           waitTry:'Too frequent, try later',
