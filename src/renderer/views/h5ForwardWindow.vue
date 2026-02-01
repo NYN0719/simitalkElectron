@@ -178,7 +178,7 @@
               <div class="recentForwardItem" ref="communityListRef" @scroll="checkScrollButtonsCommunity">
                 <div v-for="(data, i) in getCommunityList()" :key="i" class="recent-user-item">
                   <div class="recent-user-avatar">
-                    <CommonAvatarImage :url="data.userHeadUrl || data.groupHeadUrl"
+                    <CommonAvatarImage :url="data.isCommunity ? data.headUrl : (data.userHeadUrl || data.groupHeadUrl)"
                       :name="data.userHeadUrl ? `user-${data.userId}` : `group-${data.id}`"
                       style="width: 100%; height: 100%;object-fit: cover;" />
                     <div class="recent-user-check-icon" @click.stop="deleSelectFriend(data, i)">
@@ -527,7 +527,7 @@ const communityList = computed(() => {
       groupHeadUrl: community.headUrl || community.avatar || community.icon || community.coverImage,
       markName: community.name || community.communityName,
       userNick: null,
-      checkBox: map.has(id) || community.checkBox,
+      checkBox: map.has(id),
       // 社区类型标识
       isCommunity: true
     };
@@ -548,7 +548,7 @@ const createdCommunitiesList = computed(() => {
       groupHeadUrl: community.headUrl || community.avatar || community.icon || community.coverImage,
       markName: community.name || community.communityName,
       userNick: null,
-      checkBox: map.has(id) || community.checkBox,
+      checkBox: map.has(id),
       isCommunity: true,
       communityType: 'created' // 标识为创建的社区
     };
@@ -568,7 +568,7 @@ const joinedCommunitiesList = computed(() => {
       groupHeadUrl: community.headUrl || community.avatar || community.icon || community.coverImage,
       markName: community.name || community.communityName,
       userNick: null,
-      checkBox: map.has(id) || community.checkBox,
+      checkBox: map.has(id),
       isCommunity: true,
       communityType: 'joined' // 标识为加入的社区
     };
@@ -739,7 +739,7 @@ const scrollLeftCommunity = () => {
   if (!communityListRef.value) return;
   
   communityListRef.value.scrollTo({
-    left: -200,
+    left: communityListRef.value.scrollLeft - 200,
     behavior: 'smooth'
   });
   setTimeout(checkScrollButtonsCommunity, 300);
@@ -750,7 +750,7 @@ const scrollRightCommunity = () => {
   if (!communityListRef.value) return;
   
   communityListRef.value.scrollTo({
-    left: 200,
+    left: communityListRef.value.scrollLeft + 200,
     behavior: 'smooth'
   });
   setTimeout(checkScrollButtonsCommunity, 300);
@@ -1034,6 +1034,8 @@ function checkChange(val, i) {
         id: val.id || val.communityId,
         markName: val.name || val.markName || val.groupName || val.communityName || sourceCommunity.name || sourceCommunity.markName || sourceCommunity.groupName || sourceCommunity.communityName,
         groupName: val.name || val.groupName || sourceCommunity.groupName || val.communityName || sourceCommunity.communityName,
+        headUrl: val.headUrl || sourceCommunity.headUrl,
+        groupHeadUrl: val.headUrl || sourceCommunity.headUrl, // 社区的 groupHeadUrl 就是 headUrl
         checkBox: true
       };
       if (!communitySelectedList.value.some(ele => (ele.id || ele.communityId) === mergedCommunity.id)) {
@@ -1064,32 +1066,41 @@ function checkChange(val, i) {
   } else {
     // 从所有列表中移除
     chatSelectedList.value = chatSelectedList.value.filter((ele) => {
-      if (val.userId && val.userId == ele.userId) {
-        return false;
-      }
-      if (val.id && val.id == ele.id) {
-        return false;
+      if (val.isCommunity) {
+        // 社区使用 id 匹配
+        return val.id !== ele.id;
+      } else if (val.userId) {
+        // 聊天使用 userId 匹配
+        return val.userId !== ele.userId;
+      } else if (val.id) {
+        return val.id !== ele.id;
       }
       return true;
     });
     
     communitySelectedList.value = communitySelectedList.value.filter((ele) => {
-      if (val.userId && val.userId == ele.userId) {
-        return false;
-      }
-      if (val.id && val.id == ele.id) {
-        return false;
+      if (val.isCommunity) {
+        // 社区使用 id 匹配
+        return val.id !== ele.id;
+      } else if (val.userId) {
+        // 聊天使用 userId 匹配
+        return val.userId !== ele.userId;
+      } else if (val.id) {
+        return val.id !== ele.id;
       }
       return true;
     });
     
     // 使用 filter 替代 forEach + splice，避免索引问题
     selectList.value = selectList.value.filter((ele) => {
-      if (val.userId && val.userId == ele.userId) {
-        return false;
-      }
-      if (val.id && val.id == ele.id) {
-        return false;
+      if (val.isCommunity) {
+        // 社区使用 id 匹配
+        return val.id !== ele.id;
+      } else if (val.userId) {
+        // 聊天使用 userId 匹配
+        return val.userId !== ele.userId;
+      } else if (val.id) {
+        return val.id !== ele.id;
       }
       return true;
     });
@@ -1135,7 +1146,11 @@ function deleSelectFriend(data, i) {
   
   // 从聊天和社区列表中移除
   chatSelectedList.value = chatSelectedList.value.filter((ele) => {
-    if (data.userId) {
+    if (data.isCommunity) {
+      // 社区使用 id 匹配
+      return data.id !== ele.id;
+    } else if (data.userId) {
+      // 聊天使用 userId 匹配
       return data.userId !== ele.userId;
     } else if (data.id) {
       return data.id !== ele.id;
@@ -1144,7 +1159,11 @@ function deleSelectFriend(data, i) {
   });
   
   communitySelectedList.value = communitySelectedList.value.filter((ele) => {
-    if (data.userId) {
+    if (data.isCommunity) {
+      // 社区使用 id 匹配
+      return data.id !== ele.id;
+    } else if (data.userId) {
+      // 聊天使用 userId 匹配
       return data.userId !== ele.userId;
     } else if (data.id) {
       return data.id !== ele.id;
@@ -1154,7 +1173,11 @@ function deleSelectFriend(data, i) {
   
   // 更新 selectList，根据实际的数据ID来移除对应的项
   selectList.value = selectList.value.filter((ele) => {
-    if (data.userId) {
+    if (data.isCommunity) {
+      // 社区使用 id 匹配
+      return data.id !== ele.id;
+    } else if (data.userId) {
+      // 聊天使用 userId 匹配
       return data.userId !== ele.userId;
     } else if (data.id) {
       return data.id !== ele.id;
