@@ -15,6 +15,7 @@ import { ElMessageBox } from "element-plus";
 import { createMessage } from "@/common/plugins/globalMessage";
 const { ipcRenderer } = window.electron;
 import { getGroupList } from "@/common/utils/init";
+import { messageIdGenerator } from "@/common/utils/encrypt";
 
 const { getI18nPath, code2Translate } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
@@ -43,6 +44,18 @@ const handleDisbandGroup = async () => {
       groupId: props.groupId,
     })
     if (res?.resultCode == 200) {
+      const messageId = messageIdGenerator();
+      const clientMessageId = messageIdGenerator();
+      const messageDatetime = `${Math.floor(Date.now() / 1000)}`;
+      await ipcRenderer.invoke("sendMessage", {
+        messageType: 100,
+        groupId: props.groupId,
+        sendUserId: userInfo.id,
+        messageId,
+        clientMessageId,
+        messageDatetime,
+        msgTime: Date.now(),
+      });
       createMessage(getI18nPath('disbandGroupSuccess'))
       ipcRenderer.send("messageToMain", {
         type: "refreshGroupDetail",
