@@ -1536,17 +1536,18 @@ const submitForwardMultiOneByOne = async () => {
   chatStore.setMultiSelect(false);
   createMessage(getI18nPath("forwardSuccess"))
 };
-
+// 转发单个好友或群聊的方法
 const submitForwardOneByOne = async () => {
   if (selectList.value.length === 0) {
     return;
   }
-  
   sendForwardOneByOne(forwardMsgList.value);
   sendLeaveMessage()
-  cancle();
   chatStore.setMultiSelect(false);
   createMessage(getI18nPath("forwardSuccess"))
+  setTimeout(() => {
+    cancle();
+  }, 1000);
 };
 
 const submitForwardMerged = async () => {
