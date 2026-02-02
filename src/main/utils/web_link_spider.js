@@ -1,7 +1,58 @@
 const { Readability } = require('@mozilla/readability');
 const jsdom = require("jsdom");
 const {JSDOM} = jsdom;
-const axios = require('axios');
+const { BrowserWindow } = require('electron');
+
+/**
+ * 使用 Electron BrowserWindow 获取渲染后的 HTML
+ * @param {string} url - 目标URL
+ * @param {number} waitTime - 等待 JS 执行的时间(毫秒)
+ * @returns {Promise<string>} 渲染后的完整 HTML
+ */
+async function fetchRenderedHtml(url, waitTime = 2000) {
+  return new Promise((resolve, reject) => {
+    const win = new BrowserWindow({
+      show: false,
+      webPreferences: {
+        offscreen: true,
+        nodeIntegration: false,
+        contextIsolation: true,
+      }
+    });
+
+    // 设置 User-Agent
+    win.webContents.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36');
+
+    const timeout = setTimeout(() => {
+      win.close();
+      reject(new Error('页面加载超时'));
+    }, 30000); // 30秒超时
+
+    win.webContents.on('did-finish-load', async () => {
+      // 等待额外时间确保 JS 执行完毕
+      setTimeout(async () => {
+        try {
+          const html = await win.webContents.executeJavaScript('document.documentElement.outerHTML');
+          clearTimeout(timeout);
+          win.close();
+          resolve(html);
+        } catch (err) {
+          clearTimeout(timeout);
+          win.close();
+          reject(err);
+        }
+      }, waitTime);
+    });
+
+    win.webContents.on('did-fail-load', (event, errorCode, errorDescription) => {
+      clearTimeout(timeout);
+      win.close();
+      reject(new Error(`页面加载失败: ${errorDescription}`));
+    });
+
+    win.loadURL(url);
+  });
+}
 
 /**
  * 通用文章内容提取函数
@@ -10,13 +61,8 @@ const axios = require('axios');
  */
 export default async function extractArticleContent(url) {
   try {
-    // 1. 获取HTML
-    const { data: html } = await axios.get(url, {
-      headers: {
-        "Cookie": "_ga=GA1.1.1592371441.1741680222; csrftoken=9e4c2fc52c2b8f7e08c071f9c9f9fe56; _S_WIN_WH=1920_911; _S_DPR=1; _S_IPAD=0; ttwid=1%7C_O0DnKzRE02ihzedLu-fSEDtskH2Fc-6GpaFqkUSY9E%7C1747190896%7Ca068e8ee6b9760fad0c86ee557d79d74408e6f3e90cb9004c80fe865b9101ab0; tt_webid=7481211542181447205; local_city_cache=%E5%8C%97%E4%BA%AC; s_v_web_id=verify_mi6vlmk8_jiFde2wB_BqQT_4M1z_BLNp_Vy3P1hxXoN0j; gfkadpd=24,6457; _ga_QEHZPBE5HH=GS2.1.s1764239066$o11$g1$t1764239078$j48$l0$h0; tt_scid=55X0U6cuUaX-c3p8naljPnPfSdHo2OD0--ZPX6.DgQwhkACTJyglmhmiwoAmJ1Af49c6",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
-    }
-    });
+    // 1. 使用 BrowserWindow 获取渲染后的 HTML
+    const html = await fetchRenderedHtml(url);
 
     // 2. 将HTML转换为Readability可解析的DOM
     const dom = new JSDOM(html, {
@@ -24,7 +70,9 @@ export default async function extractArticleContent(url) {
     });
 
     // 3. 使用Readability解析文章
-    const reader = new Readability(dom.window.document);
+    const reader = new Readability(dom.window.document,{
+      keepClasses:true
+    });
     const article = reader.parse();
 
     // 4. 返回结构化的文章数据（如果没有解析到内容，article可能为null）
