@@ -1372,11 +1372,16 @@ const submit = async () => {
     const hasSwitchEnabled = chatEnabled.value || communityEnabled.value;
     
     // 1. 先处理社区转发
+    let communityOk = true;
     if (hasCommunitySelected) {
-      await submitCommunityForward();
+      communityOk = await submitCommunityForward();
     } else if (hasSwitchEnabled) {
       // 如果没有选中社区但开启了开关，也需要处理转发
-      await submitCommunityForward();
+      communityOk = await submitCommunityForward();
+    }
+
+    if (communityOk === false) {
+      return;
     }
     
     // 2. 再处理聊天转发（只有选中好友时才执行）
@@ -1435,7 +1440,7 @@ const submitCommunityForward = async () => {
 
     if (!articleId) {
       createMessage(getI18nPath('forwardPostFailed'));
-      return;
+      return false;
     }
 
     // 获取社区ID列表（如果选中了社区）或使用空数组（只转发到广场/个人中心）
@@ -1459,7 +1464,7 @@ const submitCommunityForward = async () => {
     } catch (error) {
       const errorMessage = error?.resultDesc || getI18nPath('forwardPostFailed2');
       createMessage(errorMessage);
-      return;
+      return false;
     }
 
     // 接口本身未抛异常，但返回了错误码的情况
@@ -1484,7 +1489,7 @@ const submitCommunityForward = async () => {
           errorMessage = result?.resultDesc || getI18nPath('forwardPostFailed2');
       }
       createMessage(errorMessage);
-      return;
+      return false;
     }
 
     // 清空社区选中列表
@@ -1510,8 +1515,10 @@ const submitCommunityForward = async () => {
     setTimeout(() => {
       cancle();
     }, 2500);
+    return true;
   } catch (error) {
     createMessage(getI18nPath("forwardToCommunityFailed"))
+    return false;
   }
 };
 
