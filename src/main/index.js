@@ -331,6 +331,8 @@ function startTaskbarFlash() {
     return;
   }
 
+  myWindow.flashFrame(true);
+  return;
   taskbarFlashCount = 0;
   taskbarFlashInterval = setInterval(() => {
     if (taskbarFlashCount >= MAX_TASKBAR_FLASH_COUNT) {
@@ -390,7 +392,7 @@ function updateUnreadCount(count, msgBelong = 1) {
       startTaskbarFlash();
     } else if (count === 0) {
       // 停止任务栏闪烁
-      stopTaskbarFlash();
+      // stopTaskbarFlash();
     }
   }
 }
