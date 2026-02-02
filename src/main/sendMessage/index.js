@@ -13,6 +13,7 @@ import sendGroupAnnouncement from "./sendGroupAnnouncement";
 import sendChangeGroupNameMsg from "./sendChangeGroupNameMsg ";
 import sendCardMsg from "./sendCardMsg";
 import sendSystemForwardMsg from "./sendSystemForwardMsg";
+import sendGroupDisbandsMsg from "./sendGroupDisbandsMsg";
 
 ipcMain.handle("sendMessage", async (event, arg) => {
   switch (arg.messageType) {
@@ -53,6 +54,9 @@ ipcMain.handle("sendMessage", async (event, arg) => {
       break;
     case MESSAGETYPE.SYSTEM_FORWARD:
       return sendSystemForwardMsg(arg);
+      break;
+    case MESSAGETYPE.GROUPDISBANDS:
+      return sendGroupDisbandsMsg(arg);
       break;
   }
 });

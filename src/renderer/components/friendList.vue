@@ -25,6 +25,7 @@ import {
   deleteSessionHistory,
   deleteSessionGroud,
 } from "@/common/utils/ipcRendererEvents";
+import { messageIdGenerator } from "@/common/utils/encrypt";
 import {
   showExitGroupConfirm,
   showDissolveGroupConfirm,
@@ -703,6 +704,18 @@ const handleGroupDissolve = async (targetId) => {
       });
 
       if (res?.resultCode == 200) {
+        const messageId = messageIdGenerator();
+        const clientMessageId = messageIdGenerator();
+        const messageDatetime = `${Math.floor(Date.now() / 1000)}`;
+        await ipcRenderer.invoke("sendMessage", {
+          messageType: 100,
+          groupId: targetId,
+          sendUserId: userInfo.id,
+          messageId,
+          clientMessageId,
+          messageDatetime,
+          msgTime: Date.now(),
+        });
         createMessage(getI18nPath("groupDissolveSuccess"));
         // 本地移除，并关闭菜单
         removeGroupLocally(targetId); // 本地移除

@@ -435,7 +435,7 @@ import ChatItemForward from "@/components/chatItems/chatItemForward.vue";
 import { RecycleScroller } from "vue-virtual-scroller";
 import { ElMessage } from "element-plus";
 import { createMessage } from "@/common/plugins/globalMessage";
-import { MESSAGE_TYPE, FORWARD_MSG_TYPE, PREVIEW_SOURCE } from "@/constants";
+import { MESSAGE_TYPE, FORWARD_MSG_TYPE, PREVIEW_SOURCE, isSuccessCode } from "@/constants";
 import { MessageManager } from "@/common/utils/message";
 import { useAsyncData } from "@/api";
 import { getState } from "@/store";
@@ -451,6 +451,7 @@ import recentLeft from "@/assets/images/recentLeft.png";
 import recentRight from "@/assets/images/recentRight.png";
 import "vue-virtual-scroller/dist/vue-virtual-scroller.css";
 const { getI18nPath } = useI18nPath('message.renderer.components.forwardSession');
+const chatStore = useChatStore();
 
 // 从 URL 查询参数获取转发数据
 const forwardMsgList = ref([]);
@@ -1371,11 +1372,16 @@ const submit = async () => {
     const hasSwitchEnabled = chatEnabled.value || communityEnabled.value;
     
     // 1. 先处理社区转发
+    let communityOk = true;
     if (hasCommunitySelected) {
-      await submitCommunityForward();
+      communityOk = await submitCommunityForward();
     } else if (hasSwitchEnabled) {
       // 如果没有选中社区但开启了开关，也需要处理转发
-      await submitCommunityForward();
+      communityOk = await submitCommunityForward();
+    }
+
+    if (communityOk === false) {
+      return;
     }
     
     // 2. 再处理聊天转发（只有选中好友时才执行）
@@ -1433,8 +1439,8 @@ const submitCommunityForward = async () => {
     }
 
     if (!articleId) {
-      createMessage(geti18nPath('forwardPostFailed'));
-      return;
+      createMessage(getI18nPath('forwardPostFailed'));
+      return false;
     }
 
     // 获取社区ID列表（如果选中了社区）或使用空数组（只转发到广场/个人中心）
@@ -1452,33 +1458,38 @@ const submitCommunityForward = async () => {
       requestParams.communityIdList = communityIdList;
     }
     
+    let result;
     try {
-      const result = await useAsyncData("forwardPost", requestParams);
+      result = await useAsyncData("forwardPost", requestParams);
     } catch (error) {
-      // 处理具体的错误码
-      let errorMessage = getI18nPath('forwardPostFailed');
-      
-      if (error?.resultNewCode) {
-        switch (error.resultNewCode) {
-          case "ER504":
-            errorMessage = getI18nPath('noSay')
-            break;
-          case "ER641":
-            errorMessage = getI18nPath('noPost');
-            break;
-          case "ER505":
-            errorMessage = getI18nPath('waitTry');
-            break;
-          case "ER642":
-            errorMessage = getI18nPath('forwardPosted')
-            break;
-          default:
-            errorMessage = error.resultDesc || geti18nPath('forwardPostFailed2');
-        }
-      }
-      
+      const errorMessage = error?.resultDesc || getI18nPath('forwardPostFailed2');
       createMessage(errorMessage);
-      return;
+      return false;
+    }
+
+    // 接口本身未抛异常，但返回了错误码的情况
+    if (!isSuccessCode(result?.resultCode)) {
+      const code = result?.resultNewCode || result?.resultCode;
+      let errorMessage = getI18nPath('forwardPostFailed');
+      switch (code) {
+        case "ER504":
+          errorMessage = getI18nPath('noSay');
+          break;
+        case "ER641":
+        case "ER643":
+          errorMessage = getI18nPath('noPost');
+          break;
+        case "ER505":
+          errorMessage = getI18nPath('waitTry');
+          break;
+        case "ER642":
+          errorMessage = getI18nPath('forwardPosted');
+          break;
+        default:
+          errorMessage = result?.resultDesc || getI18nPath('forwardPostFailed2');
+      }
+      createMessage(errorMessage);
+      return false;
     }
 
     // 清空社区选中列表
@@ -1503,9 +1514,11 @@ const submitCommunityForward = async () => {
     // 转发成功后延迟1秒关闭窗口，让用户看到成功消息
     setTimeout(() => {
       cancle();
-    }, 1000);
+    }, 2500);
+    return true;
   } catch (error) {
     createMessage(getI18nPath("forwardToCommunityFailed"))
+    return false;
   }
 };
 

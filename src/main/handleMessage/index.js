@@ -9,7 +9,7 @@ import { handleVideoMessage } from "./videoMessage";
 import { handleQuoteMessage } from "./quoteMessage";
 import { handleGroupAnnouncementMessage } from "./groupAnnouncementMessage";
 import { setSession } from "./session";
-import { MESSAGETYPE } from "../constant";
+import { MESSAGETYPE, OBJECTTYPE } from "../constant";
 import { callback } from "./temporary";
 import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 import handleTelMessage from "./telMessage";
@@ -319,6 +319,50 @@ export async function handleExitGroup(msg) {
   }
 }
 
+// 群解散后获取最新群详情，便于后续清理或同步
+async function handleGroupDisbands(msg) {
+  const groupId = msg.groupId || msg.messageBody?.groupId;
+  if (!groupId) {
+    console.warn('GROUPDISBANDS missing groupId', msg?.messageBody);
+    // 即便缺少 groupId 也触发前端刷新，前端将使用当前会话尝试拉取群详情
+    notifyRenderer('refreshGroupDetail', {});
+    return;
+  }
+
+  try {
+    await useAsyncData('getGroupInfo', { groupId });
+  } catch (error) {
+    console.error('Failed to fetch group info after disband:', error);
+  } finally {
+    // 通知渲染进程刷新当前群详情，触发禁用输入等状态更新
+    notifyRenderer('refreshGroupDetail', { groupId });
+  }
+}
+
+// 主动发送群解散 socket，供渲染进程触发
+export function sendGroupDisbandsSocket({ groupId, messageId, clientMessageId, messageDatetime, sendUserId }) {
+  if (!groupId) {
+    console.warn('sendGroupDisbandsSocket missing groupId');
+    return;
+  }
+  const payload = {
+    sendUserId,
+    messageType: MESSAGETYPE.GROUPDISBANDS,
+    messageBody: {
+      messageId,
+      messageDatetime,
+      clientMessageId,
+      groupId
+    },
+    chartType: 1,
+    groupId,
+    msgTime: Number(messageDatetime) || Date.now(),
+    clientMessageId,
+    objectType: OBJECTTYPE.CHAT,
+  };
+  sendMsg(payload);
+}
+
 /**
  * 处理群禁言消息
  * @param {Object} item - 消息对象，包含消息类型和消息内容。
@@ -598,6 +642,10 @@ async function identifyMessageType(item, isHistory) {
       // handleTelMessage(item, isHistory)
       await handleExitGroup(item);
       callback(item);
+      break;
+    case MESSAGETYPE.GROUPDISBANDS:
+      await handleGroupDisbands(item);
+      callback(item, isHistory);
       break;
     // 合并消息
     case 30:
