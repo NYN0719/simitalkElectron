@@ -60,6 +60,7 @@ const activeType = ref(props.defaultActive)
 
 // 菜单项配置
 const menuItems = [
+  { type: 'personal', labelKey: 'personalSpace' },
   { type: 'shared', labelKey: 'sharedSpace' },
   { type: 'hidden', labelKey: 'hiddenSpace' }
 ]

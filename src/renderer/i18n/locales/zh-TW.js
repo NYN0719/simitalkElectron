@@ -1180,7 +1180,8 @@ export default {
         cloudStorage: {
           slider: {
             title: "雲盤",
-            sharedSpace: "共享空間",
+            personalSpace: "個人空間",
+            sharedSpace: "分享空間",
             hiddenSpace: "隱藏空間",
           },
           index: {

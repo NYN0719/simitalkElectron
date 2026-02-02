@@ -4,10 +4,10 @@
         <div class="storage-header">
             <h2 class="header-title">{{ spaceTitle }}</h2>
             <div class="header-actions">
-                <el-button type="primary" :icon="Plus" @click="handleUpload">
+                <el-button v-if="spaceType === 'personal'" type="primary" :icon="Plus" @click="handleUpload">
                     {{ getI18nPath('upload') }}
                 </el-button>
-                <el-button :icon="FolderAdd" @click="handleCreateFolder">
+                <el-button v-if="spaceType === 'personal'" :icon="FolderAdd" @click="handleCreateFolder">
                     {{ getI18nPath('createFolder') }}
                 </el-button>
                 <el-button :icon="Filter" @click="handleFilter">
@@ -174,6 +174,9 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import useI18nPath from '@/hook/useI18n'
 import ContextMenu from './ContextMenu.vue'
 import AuthorizeDialog from './AuthorizeDialog.vue'
+import { createMessage } from '@/common/plugins/globalMessage'
+import { useAsyncData } from '@/api'
+import fetchObj from '@/api/fetchObj'
 
 const { getI18nPath } = useI18nPath('message.renderer.components.cloudStorage.index')
 
@@ -181,7 +184,7 @@ const { getI18nPath } = useI18nPath('message.renderer.components.cloudStorage.in
 const props = defineProps({
     spaceType: {
         type: String,
-        default: 'shared' // shared | hidden
+        default: 'personal' // personal | shared | hidden
     }
 })
 
@@ -246,62 +249,76 @@ const getBadgeIcon = (type) => {
 const loadFileList = async () => {
     loading.value = true
     try {
-        // TODO: 调用 API 获取文件列表
-        // 模拟数据
-        setTimeout(() => {
-            fileList.value = [
-                { 
-                    id: 1, 
-                    name: 'SimiTalk', 
-                    isFolder: true, 
-                    type: 'normal',
-                    size: 11943936, // 11.4MB
-                    fileCount: 11,
-                    folderCount: 11,
-                    shareStatus: true,
-                    modifyTime: new Date('2026-01-20 13:11').getTime()
-                },
-                { 
-                    id: 2, 
-                    name: '我的文档', 
-                    isFolder: true, 
-                    type: 'normal',
-                    size: 5242880, // 5MB
-                    fileCount: 5,
-                    folderCount: 2,
-                    shareStatus: false,
-                    modifyTime: new Date('2026-01-25 10:30').getTime()
-                },
-                { 
-                    id: 3, 
-                    name: '共享文件夹', 
-                    isFolder: true, 
-                    type: 'shared',
-                    size: 20971520, // 20MB
-                    fileCount: 8,
-                    folderCount: 3,
-                    shareStatus: true,
-                    modifyTime: new Date('2026-01-28 15:45').getTime()
-                },
-                { 
-                    id: 4, 
-                    name: '隐藏文件夹', 
-                    isFolder: true, 
-                    type: 'hidden',
-                    size: 1048576, // 1MB
-                    fileCount: 2,
-                    folderCount: 0,
-                    shareStatus: false,
-                    modifyTime: new Date('2026-01-15 09:20').getTime()
-                },
-            ]
-            loading.value = false
-        }, 500)
+        // 根据 props.spaceType 映射到接口的 spaceType
+        // 'personal' -> 1 (个人), 'hidden' -> 2 (隐藏), 'shared' -> 3 (分享)
+        let spaceType = 1 // 默认个人空间
+        if (props.spaceType === 'personal') {
+            spaceType = 1 // 个人空间
+        } else if (props.spaceType === 'hidden') {
+            spaceType = 2 // 隐藏空间
+        } else if (props.spaceType === 'shared') {
+            spaceType = 3 // 分享空间
+        }
+
+        const params = {
+            spaceType,
+            pageNum: 1,
+            pageSize: 100, // 一次加载100条
+        }
+
+        // 如果在子文件夹中，添加 parentId
+        if (currentFolder.value && currentFolder.value.id) {
+            params.parentId = currentFolder.value.id
+        }
+
+        // 调用 API 查询文件列表
+        const result = await useAsyncData({
+            ...fetchObj.searchCloudStorageFile,
+            params
+        })
+
+        if (result && result.resultCode === '200' && result.content?.page?.list) {
+            // 处理返回的数据，映射到组件需要的格式
+            fileList.value = result.content.page.list.map(item => ({
+                id: item.id,
+                name: item.fileName,
+                isFolder: item.nodeType === 2, // 2表示文件夹
+                type: getNodeType(item), // 根据sharedOutFlag等判断类型
+                size: item.fileSize,
+                fileCount: 0, // API没返回，默认0
+                folderCount: 0, // API没返回，默认0
+                shareStatus: item.sharedOutFlag === 1, // 1表示已分享
+                modifyTime: new Date(item.updateTime).getTime(),
+                parentId: item.parentId,
+                fileUrl: item.fileUrl,
+                fileCategory: item.fileCategory
+            }))
+        } else {
+            fileList.value = []
+        }
     } catch (error) {
         console.error('加载文件列表失败:', error)
-        ElMessage.error(getI18nPath('loadError'))
+        createMessage(getI18nPath('loadError'))
+        fileList.value = []
+    } finally {
         loading.value = false
     }
+}
+
+// 根据文件信息判断文件夹类型
+const getNodeType = (item) => {
+    if (item.nodeType !== 2) return 'file' // 不是文件夹
+    
+    // 根据 spaceType 和 sharedOutFlag 判断
+    if (item.sharedOutFlag === 1) {
+        return 'shared' // 已分享的文件夹
+    }
+    
+    if (item.spaceType === 2) {
+        return 'hidden' // 隐藏空间的文件夹
+    }
+    
+    return 'normal' // 普通文件夹
 }
 
 // 处理上传
@@ -317,19 +334,19 @@ const handleFileChange = (file, fileList) => {
 // 确认上传
 const confirmUpload = async () => {
     if (uploadFileList.value.length === 0) {
-        ElMessage.warning(getI18nPath('selectFiles'))
+        createMessage(getI18nPath('selectFiles'))
         return
     }
 
     try {
         // TODO: 实现文件上传逻辑
-        ElMessage.success(getI18nPath('uploadSuccess'))
+        createMessage(getI18nPath('uploadSuccess'))
         uploadDialogVisible.value = false
         uploadFileList.value = []
         loadFileList()
     } catch (error) {
         console.error('上传失败:', error)
-        ElMessage.error(getI18nPath('uploadError'))
+        createMessage(getI18nPath('uploadError'))
     }
 }
 
@@ -342,31 +359,62 @@ const handleCreateFolder = () => {
 // 确认创建文件夹
 const confirmCreateFolder = async () => {
     if (!newFolderName.value.trim()) {
-        ElMessage.warning(getI18nPath('enterFolderName'))
+        createMessage(getI18nPath('enterFolderName'))
         return
     }
-
+    
     try {
-        // TODO: 调用 API 创建文件夹
-        ElMessage.success(getI18nPath('createSuccess'))
-        createFolderDialogVisible.value = false
-        loadFileList()
+        // 根据 props.spaceType 映射到接口的 spaceType
+        // 'personal' -> 1 (个人), 'hidden' -> 2 (隐藏), 'shared' -> 3 (分享)
+        let spaceType = 1 // 默认个人空间
+        if (props.spaceType === 'personal') {
+            spaceType = 1 // 个人空间
+        } else if (props.spaceType === 'hidden') {
+            spaceType = 2 // 隐藏空间
+        } else if (props.spaceType === 'shared') {
+            spaceType = 3 // 分享空间
+        }
+
+        const params = {
+            spaceType,
+            fileName: newFolderName.value.trim(),
+            nodeType:2 // 文件夹
+        }
+        console.log('创建文件夹参数:', params)
+        // 如果在子文件夹中，添加 parentId
+        if (currentFolder.value && currentFolder.value.id) {
+            params.parentId = currentFolder.value.id
+        }
+
+        // 调用 API 创建文件夹
+        const result = await useAsyncData({
+            ...fetchObj.saveFileInfo,
+            data: params
+        })
+        console.log('创建文件夹结果:', result)
+        if (result && result.resultCode === '200') {
+            createMessage(getI18nPath('createSuccess'))
+            createFolderDialogVisible.value = false
+            loadFileList()
+        } else {
+            createMessage(result?.resultDesc || getI18nPath('createError'))
+        }
     } catch (error) {
         console.error('创建文件夹失败:', error)
-        ElMessage.error(getI18nPath('createError'))
+        createMessage(getI18nPath('createError'))
     }
 }
 
 // 处理筛选
 const handleFilter = () => {
     // TODO: 实现筛选功能
-    ElMessage.info(getI18nPath('featureInDevelopment'))
+    createMessage(getI18nPath('featureInDevelopment'))
 }
 
 // 处理搜索
 const handleSearch = () => {
     // TODO: 实现搜索功能
-    ElMessage.info(getI18nPath('featureInDevelopment'))
+    createMessage(getI18nPath('featureInDevelopment'))
 }
 
 // 处理刷新
@@ -411,7 +459,7 @@ const enterFolder = (folder) => {
 const openFile = (file) => {
     // TODO: 实现文件预览或下载
     console.log('打开文件:', file)
-    ElMessage.info(getI18nPath('featureInDevelopment'))
+    createMessage(getI18nPath('featureInDevelopment'))
 }
 
 // 处理面包屑点击
@@ -451,7 +499,7 @@ const handleMenuAction = async (action, item) => {
             break
         case 'download':
             // TODO: 实现下载
-            ElMessage.info(getI18nPath('featureInDevelopment'))
+            createMessage(getI18nPath('featureInDevelopment'))
             break
         case 'authorize':
             // 授权访问
@@ -460,11 +508,11 @@ const handleMenuAction = async (action, item) => {
             break
         case 'copy':
             // TODO: 实现复制
-            ElMessage.info(getI18nPath('featureInDevelopment'))
+            createMessage(getI18nPath('featureInDevelopment'))
             break
         case 'cut':
             // TODO: 实现剪切
-            ElMessage.info(getI18nPath('featureInDevelopment'))
+            createMessage(getI18nPath('featureInDevelopment'))
             break
         case 'rename':
             renameName.value = item.name
@@ -483,18 +531,18 @@ const handleMenuAction = async (action, item) => {
 // 确认重命名
 const confirmRename = async () => {
     if (!renameName.value.trim()) {
-        ElMessage.warning(getI18nPath('enterNewName'))
+        createMessage(getI18nPath('enterNewName'))
         return
     }
 
     try {
         // TODO: 调用 API 重命名
-        ElMessage.success(getI18nPath('renameSuccess'))
+        createMessage(getI18nPath('renameSuccess'))
         renameDialogVisible.value = false
         loadFileList()
     } catch (error) {
         console.error('重命名失败:', error)
-        ElMessage.error(getI18nPath('renameError'))
+        createMessage(getI18nPath('renameError'))
     }
 }
 
@@ -512,12 +560,12 @@ const handleDelete = async (item) => {
         )
 
         // TODO: 调用 API 删除
-        ElMessage.success(getI18nPath('deleteSuccess'))
+        createMessage(getI18nPath('deleteSuccess'))
         loadFileList()
     } catch (error) {
         if (error === 'cancel') return
         console.error('删除失败:', error)
-        ElMessage.error(getI18nPath('deleteError'))
+        createMessage(getI18nPath('deleteError'))
     }
 }
 

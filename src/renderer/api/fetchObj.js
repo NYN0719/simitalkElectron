@@ -778,5 +778,15 @@ export default {
   myCommunityList:{
     method: 'post',
     glbUrl: 'community/queryCommunityPage'
+  },
+  // 保存文件信息
+  saveFileInfo:{
+    method: 'post',
+    glbUrl: '/space/saveUploadedFile'
+  },
+  // 搜索云存储文件list
+  searchCloudStorageFile:{
+    method: 'get',
+    glbUrl: '/space/queryFilePage'
   }
 };

@@ -1199,7 +1199,8 @@ export default {
         cloudStorage: {
           slider: {
             title: "Cloud Drive",
-            sharedSpace: "Shared Space",
+            personalSpace: "Personal Space",
+            sharedSpace: "Share Space",
             hiddenSpace: "Hidden Space",
           },
           index: {

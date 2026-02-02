@@ -1203,7 +1203,8 @@ export default {
         cloudStorage: {
           slider: {
             title: "Облачное хранилище",
-            sharedSpace: "Общее пространство",
+            personalSpace: "Личное пространство",
+            sharedSpace: "Пространство для обмена",
             hiddenSpace: "Скрытое пространство",
           },
           index: {
