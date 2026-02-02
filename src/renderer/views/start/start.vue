@@ -459,7 +459,7 @@ const togglePasswordVisibility = () => {
 };
 const goSimiTalkTop = (num) => {
   if(num == 1){
-    window.open('https://www.simitalk.com','_blank')
+    window.open('https://www.simitalk.com?section=contact','_blank')
   }else{
      window.open('https://www.simitalk.top/appdownload','_blank')
   }
