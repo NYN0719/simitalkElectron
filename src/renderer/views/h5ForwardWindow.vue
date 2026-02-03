@@ -1509,12 +1509,11 @@ const submitCommunityForward = async () => {
       successMessage = getI18nPath('forwardToCommunity');
     }
     
-    createMessage(successMessage);
-    
+     createMessage(successMessage);
     // 转发成功后延迟1秒关闭窗口，让用户看到成功消息
     setTimeout(() => {
       cancle();
-    }, 2500);
+    }, 1500);
     return true;
   } catch (error) {
     createMessage(getI18nPath("forwardToCommunityFailed"))
@@ -1532,9 +1531,11 @@ const submitForwardMultiOneByOne = async () => {
     }
   })
   sendLeaveMessage()
-  cancle();
   chatStore.setMultiSelect(false);
   createMessage(getI18nPath("forwardSuccess"))
+  setTimeout(() => {
+    cancle();
+  }, 1000);
 };
 // 转发单个好友或群聊的方法
 const submitForwardOneByOne = async () => {
@@ -1553,9 +1554,11 @@ const submitForwardOneByOne = async () => {
 const submitForwardMerged = async () => {
   sendForwardMerged(forwardMsgList.value);
   sendLeaveMessage()
-  cancle();
   chatStore.setMultiSelect(false);
   createMessage(getI18nPath("forwardSuccess"))
+  setTimeout(() => {
+    cancle();
+  }, 1000);
 };
 
 const sendForwardOneByOne = async (propsData) => {
