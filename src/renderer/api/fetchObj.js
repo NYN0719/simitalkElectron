@@ -788,5 +788,25 @@ export default {
   searchCloudStorageFile:{
     method: 'get',
     glbUrl: '/space/queryFilePage'
+  },
+  // 通过文件名称搜索
+  searchFileNamePage:{
+    method: 'get',
+    glbUrl: '/space/searchFileNamePage'
+  },
+  // 删除文件
+  deleteFile:{
+    method: 'post',
+    glbUrl: '/space/deleteFile'
+  },
+  // 重命名文件
+  renameFile:{
+    method: 'post',
+    glbUrl: '/space/renameFile'
+  },
+  // 查询共享空间用户分页
+  querySharedUserPage:{
+    method: 'get',
+    glbUrl: '/space/querySharedUserPage'
   }
 };

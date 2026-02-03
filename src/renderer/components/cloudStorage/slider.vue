@@ -33,7 +33,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import useI18nPath from '@/hook/useI18n'
 import arrowRight from '@/assets/images/icon_arrow.png'
 
@@ -57,12 +57,11 @@ const emit = defineEmits(['menu-click'])
 // 响应式数据
 const isExpanded = ref(props.defaultExpanded)
 const activeType = ref(props.defaultActive)
-
 // 菜单项配置
 const menuItems = [
-  { type: 'personal', labelKey: 'personalSpace' },
-  { type: 'shared', labelKey: 'sharedSpace' },
-  { type: 'hidden', labelKey: 'hiddenSpace' }
+  { type: 'personal', labelKey: 'personalSpace',spaceType: 1 },
+  { type: 'shared', labelKey: 'sharedSpace',spaceType: 3 },
+  { type: 'hidden', labelKey: 'hiddenSpace',spaceType: 2 }
 ]
 
 // 切换展开/收起
@@ -73,13 +72,17 @@ const toggleExpand = () => {
 // 处理菜单点击
 const handleMenuClick = (type) => {
   activeType.value = type
-  emit('menu-click', type)
+  emit('menu-click', spaceType.value)
 }
-
+const spaceType = computed(() => {
+  const currentItem = menuItems.find(item => item.type === activeType.value)
+  return currentItem ? currentItem.spaceType : null
+})
 // 暴露方法给父组件
 defineExpose({
   activeType,
   isExpanded,
+  spaceType,
   setActiveType: (type) => {
     activeType.value = type
   }

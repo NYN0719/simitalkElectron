@@ -17,18 +17,18 @@
         {{ getI18nPath('authorize') }}
       </div>
       <div class="menu-divider"></div>
-      <div class="menu-item" @click="handleAction('copy')">
+      <!-- <div class="menu-item" @click="handleAction('copy')">
         {{ getI18nPath('copy') }}
       </div>
       <div class="menu-item" @click="handleAction('cut')">
         {{ getI18nPath('cut') }}
-      </div>
+      </div> -->
       <div class="menu-item" @click="handleAction('rename')">
         {{ getI18nPath('rename') }}
       </div>
-      <div class="menu-item" @click="handleAction('detail')">
+      <!-- <div class="menu-item" @click="handleAction('detail')">
         {{ getI18nPath('detail') }}
-      </div>
+      </div> -->
       <div class="menu-divider"></div>
       <div class="menu-item danger" @click="handleAction('delete')">
         {{ getI18nPath('delete') }}
