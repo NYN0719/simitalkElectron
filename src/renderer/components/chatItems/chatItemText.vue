@@ -38,11 +38,15 @@ const props = defineProps({
 });
 const foldedLength = ref(28);
 
+// 统一的 URL 正则，覆盖查询参数等场景
+// 统一的 URL 正则，覆盖查询参数、无协议的 www. 域名等场景
+const urlPattern = '((ftps?|https?):\\/\\/|www\\.)[\\w.-]+(?:\\.[\\w.-]+)*(?::\\d+)?(?:[^\\s<>\\\"]*)';
+const createUrlRegex = () => new RegExp(urlPattern, 'gi');
+
 // 检查消息是否包含URL链接
 const hasUrls = computed(() => {
   if (!props.chatItem.msgContent) return false;
-  const urlRegex = /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF@]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF@]+)*)?/g;
-  return urlRegex.test(props.chatItem.msgContent);
+  return createUrlRegex().test(props.chatItem.msgContent);
 });
 
 const formattedMessage = computed(() => {
@@ -52,20 +56,11 @@ const formattedMessage = computed(() => {
 
   // 链接正则表达式，匹配http/https开头的链接
   // 链接正则表达式，排除后续 @mention 的内容
-  const urlRegex =
-    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF@]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF@]+)*)?/g;
-
   // 替换文本中的链接为可点击的HTML
-  const formattedText = props.chatItem.msgContent.replace(urlRegex, (url) => {
-    // 验证URL格式
-    try {
-      new URL(url);
-      // 使用data-url属性存储URL，而不是直接在onclick中使用
-      return `<a href="javascript:void(0)" data-url="${url}" class="message-link">${url}</a>`;
-    } catch (e) {
-      // 如果URL格式无效，返回原始文本
-      return url;
-    }
+  const formattedText = props.chatItem.msgContent.replace(createUrlRegex(), (url) => {
+    // 确保 href 带协议，文本保留原样
+    const href = url.startsWith('http') ? url : `https://${url}`;
+    return `<a href="javascript:void(0)" data-url="${href}" class="message-link">${url}</a>`;
   });
 
   // 使用DOMPurify消毒HTML内容
