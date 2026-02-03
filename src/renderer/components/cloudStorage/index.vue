@@ -152,7 +152,7 @@ const loadFileList = async () => {
         const params = {
             spaceType: props.spaceType,
             pageNum: 1,
-            pageSize: 100, // 一次加载100条
+            pageSize: 1000, // 一次加载100条
         }
 
         // 根据是否有搜索关键词决定调用哪个接口
@@ -184,7 +184,8 @@ const loadFileList = async () => {
                 modifyTime: new Date(item.updateTime).getTime(),
                 parentId: item.parentId,
                 fileUrl: item.fileUrl,
-                fileCategory: item.fileCategory
+                fileCategory: item.fileCategory,
+                nodeType: item.nodeType
             }))
         } else {
             fileList.value = []
@@ -199,15 +200,14 @@ const loadFileList = async () => {
 }
 
 // 根据文件信息判断文件夹类型
-const getNodeType = (item) => {
-    if (item.nodeType !== 2) return 'file' // 不是文件夹
+const getNodeType = () => {
     
     // 根据 spaceType 和 sharedOutFlag 判断
-    if (item.sharedOutFlag === 1) {
+    if (props.spaceType === 3) {
         return 'shared' // 已分享的文件夹
     }
     
-    if (item.spaceType === 2) {
+    if (props.spaceType === 2) {
         return 'hidden' // 隐藏空间的文件夹
     }
     
@@ -219,10 +219,8 @@ const handleUpload = () => {
     uploadDialogVisible.value = true
 }
 
-// 处理上传确认
-const handleUploadConfirm = async (uploadData) => {
-    console.log('上传数据:', uploadData)
-    // TODO: 实现文件上传逻辑
+// 处理上传确认（上传完成后刷新列表）
+const handleUploadConfirm = () => {
     loadFileList()
 }
 

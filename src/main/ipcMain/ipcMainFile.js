@@ -12,6 +12,7 @@ import { myWindow } from "../index";
 import { getFileInfo } from "../file/index";
 import FileSliceUploader from "../file/fileSliceUploader";
 import CommonFileSliceUploader from "../file/commonFileSliceUp";
+import CloudStorageFileSliceUploader from "../file/cloudStorageFileSliceUp";
 import H5ImageUploader from "../file/h5ImageUploader";
 import { updateDataChat } from "./ipcMainChat";
 import FileSliceDownloader from "../file/fileSliceDown";
@@ -642,4 +643,42 @@ ipcMain.handle("resume-common-download", async (event, { downloadId }) => {
     console.error("继续公共下载失败:", error);
     return { success: false, error: error.message };
   }
+});
+
+// 云存储文件上传
+ipcMain.handle("upload-cloud-storage-file", async (event, params) => {
+  const { uploadId, filePath, fileName, chunkSize = 5 * 1024 * 1024 } = params;
+  
+  return new Promise((resolve, reject) => {
+    try {
+      const uploader = new CloudStorageFileSliceUploader({
+        uploadId,
+        filePath,
+        fileName,
+        chunkSize,
+        uploadStartFunc: () => {
+          console.log("云存储文件开始上传:", fileName);
+          event.sender.send("cloud-storage-upload-start", { uploadId });
+        },
+        uploadingFunc: (progress) => {
+          event.sender.send("cloud-storage-upload-progress", { uploadId, progress });
+        },
+        uploadCompleteFunc: (url) => {
+          console.log("云存储文件上传完成:", fileName, url);
+          event.sender.send("cloud-storage-upload-complete", { uploadId, url });
+          resolve({ success: true, uploadUrl: url });
+        },
+        uploadErrorFunc: (error) => {
+          console.error("云存储文件上传失败:", error);
+          event.sender.send("cloud-storage-upload-error", { uploadId, error: error.message });
+          resolve({ success: false, error: error.message });
+        }
+      });
+      
+      uploader.start();
+    } catch (error) {
+      console.error("云存储文件上传初始化失败:", error);
+      reject({ success: false, error: error.message });
+    }
+  });
 });

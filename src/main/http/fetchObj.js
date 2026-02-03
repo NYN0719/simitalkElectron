@@ -362,5 +362,17 @@ export default {
     method: 'get',
     url: '/v1/group/groupPKAndSKInfo',
     glbUrl: '/v1/group/groupKeyInfo'
+  },
+  // 创建云盘上传文件认证信息  /v1/upload/createCloudStorageFileAuth
+  createCloudStorageFileAuth:{
+    method: 'post',
+    url: '/v1/upload/createCloudStorageFileAuth',
+    glbUrl: '/v1/upload/createCloudStorageFileAuth',
+  },
+  // 云盘创建分段上传（随机文件名）
+  createCloudStorageRandomNameSegment: {
+    method: 'post',
+    url: '/v1/upload/createCloudStorageRandomNameSegment',
+    glbUrl: '/v1/upload/createCloudStorageRandomNameSegment',
   }
-};
+  }

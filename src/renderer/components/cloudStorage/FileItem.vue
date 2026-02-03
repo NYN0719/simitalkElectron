@@ -7,7 +7,7 @@
     >
         <div class="file-icon">
             <img class="file-img" :src="fileIcon" :alt="item.name">
-            <!-- 文件夹类型徽章 -->
+            <!-- 文件夹类型徽章（仅文件夹显示） -->
             <div v-if="item.isFolder" class="folder-badge" :class="'badge-' + (item.type || 'normal')">
                 <img v-if="badgeIcon" :src="badgeIcon" :alt="item.type" class="badge-icon">
             </div>
@@ -18,6 +18,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { getFileTypeImagesByUrl } from '@/common/utils/file'
 // 文件夹图标 - 统一使用一个图标
 import folderIcon from '@/assets/images/cloudStorage/folder.png'
 // 徽章图标
@@ -42,12 +43,24 @@ const emit = defineEmits(['click', 'dblclick', 'contextmenu'])
 
 // 获取文件图标
 const fileIcon = computed(() => {
-    // 统一返回 folder 图标，通过徽章区分类型
-    return folderIcon
+    console.log('item in fileItem:', props.item);   
+    // nodeType === 1 表示文件，否则是文件夹
+    if (props.item.nodeType === 1) {
+        // 文件：根据文件 URL 或名称获取对应的文件类型图标
+        return getFileTypeImagesByUrl(props.item.fileUrl || props.item.name)
+    } else {
+        // 文件夹：统一返回 folder 图标，通过徽章区分类型
+        return folderIcon
+    }
 })
 
-// 获取徽章图标
+// 获取徽章图标（仅文件夹显示）
 const badgeIcon = computed(() => {
+    // 只有文件夹才显示徽章
+    if (props.item.nodeType === 1) {
+        return ''
+    }
+    
     switch (props.item.type) {
         case 'shared':
             return iconShare
@@ -143,6 +156,7 @@ const handleContextMenu = (event) => {
         text-overflow: ellipsis;
         white-space: nowrap;
         word-break: break-all;
+        line-height: 1.2;
     }
 }
 </style>
