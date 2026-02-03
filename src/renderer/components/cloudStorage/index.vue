@@ -5,11 +5,15 @@
             <h2 class="header-title">{{ spaceTitle }}</h2>
             <HeaderActions
                 :space-type="spaceType"
+                :has-selected-files="selectedIds.size > 0"
                 v-model:search-keyword="searchKeyword"
                 @upload="handleUpload"
                 @create-folder="handleCreateFolder"
                 @search="handleSearch"
                 @search-clear="handleSearchClear"
+                @update-password="handleUpdatePassword"
+                @update-question="handleUpdateQuestion"
+                @remove-from-hidden="handleRemoveFromHidden"
             />
         </div>
 
@@ -85,6 +89,30 @@
             :file-item="authorizeItem"
             @confirm="handleAuthorizeConfirm"
         />
+
+        <!-- 隐藏空间设置对话框 -->
+        <SetupHiddenSpaceDialog
+            v-model="setupHiddenSpaceDialogVisible"
+            @success="handleSetupHiddenSpaceSuccess"
+            @cancel="handleHiddenSpaceCancel"
+        />
+
+        <!-- 隐藏空间密码验证对话框 -->
+        <VerifyHiddenSpaceDialog
+            v-model="verifyHiddenSpaceDialogVisible"
+            @success="handleVerifySuccess"
+            @cancel="handleHiddenSpaceCancel"
+        />
+
+        <!-- 修改密码对话框 -->
+        <UpdatePasswordDialog
+            v-model="updatePasswordDialogVisible"
+        />
+
+        <!-- 修改问答对话框 -->
+        <UpdateQuestionDialog
+            v-model="updateQuestionDialogVisible"
+        />
     </div>
 </template>
 
@@ -102,6 +130,10 @@ import Breadcrumb from './Breadcrumb.vue'
 import HeaderActions from './HeaderActions.vue'
 import CreateFolderDialog from './CreateFolderDialog.vue'
 import RenameDialog from './RenameDialog.vue'
+import SetupHiddenSpaceDialog from './SetupHiddenSpaceDialog.vue'
+import VerifyHiddenSpaceDialog from './VerifyHiddenSpaceDialog.vue'
+import UpdatePasswordDialog from './UpdatePasswordDialog.vue'
+import UpdateQuestionDialog from './UpdateQuestionDialog.vue'
 import { createMessage } from '@/common/plugins/globalMessage'
 import { useAsyncData } from '@/api'
 
@@ -114,6 +146,9 @@ const props = defineProps({
         default: 1,// 1: 个人空间, 2: 隐藏空间, 3: 共享空间
     }
 })
+
+// Emits
+const emit = defineEmits(['update:spaceType'])
 
 // 计算属性
 const spaceTitle = computed(() => {
@@ -139,6 +174,10 @@ const createFolderDialogVisible = ref(false)
 const renameDialogVisible = ref(false)
 const detailDialogVisible = ref(false)
 const authorizeDialogVisible = ref(false)
+const setupHiddenSpaceDialogVisible = ref(false)
+const verifyHiddenSpaceDialogVisible = ref(false)
+const updatePasswordDialogVisible = ref(false)
+const updateQuestionDialogVisible = ref(false)
 const renameName = ref('')
 const detailItem = ref(null)
 const authorizeItem = ref(null)
@@ -187,6 +226,17 @@ const loadFileList = async () => {
                 fileCategory: item.fileCategory,
                 nodeType: item.nodeType
             }))
+            // if(props.spaceType ===2){
+            //     setupHiddenSpaceDialogVisible.value = true
+            // }
+        } else if (result && result.resultCode === 'ER668') {
+            // 隐藏空间需要先设置密码和问答
+            setupHiddenSpaceDialogVisible.value = true
+            fileList.value = []
+        } else if (result && result.resultCode === 'ER666') {
+            // 隐藏空间需要验证密码
+            verifyHiddenSpaceDialogVisible.value = true
+            fileList.value = []
         } else {
             fileList.value = []
         }
@@ -347,6 +397,12 @@ const handleContextMenu = (event, item) => {
     event.preventDefault()
     event.stopPropagation()
 
+    // 如果右键点击的项没有被选中，清除其他选中项并选中当前项
+    if (!selectedIds.value.has(item.id)) {
+        selectedIds.value.clear()
+        selectedIds.value.add(item.id)
+    }
+
     currentContextItem.value = item
     contextMenuRef.value?.show(event, item)
 }
@@ -473,6 +529,64 @@ const handleAuthorizeConfirm = (authData) => {
     // TODO: 调用 API 提交授权信息
 }
 
+// 处理隐藏空间设置成功
+const handleSetupHiddenSpaceSuccess = () => {
+    // 设置成功后重新加载文件列表
+    loadFileList()
+}
+
+// 处理密码验证成功
+const handleVerifySuccess = () => {
+    // 验证成功后重新加载文件列表
+    loadFileList()
+}
+
+// 处理隐藏空间对话框取消
+const handleHiddenSpaceCancel = () => {
+    // 切换回个人空间
+    emit('update:spaceType', 1)
+}
+
+// 处理修改密码
+const handleUpdatePassword = () => {
+    updatePasswordDialogVisible.value = true
+}
+
+// 处理修改问答
+const handleUpdateQuestion = () => {
+    updateQuestionDialogVisible.value = true
+}
+
+// 处理移除隐藏空间
+const handleRemoveFromHidden = async () => {
+    if (selectedIds.value.size === 0) return
+    
+    try {
+        const selectedItems = fileList.value.filter(item => selectedIds.value.has(item.id))
+        const fileNames = selectedItems.map(item => item.name).join('、')
+        
+        await ElMessageBox.confirm(
+            getI18nPath('removeFromHiddenConfirm', { name: `【${fileNames}】` }),
+            getI18nPath('warning'),
+            {
+                confirmButtonText: getI18nPath('confirm'),
+                cancelButtonText: getI18nPath('cancel'),
+                type: 'warning'
+            }
+        )
+        
+        // TODO: 调用 API 移除文件
+        createMessage(getI18nPath('featureInDevelopment'))
+        // 移除成功后重新加载列表
+        // loadFileList()
+        // selectedIds.value.clear()
+    } catch (error) {
+        if (error === 'cancel') return
+        console.error('移除失败:', error)
+        createMessage(getI18nPath('removeError'))
+    }
+}
+
 // 处理用户选择（分享空间）
 const handleUserSelect = (user) => {
     console.log('选中用户:', user)
@@ -573,5 +687,5 @@ watch(() => props.spaceType, () => {
     }
 }
 
-// \u683c\u5f0f\u5316\u6587\u4ef6\u5927\u5c0f</style>
+</style>
 

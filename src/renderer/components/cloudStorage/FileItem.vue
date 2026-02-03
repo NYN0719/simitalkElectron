@@ -43,7 +43,6 @@ const emit = defineEmits(['click', 'dblclick', 'contextmenu'])
 
 // 获取文件图标
 const fileIcon = computed(() => {
-    console.log('item in fileItem:', props.item);   
     // nodeType === 1 表示文件，否则是文件夹
     if (props.item.nodeType === 1) {
         // 文件：根据文件 URL 或名称获取对应的文件类型图标

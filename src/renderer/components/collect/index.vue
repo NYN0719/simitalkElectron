@@ -53,6 +53,7 @@
       <CloudStorage 
         v-if="showCloudStorage"
         :space-type="cloudStorageType"
+        @update:space-type="updateSpaceType"
       />
       <!-- 搜索结果页面 -->
       <SearchResult 
@@ -338,6 +339,10 @@ const switchCategory = async (type) => {
     // 滚动到顶部
     collectConentRef.value?.scrollTop && (collectConentRef.value.scrollTop = 0)
   })
+}
+const updateSpaceType = (type) => {
+   cloudStorageSliderRef.value?.setActiveTypeBySpaceType(type)
+   handleCloudStorageMenu(type)
 }
 
 // 搜索处理

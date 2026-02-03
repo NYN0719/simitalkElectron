@@ -78,6 +78,10 @@ const spaceType = computed(() => {
   const currentItem = menuItems.find(item => item.type === activeType.value)
   return currentItem ? currentItem.spaceType : null
 })
+const setActiveTypeBySpaceType = (spaceType) => {
+  const type = menuItems.find(item => item.spaceType === spaceType)?.type || ''
+  activeType.value = type
+}
 // 暴露方法给父组件
 defineExpose({
   activeType,
@@ -85,7 +89,8 @@ defineExpose({
   spaceType,
   setActiveType: (type) => {
     activeType.value = type
-  }
+  },
+  setActiveTypeBySpaceType
 })
 </script>
 

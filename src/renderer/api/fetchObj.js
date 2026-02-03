@@ -808,5 +808,30 @@ export default {
   querySharedUserPage:{
     method: 'get',
     glbUrl: '/space/querySharedUserPage'
+  },
+  // 新增隐藏空间验证
+  createHiddenSpace:{
+    method: 'post',
+    glbUrl: '/space/createHiddenSpace'
+  },
+  // 隐藏空间验证密码登录
+  verifyHiddenSpacePassword:{
+    method: 'post',
+    glbUrl: '/space/verifyHiddenSpacePassword'
+  },
+  // 修改隐藏空间密码
+  updateHiddenSpacePassword:{
+    method: 'post',
+    glbUrl: '/space/updateHiddenSpacePassword'
+  },
+  // 修改隐藏空间问题
+  updateHiddenSpaceQuestion:{
+    method: 'post',
+    glbUrl: '/space/updateHiddenSpaceQuestion'
+  },
+  // 查询隐藏空间的问题
+  queryHiddenSpaceQuestion:{
+    method: 'post',
+    glbUrl: '/space/queryHiddenSpaceQuestion'
   }
 };
