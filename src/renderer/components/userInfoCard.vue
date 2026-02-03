@@ -386,6 +386,7 @@ const openPersonManagement = async () => {
   } catch (error) {
     console.error('打开个人中心失败:', error);
   }
+  hideCard();
 };
 const getlistOfPreviewImages = async () => {
   const userId = userInfoCardObj.value.userInfo?.userId;
@@ -434,6 +435,7 @@ const goToCommunity = async (communityId) => {
   await ipcRenderer.invoke('open-community-window', {
         communityHomeId: communityId,
       });
+      hideCard();
 }
 
 // 动态列宽：1 条用内容宽，多条均分至多三列
