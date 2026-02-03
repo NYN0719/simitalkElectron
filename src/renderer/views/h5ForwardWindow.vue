@@ -1509,7 +1509,16 @@ const submitCommunityForward = async () => {
       successMessage = getI18nPath('forwardToCommunity');
     }
     
-     createMessage(successMessage);
+    createMessage(successMessage);
+
+    // 通知 H5 刷新页面数据（多通道保证送达）
+    window.api?.dispatchRendererMessage?.({
+      channel: 'forward-success-refresh-h5',
+      broadcast: true,
+      includeSender: false,
+    });
+    window.electron?.ipcRenderer?.send?.('forward-success-refresh-h5');
+    window.thirdPartyAPI?.forwardSuccessRefresh?.();
     // 转发成功后延迟1秒关闭窗口，让用户看到成功消息
     setTimeout(() => {
       cancle();

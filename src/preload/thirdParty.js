@@ -37,6 +37,17 @@ const thirdPartyAPI = {
       });
     }
   },
+  // 转发成功后通知 H5 刷新（同举报逻辑，可带回调）
+  forwardSuccessRefresh: (data = {}) => {
+    const { callback, ...rest } = data;
+    ipcRenderer.send('forward-success-refresh-h5', rest);
+    ipcRenderer.removeAllListeners('forward-success-refresh-h5-response');
+    if (typeof callback === 'function') {
+      ipcRenderer.once('forward-success-refresh-h5-response', (event, response) => {
+        callback(response);
+      });
+    }
+  },
   forwardWindow: (data) => {
     ipcRenderer.send('forward-window', data)
   },
@@ -79,7 +90,8 @@ const thirdPartyAPI = {
   refreshGroupList: () => {
     // 通知主进程 刷新群组列表
     ipcRenderer.send('refresh-group-list-to-main');
-  }
+  },
+  
 }
 
 // 使用contextBridge将Electron API和自定义的主进程方法API暴露给渲染进程页面。

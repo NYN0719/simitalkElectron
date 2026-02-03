@@ -93,6 +93,20 @@ ipcMain.on("session-list-response-for-forward", (event, data) => {
   }
 });
 
+// 转发成功后通知 H5 主窗口刷新
+ipcMain.on('forward-success-refresh-h5', (event, payload = {}) => {
+  try {
+    const mainWindow = windowManager.getMainWindow();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('forward-success-refresh-h5', payload);
+    }
+    // 可选响应，供 once 回调使用
+    event?.reply?.('forward-success-refresh-h5-response', { success: true });
+  } catch (error) {
+    console.error('转发刷新事件下发失败:', error);
+  }
+});
+
 // 监听打开H5详情窗口请求
 ipcMain.on("open-h5-detail-window", (event, data) => {
   const { url, title } = data;
