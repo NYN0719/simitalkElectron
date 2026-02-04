@@ -13,6 +13,7 @@
                 :model="form"
                 :rules="rules"
                 label-width="0px"
+                @submit.prevent
             >
                 <el-form-item prop="password">
                     <el-input

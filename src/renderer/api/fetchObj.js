@@ -799,6 +799,11 @@ export default {
     method: 'post',
     glbUrl: '/space/deleteFile'
   },
+  // 移除隐藏空间
+  removeHiddenSpace:{
+    method: 'post',
+    glbUrl: '/space/removeHiddenSpace'
+  },
   // 重命名文件
   renameFile:{
     method: 'post',

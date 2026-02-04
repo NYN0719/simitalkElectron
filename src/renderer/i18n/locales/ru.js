@@ -1278,7 +1278,14 @@ export default {
             downloadStarted: "Загрузка началась",
             downloadError: "Ошибка загрузки",
             cannotDownloadFolder: "Невозможно скачать папку",
-            addedToDownloadList: "Добавлено в список загрузок"
+            addedToDownloadList: "Добавлено в список загрузок",
+            selectDestination: "Выберите целевую папку",
+            personalSpace: "Личное пространство",
+            pleaseSelectFolder: "Пожалуйста, выберите целевую папку",
+            pleaseSelectFiles: "Пожалуйста, сначала выберите файлы",
+            removeSuccess: "Успешно удалено",
+            removeFailed: "Ошибка удаления",
+            loadFailed: "Ошибка загрузки папок"
           },
           setupHiddenSpace: {
             inputPassword: "Введите пароль",

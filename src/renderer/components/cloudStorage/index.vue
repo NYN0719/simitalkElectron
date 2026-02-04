@@ -127,6 +127,14 @@
             :file="previewFile"
         />
 
+        <!-- 移除隐藏空间对话框 -->
+        <RemoveFromHiddenDialog
+            v-model="removeFromHiddenDialogVisible"
+            :hidden-space-id="props.spaceType === 2 ? currentHiddenSpaceId : ''"
+            :selected-files="selectedFiles"
+            @confirm="handleRemoveFromHiddenConfirm"
+        />
+
         <!-- 下载抽屉 -->
         <DownloadDrawer
             ref="downloadDrawerRef"
@@ -165,6 +173,7 @@ import UpdatePasswordDialog from './UpdatePasswordDialog.vue'
 import UpdateQuestionDialog from './UpdateQuestionDialog.vue'
 import FilePreviewDialog from './FilePreviewDialog.vue'
 import DownloadDrawer from './DownloadDrawer.vue'
+import RemoveFromHiddenDialog from './RemoveFromHiddenDialog.vue'
 import { createMessage } from '@/common/plugins/globalMessage'
 import { useAsyncData } from '@/api'
 
@@ -211,6 +220,9 @@ const updatePasswordDialogVisible = ref(false)
 const updateQuestionDialogVisible = ref(false)
 const filePreviewDialogVisible = ref(false)
 const previewFile = ref(null)
+const removeFromHiddenDialogVisible = ref(false)
+const currentHiddenSpaceId = ref('')
+const selectedFiles = ref([])
 const downloadDrawerVisible = ref(false)
 const downloadDrawerRef = ref(null)
 const renameName = ref('')
@@ -672,32 +684,28 @@ const handleUpdateQuestion = () => {
 
 // 处理移除隐藏空间
 const handleRemoveFromHidden = async () => {
-    if (selectedIds.value.size === 0) return
-    
-    try {
-        const selectedItems = fileList.value.filter(item => selectedIds.value.has(item.id))
-        const fileNames = selectedItems.map(item => item.name).join('、')
-        
-        await ElMessageBox.confirm(
-            getI18nPath('removeFromHiddenConfirm', { name: `【${fileNames}】` }),
-            getI18nPath('warning'),
-            {
-                confirmButtonText: getI18nPath('confirm'),
-                cancelButtonText: getI18nPath('cancel'),
-                type: 'warning'
-            }
-        )
-        
-        // TODO: 调用 API 移除文件
-        createMessage(getI18nPath('featureInDevelopment'))
-        // 移除成功后重新加载列表
-        // loadFileList()
-        // selectedIds.value.clear()
-    } catch (error) {
-        if (error === 'cancel') return
-        console.error('移除失败:', error)
-        createMessage(getI18nPath('removeError'))
+    if (selectedIds.value.size === 0) {
+        createMessage(getI18nPath('pleaseSelectFiles'))
+        return
     }
+    
+    // 获取选中的文件信息
+    const selectedItems = fileList.value.filter(item => selectedIds.value.has(item.id))
+    selectedFiles.value = selectedItems
+    
+    // TODO: 获取当前隐藏空间ID，这里先使用空字符串
+    // 实际应用中需要从后台获取或从路由参数中获取
+    currentHiddenSpaceId.value = selectedItems[0]?.id || ''
+    
+    // 打开选择目标文件夹的对话框
+    removeFromHiddenDialogVisible.value = true
+}
+
+// 确认移除隐藏空间
+const handleRemoveFromHiddenConfirm = () => {
+    // 移除成功后重新加载列表
+    selectedIds.value.clear()
+    loadFileList()
 }
 
 // 处理用户选择（分享空间）
