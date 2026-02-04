@@ -819,6 +819,21 @@ export default {
     method: 'get',
     glbUrl: '/space/querySharedUserPage'
   },
+  // 查询共享文件分页
+  querySharedFilePage:{
+    method: 'get',
+    glbUrl: '/space/querySharedFilePage'
+  },
+  // 查询共享文件子级分页
+  querySharedFileChildPage:{
+    method: 'get',
+    glbUrl: '/space/querySharedFileChildPage'
+  },
+  // 搜索共享文件名称分页
+  searchSharedFileNamePage:{
+    method: 'get',
+    glbUrl: '/space/searchSharedFileNamePage'
+  },
   // 新增隐藏空间验证
   createHiddenSpace:{
     method: 'post',

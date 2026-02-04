@@ -8,19 +8,18 @@
             <div v-show="!collapsed"  class="user-list-content" v-loading="loading">
                 <div 
                     v-for="user in userList" 
-                    :key="user.id"
-                    :class="['user-item', { active: selectedUserId === user.id }]"
+                    :key="user.userId"
+                    :class="['user-item', { active: selectedUserId === user.userId }]"
                     @click="handleUserClick(user)"
                 >
+
                     <CommonAvatarImage 
-                        :headPhoto="user.avatar" 
-                        :name="user.nickname"
-                        :size="40"
+                        :url="user.userHeadUrl" 
+                        :name="user.userNick"
                         class="user-avatar"
                     />
                     <div class="user-info">
-                        <div class="user-name">{{ user.nickname }}</div>
-                        <div class="user-meta">{{ formatDate(user.createTime) }}</div>
+                        <div class="user-name">{{ user.userNick }}</div>
                     </div>
                 </div>
 
@@ -83,12 +82,14 @@ const loadUserList = async () => {
         })
 
         if (result && result.resultCode === '200' && result.content?.page?.list) {
-            userList.value = result.content.page.list.map(item => ({
-                id: item.userId || item.id,
-                nickname: item.nickname || item.userName,
-                avatar: item.headPhoto || item.avatar,
-                createTime: item.createTime
-            }))
+            userList.value = result.content.page.list
+            
+            // 如果有用户，默认选中第一个
+            if (userList.value.length > 0) {
+                const firstUser = userList.value[0]
+                selectedUserId.value = firstUser.userId
+                emit('user-select', firstUser)
+            }
         } else {
             userList.value = []
         }
@@ -103,7 +104,7 @@ const loadUserList = async () => {
 
 // 处理用户点击
 const handleUserClick = (user) => {
-    selectedUserId.value = user.id
+    selectedUserId.value = user.userId
     emit('user-select', user)
 }
 
@@ -184,11 +185,12 @@ watch(() => props.visible, (val) => {
             }
 
             &.active {
-                background-color: #e6f7ff;
+                background-color: #e8e8e8;
             }
 
             .user-avatar {
                 flex-shrink: 0;
+                width: 40px;
             }
 
             .user-info {

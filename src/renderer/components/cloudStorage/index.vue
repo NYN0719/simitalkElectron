@@ -229,6 +229,7 @@ const renameName = ref('')
 const detailItem = ref(null)
 const authorizeItem = ref(null)
 const searchKeyword = ref('')
+const currentSharedUser = ref(null) // 当前选中的共享用户
 
 // 下载相关
 const downloadingCount = ref(0)
@@ -243,24 +244,53 @@ const loadFileList = async () => {
     loading.value = true
     try {
         const params = {
-            spaceType: props.spaceType,
             pageNum: 1,
-            pageSize: 1000, // 一次加载100条
+            pageSize: 1000,
         }
 
-        // 根据是否有搜索关键词决定调用哪个接口
         let result
-        if (searchKeyword.value.trim()) {
-            // 有搜索关键词，调用文件名搜索接口
-            params.fileName = searchKeyword.value.trim()
-            result = await useAsyncData('searchFileNamePage', params)
-        } else {
-            // 没有搜索关键词，调用常规文件列表接口
-            // 如果在子文件夹中，添加 parentId
-            if (currentFolder.value && currentFolder.value.id) {
-                params.parentId = currentFolder.value.id
+        
+        // 分享空间使用不同的接口
+        if (props.spaceType === 3) {
+            // 分享空间需要有选中的用户
+            if (!currentSharedUser.value?.userId) {
+                fileList.value = []
+                loading.value = false
+                return
             }
-            result = await useAsyncData('searchCloudStorageFile', params)
+            
+            if (searchKeyword.value.trim()) {
+                // 搜索共享文件
+                params.fileName = searchKeyword.value.trim()
+                if (currentFolder.value?.id) {
+                    params.parentId = currentFolder.value.id
+                }
+                result = await useAsyncData('searchSharedFileNamePage', params)
+            } else if (currentFolder.value?.id) {
+                // 查询子级共享文件
+                params.parentId = currentFolder.value.id
+                result = await useAsyncData('querySharedFileChildPage', params)
+            } else {
+                // 查询根级共享文件
+                params.userId = currentSharedUser.value.userId
+                result = await useAsyncData('querySharedFilePage', params)
+            }
+        } else {
+            // 个人空间和隐藏空间使用原有接口
+            params.spaceType = props.spaceType
+            
+            if (searchKeyword.value.trim()) {
+                // 有搜索关键词，调用文件名搜索接口
+                params.fileName = searchKeyword.value.trim()
+                result = await useAsyncData('searchFileNamePage', params)
+            } else {
+                // 没有搜索关键词，调用常规文件列表接口
+                // 如果在子文件夹中，添加 parentId
+                if (currentFolder.value && currentFolder.value.id) {
+                    params.parentId = currentFolder.value.id
+                }
+                result = await useAsyncData('searchCloudStorageFile', params)
+            }
         }
 
         if (result && result.resultCode === '200' && result.content?.page?.list) {
@@ -709,9 +739,25 @@ const handleRemoveFromHiddenConfirm = () => {
 }
 
 // 处理用户选择（分享空间）
-const handleUserSelect = (user) => {
+const handleUserSelect = async (user) => {
     console.log('选中用户:', user)
-    // TODO: 根据选中的用户加载对应的文件列表
+    if (!user || !user.userId) {
+        return
+    }
+    
+    // 保存当前选中的用户
+    currentSharedUser.value = user
+    
+    // 重置文件夹导航状态
+    currentFolder.value = null
+    breadcrumbList.value = [
+        { id: 'root', name: getI18nPath('cloudDrive'), path: '/' }
+    ]
+    searchKeyword.value = ''
+    selectedIds.value.clear()
+    
+    // 加载该用户的共享文件
+    await loadFileList()
 }
 
 // 格式化文件大小
@@ -737,7 +783,10 @@ const formatDate = (timestamp) => {
 
 // 生命周期
 onMounted(() => {
-    loadFileList()
+    // 分享空间不调用查询列表接口
+    if (props.spaceType !== 3) {
+        loadFileList()
+    }
     updateDownloadCount()
     
     // 定期更新下载数量
@@ -752,6 +801,7 @@ watch(() => props.spaceType, () => {
     // 切换空间时重置状态
     fileList.value = []
     currentFolder.value = null
+    currentSharedUser.value = null
     breadcrumbList.value = [
         { id: 'root', name: getI18nPath('cloudDrive'), path: '/' }
     ]
