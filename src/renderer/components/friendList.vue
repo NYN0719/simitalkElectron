@@ -852,53 +852,31 @@ const handleContactSendMessage = async (targetId) => {
   }
 };
 
-const GROUP_COLLAPSE_KEY = "groupCollapseState";
-
-// 初始化 groupCollapse
+// 初始化 groupCollapse，默认全部折叠（不持久化）
 const getDefaultGroupCollapse = () => {
-  const obj = { friend: true, newFriends: true };
+  const obj = { friend: false, newFriends: false };
   groupListData.value.forEach((item) => {
-    obj[item.title] = true;
+    obj[item.title] = false;
   });
   return obj;
 };
-const groupCollapse = ref(
-  (() => {
-    const local = localStorage.getItem(GROUP_COLLAPSE_KEY);
-    if (local) return JSON.parse(local);
-    return getDefaultGroupCollapse();
-  })()
-);
+const groupCollapse = ref(getDefaultGroupCollapse());
 
 // 只补充新分组，不覆盖已有状态
 watch(
   groupListData,
   (newVal) => {
-    let changed = false;
     newVal.forEach((item) => {
       if (!(item.title in groupCollapse.value)) {
-        groupCollapse.value[item.title] = true;
-        changed = true;
+        groupCollapse.value[item.title] = false;
       }
     });
-    if (changed) {
-      localStorage.setItem(
-        GROUP_COLLAPSE_KEY,
-        JSON.stringify(groupCollapse.value)
-      );
-    }
   },
   { immediate: true }
 );
 
 // 用户主动折叠/展开时，依然持久化
-watch(
-  groupCollapse,
-  (val) => {
-    localStorage.setItem(GROUP_COLLAPSE_KEY, JSON.stringify(val));
-  },
-  { deep: true }
-);
+// 如需持久化展开状态可在此写入 localStorage；当前需求默认每次启动折叠，故不持久化
 
 // 监听 inputMarkName 变化，自动聚焦输入框
 watch(inputMarkName, async (newVal) => {
