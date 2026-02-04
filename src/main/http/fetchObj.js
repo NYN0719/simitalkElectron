@@ -374,5 +374,17 @@ export default {
     method: 'post',
     url: '/v1/upload/createCloudStorageRandomNameSegment',
     glbUrl: '/v1/upload/createCloudStorageRandomNameSegment',
-  }
+  },
+  // 获取云盘上传签名 /v1/upload/getCloudStorageSign
+  getCloudStorageSign:{
+    method: 'post',
+    url: '/v1/upload/getCloudStorageSign',
+    glbUrl: '/v1/upload/getCloudStorageSign',
+  },
+  // /v1/upload/getCloudStorageHeadSign
+  getCloudStorageHeadSign:{
+    method: 'post',
+    url: '/v1/upload/getCloudStorageHeadSign',
+    glbUrl: '/v1/upload/getCloudStorageHeadSign',
+  },
   }

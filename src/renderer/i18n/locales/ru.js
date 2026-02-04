@@ -1273,7 +1273,11 @@ export default {
             searchContact: "Поиск контакта",
             updatePassword: "Изменить пароль",
             updateQuestion: "Изменить вопрос",
-            removeFromHidden: "Удалить из скрытого пространства"
+            removeFromHidden: "Удалить из скрытого пространства",
+            downloadStarted: "Загрузка началась",
+            downloadError: "Ошибка загрузки",
+            cannotDownloadFolder: "Невозможно скачать папку",
+            addedToDownloadList: "Добавлено в список загрузок"
           },
           setupHiddenSpace: {
             inputPassword: "Введите пароль",
@@ -1338,6 +1342,39 @@ export default {
             updateSuccess: "Успешно обновлено",
             updateError: "Ошибка обновления",
             loadQuestionError: "Ошибка загрузки вопроса"
+          },
+          filePreview: {
+            loading: "Загрузка...",
+            close: "Закрыть",
+            download: "Скачать",
+            downloadFile: "Скачать файл",
+            previewNotSupported: "Предпросмотр не поддерживается для этого типа файла",
+            videoNotSupported: "Ваш браузер не поддерживает воспроизведение видео",
+            audioNotSupported: "Ваш браузер не поддерживает воспроизведение аудио",
+            imageLoadFailed: "Ошибка загрузки изображения",
+            videoLoadFailed: "Ошибка загрузки видео",
+            audioLoadFailed: "Ошибка загрузки аудио",
+            pdfLoadFailed: "Ошибка загрузки PDF",
+            officeLoadFailed: "Ошибка загрузки документа, попробуйте скачать",
+            loadFailed: "Ошибка загрузки"
+          },
+          download: {
+            downloadList: "Список загрузок",
+            noDownloads: "Нет загрузок",
+            waiting: "Ожидание",
+            downloading: "Загрузка",
+            paused: "Приостановлено",
+            completed: "Завершено",
+            downloadFailed: "Ошибка",
+            downloadComplete: "{name} загружен",
+            downloadError: "Ошибка загрузки, повторите попытку",
+            deleteConfirm: "Удалить {name}?",
+            warning: "Предупреждение",
+            confirm: "Подтвердить",
+            cancel: "Отмена",
+            clearCompleted: "Очистить завершенные",
+            clearAll: "Очистить все",
+            clearAllConfirm: "Очистить все загрузки?"
           }
         },
         authBadge: {

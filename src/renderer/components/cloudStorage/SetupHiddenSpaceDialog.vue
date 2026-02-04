@@ -214,6 +214,7 @@ const handleClose = () => {
         closingBySuccess.value = false
         return
     }
+    visible.value = false
     emit('cancel')
 }
 

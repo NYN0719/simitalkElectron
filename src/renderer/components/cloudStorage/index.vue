@@ -6,6 +6,7 @@
             <HeaderActions
                 :space-type="spaceType"
                 :has-selected-files="selectedIds.size > 0"
+                :download-count="downloadingCount"
                 v-model:search-keyword="searchKeyword"
                 @upload="handleUpload"
                 @create-folder="handleCreateFolder"
@@ -14,6 +15,7 @@
                 @update-password="handleUpdatePassword"
                 @update-question="handleUpdateQuestion"
                 @remove-from-hidden="handleRemoveFromHidden"
+                @download-click="downloadDrawerVisible = true"
             />
         </div>
 
@@ -53,8 +55,13 @@
         </div>
 
         <!-- 右键菜单 -->
-        <ContextMenu ref="contextMenuRef" :item="currentContextItem" @action="handleMenuAction"
-            @close="closeContextMenu" />
+        <ContextMenu 
+            ref="contextMenuRef" 
+            :item="currentContextItem" 
+            :space-type="props.spaceType"
+            @action="handleMenuAction"
+            @close="closeContextMenu" 
+        />
 
         <!-- 上传对话框 -->
         <UploadDialog
@@ -113,12 +120,34 @@
         <UpdateQuestionDialog
             v-model="updateQuestionDialogVisible"
         />
+
+        <!-- 文件预览对话框 -->
+        <FilePreviewDialog
+            v-model="filePreviewDialogVisible"
+            :file="previewFile"
+        />
+
+        <!-- 下载抽屉 -->
+        <DownloadDrawer
+            ref="downloadDrawerRef"
+            v-model="downloadDrawerVisible"
+        />
+
+        <!-- 下载动效元素 -->
+        <div
+            v-if="downloadAnimation.show"
+            class="download-animation"
+            :style="downloadAnimation.style"
+        >
+            <el-icon><Download /></el-icon>
+        </div>
     </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Download } from '@element-plus/icons-vue'
 import useI18nPath from '@/hook/useI18n'
 import ContextMenu from './ContextMenu.vue'
 import AuthorizeDialog from './AuthorizeDialog.vue'
@@ -134,6 +163,8 @@ import SetupHiddenSpaceDialog from './SetupHiddenSpaceDialog.vue'
 import VerifyHiddenSpaceDialog from './VerifyHiddenSpaceDialog.vue'
 import UpdatePasswordDialog from './UpdatePasswordDialog.vue'
 import UpdateQuestionDialog from './UpdateQuestionDialog.vue'
+import FilePreviewDialog from './FilePreviewDialog.vue'
+import DownloadDrawer from './DownloadDrawer.vue'
 import { createMessage } from '@/common/plugins/globalMessage'
 import { useAsyncData } from '@/api'
 
@@ -178,10 +209,21 @@ const setupHiddenSpaceDialogVisible = ref(false)
 const verifyHiddenSpaceDialogVisible = ref(false)
 const updatePasswordDialogVisible = ref(false)
 const updateQuestionDialogVisible = ref(false)
+const filePreviewDialogVisible = ref(false)
+const previewFile = ref(null)
+const downloadDrawerVisible = ref(false)
+const downloadDrawerRef = ref(null)
 const renameName = ref('')
 const detailItem = ref(null)
 const authorizeItem = ref(null)
 const searchKeyword = ref('')
+
+// 下载相关
+const downloadingCount = ref(0)
+const downloadAnimation = ref({
+    show: false,
+    style: {}
+})
 
 // 加载文件列表
 const loadFileList = async () => {
@@ -212,6 +254,7 @@ const loadFileList = async () => {
         if (result && result.resultCode === '200' && result.content?.page?.list) {
             // 处理返回的数据，映射到组件需要的格式
             fileList.value = result.content.page.list.map(item => ({
+                ...item,
                 id: item.id,
                 name: item.fileName,
                 isFolder: item.nodeType === 2, // 2表示文件夹
@@ -226,9 +269,7 @@ const loadFileList = async () => {
                 fileCategory: item.fileCategory,
                 nodeType: item.nodeType
             }))
-            // if(props.spaceType ===2){
-            //     setupHiddenSpaceDialogVisible.value = true
-            // }
+            
         } else if (result && result.resultCode === 'ER668') {
             // 隐藏空间需要先设置密码和问答
             setupHiddenSpaceDialogVisible.value = true
@@ -378,9 +419,10 @@ const enterFolder = (folder) => {
 
 // 打开文件
 const openFile = (file) => {
-    // TODO: 实现文件预览或下载
     console.log('打开文件:', file)
-    createMessage(getI18nPath('featureInDevelopment'))
+    // 暂时不支持预览，注释掉
+    // previewFile.value = file
+    // filePreviewDialogVisible.value = true
 }
 
 // 处理面包屑点击
@@ -425,8 +467,7 @@ const handleMenuAction = async (action, item) => {
             }
             break
         case 'download':
-            // TODO: 实现下载
-            createMessage(getI18nPath('featureInDevelopment'))
+            handleDownload(item, event)
             break
         case 'authorize':
             // 授权访问
@@ -547,6 +588,78 @@ const handleHiddenSpaceCancel = () => {
     emit('update:spaceType', 1)
 }
 
+// 处理下载
+const handleDownload = async (item, event) => {
+    if (!item || item.isFolder) {
+        createMessage(getI18nPath('cannotDownloadFolder'))
+        return
+    }
+
+    // 触发下载动效
+    if (event) {
+        playDownloadAnimation(event)
+    }
+
+    // 添加到下载列表
+    const downloadId = downloadDrawerRef.value?.addDownload(item)
+    if (downloadId) {
+        downloadingCount.value++
+        createMessage(getI18nPath('addedToDownloadList'))
+    }
+}
+
+// 播放下载动效
+const playDownloadAnimation = (event) => {
+    const startX = event.clientX
+    const startY = event.clientY
+    
+    // 获取下载按钮的位置（右上角）
+    const downloadBtn = document.querySelector('.download-badge')
+    if (!downloadBtn) return
+    
+    const rect = downloadBtn.getBoundingClientRect()
+    const endX = rect.left + rect.width / 2
+    const endY = rect.top + rect.height / 2
+
+    // 设置动画起始位置
+    downloadAnimation.value = {
+        show: true,
+        style: {
+            left: `${startX}px`,
+            top: `${startY}px`,
+            transform: 'translate(-50%, -50%)',
+            transition: 'none'
+        }
+    }
+
+    // 下一帧开始动画
+    requestAnimationFrame(() => {
+        downloadAnimation.value.style = {
+            left: `${endX}px`,
+            top: `${endY}px`,
+            transform: 'translate(-50%, -50%) scale(0.3)',
+            opacity: '0',
+            transition: 'all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+        }
+    })
+
+    // 动画结束后隐藏
+    setTimeout(() => {
+        downloadAnimation.value.show = false
+    }, 600)
+}
+
+// 更新下载数量
+const updateDownloadCount = async () => {
+    const { getUserState } = await import('@/store/userStore')
+    const list = await getUserState('cloudStorageDownloads')
+    if (list && Array.isArray(list)) {
+        downloadingCount.value = list.filter(item => 
+            item.status === 'downloading' || item.status === 'waiting'
+        ).length
+    }
+}
+
 // 处理修改密码
 const handleUpdatePassword = () => {
     updatePasswordDialogVisible.value = true
@@ -617,6 +730,13 @@ const formatDate = (timestamp) => {
 // 生命周期
 onMounted(() => {
     loadFileList()
+    updateDownloadCount()
+    
+    // 定期更新下载数量
+    const timer = setInterval(updateDownloadCount, 3000)
+    onBeforeUnmount(() => {
+        clearInterval(timer)
+    })
 })
 
 // 监听空间类型变化
@@ -684,6 +804,22 @@ watch(() => props.spaceType, () => {
             align-items: center;
             min-height: 300px;
         }
+    }
+
+    .download-animation {
+        position: fixed;
+        width: 40px;
+        height: 40px;
+        background-color: #409eff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        pointer-events: none;
+        z-index: 9999;
+        box-shadow: 0 2px 12px rgba(64, 158, 255, 0.5);
     }
 }
 

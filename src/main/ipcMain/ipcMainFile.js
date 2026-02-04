@@ -13,6 +13,7 @@ import { getFileInfo } from "../file/index";
 import FileSliceUploader from "../file/fileSliceUploader";
 import CommonFileSliceUploader from "../file/commonFileSliceUp";
 import CloudStorageFileSliceUploader from "../file/cloudStorageFileSliceUp";
+import CloudStorageFileSliceDownloader from "../file/cloudStorageFileSliceDown";
 import H5ImageUploader from "../file/h5ImageUploader";
 import { updateDataChat } from "./ipcMainChat";
 import FileSliceDownloader from "../file/fileSliceDown";
@@ -20,6 +21,9 @@ import CommonFileSliceDownloader from "../file/commonFileSliceDown";
 import path from "path"; // 确保引入 path 模块
 import { updateFileToChatOrGroup } from "../sendMessage/sendFileMsg";
 import { getDataFromTable } from "../utils/index";
+import { shell } from "electron";
+import axios from "axios";
+
 // 防抖函数
 function debounce(func, delay) {
   let timeout;
@@ -36,6 +40,7 @@ function debounce(func, delay) {
 export const fileSliceUploaderMap = new Map();
 export const fileSliceDownloaderMap = new Map();
 export const commonFileSliceDownloaderMap = new Map();
+export const cloudStorageDownloaderMap = new Map(); // 云存储下载器映射表
 
 import FileHandler from "../file/fileHandler";
 
@@ -681,4 +686,183 @@ ipcMain.handle("upload-cloud-storage-file", async (event, params) => {
       reject({ success: false, error: error.message });
     }
   });
+});
+
+// 云存储文件下载
+ipcMain.handle("download-cloud-storage-file", async (event, params) => {
+  console.log("开始云存储文件下载:", params);
+  const { downloadId, fileUrl, fileName, fileSize, fileId, chunkSize = 5 * 1024 * 1024 } = params;
+  
+  return new Promise((resolve, reject) => {
+    try {
+      const downloader = new CloudStorageFileSliceDownloader({
+        downloadId,
+        fileUrl: fileUrl,
+        fileId,
+        fileName,
+        chunkSize,
+        fileSize,
+        downloadStartFunc: () => {
+          console.log("云存储文件开始下载:", fileName);
+          event.sender.send("cloud-storage-download-start", { downloadId });
+        },
+        downloadingFunc: (progressData) => {
+          event.sender.send("cloud-storage-download-progress", { 
+            downloadId, 
+            progress: progressData.progress,
+            speed: progressData.speed,
+            downloadedBytes: progressData.downloadedBytes,
+            totalBytes: progressData.totalBytes
+          });
+        },
+        downloadComplateFunc: (filePath) => {
+          console.log("云存储文件下载完成:", fileName, filePath);
+          event.sender.send("cloud-storage-download-complete", { downloadId, filePath });
+          
+          // 从映射表中移除
+          cloudStorageDownloaderMap.delete(downloadId);
+          
+          resolve({ success: true, filePath });
+        },
+        downloadErrorFunc: (error) => {
+          console.error("云存储文件下载失败:", error);
+          event.sender.send("cloud-storage-download-error", { downloadId, error: error.message });
+          
+          // 从映射表中移除
+          cloudStorageDownloaderMap.delete(downloadId);
+          
+          resolve({ success: false, error: error.message });
+        }
+      });
+      
+      // 保存到映射表
+      cloudStorageDownloaderMap.set(downloadId, downloader);
+      
+      // 开始下载
+      downloader.start();
+    } catch (error) {
+      console.error("云存储文件下载初始化失败:", error);
+      reject({ success: false, error: error.message });
+    }
+  });
+});
+
+// 暂停云存储文件下载
+ipcMain.handle("cloud-storage-pause-download", async (event, downloadId) => {
+  try {
+    const downloader = cloudStorageDownloaderMap.get(downloadId);
+    if (downloader) {
+      downloader.pause();
+      return { success: true };
+    } else {
+      return { success: false, error: "下载任务不存在" };
+    }
+  } catch (error) {
+    console.error("暂停下载失败:", error);
+    return { success: false, error: error.message };
+  }
+});
+
+// 继续云存储文件下载
+ipcMain.handle("cloud-storage-resume-download", async (event, downloadId) => {
+  try {
+    const downloader = cloudStorageDownloaderMap.get(downloadId);
+    if (downloader) {
+      await downloader.continue();
+      return { success: true };
+    } else {
+      return { success: false, error: "下载任务不存在" };
+    }
+  } catch (error) {
+    console.error("继续下载失败:", error);
+    return { success: false, error: error.message };
+  }
+});
+
+// 取消云存储文件下载
+ipcMain.handle("cloud-storage-cancel-download", async (event, downloadId) => {
+  try {
+    const downloader = cloudStorageDownloaderMap.get(downloadId);
+    if (downloader) {
+      downloader.cancel();
+      cloudStorageDownloaderMap.delete(downloadId);
+      return { success: true };
+    } else {
+      return { success: false, error: "下载任务不存在" };
+    }
+  } catch (error) {
+    console.error("取消下载失败:", error);
+    return { success: false, error: error.message };
+  }
+});
+
+// 获取云存储下载状态
+ipcMain.handle("get-download-status", async (event, downloadId) => {
+  try {
+    const downloader = cloudStorageDownloaderMap.get(downloadId);
+    if (downloader) {
+      return { success: true, status: downloader.getStatus() };
+    } else {
+      return { success: false, error: "下载任务不存在" };
+    }
+  } catch (error) {
+    console.error("获取下载状态失败:", error);
+    return { success: false, error: error.message };
+  }
+});
+
+// 在文件管理器中显示文件
+ipcMain.handle("show-item-in-folder", async (event, filePath) => {
+  try {
+    shell.showItemInFolder(filePath);
+    return { success: true };
+  } catch (error) {
+    console.error("打开文件夹失败:", error);
+    return { success: false, error: error.message };
+  }
+});
+
+// 获取带签名的文件内容（用于预览）
+ipcMain.handle("fetch-file-with-signature", async (event, { url, headers }) => {
+  try {
+    console.log('预览请求 URL:', url);
+    console.log('预览请求 headers:', JSON.stringify(headers, null, 2));
+    
+    // 将 headers 数组转换为对象（使用与下载相同的方式）
+    const headersObj = {};
+    if (Array.isArray(headers)) {
+      headers.forEach(header => {
+        const [key, value] = Object.entries(header)[0];
+        headersObj[key] = value;
+      });
+    }
+    
+    console.log('转换后的 headers:', JSON.stringify(headersObj, null, 2));
+
+    // 使用 axios 请求文件
+    const response = await axios({
+      method: 'GET',
+      url: url,
+      headers: headersObj,
+      responseType: 'arraybuffer', // 获取二进制数据
+      timeout: 30000 // 30秒超时
+    });
+
+    console.log('预览请求成功，content-type:', response.headers['content-type']);
+    
+    // 返回二进制数据和内容类型
+    return {
+      success: true,
+      data: Buffer.from(response.data).toString('base64'), // 转为 base64 传输
+      contentType: response.headers['content-type'] || 'application/octet-stream'
+    };
+  } catch (error) {
+    console.error("获取文件失败:", error.message);
+    console.error("错误详情:", error.response?.data ? error.response.data.toString() : 'N/A');
+    console.error("状态码:", error.response?.status);
+    return {
+      success: false,
+      error: error.response?.data?.message || error.message || '获取文件失败'
+    };
+  }
 });

@@ -1269,7 +1269,11 @@ export default {
             searchContact: "Search Contact",
             updatePassword: "Update Password",
             updateQuestion: "Update Q&A",
-            removeFromHidden: "Remove from Hidden Space"
+            removeFromHidden: "Remove from Hidden Space",
+            downloadStarted: "Download started",
+            downloadError: "Download failed",
+            cannotDownloadFolder: "Cannot download folder",
+            addedToDownloadList: "Added to download list"
           },
           setupHiddenSpace: {
             inputPassword: "Input Password",
@@ -1334,6 +1338,39 @@ export default {
             updateSuccess: "Updated successfully",
             updateError: "Update failed",
             loadQuestionError: "Failed to load question"
+          },
+          filePreview: {
+            loading: "Loading...",
+            close: "Close",
+            download: "Download",
+            downloadFile: "Download File",
+            previewNotSupported: "Preview not supported for this file type",
+            videoNotSupported: "Your browser does not support video playback",
+            audioNotSupported: "Your browser does not support audio playback",
+            imageLoadFailed: "Image failed to load",
+            videoLoadFailed: "Video failed to load",
+            audioLoadFailed: "Audio failed to load",
+            pdfLoadFailed: "PDF failed to load",
+            officeLoadFailed: "Document failed to load, please try downloading",
+            loadFailed: "Load failed"
+          },
+          download: {
+            downloadList: "Downloads",
+            noDownloads: "No downloads",
+            waiting: "Waiting",
+            downloading: "Downloading",
+            paused: "Paused",
+            completed: "Completed",
+            downloadFailed: "Failed",
+            downloadComplete: "{name} downloaded",
+            downloadError: "Download failed, please retry",
+            deleteConfirm: "Delete {name}?",
+            warning: "Warning",
+            confirm: "Confirm",
+            cancel: "Cancel",
+            clearCompleted: "Clear Completed",
+            clearAll: "Clear All",
+            clearAllConfirm: "Clear all download tasks?"
           }
         },
         addFriendReqDialog: {

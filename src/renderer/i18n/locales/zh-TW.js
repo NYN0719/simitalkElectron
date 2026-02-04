@@ -1250,7 +1250,11 @@ export default {
             searchContact: "搜尋聯絡人",
             updatePassword: "修改密碼",
             updateQuestion: "修改問答",
-            removeFromHidden: "移出隱藏空間"
+            removeFromHidden: "移出隱藏空間",
+            downloadStarted: "開始下載",
+            downloadError: "下載失敗",
+            cannotDownloadFolder: "不能下載文件夾",
+            addedToDownloadList: "已添加到下載列表"
           },
           setupHiddenSpace: {
             inputPassword: "輸入密碼",
@@ -1315,6 +1319,39 @@ export default {
             updateSuccess: "修改成功",
             updateError: "修改失敗",
             loadQuestionError: "加載問題失敗"
+          },
+          filePreview: {
+            loading: "加載中...",
+            close: "關閉",
+            download: "下載",
+            downloadFile: "下載文件",
+            previewNotSupported: "不支持預覽此文件類型",
+            videoNotSupported: "您的瀏覽器不支持視頻播放",
+            audioNotSupported: "您的瀏覽器不支持音頻播放",
+            imageLoadFailed: "圖片加載失敗",
+            videoLoadFailed: "視頻加載失敗",
+            audioLoadFailed: "音頻加載失敗",
+            pdfLoadFailed: "PDF加載失敗",
+            officeLoadFailed: "文檔加載失敗，請嘗試下載後查看",
+            loadFailed: "加載失敗"
+          },
+          download: {
+            downloadList: "下載列表",
+            noDownloads: "暂無下載任務",
+            waiting: "等待中",
+            downloading: "下載中",
+            paused: "已暫停",
+            completed: "已完成",
+            downloadFailed: "下載失敗",
+            downloadComplete: "{name} 下載完成",
+            downloadError: "下載失敗，請重試",
+            deleteConfirm: "確定要刪除 {name} 嗎？",
+            warning: "警告",
+            confirm: "確定",
+            cancel: "取消",
+            clearCompleted: "清除已完成",
+            clearAll: "清除全部",
+            clearAllConfirm: "確定要清除所有下載任務嗎？"
           }
         },
         userMenuDropdown: {

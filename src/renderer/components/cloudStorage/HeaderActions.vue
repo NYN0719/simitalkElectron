@@ -21,8 +21,13 @@
             @update:model-value="handleSearchInput"
         />
         
+        <!-- 下载列表按钮 -->
+        <el-badge :value="downloadCount" :hidden="downloadCount === 0" :max="99" class="download-badge">
+            <el-button :icon="Download" circle @click="handleDownloadClick" />
+        </el-badge>
+
         <!-- 隐藏空间设置按钮 -->
-        <el-dropdown v-if="spaceType === 2" trigger="click" placement="bottom-end" @command="handleSettingCommand">
+        <el-dropdown style="margin-left: 8px;" v-if="spaceType === 2" trigger="click" placement="bottom-end" @command="handleSettingCommand">
             <el-button :icon="Setting" circle />
             <template #dropdown>
                 <el-dropdown-menu>
@@ -35,11 +40,12 @@
                 </el-dropdown-menu>
             </template>
         </el-dropdown>
+        
     </div>
 </template>
 
 <script setup>
-import { Plus, FolderAdd, Search, Setting } from '@element-plus/icons-vue'
+import { Plus, FolderAdd, Search, Setting, Download } from '@element-plus/icons-vue'
 import useI18nPath from '@/hook/useI18n'
 
 const { getI18nPath } = useI18nPath('message.renderer.components.cloudStorage.index')
@@ -57,11 +63,15 @@ defineProps({
     hasSelectedFiles: {
         type: Boolean,
         default: false
+    },
+    downloadCount: {
+        type: Number,
+        default: 0
     }
 })
 
 // Emits
-const emit = defineEmits(['upload', 'create-folder', 'search', 'search-clear', 'update:searchKeyword', 'update-password', 'update-question', 'remove-from-hidden'])
+const emit = defineEmits(['upload', 'create-folder', 'search', 'search-clear', 'update:searchKeyword', 'update-password', 'update-question', 'remove-from-hidden', 'download-click'])
 
 // 处理上传按钮点击
 const handleUpload = () => {
@@ -101,6 +111,11 @@ const handleSettingCommand = (command) => {
 const handleRemoveFromHidden = () => {
     emit('remove-from-hidden')
 }
+
+// 处理下载按钮点击
+const handleDownloadClick = () => {
+    emit('download-click')
+}
 </script>
 
 <style lang="less" scoped>
@@ -111,5 +126,9 @@ const handleRemoveFromHidden = () => {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
+
+    .download-badge {
+        margin-left: 8px;
+    }
 }
 </style>

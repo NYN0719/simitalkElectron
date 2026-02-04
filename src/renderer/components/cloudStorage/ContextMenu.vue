@@ -10,10 +10,10 @@
       <div class="menu-item" @click="handleAction('open')">
         {{ getI18nPath('open') }}
       </div>
-      <div class="menu-item" @click="handleAction('download')">
+      <div v-if="!props.item?.isFolder" class="menu-item" @click="handleAction('download')">
         {{ getI18nPath('download') }}
       </div>
-      <div class="menu-item" @click="handleAction('authorize')">
+      <div v-if="props.spaceType === 1 || props.spaceType === '1'" class="menu-item" @click="handleAction('authorize')">
         {{ getI18nPath('authorize') }}
       </div>
       <div class="menu-divider"></div>
@@ -56,6 +56,10 @@ const props = defineProps({
   item: {
     type: Object,
     default: null
+  },
+  spaceType: {
+    type: [String, Number],
+    default: 1
   }
 })
 

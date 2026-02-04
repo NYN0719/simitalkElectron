@@ -833,5 +833,10 @@ export default {
   queryHiddenSpaceQuestion:{
     method: 'post',
     glbUrl: '/space/queryHiddenSpaceQuestion'
-  }
+  },
+  getCloudStorageHeadSign:{
+    method: 'post',
+    url: '/v1/upload/getCloudStorageHeadSign',
+    glbUrl: '/v1/upload/getCloudStorageHeadSign',
+  },
 };
