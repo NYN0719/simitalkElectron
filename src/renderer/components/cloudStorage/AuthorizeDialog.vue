@@ -133,6 +133,7 @@ import { ElMessage } from 'element-plus'
 import useI18nPath from '@/hook/useI18n'
 import folderIcon from '@/assets/images/cloudStorage/folder.png'
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import { getFileTypeImagesByUrl } from '@/common/utils/file'
 
 const { getI18nPath } = useI18nPath('message.renderer.components.cloudStorage.index')
 
@@ -161,8 +162,19 @@ const validPeriod = ref('permanent')
 const activeTab = ref('private')
 const searchKeyword = ref('')
 const selectedIds = ref(new Set())
-const fileIcon = folderIcon
 const loading = ref(false)
+
+// 动态文件图标
+const fileIcon = computed(() => {
+  // nodeType === 1 表示文件，否则是文件夹
+  if (props.fileItem?.nodeType === 1) {
+    // 文件：根据文件 URL 或名称获取对应的文件类型图标
+    return getFileTypeImagesByUrl(props.fileItem.fileUrl || props.fileItem.name)
+  } else {
+    // 文件夹：统一返回 folder 图标
+    return folderIcon
+  }
+})
 
 // 好友和群组列表
 const friendList = ref([])
@@ -260,26 +272,69 @@ const handleClose = () => {
 }
 
 // 确认授权
-const handleConfirm = () => {
+const handleConfirm = async () => {
   if (selectedContacts.value.length === 0) {
     ElMessage.warning('请选择要授权的联系人')
     return
   }
 
-  const authData = {
-    fileId: props.fileItem?.id,
-    fileName: props.fileItem?.name,
-    validPeriod: validPeriod.value,
-    contacts: selectedContacts.value.map(c => ({
-      id: c.id,
-      name: c.name,
-      type: c.type
-    }))
+  try {
+    loading.value = true
+    
+    // 分离用户和群组
+    const userIdList = selectedContacts.value
+      .filter(c => c.type === 'private')
+      .map(c => c.id)
+    const groupIdList = selectedContacts.value
+      .filter(c => c.type === 'group')
+      .map(c => c.id)
+    
+    // 转换有效期为小时数
+    let authTimeHour = null
+    if (validPeriod.value === '3') {
+      authTimeHour = 72 // 3天
+    } else if (validPeriod.value === '5') {
+      authTimeHour = 120 // 5天
+    } else if (validPeriod.value === 'permanent') {
+      authTimeHour = null // 永久
+    }
+    
+    const params = {
+      id: props.fileItem?.id
+    }
+    
+    // 只添加非空数组
+    if (userIdList.length > 0) {
+      params.userIdList = userIdList
+    }
+    if (groupIdList.length > 0) {
+      params.groupIdList = groupIdList
+    }
+    if (authTimeHour !== null) {
+      params.authTimeHour = authTimeHour
+    }
+    
+    const { useAsyncData } = await import('@/api')
+    const result = await useAsyncData('shareFile', params)
+    
+    if (result && result.resultCode === '200') {
+      ElMessage.success('授权成功')
+      emit('confirm', {
+        fileId: props.fileItem?.id,
+        fileName: props.fileItem?.name,
+        validPeriod: validPeriod.value,
+        contacts: selectedContacts.value
+      })
+      handleClose()
+    } else {
+      ElMessage.error(result?.resultDesc || '授权失败')
+    }
+  } catch (error) {
+    console.error('授权失败:', error)
+    ElMessage.error('授权失败')
+  } finally {
+    loading.value = false
   }
-
-  emit('confirm', authData)
-  handleClose()
-  ElMessage.success('授权成功')
 }
 
 // 监听对话框打开，初始化数据

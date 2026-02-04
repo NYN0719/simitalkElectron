@@ -804,6 +804,11 @@ export default {
     method: 'post',
     glbUrl: '/space/removeHiddenSpace'
   },
+  // 共享文件
+  shareFile:{
+    method: 'post',
+    glbUrl: '/space/shareFile'
+  },
   // 重命名文件
   renameFile:{
     method: 'post',
