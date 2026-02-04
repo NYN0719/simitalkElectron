@@ -15,7 +15,7 @@
             :placeholder="getI18nPath('search')"
             :prefix-icon="Search"
             clearable
-            style="width: 240px; margin-left: auto; margin-right: 12px;"
+            class="search-input"
             @keyup.enter="handleSearch"
             @clear="handleSearchClear"
             @update:model-value="handleSearchInput"
@@ -126,9 +126,27 @@ const handleDownloadClick = () => {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
+    gap: 8px;
+
+    .search-input {
+        flex: 1;
+        min-width: 100px;
+        max-width: 240px;
+        margin-left: auto;
+    }
 
     .download-badge {
-        margin-left: 8px;
+        margin-left: 0;
+    }
+
+    // 响应式布局：当宽度不够时，搜索框独占一行
+    @media (max-width: 768px) {
+        .search-input {
+            flex-basis: 100%;
+            max-width: 100%;
+            margin-left: 0;
+            order: 10; // 让搜索框排到最后
+        }
     }
 }
 </style>

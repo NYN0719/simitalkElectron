@@ -1194,6 +1194,8 @@ export default {
             noFiles: "暫無文件",
             userList: "用戶列表",
             noUsers: "暫無用戶",
+            searchUser: "搜索用戶昵稱",
+            noSearchResults: "無搜索結果",
             open: "打開",
             download: "下載",
             authorize: "授權訪問",

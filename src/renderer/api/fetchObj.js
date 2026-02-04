@@ -834,6 +834,16 @@ export default {
     method: 'get',
     glbUrl: '/space/searchSharedFileNamePage'
   },
+  // 群空间文件列表分页
+  queryGroupFilePage:{
+    method: 'get',
+    glbUrl: '/space/queryGroupFilePage'
+  },
+  // 群空间文件名称搜索分页
+  searchGroupSharedFileNamePage:{
+    method: 'get',
+    glbUrl: '/space/searchGroupSharedFileNamePage'
+  },
   // 新增隐藏空间验证
   createHiddenSpace:{
     method: 'post',

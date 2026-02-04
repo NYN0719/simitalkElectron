@@ -71,6 +71,10 @@ const props = defineProps({
     currentFolderId: {
         type: String,
         default: null
+    },
+    groupId: {
+        type: [String, Number],
+        default: null // 群空间需要传入 groupId
     }
 })
 
@@ -192,6 +196,9 @@ const saveFileInfo = async (file, fileUrl) => {
         // 如果在子文件夹中，添加 parentId
         if (props.currentFolderId) {
             params.parentId = props.currentFolderId
+        }
+        if(props.spaceType ===4 && props.groupId){
+            params.groupId = props.groupId
         }
 
         const result = await useAsyncData('saveFileInfo', params)

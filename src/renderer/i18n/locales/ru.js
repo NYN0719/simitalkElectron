@@ -1217,6 +1217,8 @@ export default {
             noFiles: "Нет файлов",
             userList: "Список пользователей",
             noUsers: "Нет пользователей",
+            searchUser: "Поиск по нику",
+            noSearchResults: "Нет результатов поиска",
             open: "Открыть",
             download: "Скачать",
             authorize: "Разрешить доступ",

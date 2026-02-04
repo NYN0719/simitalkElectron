@@ -5,9 +5,23 @@
                 <h3 v-show="!collapsed" class="header-title">{{ getI18nPath('userList') }}</h3>
             </div>
             
+            <!-- 搜索框 -->
+            <div v-show="!collapsed" class="search-box">
+                <el-input
+                    v-model="searchKeyword"
+                    :placeholder="getI18nPath('searchUser')"
+                    clearable
+                    size="small"
+                >
+                    <template #prefix>
+                        <el-icon><Search /></el-icon>
+                    </template>
+                </el-input>
+            </div>
+            
             <div v-show="!collapsed"  class="user-list-content" v-loading="loading">
                 <div 
-                    v-for="user in userList" 
+                    v-for="user in filteredUserList" 
                     :key="user.userId"
                     :class="['user-item', { active: selectedUserId === user.userId }]"
                     @click="handleUserClick(user)"
@@ -24,8 +38,8 @@
                 </div>
 
                 <!-- 空状态 -->
-                <div v-if="userList.length === 0 && !loading" class="empty-state">
-                    <el-empty :description="getI18nPath('noUsers')" :image-size="80" />
+                <div v-if="filteredUserList.length === 0 && !loading" class="empty-state">
+                    <el-empty :description="searchKeyword ? getI18nPath('noSearchResults') : getI18nPath('noUsers')" :image-size="80" />
                 </div>
             </div>
         </div>
@@ -41,8 +55,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
-import { ArrowLeft, ArrowRight, Right } from '@element-plus/icons-vue'
+import { ref, onMounted, watch, computed } from 'vue'
+import { ArrowLeft, ArrowRight, Right, Search } from '@element-plus/icons-vue'
 import useI18nPath from '@/hook/useI18n'
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import { useAsyncData } from '@/api'
@@ -66,6 +80,18 @@ const collapsed = ref(false)
 const loading = ref(false)
 const userList = ref([])
 const selectedUserId = ref(null)
+const searchKeyword = ref('')
+
+// 过滤后的用户列表
+const filteredUserList = computed(() => {
+    if (!searchKeyword.value) {
+        return userList.value
+    }
+    const keyword = searchKeyword.value.toLowerCase()
+    return userList.value.filter(user => 
+        user.userNick?.toLowerCase().includes(keyword)
+    )
+})
 
 // 切换折叠状态
 const toggleCollapse = () => {
@@ -164,6 +190,11 @@ watch(() => props.visible, (val) => {
             white-space: nowrap;
             padding: 10px;
         }
+    }
+
+    .search-box {
+        padding: 8px 12px;
+        border-bottom: 1px solid #e0e0e0;
     }
 
     .user-list-content {

@@ -23,14 +23,14 @@
       <div class="menu-item" @click="handleAction('cut')">
         {{ getI18nPath('cut') }}
       </div> -->
-      <div class="menu-item" @click="handleAction('rename')">
+      <div v-if="props.spaceType !== 3" class="menu-item" @click="handleAction('rename')">
         {{ getI18nPath('rename') }}
       </div>
       <!-- <div class="menu-item" @click="handleAction('detail')">
         {{ getI18nPath('detail') }}
       </div> -->
-      <div class="menu-divider"></div>
-      <div class="menu-item danger" @click="handleAction('delete')">
+      <div v-if="props.spaceType !== 3" class="menu-divider"></div>
+      <div v-if="props.spaceType !== 3" class="menu-item danger" @click="handleAction('delete')">
         {{ getI18nPath('delete') }}
       </div>
     </div>

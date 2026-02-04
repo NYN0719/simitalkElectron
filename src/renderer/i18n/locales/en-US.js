@@ -1213,6 +1213,8 @@ export default {
             noFiles: "No files",
             userList: "User List",
             noUsers: "No users",
+            searchUser: "Search user nickname",
+            noSearchResults: "No search results",
             open: "Open",
             download: "Download",
             authorize: "Authorize",

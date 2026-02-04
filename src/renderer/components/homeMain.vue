@@ -2114,7 +2114,10 @@ const removePinnedMessage = async (event, item) => {
 };
 
 const groupFilesClick = () => {
-  ipcRenderer.send('open-group-files', nowSession.value.thirdID);
+  ipcRenderer.send('open-group-files', {
+    groupId: nowSession.value.thirdID,
+    groupName: nowSession.value.sessionName
+  });
 }
 
 </script>

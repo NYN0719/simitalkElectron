@@ -799,7 +799,7 @@ ipcMain.on('refresh-group-list-to-main', () => {
   notifyRenderer('refresh-group-list', {});
 });
 
-ipcMain.on('open-group-files', (event, groupId) => {
+ipcMain.on('open-group-files', (event, { groupId, groupName }) => {
   const groupFilesWindowOptions = {
     width: 1000,
     height: 800,
@@ -823,7 +823,7 @@ ipcMain.on('open-group-files', (event, groupId) => {
     'group-files-window',
     groupFilesWindowOptions,
     'groupFiles',
-    { groupId }
+    { groupId, groupName }
   );
 });
 

@@ -2,7 +2,7 @@
     <div class="cloud-storage">
         <!-- 顶部操作栏 -->
         <div class="storage-header">
-            <h2 class="header-title">{{ spaceTitle }}</h2>
+            <h2 class="header-title">{{ spaceTitle }}  <span v-if="groupName" class="group-name">{{ groupName }}</span></h2>
             <HeaderActions
                 :space-type="spaceType"
                 :has-selected-files="selectedIds.size > 0"
@@ -20,11 +20,13 @@
         </div>
 
         <!-- 面包屑导航 -->
-        <Breadcrumb 
-            :breadcrumb-list="breadcrumbList"
-            @item-click="handleBreadcrumbClick"
-            @refresh="handleRefresh"
-        />
+        <div class="breadcrumb-container">
+            <Breadcrumb 
+                :breadcrumb-list="breadcrumbList"
+                @item-click="handleBreadcrumbClick"
+                @refresh="handleRefresh"
+            />
+        </div>
 
         <!-- 内容区域：分享空间显示用户列表，所有空间共用文件列表 -->
         <div class="content-layout">
@@ -67,6 +69,7 @@
         <UploadDialog
             v-model="uploadDialogVisible"
             :space-type="spaceType"
+            :group-id="props.groupId"
             :current-folder-id="currentFolder?.id"
             @confirm="handleUploadConfirm"
         />
@@ -183,7 +186,15 @@ const { getI18nPath } = useI18nPath('message.renderer.components.cloudStorage.in
 const props = defineProps({
     spaceType: {
         type: Number,
-        default: 1,// 1: 个人空间, 2: 隐藏空间, 3: 共享空间
+        default: 1,// 1: 个人空间, 2: 隐藏空间, 3: 共享空间, 4: 群空间
+    },
+    groupId: {
+        type: [String, Number],
+        default: null // 群空间需要传入 groupId
+    },
+    groupName: {
+        type: String,
+        default: '' // 群空间需要传入 groupName
     }
 })
 
@@ -250,8 +261,31 @@ const loadFileList = async () => {
 
         let result
         
+        // 群空间使用专用接口
+        if (props.spaceType === 4) {
+            // 群空间需要有 groupId
+            if (!props.groupId) {
+                fileList.value = []
+                loading.value = false
+                return
+            }
+            
+            if (searchKeyword.value.trim()||currentFolder.value?.id) {
+                // 搜索群文件
+                params.groupId = props.groupId
+                params.fileName = searchKeyword.value.trim()
+                if (currentFolder.value?.id) {
+                    params.parentId = currentFolder.value.id
+                }
+                result = await useAsyncData('searchGroupSharedFileNamePage', params)
+            } else {
+                // 查询群文件列表
+                params.groupId = props.groupId
+                result = await useAsyncData('queryGroupFilePage', params)
+            }
+        }
         // 分享空间使用不同的接口
-        if (props.spaceType === 3) {
+        else if (props.spaceType === 3) {
             // 分享空间需要有选中的用户
             if (!currentSharedUser.value?.userId) {
                 fileList.value = []
@@ -283,6 +317,11 @@ const loadFileList = async () => {
                 // 有搜索关键词，调用文件名搜索接口
                 params.fileName = searchKeyword.value.trim()
                 result = await useAsyncData('searchFileNamePage', params)
+                // 重置面包屑到根目录
+                breadcrumbList.value = [
+                    { id: 'root', name: getI18nPath('cloudDrive'), path: '/' }
+                ]
+                currentFolder.value = null
             } else {
                 // 没有搜索关键词，调用常规文件列表接口
                 // 如果在子文件夹中，添加 parentId
@@ -376,10 +415,12 @@ const confirmCreateFolder = async (folderName) => {
             fileSize: 0,
             nodeType:2 // 文件夹
         }
-        console.log('创建文件夹参数:', params)
         // 如果在子文件夹中，添加 parentId
         if (currentFolder.value && currentFolder.value.id) {
             params.parentId = currentFolder.value.id
+        }
+        if(props.spaceType ===4 && props.groupId){
+            params.groupId = props.groupId
         }
 
         // 调用 API 创建文件夹
@@ -828,10 +869,21 @@ watch(() => props.spaceType, () => {
         overflow: hidden;
     }
 
+    .breadcrumb-container {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
     .storage-header {
         display: flex;
         flex-direction: column;
         gap: 16px;
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        flex-shrink: 0;
 
         .header-title {
             margin: 0;
@@ -843,6 +895,11 @@ watch(() => props.spaceType, () => {
             background-color: #EDEDED;
             border-bottom: 1px solid #D5D5D5;
             -webkit-app-region: drag;
+            .group-name{
+                font-size: 14px;
+                color: #666;
+                margin-left: 8px;
+            }
         }
     }
 
