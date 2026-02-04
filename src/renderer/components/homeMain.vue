@@ -2113,6 +2113,10 @@ const removePinnedMessage = async (event, item) => {
   }
 };
 
+const groupFilesClick = () => {
+  ipcRenderer.send('open-group-files', nowSession.value.thirdID);
+}
+
 </script>
 <template>
   <div class="homemain">
@@ -2681,6 +2685,13 @@ const removePinnedMessage = async (event, item) => {
                     <p class="top-box-title">
                       {{ getI18nPath("groupManagement") }}
                     </p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
+                </div>
+                <!-- 群文件 -->
+                <div v-if="nowSession.thirdType === 1" @click="groupFilesClick">
+                  <div>
+                    <p class="top-box-title">{{ getI18nPath("groupFiles") }}</p>
                   </div>
                   <img src="../assets/images/icon_arrow.png" alt="" />
                 </div>

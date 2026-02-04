@@ -797,6 +797,7 @@ export default {
           ownerNotSet: "群主未设置群公告",
           groupQrCode: "群二维码",
           groupNameCard: "群名片分享",
+          groupFiles: "群文件",
           report: "举报",
           pinChat: "置顶聊天",
           msgNoRemind: "消息免打扰",
