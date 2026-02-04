@@ -613,7 +613,7 @@ const activeCommunityColumns = computed(() => {
           <p class="userinfo-title">共同群聊</p>
           <p class="userinfo-value">0个</p>
         </li> -->
-        <li class="userinfo-list-bot personal-center" @click="openPersonManagement" style="cursor: pointer;">
+        <li class="userinfo-list-bot personal-center" @click="openPersonManagement" style="cursor: pointer;" v-if="!userInfoCardObj.userInfo.isMe">
           <p class="userinfo-title">{{ getI18nPath("personalCenter") }}</p>
           <div class="personal-center__preview">
             <div v-for="(item, index) in userInfoCardObj.previewImages" :key="`${item}-${index}`" class="personal-center__preview-item">
@@ -622,7 +622,7 @@ const activeCommunityColumns = computed(() => {
           </div>
           <img src="../assets/images/icon_arrow.png" alt="" class="icon-arrow">
         </li>
-        <li class="userinfo-list-bot" style="border: none;padding-top: 10px;" v-if="userInfoCardObj.lastActiveCommunity?.length>0">
+        <li class="userinfo-list-bot" style="border: none;padding-top: 10px;" v-if="userInfoCardObj.lastActiveCommunity?.length>0 && !userInfoCardObj.userInfo.isMe">
           <p class="userinfo-title">{{ getI18nPath("recentlyActive") }}</p>
           <div class="active-community-list" :style="{ gridTemplateColumns: activeCommunityColumns }">
             <el-tooltip
