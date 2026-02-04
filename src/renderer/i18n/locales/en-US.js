@@ -812,6 +812,7 @@ export default {
           ownerNotSet: "Group owner has not set the group announcement",
           groupQrCode: "Group QR Code",
           groupNameCard: "Share Group Name Card",
+          groupFiles: "Group Files",
           report: "Report",
           pinChat: "Pin chat",
           msgNoRemind: "Message do not disturb",

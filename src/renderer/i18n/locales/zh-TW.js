@@ -805,6 +805,7 @@ export default {
           ownerNotSet: "群組主未設置群公告",
           groupQrCode: "群組二維碼",
           groupNameCard: "群名片分享",
+          groupFiles: "群組文件",
           report: "舉報",
           pinChat: "置頂聊天",
           msgNoRemind: "消息免打擾",

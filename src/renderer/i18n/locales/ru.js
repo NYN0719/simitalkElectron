@@ -805,6 +805,7 @@ export default {
           ownerNotSet: "Администратор не установил объявление группы",
           groupQrCode: "QR-код группы",
           groupNameCard: "Групповой обмен визитными карточками",
+          groupFiles: "Файлы группы",
           report: "Пожаловаться",
           pinChat: "Закрепить чат",
           msgNoRemind: "Не беспокоить",
