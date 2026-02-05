@@ -26,6 +26,9 @@
       <div class="menu-item" @click="handleAction('cut')">
         {{ getI18nPath('cut') }}
       </div> -->
+      <div v-if="props.spaceType === 1||props.spaceType === 2" class="menu-item" @click="handleAction('moveTo')">
+        {{ getI18nPath('moveTo') }}
+      </div>
       <div v-if="props.spaceType !== 3" class="menu-item" @click="handleAction('rename')">
         {{ getI18nPath('rename') }}
       </div>

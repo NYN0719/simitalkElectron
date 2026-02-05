@@ -877,5 +877,10 @@ export default {
   cancelShareFile:{
     method: 'post',
     glbUrl: '/space/cancelShareFile'
+  },
+  // 移动文件
+  moveFile:{
+    method: 'post',
+    glbUrl: '/space/moveFile'
   }
 };

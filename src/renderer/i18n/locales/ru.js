@@ -1223,6 +1223,7 @@ export default {
             download: "Скачать",
             authorize: "Разрешить доступ",
             cancelShare: "Отменить общий доступ",
+            moveTo: "Переместить в",
             copy: "Копировать",
             cut: "Вырезать",
             rename: "Переименовать",
@@ -1286,6 +1287,10 @@ export default {
             personalSpace: "Личное пространство",
             pleaseSelectFolder: "Пожалуйста, выберите целевую папку",
             pleaseSelectFiles: "Пожалуйста, сначала выберите файлы",
+            pleaseSelectTargetFolder: "Пожалуйста, выберите целевую папку",
+            cannotMoveToSelf: "Невозможно переместить в себя",
+            moveSuccess: "Успешно перемещено",
+            moveFailed: "Ошибка перемещения",
             removeSuccess: "Успешно удалено",
             removeFailed: "Ошибка удаления",
             loadFailed: "Ошибка загрузки папок"

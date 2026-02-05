@@ -21,7 +21,7 @@
                     <template #default="{ node, data }">
                         <span class="custom-tree-node">
                             <el-icon class="folder-icon"><Folder /></el-icon>
-                            <span class="node-label">{{ node.label }}</span>
+                            <span class="node-label" :title="node.label">{{ node.label }}</span>
                         </span>
                     </template>
                 </el-tree>
@@ -214,14 +214,18 @@ const handleConfirm = async () => {
 </script>
 
 <style lang="less" scoped>
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
 .dialog-content {
     min-height: 400px;
     max-height: 500px;
-    overflow: hidden;
-
+    overflow-y: auto  ;
     .tree-container {
         height: 100%;
         overflow-y: auto;
+        overflow-x: hidden;
+
         border: 1px solid #dcdfe6;
         border-radius: 4px;
         padding: 12px;
@@ -231,16 +235,24 @@ const handleConfirm = async () => {
             align-items: center;
             flex: 1;
             padding-right: 8px;
-
+            box-sizing: border-box;
+            min-width: 0;
+            
             .folder-icon {
                 margin-right: 8px;
                 color: #409eff;
                 font-size: 16px;
+                flex-shrink: 0;
             }
 
             .node-label {
                 font-size: 14px;
                 color: #606266;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                flex: 1;
+                min-width: 0;
             }
         }
 

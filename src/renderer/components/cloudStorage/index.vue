@@ -144,6 +144,14 @@
             @confirm="handleRemoveFromHiddenConfirm"
         />
 
+        <!-- 移动到对话框 -->
+        <MoveToDialog
+            v-model="moveToDialogVisible"
+            :space-type="props.spaceType"
+            :file-item="moveToItem"
+            @confirm="handleMoveToConfirm"
+        />
+
         <!-- 下载抽屉 -->
         <DownloadDrawer
             ref="downloadDrawerRef"
@@ -183,6 +191,7 @@ import UpdateQuestionDialog from './UpdateQuestionDialog.vue'
 import FilePreviewDialog from './FilePreviewDialog.vue'
 import DownloadDrawer from './DownloadDrawer.vue'
 import RemoveFromHiddenDialog from './RemoveFromHiddenDialog.vue'
+import MoveToDialog from './MoveToDialog.vue'
 import { createMessage } from '@/common/plugins/globalMessage'
 import { useAsyncData } from '@/api'
 
@@ -238,6 +247,8 @@ const updateQuestionDialogVisible = ref(false)
 const filePreviewDialogVisible = ref(false)
 const previewFile = ref(null)
 const removeFromHiddenDialogVisible = ref(false)
+const moveToDialogVisible = ref(false)
+const moveToItem = ref(null)
 const currentHiddenSpaceId = ref('')
 const selectedFiles = ref([])
 const downloadDrawerVisible = ref(false)
@@ -579,6 +590,11 @@ const handleMenuAction = async (action, item) => {
             // 解除分享
             await handleCancelShare(item)
             break
+        case 'moveTo':
+            // 移动到
+            moveToItem.value = item
+            moveToDialogVisible.value = true
+            break
         case 'copy':
             // TODO: 实现复制
             createMessage(getI18nPath('featureInDevelopment'))
@@ -827,6 +843,12 @@ const handleRemoveFromHidden = async () => {
 const handleRemoveFromHiddenConfirm = () => {
     // 移除成功后重新加载列表
     selectedIds.value.clear()
+    loadFileList()
+}
+
+// 确认移动文件
+const handleMoveToConfirm = () => {
+    // 移动成功后重新加载列表
     loadFileList()
 }
 
