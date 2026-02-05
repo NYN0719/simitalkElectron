@@ -874,4 +874,8 @@ export default {
     url: '/v1/upload/getCloudStorageHeadSign',
     glbUrl: '/v1/upload/getCloudStorageHeadSign',
   },
+  cancelShareFile:{
+    method: 'post',
+    glbUrl: '/space/cancelShareFile'
+  }
 };

@@ -1192,6 +1192,7 @@ export default {
             open: "打开",
             download: "下载",
             authorize: "授权访问",
+            cancelShare: "解除分享",
             copy: "复制",
             cut: "剪切",
             rename: "重命名",

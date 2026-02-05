@@ -1218,6 +1218,7 @@ export default {
             open: "Open",
             download: "Download",
             authorize: "Authorize",
+            cancelShare: "Cancel Share",
             copy: "Copy",
             cut: "Cut",
             rename: "Rename",

@@ -1199,6 +1199,7 @@ export default {
             open: "打開",
             download: "下載",
             authorize: "授權訪問",
+            cancelShare: "解除分享",
             copy: "複製",
             cut: "剪切",
             rename: "重命名",

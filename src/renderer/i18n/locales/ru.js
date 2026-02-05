@@ -1222,6 +1222,7 @@ export default {
             open: "Открыть",
             download: "Скачать",
             authorize: "Разрешить доступ",
+            cancelShare: "Отменить общий доступ",
             copy: "Копировать",
             cut: "Вырезать",
             rename: "Переименовать",

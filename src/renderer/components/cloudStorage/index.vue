@@ -575,6 +575,10 @@ const handleMenuAction = async (action, item) => {
             authorizeItem.value = item
             authorizeDialogVisible.value = true
             break
+        case 'cancelShare':
+            // 解除分享
+            await handleCancelShare(item)
+            break
         case 'copy':
             // TODO: 实现复制
             createMessage(getI18nPath('featureInDevelopment'))
@@ -626,6 +630,36 @@ const confirmRename = async (newName) => {
     } catch (error) {
         console.error('重命名失败:', error)
         createMessage(getI18nPath('renameError'))
+    }
+}
+
+// 处理解除分享
+const handleCancelShare = async (item) => {
+    try {
+        await ElMessageBox.confirm(
+            `确定要解除【${item.name}】的分享吗？`,
+            getI18nPath('warning'),
+            {
+                confirmButtonText: getI18nPath('confirm'),
+                cancelButtonText: getI18nPath('cancel'),
+                type: 'warning'
+            }
+        )
+
+        // 调用 API 取消分享
+        const result = await useAsyncData('cancelShareFile', { id: item.id })
+        
+        if (result && result.resultCode === '200') {
+            createMessage('解除分享成功')
+            loadFileList()
+        } else {
+            createMessage(result?.resultDesc || '解除分享失败')
+        }
+    } catch (error) {
+        if (error !== 'cancel') {
+            console.error('解除分享失败:', error)
+            createMessage('解除分享失败')
+        }
     }
 }
 

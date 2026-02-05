@@ -36,7 +36,6 @@
                   v-model="searchKeyword"
                   :placeholder="getI18nPath('searchContact')"
                   prefix-icon="Search"
-                  size="small"
                   clearable
                 />
               </div>
@@ -67,7 +66,6 @@
                   v-model="searchKeyword"
                   :placeholder="getI18nPath('searchContact')"
                   prefix-icon="Search"
-                  size="small"
                   clearable
                 />
               </div>
@@ -158,7 +156,7 @@ const visible = computed({
   set: (val) => emit('update:modelValue', val)
 })
 
-const validPeriod = ref('permanent')
+const validPeriod = ref('3')
 const activeTab = ref('private')
 const searchKeyword = ref('')
 const selectedIds = ref(new Set())
@@ -265,7 +263,7 @@ const removeContact = (id) => {
 const handleClose = () => {
   visible.value = false
   // 重置数据
-  validPeriod.value = 'permanent'
+  validPeriod.value = '3'
   activeTab.value = 'private'
   searchKeyword.value = ''
   selectedIds.value = new Set()

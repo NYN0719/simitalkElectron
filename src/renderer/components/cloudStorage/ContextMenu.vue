@@ -16,6 +16,9 @@
       <div v-if="props.spaceType === 1 || props.spaceType === '1'" class="menu-item" @click="handleAction('authorize')">
         {{ getI18nPath('authorize') }}
       </div>
+      <div v-if="props.item?.sharedOutFlag == 1" class="menu-item" @click="handleAction('cancelShare')">
+        {{ getI18nPath('cancelShare') }}
+      </div>
       <div class="menu-divider"></div>
       <!-- <div class="menu-item" @click="handleAction('copy')">
         {{ getI18nPath('copy') }}
