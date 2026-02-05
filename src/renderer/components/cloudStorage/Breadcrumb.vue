@@ -1,5 +1,5 @@
 <template>
-    <div class="breadcrumb">
+    <div class="breadcrumb" ref="breadcrumbRef" :style="breadcrumbStyles">
         <el-breadcrumb separator="/" class="breadcrumb-wrapper">
             <!-- 始终显示第一项（根节点） -->
             <el-breadcrumb-item 
@@ -8,7 +8,7 @@
                 :class="{ 'active': breadcrumbList.length === 1 }"
                 @click="handleClick(displayItems[0], 0)"
             >
-                <span class="breadcrumb-text">{{ displayItems[0].name }}</span>
+                <span class="breadcrumb-text" :title="displayItems[0].name">{{ displayItems[0].name }}</span>
             </el-breadcrumb-item>
 
             <!-- 如果有省略，显示省略号 -->
@@ -22,7 +22,7 @@
                 :key="item.originalIndex"
                 @click="handleClick(item, item.originalIndex)"
             >
-                <span class="breadcrumb-text">{{ item.name }}</span>
+                <span class="breadcrumb-text" :title="item.name">{{ item.name }}</span>
             </el-breadcrumb-item>
 
             <!-- 始终显示最后一项（当前节点） -->
@@ -32,7 +32,7 @@
                 class="active"
                 @click="handleClick(lastItem, breadcrumbList.length - 1)"
             >
-                <span class="breadcrumb-text">{{ lastItem.name }}</span>
+                <span class="breadcrumb-text" :title="lastItem.name">{{ lastItem.name }}</span>
             </el-breadcrumb-item>
         </el-breadcrumb>
         <el-button :icon="Refresh" circle size="small" @click="handleRefresh" class="refresh-btn" />
@@ -40,7 +40,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
 
 // Props
@@ -52,12 +52,23 @@ const props = defineProps({
     },
     maxVisibleItems: {
         type: Number,
-        default: 5  // 最多显示的面包屑项数量（包括首尾，中间会省略）
+        default: 10  // 最多显示的面包屑项数量（包括首尾，中间会省略）
     }
 })
 
 // Emits
 const emit = defineEmits(['item-click', 'refresh'])
+
+// 容器 ref
+const breadcrumbRef = ref(null)
+
+// CSS 变量
+const itemMaxWidth = ref('200px')
+
+// 计算 CSS 样式
+const breadcrumbStyles = computed(() => ({
+    '--item-max-width': itemMaxWidth.value
+}))
 
 // 计算显示的面包屑项
 const displayItems = computed(() => {
@@ -109,6 +120,69 @@ const handleClick = (item, index) => {
 const handleRefresh = () => {
     emit('refresh')
 }
+
+// 计算面包屑项最大宽度
+const calculateItemWidth = () => {
+    if (!breadcrumbRef.value) return
+    
+    const container = breadcrumbRef.value
+    const containerWidth = container.offsetWidth
+    
+    // 预留空间：left padding(32px) + right padding(32px) + 刷新按钮(32px) + gap(12px) = 108px
+    const reservedWidth = 108
+    
+    // 可用宽度
+    const availableWidth = containerWidth - reservedWidth
+    
+    // 显示的项数（包括省略号）
+    const visibleCount = Math.min(props.breadcrumbList.length, props.maxVisibleItems)
+    
+    // 分隔符宽度约 20px，省略号宽度约 40px
+    const separatorWidth = 20
+    const ellipsisWidth = hasEllipsis.value ? 40 : 0
+    
+    // 计算每项的平均宽度
+    const totalSeparatorWidth = (visibleCount - 1) * separatorWidth
+    const itemsWidth = availableWidth - totalSeparatorWidth - ellipsisWidth
+    const avgItemWidth = Math.floor(itemsWidth / visibleCount)
+    
+    // 设置最大宽度，但不超过 250px，不小于 60px
+    const maxWidth = Math.max(60, Math.min(250, avgItemWidth))
+    itemMaxWidth.value = `${maxWidth}px`
+}
+
+// ResizeObserver
+let resizeObserver = null
+
+// 生命周期
+onMounted(() => {
+    // 初始计算
+    calculateItemWidth()
+    
+    // 监听容器大小变化
+    if (breadcrumbRef.value) {
+        resizeObserver = new ResizeObserver(() => {
+            calculateItemWidth()
+        })
+        resizeObserver.observe(breadcrumbRef.value)
+    }
+    
+    // 监听窗口大小变化
+    window.addEventListener('resize', calculateItemWidth)
+})
+
+onBeforeUnmount(() => {
+    if (resizeObserver && breadcrumbRef.value) {
+        resizeObserver.unobserve(breadcrumbRef.value)
+        resizeObserver.disconnect()
+    }
+    window.removeEventListener('resize', calculateItemWidth)
+})
+
+// 监听面包屑列表变化
+watch(() => props.breadcrumbList.length, () => {
+    calculateItemWidth()
+})
 </script>
 
 <style lang="less" scoped>
@@ -139,11 +213,10 @@ const handleRefresh = () => {
     }
 
     :deep(.el-breadcrumb__item) {
-        // display: block;
         cursor: pointer;
         flex-shrink: 1;
-        min-width: 0; // 关键：允许缩小到更小
-        max-width: calc((100vw - 456px) / 5); // 单个面包屑项最大宽度
+        min-width: 0;
+        max-width: var(--item-max-width, 150px); // 使用 CSS 变量，动态计算
 
         .el-breadcrumb__inner {
             display: block;

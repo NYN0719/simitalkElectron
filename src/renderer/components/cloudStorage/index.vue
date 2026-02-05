@@ -249,9 +249,9 @@ const downloadAnimation = ref({
     style: {}
 })
 
-// 加载文件列表
+// 加载文件列表 这部分接口非常混乱，每个空间列表和搜索都不一样
 const loadFileList = async () => {
-    console.log('加载文件列表，空间类型:', props.spaceType, '当前文件夹:', currentFolder.value, '搜索关键词:', searchKeyword.value)
+    // console.log('加载文件列表，空间类型:', props.spaceType, '当前文件夹:', currentFolder.value, '搜索关键词:', searchKeyword.value)
     loading.value = true
     try {
         const params = {
@@ -269,15 +269,20 @@ const loadFileList = async () => {
                 loading.value = false
                 return
             }
-            
-            if (searchKeyword.value.trim()||currentFolder.value?.id) {
+            if (searchKeyword.value.trim()) {
                 // 搜索群文件
                 params.groupId = props.groupId
                 params.fileName = searchKeyword.value.trim()
+               
+                result = await useAsyncData('searchGroupSharedFileNamePage', params)
+                resetBreadcrumbList()
+                resetParentFolder()
+            }else if(currentFolder.value?.id){
+                params.groupId = props.groupId
                 if (currentFolder.value?.id) {
                     params.parentId = currentFolder.value.id
                 }
-                result = await useAsyncData('searchGroupSharedFileNamePage', params)
+                result = await useAsyncData('querySharedFileChildPage', params)
             } else {
                 // 查询群文件列表
                 params.groupId = props.groupId
@@ -300,6 +305,9 @@ const loadFileList = async () => {
                     params.parentId = currentFolder.value.id
                 }
                 result = await useAsyncData('searchSharedFileNamePage', params)
+                // 重置面包屑到根目录
+                resetBreadcrumbList()
+                resetParentFolder()
             } else if (currentFolder.value?.id) {
                 // 查询子级共享文件
                 params.parentId = currentFolder.value.id
@@ -318,10 +326,8 @@ const loadFileList = async () => {
                 params.fileName = searchKeyword.value.trim()
                 result = await useAsyncData('searchFileNamePage', params)
                 // 重置面包屑到根目录
-                breadcrumbList.value = [
-                    { id: 'root', name: getI18nPath('cloudDrive'), path: '/' }
-                ]
-                currentFolder.value = null
+                resetBreadcrumbList()
+                resetParentFolder()
             } else {
                 // 没有搜索关键词，调用常规文件列表接口
                 // 如果在子文件夹中，添加 parentId
@@ -369,6 +375,15 @@ const loadFileList = async () => {
     } finally {
         loading.value = false
     }
+}
+const resetBreadcrumbList = () => {
+    // 重置面包屑到根目录
+    breadcrumbList.value = [
+        { id: 'root', name: getI18nPath('cloudDrive'), path: '/' }
+    ]
+}
+const resetParentFolder = () => {
+    currentFolder.value = null
 }
 
 // 根据文件信息判断文件夹类型
@@ -586,7 +601,6 @@ const confirmRename = async (newName) => {
         createMessage(getI18nPath('enterNewName'))
         return
     }
-    console.log('重命名为:', currentContextItem.value)
     if (!currentContextItem.value) {
         createMessage(getI18nPath('renameError'))
         return

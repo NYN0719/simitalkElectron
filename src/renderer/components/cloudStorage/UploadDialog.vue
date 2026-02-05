@@ -69,7 +69,7 @@ const props = defineProps({
         default: 1
     },
     currentFolderId: {
-        type: String,
+        type: [String, Number],
         default: null
     },
     groupId: {
