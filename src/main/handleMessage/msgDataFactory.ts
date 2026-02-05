@@ -90,7 +90,7 @@ const genMsgData = async (msgItem: any) => {
     msgBelong: msgBelong, //谁发送的   0 自己  1 朋友  2 提醒消息
     msgType: msgItem.messageType,
     msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-    msgTime: msgItem.msgTime,
+    msgTime: msgItem.msgTime || msgItem.messageBody?.msgTime,
     msgContent: msgItem.messageBody?.messageContent || '',
     callIdList: msgItem.messageBody?.callIdList
       ? JSON.stringify(msgItem.messageBody.callIdList)
