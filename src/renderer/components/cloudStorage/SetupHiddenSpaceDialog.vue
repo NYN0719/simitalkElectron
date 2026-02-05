@@ -187,7 +187,7 @@ const handleSubmit = async () => {
         const params = {
             password: md5(passwordForm.value.password),
             question: questionForm.value.question,
-            answer: questionForm.value.answer
+            answer: md5(questionForm.value.answer)
         }
 
         const result = await useAsyncData('createHiddenSpace', params)

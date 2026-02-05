@@ -65,6 +65,7 @@ import { ref, computed, watch } from 'vue'
 import useI18nPath from '@/hook/useI18n'
 import { createMessage } from '@/common/plugins/globalMessage'
 import { useAsyncData } from '@/api'
+import { md5 } from 'js-md5'
 
 const { getI18nPath } = useI18nPath('message.renderer.components.cloudStorage.updateQuestion')
 
@@ -136,8 +137,8 @@ const handleSubmit = async () => {
     try {
         const params = {
             newQuestion: form.value.newQuestion,
-            oldAnswer: form.value.oldAnswer,
-            newAnswer: form.value.newAnswer
+            oldAnswer: md5(form.value.oldAnswer),    
+            newAnswer: md5(form.value.newAnswer)
         }
 
         const result = await useAsyncData('updateHiddenSpaceQuestion', params)
