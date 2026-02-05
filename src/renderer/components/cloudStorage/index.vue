@@ -965,8 +965,8 @@ watch(() => props.spaceType, () => {
         .download-badge-fixed {
             -webkit-app-region: no-drag;
             position: absolute;
-            top: 16px;
-            right: 32px;
+            top: 26px;
+            right: 6px;
             z-index: 10;
         }
 
