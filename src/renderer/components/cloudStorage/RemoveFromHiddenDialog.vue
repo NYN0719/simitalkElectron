@@ -6,6 +6,7 @@
         :close-on-click-modal="false"
     >
         <div class="dialog-content">
+            <h3 class="section-title">{{ getI18nPath('personalSpace') }}</h3>
             <div class="tree-container">
                 <el-tree
                     ref="treeRef"
@@ -220,7 +221,12 @@ const handleConfirm = async () => {
 .dialog-content {
     min-height: 400px;
     max-height: 500px;
-    overflow-y: auto  ;
+    overflow-y: auto;
+    .section-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
     .tree-container {
         height: 100%;
         overflow-y: auto;

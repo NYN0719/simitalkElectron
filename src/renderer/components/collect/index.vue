@@ -553,7 +553,7 @@ const getCollectFiSize = async () => {
 
 // 处理云盘菜单点击
 const handleCloudStorageMenu = (type) => {
-  console.log('云盘菜单点击:', type)
+  // console.log('云盘菜单点击:', type)
   showCloudStorage.value = true
   cloudStorageType.value = type
   // 清空搜索和分类选中状态

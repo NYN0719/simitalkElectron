@@ -853,7 +853,7 @@ const handleMoveToConfirm = () => {
 
 // 处理用户选择（分享空间）
 const handleUserSelect = async (user) => {
-    console.log('选中用户:', user)
+    // console.log('选中用户:', user)
     if (!user || !user.userId) {
         return
     }
