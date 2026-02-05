@@ -1275,8 +1275,21 @@ const filteredList = computed(() => {
 
     return result;
   } else {
-    // 如果没有会话列表，使用默认排序（按名称排序）
+    // 如果没有会话列表，优先按最近转发排序，再按名称排序
     const result = fList.sort((a, b) => {
+      const aRecentKey = a.userId ? `user-${a.userId}` : `group-${a.id}`;
+      const bRecentKey = b.userId ? `user-${b.userId}` : `group-${b.id}`;
+      const aRecentIndex = recentMap.get(aRecentKey);
+      const bRecentIndex = recentMap.get(bRecentKey);
+
+      const aRecentValid = aRecentIndex !== undefined;
+      const bRecentValid = bRecentIndex !== undefined;
+      if (aRecentValid && bRecentValid && aRecentIndex !== bRecentIndex) {
+        return aRecentIndex - bRecentIndex;
+      }
+      if (aRecentValid && !bRecentValid) return -1;
+      if (!aRecentValid && bRecentValid) return 1;
+
       const aName = a.markName || a.groupName || a.userNick || '';
       const bName = b.markName || b.groupName || b.userNick || '';
       return aName.localeCompare(bName);
@@ -2189,6 +2202,7 @@ const getFileSize = (item) => {
 const handleForwardDataUpdate = (event, data) => {
   // 设置会话列表
   if (data.sessionList) {
+    sessionList.value = data.sessionList;
     chatStore.sessionList = data.sessionList;
   }
 
