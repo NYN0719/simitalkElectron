@@ -370,7 +370,6 @@ const loadFileList = async () => {
                 fileCategory: item.fileCategory,
                 nodeType: item.nodeType
             }))
-            
         } else if (result && result.resultCode === 'ER668') {
             // 隐藏空间需要先设置密码和问答
             setupHiddenSpaceDialogVisible.value = true

@@ -43,6 +43,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { md5 } from 'js-md5'
 import useI18nPath from '@/hook/useI18n'
 import { createMessage } from '@/common/plugins/globalMessage'
 import { useAsyncData } from '@/api'
@@ -90,7 +91,7 @@ const handleSubmit = async () => {
     submitting.value = true
     try {
         const params = {
-            password: form.value.password
+            password: md5(form.value.password)
         }
 
         const result = await useAsyncData('verifyHiddenSpacePassword', params)
