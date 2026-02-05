@@ -5,6 +5,7 @@ import { getRequestString, getHeader } from '../utils'
 import { OBJECTTYPE } from '../constant'
 
 import { sendRefreshToken } from '../ipcMain/ipcMainEvents'
+import { checkSocket } from '../network-check'
 import MessageQueue from './messageQueue'
 const WebSocket = require('ws')
 const { powerMonitor } = require('electron');
@@ -111,6 +112,16 @@ async function refreshToken(time, { force = false } = {}) {
 let reconnectAttempts = 0;
 const MAX_RECONNECT_ATTEMPTS = 5;
 const RECONNECT_INTERVAL = 5000;
+const SOCKET_SWITCH_COOLDOWN = 60 * 1000;
+const FAILURE_WINDOW = 30 * 1000;
+const SWITCH_FAILURE_THRESHOLD = 3;
+const MAX_FAILURES_BEFORE_PAUSE = 8;
+const RECONNECT_PAUSE_WINDOW = 60 * 1000;
+let lastSocketSwitchAt = 0;
+let isSwitchingSocket = false;
+let consecutiveFailures = 0;
+let lastFailureAt = 0;
+let reconnectPausedUntil = 0;
 
 // 监听系统睡眠和唤醒事件
 powerMonitor.on('resume', async () => {
@@ -206,6 +217,7 @@ async function createWebSocket(event, config) {
 			try {
 				if (ws&&ws.readyState !== WebSocket.OPEN) {
 					console.log('WebSocket connection timeout : ws连接超时');
+					recordFailure('timeout');
 					ws.close();
 					attemptReconnect()
 				}
@@ -227,6 +239,9 @@ async function createWebSocket(event, config) {
 		statistics.push({eventName:"socket_connect",value:{start:startTime,end:endTime,time:endTime-startTime}})
 		force401RefreshCount = 0;
 		lastForce401RefreshAt = 0;
+		consecutiveFailures = 0;
+		lastFailureAt = 0;
+		reconnectPausedUntil = 0;
 
 		reconnectAttempts = 0;
 		messageQueue.reset(); // 重置消息队列
@@ -254,6 +269,7 @@ async function createWebSocket(event, config) {
 		}
 		console.error('Connection URL:', url);
 		console.error('Connection config:', config);
+		recordFailure('error');
 		
 		if (error.message?.includes('401')) {
 			console.error('Unauthorized access: 401 error - Attempting token refresh');
@@ -283,6 +299,7 @@ async function createWebSocket(event, config) {
 	ws.on('close', function close(error) {
 		console.log(`WebSocket close.(time: ${new Date().toLocaleString()})`, error);
 		messageQueue.reset(); // 重置消息队列
+		recordFailure('close');
 		if (accident) {
 			attemptReconnect();
 		}
@@ -290,11 +307,16 @@ async function createWebSocket(event, config) {
 
 	ws.on('disconnect', function disconnect() {
 		console.log(`WebSocket disconnect. (time: ${new Date().toLocaleString()}) `);
+		recordFailure('disconnect');
 		attemptReconnect();
 	});
 }
 
 function attemptReconnect() {
+	if (reconnectPausedUntil && Date.now() < reconnectPausedUntil) {
+		console.log(`Reconnect paused until ${new Date(reconnectPausedUntil).toLocaleString()}`);
+		return;
+	}
 	// 避免重复重连
 	if (isConnnecting) {
 		console.log('Already attempting to reconnect...');
@@ -335,8 +357,68 @@ function attemptReconnect() {
 	} else {
 		console.log('Max reconnection attempts reached. Attempting to refresh token...');
 		isConnnecting = false;
+		const switched = trySwitchSocketAndReconnect('max_reconnect_attempts');
+		if (switched) {
+			return;
+		}
 		refreshToken(1000);
 	}
+}
+
+function recordFailure(reason = '') {
+	const now = Date.now();
+	if (now - lastFailureAt > FAILURE_WINDOW) {
+		consecutiveFailures = 0;
+	}
+	consecutiveFailures++;
+	lastFailureAt = now;
+
+	if (consecutiveFailures >= SWITCH_FAILURE_THRESHOLD) {
+		const switched = trySwitchSocketAndReconnect(`failure_${reason}_${consecutiveFailures}`);
+		if (switched) {
+			consecutiveFailures = 0;
+			return;
+		}
+	}
+
+	if (consecutiveFailures >= MAX_FAILURES_BEFORE_PAUSE) {
+		reconnectPausedUntil = now + RECONNECT_PAUSE_WINDOW;
+		console.log(`Reconnect paused for ${RECONNECT_PAUSE_WINDOW}ms due to frequent failures`);
+	}
+}
+
+function trySwitchSocketAndReconnect(reason = '') {
+	if (import.meta.env.VITE_ENVIRMENT_NAME === 'development') {
+		return false;
+	}
+	const now = Date.now();
+	if (isSwitchingSocket) {
+		console.log('Skip socket switch: switching in progress');
+		return false;
+	}
+	if (now - lastSocketSwitchAt < SOCKET_SWITCH_COOLDOWN) {
+		console.log(`Skip socket switch: cooldown ${now - lastSocketSwitchAt}ms < ${SOCKET_SWITCH_COOLDOWN}ms`);
+		return false;
+	}
+
+	isSwitchingSocket = true;
+	lastSocketSwitchAt = now;
+	console.log(`Attempting to switch socket endpoint. reason=${reason}`);
+
+	checkSocket()
+		.then(() => {
+			reconnectAttempts = 0;
+			const headers = getHeader({});
+			createWebSocket('', { headers });
+		})
+		.catch((error) => {
+			console.error('Socket switch failed:', error);
+		})
+		.finally(() => {
+			isSwitchingSocket = false;
+		});
+
+	return true;
 }
 
 //保持心跳
