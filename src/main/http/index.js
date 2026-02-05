@@ -22,7 +22,7 @@ const $axios = axios.create({
 
 $axios.interceptors.response.use(
     async response => {
-        if (response.data.resultCode === '401') {
+        if (response?.data?.resultCode === '401') {
         //   刷新token
            notifyRenderer('refreshToken')
         }
@@ -30,7 +30,7 @@ $axios.interceptors.response.use(
     },
     error => {
         console.error('axios error', error.message)
-        return error
+        return Promise.reject(error)
     }
 )
 
@@ -73,16 +73,19 @@ async function resFetchParam(params, args) {
 }
 
 export function useAsyncData(type, args, baseURL) {
-    return new Promise(async (resolve, reject) => {
-        const url = baseURL || getState('', 'apiIp')
-        const resFetch = await resFetchParam(Object.assign({}, fetchObj[type]), args)
-        $axios({ ...resFetch, baseURL: url })
-            .then(res => {
-                resolve(res.data)
-            })
-            .catch(e => {
-                reject(e.message)
-            })
+    return new Promise(async (resolve) => {
+        try {
+            const url = baseURL || getState('', 'apiIp')
+            const resFetch = await resFetchParam(Object.assign({}, fetchObj[type]), args)
+            const res = await $axios({ ...resFetch, baseURL: url })
+            if (!res || !res.data) {
+                resolve({ resultCode: '-1', message: 'empty response', content: null })
+                return
+            }
+            resolve(res.data)
+        } catch (e) {
+            resolve({ resultCode: '-1', message: e?.message || 'network error', content: null })
+        }
     })
 }
 
