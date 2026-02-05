@@ -20,14 +20,9 @@
             @clear="handleSearchClear"
             @update:model-value="handleSearchInput"
         />
-        
-        <!-- 下载列表按钮 -->
-        <el-badge :value="downloadCount" :hidden="downloadCount === 0" :max="99" class="download-badge">
-            <el-button :icon="Download" circle @click="handleDownloadClick" />
-        </el-badge>
 
         <!-- 隐藏空间设置按钮 -->
-        <el-dropdown style="margin-left: 8px;" v-if="spaceType === 2" trigger="click" placement="bottom-end" @command="handleSettingCommand">
+        <el-dropdown style="margin-left: auto;" v-if="spaceType === 2" trigger="click" placement="bottom-end" @command="handleSettingCommand">
             <el-button :icon="Setting" circle />
             <template #dropdown>
                 <el-dropdown-menu>
@@ -63,15 +58,11 @@ defineProps({
     hasSelectedFiles: {
         type: Boolean,
         default: false
-    },
-    downloadCount: {
-        type: Number,
-        default: 0
     }
 })
 
 // Emits
-const emit = defineEmits(['upload', 'create-folder', 'search', 'search-clear', 'update:searchKeyword', 'update-password', 'update-question', 'remove-from-hidden', 'download-click'])
+const emit = defineEmits(['upload', 'create-folder', 'search', 'search-clear', 'update:searchKeyword', 'update-password', 'update-question', 'remove-from-hidden'])
 
 // 处理上传按钮点击
 const handleUpload = () => {
@@ -111,11 +102,6 @@ const handleSettingCommand = (command) => {
 const handleRemoveFromHidden = () => {
     emit('remove-from-hidden')
 }
-
-// 处理下载按钮点击
-const handleDownloadClick = () => {
-    emit('download-click')
-}
 </script>
 
 <style lang="less" scoped>
@@ -130,22 +116,16 @@ const handleDownloadClick = () => {
 
     .search-input {
         flex: 1;
-        min-width: 100px;
+        flex-shrink: 0;
+        min-width: 150px;
         max-width: 240px;
-        margin-left: auto;
-    }
-
-    .download-badge {
-        margin-left: 0;
+        margin-left: 12px;
     }
 
     // 响应式布局：当宽度不够时，搜索框独占一行
-    @media (max-width: 768px) {
+    @media (max-width: 980px) {
         .search-input {
-            flex-basis: 100%;
-            max-width: 100%;
-            margin-left: 0;
-            order: 10; // 让搜索框排到最后
+            margin-left: 0!important;
         }
     }
 }

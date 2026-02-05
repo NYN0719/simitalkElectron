@@ -3,10 +3,17 @@
         <!-- 顶部操作栏 -->
         <div class="storage-header">
             <h2 class="header-title">{{ spaceTitle }}  <span v-if="groupName" class="group-name">{{ groupName }}</span></h2>
+           
+            <!-- 下载列表按钮 -->
+            <el-badge :value="downloadingCount" :hidden="downloadingCount === 0" :max="99" class="download-badge-fixed">
+                <el-button circle @click="downloadDrawerVisible = true" >
+                    <svg t="1770263853441" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="6907" width="18" height="18"><path d="M160 640c0-38.4 12.8-70.4 38.4-96 25.6-25.6 57.6-44.8 89.6-51.2l44.8-6.4V448c0-70.4 25.6-128 76.8-179.2C460.8 217.6 524.8 192 595.2 192s134.4 25.6 185.6 76.8c44.8 51.2 70.4 108.8 70.4 179.2h96c0-44.8-12.8-89.6-25.6-134.4-19.2-44.8-44.8-76.8-76.8-108.8s-70.4-57.6-115.2-76.8c-44.8-19.2-89.6-25.6-140.8-25.6s-89.6 6.4-134.4 25.6c-44.8 19.2-83.2 44.8-115.2 76.8s-57.6 64-76.8 108.8c-12.8 32-19.2 64-25.6 96-44.8 12.8-76.8 32-108.8 70.4-44.8 44.8-64 96-64 160 0 134.4 108.8 243.2 243.2 243.2h275.2v-96H307.2c-83.2-6.4-147.2-70.4-147.2-147.2z" p-id="6908" fill="#8a8a8a"></path><path d="M889.6 672l-64 70.4V531.2h-96v211.2l-70.4-70.4-70.4 64 185.6 185.6 185.6-185.6z" p-id="6909" fill="#8a8a8a"></path></svg>
+                </el-button>
+            </el-badge>
+
             <HeaderActions
                 :space-type="spaceType"
                 :has-selected-files="selectedIds.size > 0"
-                :download-count="downloadingCount"
                 v-model:search-keyword="searchKeyword"
                 @upload="handleUpload"
                 @create-folder="handleCreateFolder"
@@ -15,7 +22,6 @@
                 @update-password="handleUpdatePassword"
                 @update-question="handleUpdateQuestion"
                 @remove-from-hidden="handleRemoveFromHidden"
-                @download-click="downloadDrawerVisible = true"
             />
         </div>
 
@@ -711,7 +717,7 @@ const playDownloadAnimation = (event) => {
     const startY = event.clientY
     
     // 获取下载按钮的位置（右上角）
-    const downloadBtn = document.querySelector('.download-badge')
+    const downloadBtn = document.querySelector('.download-badge-fixed')
     if (!downloadBtn) return
     
     const rect = downloadBtn.getBoundingClientRect()
@@ -870,6 +876,9 @@ watch(() => props.spaceType, () => {
 </script>
 
 <style lang="less" scoped>
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
 .cloud-storage {
     width: 100%;
     height: 100%;
@@ -881,6 +890,7 @@ watch(() => props.spaceType, () => {
         flex: 1;
         display: flex;
         overflow: hidden;
+        padding-right:4px;
     }
 
     .breadcrumb-container {
@@ -891,6 +901,7 @@ watch(() => props.spaceType, () => {
     }
 
     .storage-header {
+        position: relative;
         display: flex;
         flex-direction: column;
         gap: 16px;
@@ -898,6 +909,14 @@ watch(() => props.spaceType, () => {
         min-width: 0;
         overflow: hidden;
         flex-shrink: 0;
+
+        .download-badge-fixed {
+            -webkit-app-region: no-drag;
+            position: absolute;
+            top: 16px;
+            right: 32px;
+            z-index: 10;
+        }
 
         .header-title {
             margin: 0;
