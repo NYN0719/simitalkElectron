@@ -117,6 +117,8 @@ function initDB(event, userId) {
         }
         // 清洗之前错误的文件数据
         await ChatManager.cleanFileData()
+        // 回填文章消息的 msgTime（历史数据可能为空）
+        await ChatManager.backfillArticleMsgTime()
         // 版本检查和一次性任务
         const currentVersion = store.get("appVersion");
         if (store.get("oneTimeJob") != currentVersion) {

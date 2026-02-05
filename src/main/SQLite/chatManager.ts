@@ -490,6 +490,49 @@ class ChatManager {
       });
     });
   }
+
+  async backfillArticleMsgTime(): Promise<void> {
+    const db = getDatabaseConnection();
+    if (!db) {
+      console.warn("backfillArticleMsgTime: db not ready");
+      return;
+    }
+
+    const sql = `SELECT clientMsgID, sessionID, msgContent FROM ${this.tableName} WHERE msgType = 69 AND (msgTime IS NULL OR msgTime = 0)`;
+
+    const rows: Array<{ clientMsgID: string; sessionID: string; msgContent?: string }> = await new Promise((resolve, reject) => {
+      db.all(sql, [], (err, result) => {
+        if (err) {
+          console.error("backfillArticleMsgTime query error:", err);
+          reject(err);
+        } else {
+          resolve(result || []);
+        }
+      });
+    }).catch(() => []);
+
+    if (!rows.length) {
+      return;
+    }
+
+    for (const row of rows) {
+      try {
+        if (!row.msgContent) continue;
+        const parsed = JSON.parse(row.msgContent);
+        let newTime = Number(parsed?.msgTime || 0);
+        if (!newTime && parsed?.messageDatetime) {
+          const dt = Number(parsed.messageDatetime);
+          if (!Number.isNaN(dt)) {
+            newTime = dt > 1e12 ? dt : dt * 1000;
+          }
+        }
+        if (!newTime) continue;
+        await this.updateChatData(row.clientMsgID, row.sessionID, { msgTime: newTime });
+      } catch (error) {
+        console.error("backfillArticleMsgTime parse error:", error);
+      }
+    }
+  }
   // 获取最新消息
   async getChatTableLatest({ pageSize = 20, sessionID, chatType }) {
     const db = getDatabaseConnection();
