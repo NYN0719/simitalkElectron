@@ -109,16 +109,16 @@ const handleContextMenu = (event) => {
 
     .file-icon {
         position: relative;
-        width: 80px;
-        height: 80px;
+        width: 60px;
+        height: 60px;
         margin-bottom: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
 
         .file-img {
-            width: 80px;
-            height: 80px;
+            width: 60px;
+            height: 60px;
         }
 
         img {
@@ -137,8 +137,8 @@ const handleContextMenu = (event) => {
             justify-content: center;
 
             .badge-icon {
-                width: 16px;
-                height: 16px;
+                width: 18px;
+                height: 18px;
                 object-fit: contain;
                 filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
                 display: block;

@@ -11,7 +11,6 @@
                     v-model="searchKeyword"
                     :placeholder="getI18nPath('searchUser')"
                     clearable
-                    size="small"
                 >
                     <template #prefix>
                         <el-icon><Search /></el-icon>
@@ -165,30 +164,36 @@ watch(() => props.visible, (val) => {
 }
 
 .shared-user-list {
-    height: 100%;
+    height: calc(100% - 32px);
     display: flex;
     flex-direction: column;
     transition: width 0.3s ease;
-    width: 280px;
-    border-right: 1px solid #e0e0e0;
-    border-top: 1px solid #e0e0e0;
+    width: 250px;
+    border: 1px solid #e0e0e0;
+    margin-left: 32px;
+    margin-bottom: 32px;
+    border-radius: 8px;
+    background: #fafafa;
     &.collapsed {
         width: 0;
         border-right: 0;
+        border: 0;
+        margin-left: 0;
     }
 
     .user-list-header {
         display: flex;
         align-items: center;
         border-bottom: 1px solid #e0e0e0;
-
+        background: #e9e9e9;
+        border-radius: 6px 6px 0 0;
         .header-title {
             margin: 0;
-            font-size: 16px;
-            font-weight: 600;
+            font-size: 14px;
+            font-weight: 500;
             color: #333;
             white-space: nowrap;
-            padding: 10px;
+            padding:8px 12px;
         }
     }
 
@@ -260,10 +265,10 @@ watch(() => props.visible, (val) => {
         transform: translateY(-50%);
         width: 10px;
         height: 80px;
-        background-color: #fff;
-        border: 1px solid #e0e0e0;
+        background-color: #eee;
+        border: 1.4px solid #D5D5D5;
         border-left: none;
-        border-radius: 0 8px 8px 0;
+        border-radius: 0 18px 18px 0;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -272,7 +277,7 @@ watch(() => props.visible, (val) => {
         z-index: 10;
 
         &:hover {
-            background-color: #f5f5f5;
+            background-color: #dadada;
             width: 10px;
         }
 

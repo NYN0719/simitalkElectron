@@ -118,15 +118,7 @@ const handleRemoveFromHidden = () => {
         flex: 1;
         flex-shrink: 0;
         min-width: 150px;
-        max-width: 240px;
-        margin-left: 12px;
-    }
-
-    // 响应式布局：当宽度不够时，搜索框独占一行
-    @media (max-width: 980px) {
-        .search-input {
-            margin-left: 0!important;
-        }
+        max-width: 250px;
     }
 }
 </style>

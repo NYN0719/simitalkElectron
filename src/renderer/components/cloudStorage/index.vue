@@ -307,9 +307,6 @@ const loadFileList = async () => {
             if (searchKeyword.value.trim()) {
                 // 搜索共享文件
                 params.fileName = searchKeyword.value.trim()
-                if (currentFolder.value?.id) {
-                    params.parentId = currentFolder.value.id
-                }
                 result = await useAsyncData('searchSharedFileNamePage', params)
                 // 重置面包屑到根目录
                 resetBreadcrumbList()

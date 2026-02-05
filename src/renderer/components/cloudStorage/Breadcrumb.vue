@@ -35,13 +35,15 @@
                 <span class="breadcrumb-text" :title="lastItem.name">{{ lastItem.name }}</span>
             </el-breadcrumb-item>
         </el-breadcrumb>
-        <el-button :icon="Refresh" circle size="small" @click="handleRefresh" class="refresh-btn" />
+        <el-icon :class="['refresh-icon', { rotating: isRefreshing }]" @click="handleRefresh">
+            <RefreshRight />
+        </el-icon>
     </div>
 </template>
 
 <script setup>
 import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
-import { Refresh } from '@element-plus/icons-vue'
+import { RefreshRight } from '@element-plus/icons-vue'
 
 // Props
 const props = defineProps({
@@ -61,6 +63,9 @@ const emit = defineEmits(['item-click', 'refresh'])
 
 // 容器 ref
 const breadcrumbRef = ref(null)
+
+// 刷新旋转状态
+const isRefreshing = ref(false)
 
 // CSS 变量
 const itemMaxWidth = ref('200px')
@@ -118,6 +123,13 @@ const handleClick = (item, index) => {
 
 // 处理刷新按钮点击
 const handleRefresh = () => {
+    isRefreshing.value = true
+    
+    // 800ms 后停止旋转动画
+    setTimeout(() => {
+        isRefreshing.value = false
+    }, 500)
+    
     emit('refresh')
 }
 
@@ -195,9 +207,9 @@ watch(() => props.breadcrumbList.length, () => {
     width: 100%;
     box-sizing: border-box;
     overflow: hidden; // 防止内容溢出
-    
+    margin-bottom: 12px;
     .breadcrumb-wrapper {
-        flex: 1;
+        // flex: 1;
         min-width: 0;
         max-width: 100%; // 减去刷新按钮和间隙的宽度
         overflow: hidden;
@@ -209,7 +221,7 @@ watch(() => props.breadcrumbList.length, () => {
         align-items: center;
         flex-wrap: nowrap;
         overflow: hidden;
-        width: 100%;
+        // width: 100%;
     }
 
     :deep(.el-breadcrumb__item) {
@@ -260,8 +272,28 @@ watch(() => props.breadcrumbList.length, () => {
         }
     }
 
-    .refresh-btn {
-        flex-shrink: 0; // 刷新按钮不缩小
+    .refresh-icon {
+        flex-shrink: 0;
+        font-size: 16px;
+        color: #000;
+        cursor: pointer;
+        margin-left: 10px;
+        &:hover {
+            color: #409eff;
+        }
+
+        &.rotating {
+            animation: rotate 0.8s linear;
+        }
+    }
+
+    @keyframes rotate {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
     }
 }
 </style>

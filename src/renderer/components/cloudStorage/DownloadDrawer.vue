@@ -426,6 +426,9 @@ watch(downloadList, () => {
 </script>
 
 <style lang="less" scoped>
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
 .download-container {
     height: 100%;
     display: flex;

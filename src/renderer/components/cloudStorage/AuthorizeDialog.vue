@@ -353,6 +353,9 @@ onMounted(() => {
 </script>
 
 <style lang="less" scoped>
+::-webkit-scrollbar {
+	width: 8px; /* 滚动条宽度 */
+}
 .authorize-dialog {
   :deep(.el-dialog__body) {
     padding: 20px 30px;
