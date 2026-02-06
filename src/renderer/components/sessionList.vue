@@ -58,13 +58,13 @@ const sessionList = computed(() => {
 
   list.sort((a, b) => {
     // 计算优先级
-    // const aPriority = a.unreadNum > 0 && a.disturbSetting == 0 ? 1 : 0;
-    // const bPriority = b.unreadNum > 0 && b.disturbSetting == 0 ? 1 : 0;
+    const aPriority = a.isSpecial || (a.isCallShow && !a.isCallAll) ? 1 : 0;
+    const bPriority = b.isSpecial || (b.isCallShow && !b.isCallAll) ? 1 : 0;
 
     // // 如果优先级不同，按优先级降序排序
-    // if (aPriority !== bPriority) {
-    //   return bPriority - aPriority;
-    // }
+    if (aPriority !== bPriority) {
+      return bPriority - aPriority;
+    }
 
     // 优先级相同，按时间降序排序
     const aTime = draftMap.get(`${a.thirdID}_${a.thirdType}`) || a.sessionTime;
@@ -255,7 +255,14 @@ const getTopList = ()=>{
 
   list.sort((a, b) => {
     // 计算优先级
+    const aPriority = a.isSpecial || (a.isCallShow && !a.isCallAll) ? 1 : 0;
+    const bPriority = b.isSpecial || (b.isCallShow && !b.isCallAll) ? 1 : 0;
 
+    // // 如果优先级不同，按优先级降序排序
+    if (aPriority !== bPriority) {
+      return bPriority - aPriority;
+    }
+    
     // 优先级相同，按时间降序排序
     const aTime = draftMap.get(`${a.thirdID}_${a.thirdType}`) || a.sessionTime;
     const bTime = draftMap.get(`${b.thirdID}_${b.thirdType}`) || b.sessionTime;

@@ -1321,17 +1321,21 @@ onActivated(() => {
                     @deleteContact="handleDeleteCallBack"
                     @update:reportShow="reportShow = $event"
                     @updateAddressBook="initFriendList"
+                    :style="{right:0}"
                   />
                 </div>
               </div>
-              <p class="friend-info-text">
-                {{ `${getI18nPath("cid")}：${selectedfriend.userName}` }}
-                <el-icon
-                  @click="copyOrderNumber(selectedfriend.userName)"
-                  style="cursor: pointer"
-                  ><CopyDocument
-                /></el-icon>
-              </p>
+              <div class="friend-info-box-top" style="margin-bottom: 5px;">
+                <p class="friend-info-text" :style="{marginBottom:0}">
+                  {{ `${getI18nPath("cid")}：${selectedfriend.userName}` }}
+                  <el-icon
+                    @click="copyOrderNumber(selectedfriend.userName)"
+                    style="cursor: pointer"
+                    ><CopyDocument
+                  /></el-icon>
+                </p>
+                <p v-if="selectedfriend.isSpecial"><img src="@/assets/images/star.png" :style="{width: '15px', height: '15px'}"></p>
+              </div>
               <p class="friend-info-text" v-if="selectedfriend.userSign">
                 {{ `${getI18nPath("sign")} ${selectedfriend.userSign}` }}
               </p>
@@ -1818,7 +1822,7 @@ onActivated(() => {
 
       .friend-menu-btn {
         position: relative;
-        right: 20px;
+        right: 0px;
         width: 24px;
         height: 24px;
         display: flex;

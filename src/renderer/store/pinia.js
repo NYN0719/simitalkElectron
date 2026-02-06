@@ -183,10 +183,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
   async function setSessionList(list) {
     const sessionListMap = (await getUserState("sessionListMap")) || {};
     const systemNoticeConfigState = await getState("systemNoticeConfig")||{};
-    
-    list.forEach((ele,index) => {
+    list.forEach(async (ele,index) => {
       ele.disturbSetting = Number(ele.disturbSetting || 0);
       ele.isTop = Number(ele.isTop || 0);
+      ele.isSpecial = ele.isSpecial || false;
       if (ele.sessionContent) {
         ele.sessionContent = ele.sessionContent
           .replace(/\*\\n/g, "")

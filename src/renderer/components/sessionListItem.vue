@@ -19,7 +19,7 @@
         <SessionAvatar :sessionItem="item" />
       </el-badge>
       <i
-        class="session-list-info-unread"
+        :class="`session-list-info-unread ${(item.isCallShow && !item.isCallAll) || item.isSpecial ? 'special' : ''}`"
         v-if="item.unreadNum && item.unreadNum !== 0 && item.disturbSetting != 1"
         >{{ item.unreadNum > 99 ? "···" : item.unreadNum }}</i
       >
@@ -234,6 +234,10 @@ li{
       text-align: center;
       line-height: 16px;
       transform: translate(50%, -50%);
+
+      &.special {
+        background-color: #3385ff;
+      }
     }
   }
   .session-list-box {

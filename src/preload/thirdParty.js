@@ -91,7 +91,10 @@ const thirdPartyAPI = {
     // 通知主进程 刷新群组列表
     ipcRenderer.send('refresh-group-list-to-main');
   },
-  
+  updateFriendStatus: (userId, data) => {
+    // 通知主进程 更新好友状态
+    ipcRenderer.send("updateFriendStatus", userId, data);
+  }
 }
 
 // 使用contextBridge将Electron API和自定义的主进程方法API暴露给渲染进程页面。

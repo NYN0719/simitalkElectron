@@ -750,6 +750,13 @@ const changeGroupUserSetting = (num) => {
 
   return;
 };
+const toggleSpecial = async () => {
+  await useAsyncData('setSpecialFriend', { 
+    friendId: nowSession.value.thirdID,
+    isSpecial: nowSession.value.isSpecial?0:1
+  });
+  ipcRenderer.send("updateFriendStatus", nowSession.value.thirdID, { isSpecial: !nowSession.value.isSpecial });
+}
 const changeGroupSetting = async () => {
   const userInfo = await getUserInfo();
   const reData = {
@@ -2719,6 +2726,17 @@ const removePinnedMessage = async (event, item) => {
                   <el-switch
                     :model-value="nowSession.disturbSetting == 1"
                     @change="changeGroupUserSetting(2)"
+                  />
+                </div>
+                <div v-if="nowSession.thirdType == 0">
+                  <div>
+                    <p class="top-box-title">
+                      {{ getI18nPath("special") }}
+                    </p>
+                  </div>
+                  <el-switch
+                    :model-value="!!nowSession.isSpecial"
+                    @change="toggleSpecial()"
                   />
                 </div>
               </div>

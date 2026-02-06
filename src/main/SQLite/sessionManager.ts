@@ -36,6 +36,7 @@ class SessionManager {
             sessionPic VARCHAR,
             sessionName VARCHAR,
             isTop INTEGER,
+            isSpecial INTEGER,
             sessionContent VARCHAR,
             sessionTime INTEGER,
             unreadNum INTEGER,
@@ -99,9 +100,9 @@ class SessionManager {
                 try {
                     const stmt = db?.prepare(
                         `INSERT OR REPLACE INTO ${this.tableName} 
-                        ( thirdID, thirdType, sessionPic, sessionName, isTop, sessionContent, sessionTime, unreadNum, show, disturbSetting)
+                        ( thirdID, thirdType, sessionPic, sessionName, isTop, isSpecial, sessionContent, sessionTime, unreadNum, show, disturbSetting)
                         VALUES
-                        ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                        ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
                     );
 
                     for (const session of sessions) {
@@ -111,6 +112,7 @@ class SessionManager {
                             session.sessionPic || null,
                             session.sessionName || null,
                             session.isTop || null,
+                            session.unreadNum == 0 ? 0 : session.isSpecial || null,
                             session.sessionContent || null,
                             session.sessionTime || null,
                             session.unreadNum || 0,
@@ -174,6 +176,9 @@ class SessionManager {
         const fields = Object.keys(data);
         if (fields.length === 0) {
             return Promise.resolve();
+        }
+        if(data.unreadNum && data.unreadNum == 0){
+            data.isSpecial = 0;
         }
 
         const setClause = fields.map(field => `${field} = ?`).join(', ');
@@ -244,6 +249,7 @@ class SessionManager {
                 content[i].sessionTime = data.msgTime
                 if (data.callIdList) {
                 content[i].isCallShow = false;
+                content[i].isCallAll = false;
                 if(content[i].unreadNum === null) content[i].unreadNum = 0;
                 if (content[i].unreadNum != 0) {
                     const userInfo = store.get(`state.userInfo`);
@@ -256,6 +262,7 @@ class SessionManager {
                             )
                         ) {
                             content[i].isCallShow = true;
+                            if(callIdList.some((item) => typeof item === 'string' && item.includes("isCallAll"))) content[i].isCallAll = true;
                         }
                     } catch (parseError) {
                         console.error('解析 callIdList 失败:', parseError, 'data.callIdList:', data.callIdList);

@@ -6,6 +6,7 @@ import { store } from "../ele-store";
 import { notifyRendererSession } from "../handleMessage/session";
 import { sendMsg } from "../socket";
 import SessionManager from '../SQLite/sessionManager'
+import FriendManager from '../SQLite/friendManager'
 
 type UserSessionSettings = {
     "disturbSetting": {
@@ -20,7 +21,7 @@ type UserSessionSettings = {
 
 type ChangeTopOrDisturbType = {
     /** 修改的属性名称 disturb：免打扰 topChat置顶 */
-    "attributeName": "disturb" | "topChat", 
+    "attributeName": "disturb" | "topChat" | "isSpecial", 
     /** 0关闭 1开启 */
     "attributeValue": "0" | "1", 
     /** 修改目标ID 例如群组ID/好友ID */
@@ -87,6 +88,23 @@ export async function batchUpdateSessionStatus(userSessionSettiongs:UserSessionS
 
 export async function batchUpdateTopOrDisturb(changes:ChangeTopOrDisturbType[]){
     updateLocalConfig(changes);
+
+    const friends:any = [];
+    for(let change of changes){
+        if(change.attributeName === "isSpecial"){
+            const f = await FriendManager.getFriendByUserId(change.targetId);
+            if(f){
+                friends.push({
+                    ...f,
+                    isSpecial: change.attributeValue
+                })
+            }
+        }
+    }
+
+    if(friends.length > 0){
+        await FriendManager.batchInsertOrUpdateFriends(friends);
+    }
 
     const ids = changes.map(item=> item.targetId);
     const sessions = await SessionManager.getSessionsByThirdIDs(ids);

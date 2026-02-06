@@ -878,6 +878,9 @@ export default {
           remove:'Remove',
           pinMsgTips:'You pinned a message',
           removePinMsgTips:'You removed a pinned message',
+          addSpecial: "Set as Special Focus",
+          removeSpecial: "Remove Special Focus",
+          special: "Special Focus"
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -1226,6 +1229,8 @@ export default {
           sended: "Sent",
         },
         userMenuDropdown: {
+          addSpecial: "Set as Special Focus",
+          removeSpecial: "Remove Special Focus",
           recommendCard: "Recommend card to friend",
           report: "Report",
           blacklist: "Add to blacklist",

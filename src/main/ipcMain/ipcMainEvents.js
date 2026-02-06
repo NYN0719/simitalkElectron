@@ -352,6 +352,13 @@ ipcMain.on('changeSessionStatus', async (event, sessionItem, changedProperty) =>
   changeSessionStatus(sessionItem, changedProperty);
 })
 
+ipcMain.on('updateFriendStatus', async (event, thirdID, changedProperty) => {
+  const friendItem = await FriendManager.getFriendByUserId(thirdID)
+  if (!friendItem) return;
+  friendItem.isSpecial = changedProperty.isSpecial;
+  await FriendManager.batchInsertOrUpdateFriends([friendItem])
+  notifyRendererSession()
+})
 
 
 //全局数据存储与读取

@@ -15,6 +15,9 @@
       <div class="menu-item" @click.stop="handleUserCardShare">
         <span>{{ getI18nPath('userCardShare') }}</span>
       </div>
+      <div class="menu-item" @click.stop="toggleSpecial" v-if="isFriend" >
+        <span>{{ isSpecial ? getI18nPath('removeSpecial') : getI18nPath('addSpecial') }}</span>
+      </div>
       <div class="menu-item" @click.stop="handleReport" v-if="!isMe">
         <span>{{ getI18nPath('report') }}</span>
       </div>
@@ -25,6 +28,9 @@
         <span>{{ getI18nPath('removeBlacklist') }}</span>
       </div>
       <div class="menu-item danger" @click.stop="handleDelete" v-if="!isMe">
+        <span>{{ getI18nPath('deleteContact') }}</span>
+      </div>
+      <div class="menu-item" @click.stop="handleDelete" v-if="isMe">
         <span>{{ getI18nPath('deleteContact') }}</span>
       </div>
     </div>
@@ -72,8 +78,30 @@ const props = defineProps({
 const isMe = computed(() => {
   return props.userInfo.isMe;
 });
-const emit = defineEmits(["delete", "close", "hideCard", "update:reportShow", "deleteContact", "updateAddressBook"]);
+const emit = defineEmits(["delete", "close", "hideCard", "update:reportShow", "deleteContact", "updateAddressBook","updateSpecial"]);
 const dropdownRef = ref(null);
+const isFriend = ref(false);
+const isSpecial = ref(false);
+
+watch(() => props.userInfo.userId, () => {
+  console.log("props.userInfo.userId", props.userInfo.userId);
+  getIsSpecial()
+});
+
+const getIsSpecial = async () => {
+  const userId = props.userInfo?.userId;
+  if (!userId) return;
+
+  try {
+    const res = await useAsyncData("isSpecial", { friendId:userId });
+    if (res?.resultCode == "200") {
+      isSpecial.value = !!res.content?.isSpecial;
+    }
+  } catch (error) {
+    console.error("Failed to load isSpecial data", error);
+  }
+};
+
 //定位计算
 const dropdownStyle = computed(() => {
   if (!props.visible) return {};
@@ -118,9 +146,11 @@ const getBlack = async () => {
  })
 }
 getBlack()
-onMounted(() => {
+onMounted(async () => {
   document.addEventListener("click", handleClickOutside); 
   // initBlackList()
+  isFriend.value = await chatStore.getIsFriendFn(props.userInfo.userId);
+  getIsSpecial()
 });
 
 onUnmounted(() => {
@@ -313,6 +343,17 @@ const handleUserCardShare = async () => {
     qrcodeUrl: userInfo.userPlacardUrl,
     link: userInfo.userPlacardUrlLink,
   });
+}
+
+const toggleSpecial = async () => {
+  await useAsyncData('setSpecialFriend', { 
+    friendId: props.userInfo.userId,
+    isSpecial: isSpecial.value?0:1
+  });
+  ipcRenderer.send("updateFriendStatus", props.userInfo.userId, { isSpecial: !isSpecial.value });
+  isSpecial.value = !isSpecial.value;
+  emit("close");
+  emit("hideCard");
 }
 </script>
 
