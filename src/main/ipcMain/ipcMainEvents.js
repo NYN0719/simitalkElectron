@@ -834,6 +834,15 @@ ipcMain.on('open-group-files', (event, { groupId, groupName }) => {
   );
 });
 
+ipcMain.handle('checkIsSpecial', async (event, userId) => {
+  try {
+    const friend = await FriendManager.getFriendByUserId(userId);
+    return friend ? friend.isSpecial : false;
+  } catch (error) {
+    console.error('获取好友备注失败:', error);
+    return false;
+  }
+})
 
 export {
   notifyRenderer,

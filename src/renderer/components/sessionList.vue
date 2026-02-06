@@ -58,8 +58,8 @@ const sessionList = computed(() => {
 
   list.sort((a, b) => {
     // 计算优先级
-    const aPriority = a.isSpecial || (a.isCallShow && !a.isCallAll) ? 1 : 0;
-    const bPriority = b.isSpecial || (b.isCallShow && !b.isCallAll) ? 1 : 0;
+    const aPriority = (a.isSpecial && a.unreadNum >0) || (a.isCallShow && !a.isCallAll) ? 1 : 0;
+    const bPriority = (b.isSpecial && b.unreadNum >0) || (b.isCallShow && !b.isCallAll) ? 1 : 0;
 
     // // 如果优先级不同，按优先级降序排序
     if (aPriority !== bPriority) {
@@ -255,8 +255,8 @@ const getTopList = ()=>{
 
   list.sort((a, b) => {
     // 计算优先级
-    const aPriority = a.isSpecial || (a.isCallShow && !a.isCallAll) ? 1 : 0;
-    const bPriority = b.isSpecial || (b.isCallShow && !b.isCallAll) ? 1 : 0;
+    const aPriority = (a.isSpecial && a.unreadNum >0) || (a.isCallShow && !a.isCallAll) ? 1 : 0;
+    const bPriority = (b.isSpecial && b.unreadNum >0) || (b.isCallShow && !b.isCallAll) ? 1 : 0;
 
     // // 如果优先级不同，按优先级降序排序
     if (aPriority !== bPriority) {

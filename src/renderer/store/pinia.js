@@ -217,6 +217,15 @@ export const useChatStore = defineStore("SimiTalk", () => {
         ele.iconUrl = systemNoticeConfigState[locale].iconUrl;
       }
     });
+
+    for(const item of list){
+      if(item.thirdType == 0){
+        const checkIsSpecial = await ipcRenderer.invoke('checkIsSpecial',item.thirdID)
+        if(checkIsSpecial){
+          item.isSpecial = true;
+        }
+      }
+    }
     sessionList.value = list;
   }
 
