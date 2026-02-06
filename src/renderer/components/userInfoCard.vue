@@ -433,6 +433,10 @@ const getIsSpecial = async () => {
   const userId = userInfoCardObj.value.userInfo?.userId;
   if (!userId) return;
 
+  // 如果是当前用户则不请求
+  const currentUser = await getUserInfo();
+  if (userId === currentUser?.id) return;
+
   try {
     const res = await useAsyncData("isSpecial", { friendId:userId });
     if (res?.resultCode == "200") {
