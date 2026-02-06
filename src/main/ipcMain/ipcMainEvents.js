@@ -805,6 +805,36 @@ ipcMain.on("send-join-group-message", async (event, messageData) => {
 ipcMain.on('refresh-group-list-to-main', () => {
   notifyRenderer('refresh-group-list', {});
 });
+
+ipcMain.on('open-group-files', (event, { groupId, groupName }) => {
+  const groupFilesWindowOptions = {
+    width: 1000,
+    height: 800,
+    minWidth: 1000,
+    minHeight: 800,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    show: false,
+    resizable: true,
+    fullscreenable: false,
+    titleBarStyle: 'hidden',
+    titleBarOverlay: process.platform !== "darwin" ? {
+      color: "#00000000",
+      height: 30
+    } : {
+      color: "transparent",
+    },
+  };
+  const groupFilesWindow = windowManager.createWindow(
+    'group-files-window',
+    groupFilesWindowOptions,
+    'groupFiles',
+    { groupId, groupName }
+  );
+});
+
+
 export {
   notifyRenderer,
   createFriendTables,

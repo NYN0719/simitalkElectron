@@ -259,4 +259,16 @@ export async function downLoadChunkOracle(data) {
     }
 }
 
+// 创建云盘上传文件认证信息
+// export function createCloudStorageFileMultipartUpload(data) {
+//     return useAsyncData('createCloudStorageFileAuth', data)
+// }
 
+//创建云盘分段上传认证信息
+export function createCloudStorageMultipartUploadPartAuthenticationInfo(data) {
+    return useAsyncData('createCloudStorageRandomNameSegment', data)
+}
+// 获取云盘文件签名
+export function getCloudStorageSign(data) {
+    return useAsyncData('getCloudStorageSign', data)
+}

@@ -498,7 +498,7 @@ export default class FileSliceDownloader extends EventEmitter {
       const [key, value] = Object.entries(header)[0];
       headers[key] = value;
     });
-    return await getFileDownHeaders(headers, url);
+    return await getFileDownHeaders(headers, url) as Record<string, string>;
   }
 
   // 暂停下载（保留状态以便继续）

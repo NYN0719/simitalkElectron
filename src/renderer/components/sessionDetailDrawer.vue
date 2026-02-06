@@ -280,6 +280,14 @@ const showGroupManagement = async () => {
   await syncReplaceGroupUsers(session.value.thirdID);
 };
 
+const groupFilesClick = () => {
+  drawerVisible.value = false;
+  ipcRenderer.send('open-group-files', {
+    groupId: session.value.thirdID,
+    groupName: session.value.sessionName
+  });
+};
+
 const reportShow = ref(false);
 const reportclcik = async () => {
   drawerVisible.value = false;
@@ -1169,6 +1177,13 @@ const groupNameClassVisible = computed(() => !groupDetails.value);
                 <div v-if="groupNameCardVisible" @click="showgroupNameCard">
                   <div>
                     <p class="top-box-title">{{ getI18nPath("groupNameCard") }}</p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
+                </div>
+                <!-- 群文件 -->
+                <div v-if="session.thirdType === 1" @click="groupFilesClick">
+                  <div>
+                    <p class="top-box-title">{{ getI18nPath("groupFiles") }}</p>
                   </div>
                   <img src="../assets/images/icon_arrow.png" alt="" />
                 </div>

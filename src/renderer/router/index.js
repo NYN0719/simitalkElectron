@@ -158,6 +158,13 @@ const routes = [
 		component: () => import('@/views/collectWindow.vue'),
 		exact: true
 	},
+	// 群文件
+	{
+		path: '/groupFiles',
+		name: 'GroupFiles',
+		component: () => import('@/views/groupFiles.vue'),
+		exact: true
+	},
 ]
 
 const router = createRouter({
