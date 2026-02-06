@@ -1,4 +1,4 @@
-import {getDatabaseConnection} from "./SQLiteUtils";
+import {getDatabaseConnection,checkAndAddColumnsIfNeeded} from "./SQLiteUtils";
 import ChatManager from "./chatManager";
 import { getSessionContent } from "../utils";
 import { store } from "../ele-store";
@@ -19,6 +19,20 @@ import { store } from "../ele-store";
 class SessionManager {
     tableName = "sessionList";
     private static instance: SessionManager;
+    fieldsMap = {
+        "ID": "INTEGER PRIMARY KEY AUTOINCREMENT",
+        "thirdID": "INTEGER",
+        "thirdType": "INTEGER",
+        "sessionPic": "VARCHAR",
+        "sessionName": "VARCHAR",
+        "isTop": "INTEGER",
+        "isSpecial": "INTEGER",
+        "sessionContent": "VARCHAR",
+        "sessionTime": "INTEGER",
+        "unreadNum": "INTEGER",
+        "show": "INTEGER",
+        "disturbSetting": "VARCHAR",
+    }
 
     static getInstance() {
         if (!SessionManager.instance) {
@@ -51,6 +65,7 @@ class SessionManager {
                     reject(err);
                 } else {
                     resolve();
+                    checkAndAddColumnsIfNeeded(this.tableName,this.fieldsMap);
                 }
             });
         });
