@@ -1291,6 +1291,13 @@ export default {
             cannotMoveToSelf: "Невозможно переместить в себя",
             moveSuccess: "Успешно перемещено",
             moveFailed: "Ошибка перемещения",
+            shared: "Общий доступ",
+            authorizeSuccess: "Авторизация успешна",
+            authorizeFailed: "Ошибка авторизации",
+            pleaseSelectContact: "Пожалуйста, выберите контакты для авторизации",
+            cancelShareSuccess: "Общий доступ успешно отменен",
+            cancelShareFailed: "Не удалось отменить общий доступ",
+            cancelShareConfirm: "Вы уверены, что хотите отменить общий доступ к [{name}]?",
             removeSuccess: "Успешно удалено",
             removeFailed: "Ошибка удаления",
             loadFailed: "Ошибка загрузки папок"

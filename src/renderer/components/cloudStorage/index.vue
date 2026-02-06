@@ -652,7 +652,7 @@ const confirmRename = async (newName) => {
 const handleCancelShare = async (item) => {
     try {
         await ElMessageBox.confirm(
-            `确定要解除【${item.name}】的分享吗？`,
+            getI18nPath('cancelShareConfirm', { name: item.name }),
             getI18nPath('warning'),
             {
                 confirmButtonText: getI18nPath('confirm'),
@@ -665,10 +665,10 @@ const handleCancelShare = async (item) => {
         const result = await useAsyncData('cancelShareFile', { id: item.id })
         
         if (result && result.resultCode === '200') {
-            createMessage('解除分享成功')
+            createMessage(getI18nPath('cancelShareSuccess'))
             loadFileList()
         } else {
-            createMessage(result?.resultDesc || '解除分享失败')
+            createMessage(result?.resultDesc || getI18nPath('cancelShareFailed'))
         }
     } catch (error) {
         if (error !== 'cancel') {
@@ -715,8 +715,7 @@ const showDetail = (item) => {
 
 // 处理授权确认
 const handleAuthorizeConfirm = (authData) => {
-    console.log('授权数据:', authData)
-    // TODO: 调用 API 提交授权信息
+    loadFileList()
 }
 
 // 处理隐藏空间设置成功

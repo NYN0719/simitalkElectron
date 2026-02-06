@@ -127,11 +127,11 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { CircleClose } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
 import useI18nPath from '@/hook/useI18n'
 import folderIcon from '@/assets/images/cloudStorage/folder.png'
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import { getFileTypeImagesByUrl } from '@/common/utils/file'
+import { createMessage } from '@/common/plugins/globalMessage'
 
 const { getI18nPath } = useI18nPath('message.renderer.components.cloudStorage.index')
 
@@ -216,7 +216,7 @@ const initContactList = async () => {
     }, [])
   } catch (error) {
     console.error('获取联系人列表失败:', error)
-    ElMessage.error('获取联系人列表失败')
+    createMessage('获取联系人列表失败')
   } finally {
     loading.value = false
   }
@@ -272,7 +272,7 @@ const handleClose = () => {
 // 确认授权
 const handleConfirm = async () => {
   if (selectedContacts.value.length === 0) {
-    ElMessage.warning('请选择要授权的联系人')
+    createMessage(getI18nPath('pleaseSelectContact'))
     return
   }
 
@@ -316,7 +316,7 @@ const handleConfirm = async () => {
     const result = await useAsyncData('shareFile', params)
     
     if (result && result.resultCode === '200') {
-      ElMessage.success('授权成功')
+      createMessage(getI18nPath('authorizeSuccess'))
       emit('confirm', {
         fileId: props.fileItem?.id,
         fileName: props.fileItem?.name,
@@ -325,11 +325,11 @@ const handleConfirm = async () => {
       })
       handleClose()
     } else {
-      ElMessage.error(result?.resultDesc || '授权失败')
+      createMessage(result?.resultDesc || getI18nPath('authorizeFailed'))
     }
   } catch (error) {
     console.error('授权失败:', error)
-    ElMessage.error('授权失败')
+    createMessage(getI18nPath('authorizeFailed'))
   } finally {
     loading.value = false
   }

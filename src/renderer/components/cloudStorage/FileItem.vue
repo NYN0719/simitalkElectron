@@ -6,10 +6,14 @@
         @contextmenu="handleContextMenu"
     >
         <div class="file-icon">
-            <img class="file-img" :src="fileIcon" :alt="item.name">
+            <img class="file-img" :class="{filewidth:!item.isFolder}" :src="fileIcon" :alt="item.name">
             <!-- 文件夹类型徽章（仅文件夹显示） -->
             <div v-if="item.isFolder" class="folder-badge" :class="'badge-' + (item.type || 'normal')">
                 <img v-if="badgeIcon" :src="badgeIcon" :alt="item.type" class="badge-icon">
+            </div>
+            <!-- 已分享标识 -->
+            <div v-if="item.sharedOutFlag === 1" class="shared-badge" :class="{filePos:!item.isFolder}">
+                {{ getI18nPath('shared') }}
             </div>
         </div>
         <div class="file-name" :title="item.name">{{ item.name }}</div>
@@ -18,6 +22,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import useI18nPath from '@/hook/useI18n'
 import { getFileTypeImagesByUrl } from '@/common/utils/file'
 // 文件夹图标 - 统一使用一个图标
 import folderIcon from '@/assets/images/cloudStorage/folder.png'
@@ -25,6 +30,9 @@ import folderIcon from '@/assets/images/cloudStorage/folder.png'
 import iconShare from '@/assets/images/cloudStorage/icon-share.png'
 import iconLock from '@/assets/images/cloudStorage/icon-lock.png'
 import iconCollect from '@/assets/images/cloudStorage/icon-collect.png'
+import FileItem from '../collect/MessageTypes/FileItem.vue'
+
+const { getI18nPath } = useI18nPath('message.renderer.components.cloudStorage.index')
 
 // Props
 const props = defineProps({
@@ -118,7 +126,10 @@ const handleContextMenu = (event) => {
 
         .file-img {
             width: 60px;
-            height: 60px;
+            // height: 60px;
+        }
+        .filewidth{
+            width: 50px;
         }
 
         img {
@@ -143,6 +154,24 @@ const handleContextMenu = (event) => {
                 filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
                 display: block;
             }
+        }
+
+        .shared-badge {
+            position: absolute;
+            bottom: 5px;
+            right: 0;
+            background: rgba(0, 0, 0, 0.5);
+            color: #ffffff;
+            font-size: 10px;
+            padding: 3px 5px;
+            border-radius: 4px 0 0 0;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+        .filePos{
+             right: 7px;
+             bottom: 0px;
         }
     }
 
