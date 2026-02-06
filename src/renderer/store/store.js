@@ -7,7 +7,7 @@ export const useOnline = defineStore("store", () => {
   const setIsOnline = (online) => {
     isOnline.value = online;
   };
-  const getterIsOnline = computed(() => isOnline);
+  const getterIsOnline = computed(() => isOnline.value);
 
   return { isOnline, getterIsOnline, setIsOnline };
 });
