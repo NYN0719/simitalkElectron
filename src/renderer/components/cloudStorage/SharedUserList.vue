@@ -227,6 +227,7 @@ watch(() => props.visible, (val) => {
             .user-avatar {
                 flex-shrink: 0;
                 width: 40px;
+                height: 40px;
             }
 
             .user-info {
