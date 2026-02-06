@@ -195,6 +195,9 @@ class SessionManager {
         if(data.unreadNum && data.unreadNum == 0){
             data.isSpecial = 0;
         }
+        if(data.isCallAll){
+            delete data.isCallAll;
+        }
 
         const setClause = fields.map(field => `${field} = ?`).join(', ');
         const params = fields.map(key => data[key]);
