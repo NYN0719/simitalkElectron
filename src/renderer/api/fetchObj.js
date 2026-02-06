@@ -778,5 +778,109 @@ export default {
   myCommunityList:{
     method: 'post',
     glbUrl: 'community/queryCommunityPage'
+  },
+  // 保存文件信息
+  saveFileInfo:{
+    method: 'post',
+    glbUrl: '/space/saveUploadedFile'
+  },
+  // 搜索云存储文件list
+  searchCloudStorageFile:{
+    method: 'get',
+    glbUrl: '/space/queryFilePage'
+  },
+  // 通过文件名称搜索
+  searchFileNamePage:{
+    method: 'get',
+    glbUrl: '/space/searchFileNamePage'
+  },
+  // 删除文件
+  deleteFile:{
+    method: 'post',
+    glbUrl: '/space/deleteFile'
+  },
+  // 移除隐藏空间
+  removeHiddenSpace:{
+    method: 'post',
+    glbUrl: '/space/removeHiddenSpace'
+  },
+  // 共享文件
+  shareFile:{
+    method: 'post',
+    glbUrl: '/space/shareFile'
+  },
+  // 重命名文件
+  renameFile:{
+    method: 'post',
+    glbUrl: '/space/renameFile'
+  },
+  // 查询共享空间用户分页
+  querySharedUserPage:{
+    method: 'get',
+    glbUrl: '/space/querySharedUserPage'
+  },
+  // 查询共享文件分页
+  querySharedFilePage:{
+    method: 'get',
+    glbUrl: '/space/querySharedFilePage'
+  },
+  // 查询共享文件子级分页
+  querySharedFileChildPage:{
+    method: 'get',
+    glbUrl: '/space/querySharedFileChildPage'
+  },
+  // 搜索共享文件名称分页
+  searchSharedFileNamePage:{
+    method: 'get',
+    glbUrl: '/space/searchSharedFileNamePage'
+  },
+  // 群空间文件列表分页
+  queryGroupFilePage:{
+    method: 'get',
+    glbUrl: '/space/queryGroupFilePage'
+  },
+  // 群空间文件名称搜索分页
+  searchGroupSharedFileNamePage:{
+    method: 'get',
+    glbUrl: '/space/searchGroupSharedFileNamePage'
+  },
+  // 新增隐藏空间验证
+  createHiddenSpace:{
+    method: 'post',
+    glbUrl: '/space/createHiddenSpace'
+  },
+  // 隐藏空间验证密码登录
+  verifyHiddenSpacePassword:{
+    method: 'post',
+    glbUrl: '/space/verifyHiddenSpacePassword'
+  },
+  // 修改隐藏空间密码
+  updateHiddenSpacePassword:{
+    method: 'post',
+    glbUrl: '/space/updateHiddenSpacePassword'
+  },
+  // 修改隐藏空间问题
+  updateHiddenSpaceQuestion:{
+    method: 'post',
+    glbUrl: '/space/updateHiddenSpaceQuestion'
+  },
+  // 查询隐藏空间的问题
+  queryHiddenSpaceQuestion:{
+    method: 'post',
+    glbUrl: '/space/queryHiddenSpaceQuestion'
+  },
+  getCloudStorageHeadSign:{
+    method: 'post',
+    url: '/v1/upload/getCloudStorageHeadSign',
+    glbUrl: '/v1/upload/getCloudStorageHeadSign',
+  },
+  cancelShareFile:{
+    method: 'post',
+    glbUrl: '/space/cancelShareFile'
+  },
+  // 移动文件
+  moveFile:{
+    method: 'post',
+    glbUrl: '/space/moveFile'
   }
 };
