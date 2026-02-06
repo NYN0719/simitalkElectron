@@ -195,6 +195,7 @@ async function setSession(item, length, forceAdd) {
 let lastNotifyTime = 0
 let oldSessionArr = []
 async function notifyRendererSession() {
+  
   let sessionArr = []
   try {
     //逐条转发消息时
@@ -204,9 +205,13 @@ async function notifyRendererSession() {
     if (new Date().getTime() - lastNotifyTime < 100 || oneForwarding) {
       // console.log('0.1秒内不重复通知')
       sessionArr = await SessionManager.getSessionAllFromTable()
+      
       for (const item of sessionArr) {
         if (item.thirdType == 0) {
           const friend = await FriendManager.getFriendByUserId(item.thirdID);
+          if(item.thirdID == '10018431'){
+            console.log(123,'notifyRendererSession','if',friend,item)
+          }
           if (friend) {
             item.isSpecial = friend.isSpecial == 1;
           }
@@ -241,6 +246,9 @@ async function notifyRendererSession() {
       for (const item of sessionArr) {
         if (item.thirdType == 0) {
           const friend = await FriendManager.getFriendByUserId(item.thirdID);
+          if(item.thirdID == '10018431'){
+            console.log(123,'notifyRendererSession','else',friend,item)
+          }
           if (friend) {
             item.isSpecial = friend.isSpecial == 1;
           }
