@@ -30,9 +30,9 @@
       <div class="menu-item danger" @click.stop="handleDelete" v-if="!isMe">
         <span>{{ getI18nPath('deleteContact') }}</span>
       </div>
-      <div class="menu-item" @click.stop="handleDelete" v-if="isMe">
+      <!-- <div class="menu-item" @click.stop="handleDelete" v-if="isMe">
         <span>{{ getI18nPath('deleteContact') }}</span>
-      </div>
+      </div> -->
     </div>
   </div>
   <reportItem

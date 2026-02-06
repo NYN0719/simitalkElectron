@@ -15,7 +15,7 @@
     draggable="true"
   >
     <div class="img-head">
-      <el-badge is-dot :hidden="!item.disturbSetting || !item.unreadNum || item.unreadNum==0">
+      <el-badge :color="(item.isCallShow && !item.isCallAll) || item.isSpecial ? '#3385ff' : '#ff0000'" is-dot :hidden="!item.disturbSetting || !item.unreadNum || item.unreadNum==0">
         <SessionAvatar :sessionItem="item" />
       </el-badge>
       <i
@@ -346,12 +346,16 @@ li{
   }
 }
 :deep(.el-badge__content--danger){
-  background-color: #ff0000 !important;
+  // background-color: #ff0000 !important;
   z-index: 0;
   border: none !important;
   padding: 0 !important;
   height: 8px !important;
   width: 8px !important;
   border-radius: 50% !important;
+
+}
+:deep(.el-badge__content.special .is-dot) {
+  background-color: #3385ff !important;
 }
 </style>

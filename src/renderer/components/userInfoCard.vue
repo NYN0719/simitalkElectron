@@ -790,7 +790,7 @@ const activeCommunityColumns = computed(() => {
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      // cursor: none;
       border-radius: 4px;
       transition: background-color 0.2s ease;
 
