@@ -435,7 +435,10 @@ const getIsSpecial = async () => {
 
   // 如果是当前用户则不请求
   const currentUser = await getUserInfo();
-  if (userId === currentUser?.id) return;
+  if (userId === currentUser?.id){
+    isSpecial.value = false;
+    return;
+  };
 
   try {
     const res = await useAsyncData("isSpecial", { friendId:userId });
