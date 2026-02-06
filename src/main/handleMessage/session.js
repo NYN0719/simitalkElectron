@@ -209,9 +209,6 @@ async function notifyRendererSession() {
       for (const item of sessionArr) {
         if (item.thirdType == 0) {
           const friend = await FriendManager.getFriendByUserId(item.thirdID);
-          if(item.thirdID == '10018431'){
-            console.log(123,'notifyRendererSession','if',friend,item)
-          }
           if (friend) {
             item.isSpecial = friend.isSpecial == 1;
           }
@@ -246,9 +243,6 @@ async function notifyRendererSession() {
       for (const item of sessionArr) {
         if (item.thirdType == 0) {
           const friend = await FriendManager.getFriendByUserId(item.thirdID);
-          if(item.thirdID == '10018431'){
-            console.log(123,'notifyRendererSession','else',friend,item)
-          }
           if (friend) {
             item.isSpecial = friend.isSpecial == 1;
           }
