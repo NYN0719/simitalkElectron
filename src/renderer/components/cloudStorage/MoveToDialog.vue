@@ -93,6 +93,17 @@ watch(visible, async (val) => {
 // 加载根节点
 const loadRootNodes = async () => {
     try {
+        // 添加根节点选项
+        const rootNodeName = props.spaceType == 1 
+            ? getI18nPath('personalSpace') 
+            : getI18nPath('hiddenSpace')
+        
+        treeData.value = [{
+            id: 0,
+            name: rootNodeName,
+            parentId: null,
+            isLeaf: false
+        }]
         loading.value = true
         const result = await useAsyncData('searchCloudStorageFile', {
             spaceType: props.spaceType,
@@ -100,31 +111,20 @@ const loadRootNodes = async () => {
             pageNum: 1,
             pageSize: 1000
         })
-
+        
         if (result && result.resultCode == '200' && result.content) {
             // 只显示文件夹，并排除当前文件/文件夹本身
             const folders = result.content.page.list.filter(item => {
                 return item.nodeType === 2 && item.id !== props.fileItem?.id
             })
             
-            treeData.value = folders.map(folder => ({
+            treeData.value[0].children = folders.map(folder => ({
                 id: folder.id,
                 name: folder.fileName,
                 parentId: folder.parentId,
                 isLeaf: false
             }))
-            // console.log('根节点数据:', treeData.value)
-            // 添加根节点选项
-            // const rootNodeName = props.spaceType == 1 
-            //     ? getI18nPath('personalSpace') 
-            //     : getI18nPath('hiddenSpace')
             
-            // treeData.value.unshift({
-            //     id: 0,
-            //     name: rootNodeName,
-            //     parentId: null,
-            //     isLeaf: false
-            // })
         }
     } catch (error) {
         console.error('加载根节点失败:', error)

@@ -1203,6 +1203,7 @@ export default {
           },
           index: {
             cloudDrive: "云盘",
+            hiddenSpace: "隐藏空间",
             upload: "上传文件",
             createFolder: "新建文件夹",
             filter: "筛选类型",

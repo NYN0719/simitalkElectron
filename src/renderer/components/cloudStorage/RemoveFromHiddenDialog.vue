@@ -94,6 +94,13 @@ watch(visible, async (val) => {
 // 加载根节点（个人空间）
 const loadRootNodes = async () => {
     try {
+        // 添加根节点
+        treeData.value = [{
+            id: 0,
+            name: getI18nPath('personalSpace'),
+            parentId: null,
+            isLeaf: false
+        }]
         loading.value = true
         const result = await useAsyncData('searchCloudStorageFile', {
             spaceType: 1, // 个人空间
@@ -105,22 +112,14 @@ const loadRootNodes = async () => {
         if (result && result.resultCode == '200' && result.content) {
             // 只显示文件夹
             const folders = result.content.page.list.filter(item => item.nodeType === 2)
-            treeData.value = folders.map(folder => ({
+            treeData.value[0].children = folders.map(folder => ({
                 id: folder.id,
                 name: folder.fileName,
                 parentId: folder.parentId,
                 isLeaf: false // 假设所有文件夹都可能有子文件夹
             }))
             
-            // 添加根节点
-            if (treeData.value.length === 0) {
-                treeData.value = [{
-                    id: 0,
-                    name: getI18nPath('personalSpace'),
-                    parentId: null,
-                    isLeaf: false
-                }]
-            }
+            
         }
     } catch (error) {
         console.error('加载根节点失败:', error)

@@ -1228,6 +1228,7 @@ export default {
           },
           index: {
             cloudDrive: "Cloud Drive",
+            hiddenSpace: "Hidden Space",
             upload: "Upload",
             createFolder: "New Folder",
             filter: "Filter",
