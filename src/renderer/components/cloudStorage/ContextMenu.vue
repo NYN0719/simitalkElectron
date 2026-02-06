@@ -7,7 +7,7 @@
       :style="menuStyle"
       @click.stop
     >
-      <div class="menu-item" @click="handleAction('open')">
+      <div v-if="props.item?.isFolder" class="menu-item" @click="handleAction('open')">
         {{ getI18nPath('open') }}
       </div>
       <div v-if="!props.item?.isFolder" class="menu-item" @click="handleAction('download')">

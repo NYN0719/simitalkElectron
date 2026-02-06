@@ -1234,6 +1234,7 @@ export default {
           },
           index: {
             cloudDrive: "Облачное хранилище",
+            hiddenSpace: "Скрытое пространство",
             upload: "Загрузить",
             createFolder: "Новая папка",
             filter: "Фильтр",

@@ -1209,6 +1209,7 @@ export default {
           },
           index: {
             cloudDrive: "雲盤",
+            hiddenSpace: "隱藏空間",
             upload: "上傳文件",
             createFolder: "新建文件夾",
             filter: "篩選類型",

@@ -286,23 +286,17 @@ const loadFileList = async () => {
                 loading.value = false
                 return
             }
+            params.groupId = props.groupId
+            if(currentFolder.value?.id){
+               params.parentId = currentFolder.value.id
+            }
             if (searchKeyword.value.trim()) {
-                // 搜索群文件
-                params.groupId = props.groupId
                 params.fileName = searchKeyword.value.trim()
-               
                 result = await useAsyncData('searchGroupSharedFileNamePage', params)
-                resetBreadcrumbList()
-                resetParentFolder()
             }else if(currentFolder.value?.id){
-                params.groupId = props.groupId
-                if (currentFolder.value?.id) {
-                    params.parentId = currentFolder.value.id
-                }
                 result = await useAsyncData('querySharedFileChildPage', params)
             } else {
                 // 查询群文件列表
-                params.groupId = props.groupId
                 result = await useAsyncData('queryGroupFilePage', params)
             }
         }
@@ -314,17 +308,15 @@ const loadFileList = async () => {
                 loading.value = false
                 return
             }
-            
+            if(currentFolder.value?.id) {
+                params.parentId = currentFolder.value.id
+            }
             if (searchKeyword.value.trim()) {
                 // 搜索共享文件
                 params.fileName = searchKeyword.value.trim()
                 result = await useAsyncData('searchSharedFileNamePage', params)
-                // 重置面包屑到根目录
-                resetBreadcrumbList()
-                resetParentFolder()
             } else if (currentFolder.value?.id) {
                 // 查询子级共享文件
-                params.parentId = currentFolder.value.id
                 result = await useAsyncData('querySharedFileChildPage', params)
             } else {
                 // 查询根级共享文件
@@ -334,20 +326,14 @@ const loadFileList = async () => {
         } else {
             // 个人空间和隐藏空间使用原有接口
             params.spaceType = props.spaceType
-            
+            if (currentFolder.value?.id) {
+                params.parentId = currentFolder.value.id
+            }
             if (searchKeyword.value.trim()) {
                 // 有搜索关键词，调用文件名搜索接口
                 params.fileName = searchKeyword.value.trim()
                 result = await useAsyncData('searchFileNamePage', params)
-                // 重置面包屑到根目录
-                resetBreadcrumbList()
-                resetParentFolder()
             } else {
-                // 没有搜索关键词，调用常规文件列表接口
-                // 如果在子文件夹中，添加 parentId
-                if (currentFolder.value && currentFolder.value.id) {
-                    params.parentId = currentFolder.value.id
-                }
                 result = await useAsyncData('searchCloudStorageFile', params)
             }
         }
