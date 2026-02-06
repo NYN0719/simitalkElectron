@@ -105,6 +105,17 @@ const formatFileSize = (bytes) => {
 
 // 处理文件选择
 const handleFileChange = (file, files) => {
+    // 检查是否为文件夹（通过检查 raw.type 为空且 size 为 0 或者检查 raw.path）
+    if (file.raw) {
+        // 如果是文件夹，raw.type 通常为空字符串，且可能没有有效的文件内容
+        const isFolder = file.raw.isDirectory || (file.raw.type === '' && file.raw.size === 0) 
+        
+        if (isFolder) {
+            createMessage(getI18nPath('folderUploadNotSupported'))
+            return
+        }
+    }
+    
     // 只保留最新选择的文件
     fileList.value = files.slice(-1)
     currentFile.value = file
@@ -237,6 +248,10 @@ ipcRenderer.on('cloud-storage-upload-error', handleUploadError)
 
 // 对话框关闭后清空文件列表
 const handleClosed = () => {
+    if (uploading.value) {
+        createMessage(getI18nPath('uploadingCannotClose'))
+        return
+    }
     fileList.value = []
     currentFile.value = null
     uploadProgress.value = null

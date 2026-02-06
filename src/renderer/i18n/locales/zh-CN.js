@@ -1288,6 +1288,7 @@ export default {
             cancelShareSuccess: "解除分享成功",
             cancelShareFailed: "解除分享失败",
             cancelShareConfirm: "确定要解除【{name}】的分享吗？",
+            folderUploadNotSupported: "不支持上传文件夹",
             removeSuccess: "移除成功",
             removeFailed: "移除失败",
             loadFailed: "加载失败",

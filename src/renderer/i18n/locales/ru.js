@@ -1323,6 +1323,7 @@ export default {
             cancelShareSuccess: "Общий доступ успешно отменен",
             cancelShareFailed: "Не удалось отменить общий доступ",
             cancelShareConfirm: "Вы уверены, что хотите отменить общий доступ к [{name}]?",
+            folderUploadNotSupported: "Загрузка папок не поддерживается",
             removeSuccess: "Успешно удалено",
             removeFailed: "Ошибка удаления",
             loadFailed: "Ошибка загрузки папок"

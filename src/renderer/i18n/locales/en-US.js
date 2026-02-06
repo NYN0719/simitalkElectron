@@ -1313,6 +1313,7 @@ export default {
             cancelShareSuccess: "Share cancelled successfully",
             cancelShareFailed: "Failed to cancel share",
             cancelShareConfirm: "Are you sure you want to cancel sharing of [{name}]?",
+            folderUploadNotSupported: "Folder upload is not supported",
             removeSuccess: "Removed successfully",
             removeFailed: "Failed to remove",
             loadFailed: "Failed to load",

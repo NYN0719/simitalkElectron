@@ -951,7 +951,7 @@ watch(() => props.spaceType, () => {
             -webkit-app-region: no-drag;
             position: absolute;
             top: 28px;
-            right: 10px;
+            right: 15px;
             z-index: 10;
         }
 
