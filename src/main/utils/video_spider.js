@@ -63,7 +63,7 @@ async function urlSpider(url) {
             }
 
             const photo_ll = [];
-            if (!video_url.includes('/v3')) {
+            if (!video_url.includes('/v11')) {
                 video_url = '';
                 const images = jsonData.app.videoDetail.images;
                 for (const image of images) {
