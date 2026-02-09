@@ -16,6 +16,31 @@ function setState(newGlobal, attribute) {
     throw error;
   }
 }
+
+function normalizeSocketEndpointForStore(input) {
+  if (input === undefined || input === null) return null;
+  let candidate = String(input).trim();
+  if (!candidate) return null;
+
+  // 如果没有 scheme，默认补 wss://
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(candidate)) {
+    candidate = `wss://${candidate}`;
+  }
+
+  // 将 http/https 规范为 ws/wss
+  candidate = candidate
+    .replace(/^https:/i, "wss:")
+    .replace(/^http:/i, "ws:");
+
+  try {
+    const parsed = new URL(candidate);
+    if (!['ws:', 'wss:'].includes(parsed.protocol)) return null;
+    if (!parsed.hostname) return null;
+    return parsed.toString();
+  } catch (_) {
+    return null;
+  }
+}
 const getCheckPath = (type = "api") => {
   let path = type === "api" ? "/v1/base/check" : "/base/check";
   if (import.meta.env.VITE_APP_TYPE === "global") {
@@ -127,12 +152,21 @@ export async function checkApi() {
 
 export async function checkSocket() {
   // 设置默认Socket地址
-  const socketIpValue = import.meta.env.VITE_SOCKET_URL;
-  setState(socketIpValue, "socketIp");
+  const socketIpValue = normalizeSocketEndpointForStore(import.meta.env.VITE_SOCKET_URL);
+  if (socketIpValue) {
+    setState(socketIpValue, "socketIp");
+  } else {
+    console.warn('默认 Socket 地址无效，已清空 socketIp:', import.meta.env.VITE_SOCKET_URL);
+    setState('', 'socketIp');
+  }
   setState(false, "isSocketCheck");
   if (import.meta.env.VITE_ENVIRMENT_NAME === "development") {
     // 开发环境直接使用配置的Socket地址
-    setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
+    if (socketIpValue) {
+      setState(socketIpValue, "socketIp");
+    } else {
+      setState('', 'socketIp');
+    }
     setState(true, "isSocketCheck");
     return;
   }
@@ -148,9 +182,13 @@ export async function checkSocket() {
       const endTime = Date.now();
       const responseTime = endTime - startTime;
       console.log(`Socket地址检查完成，用时 ${responseTime}ms`);
-      // 将https协议替换为wss协议
-      const wssDomain = result.url.replace("https://", "wss://");
-      setState(wssDomain, "socketIp");
+      const normalized = normalizeSocketEndpointForStore(result.url);
+      if (!normalized) {
+        console.warn('检测到的 Socket 地址无效，不写入 socketIp:', result.url);
+        setState(false, 'isSocketCheck');
+        return;
+      }
+      setState(normalized, "socketIp");
       setState(true, "isSocketCheck");
     })
     .catch(() => {

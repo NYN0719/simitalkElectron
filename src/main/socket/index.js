@@ -36,6 +36,46 @@ function isWebSocketConnected() {
 	return ws && ws.readyState === ws.OPEN
 }
 
+function clearHeartbeatTimer() {
+	if (timer) {
+		clearInterval(timer)
+		timer = null
+	}
+}
+
+function clearConnectionTimeout() {
+	if (connectionTimeout) {
+		clearTimeout(connectionTimeout)
+		connectionTimeout = null
+	}
+}
+
+function normalizeSocketUrl(candidateUrl, fallbackUrl) {
+	const normalizeProtocol = (u) => {
+		if (!u) return u;
+		return String(u)
+			.trim()
+			.replace(/^https:/i, 'wss:')
+			.replace(/^http:/i, 'ws:');
+	};
+
+	const tryValidate = (u) => {
+		if (!u) return null;
+		try {
+			const parsed = new URL(u);
+			if (!['ws:', 'wss:'].includes(parsed.protocol)) return null;
+			if (!parsed.hostname) return null;
+			return parsed.toString();
+		} catch (_) {
+			return null;
+		}
+	};
+
+	const primary = tryValidate(normalizeProtocol(candidateUrl));
+	if (primary) return primary;
+	return tryValidate(normalizeProtocol(fallbackUrl));
+}
+
 async function refreshToken(time, { force = false } = {}) {
 	// 防止在网络异常时高频刷新 token
 	const now = Date.now();
@@ -131,8 +171,9 @@ powerMonitor.on('resume', async () => {
   if (!isWebSocketConnected()) {
     console.log('Reconnecting after system resume...');
     try {
-      const headers = getHeader({});
-      createWebSocket('',{ headers });
+			// 使用统一重连逻辑（带退避/节流），避免唤醒后 createWebSocket 早退导致不再重连
+	  isConnnecting = false;
+	  attemptReconnect();
     } catch (error) {
       console.error('Failed to reconnect after resume:', error);
       attemptReconnect();
@@ -142,6 +183,8 @@ powerMonitor.on('resume', async () => {
 
 powerMonitor.on('suspend', () => {
   console.log('System going to sleep');
+	clearHeartbeatTimer();
+	clearConnectionTimeout();
   if (ws) {
     accident = false; // 标记这是预期的断开，不需要立即重连
     ws.close();
@@ -160,7 +203,8 @@ async function createWebSocket(event, config) {
 		console.log(`Cleaning up existing WebSocket connection...`);
 		ws.close();
 		ws = null;
-		clearInterval(timer);
+		clearHeartbeatTimer();
+		clearConnectionTimeout();
 		// 等待一段时间确保连接完全关闭
 		await new Promise(resolve => setTimeout(resolve, 1000));
 	}
@@ -195,10 +239,14 @@ async function createWebSocket(event, config) {
 		return;
 	}
 
-	if (socketIp) {
-		socketIp = socketIp.replace('https', 'wss');
+	const normalizedUrl = normalizeSocketUrl(socketIp, wsUrl);
+	if (!normalizedUrl) {
+		console.error('Invalid domain name or IP address (socket url). candidate:', socketIp, 'fallback:', wsUrl);
+		recordFailure('invalid_url');
+		attemptReconnect();
+		return;
 	}
-	const url = socketIp ? socketIp : wsUrl;
+	const url = normalizedUrl;
 	console.log('创建socketUrl:', url);
 	// 如果已存在连接，先关闭它
 	if (ws) {
@@ -213,7 +261,8 @@ async function createWebSocket(event, config) {
 		ws = new WebSocket(url, config);
 
 		// 添加连接超时处理
-		 connectionTimeout = setTimeout(() => {
+		clearConnectionTimeout();
+		connectionTimeout = setTimeout(() => {
 			try {
 				if (ws&&ws.readyState !== WebSocket.OPEN) {
 					console.log('WebSocket connection timeout : ws连接超时');
@@ -228,6 +277,8 @@ async function createWebSocket(event, config) {
 
 	} catch (error) {
 		console.error('Failed to create WebSocket:', error);
+		recordFailure('create_failed');
+		attemptReconnect();
 		return;
 	}
 
@@ -247,7 +298,7 @@ async function createWebSocket(event, config) {
 		messageQueue.reset(); // 重置消息队列
 		getOnlineHistroyMessageList({ sortType: 'all', listCount: histroyListCount });
 		heartbeat();
-		clearTimeout(connectionTimeout);
+		clearConnectionTimeout();
 	});
 
 	ws.on('message', function incoming(message) {
@@ -299,6 +350,8 @@ async function createWebSocket(event, config) {
 	ws.on('close', function close(error) {
 		console.log(`WebSocket close.(time: ${new Date().toLocaleString()})`, error);
 		messageQueue.reset(); // 重置消息队列
+		clearHeartbeatTimer();
+		clearConnectionTimeout();
 		recordFailure('close');
 		if (accident) {
 			attemptReconnect();
@@ -307,6 +360,8 @@ async function createWebSocket(event, config) {
 
 	ws.on('disconnect', function disconnect() {
 		console.log(`WebSocket disconnect. (time: ${new Date().toLocaleString()}) `);
+		clearHeartbeatTimer();
+		clearConnectionTimeout();
 		recordFailure('disconnect');
 		attemptReconnect();
 	});
@@ -427,7 +482,7 @@ function heartbeat() {
 		objectType: 100,
 		userId: store.get(`state.userInfo.id`),
 	}
-	timer && clearInterval(timer)
+	clearHeartbeatTimer()
 	timer = setInterval(() => {
 		sendMsg(data)
 	}, 10000)
@@ -479,7 +534,8 @@ function Offline() {
 	}
 	sendMsg(data)
 	accident = false
-	clearInterval(timer)
+	clearHeartbeatTimer()
+	clearConnectionTimeout()
 	store.delete(`state`)
 	store.delete(`selectedfriend`)
 	store.delete(`groupList`)
