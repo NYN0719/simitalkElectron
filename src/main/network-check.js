@@ -62,8 +62,11 @@ const buildHealthCheckUrl = (baseUrl) => {
 // 启动网络监听
 const startNetworkService = function (baseUrl) {
   const healthCheckUrl = buildHealthCheckUrl(baseUrl);
+  console.log(`[NetworkService] 启动网络监听服务，检查URL: ${healthCheckUrl}`);
+  
   // 如果已有实例，先解绑并停止旧轮询
   if (networkServiceInstance) {
+    console.log('[NetworkService] 停止旧的网络监听实例');
     if (networkChangedHandler) {
       networkServiceInstance.off('networkChanged', networkChangedHandler);
     }
@@ -73,27 +76,33 @@ const startNetworkService = function (baseUrl) {
 
   networkServiceInstance = new NetworkService(healthCheckUrl, 10000); // 10秒检查一次
   networkChangedHandler = async (isOnline) => {
+      console.log(`[NetworkService] 网络状态变化: ${isOnline ? '在线' : '离线'}`);
       notifyRenderer('network-status-changed', isOnline);
+      
       // 网络状态改变，停止上传或者下载，删除任务
-      for (const [key, uploader] of fileSliceUploaderMap.entries()) {
-          uploader.cancelOrPause()
-          fileSliceUploaderMap.delete(key)
-          const currentMsg = await ChatManager.getChatDataByClientMsgID(key)
-          const parsedContent = JSON.parse(currentMsg.msgContent)||{}
-          parsedContent.fileState = 2
-          await ChatManager.updateChatData(key, { msgContent: JSON.stringify(parsedContent),msgState: 3 })
-      }
-      for (const [key, downloader] of fileSliceDownloaderMap.entries()) {
-          downloader.cancelOrPause()
-          fileSliceUploaderMap.delete(key)
-          const currentMsg = await ChatManager.getChatDataByClientMsgID(key)
-          const parsedContent = JSON.parse(currentMsg.msgContent)||{}
-          parsedContent.fileState = 2
-          await ChatManager.updateChatData(key, { msgContent: JSON.stringify(parsedContent),msgState: 3 })
+      if (!isOnline) {
+        console.log('[NetworkService] 网络离线，清理上传下载任务');
+        for (const [key, uploader] of fileSliceUploaderMap.entries()) {
+            uploader.cancelOrPause()
+            fileSliceUploaderMap.delete(key)
+            const currentMsg = await ChatManager.getChatDataByClientMsgID(key)
+            const parsedContent = JSON.parse(currentMsg.msgContent)||{}
+            parsedContent.fileState = 2
+            await ChatManager.updateChatData(key, { msgContent: JSON.stringify(parsedContent),msgState: 3 })
+        }
+        for (const [key, downloader] of fileSliceDownloaderMap.entries()) {
+            downloader.cancelOrPause()
+            fileSliceUploaderMap.delete(key)
+            const currentMsg = await ChatManager.getChatDataByClientMsgID(key)
+            const parsedContent = JSON.parse(currentMsg.msgContent)||{}
+            parsedContent.fileState = 2
+            await ChatManager.updateChatData(key, { msgContent: JSON.stringify(parsedContent),msgState: 3 })
+        }
       }
   };
 
   networkServiceInstance.on('networkChanged', networkChangedHandler);
+  console.log('[NetworkService] 网络监听服务已启动');
 }
 const requests = function (list,type="api") {
   const path = getCheckPath(type);
@@ -121,7 +130,9 @@ export async function checkApi() {
   const apiIp = import.meta.env.VITE_API_URL;
   setState(apiIp, "apiIp");
   setState(false, "isApiCheck");
-  setState(true, "isOnline");
+  // ❌ 不要在这里设置 isOnline，让 NetworkService 来管理
+  // setState(true, "isOnline");
+  
   if (import.meta.env.VITE_ENVIRMENT_NAME === "development") {
     // 开发环境直接使用配置的API地址
     setState(import.meta.env.VITE_API_URL, "apiIp");
@@ -129,8 +140,14 @@ export async function checkApi() {
     startNetworkService(import.meta.env.VITE_API_URL);
     return;
   }
+  
   console.log("开始检查API地址");
   const startTime = Date.now();
+  
+  // 无论如何都要启动网络服务，使用默认 API 地址
+  // 这样即使速度检测失败，网络状态检测也能正常工作
+  startNetworkService(apiIp);
+  
   Promise.race(requests(API_IP_LIST, "api"))
     .then((result) => {
       console.log(
@@ -142,11 +159,17 @@ export async function checkApi() {
       console.log(`API地址检查完成，用时 ${responseTime}ms`);
       setState(result.url, "apiIp");
       setState(true, "isApiCheck");
-      startNetworkService(result.url);
+      
+      // 如果检测到更快的服务器，重新启动网络服务
+      if (result.url !== apiIp) {
+        console.log(`切换到更快的服务器: ${result.url}`);
+        startNetworkService(result.url);
+      }
      })
     .catch(() => {
-      console.log("所有请求均失败");
+      console.log("所有API地址检查均失败，使用默认地址");
       setState(false, "isApiCheck");
+      // 即使失败也继续使用默认地址的网络检测
     });
 }
 
