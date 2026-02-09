@@ -71,7 +71,7 @@ const startNetworkService = function (baseUrl) {
     networkServiceInstance = null;
   }
 
-  networkServiceInstance = new NetworkService(healthCheckUrl, 30000);
+  networkServiceInstance = new NetworkService(healthCheckUrl, 10000); // 10秒检查一次
   networkChangedHandler = async (isOnline) => {
       notifyRenderer('network-status-changed', isOnline);
       // 网络状态改变，停止上传或者下载，删除任务
