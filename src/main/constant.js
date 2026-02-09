@@ -222,8 +222,8 @@ const OBJECTTYPE = {
   SUBSCRIPTION_NOTICE: 201,
 }
 const API_IP_LIST = import.meta.env.VITE_APP_TYPE === 'global' ? [
-  "https://api.simitalk.chat/v1/basics/check",
-  "https://api.simitalk.top/v1/basics/check",
+  "https://api.simitalk.chat",
+  "https://api.simitalk.top",
 ] : [
   "https://imapi2.simitalk.com",
   "https://imapi1.simitalk.com",
