@@ -15,9 +15,9 @@
       <div class="menu-item" @click.stop="handleUserCardShare">
         <span>{{ getI18nPath('userCardShare') }}</span>
       </div>
-      <div class="menu-item" @click.stop="toggleSpecial" v-if="isFriend" >
+      <!-- <div class="menu-item" @click.stop="toggleSpecial" v-if="isFriend" >
         <span>{{ isSpecial ? getI18nPath('removeSpecial') : getI18nPath('addSpecial') }}</span>
-      </div>
+      </div> -->
       <div class="menu-item" @click.stop="handleReport" v-if="!isMe">
         <span>{{ getI18nPath('report') }}</span>
       </div>
@@ -85,7 +85,7 @@ const isSpecial = ref(false);
 
 watch(() => props.userInfo.userId, () => {
   console.log("props.userInfo.userId", props.userInfo.userId);
-  getIsSpecial()
+  // getIsSpecial()
 });
 
 const getIsSpecial = async () => {
@@ -150,7 +150,7 @@ onMounted(async () => {
   document.addEventListener("click", handleClickOutside); 
   // initBlackList()
   isFriend.value = await chatStore.getIsFriendFn(props.userInfo.userId);
-  getIsSpecial()
+  // getIsSpecial()
 });
 
 onUnmounted(() => {
