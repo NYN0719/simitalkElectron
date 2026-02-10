@@ -168,17 +168,40 @@ powerMonitor.on('resume', async () => {
   console.log('System resumed from sleep');
   // 系统唤醒后等待网络恢复
   await new Promise(resolve => setTimeout(resolve, 2000));
-  if (!isWebSocketConnected()) {
-    console.log('Reconnecting after system resume...');
-    try {
-			// 使用统一重连逻辑（带退避/节流），避免唤醒后 createWebSocket 早退导致不再重连
-	  isConnnecting = false;
-	  attemptReconnect();
-    } catch (error) {
-      console.error('Failed to reconnect after resume:', error);
-      attemptReconnect();
-    }
-  }
+
+	// 唤醒场景：不要让“暂停重连窗口/失败计数/连接中状态”把恢复流程卡死
+	reconnectPausedUntil = 0;
+	consecutiveFailures = 0;
+	lastFailureAt = 0;
+	reconnectAttempts = 0;
+	isConnnecting = false;
+
+	// 如果有半开/异常状态的 ws，先清理掉
+	try {
+		if (ws && ws.readyState !== WebSocket.OPEN) {
+			ws.close();
+			ws = null;
+		}
+	} catch (_) {
+		ws = null;
+	}
+
+	if (!isWebSocketConnected()) {
+		console.log('Reconnecting after system resume...');
+		try {
+			// 先尝试刷新一下 socket 端点（不强依赖成功）
+			try {
+				await checkSocket();
+			} catch (e) {
+				console.warn('checkSocket after resume failed:', e?.message || e);
+			}
+
+			attemptReconnect();
+		} catch (error) {
+			console.error('Failed to reconnect after resume:', error);
+			attemptReconnect();
+		}
+	}
 });
 
 powerMonitor.on('suspend', () => {
