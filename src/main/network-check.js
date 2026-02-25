@@ -49,43 +49,72 @@ const startNetworkService = function (baseUrl) {
   networkServiceInstance = new NetworkService(healthCheckUrl, 30000);
   networkChangedHandler = async (isOnline) => {
       notifyRenderer('network-status-changed', isOnline);
+      try {
       // 网络状态改变，停止上传或者下载，删除任务
       for (const [key, uploader] of fileSliceUploaderMap.entries()) {
-          uploader.cancelOrPause()
-          fileSliceUploaderMap.delete(key)
-          const currentMsg = await ChatManager.getChatDataByClientMsgID(key)
-          const parsedContent = JSON.parse(currentMsg.msgContent)||{}
-          parsedContent.fileState = 2
-          await ChatManager.updateChatData(key, { msgContent: JSON.stringify(parsedContent),msgState: 3 })
+        uploader.cancelOrPause()
+        fileSliceUploaderMap.delete(key)
+        const currentMsg = await ChatManager.getChatDataByClientMsgID(key)
+        const parsedContent = JSON.parse(currentMsg.msgContent)||{}
+        parsedContent.fileState = 2
+        await ChatManager.updateChatData(key, { msgContent: JSON.stringify(parsedContent),msgState: 3 })
       }
       for (const [key, downloader] of fileSliceDownloaderMap.entries()) {
-          downloader.cancelOrPause()
-          fileSliceUploaderMap.delete(key)
-          const currentMsg = await ChatManager.getChatDataByClientMsgID(key)
-          const parsedContent = JSON.parse(currentMsg.msgContent)||{}
-          parsedContent.fileState = 2
-          await ChatManager.updateChatData(key, { msgContent: JSON.stringify(parsedContent),msgState: 3 })
+        downloader.cancelOrPause()
+        fileSliceDownloaderMap.delete(key)
+        const currentMsg = await ChatManager.getChatDataByClientMsgID(key)
+        const parsedContent = JSON.parse(currentMsg.msgContent)||{}
+        parsedContent.fileState = 2
+        await ChatManager.updateChatData(key, { msgContent: JSON.stringify(parsedContent),msgState: 3 })
+      }
+      } catch (error) {
+      console.error('networkChangedHandler error:', error);
       }
   };
 
   networkServiceInstance.on('networkChanged', networkChangedHandler);
 }
-const requests = function (list,type="api") {
+const normalizeCheckTarget = (candidate, type = 'api') => {
   const path = getCheckPath(type);
-  return list.map((url) => {
-    return new Promise((resolve) => {
-      axios({
-        method: "get",
-        url: path,
-        baseURL: url,
-        timeout: 3000, // 设置超时时间为3秒
-      })
-        .then((response) => {
-          // 请求成功，将包含 url 和 response 的对象传递给 resolve
-          resolve({ url, response });
-        })
-        .catch(() => {
-          // 请求失败，不进行任何处理，让这个 Promise 一直处于 pending 状态
+  const raw = String(candidate || '').trim();
+  const parsed = new URL(raw);
+
+  // 兼容：candidate 可能是 origin，也可能已经是 /check 完整地址
+  const checkUrl = new URL(path, parsed).toString();
+  const baseUrl = parsed.origin;
+  return { baseUrl, checkUrl, raw };
+};
+
+const requests = function (list, type = "api") {
+  return (list || []).map((candidate) => {
+    const { baseUrl, checkUrl, raw } = normalizeCheckTarget(candidate, type);
+    return axios({
+      method: "get",
+      url: checkUrl,
+      timeout: 3000,
+    }).then((response) => ({ baseUrl, checkUrl, raw, response }));
+  });
+};
+
+const firstSuccess = (promises) => {
+  return new Promise((resolve, reject) => {
+    let remaining = promises.length;
+    const errors = [];
+
+    if (remaining === 0) {
+      reject(new Error('no promises'));
+      return;
+    }
+
+    promises.forEach((p) => {
+      Promise.resolve(p)
+        .then(resolve)
+        .catch((err) => {
+          errors.push(err);
+          remaining -= 1;
+          if (remaining === 0) {
+            reject(errors);
+          }
         });
     });
   });
@@ -96,7 +125,8 @@ export async function checkApi() {
   const apiIp = import.meta.env.VITE_API_URL;
   setState(apiIp, "apiIp");
   setState(false, "isApiCheck");
-  setState(true, "isOnline");
+  // 先启动网络轮询：即使后续选路失败，也能感知离线/恢复
+  startNetworkService(apiIp);
   if (import.meta.env.VITE_ENVIRMENT_NAME === "development") {
     // 开发环境直接使用配置的API地址
     setState(import.meta.env.VITE_API_URL, "apiIp");
@@ -106,23 +136,23 @@ export async function checkApi() {
   }
   console.log("开始检查API地址");
   const startTime = Date.now();
-  Promise.race(requests(API_IP_LIST, "api"))
-    .then((result) => {
+  try {
+    const result = await firstSuccess(requests(API_IP_LIST, "api"));
       console.log(
-        `最先成功响应的api地址是 ${result.url}，响应状态码：`,
+        `最先成功响应的api地址是 ${result.baseUrl}，响应状态码：`,
         result.response.status
       );
       const endTime = Date.now();
       const responseTime = endTime - startTime;
       console.log(`API地址检查完成，用时 ${responseTime}ms`);
-      setState(result.url, "apiIp");
+      // 落库保存 baseUrl（不要保存 /check 路径）
+      setState(result.baseUrl, "apiIp");
       setState(true, "isApiCheck");
-      startNetworkService(result.url);
-     })
-    .catch(() => {
-      console.log("所有请求均失败");
-      setState(false, "isApiCheck");
-    });
+      startNetworkService(result.baseUrl);
+  } catch {
+    console.log("所有请求均失败");
+    setState(false, "isApiCheck");
+  }
 }
 
 export async function checkSocket() {
@@ -138,23 +168,21 @@ export async function checkSocket() {
   }
   console.log("开始检查Socket地址");
   const startTime = Date.now();
-  // 使用 Promise.race 找出最先成功完成的请求
-  Promise.race(requests(SOCKET_IP_LIST, "socket"))
-    .then((result) => {
+  try {
+    const result = await firstSuccess(requests(SOCKET_IP_LIST, "socket"));
       console.log(
-        `最先成功响应的socket地址是 ${result.url}，响应状态码：`,
+        `最先成功响应的socket地址是 ${result.baseUrl}，响应状态码：`,
         result.response.status
       );
       const endTime = Date.now();
       const responseTime = endTime - startTime;
       console.log(`Socket地址检查完成，用时 ${responseTime}ms`);
       // 将https协议替换为wss协议
-      const wssDomain = result.url.replace("https://", "wss://");
+      const wssDomain = result.baseUrl.replace("https://", "wss://");
       setState(wssDomain, "socketIp");
       setState(true, "isSocketCheck");
-    })
-    .catch(() => {
-      console.log("所有请求均失败");
-      setState(false, "isSocketCheck");
-    });
+  } catch {
+    console.log("所有请求均失败");
+    setState(false, "isSocketCheck");
+  }
 }
