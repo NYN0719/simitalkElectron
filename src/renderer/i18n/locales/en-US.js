@@ -1553,9 +1553,11 @@ export default {
         },
         protocolModal: {
           groupCurrenPersonNum: 'Group members',
-          groupDesc: 'Group chat open invitation confirmation, scan code to join is currently not supported',
+          groupDesc: 'Group chat open invitation confirmation, please apply to join',
           joinGroup: 'Join group',
-          addFriend: 'Add friend'
+          addFriend: 'Add friend',
+          applicationSent: 'Application sent successfully',
+          waitingForApproval: 'Waiting for approval'
         },
       },
       hook: {

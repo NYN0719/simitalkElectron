@@ -1465,9 +1465,11 @@ export default {
         },
         protocolModal: {
           groupCurrenPersonNum: '群成員',
-          groupDesc: '群聊開啟邀請確認，暫不支援掃碼加入',
+          groupDesc: '群聊開啟邀請確認，請申請加入',
           joinGroup: '加入群聊',
-          addFriend: '添加好友'
+          addFriend: '添加好友',
+          applicationSent: '申請發送成功',
+          waitingForApproval: '等待審核中'
         },
         notificationDrawer: {
           tabAll: "全部",
