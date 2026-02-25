@@ -90,6 +90,10 @@ class SessionManager {
 
     async insertSessionToTable(data:any){
         const db = getDatabaseConnection();
+        // isCallAll 是前端展示用的派生字段，不应落库
+        if (data && Object.prototype.hasOwnProperty.call(data, 'isCallAll')) {
+            delete data.isCallAll;
+        }
         return new Promise<void>((resolve, reject) => {
             const keys = Object.keys(data);
             const values = Object.values(data);
@@ -188,15 +192,18 @@ class SessionManager {
 
     async updateSessionByThirdID(thirdID: number, data: any): Promise<void> {
         const db = getDatabaseConnection();
-        const fields = Object.keys(data);
-        if (fields.length === 0) {
-            return Promise.resolve();
-        }
         if(data.unreadNum && data.unreadNum == 0){
             data.isSpecial = 0;
         }
-        if(data.isCallAll){
+
+        // isCallAll 是前端展示用的派生字段，不应落库
+        if (data && Object.prototype.hasOwnProperty.call(data, 'isCallAll')) {
             delete data.isCallAll;
+        }
+
+        const fields = Object.keys(data || {});
+        if (fields.length === 0) {
+            return Promise.resolve();
         }
 
         const setClause = fields.map(field => `${field} = ?`).join(', ');
