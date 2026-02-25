@@ -63,7 +63,6 @@ const reEdit = (chatItem) => {
 };
 
 const showCard = async (event, id, objInfo) => {
-  console.log("showCard id:", event);
   const userInfo = await getUserInfo();
   if (userInfo.id == id) return;
   const friend = await window.api.getFriendByUserId(id)
