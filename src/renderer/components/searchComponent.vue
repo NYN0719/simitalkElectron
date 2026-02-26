@@ -15,7 +15,7 @@
                     </el-icon>
                 </template>
                 <template #suffix>
-                    <el-icon v-if="resultVisible" class="search-close" @click.stop="clearInput">
+                    <el-icon v-if="resultVisible && searchText" class="search-close" @click.stop="clearInput">
                         <close/>
                     </el-icon>
                 </template>
@@ -128,39 +128,69 @@ const friendList = ref([]);
 const groupList = ref([]);
 const chatHistoryList = ref([]);
 const showMore = ref({friend:false,group:false});
+const latestRequestId = ref(0);
 
 const { ipcRenderer } = window.electron
 const chatStore = useChatStore();
 const emit = defineEmits(['closeSearch']);
+
+function getPayloadMeta(payload) {
+    if (!payload || Array.isArray(payload)) return null;
+    const requestId = typeof payload.requestId === 'number' ? payload.requestId : null;
+    const payloadSearchText = typeof payload.searchText === 'string' ? payload.searchText : null;
+    if (requestId === null || payloadSearchText === null) return null;
+    return { requestId, searchText: payloadSearchText };
+}
+
+function getPayloadResult(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (payload && Array.isArray(payload.result)) return payload.result;
+    return [];
+}
+
+function isLatestPayload(payload) {
+    const meta = getPayloadMeta(payload);
+    if (!meta) return true;
+    if (meta.requestId !== latestRequestId.value) return false;
+    return meta.searchText === searchText.value;
+}
+
+const handleFriendsResult = (_event, payload) => {
+    if (!searchText.value) {
+        friendList.value = [];
+        return;
+    }
+    if (!isLatestPayload(payload)) return;
+    friendList.value = getPayloadResult(payload);
+}
+
+const handleGroupsResult = (_event, payload) => {
+    if (!searchText.value) {
+        groupList.value = [];
+        return;
+    }
+    if (!isLatestPayload(payload)) return;
+    groupList.value = getPayloadResult(payload);
+}
+
+const handleHistoryCountsResult = (_event, payload) => {
+    if (!searchText.value) {
+        chatHistoryList.value = [];
+        return;
+    }
+    if (!isLatestPayload(payload)) return;
+    chatHistoryList.value = getPayloadResult(payload);
+}
+
+const handleWindowBlur = () => {
+    clearInput();
+}
+
 onMounted(() => {
-
-    ipcRenderer.on("search-result-friends",(event,data)=>{
-        if(!searchText.value){
-            friendList.value = [];
-            return;
-        };
-        friendList.value = data || [];
-    })
-
-    ipcRenderer.on("search-result-groups",(event,data)=>{
-        if(!searchText.value){
-            groupList.value = [];
-            return;
-        };
-        groupList.value = data || [];
-    })
-
-    ipcRenderer.on("search-result-history-counts",(event,data)=>{
-        if(!searchText.value){
-            chatHistoryList.value = [];
-            return;
-        };
-        chatHistoryList.value = data || [];
-    })
-
-    ipcRenderer.on("windowBlur",()=>{
-        clearInput();
-    })
+    ipcRenderer.on("search-result-friends", handleFriendsResult)
+    ipcRenderer.on("search-result-groups", handleGroupsResult)
+    ipcRenderer.on("search-result-history-counts", handleHistoryCountsResult)
+    ipcRenderer.on("windowBlur", handleWindowBlur)
 
     document.addEventListener('click', handleClickOutside);
     //测试
@@ -169,6 +199,10 @@ onMounted(() => {
 
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside);
+  ipcRenderer.removeListener("search-result-friends", handleFriendsResult)
+  ipcRenderer.removeListener("search-result-groups", handleGroupsResult)
+  ipcRenderer.removeListener("search-result-history-counts", handleHistoryCountsResult)
+  ipcRenderer.removeListener("windowBlur", handleWindowBlur)
 });
 
 watch(()=> chatStore.nowSession,(newVal,oldVal)=>{
@@ -179,16 +213,22 @@ watch(()=> chatStore.nowSession,(newVal,oldVal)=>{
 })
 
 const search = debounce(() => {
+    // 输入框为空时不要触发 clearInput（会 blur + 关面板），只清空列表并展示提示文案
     if (!searchText.value){
-        clearInput();
         resultVisible.value = true;
-        inputRef.value?.focus();
         friendList.value = [];
-        groupList.value=[];
+        groupList.value = [];
+        chatHistoryList.value = [];
+        showMore.value = {friend:false,group:false};
         return;
     }
-    ipcRenderer.send("mainSearch", searchText.value);
-}, 100)
+    resultVisible.value = true;
+    latestRequestId.value += 1;
+    ipcRenderer.send("mainSearch", {
+        text: searchText.value,
+        requestId: latestRequestId.value,
+    });
+}, 250)
 
 
 
@@ -197,15 +237,16 @@ function searchInputFocus() {
     resultVisible.value = true;
 }
 
-function clearInput(e) {
+function clearInput(e, options = {}) {
+    const { blur = true, emitClose = true } = options;
     searchText.value = '';
     resultVisible.value = false;
-    inputRef.value?.blur();
+    if (blur) inputRef.value?.blur();
     friendList.value = [];
     groupList.value = [];
     chatHistoryList.value = [];
     showMore.value = {friend:false,group:false};
-    emit('closeSearch');
+    if (emitClose) emit('closeSearch');
 }
 
 function getColorText(text,highLight) {

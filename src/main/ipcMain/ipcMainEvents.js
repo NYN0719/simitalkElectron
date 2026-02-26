@@ -438,7 +438,16 @@ ipcMain.on("notifyMainWindowOnly", (e, data) => {
   }
 })
 
-ipcMain.on("mainSearch", (e, text) => mainSearch(text))
+ipcMain.on("mainSearch", (e, payload) => {
+  // 兼容旧调用：ipcRenderer.send('mainSearch', 'keyword')
+  if (payload && typeof payload === 'object') {
+    const { text, requestId } = payload
+    if (typeof text !== 'string') return
+    return mainSearch(text, requestId)
+  }
+  if (typeof payload !== 'string') return
+  return mainSearch(payload)
+})
 ipcMain.on("showHistorySearchDetail", (e, data) => {
   const searchWindow = getSearchWindow(data);
 })
