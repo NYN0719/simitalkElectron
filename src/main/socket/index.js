@@ -522,12 +522,13 @@ function sendMsg(data) {
 		const requestString = getRequestString(data)
 		ws.send(requestString)
 	} else {
+		console.log('WebSocket is not connected.')
+		if (!data.messageBody || !data.messageBody.clientMessageId) return;
 		// 直接修改状态为失败
 		messageStatusManager.changeMsgStatus(data)
 		if (messageStatusManager.hasMessage(data.messageBody.clientMessageId)) {
 			messageStatusManager.deleteMessage(data.messageBody.clientMessageId);
 		}
-		console.log('WebSocket is not connected.')
 	}
 }
 
