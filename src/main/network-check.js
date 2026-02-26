@@ -5,7 +5,7 @@ import NetworkService from "./utils/networkService";
 import { notifyRenderer } from "./ipcMain/ipcMainEvents";
 import { fileSliceUploaderMap, fileSliceDownloaderMap } from './ipcMain/ipcMainFile'
 import ChatManager from './SQLite/chatManager' 
-
+import { isWebSocketConnected ,attemptReconnect} from "./socket";
 let networkServiceInstance = null;
 let networkChangedHandler = null;
 function setState(newGlobal, attribute) {
@@ -49,6 +49,10 @@ const startNetworkService = function (baseUrl) {
   networkServiceInstance = new NetworkService(healthCheckUrl, 30000);
   networkChangedHandler = async (isOnline) => {
       notifyRenderer('network-status-changed', isOnline);
+      // console.log(`网络状态改变: ${isOnline ? '在线' : '离线'}`,isWebSocketConnected());
+      if(!isWebSocketConnected() && isOnline){
+        attemptReconnect()
+      }
       try {
       // 网络状态改变，停止上传或者下载，删除任务
       for (const [key, uploader] of fileSliceUploaderMap.entries()) {
