@@ -1,5 +1,6 @@
 import { ipcMain } from 'electron';
 import windowManager from '../utils/windowManager';
+import { title } from 'process';
 
 const chatWindowOptions = {
   width: 800,
@@ -8,9 +9,14 @@ const chatWindowOptions = {
   minHeight: 600,
   backgroundColor: '#f7f7f7',
   autoHideMenuBar: true,
-  titleBarStyle: 'hiddenInset',
-  fullscreenable: true,
-  maximizable: true,
+  titleBarStyle: 'hidden',
+  titleBarOverlay: process.platform !== "darwin" ? {
+    color: "#00000",
+    height: 30
+  } : {
+    color: "transparent",
+  },
+  fullscreenable: false,
   parent: null,
 };
 
