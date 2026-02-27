@@ -578,6 +578,7 @@ const closeContextMenu = () => {
 // 添加和移除全局点击事件监听
 onMounted(async () => {
   document.addEventListener("click", closeContextMenu);
+  ipcRenderer.on("screenshots-result", handleScreenshotsResult);
   getDraft();
   // 获取系统信息
   try {
@@ -668,6 +669,7 @@ onBeforeUnmount(() => {
   // 移除事件监听器
   document.removeEventListener("click", closeContextMenu);
   document.removeEventListener('keydown', handleUserListKeydown, true);
+  ipcRenderer.removeListener("screenshots-result", handleScreenshotsResult);
 });
 
 const handlePaste = (event) => {
@@ -1301,24 +1303,22 @@ const setFocusToEnd = () => {
   });
 };
 
-ipcRenderer.on("screenshots-result", (event, data) => {
+const handleScreenshotsResult = (_event, data) => {
   if (editor.value) {
     const img = document.createElement("img");
     img.src = data.dataUrl;
     img.style.maxWidth = "70%";
     img.style.maxHeight = "70%";
     img.style.height = "auto";
-    // img.id = data.localPath;
-    // editor.value.appendChild(img);
     editor.value.focus();
-    document.execCommand("insertHTML",false,img.outerHTML)
+    document.execCommand("insertHTML", false, img.outerHTML);
     setTimeout(() => {
-      editor.value.focus();  
+      editor.value.focus();
     }, 800);
-    
+
     updateDraft();
   }
-});
+};
 
 
 // 删除引用

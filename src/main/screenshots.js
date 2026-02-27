@@ -1,6 +1,5 @@
-import { ipcMain, globalShortcut, app } from 'electron'
+import { ipcMain, globalShortcut, app, BrowserWindow } from 'electron'
 import Screenshots from 'electron-screenshots'
-import { notifyRenderer } from './ipcMain/ipcMainEvents'
 import * as fs from 'fs';
 import * as path from 'path';
 import moment from 'moment'
@@ -9,13 +8,42 @@ let screenshots = null;
 let screenshotInstance = null;
 let escShortcutRegistered = false;
 
+function sendToTargetWebContents(targetWebContents, channel, payload) {
+  try {
+    if (targetWebContents && !targetWebContents.isDestroyed()) {
+      targetWebContents.send(channel, payload);
+      return true;
+    }
+  } catch (err) {
+    console.warn('sendToTargetWebContents failed', channel, err?.message);
+  }
+  return false;
+}
+
+function focusTargetWindowByWebContents(targetWebContents) {
+  try {
+    const win = targetWebContents ? BrowserWindow.fromWebContents(targetWebContents) : null;
+    if (win && !win.isDestroyed()) {
+      if (!win.isVisible()) win.show();
+      if (win.isMinimized()) win.restore();
+      win.focus();
+      return;
+    }
+  } catch {}
+  try {
+    if (myWindow && !myWindow.isDestroyed()) {
+      myWindow.focus();
+    }
+  } catch {}
+}
+
 // 初始化截图功能（简化版本）
 function initScreenshots() {
   // 这个函数现在不需要了，因为我们在doScreenShot中直接创建实例
 }
 
-// 执行截图
-function doScreenShot() {
+// 执行截图（可选：只回传到指定 webContents）
+function doScreenShot(targetWebContents = null) {
   try {
 
     if (!app.isReady()) {
@@ -48,7 +76,7 @@ function doScreenShot() {
     screenshots = new Screenshots();
 
     // 设置一次性事件监听器
-    setupScreenshotEvents();
+    setupScreenshotEvents(targetWebContents);
 
     screenshots.startCapture();
   } catch (error) {
@@ -59,7 +87,7 @@ function doScreenShot() {
 }
 
 // 设置截图事件监听
-function setupScreenshotEvents() {
+function setupScreenshotEvents(targetWebContents = null) {
   if (!screenshots) return;
 
 
@@ -85,10 +113,19 @@ function setupScreenshotEvents() {
       const dataUrl = `data:image/png;base64,${base64String}`;
       const data = { dataUrl, bounds }
 
-      notifyRenderer("screenshots-result", data);
-      setTimeout(() => {
-        myWindow.focus();
-      }, 500);
+      // 只发送给触发截图的窗口，避免主/独立窗口各插入一份
+      const delivered = sendToTargetWebContents(
+        targetWebContents || (myWindow && !myWindow.isDestroyed() ? myWindow.webContents : null),
+        "screenshots-result",
+        data
+      );
+
+      // 聚焦触发窗口（若不可用则回退主窗口）
+      if (delivered) {
+        setTimeout(() => focusTargetWindowByWebContents(targetWebContents), 200);
+      } else {
+        setTimeout(() => focusTargetWindowByWebContents(null), 200);
+      }
 
 
     } catch (error) {
@@ -153,10 +190,9 @@ ipcMain.handle('screenshots', async (event, data) => {
         const dataUrl = `data:image/png;base64,${base64String}`;
         const data = { dataUrl, bounds }
 
-        notifyRenderer("screenshots-result", data);
-        setTimeout(() => {
-          myWindow.focus();
-        }, 500);
+        // 只发送给调用 ipcRenderer.invoke('screenshots') 的那个窗口
+        sendToTargetWebContents(event.sender, "screenshots-result", data);
+        setTimeout(() => focusTargetWindowByWebContents(event.sender), 200);
       } catch (error) {
         console.error("Error processing screenshot via IPC:", error);
       } finally {

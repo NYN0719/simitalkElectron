@@ -20,9 +20,13 @@ import useTranslate from "@/hook/useTranslate";
 import { useOnline } from "@/store/store";
 import { createMessage } from "@/common/plugins/globalMessage";
 import useI18nPath from "@/hook/useI18n";
+import { useGlobalAppShortcuts } from "@/composables/useAppShortcuts";
 
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline;
+
+// 初始化应用内快捷键（截图/窗口操作等），独立窗口也需要
+useGlobalAppShortcuts();
 
 const { getI18nPath } = useI18nPath('message.renderer.components.homeMain');
 

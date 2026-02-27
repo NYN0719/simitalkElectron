@@ -1,7 +1,6 @@
 // 应用内快捷键管理器
 import { ipcMain, BrowserWindow } from "electron";
 import { getState } from "./ele-store";
-import { notifyRenderer } from "./ipcMain/ipcMainEvents";
 import Screenshots from "electron-screenshots";
 import { platform } from "os";
 import { registerScreenshotInstance, unregisterScreenshotInstance } from "./screenshots";
@@ -155,7 +154,12 @@ class AppShortcutsManager {
           const dataUrl = `data:image/png;base64,${base64String}`;
           const data = { dataUrl, bounds };
 
-          notifyRenderer("screenshots-result", data);
+          // 只发送给触发快捷键的窗口，避免主/独立窗口各出现一份
+          try {
+            sender.send("screenshots-result", data);
+          } catch (sendError) {
+            console.warn("send screenshots-result failed:", sendError?.message);
+          }
         } catch (error) {
           console.error("Error processing screenshot via shortcut:", error);
         } finally {
