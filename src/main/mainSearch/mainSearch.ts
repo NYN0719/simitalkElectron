@@ -8,13 +8,16 @@ import {store} from "../ele-store";
 import { useAsyncData } from "../http/index";
 import { MESSAGETYPE } from "../constant";
 
-export default function mainSearch(searchText) {
-    searchFriends(searchText);
-    searchGroup(searchText)
-    searchChatHistory(searchText);
+export default function mainSearch(searchText: string, requestId?: number) {
+    const meta = typeof requestId === 'number'
+        ? { requestId, searchText }
+        : undefined;
+    searchFriends(searchText, meta);
+    searchGroup(searchText, meta)
+    searchChatHistory(searchText, '', meta);
 }
 
-async function searchFriends(searchText) {
+async function searchFriends(searchText, meta?: { requestId: number; searchText: string }) {
     const friendList: any[] = await initFriendList();
     const result = friendList?.filter(item => {
         let searchIndex = item.markName.indexOf(searchText);
@@ -49,10 +52,13 @@ async function searchFriends(searchText) {
         return false;
     })
 
-    notifyRenderer("search-result-friends", result)
+    notifyRenderer(
+        "search-result-friends",
+        meta ? { ...meta, result } : result
+    )
 }
 
-async function searchGroup(searchText) {
+async function searchGroup(searchText, meta?: { requestId: number; searchText: string }) {
     const groupList: any[] = await initGroupList();
 
     const notmatchIds: number[] = [];
@@ -88,7 +94,10 @@ async function searchGroup(searchText) {
         }
     }
 
-    notifyRenderer("search-result-groups", result)
+    notifyRenderer(
+        "search-result-groups",
+        meta ? { ...meta, result } : result
+    )
 }
 
 /**
@@ -151,7 +160,11 @@ async function searchGroupUsers(searchText: string, groupIds: number[]) {
  * @param searchText 搜索文本
  * @param source 窗口来源 0 主窗口，1搜索窗口
  */
-export async function searchChatHistory(searchText: string,windowSource='') {
+export async function searchChatHistory(
+    searchText: string,
+    windowSource = '',
+    meta?: { requestId: number; searchText: string }
+) {
     const groupList: any[] = await initGroupList();
     const friendList: any[] = await initFriendList();
 
@@ -208,7 +221,10 @@ export async function searchChatHistory(searchText: string,windowSource='') {
             notifySearchWindow("search-result-history-counts", result)
             break;
         default:
-            notifyRenderer("search-result-history-counts", result)
+            notifyRenderer(
+                "search-result-history-counts",
+                meta ? { ...meta, result } : result
+            )
     }
 }
 

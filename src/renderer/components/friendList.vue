@@ -1087,7 +1087,7 @@ onActivated(() => {
             <img src="../assets/images/addfriend.png" alt="" />
           </div> -->
         </div>
-        <div v-custom-scroll class="sidebar-scroll" :style="{ height: `calc(100vh - 50px)` }">
+        <div v-custom-scroll class="sidebar-scroll">
         <!-- 新的好友分组折叠 -->
         <li>
           <p
@@ -1651,9 +1651,13 @@ onActivated(() => {
     // max-width: 320px;
     height: 100%;
     background-color: #f7f7f7;
-    overflow-y: scroll;
+    overflow: hidden;
     .friend-list {
       width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
       li {
         width: 100%;
         .list-title {
@@ -1752,6 +1756,13 @@ onActivated(() => {
           background-color: #dedede;
         }
       }
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
     }
   }
   .drag-bar {
