@@ -808,4 +808,8 @@ defineExpose({
 .greyBg {
   background-color: #EDEDED;
 }
+.collect :deep(.el-checkbox__input.is-checked .el-checkbox__inner),
+.collect :deep(.el-checkbox__input.is-indeterminate .el-checkbox__inner) {
+  border: none !important;
+}
 </style>
