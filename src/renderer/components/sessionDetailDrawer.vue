@@ -1181,12 +1181,12 @@ const groupNameClassVisible = computed(() => !groupDetails.value);
                   <img src="../assets/images/icon_arrow.png" alt="" />
                 </div>
                 <!-- 群文件 -->
-                <div v-if="session.thirdType === 1" @click="groupFilesClick">
+                <!-- <div v-if="session.thirdType === 1" @click="groupFilesClick">
                   <div>
                     <p class="top-box-title">{{ getI18nPath("groupFiles") }}</p>
                   </div>
                   <img src="../assets/images/icon_arrow.png" alt="" />
-                </div>
+                </div> -->
                 <div v-if="groupManagementVisible" @click="showGroupManagement">
                   <div>
                     <p class="top-box-title">{{ getI18nPath("groupManagement") }}</p>

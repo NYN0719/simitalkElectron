@@ -32,11 +32,11 @@
           </div>
         </div>
          <!-- 云盘组件 -->
-        <CloudStorageSlider 
+        <!-- <CloudStorageSlider 
           v-if="source === 'collect'"
           ref="cloudStorageSliderRef"
           @menu-click="handleCloudStorageMenu"
-        />
+        /> -->
       </div>
       
       <div class="collect-size" v-if="source == 'collect'">
