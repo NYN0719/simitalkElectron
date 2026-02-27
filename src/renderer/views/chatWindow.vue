@@ -18,9 +18,13 @@ import { useAsyncData } from "@/api";
 import { setUserState, getUserState } from "@/store/userStore";
 import useTranslate from "@/hook/useTranslate";
 import { useOnline } from "@/store/store";
+import { createMessage } from "@/common/plugins/globalMessage";
+import useI18nPath from "@/hook/useI18n";
 
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline;
+
+const { getI18nPath } = useI18nPath('message.renderer.components.homeMain');
 
 const { ipcRenderer } = window.electron;
 const route = useRoute();
@@ -35,6 +39,40 @@ const selectedMessages = computed(() => chatStore.multiSelectMessages);
 const detailVisible = ref(false);
 
 const nowSession = computed(() => chatStore.nowSession);
+
+const handleDrop = async (e) => {
+  // 检查是否有文件被拖拽
+  if (e?.dataTransfer?.files && e.dataTransfer.files.length > 0) {
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length > 9) {
+      createMessage(getI18nPath("sendFileNumberTips"));
+      return;
+    }
+
+    // 全量文件大小校验
+    const hasOversizeFile = files.some((file) => file.size > 2000 * 1024 * 1024);
+    if (hasOversizeFile) {
+      createMessage(getI18nPath("sendFileSizeTips"));
+      return;
+    }
+
+    const fileInfos = await Promise.all(
+      files.map(async (file) => {
+        // 复制文件到下载目录
+        const fileInfo = await window.api.copyFileToDownloads(file.path);
+        return {
+          name: file.name,
+          size: file.size,
+          path: fileInfo.filePath,
+          sizeInM: file.size / (1024 * 1024),
+          data: file,
+        };
+      })
+    );
+    changFileValue.value = fileInfos;
+  }
+  // 忽略其他类型的拖拽（如头像拖拽）
+};
 
 const querySession = computed(() => {
   const { thirdID, thirdType, sessionName, sessionPic } = route.query || {};
@@ -205,6 +243,8 @@ watch(
   () => nowSession.value?.thirdID,
   async (newVal, oldVal) => {
     if (newVal && newVal !== oldVal) {
+      // 会话切换时清空待发送文件，避免发送到错误会话
+      changFileValue.value = [];
       await getGroupInfo();
     }
   }
@@ -248,7 +288,7 @@ watch(
         :thirdType="nowSession.thirdType"
         :groupInfoWithUserList="null"
       />
-      <div class="chat-window__chat" @dragover.prevent @drop.prevent>
+      <div class="chat-window__chat" @dragover.prevent @drop.prevent="handleDrop">
         <ChatList/>
       </div>
       <Editor
@@ -256,7 +296,7 @@ watch(
         :groupDetail="groupDetail"
         :changFileValue="changFileValue"
         @dragover.prevent
-        @drop.prevent
+        @drop.prevent="handleDrop"
       />
       <MultiSelectBar
         v-if="chatStore.multiSelect"
@@ -307,7 +347,7 @@ watch(
   border-bottom: 1px solid #ededed;
   min-height: 52px;
   box-sizing: border-box;
-  app-region: drag;
+  -webkit-app-region: drag;
 }
 
 .chat-window__title {
