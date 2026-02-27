@@ -130,6 +130,35 @@ const chatHistoryList = ref([]);
 const showMore = ref({friend:false,group:false});
 const latestRequestId = ref(0);
 
+const pendingResults = ref({
+    requestId: 0,
+    searchText: '',
+    friends: null,
+    groups: null,
+    history: null,
+});
+
+function resetPending(requestId, text) {
+    pendingResults.value = {
+        requestId,
+        searchText: text,
+        friends: null,
+        groups: null,
+        history: null,
+    };
+}
+
+function tryCommitPending() {
+    const pending = pendingResults.value;
+    if (pending.requestId !== latestRequestId.value) return;
+    if (pending.searchText !== searchText.value) return;
+    if (pending.friends === null || pending.groups === null || pending.history === null) return;
+
+    friendList.value = pending.friends;
+    groupList.value = pending.groups;
+    chatHistoryList.value = pending.history;
+}
+
 const { ipcRenderer } = window.electron
 const chatStore = useChatStore();
 const emit = defineEmits(['closeSearch']);
@@ -161,7 +190,18 @@ const handleFriendsResult = (_event, payload) => {
         return;
     }
     if (!isLatestPayload(payload)) return;
-    friendList.value = getPayloadResult(payload);
+    const result = getPayloadResult(payload);
+    const meta = getPayloadMeta(payload);
+    if (meta) {
+        if (pendingResults.value.requestId !== meta.requestId || pendingResults.value.searchText !== meta.searchText) {
+            resetPending(meta.requestId, meta.searchText);
+        }
+        pendingResults.value.friends = result;
+        tryCommitPending();
+        return;
+    }
+    // fallback: no meta, keep previous behavior
+    friendList.value = result;
 }
 
 const handleGroupsResult = (_event, payload) => {
@@ -170,7 +210,17 @@ const handleGroupsResult = (_event, payload) => {
         return;
     }
     if (!isLatestPayload(payload)) return;
-    groupList.value = getPayloadResult(payload);
+    const result = getPayloadResult(payload);
+    const meta = getPayloadMeta(payload);
+    if (meta) {
+        if (pendingResults.value.requestId !== meta.requestId || pendingResults.value.searchText !== meta.searchText) {
+            resetPending(meta.requestId, meta.searchText);
+        }
+        pendingResults.value.groups = result;
+        tryCommitPending();
+        return;
+    }
+    groupList.value = result;
 }
 
 const handleHistoryCountsResult = (_event, payload) => {
@@ -179,7 +229,17 @@ const handleHistoryCountsResult = (_event, payload) => {
         return;
     }
     if (!isLatestPayload(payload)) return;
-    chatHistoryList.value = getPayloadResult(payload);
+    const result = getPayloadResult(payload);
+    const meta = getPayloadMeta(payload);
+    if (meta) {
+        if (pendingResults.value.requestId !== meta.requestId || pendingResults.value.searchText !== meta.searchText) {
+            resetPending(meta.requestId, meta.searchText);
+        }
+        pendingResults.value.history = result;
+        tryCommitPending();
+        return;
+    }
+    chatHistoryList.value = result;
 }
 
 const handleWindowBlur = () => {
@@ -224,6 +284,8 @@ const search = debounce(() => {
     }
     resultVisible.value = true;
     latestRequestId.value += 1;
+    resetPending(latestRequestId.value, searchText.value);
+    showMore.value = {friend:false,group:false};
     ipcRenderer.send("mainSearch", {
         text: searchText.value,
         requestId: latestRequestId.value,
@@ -322,7 +384,7 @@ function handleSearchResultsMouseLeave(){
     top: 0;
     z-index: 1;
     background: #fff;
-    app-region: no-drag;
+    -webkit-app-region: no-drag;
 
     & > div {
         width: 100%;
