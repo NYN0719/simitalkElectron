@@ -35,7 +35,6 @@
         <el-button
           type="primary"
           @click="handleOpen"
-          :disabled="objectInfo?.groupUserReport"
         >
           {{ getI18nPath('joinGroup') }}
         </el-button>
@@ -75,6 +74,7 @@ import AddFriendReqDialog from "@/components/addFriendReqDialog.vue";
 import { getGroupList } from "@/common/utils/init";
 import {MESSAGE_TYPE} from "../constants/index";
 import { messageIdGenerator } from "@/common/utils/encrypt";
+import { createMessage } from "@/common/plugins/globalMessage";
 
 
 const { ipcRenderer } = window.electron;
@@ -92,6 +92,8 @@ const id = ref(null); // 解密后的ID
 const objectInfo = ref({}); // 对象信息
 const isRequesting = ref(false); // 防止重复请求
 const addFriendShow = ref(false); // 添加好友弹窗显示状态
+const protocolData = ref({}); // 存储协议事件的数据
+const lastEventTime = ref(0); // 记录最后一次事件时间，用于防抖
 
 // AES 解密函数 - 使用固定的 KEY 和 IV (AES/CBC/PKCS5Padding)
 const decryptWithFixedKey = (encryptedText) => {
@@ -144,7 +146,18 @@ const checkDecryptKeyIsRight = (key)=>{
 }
 // 处理协议显示遮罩层事件
 const handleProtocolShowModal = async (event, data) => {
-  console.log("收到协议显示弹窗事件:", data);
+  const currentTime = Date.now();
+  const timeDiff = currentTime - lastEventTime.value;
+  
+  // 防抖：如果距离上次事件不到100ms，忽略这次事件
+  if (lastEventTime.value > 0 && timeDiff < 100) {
+    return;
+  }
+  
+  lastEventTime.value = currentTime;
+  
+  // 存储协议事件的数据
+  protocolData.value = data;
   // 检查是否包含 groupChatId 或 chatId
   const hasGroupChatId = data.groupChatId || data.groupId;
   const hasChatId = data.friendId || data.chatId || data.userId;
@@ -219,7 +232,6 @@ const handleProtocolShowModal = async (event, data) => {
               }
             }, 300);
           } else {
-            console.log("不在群显示弹框是否加入");
             // 不在群显示弹框是否加入
             visible.value = true;
           }
@@ -293,8 +305,33 @@ const handleOpen = async () => {
 
   // 如果是群组，处理加入群聊
   if (type.value === 'group') {
-    // 如果开启了邀请确认，不允许直接加入
+    // 如果开启了邀请确认，调用申请加入接口
     if (objectInfo.value?.groupUserReport) {
+      const userInfo = await getUserInfo();
+      const res = await useAsyncData("addUser", {
+        userId: protocolData.value.userId,         // 使用协议事件中的userId
+        groupId: id.value,
+        userList: [userInfo.id],                 // 使用当前登录用户的ID
+        type: 4
+      });
+      
+      if (res?.resultCode == "200") {
+        createMessage({
+          message: getI18nPath('applicationSent'),
+          duration: 2000 // 2秒后关闭
+        });
+        setTimeout(() => {
+          visible.value = false;
+        }, 2000); // 2秒后关闭弹窗
+      } else if (res?.resultCode == "373") {
+        createMessage({
+          message: getI18nPath('waitingForApproval'),
+          duration: 2000 // 2秒后关闭
+        });
+        setTimeout(() => {
+          visible.value = false;
+        }, 2000); // 2秒后关闭弹窗
+      }
       return;
     }
     
