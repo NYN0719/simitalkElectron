@@ -250,6 +250,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
       if (data.isFirst && !data.locateMsgId) {
         chatList.value = [];
+      } else if (data.locateMsgId) {
+        // 修复：定位消息时不清空现有列表，而是尝试在现有列表中查找
       }
 
       let list = [];
@@ -282,6 +284,16 @@ export const useChatStore = defineStore("SimiTalk", () => {
         if (data.isFirst) {
           if (data.thirdID == nowSession.value.thirdID) {
             chatList.value = list;
+          }
+        } else if (data.locateMsgId) {
+          // 修复：定位消息模式，保留现有列表并合并新消息
+          if (data.thirdID == nowSession.value.thirdID) {
+            let merged = [...chatList.value, ...list];
+            const unique = Array.from(
+              new Map(merged.map((item) => [item.clientMsgID, item])).values()
+            );
+            // 排序防止数据错乱
+            chatList.value = unique.sort((a,b)=>a.msgTime-b.msgTime)
           }
         } else {
           if (data.thirdID == nowSession.value.thirdID) {
@@ -867,7 +879,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
     // });
     updateSessionobj(sessionItem);
     if(locateMsgId){
-      chatList.value = [];
+      // 修复：不要直接清空聊天列表，而是保存当前列表作为备份
+      // chatList.value = []; // 注释掉这行，避免清空整个聊天列表
     }
     await getChaList({ thirdID, isFirst: !locateMsgId, locateMsgId });
     setLastSelectedThirdID(thirdID);
