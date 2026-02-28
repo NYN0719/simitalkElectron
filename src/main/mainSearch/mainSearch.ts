@@ -313,9 +313,9 @@ export async function searchChatHistory(
     const friendTasks = await mapLimit(friendList, 6, async (friend) => {
         let sql = '';
         if(friend.markName.indexOf(searchText) > -1 || friend.userNick.indexOf(searchText) > -1) {
-            sql = `SELECT senderID, msgType, msgContent, markName FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND (senderID = ${friend.userId} OR LOWER(msgContent) LIKE '%${escapedLower}%');`
+            sql = `SELECT senderID, msgType, msgContent FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND (senderID = ${friend.userId} OR LOWER(msgContent) LIKE '%${escapedLower}%');`
         }else{
-            sql = `SELECT senderID, msgType, msgContent, markName FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND LOWER(msgContent) LIKE '%${escapedLower}%';`
+            sql = `SELECT senderID, msgType, msgContent FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND LOWER(msgContent) LIKE '%${escapedLower}%';`
         }
         let sqlResult = await asyncSql(db, sql,'all');
         sqlResult = (sqlResult || []).filter(item=>filterMsgType(item,searchText));
@@ -492,12 +492,13 @@ async function getGroupUserList(groupId,userId){
 
 function getGroupSearchSql(groupId,friendIds,searchText){
     const escapedLower = escapeSqlLike(searchText.toLowerCase());
+    const friendIdsSql = Array.isArray(friendIds) && friendIds.length ? friendIds.join(',') : '-1';
     return `
-        SELECT DISTINCT msg.senderID as senderID, msg.msgType as msgType, msg.msgContent as msgContent, msg.markName as markName
+        SELECT DISTINCT msg.senderID as senderID, msg.msgType as msgType, msg.msgContent as msgContent
         FROM msgTable msg
         INNER JOIN groupUserTable gu 
         ON msg.senderId = gu.userId
-        WHERE msg.sessionID = ${groupId} AND msg.chatType = 1 AND gu.groupId = ${groupId} AND (LOWER(msg.msgContent) LIKE '%${escapedLower}%' OR LOWER(gu.userNick) like '%${escapedLower}%' OR gu.userId IN (${friendIds.join(',')}))
+        WHERE msg.sessionID = ${groupId} AND msg.chatType = 1 AND gu.groupId = ${groupId} AND (LOWER(msg.msgContent) LIKE '%${escapedLower}%' OR LOWER(gu.userNick) like '%${escapedLower}%' OR gu.userId IN (${friendIdsSql}))
         ORDER BY msg.msgTime DESC
     `;
 }
