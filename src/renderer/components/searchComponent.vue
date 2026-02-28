@@ -290,7 +290,7 @@ const search = debounce(() => {
         text: searchText.value,
         requestId: latestRequestId.value,
     });
-}, 250)
+}, 120)
 
 
 
