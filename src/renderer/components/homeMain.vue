@@ -2518,6 +2518,7 @@ const groupFilesClick = () => {
                 </li>
                 <li
                   class="add"
+                  v-if="!showMoreLoading"
                   @click="addFriendClcik(nowSession.thirdType, 0)"
                 >
                   <img
