@@ -931,7 +931,7 @@ export default {
           chatHistory: "聊天记录",
           chatHistoryTips: "条相关聊天记录",
           noResult: "暂无结果",
-          noResultTips: "联系人/群名/聊天记录/文件名",
+          noResultTips: "联系人/群名/聊天记录",
           seeAll: "查看全部",
         },
         sendCode: {

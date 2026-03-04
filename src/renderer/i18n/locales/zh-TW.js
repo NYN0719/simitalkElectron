@@ -939,7 +939,7 @@ export default {
           chatHistory: "聊天記錄",
           chatHistoryTips: "條相關聊天記錄",
           noResult: "暫無結果",
-          noResultTips: "聯絡人/群名/聊天記錄/文件名",
+          noResultTips: "聯絡人/群名/聊天記錄",
           seeAll: "查看全部",
         },
         sendCode: {

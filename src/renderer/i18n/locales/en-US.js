@@ -949,7 +949,7 @@ export default {
           chatHistory: "Chat history",
           chatHistoryTips: "related chat records",
           noResult: "No results",
-          noResultTips: "Contact/group name/chat history/file name",
+          noResultTips: "Contact/group name/chat history",
           seeAll: "See all",
         },
         sendCode: {

@@ -938,7 +938,7 @@ export default {
           chatHistory: "История чата",
           chatHistoryTips: "связанных записей чата",
           noResult: "Пока нет результатов",
-          noResultTips: "Контакты/название группы/история чата/имя файла",
+          noResultTips: "Контакты/название группы/история чата",
           seeAll: "Показать все",
         },
         sendCode: {

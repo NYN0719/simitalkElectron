@@ -31,12 +31,14 @@
                               v-if="friend.matchType === 'markName'"
                               :nickname="friend.markName"
                               :user-id="friend.userId"
+                              :icon-url="friend.iconUrl || null"
                               type="user"
                             />
                             <authBadge 
                               v-else
                               :nickname="friend.markName"
                               :user-id="friend.userId"
+                              :icon-url="friend.iconUrl || null"
                               type="user"
                             />
 
@@ -320,9 +322,10 @@ function getColorText(text,highLight) {
 }
 
 function changeCurrentSession(obj){
+    const isSystem = obj.isSystem === true || obj.userId === 'system';
     chatStore.changeNowSession({
         thirdID: obj.userId || obj.id,
-        chartType: obj.userId ? 0 :1,
+        chartType: isSystem ? 2 : (obj.userId ? 0 : 1),
         sessionPic: obj.userHeadUrl || obj.groupHeadUrl,
         sessionName: obj.markName || obj.nickName || obj.groupName,
     });
