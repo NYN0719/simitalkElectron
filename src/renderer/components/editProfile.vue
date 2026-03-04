@@ -130,6 +130,7 @@
               style="width: 240px"
               :placeholder="getI18nPath('inputEmail')"
               ref="facebookInput"
+              @blur="handleFacebookBlur"
             />
           </div>
         </div>
@@ -145,6 +146,7 @@
               style="width: 240px"
               :placeholder="getI18nPath('inputEmail')"
               ref="twitterInput"
+              @blur="handleTwitterBlur"
             />
           </div>
         </div>
@@ -227,6 +229,88 @@ const userSignInput = ref(null);
 const facebookInput = ref(null);
 const twitterInput = ref(null);
 const emailInput = ref(null);
+
+// Facebook 失去焦点处理函数
+const handleFacebookBlur = () => {
+  const value = userInfo.value.facebook;
+  
+  if (!value) {
+    facebookFocus.value = false;
+    return;
+  }
+  
+  // 1. 不允许空格
+  if (/\s/.test(value)) {
+    ElMessage.error('Facebook账号不能包含空格');
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 2. 不允许URL（检查是否包含 http://, https://, www. 等）
+  if (/(https?:\/\/|www\.|\.com|\.net|\.org|\.edu)/i.test(value)) {
+    ElMessage.error('Facebook账号不能是URL格式');
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 3. 只允许数字和字母
+  if (!/^[a-zA-Z0-9]+$/.test(value)) {
+    ElMessage.error('Facebook账号只能包含字母和数字');
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 4. 长度限制
+  if (value.length < 3 || value.length > 50) {
+    ElMessage.error('Facebook账号长度应在3-50个字符之间');
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 校验通过，隐藏编辑状态
+  facebookFocus.value = false;
+};
+
+// Twitter 失去焦点处理函数
+const handleTwitterBlur = () => {
+  const value = userInfo.value.twitter;
+  
+  if (!value) {
+    twitterFocus.value = false;
+    return;
+  }
+  
+  // 1. 不允许空格
+  if (/\s/.test(value)) {
+    ElMessage.error('Twitter账号不能包含空格');
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 2. 不允许 @
+  if (value.includes('@')) {
+    ElMessage.error('Twitter账号不能包含@符号');
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 3. 只允许字母、数字、下划线
+  if (!/^[a-zA-Z0-9_]+$/.test(value)) {
+    ElMessage.error('Twitter账号只能包含字母、数字和下划线');
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 4. 长度限制
+  if (value.length < 1 || value.length > 50) {
+    ElMessage.error('Twitter账号长度应在1-50个字符之间');
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 校验通过，隐藏编辑状态
+  twitterFocus.value = false;
+};
 
 const goBlank = () => {
   ElMessageBox.confirm(
@@ -335,6 +419,7 @@ const lostBulr = async (num) => {
       userSignFocus.value = false;
       break;
     case "5":
+      // Facebook 校验已在 @blur 事件中处理
       facebookFocus.value = false;
       break;
     case "6":
