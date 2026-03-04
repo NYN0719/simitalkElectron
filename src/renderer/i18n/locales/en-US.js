@@ -70,7 +70,7 @@ export default {
         other: "Other",
       },
       utils: {
-        systemForward: '[System forward]',
+        systemForward: '[Official SimiTalk Account]',
         onCall: "On call",
         notFriend: "The other party is not a friend",
         removeChat: "Withdrew a message",
@@ -273,7 +273,7 @@ export default {
             and: "and",
             noSupportMsgType: "This message type is not supported",
             outLink: "【Out forward】",
-            systemNotice: "【Official content introduction】",
+            systemNotice: "[Official SimiTalk account]",
             noFileTips: "File does not exist, please re-download",
             openFileFail: "fail to open file",
           },
@@ -626,7 +626,7 @@ export default {
           messageTooLong: "Message too long, please re-enter!",
           notActive: "Unregistered",
           outLink: "【Out forward】",
-          systemNotice: "【Official content introduction】",
+          systemNotice: "【Official SimiTalk Account】",
           sendTips:
             "You can change the message sending method by clicking here",
           enterSend: "Press Enter to send",
@@ -1185,7 +1185,7 @@ export default {
             syncing: "Content syncing",
             openFailed: "Open failed",
             maxSelectCount: "Maximum selection of 99 items exceeded",
-            systemForward: "Official content introduction"
+            systemForward: "Official SimiTalk Account"
           },
           collectCard: {
             unknownUser: "Unknown user",
