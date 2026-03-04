@@ -133,16 +133,6 @@ class ThirdPartyWindowManager {
         needLazyShow: options.openPersonalCenter || false,
       }
     );
-    // 每次打开前清空 Chromium 磁盘缓存，确保拿到最新 H5 资源
-    try {
-      const ses = window.webContents.session;
-      await ses.clearCache();
-      window.webContents.loadURL(url, {
-        extraHeaders: 'pragma: no-cache\nCache-Control: no-cache\n',
-      });
-    } catch (e) {
-      console.warn('clearCache or reload failed:', e);
-    }
     // 预加载一个备用窗口，确保下次快速展示
     void this.preloadCommunityWindow({ count: 1, options }).catch(() => { });
     return window;
@@ -183,16 +173,6 @@ class ThirdPartyWindowManager {
     const windowOptions = this.getWindowOptions("admin");
     const url = await this.buildAdminUrl('normal', options);
     const window = windowManager.createWindow(windowKey, windowOptions, "", {}, url);
-    // 每次打开前清空 Chromium 磁盘缓存，确保拿到最新 H5 资源
-    try {
-      const ses = window.webContents.session;
-      await ses.clearCache();
-      window.webContents.loadURL(url, {
-        extraHeaders: 'pragma: no-cache\nCache-Control: no-cache\n',
-      });
-    } catch (e) {
-      console.warn('clearCache or reload failed:', e);
-    }
     // 预加载一个备用窗口，提升下次打开速度
     void this.preloadAdminWindow({ count: 1, options }).catch(() => { });
     return window;
