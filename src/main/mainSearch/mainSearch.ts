@@ -305,58 +305,120 @@ export async function searchChatHistory(
     }
 
     try {
-    const escapedLower = escapeSqlLike(searchText.toLowerCase());
+        const escapedLower = escapeSqlLike(searchText.toLowerCase());
+        const db = getDatabaseConnection();
 
-    const db = getDatabaseConnection();
-    const result:HistoryResult[] = [];
+        const textType = MESSAGETYPE.TEXT;
+        const fileType = MESSAGETYPE.FILE;
+        const quoteType = MESSAGETYPE.QUOTE;
+        const allowedTypesSql = `${textType},${fileType},${quoteType}`;
 
-    const friendTasks = await mapLimit(friendList, 6, async (friend) => {
-        let sql = '';
-        if(friend.markName.indexOf(searchText) > -1 || friend.userNick.indexOf(searchText) > -1) {
-            sql = `SELECT senderID, msgType, msgContent FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND (senderID = ${friend.userId} OR LOWER(msgContent) LIKE '%${escapedLower}%');`
-        }else{
-            sql = `SELECT senderID, msgType, msgContent FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND LOWER(msgContent) LIKE '%${escapedLower}%';`
+        // 这里的 friendIds 表示：搜索词命中了联系人昵称/备注名时，需要把该联系人(及其在群里的发言)纳入聊天记录匹配范围
+        const friendIds: number[] = [];
+        for (const friend of friendList) {
+            const markName = friend?.markName || '';
+            const userNick = friend?.userNick || '';
+            if (markName.indexOf(searchText) > -1 || userNick.indexOf(searchText) > -1) {
+                const id = Number(friend.userId);
+                if (!Number.isNaN(id)) friendIds.push(id);
+            }
         }
-        let sqlResult = await asyncSql(db, sql,'all');
-        sqlResult = (sqlResult || []).filter(item=>filterMsgType(item,searchText));
-        if(sqlResult.length > 0) {
-            return {
-                type: "friend",
+
+        const friendIdsSql = friendIds.length ? friendIds.join(',') : '';
+        const likeSql = `'%${escapedLower}%'`;
+
+        const friendContentMatch = `(msgType IN (${allowedTypesSql}) AND LOWER(msgContent) LIKE ${likeSql})`;
+        const friendNameMatch = friendIds.length
+            ? `(
+                sessionID IN (${friendIdsSql})
+                AND senderID = sessionID
+                AND (
+                  msgType = ${textType}
+                  OR (msgType IN (${fileType},${quoteType}) AND LOWER(msgContent) LIKE ${likeSql})
+                )
+            )`
+            : '';
+
+        const friendWhere = friendNameMatch
+            ? `(${friendContentMatch} OR ${friendNameMatch})`
+            : `(${friendContentMatch})`;
+
+        const friendCountsSql = `
+            SELECT sessionID as sessionID, COUNT(DISTINCT ID) as cnt
+            FROM msgTable
+            WHERE chatType = 0 AND ${friendWhere}
+            GROUP BY sessionID
+        `;
+
+        const groupContentMatch = `(msg.msgType IN (${allowedTypesSql}) AND LOWER(msg.msgContent) LIKE ${likeSql})`;
+        const groupUserMatchBase = `(
+            LOWER(COALESCE(gu.userNick,'')) LIKE ${likeSql}
+            OR LOWER(COALESCE(gu.userMarkName,'')) LIKE ${likeSql}
+            ${friendIds.length ? ` OR gu.userId IN (${friendIdsSql})` : ''}
+        )`;
+        // 复用旧逻辑：当命中群成员昵称/备注/好友ID时，统计该成员的文本消息全部计入；文件/引用消息仅在内容命中时计入
+        const groupUserMsgMatch = `(
+            msg.msgType = ${textType}
+            OR (msg.msgType IN (${fileType},${quoteType}) AND LOWER(msg.msgContent) LIKE ${likeSql})
+        )`;
+        const groupUserMatch = `(${groupUserMatchBase} AND ${groupUserMsgMatch})`;
+
+        const groupCountsSql = `
+            SELECT msg.sessionID as sessionID, COUNT(DISTINCT msg.ID) as cnt
+            FROM msgTable msg
+            LEFT JOIN groupUserTable gu
+              ON msg.senderId = gu.userId AND gu.groupId = msg.sessionID
+            WHERE msg.chatType = 1 AND (${groupContentMatch} OR ${groupUserMatch})
+            GROUP BY msg.sessionID
+        `;
+
+        const [friendRows, groupRows] = await Promise.all([
+            asyncSql(db, friendCountsSql, 'all'),
+            asyncSql(db, groupCountsSql, 'all'),
+        ]);
+
+        const friendCountMap = new Map<number, number>();
+        for (const row of (friendRows || [])) {
+            const id = Number(row.sessionID);
+            const cnt = Number(row.cnt);
+            if (!Number.isNaN(id) && cnt > 0) friendCountMap.set(id, cnt);
+        }
+
+        const groupCountMap = new Map<number, number>();
+        for (const row of (groupRows || [])) {
+            const id = Number(row.sessionID);
+            const cnt = Number(row.cnt);
+            if (!Number.isNaN(id) && cnt > 0) groupCountMap.set(id, cnt);
+        }
+
+        const result: HistoryResult[] = [];
+        for (const friend of friendList) {
+            const id = Number(friend.userId);
+            const cnt = friendCountMap.get(id);
+            if (!cnt) continue;
+            result.push({
+                type: 'friend',
                 avatar: friend.userHeadUrl,
                 id: friend.userId,
                 nickName: friend.userNick,
                 markName: friend.markName,
-                count: sqlResult.length,
-            } as HistoryResult;
+                count: cnt,
+            } as HistoryResult);
         }
-        return null;
-    });
-    for (const r of friendTasks) if (r) result.push(r);
 
-    const friendIds:number[] = [];
-    for(const friend of friendList) {
-        if(friend.markName.indexOf(searchText) > -1 || friend.userNick.indexOf(searchText) > -1) {
-            friendIds.push(friend.userId);
-        }
-    }
-
-    const groupResults = await mapLimit(groupList, 3, async (group) => {
-        const sql = getGroupSearchSql(group.id,friendIds,searchText);
-        let sqlResult = await asyncSql(db, sql,'all');
-        sqlResult = (sqlResult || []).filter(item=>filterMsgType(item,searchText));
-        if(sqlResult.length > 0) {
-            return {
-                type: "group",
+        for (const group of groupList) {
+            const id = Number(group.id);
+            const cnt = groupCountMap.get(id);
+            if (!cnt) continue;
+            result.push({
+                type: 'group',
                 avatar: group.groupHeadUrl,
                 id: group.id,
                 nickName: group.groupName,
                 markName: group.groupName,
-                count: sqlResult.length,
-            } as HistoryResult;
+                count: cnt,
+            } as HistoryResult);
         }
-        return null;
-    });
-    for (const r of groupResults) if (r) result.push(r);
 
     switch (resolvedWindowSource) {
         case "searchWindow":
