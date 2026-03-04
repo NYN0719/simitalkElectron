@@ -2722,6 +2722,12 @@ const groupFilesClick = () => {
                   <img src="../assets/images/icon_arrow.png" alt="" />
                 </div>
               </div>
+              <div class="visitor-View">
+                允许游客查看
+                  <el-switch
+                  
+                  />
+              </div>
               <div class="moredrawer-top-box">
                 <div>
                   <div>
