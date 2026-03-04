@@ -1,4 +1,4 @@
-import GroupUserManager from "../SQLite/groupUserManager.ts"
+import GroupUserManager from "../SQLite/groupUserManager"
 import {notifyRenderer,notifySearchWindow} from '../ipcMain/ipcMainEvents'
 import {pinyin,match} from 'pinyin-pro';
 import {initFriendList, initGroupList, matchPinYin} from "./utils";
@@ -451,7 +451,7 @@ export async function searchChatDetails(data:SearchDetailsParams) {
     let sql:string,
         friendList:any[] = await initFriendList(),
         groupList:any[] = await initGroupList(),
-        currentUser = store.get("state").userInfo;
+        currentUser = (store.get("state") as any)?.userInfo;
         
     if(data.type === "group") {
         const friendIds:number[] = [];
@@ -460,7 +460,8 @@ export async function searchChatDetails(data:SearchDetailsParams) {
                 friendIds.push(friend.userId);
             }
         }
-        sql = getGroupSearchSql(data.id,friendIds,data.searchText);
+        // 详情列表需要返回 msgTime/clientMsgID 等字段给渲染层使用
+        sql = getGroupSearchDetailsSql(data.id, friendIds, data.searchText);
     }else{
         
         const friendList: any[] = await initFriendList();
@@ -561,6 +562,23 @@ function getGroupSearchSql(groupId,friendIds,searchText){
         INNER JOIN groupUserTable gu 
         ON msg.senderId = gu.userId
         WHERE msg.sessionID = ${groupId} AND msg.chatType = 1 AND gu.groupId = ${groupId} AND (LOWER(msg.msgContent) LIKE '%${escapedLower}%' OR LOWER(gu.userNick) like '%${escapedLower}%' OR gu.userId IN (${friendIdsSql}))
+        ORDER BY msg.msgTime DESC
+    `;
+}
+
+function getGroupSearchDetailsSql(groupId, friendIds, searchText) {
+    const escapedLower = escapeSqlLike(searchText.toLowerCase());
+    const friendIdsSql = Array.isArray(friendIds) && friendIds.length ? friendIds.join(',') : '-1';
+    return `
+        SELECT DISTINCT msg.*
+        FROM msgTable msg
+        INNER JOIN groupUserTable gu
+        ON msg.senderId = gu.userId
+        WHERE msg.sessionID = ${groupId} AND msg.chatType = 1 AND gu.groupId = ${groupId} AND (
+            LOWER(msg.msgContent) LIKE '%${escapedLower}%'
+            OR LOWER(gu.userNick) like '%${escapedLower}%'
+            OR gu.userId IN (${friendIdsSql})
+        )
         ORDER BY msg.msgTime DESC
     `;
 }

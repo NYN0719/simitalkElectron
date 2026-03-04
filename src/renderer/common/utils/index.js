@@ -189,8 +189,10 @@ function formatTimestamp(timestamp) {
 
 function chatFormatTimestamp(timestamp) {
   const ts = Number(timestamp);
+  if (!Number.isFinite(ts) || ts <= 0) return '';
   const normalized = Number.isFinite(ts) && ts > 0 && ts < 1e12 ? ts * 1000 : ts;
   const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return '';
   const now = new Date();
 
   // Helper functions
