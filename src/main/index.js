@@ -999,21 +999,33 @@ function getCPUModel() {
   return "Unknown CPU";
 }
 // 辅助函数：获取芯片类型
+/**
+ * 判断Apple Silicon芯片的具体型号
+ * @param {string} cpuModel - CPU型号字符串
+ * @returns {string} Apple Silicon芯片的具体型号
+ */
+function getAppleSiliconType(cpuModel) {
+  if (cpuModel.includes("M1")) {
+    return "Apple M1";
+  } else if (cpuModel.includes("M2")) {
+    return "Apple M2";
+  } else if (cpuModel.includes("M3")) {
+    return "Apple M3";
+  } else if (cpuModel.includes("M4")) {
+    return "Apple M4";
+  }
+  return "Apple Silicon (Unknown Model)";
+}
+
+/**
+ * 根据CPU型号判断芯片类型
+ * @returns {string} 芯片类型标识字符串
+ */
 function getChipType() {
   const cpuModel = getCPUModel();
 
   if (cpuModel.includes("Apple")) {
-    if (cpuModel.includes("M1")) {
-      return "Apple M1";
-    } else if (cpuModel.includes("M2")) {
-      return "Apple M2";
-    } else if (cpuModel.includes("M3")) {
-      return "Apple M3";
-    } else if (cpuModel.includes("M4")) {
-      return "Apple M4";
-    } else {
-      return "Apple Silicon (Unknown Model)"; // 其他 Apple Silicon 型号
-    }
+    return getAppleSiliconType(cpuModel);
   } else if (cpuModel.includes("Intel")) {
     return "Intel"; // Intel 处理器
   } else if (cpuModel.includes("AMD")) {
@@ -1045,6 +1057,8 @@ export function getSearchWindow(initData) {
     show: false,
     autoHideMenuBar: true,
     frame: true,
+    parent: myWindow,
+    skipTaskbar: process.platform === 'win32',
     title: "搜索聊天记录",
     icon: IconPath,
     webPreferences: {

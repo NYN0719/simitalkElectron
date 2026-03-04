@@ -210,7 +210,8 @@ const pauseFileSync = (item) => {
   align-items: flex-start;
   justify-content: space-between;
   z-index: 1;
-  width: 200px;
+  max-width: 220px;
+  min-width: 200px;
   padding: 12px;
   box-sizing: border-box;
   background-color: #fff;
