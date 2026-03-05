@@ -442,6 +442,11 @@ onMounted(() => {
 onUnmounted(() => {
   ipcRenderer.removeListener("protocol-show-modal", handleProtocolShowModal);
 });
+
+// 暴露函数给父组件调用
+defineExpose({
+  handleProtocolShowModal
+});
 </script>
 
 <style scoped lang="less">

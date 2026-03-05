@@ -289,3 +289,30 @@ ipcMain.handle('get-web-link-info', async (event, data) => {
     };
   }
 });
+
+/**
+ * 打开协议弹窗（添加好友/加入群聊）
+ * H5 传递加密后的参数，格式如：
+ * { chatId: "加密后的用户ID" } 或 { groupChatId: "加密后的群组ID" }
+ */
+ipcMain.handle('open-protocol-modal', async (event, encryptedData) => {
+  try {
+    if (!encryptedData || typeof encryptedData !== 'object') {
+      throw new Error('参数格式错误');
+    }
+
+    // 向主窗口发送事件来打开协议弹窗
+    if (myWindow && !myWindow.isDestroyed()) {
+      myWindow.webContents.send('open-protocol-modal', encryptedData);
+      return { success: true };
+    } else {
+      throw new Error('主窗口不存在或已销毁');
+    }
+  } catch (error) {
+    console.error('🎯 [main] 处理失败:', error);
+    return {
+      success: false,
+      error: error.message
+    };
+  }
+});
