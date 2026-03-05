@@ -28,6 +28,9 @@
             :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"
             effect="light"
             popper-class="quote-tooltip"
+            :teleported="true"
+            :show-after="200"
+            :popper-options="quoteTooltipPopperOptions"
           >
             <template #content>
               <div class="quote-content-popover-box">
@@ -261,6 +264,9 @@
             effect="light"
             trigger="hover"
             popper-class="quote-tooltip"
+            :teleported="true"
+            :show-after="200"
+            :popper-options="quoteTooltipPopperOptions"
           >
             <template #content>
               <div class="quote-content-popover-box">
@@ -434,6 +440,28 @@ const props = defineProps({
 
 const chatStore = useChatStore();
 const videoExistsQute = ref(false);
+
+const quoteTooltipPopperOptions = {
+  strategy: "fixed",
+  modifiers: [
+    { name: "offset", options: { offset: [0, 8] } },
+    { name: "preventOverflow", options: { boundary: "viewport", padding: 12 } },
+    {
+      name: "flip",
+      options: {
+        // 只允许左右方向回退，避免翻到上/下导致“跑上去”
+        fallbackPlacements: [
+          "right",
+          "right-start",
+          "right-end",
+          "left",
+          "left-start",
+          "left-end",
+        ],
+      },
+    },
+  ],
+};
 
 // 计算属性：判断引用消息是否未被删除
 const isQuoteMessageNotDeleted = computed(() => {
@@ -1212,9 +1240,14 @@ pre {
 /* 取消tooltip的动画 */
 .quote-tooltip {
   transition: none !important;
+  max-width: min(280px, calc(100vw - 24px));
   max-height: 200px;
   overflow-x: hidden;
   overflow-y: auto!important
+}
+.quote-tooltip * {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 /* 容器的隐藏时 隐藏tooltip */
 .quote-tooltip[data-popper-reference-hidden="true"] {
