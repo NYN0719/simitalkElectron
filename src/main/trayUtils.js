@@ -13,6 +13,17 @@ let flashInterval = null;
 let trayVisible = true;
 let hoverTimeout = 400;
 let isOnWindow = false;
+let lastTrayMouseEnterAt = 0;
+let lastSessionListUpdateAt = 0;
+
+export function markTrayMouseEnter() {
+    lastTrayMouseEnterAt = Date.now();
+}
+
+export function shouldIgnoreTrayClick() {
+    // 防止“刚悬停/刚弹出未读列表”时误触发 click 把主窗口拉出来
+    return Date.now() - lastTrayMouseEnterAt < 250;
+}
 
 ipcMain.on('tray-hover-window-mouseenter', () => {
     isOnWindow = true;
@@ -63,7 +74,16 @@ export function initTrayHoverWindow() {
     trayHoverWindow = createTrayHoverWindow();
 
     tray.on('mouse-enter', async () => {
+        markTrayMouseEnter();
         clearTimeout(trayHoverTimer);
+
+        // 悬停时先尽量刷新一次未读列表（节流），避免 sessionList 过期导致“不弹窗”
+        const now = Date.now();
+        if (now - lastSessionListUpdateAt > 500) {
+            lastSessionListUpdateAt = now;
+            await updateSessionList();
+        }
+
         if (sessionList.length > 0) {
             showTrayHoverWindow();
 
@@ -108,7 +128,21 @@ export function showTrayHoverWindow() {
         // return;
     }
     rePositionTrayHoverWindow();
-    trayHoverWindow.show();
+
+    // Windows/Linux 下用 showInactive，避免抢焦点导致体验不一致
+    if (process.platform !== 'darwin' && typeof trayHoverWindow.showInactive === 'function') {
+        trayHoverWindow.showInactive();
+    } else {
+        trayHoverWindow.show();
+    }
+}
+
+export function isTrayHoverWindowVisible() {
+    return !!(
+        trayHoverWindow &&
+        !trayHoverWindow.isDestroyed() &&
+        trayHoverWindow.isVisible()
+    );
 }
 
 export function hideTrayHoverWindow() {
@@ -142,7 +176,10 @@ export function createTrayHoverWindow() {
         webPreferences: {
             devTools: false,
         }
-    }, 'tray-hover');
+    }, 'tray-hover', {}, '', {
+        showOnReady: false,
+        openDevTools: false,
+    });
 
     // 失去焦点时隐藏窗口
     trayHoverWindow.on('blur', () => {

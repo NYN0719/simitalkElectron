@@ -66,7 +66,12 @@ import { registerMediaHandlers } from "./mediaManager";
 import { registerHotkeyIpcHandlers } from "./ipcMain/ipcMainHotKey.js";
 import "./appShortcuts.js"; // 导入应用内快捷键管理器
 import windowManager from "./utils/windowManager.js"; // 导入窗口管理器
-import { initTrayHoverWindow } from "./trayUtils";
+import {
+  hideTrayHoverWindow,
+  initTrayHoverWindow,
+  isTrayHoverWindowVisible,
+  shouldIgnoreTrayClick,
+} from "./trayUtils";
 import {  ensureThirdPartyWindowsPreloaded } from "./windowPreload.js";
 let myWindow = null;
 let searchWindow = null;
@@ -622,6 +627,13 @@ async function createTray() {
   // tray.setToolTip("SimiTalk");
   tray.setContextMenu(contextMenu);
   tray.on("click", () => {
+    if (typeof isTrayHoverWindowVisible === "function" && isTrayHoverWindowVisible()) {
+      hideTrayHoverWindow();
+      return;
+    }
+    if (typeof shouldIgnoreTrayClick === 'function' && shouldIgnoreTrayClick()) {
+      return;
+    }
     myWindow.isVisible()
       ? myWindow.isFocused()
         ? myWindow.show()

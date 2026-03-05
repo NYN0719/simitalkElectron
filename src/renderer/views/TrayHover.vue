@@ -1,5 +1,5 @@
 <template>
-  <div class="container" id="container">
+  <div class="container" id="container" @mouseenter="onMouseEnter" @mouseleave="onMouseLeave">
     <ul class="sessionList">
       <li v-for="item in sessionList" :key="item.thirdType+'_'+item.thirdID" @click="selectSession(item)">
         <el-badge :value="item.unreadNum > 99 ? '99+' : item.unreadNum">
@@ -21,10 +21,9 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import { useChatStore } from '@/store/pinia'
 import CommonAvatarImage from '@/components/commonAvatarImage.vue'
-import { nextTick } from 'process';
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
@@ -40,15 +39,15 @@ onMounted(() => {
       ipcRenderer.send('tray-hover-window-session-list-ready', height)
     })
   })
-
-  document.addEventListener('mouseenter', () => {
-    ipcRenderer.send('tray-hover-window-mouseenter')
-  })
-
-  document.addEventListener('mouseleave', () => {
-    ipcRenderer.send('tray-hover-window-mouseleave')
-  })
 })
+
+function onMouseEnter() {
+  ipcRenderer.send('tray-hover-window-mouseenter')
+}
+
+function onMouseLeave() {
+  ipcRenderer.send('tray-hover-window-mouseleave')
+}
 
 function ignore(){
   ipcRenderer.send('tray-hover-window-ignore')
