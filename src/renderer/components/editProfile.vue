@@ -250,7 +250,7 @@ const handleFacebookBlur = () => {
   
   if (!value) {
     facebookValid.value = true; // 空值认为是有效的
-    facebookFocus.value = false;
+    // facebookFocus.value = false; // 注释掉，让输入框保持显示
     return;
   }
   
@@ -292,7 +292,7 @@ const handleFacebookBlur = () => {
   
   // 校验通过
   facebookValid.value = true;
-  facebookFocus.value = false;
+  // facebookFocus.value = false; // 注释掉，让输入框保持显示
 };
 
 // Twitter 失去焦点处理函数
@@ -301,7 +301,7 @@ const handleTwitterBlur = () => {
   
   if (!value) {
     twitterValid.value = true; // 空值认为是有效的
-    twitterFocus.value = false;
+    // twitterFocus.value = false; // 注释掉，让输入框保持显示
     return;
   }
   
@@ -343,7 +343,7 @@ const handleTwitterBlur = () => {
   
   // 校验通过
   twitterValid.value = true;
-  twitterFocus.value = false;
+  // twitterFocus.value = false; // 注释掉，让输入框保持显示
 };
 
 const goBlank = () => {
