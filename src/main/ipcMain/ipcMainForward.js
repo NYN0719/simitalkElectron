@@ -33,7 +33,10 @@ const forwardWindowOptions = {
 
 // 监听H5转发窗口请求
 ipcMain.on("forward-window", (event, data) => {
-  // 打开H5转发窗口，不通过URL传递数据，而是存储到全局变量
+  // 如果窗口已存在，createWindow 会直接复用并 focus；此时 dom-ready 不会再次触发
+  const existingWindow = windowManager.getWindow("h5-forward-window");
+
+  // 打开H5转发窗口，不通过URL传递数据
   const forwardWindow = windowManager.createWindow(
     "h5-forward-window",
     forwardWindowOptions,
@@ -42,13 +45,29 @@ ipcMain.on("forward-window", (event, data) => {
   );
   
   if (forwardWindow) {
-    // 窗口创建后，等待一段时间确保Vue组件完全挂载
-    forwardWindow.webContents.once('dom-ready', () => {
-      // 延迟发送，确保Vue组件已经挂载并监听事件
-      setTimeout(() => {
+    const sendForwardPayload = () => {
+      try {
         forwardWindow.webContents.send('forward-data', data || {});
-      }, 500); // 延迟500ms
-    });
+      } catch (error) {
+        console.error('[forward-window] 发送转发数据失败:', error);
+      }
+    };
+
+    const isReuseExisting =
+      existingWindow &&
+      existingWindow === forwardWindow &&
+      !forwardWindow.isDestroyed();
+
+    if (isReuseExisting) {
+      // 复用场景：直接发送更新，避免只 focus 不更新数据
+      setTimeout(sendForwardPayload, 0);
+    } else {
+      // 新建/预加载激活场景：等待页面就绪后再发，确保 Vue 已挂载并监听事件
+      forwardWindow.webContents.once('dom-ready', () => {
+        setTimeout(sendForwardPayload, 200);
+      });
+    }
+
     forwardWindow.show();
     forwardWindow.focus();
   }
