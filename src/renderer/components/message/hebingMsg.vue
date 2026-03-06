@@ -13,7 +13,8 @@
     <div class="hebing-messages">
       <div v-for="(msg, index) in messages" :key="index" class="message-item">
         <div class="message-header-left" v-if="!isSameUserAsPrevious(index)">
-          <CommonAvatarImage class="message-header-left_img" :url="msg.user.avatar" :name="`user-${msg.user._id}`" />
+          <img v-if="msg.messageType==71" :src="msg.user.avatar" alt="">
+          <CommonAvatarImage v-else class="message-header-left_img" :url="msg.user.avatar" :name="`user-${msg.user._id}`" />
         </div>
         <div class="message-header-left-placeholder" v-else></div>
         <div class="message-header-right">

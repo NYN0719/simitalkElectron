@@ -38,6 +38,8 @@
                             <VoiceCallHebingMsg :msg="msg" v-else-if="msg.messageType == 131" />
                             <!-- 外部转发 -->
                             <OutLinkHebingMsg :msg="msg" v-else-if="msg.messageType == 70" />
+                            <!-- 系统公告 -->
+                            <SystemNoticeHebingMsg :msg="msg" v-else-if="msg.messageType == 71" />
                             <div v-else class="noSupportMsgType">{{ getI18nPath('noSupportMsgType') }}</div>
                         </div>
                     </div>
@@ -59,7 +61,7 @@ import { ref, onMounted, onBeforeUnmount } from "vue";
 import { useRoute } from "vue-router";
 import {
     TextHebingMsg, ImgHebingMsg, VideoHebingMsg, VoiceHebingMsg, FileHebingMsg,
-    VoiceCallHebingMsg, ArticleHebingMsg, OutLinkHebingMsg
+    VoiceCallHebingMsg, ArticleHebingMsg, OutLinkHebingMsg, SystemNoticeHebingMsg
 } from "@/components/collect/HeBingMessage/index";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import contextMenuPreview from "@/components/message/contextMenuPreview.vue";

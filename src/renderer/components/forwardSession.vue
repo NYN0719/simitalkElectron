@@ -502,6 +502,7 @@ import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import authBadge from "@/components/authBadge.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath: geCollectI18nPath } = useI18nPath('message.renderer.components.collect.index');
 // 导入选中状态图标
 import recentForward1 from "@/assets/images/recentForward1.png";
 import recentForward2 from "@/assets/images/recentForward2.png";
@@ -1779,6 +1780,10 @@ const sendForwardMerged = async (propsData) => {
       data.msgType = 0;
       data.msgContent = JSON.parse(data.msgContent).text;
     }
+    if (msgType === MESSAGE_TYPE.SYSTEM_FORWARD) {
+      data.userNick = geCollectI18nPath('systemForward');
+      data.userHeadUrl = chatStore.systemNoticeConfig?.head_url || '';
+    }
     sendForwardMessage.messageList.push(data);
   });
   const userList = selectList.value.map((item) => {
@@ -1876,13 +1881,19 @@ const getMergedForwardMsg = async () => {
         userNick: userInfo.userNick,
       };
     } else {
+      let userNick = item.userNick || "";
+      let avatar = item.userHeadUrl ?? item.avatar
+      if(item.msgType === MESSAGE_TYPE.SYSTEM_FORWARD){
+        userNick = geCollectI18nPath('systemForward');
+        avatar = chatStore.systemNoticeConfig?.head_url || '';
+      }
       // 别人发的
       user = {
         _id: item.userId ? item.userId : item.senderID,
         name: item.userName ?? item.nickName,
-        avatar: item.userHeadUrl ?? item.avatar,
+        avatar: avatar,
         userGroupNick: item.userGroupNick ?? "",
-        userNick: item.userNick ?? "",
+        userNick: userNick,
       };
     }
     if (item.msgType === MESSAGE_TYPE.QUOTE) {

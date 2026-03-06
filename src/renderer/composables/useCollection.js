@@ -4,8 +4,10 @@ import { useAsyncData } from '@/api'
 const { ipcRenderer } = window.electron;
 import { MESSAGE_TYPE, FORWARD_MSG_TYPE } from '@/constants'
 import { getState, getUserInfo } from "@/store";
+import { useChatStore } from "@/store/pinia";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath, code2Translate } = useI18nPath('message.renderer.composables.useCollection');
+const { getI18nPath: getCollectI18nPath } = useI18nPath('message.renderer.components.collect.index');
 import { createMessage } from "@/common/plugins/globalMessage";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { formatBytes } from "@/common/utils";
@@ -979,6 +981,13 @@ export async function collectMultipleMessages(chatItems, nowSession) {
           linkContent: item.msgContent,
         };
         Object.assign(target, outLinkMsg);
+      }
+      else if (item.msgType === MESSAGE_TYPE.SYSTEM_FORWARD) {
+        const sysMsg = {
+          msgContent: item.msgContent,
+          simiOfficialContent: item.msgContent,
+        };
+        Object.assign(target, sysMsg);
       }
       else if (item.msgType === MESSAGE_TYPE.QUOTE) {
         const quoteMsg = {
