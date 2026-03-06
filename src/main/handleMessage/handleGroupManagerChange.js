@@ -8,21 +8,27 @@ import ChatManager from "../SQLite/chatManager.ts";
 import { MESSAGETYPE } from "../constant.js"
 import { pushDataChat } from "../ipcMain/ipcMainChat.js";
 import { setSession } from "../handleMessage/session";
+import { refreshGroupList } from "../utils/friendGroupManager";
 
 const reqCache = new Set();
 
 export default async function handleGroupManagerChange(message,force) {
     const {userInfo} = getState();
-    const group = await GroupManager.getGroupById(message.groupId);
-    if(!group){
+    if (!message?.groupId) {
         return;
+    }
+
+    const group = await GroupManager.getGroupById(message.groupId);
+    // 新群/群列表未同步时也需要拉取群成员信息
+    if (!group) {
+        refreshGroupList();
     }
     GroupUserManager.getGroupAllUsersByGroupId(message.groupId).then(async (groupUserList) => {
         if(reqCache.has(message.groupId)){
             return;
         }
         
-        if (force || groupUserList.length != 0 || groupUserList.some(item => !item.userName)) {
+        if (force || groupUserList.length === 0 || groupUserList.some(item => !item.userName)) {
             reqCache.add(message.groupId);
             const res = await useAsyncData("groupGroupInfo", {
                 userId: userInfo.id,
@@ -48,9 +54,14 @@ export default async function handleGroupManagerChange(message,force) {
 
 export async function handleGroupManagerDupty(message,force) {
     const {userInfo} = getState();
-    const group = await GroupManager.getGroupById(message.groupId);
-    if(!group){
+    if (!message?.groupId) {
         return;
+    }
+
+    const group = await GroupManager.getGroupById(message.groupId);
+    // 新群/群列表未同步时也需要展示系统消息并触发刷新
+    if (!group) {
+        refreshGroupList();
     }
 
     const msgData = {
@@ -74,7 +85,7 @@ export async function handleGroupManagerDupty(message,force) {
             return;
         }
         
-        if (force || groupUserList.length != 0 || groupUserList.some(item => !item.userName)) {
+        if (force || groupUserList.length === 0 || groupUserList.some(item => !item.userName)) {
             reqCache.add(message.groupId);
             const res = await useAsyncData("groupGroupInfo", {
                 userId: userInfo.id,
