@@ -528,6 +528,8 @@ const refreshMoredrawerObj= async () => {
     const res = await useAsyncData("simpleGroupInfo", reData);
     if (res.resultCode == 200) {
        Object.assign(moredrawerObj.value, res.content?.groupInfo);
+       // 同步游客查看开关状态
+       moredrawerObj.value.allowVisitorView = res.content?.groupInfo?.isOpen || 0;
     }
   }
 
@@ -601,6 +603,8 @@ const showMore = async () => {
         );
         //如果在当前群主内
         moredrawerObj.value = groupInfoCentent;
+        // 同步游客查看开关状态
+        moredrawerObj.value.allowVisitorView = groupInfoCentent.isOpen || 0;
         moredrawerObj.value.isDeputyGroupMaster =
           currentGroupUserList.find((user) => user.userId === userInfo.id)
             ?.isDeputyGroupMaster == 1;
@@ -768,6 +772,41 @@ const changeGroupSetting = async () => {
     "groupUpdateGroupSetting",
     reData
   );
+};
+
+const toggleVisitorView = async () => {
+  const userInfo = await getUserInfo();
+  const currentStatus = moredrawerObj.value.allowVisitorView || 0;
+  const newStatus = currentStatus === 1 ? 0 : 1;
+
+  // 先更新 UI，提供即时反馈
+  moredrawerObj.value.allowVisitorView = newStatus;
+
+  const reData = {
+    userId: userInfo.id,
+    groupId: nowSession.value.thirdID,
+    isOpen: newStatus
+  };
+
+  try {
+    const res = await apiController.request("visitorView", reData);
+
+    if (res.resultCode != 200) {
+      // 如果失败，回滚状态
+      moredrawerObj.value.allowVisitorView = currentStatus;
+
+      // 根据错误码显示不同的提示
+      if (res.resultCode === 'ER579') {
+        createMessage('已开启邀请确认，不可开启游客查看');
+      } else {
+        createMessage('操作失败');
+      }
+    }
+  } catch (error) {
+    // 如果出错，回滚状态
+    moredrawerObj.value.allowVisitorView = currentStatus;
+    createMessage('操作失败');
+  }
 };
 // 点击群聊天或私聊加号
 const addFriendShow = ref(false);
@@ -2722,11 +2761,16 @@ const groupFilesClick = () => {
                   <img src="../assets/images/icon_arrow.png" alt="" />
                 </div>
               </div>
-              <div class="visitor-View">
-                允许游客查看
+              <div class="moredrawer-top-box">
+                <div style="cursor:pointer">
+                  <div>
+                    <p class="top-box-title">{{getI18nPath("visitorView")}}</p>
+                  </div>
                   <el-switch
-                  
+                    :model-value="moredrawerObj.allowVisitorView == 1"
+                    @change="toggleVisitorView"
                   />
+                </div>
               </div>
               <div class="moredrawer-top-box">
                 <div>

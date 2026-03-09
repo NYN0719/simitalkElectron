@@ -892,5 +892,10 @@ export default {
   moveFile:{
     method: 'post',
     glbUrl: '/space/moveFile'
+  },
+  //允许游客查看开关
+  visitorView:{
+    method: 'post',
+    glbUrl: '/v1/group/ownerChangeSettings'
   }
 };

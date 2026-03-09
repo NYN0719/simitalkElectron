@@ -873,7 +873,8 @@ export default {
           removePinMsgTips:'Вы убрали сообщение из верхней части чата',
           addSpecial: "Добавить в избранное",
           removeSpecial: "Удалить из избранного",
-          special: "Избранное"
+          special: "Избранное",
+          visitorView: "Просмотреть как гость"
         },
         MultiSelectBar: {
           choseMsgTips: "Пожалуйста, выберите хотя бы одно сообщение",

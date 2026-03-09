@@ -873,7 +873,8 @@ export default {
           removePinMsgTips:'移除了一則置頂訊息',
           addSpecial: "設為特別關注",
           removeSpecial: "取消特別關注",
-          special: "特別關注"
+          special: "特別關注",
+          visitorView: "允許遊客查看"
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",
