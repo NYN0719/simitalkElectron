@@ -285,10 +285,10 @@ const generateForwardMsg = () => {
 // 收藏
 const collectCurrentMessage = async () => {
     try {
-        await collectMessage(props.chatItem, nowSession.value);
-        createMessage(getI18nPath('collectSuccess'));
+        await collectMessage(generateForwardMsg(), nowSession.value);
+        createMessage(getContextMenuI18nPath('collectSuccess'));
     } catch (error) {
-        createMessage(error.message || getI18nPath('collectFailed'));
+        createMessage(error.message || getContextMenuI18nPath('collectFailed'));
     }
     hideContextMenu();
 };

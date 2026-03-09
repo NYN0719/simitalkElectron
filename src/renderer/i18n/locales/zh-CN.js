@@ -250,7 +250,7 @@ export default {
             groupChat: "群聊",
             and: "与",
             outLink: "[外部转发]",
-            systemNotice: "[系统公告]",
+            systemNotice: "[官方内容介绍]",
           },
           chatItemImage: {
             //图片消息

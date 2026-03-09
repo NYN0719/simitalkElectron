@@ -890,10 +890,13 @@ export async function collectMultipleMessages(chatItems, nowSession) {
   if (chatItems.length === 1) {
     return await collectMessage(chatItems[0], nowSession)
   }
+   // 系统消息
+  const isSystemForward = nowSession.thirdID === 'system'
   const messageList = chatItems.sort(
     (a, b) => a.msgTime - b.msgTime
   );
   const userInfo = await getState(`state.userInfo`);
+  const chatStore = useChatStore()
   const msgList = messageList.map((item) => {
     let user = {};
     // 自己发的
@@ -906,13 +909,16 @@ export async function collectMultipleMessages(chatItems, nowSession) {
         userNick: userInfo.userNick,
       };
     } else {
+      console.log('item.userId', item)
+      let name = isSystemForward ? getCollectI18nPath('systemForward') : item.userNick ?? ''
+      const avatar = isSystemForward ? chatStore.systemNoticeConfig?.head_url || '' : (item.userHeadUrl ?? item.avatar)
       // 别人发的
       user = {
         _id: item.userId ? item.userId : item.senderID,
-        name: item.userNick ?? item.userNick,
-        avatar: item.userHeadUrl ?? item.avatar,
+        name: name,
+        avatar: avatar,
         userGroupNick: item.userGroupNick ?? "",
-        userNick: item.userNick ?? "",
+        userNick: name,
       };
     }
     const quoteData = generateQuoteData(item)
@@ -1008,7 +1014,10 @@ export async function collectMultipleMessages(chatItems, nowSession) {
     return target;
   });
   let fileName = nowSession.sessionNam
-  if (nowSession.thirdType == 0) {
+ 
+  if(isSystemForward){
+    fileName = `${getCollectI18nPath('systemForward')}`
+  } else if (nowSession.thirdType == 0) {
     const friend = await window.api.getFriendByUserId(nowSession.thirdID)
     fileName = `${getI18nPath('chatMessages', { friendName: friend.userNick, userName: userInfo.userNick })}`
   } else {
@@ -1027,9 +1036,13 @@ export async function collectMultipleMessages(chatItems, nowSession) {
     oriFileUrl = firstMetaMessage.video
     iconType = 2
   }
-
+  let sendUserId = nowSession.thirdID
+  if(isSystemForward){
+    const firstMsg = messageList[0]
+    sendUserId = firstMsg.senderID
+  }
   const collectData = {
-    sendUserId: nowSession.thirdID,
+    sendUserId: sendUserId,
     userId: userInfo.id,
     fileName: fileName,
     type: nowSession.thirdType == 0 ? 9 : 10,

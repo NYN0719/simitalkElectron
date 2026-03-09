@@ -1753,7 +1753,6 @@ export default {
           collect: "Collect",
           copySuccess: "Copied successfully",
           copyFailed: "Copy failed",
-          collectSuccess: "Collected successfully",
           collectFailed: "Collect failed",
           locateFailed: "Locate failed",
           fileNotFound: "File not found",
