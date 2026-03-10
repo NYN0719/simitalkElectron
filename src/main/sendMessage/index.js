@@ -13,23 +13,9 @@ import sendGroupAnnouncement from "./sendGroupAnnouncement";
 import sendChangeGroupNameMsg from "./sendChangeGroupNameMsg ";
 import sendCardMsg from "./sendCardMsg";
 import sendSystemForwardMsg from "./sendSystemForwardMsg";
-import { sendArticleMsg } from "./sendArticleMsg";
 import sendGroupDisbandsMsg from "./sendGroupDisbandsMsg";
 
 ipcMain.handle("sendMessage", async (event, arg) => {
-  if (!arg || typeof arg !== "object") {
-    return;
-  }
-  if (arg.messageType === MESSAGETYPE.ARTICLE) {
-    console.log('[main.sendMessage] article input', {
-      messageType: arg.messageType,
-      chartType: arg.chartType,
-      targetID: arg.targetID,
-      isReStart: arg.isReStart,
-      clientMessageId: arg?.messageBody?.clientMessageId,
-      messageContentType: typeof arg?.messageBody?.messageContent,
-    });
-  }
   switch (arg.messageType) {
     case MESSAGETYPE.TEXT:
       return sendTextMsg(arg);
@@ -68,9 +54,6 @@ ipcMain.handle("sendMessage", async (event, arg) => {
       break;
     case MESSAGETYPE.SYSTEM_FORWARD:
       return sendSystemForwardMsg(arg);
-      break;
-    case MESSAGETYPE.ARTICLE:
-      return sendArticleMsg(arg);
       break;
     case MESSAGETYPE.GROUPDISBANDS:
       return sendGroupDisbandsMsg(arg);

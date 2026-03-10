@@ -180,16 +180,6 @@ ipcRenderer.on("other-device-login", () => {
 });
 
 async function sendMessage(data) {
-    if (data?.messageType === 69) {
-        console.log('[ipcRendererEvents.sendMessage] input', {
-            messageType: data.messageType,
-            chartType: data.chartType,
-            targetID: data.targetID,
-            isReStart: data.isReStart,
-            clientMessageId: data?.messageBody?.clientMessageId,
-            messageContentType: typeof data?.messageBody?.messageContent,
-        });
-    }
     let sendData;
     switch (data.messageType) {
         case 15:
@@ -317,59 +307,14 @@ async function sendMessage(data) {
         case 30:
             sendData = data;
             break;
-        case 69:
-            sendData = data;
-            break;
         case 70:
             sendData = data;
             break;
         case 50:
             sendData = data;
             break;
-        default:
-            sendData = data;
-            break;
     }
-    if (data?.messageType === 69) {
-        console.log('[ipcRendererEvents.sendMessage] sendData', {
-            messageType: sendData?.messageType,
-            chartType: sendData?.chartType,
-            targetID: sendData?.targetID,
-            isReStart: sendData?.isReStart,
-            clientMessageId: sendData?.messageBody?.clientMessageId,
-            messageContentType: typeof sendData?.messageBody?.messageContent,
-        });
-    }
-    const payload = normalizeSendData(sendData);
-    try {
-        const res = await ipcRenderer.invoke("sendMessage", payload);
-        if (data?.messageType === 69) {
-            console.log('[ipcRendererEvents.sendMessage] invoke result', res);
-        }
-    } catch (error) {
-        console.error('[ipcRendererEvents.sendMessage] invoke error', error);
-    }
-}
-
-function normalizeSendData(sendData) {
-    if (!sendData || typeof sendData !== 'object') return sendData;
-    let normalized = sendData;
-    try {
-        normalized = JSON.parse(JSON.stringify(sendData));
-    } catch (e) {
-        normalized = { ...sendData };
-    }
-    if (normalized?.messageType === 69 && normalized?.messageBody?.thumbnailImagesPreview) {
-        const preview = normalized.messageBody.thumbnailImagesPreview;
-        if (!Array.isArray(preview)) {
-            try {
-                normalized.messageBody.thumbnailImagesPreview = JSON.parse(preview);
-            } catch (e) {
-                normalized.messageBody.thumbnailImagesPreview = [];
-            }
-        }
-    }
-    return normalized;
+    await ipcRenderer.invoke("sendMessage", sendData);
 }
 
 

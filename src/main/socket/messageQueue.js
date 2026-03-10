@@ -148,8 +148,6 @@ export default class MessageQueue {
                     ...message,
                     clientMessageId: callbackClientMessageId,
                     messageId: message.messageId || message?.messageBody?.messageId,
-                    sendState: message.sendState ?? message?.messageBody?.sendState,
-                    stateDescribe: message.stateDescribe ?? message?.messageBody?.stateDescribe,
                 };
 
                 if (messageStatusManager.hasMessage(callbackClientMessageId)) {

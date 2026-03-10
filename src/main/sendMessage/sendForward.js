@@ -20,7 +20,6 @@ import sendHeBingMessage from "./sendHeBingMessage.js";
 import { msgRiskInfoToEarlywarningKeyword } from "../sensitiveWordsManager";
 import { getCardMsg } from "./sendCardMsg";
 import { getSystemForwardMsg, insertSystemForwardMsg } from "./sendSystemForwardMsg.js";
-import { messageIdGenerator } from "../utils/index.js";
 
 // 逐条转发 单条转发
 async function sendForward(data) {
@@ -39,27 +38,23 @@ async function sendForwardOneByOne(data) {
     for (let y = 0; y < messageList.length; y++) {
       const value = messageList[y];
       for (let i = 0; i < value.length; i++) {
-        ensureForwardClientMessageId(value[i]);
         if (value[i].messageType === MESSAGETYPE.TEXT) {
           // 标记该消息为转发产生，便于渲染端在插入时避免滚动到底部
           value[i].isForwarding = true;
           await insertChart(value[i]);
           await updateChartSession(value[i]);
           value[i] = getTextMsg(value[i]);
-          normalizeForwardClientMessageId(value[i]);
         } else if (value[i].messageType === MESSAGETYPE.IMAGE) {
           const data = JSON.parse(JSON.stringify(value[i]));
           // data.messageBody.imageUrl = data.localUrl
           data.isForwarding = true;
           await insertImageChat(data);
           value[i] = getImageMsg(value[i]);
-          normalizeForwardClientMessageId(value[i], data);
         } else if (value[i].messageType === MESSAGETYPE.FILE) {
           // 插入的是远端的了
           value[i].isForwarding = true;
           await insertFileChat(value[i]);
           value[i] = fileMsgToSocketMsg(value[i], true);
-          normalizeForwardClientMessageId(value[i]);
         } else if (value[i].messageType === MESSAGETYPE.VIDEO) {
           value[i].isForwarding = true;
           await insertFileChat(value[i]);
@@ -69,13 +64,11 @@ async function sendForwardOneByOne(data) {
           await insertOutLinkChart(value[i]);
           await updateOutLinkSession(value[i]);
           value[i] = getOutLinkMsg(value[i]);
-          normalizeForwardClientMessageId(value[i]);
         } else if (value[i].messageType === MESSAGETYPE.ARTICLE) {
           value[i].isForwarding = true;
           await insertArticleChart(value[i]);
           await updateArticleSession(value[i]);
           value[i] = getArticleMsg(value[i]);
-          normalizeForwardClientMessageId(value[i]);
         } else if (value[i].messageType === MESSAGETYPE.CARD) {
           const visitingCard = JSON.parse(value[i].msgContent);
           const localData = { ...value[i] };
@@ -91,11 +84,9 @@ async function sendForwardOneByOne(data) {
           await updateChartSession(localData);
           console.log('value[i]', getCardMsg(value[i]))
           value[i] = getCardMsg(value[i]);
-          normalizeForwardClientMessageId(value[i], localData);
         } else if (value[i].messageType === MESSAGETYPE.SYSTEM_FORWARD) {
           await insertSystemForwardMsg(value[i]);
           value[i] = getSystemForwardMsg(value[i]);
-          normalizeForwardClientMessageId(value[i]);
         }
       }
     }
@@ -107,29 +98,6 @@ async function sendForwardOneByOne(data) {
     store.set('oneForwarding', false)
   } finally {
     store.set('oneForwarding', false)
-  }
-}
-
-function normalizeForwardClientMessageId(message, fallbackSource) {
-  if (!message) return;
-  const fallbackMsgId = fallbackSource?.messageBody?.clientMessageId || fallbackSource?.msgID || fallbackSource?.clientMessageId;
-  if (!message.messageBody) {
-    message.messageBody = {};
-  }
-  if (!message.messageBody.clientMessageId) {
-    message.messageBody.clientMessageId = message.msgID || message.clientMessageId || fallbackMsgId || messageIdGenerator();
-  }
-}
-
-function ensureForwardClientMessageId(rawMsg) {
-  if (!rawMsg) return;
-  if (!rawMsg.messageBody) {
-    rawMsg.messageBody = {};
-  }
-  if (!rawMsg.messageBody.clientMessageId) {
-    const newId = rawMsg.msgID || rawMsg.clientMessageId || messageIdGenerator();
-    rawMsg.messageBody.clientMessageId = newId;
-    rawMsg.msgID = newId;
   }
 }
 
