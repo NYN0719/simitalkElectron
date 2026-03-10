@@ -130,6 +130,7 @@
               style="width: 240px"
               :placeholder="getI18nPath('inputEmail')"
               ref="facebookInput"
+              @blur="handleFacebookBlur"
             />
           </div>
         </div>
@@ -145,6 +146,7 @@
               style="width: 240px"
               :placeholder="getI18nPath('inputEmail')"
               ref="twitterInput"
+              @blur="handleTwitterBlur"
             />
           </div>
         </div>
@@ -173,7 +175,7 @@
       </div>
       <span slot="footer" class="dialog-footer">
         <el-button @click="cancelAddFriend" :loading="loading">{{ getI18nPath('cancel') }}</el-button>
-        <el-button type="primary" @click="submit" :loading="loading"
+        <el-button type="primary" @click="submit" :loading="loading" :disabled="!facebookValid || !twitterValid"
           >{{ getI18nPath('confirm') }}</el-button
         >
       </span>
@@ -221,12 +223,128 @@ const userSignFocus = ref(false);
 const facebookFocus = ref(false);
 const twitterFocus = ref(false);
 
+// 校验状态跟踪
+const facebookValid = ref(true);
+const twitterValid = ref(true);
+
+// 通用闪烁函数
+const triggerShake = (inputRef) => {
+  if (inputRef.value) {
+    inputRef.value.$el.classList.add('shake-animation');
+    setTimeout(() => {
+      inputRef.value.$el.classList.remove('shake-animation');
+    }, 600);
+  }
+};
+
 const userNickInput = ref(null);
 const userSexInput = ref(null);
 const userSignInput = ref(null);
 const facebookInput = ref(null);
 const twitterInput = ref(null);
 const emailInput = ref(null);
+
+// Facebook 失去焦点处理函数
+const handleFacebookBlur = () => {
+  const value = userInfo.value.facebook;
+  
+  if (!value) {
+    facebookValid.value = true; // 空值认为是有效的
+    // facebookFocus.value = false; // 注释掉，让输入框保持显示
+    return;
+  }
+  
+  // 1. 不允许空格
+  if (/\s/.test(value)) {
+    ElMessage.error('Facebook账号不能包含空格');
+    facebookValid.value = false;
+    triggerShake(facebookInput); // 触发闪烁
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 2. 不允许URL（检查是否包含 http://, https://, www. 等）
+  if (/(https?:\/\/|www\.|\.com|\.net|\.org|\.edu)/i.test(value)) {
+    ElMessage.error('Facebook账号不能是URL格式');
+    facebookValid.value = false;
+    triggerShake(facebookInput); // 触发闪烁
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 3. 只允许数字和字母
+  if (!/^[a-zA-Z0-9]+$/.test(value)) {
+    ElMessage.error('Facebook账号只能包含字母和数字');
+    facebookValid.value = false;
+    triggerShake(facebookInput); // 触发闪烁
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 4. 长度限制
+  if (value.length < 3 || value.length > 50) {
+    ElMessage.error('Facebook账号长度应在3-50个字符之间');
+    facebookValid.value = false;
+    triggerShake(facebookInput); // 触发闪烁
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 校验通过
+  facebookValid.value = true;
+  // facebookFocus.value = false; // 注释掉，让输入框保持显示
+};
+
+// Twitter 失去焦点处理函数
+const handleTwitterBlur = () => {
+  const value = userInfo.value.twitter;
+  
+  if (!value) {
+    twitterValid.value = true; // 空值认为是有效的
+    // twitterFocus.value = false; // 注释掉，让输入框保持显示
+    return;
+  }
+  
+  // 1. 不允许空格
+  if (/\s/.test(value)) {
+    ElMessage.error('Twitter账号不能包含空格');
+    twitterValid.value = false;
+    triggerShake(twitterInput); // 触发闪烁
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 2. 不允许 @
+  if (value.includes('@')) {
+    ElMessage.error('Twitter账号不能包含@符号');
+    twitterValid.value = false;
+    triggerShake(twitterInput); // 触发闪烁
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 3. 只允许字母、数字、下划线
+  if (!/^[a-zA-Z0-9_]+$/.test(value)) {
+    ElMessage.error('Twitter账号只能包含字母、数字和下划线');
+    twitterValid.value = false;
+    triggerShake(twitterInput); // 触发闪烁
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 4. 长度限制
+  if (value.length < 1 || value.length > 50) {
+    ElMessage.error('Twitter账号长度应在1-50个字符之间');
+    twitterValid.value = false;
+    triggerShake(twitterInput); // 触发闪烁
+    // 不清空内容，保持编辑状态让用户修改
+    return;
+  }
+  
+  // 校验通过
+  twitterValid.value = true;
+  // twitterFocus.value = false; // 注释掉，让输入框保持显示
+};
 
 const goBlank = () => {
   ElMessageBox.confirm(
@@ -335,6 +453,7 @@ const lostBulr = async (num) => {
       userSignFocus.value = false;
       break;
     case "5":
+      // Facebook 校验已在 @blur 事件中处理
       facebookFocus.value = false;
       break;
     case "6":
@@ -384,6 +503,21 @@ const submit = async () => {
       return
     }
   }
+  
+  // 检查 Facebook 校验状态
+  if (!facebookValid.value) {
+    ElMessage.error('请先修正 Facebook 账号格式错误');
+    facebookFocus.value = true; // 重新进入编辑状态
+    return;
+  }
+  
+  // 检查 Twitter 校验状态
+  if (!twitterValid.value) {
+    ElMessage.error('请先修正 Twitter 账号格式错误');
+    twitterFocus.value = true; // 重新进入编辑状态
+    return;
+  }
+  
   loading.value = true;
   const data = {
     userHeadUrl: imgList.value[0]?.url,
@@ -523,6 +657,17 @@ onMounted(async() => {
     color: #181818;
     cursor: pointer;
   }
+}
+
+// 输入框闪烁动画
+.shake-animation {
+  animation: shake 0.6s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-3px); }
+  20%, 40%, 60%, 80% { transform: translateX(3px); }
 }
 </style>
 <style>

@@ -157,23 +157,12 @@ ipcMain.handle('navigate-to-chat', async (event, data) => {
 });
 
 /**
- * 打开协议弹窗（添加好友/加入群聊）
- * H5传递的参数应该是加密后的ID
+ * 打开编辑个人资料弹窗
  */
-ipcMain.handle('open-protocol-modal', async (event, encryptedData) => {
+ipcMain.handle('open-edit-profile', async (event) => {
   try {
-    const { chatId, groupChatId, groupId, friendId, userId } = encryptedData || {};
-
-    // 至少需要一个加密的ID
-    if (friendId) {
-      return {
-        success: false,
-        error: '缺少加密的用户ID或群组ID'
-      };
-    }
-
     // 获取主窗口
-    const mainWindow = myWindow
+    const mainWindow = myWindow;
 
     if (!mainWindow) {
       return {
@@ -188,14 +177,14 @@ ipcMain.handle('open-protocol-modal', async (event, encryptedData) => {
     }
     mainWindow.focus();
 
-    // 直接传递加密的数据给 protocolModal.vue
-    // protocolModal.vue 会自动解密这些参数
-    mainWindow.webContents.send('protocol-show-modal', encryptedData);
+    // 发送事件到主窗口，打开编辑个人资料弹窗
+    mainWindow.webContents.send('open-edit-profile-modal');
 
     return {
       success: true
     };
   } catch (error) {
+    console.error('打开编辑个人资料弹窗失败:', error);
     return {
       success: false,
       error: error.message
@@ -297,6 +286,33 @@ ipcMain.handle('get-web-link-info', async (event, data) => {
     return {
       success: false,
       error: '抓取失败'
+    };
+  }
+});
+
+/**
+ * 打开协议弹窗（添加好友/加入群聊）
+ * H5 传递加密后的参数，格式如：
+ * { chatId: "加密后的用户ID" } 或 { groupChatId: "加密后的群组ID" }
+ */
+ipcMain.handle('open-protocol-modal', async (event, encryptedData) => {
+  try {
+    if (!encryptedData || typeof encryptedData !== 'object') {
+      throw new Error('参数格式错误');
+    }
+
+    // 向主窗口发送事件来打开协议弹窗
+    if (myWindow && !myWindow.isDestroyed()) {
+      myWindow.webContents.send('open-protocol-modal', encryptedData);
+      return { success: true };
+    } else {
+      throw new Error('主窗口不存在或已销毁');
+    }
+  } catch (error) {
+    console.error('🎯 [main] 处理失败:', error);
+    return {
+      success: false,
+      error: error.message
     };
   }
 });

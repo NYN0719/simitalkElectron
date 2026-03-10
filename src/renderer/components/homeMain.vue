@@ -169,6 +169,7 @@ const prefetchPinnedUserNames = (list) => {
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
 const groupNameInputRef = ref(null);
+const protocolModalRef = ref(null);
 
 watch(
   () => chatStore.pinnedMessages,
@@ -1675,6 +1676,38 @@ onMounted(async () => {
     }
   });
 
+  // 监听从 H5 传递的协议弹窗事件
+  ipcRenderer.on("open-protocol-modal", async (event, encryptedData) => {
+    try {
+      if (!encryptedData || typeof encryptedData !== 'object') {
+        throw new Error('参数格式错误');
+      }
+
+      // 处理用户聊天
+      if (encryptedData.chatId) {
+        const chatId = String(encryptedData.chatId);
+
+        // 调用协议弹窗组件的处理函数，直接传递原始数据
+        await protocolModalRef.value?.handleProtocolShowModal(null, encryptedData);
+      }
+      // 处理群聊
+      else if (encryptedData.groupChatId) {
+        const groupChatId = String(encryptedData.groupChatId);
+
+        // 调用协议弹窗组件的处理函数，直接传递原始数据
+        await protocolModalRef.value?.handleProtocolShowModal(null, encryptedData);
+      } else {
+        throw new Error('缺少必要的参数：chatId 或 groupChatId');
+      }
+    } catch (error) {
+      console.error('🎯 [homeMain] 处理协议弹窗失败:', error);
+      createMessage({
+        message: '打开协议弹窗失败',
+        type: 'error'
+      });
+    }
+  });
+
   // 获取系统信息
   try {
     const systemInfo = await ipcRenderer.invoke("get-system-info");
@@ -2848,6 +2881,7 @@ const groupFilesClick = () => {
     
     <!-- 协议参数遮罩层（组件内部管理状态和逻辑） -->
     <protocolModal
+      ref="protocolModalRef"
       @open="handleProtocolOpen"
       @close="handleProtocolClose"
     />

@@ -200,26 +200,27 @@ const FRIEND_REQUEST_SOURCE_MAP = {
 };
 
 const initFriendList = async () => {
-  // 并行加载所有数据
+  // 先并行读取本地数据（不要被弱网接口阻塞）
   const [fiendListObj, groupListObj, selectedfriendObj] = await Promise.all([
     window.api.getFriendListOriginal(),
     window.api.getGroupListOriginal(),
     getState("selectedfriend"),
   ]);
-  
-  // 加载好友请求列表
-  await getFriendReqList();
-  
-  // 所有数据加载完成后，一次性更新
+
+  // 本地列表先渲染，保证切页不出现“空白通讯录”
   friendList.value = fiendListObj || [];
   groupList.value = groupListObj || [];
-  
+
   if (selectedfriendObj && (selectedfriendObj.userId || selectedfriendObj.id)) {
     selectedfriend.value = selectedfriendObj;
     if (selectedfriendObj.userId) {
-      getCommunityImg(selectedfriendObj.userId);
+      // 异步更新头像/最近社区，不阻塞通讯录渲染
+      void getCommunityImg(selectedfriendObj.userId);
     }
   }
+
+  // 好友请求列表走异步刷新：网络差时不影响通讯录展示
+  void getFriendReqList();
 };
 
 const selectFriend = async (item) => {
@@ -395,6 +396,11 @@ const filteredData = computed(() => {
     })
     .filter((group) => group.data.length > 0); // 过滤掉空的数据组
 });
+
+const contactTotalCount = computed(() => {
+  const groups = Array.isArray(filteredData.value) ? filteredData.value : [];
+  return groups.reduce((sum, group) => sum + (group?.data?.length || 0), 0);
+});
 const groupListData = computed(() => {
   if (searchText.value === "") {
     return groupList.value;
@@ -429,11 +435,11 @@ const getFriendReqList = async () => {
       // 一次性赋值，避免中间状态
       newFriendsList.value = data;
     } else {
-      newFriendsList.value = []; // 失败时设置为空数组
+      // 失败时保留旧数据，避免弱网/离线导致列表闪空
     }
   } catch (error) {
     console.error('获取好友请求列表失败:', error);
-    newFriendsList.value = []; // 失败时设置为空数组
+    // 失败时保留旧数据，避免弱网/离线导致列表闪空
   }
 };
 
@@ -1228,9 +1234,7 @@ onActivated(() => {
               <el-icon v-else color="#BABABA" size="18"><ArrowRight /></el-icon>
             </span>
             {{ getI18nPath("contacts") }}
-            <span class="grouplength">{{
-              filteredData.reduce((sum, group) => sum + group.data.length, 0)
-            }}</span>
+            <span class="grouplength">{{ contactTotalCount }}</span>
           </p>
           <div v-show="groupCollapse.friend">
             <!-- 通讯录管理 -->

@@ -14,12 +14,22 @@
     :data-session-id="item.thirdID"
     draggable="true"
   >
-    <div class="img-head">
+    <!-- <div class="img-head">
       <el-badge :color="(item.isCallShow && !item.isCallAll) || item.isSpecial ? '#3385ff' : '#ff0000'" is-dot :hidden="!item.disturbSetting || !item.unreadNum || item.unreadNum==0">
         <SessionAvatar :sessionItem="item" />
       </el-badge>
       <i
         :class="`session-list-info-unread ${(item.isCallShow && !item.isCallAll) || item.isSpecial ? 'special' : ''}`"
+        v-if="item.unreadNum && item.unreadNum !== 0 && item.disturbSetting != 1"
+        >{{ item.unreadNum > 99 ? "···" : item.unreadNum }}</i
+      >
+    </div> -->
+    <div class="img-head">
+      <el-badge is-dot :hidden="!item.disturbSetting || !item.unreadNum || item.unreadNum==0">
+        <SessionAvatar :sessionItem="item" />
+      </el-badge>
+      <i
+        class="session-list-info-unread"
         v-if="item.unreadNum && item.unreadNum !== 0 && item.disturbSetting != 1"
         >{{ item.unreadNum > 99 ? "···" : item.unreadNum }}</i
       >
