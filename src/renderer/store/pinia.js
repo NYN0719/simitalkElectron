@@ -201,12 +201,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
         setNowSession(ele);
       }
       // 最后点击时间大于sessionTime
-      // 注意：unreadNum 以主进程/数据库为准；userLastReadTime 只做“兜底”
-      // 避免因为本机时间偏差导致把真实未读覆盖为 0（托盘会显示未读，但应用内看不到）
-      const unreadNum = Number(ele.unreadNum || 0);
-      const lastReadTime = Number(sessionListMap?.[ele.thirdID]?.userLastReadTime || 0);
-      const sessionTime = Number(ele.sessionTime || 0);
-      if (unreadNum <= 0 && lastReadTime > 0 && lastReadTime >= sessionTime && ele.thirdType != 2) {
+      if (
+        sessionListMap[ele.thirdID] &&
+        sessionListMap[ele.thirdID].userLastReadTime >= ele.sessionTime &&
+        ele.thirdType != 2
+      ) {
         ele.unreadNum = 0;
       }
 
