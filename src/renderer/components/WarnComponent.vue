@@ -196,6 +196,40 @@ const reStart = async () => {
       sendMessage(data);
       break;
     }
+    case MESSAGE_TYPE.ARTICLE: {
+      const thumbnailImagesPreview = (() => {
+        const raw = props.chatItem.thumbnailImagesPreview;
+        if (!raw) return undefined;
+        if (Array.isArray(raw)) return raw;
+        try {
+          return JSON.parse(raw);
+        } catch (e) {
+          return undefined;
+        }
+      })();
+      console.log('[Article Retry] payload', {
+        clientMessageId: props.chatItem.clientMsgID,
+        messageContent: props.chatItem.msgContent,
+        thumbnailImagesPreview,
+        targetID: chatStore.nowSession.thirdID,
+        chartType: chatStore.nowSession.thirdType,
+      });
+      props.chatItem.msgState = 1;
+      const data = {
+        messageType: MESSAGE_TYPE.ARTICLE,
+        targetID: chatStore.nowSession.thirdID,
+        chartType: chatStore.nowSession.thirdType,
+        isReStart: true,
+        messageBody: {
+          clientMessageId: props.chatItem.clientMsgID,
+          messageContent: props.chatItem.msgContent,
+          thumbnailImagesPreview,
+        },
+      };
+      console.log('[Article Retry] sendMessage', data);
+      sendMessage(data);
+      break;
+    }
     case MESSAGE_TYPE.VIDEO: {
       // 处理视频消息重试
       if(props.chatItem.msgState === 3){

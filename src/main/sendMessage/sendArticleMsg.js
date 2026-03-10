@@ -6,20 +6,31 @@ import ChatManager from "../SQLite/chatManager.ts";
 import SessionManager from "../SQLite/sessionManager.ts";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
-import { pushDataChat } from "../ipcMain/ipcMainChat.js";
+import { pushDataChat, updateDataChat } from "../ipcMain/ipcMainChat.js";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
 import SensitiveWordsManager from "../sensitiveWordsManager";
+import { sendMsg } from "../socket/index.js";
 
 // 获取文章消息的 socket 格式
 export function getArticleMsg(data) {
+  const userInfo = store.get(`state.userInfo`);
+  const userBody = data.userBody || {
+    userId: userInfo.id,
+    userCode: userInfo.userCode,
+    userHeadUrl: userInfo.userHeadUrl,
+    userSex: userInfo.userSex,
+    userNick: userInfo.userNick,
+    userSign: userInfo.userSign,
+    userPk: userInfo.userPk,
+  };
   const socketMsg = {
     objectType: "1",
     messageType: data.messageType,
     chartType: data.chartType,
-    sendUserId: data.sendUserId,
+    sendUserId: data.sendUserId || userInfo.id,
     clientTableId: data.targetID,
-    msgTime: data.msgTime,
-    userBody: data.userBody,
+    msgTime: data.msgTime || Date.now(),
+    userBody: userBody,
     messageBody: {
       clientMessageId: data.messageBody.clientMessageId,
       messageContent: data.messageBody.messageContent,
@@ -40,6 +51,66 @@ export function getArticleMsg(data) {
   }
 
   return socketMsg;
+}
+
+// 发送文章消息（支持重发）
+export async function sendArticleMsg(data) {
+  console.log('[sendArticleMsg] input', data);
+  const userInfo = store.get(`state.userInfo`);
+  const clientMessageId =
+    data?.messageBody?.clientMessageId || data?.msgID || data?.clientMsgID || data?.clientMessageId;
+  let messageContent = data?.messageBody?.messageContent || data?.msgContent;
+  if (messageContent && typeof messageContent !== "string") {
+    try {
+      messageContent = JSON.stringify(messageContent);
+    } catch (e) {
+      messageContent = String(messageContent);
+    }
+  }
+  const thumbnailImagesPreview = data?.messageBody?.thumbnailImagesPreview || data?.thumbnailImagesPreview;
+  const timestamp = Date.now();
+
+  if (data?.isReStart && clientMessageId) {
+    await ChatManager.updateChatData(clientMessageId, data.targetID, {
+      msgState: 1,
+      msgTime: timestamp,
+      msgContent: messageContent,
+      thumbnailImagesPreview: thumbnailImagesPreview
+        ? JSON.stringify(thumbnailImagesPreview)
+        : JSON.stringify([]),
+    });
+    updateDataChat({
+      thirdID: data.targetID,
+      clientMsgID: clientMessageId,
+      msgState: 1,
+      msgTime: timestamp,
+      msgContent: messageContent,
+      thumbnailImagesPreview: thumbnailImagesPreview,
+    });
+  }
+
+  const socketMsg = getArticleMsg({
+    ...data,
+    sendUserId: data.sendUserId || userInfo.id,
+    userBody: data.userBody || {
+      userId: userInfo.id,
+      userCode: userInfo.userCode,
+      userHeadUrl: userInfo.userHeadUrl,
+      userSex: userInfo.userSex,
+      userNick: userInfo.userNick,
+      userSign: userInfo.userSign,
+      userPk: userInfo.userPk,
+    },
+    msgTime: data.msgTime || timestamp,
+    messageBody: {
+      clientMessageId,
+      messageContent,
+      thumbnailImagesPreview,
+    },
+  });
+
+  console.log('[sendArticleMsg] socketMsg', socketMsg);
+  sendMsg(socketMsg);
 }
 
 // 插入文章消息到数据库（单聊）
