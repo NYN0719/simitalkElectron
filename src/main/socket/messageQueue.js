@@ -139,25 +139,33 @@ export default class MessageQueue {
                 // console.log('代表发送消息回执 :', message)
 
                 // 3代表发送消息回执
-                if (!message.clientMessageId) {
+                // 兼容：部分回执 clientMessageId/messageId 在 messageBody 内
+                const callbackClientMessageId = message.clientMessageId || message?.messageBody?.clientMessageId;
+                if (!callbackClientMessageId) {
                     return;
                 }
-                if (messageStatusManager.hasMessage(message.clientMessageId)) {
+                const normalizedCallback = {
+                    ...message,
+                    clientMessageId: callbackClientMessageId,
+                    messageId: message.messageId || message?.messageBody?.messageId,
+                };
+
+                if (messageStatusManager.hasMessage(callbackClientMessageId)) {
                     // 取出登记时的原始发送数据，补全上下文（chartType、friendUserId/groupId等）
-                    const original = messageStatusManager.messages.get(message.clientMessageId);
-                    messageStatusManager.deleteMessage(message.clientMessageId);
+                    const original = messageStatusManager.messages.get(callbackClientMessageId);
+                    messageStatusManager.deleteMessage(callbackClientMessageId);
                     const merged = {
-                        ...message,
-                        chartType: message.chartType ?? original?.chartType,
-                        friendUserId: message.friendUserId ?? original?.friendUserId,
-                        groupId: message.groupId ?? original?.groupId,
-                        clientTableId: message.clientTableId ?? original?.clientTableId,
+                        ...normalizedCallback,
+                        chartType: normalizedCallback.chartType ?? original?.chartType,
+                        friendUserId: normalizedCallback.friendUserId ?? original?.friendUserId,
+                        groupId: normalizedCallback.groupId ?? original?.groupId,
+                        clientTableId: normalizedCallback.clientTableId ?? original?.clientTableId,
                     };
                     // 351 删除 358 拉黑
-                    if (message.sendState === '351' || message.sendState === '358') {
+                    if (normalizedCallback.sendState === '351' || normalizedCallback.sendState === '358') {
                         let sessionID = Number(merged.chartType) === 0 ? merged.friendUserId : merged.groupId;
 
-                        if (message.sendState === '358') {
+                        if (normalizedCallback.sendState === '358') {
                             const messageText = getI18nMainPath('socket.messageQueue.banBlack')
                             notifyRenderer('global-message', messageText)
                         }
@@ -173,7 +181,7 @@ export default class MessageQueue {
                             msgState: 3,
                         });
                         //滞后插入本地消息
-                        if (message.sendState === '351') {
+                        if (normalizedCallback.sendState === '351') {
                             const listMap = await userStore.getState('sessionListMap') ?? {}
                             if (listMap[sessionID]) {
                                 listMap[sessionID].isFriend = 0
@@ -190,9 +198,9 @@ export default class MessageQueue {
                     }
 
                 } else {
-                    console.log("消息回执未登记，直接应用成功状态:", message);
+                    console.log("消息回执未登记，直接应用成功状态:", normalizedCallback);
                     // 防御性处理：即使未登记，也根据回执直接更新为成功
-                    await changeMsgState(message)
+                    await changeMsgState(normalizedCallback)
                 }
                 break
             case OBJECTTYPE.UNREADMSG:
