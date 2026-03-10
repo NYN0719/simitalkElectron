@@ -122,6 +122,31 @@ const sendToCurrentSession = async (msgList) => {
 
 const sendForwardOneByOne = async (propsData) => {
   const messageManager = new MessageManager();
+
+  const userInfo = await getMainPiniaData(`state.userInfo`).catch(() => ({}));
+  const buildOriginAuthor = (src) => {
+    if (!src) return null;
+    const isSelf = src.msgBelong === 0 || src.isSelf === true;
+    if (isSelf) {
+      if (!userInfo?.id) return null;
+      return {
+        avatar: userInfo.userHeadUrl,
+        name: userInfo.userNick || userInfo.userName || "",
+        userId: userInfo.id,
+      };
+    }
+    const userId = src.userId ?? src.senderID ?? src.senderId ?? src.sendUserId;
+    const avatar = src.userHeadUrl ?? src.avatar ?? "";
+    const name =
+      src.markName ||
+      src.userGroupNick ||
+      src.userNick ||
+      src.userName ||
+      src.nickName ||
+      "";
+    if (!userId && !name && !avatar) return null;
+    return { avatar, name, userId };
+  };
   
   //获取转发消息
   const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
@@ -139,6 +164,8 @@ const sendForwardOneByOne = async (propsData) => {
   });
   for (let i = 0; i < messageList.length; i++) {
     const { msgContent, msgType, localUrl, thumbnailImagesPreview } = messageList[i];
+    const originAuthor = buildOriginAuthor(messageList[i]);
+    const originAuthorJson = originAuthor ? JSON.stringify(originAuthor) : null;
     
     // 获取转发消息的类型和内容
     sendForwardMessage.messageList.push([]);
@@ -168,6 +195,9 @@ const sendForwardOneByOne = async (propsData) => {
       }
       
       const message = messageManager.getMessage(data);
+      if (originAuthorJson && message?.messageBody?.messageOriginAuthor == null) {
+        message.messageBody.messageOriginAuthor = originAuthorJson;
+      }
       sendForwardMessage.messageList[i].push(message);
     });
   }

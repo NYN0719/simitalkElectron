@@ -56,6 +56,7 @@ async function insertPersonArticleChart(data) {
     msgState: 1,
     msgTime: timestamp,
     msgContent: data.messageBody.messageContent,
+    messageOriginAuthor: data?.messageBody?.messageOriginAuthor || null,
     thumbnailImagesPreview: data.messageBody.thumbnailImagesPreview 
       ? JSON.stringify(data.messageBody.thumbnailImagesPreview) 
       : JSON.stringify([]),
@@ -86,6 +87,7 @@ async function insertGroupArticleChart(data) {
     msgState: 1,
     msgTime: timestamp,
     msgContent: data.messageBody.messageContent,
+    messageOriginAuthor: data?.messageBody?.messageOriginAuthor || null,
     thumbnailImagesPreview: data.messageBody.thumbnailImagesPreview 
       ? JSON.stringify(data.messageBody.thumbnailImagesPreview) 
       : JSON.stringify([]),

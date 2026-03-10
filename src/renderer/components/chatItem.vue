@@ -232,6 +232,40 @@ const contentTextStyle = computed(() => {
   };
 });
 
+const originAuthor = computed(() => {
+  const raw =
+    props.chatItem?.messageOriginAuthor ??
+    props.chatItem?.messageBody?.messageOriginAuthor ??
+    null;
+  if (!raw) return null;
+  if (typeof raw === "object") return raw;
+  if (typeof raw !== "string") return { name: String(raw) };
+
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : { name: raw };
+  } catch (e) {
+    return { name: raw };
+  }
+});
+
+const originAuthorDisplayName = computed(() => {
+  const oa = originAuthor.value;
+  if (!oa) return "";
+  return (
+    oa.name ||
+    oa.userNick ||
+    oa.nickName ||
+    oa.userName ||
+    oa.markName ||
+    (oa.userId != null ? String(oa.userId) : "")
+  );
+});
+
+const isShowOriginAuthor = computed(() => {
+  return !!originAuthor.value && !!originAuthorDisplayName.value;
+});
+
 const isShowMultiSelectCheckbox = computed(() => {
   return isMsgCanSelect(props.chatItem);
 });
@@ -597,6 +631,16 @@ const addFriend = () => {
                 :style="contentTextStyle"
                 @contextmenu.prevent="showMenu($event, chatItem)"
               >
+                <div v-if="isShowOriginAuthor" class="forward-origin">
+                  <span class="forward-origin-label">转自:</span>
+                  <div class="forward-origin-avatar">
+                    <AvatarImage
+                      :src="originAuthor.avatar"
+                      :name="`origin-${originAuthor.userId || originAuthorDisplayName}`"
+                    />
+                  </div>
+                  <span class="forward-origin-name">{{ originAuthorDisplayName }}</span>
+                </div>
                 <!-- 消息类型组件 -->
                 <ChatItemText
                   v-if="chatItem.msgType === MESSAGE_TYPE.TEXT"
@@ -857,6 +901,37 @@ const addFriend = () => {
         display: inline-block;
         max-width: 100%;
         min-height: 20px;
+
+        .forward-origin {
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 6px;
+          font-size: calc(var(--global-font-size) * 0.75);
+          line-height: 1.2;
+          color: #000 !important;
+          // margin-bottom: 6px;
+          padding: 3px;
+          user-select: text;
+
+          .forward-origin-label {
+            flex-shrink: 0;
+          }
+          .forward-origin-avatar {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+          }
+          .forward-origin-name {
+            min-width: 0;
+            max-width: 260px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
       }
     }
   }
@@ -871,6 +946,10 @@ const addFriend = () => {
       align-items: flex-end;
       .content-box {
         background-color: #3d8af5;
+
+        .forward-origin {
+          color: rgba(255, 255, 255, 0.85);
+        }
 
         .content-file {
           width: calc(100% + 28px);

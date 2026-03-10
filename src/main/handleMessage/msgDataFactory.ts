@@ -80,6 +80,20 @@ const genMsgData = async (msgItem: any) => {
       console.error('获取好友信息失败:', error);
     }
   }
+
+  let messageOriginAuthor: string | null = null;
+  const rawOriginAuthor = msgItem?.messageBody?.messageOriginAuthor;
+  if (rawOriginAuthor != null) {
+    if (typeof rawOriginAuthor === "string") {
+      messageOriginAuthor = rawOriginAuthor;
+    } else {
+      try {
+        messageOriginAuthor = JSON.stringify(rawOriginAuthor);
+      } catch (e) {
+        messageOriginAuthor = null;
+      }
+    }
+  }
   
   const msgData = {
     sessionID: sessionID,
@@ -92,6 +106,7 @@ const genMsgData = async (msgItem: any) => {
     msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
     msgTime: msgItem.msgTime || msgItem.messageBody?.msgTime,
     msgContent: msgItem.messageBody?.messageContent || '',
+    messageOriginAuthor,
     callIdList: msgItem.messageBody?.callIdList
       ? JSON.stringify(msgItem.messageBody.callIdList)
       : null,
