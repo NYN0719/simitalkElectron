@@ -293,12 +293,16 @@ const handleClickOutside = (event) => {
 onMounted(() => {
   document.addEventListener("click", handleClickOutside);
   
-  // 监听来自设置窗口的退出登录请求
   ipcRenderer.on('execute-logout', () => {
     logoutFunction();
     chatStore.setLastSelectedThirdID(0);
     setState({}, "selectedfriend");
     setState(false, "sessionListFoldStatus");
+  });
+  
+  // 监听打开编辑个人资料弹窗的请求
+  ipcRenderer.on('open-edit-profile-modal', () => {
+    editProfileShow.value = true;
   });
 });
 const getIconUrl = (activeIcon, inactiveIcon, index) => {

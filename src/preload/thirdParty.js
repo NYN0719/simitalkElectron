@@ -94,6 +94,10 @@ const thirdPartyAPI = {
   updateFriendStatus: (userId, data) => {
     // 通知主进程 更新好友状态
     ipcRenderer.send("updateFriendStatus", userId, data);
+  },
+  // 打开编辑个人资料弹窗
+  openEditProfile: () => {
+    return ipcRenderer.invoke('open-edit-profile')
   }
 }
 

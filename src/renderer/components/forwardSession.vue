@@ -1125,8 +1125,6 @@ const initFriendList = async () => {
 initFriendList();
 
 
-initFriendList();
-
 const emit = defineEmits(["update:forwardSessionShow", "submitForwardComplete"]);
 
 // 计算属性：判断是否应该显示预览按钮
