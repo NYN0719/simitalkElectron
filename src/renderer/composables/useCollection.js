@@ -1037,9 +1037,10 @@ export async function collectMultipleMessages(chatItems, nowSession) {
     iconType = 2
   }
   let sendUserId = nowSession.thirdID
+  // 系统转发消息，发送人id固定为100，服务端根据这个id区分是否展示官方转发标签,和移动端保持一致
   if(isSystemForward){
     const firstMsg = messageList[0]
-    sendUserId = firstMsg.senderID
+    sendUserId = 100
   }
   const collectData = {
     sendUserId: sendUserId,
