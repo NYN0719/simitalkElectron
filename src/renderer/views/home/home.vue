@@ -28,9 +28,17 @@ import {
 } from "@/common/utils/ipcRendererEvents.js";
 // 通知抽屉
 const showNoticeDrawer = ref(false);
-const hasUnreadNotice = ref(false); // 是否有未读订阅通知
-const openNoticeDrawer = () => {
+const hasUnreadNotice = ref(0); // 未读订阅通知数量
+const openNoticeDrawer = async () => {
   showNoticeDrawer.value = !showNoticeDrawer.value;
+  if (showNoticeDrawer.value) {
+    // 打开抽屉时清除顶部通知图标的未读数
+    hasUnreadNotice.value = 0;
+    // 调用全部已读接口（readType:5 表示所有订阅通知）
+    await useAsyncData('notifyAllRead', {
+      readType: 5
+    });
+  }
 };
 const closeNoticeDrawer = () => {
   showNoticeDrawer.value = false;
@@ -38,10 +46,13 @@ const closeNoticeDrawer = () => {
 
 // 查询未读通知，第一次需要查询，防止切换账号后未读状态不正确
 const queryUnread = async () => {
-  const res = await useAsyncData("queryUnread")
+  const res = await useAsyncData("unreadCount",{
+    readType:5
+  })
+  console.log(res,'weidu');
   if (res.resultCode === "200") {
-    const count = res.content.count
-    hasUnreadNotice.value = count > 0
+    const count = res.content.unreadCount
+    hasUnreadNotice.value = count
   }
 };
 
@@ -164,11 +175,11 @@ onMounted(() => {
   ipcRenderer.on('subscription-notice', (event, message) => {
     console.log('收到订阅通知:', message);
     if (message.messageType === 1) {
-      // 有新的未读订阅消息
-      hasUnreadNotice.value = true;
+      // 有新的未读订阅消息，重新查询未读数
+      queryUnread();
     } else if (message.messageType === 2) {
       // 消息都已读
-      hasUnreadNotice.value = false;
+      hasUnreadNotice.value = 0;
     }
   });
 

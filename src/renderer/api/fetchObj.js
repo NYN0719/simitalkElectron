@@ -748,7 +748,7 @@ export default {
   // 通知全部已读/notice/allRead
   notifyAllRead: {
     method: 'post',
-    glbUrl: '/notice/allRead'
+    glbUrl: '/v1/userRead/clearRedDot'
   },
   //  取好友禁言时间/v1/user/friendBanTime
   friendBanTime:{
@@ -892,5 +892,15 @@ export default {
   moveFile:{
     method: 'post',
     glbUrl: '/space/moveFile'
-  }
+  },
+  // 查询通知未读消息数
+   unreadCount:{
+      method: 'post',
+      glbUrl: '/v1/userRead/unreadCount' // 国际用这个接口
+    },
+    // 老板本清除红点通知
+  oldNotifyAllRead: {
+    method: 'post',
+    glbUrl: '/notice/allRead'
+  },
 };

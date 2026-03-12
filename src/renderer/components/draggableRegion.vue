@@ -27,8 +27,8 @@ const { ipcRenderer } = window.electron;
 
 const props = defineProps({
   hasUnreadNotice: {
-    type: Boolean,
-    default: false
+    type: Number,
+    default: 0
   }
 });
 
@@ -146,8 +146,12 @@ const friendReqNum = computed(() => {
 });
 
 // 打开通知抽屉
-const openNoticeDrawer = () => {
+const openNoticeDrawer = async () => {
   emit('open-notice-drawer');
+  // 调用全部已读接口
+  await useAsyncData('notifyAllRead', {
+    readType: 5
+  });
 };
 
 // 获取用户个人信息
@@ -379,7 +383,7 @@ onBeforeUnmount(() => {
           src="../assets/images/notice.png"
           alt="通知"
         />
-        <span class="notice-dot" v-if="hasUnreadNotice"></span>
+        <span class="notice-badge" v-if="hasUnreadNotice > 0">{{ hasUnreadNotice <= 99 ? hasUnreadNotice : '99+' }}</span>
       </div>
     </div>
     <!-- 社区管理 -->
@@ -557,14 +561,24 @@ onBeforeUnmount(() => {
       height: 32px;
       object-fit: contain;
     }
-    .notice-dot {
+    .notice-badge {
       position: absolute;
       top: 2px;
       right: 2px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background-color: #ff0000;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 8px;
+      background-color: #ff4d4f;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 16px;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
     }
   }
   .community-management {
