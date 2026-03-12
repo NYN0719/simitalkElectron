@@ -105,6 +105,7 @@ import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem, VoiceItem, SystemFo
 import { formatDay } from '@/common/utils/time'
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath: getCollectI18nPath } = useI18nPath('message.renderer.components.collect.index');
 
 const props = defineProps({
   searchKeyword: {
@@ -175,7 +176,8 @@ const fileTypeMap = {
   '12': { key: 'video', label: getI18nPath('video'), filter: (item) => item.fileType === '12' },
   '7': { key: 'file', label: getI18nPath('file'), filter: (item) => item.fileType === '7' },
   '8': { key: 'link', label: getI18nPath('link'), filter: (item) => item.fileType === '8' },
-  'message': { key: 'message', label: getI18nPath('message'), filter: (item) => item.fileType === '9' || item.fileType === '10' }
+  'message': { key: 'message', label: getI18nPath('message'), filter: (item) => item.fileType === '9' || item.fileType === '10' },
+  '14': { key: 'systemForward', label: getCollectI18nPath('systemForward'), filter: (item) => item.fileType === '14' }
 }
 
 // 计算可用的筛选器
@@ -200,6 +202,7 @@ const availableFilters = computed(() => {
     if (item.fileType === '7') return 'file';
     if (item.fileType === '8') return 'link';
     if (item.fileType === '9' || item.fileType === '10') return 'message';
+    if (item.fileType === '14') return 'systemForward';
     return null;
   }).filter(Boolean));
 
@@ -408,6 +411,7 @@ defineExpose({
   border-bottom: 1px solid #D5D5D5;
   max-width: calc(100vw - 305px);
   box-sizing: border-box;
+  app-region: drag;
   h3 {
     margin: 0;
     font-size: 20px;

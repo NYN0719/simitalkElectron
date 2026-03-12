@@ -5,7 +5,7 @@
       <div class="sender-name">
         <template v-if="isSystemForward">
           <img :src="systemNoticeConfig.iconUrl" class="brand-icon" v-if="systemNoticeConfig.iconUrl" />
-          <span>{{ systemNoticeConfig.name || 'SimiTalk' }}</span>
+          <span>{{ systemNoticeConfig.info || 'SimiTalk' }}</span>
         </template>
         <template v-else>
           {{ item.sendUserName || getI18nPath('unknownUser') }}

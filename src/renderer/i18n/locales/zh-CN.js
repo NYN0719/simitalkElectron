@@ -176,7 +176,7 @@ export default {
             audio: "[视频]",
             article: "[文章]",
             voiceCall: "[语音通话]",
-            systemNotice: "[官方内容介绍]",
+            systemNotice: "[官方SimiTalk账号]",
             noSupportMsgType: "暂不支持该消息类型",
           },
           voiceNode: {
@@ -250,7 +250,7 @@ export default {
             groupChat: "群聊",
             and: "与",
             outLink: "[外部转发]",
-            systemNotice: "[官方内容介绍]",
+            systemNotice: "[官方SimiTalk账号]",
           },
           chatItemImage: {
             //图片消息

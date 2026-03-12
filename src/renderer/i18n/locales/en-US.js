@@ -177,7 +177,7 @@ export default {
             audio: "[Video]",
             article: "[Article]",
             voiceCall: "[Voice call]",
-            systemNotice: "[Official content introduction]",
+            systemNotice: "[Official SimiTalk Account]",
             noSupportMsgType: "This message type is not supported",
           },
           voiceNode: {
@@ -253,7 +253,7 @@ export default {
             groupChat: "Group chat",
             and: "and",
             outLink: "[Out forward]",
-            systemNotice: "[Official content introduction]",
+            systemNotice: "[Official SimiTalk Account]",
           },
           chatItemImage: {
             //Image message
@@ -273,7 +273,7 @@ export default {
             and: "and",
             noSupportMsgType: "This message type is not supported",
             outLink: "【Out forward】",
-            systemNotice: "[Official SimiTalk account]",
+            systemNotice: "[Official SimiTalk Account]",
             noFileTips: "File does not exist, please re-download",
             openFileFail: "fail to open file",
           },

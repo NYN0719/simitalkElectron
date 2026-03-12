@@ -176,7 +176,7 @@ export default {
             audio: "[Видео]",
             article: "[Статья]",
             voiceCall: "[Голосовой звонок]",
-            systemNotice: "[Официальное содержание сообщения]",
+            systemNotice: "[Официальный аккаунт SimiTalk]",
             noSupportMsgType: "Этот тип сообщения пока не поддерживается",
           },
           voiceNode: {
@@ -250,7 +250,7 @@ export default {
             groupChat: "Групповой чат",
             and: "и",
             outLink: "[Внешняя пересылка]",
-            systemNotice: "[Официальное содержание сообщения]",
+            systemNotice: "[Официальный аккаунт SimiTalk]",
           },
           chatItemImage: {
             //图片消息
