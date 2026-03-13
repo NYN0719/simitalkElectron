@@ -347,8 +347,8 @@ export default {
     glbUrl: '/v1/translate/opinion',
   },
     // 数据上报
-  applicationConfig: {
+  recordDownload: {
     method: 'post',
-    url: '/v1/config/applicationConfig',
+    url: '/v1/config/recordDownload',
   },
 };

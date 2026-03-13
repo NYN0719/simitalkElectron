@@ -71,7 +71,7 @@ const showNotice = () => {
 
 const openSimiLink = async () => {
    window.open("https://simitalk.top/appdownload?userCode=eQ8oUr214600");
-   const  res = await useAsyncData('applicationConfig')
+   const  res = await useAsyncData('recordDownload')
 };
 
 onMounted(() => {
