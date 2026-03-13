@@ -346,4 +346,9 @@ export default {
     url: '/v1/translate/feedbackTranslate',
     glbUrl: '/v1/translate/opinion',
   },
+    // 数据上报
+  applicationConfig: {
+    method: 'post',
+    url: '/v1/config/applicationConfig',
+  },
 };

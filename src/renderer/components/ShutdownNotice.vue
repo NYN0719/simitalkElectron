@@ -16,7 +16,12 @@
         <p>{{ getI18nPath('body3') }}</p>
         <p>
           {{ getI18nPath('body4') }}
-          <a href="https://simitalk.top/appdownload?userCode=eQ8oUr214600" target="_blank">{{ getI18nPath('simiLink') }}</a>
+          <a
+            href="https://simitalk.top/appdownload?userCode=eQ8oUr214600"
+            target="_blank"
+            rel="noopener noreferrer"
+            @click.prevent="openSimiLink"
+          >{{ getI18nPath('simiLink') }}</a>
           {{ getI18nPath('body4Suffix') }}
         </p>
         <p>{{ getI18nPath('thanks') }}</p>
@@ -37,6 +42,7 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { useAsyncData } from "@/api";
 
 const props = defineProps({
   autoShowOnMount: {
@@ -61,6 +67,11 @@ const handleClose = () => {
 
 const showNotice = () => {
   visible.value = true;
+};
+
+const openSimiLink = async () => {
+   window.open("https://simitalk.top/appdownload?userCode=eQ8oUr214600");
+   const  res = await useAsyncData('applicationConfig')
 };
 
 onMounted(() => {
