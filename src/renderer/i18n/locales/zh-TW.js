@@ -694,7 +694,7 @@ export default{
                     simiLink: "simitalk.top/appdownload",
                     body4Suffix: "）下載並繼續使用新的應用，該頁面將為您提供後續服務的下載方式及相關信息。",
                     thanks: "再次感謝您長期以來的支持與理解，祝您未來一切順利。",
-                    team: "私米用運營團隊",
+                    team: "私米应用運營團隊",
                     confirm: "我知道了",
                 },
             },

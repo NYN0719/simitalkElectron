@@ -735,7 +735,7 @@ export default {
           simiLink: "simitalk.top/appdownload",
           body4Suffix: ") to download and continue using the new application. That page will provide you with download methods and relevant information for subsequent services.",
           thanks: "Thank you once again for your long-term support and understanding. We wish you all the best in the future.",
-          team: "SimiTalk Operations Team",
+          team: "SimiTalk Application Operation Team",
           confirm: "Got It",
         },
       },
