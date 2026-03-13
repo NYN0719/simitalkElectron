@@ -724,7 +724,20 @@ export default {
         },
         chatTranslateBtn: {
           translate: "Translate",
-        }
+        },
+        ShutdownNotice: {
+          title: "SimiTalk Shutdown Notice",
+          dearUser: "Dear Users:",
+          body1: "Due to business adjustments and changes in overall operational strategy, this application has officially ceased all services and functions as of March 20, 2026. From the shutdown date, related content, data, and interactive capabilities within the app will no longer be supported. We sincerely apologize for any inconvenience this may cause.",
+          body2: "We have always been committed to providing users with a stable and reliable communication experience. It has been our team's honor to accompany and serve users over the past years. We sincerely thank you for your trust, understanding, and support during your use of the application — all of which will continue to motivate us moving forward.",
+          body3: "After the application ceases operations, if you still need to continue using related services, please visit",
+          body4: "Simitalk (",
+          simiLink: "simitalk.top/appdownload",
+          body4Suffix: ") to download and continue using the new application. That page will provide you with download methods and relevant information for subsequent services.",
+          thanks: "Thank you once again for your long-term support and understanding. We wish you all the best in the future.",
+          team: "SimiTalk Operations Team",
+          confirm: "Got It",
+        },
       },
       hook: {
         useBlack: {

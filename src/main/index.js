@@ -270,6 +270,7 @@ function createWindow() {
   mainWindow.on("focus", () => {
     // 清除未读消息计数
     // updateUnreadCount(0);
+    mainWindow.webContents.send("main-window-focused");
   });
   mainWindow.on("blur",()=>{
     notifyRenderer("windowBlur",{})
