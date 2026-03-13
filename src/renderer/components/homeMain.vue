@@ -1391,7 +1391,6 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
       width: 100%;
       height: 100%;
       background-size: auto auto;
-      app-region: drag;
     }
 
     .main-box {

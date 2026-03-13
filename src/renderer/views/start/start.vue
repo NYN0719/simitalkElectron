@@ -24,6 +24,7 @@ const online = useOnlineStore.getterIsOnline
 const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 import UpdateNotification from "@/components/UpdateNotification.vue";
+import ShutdownNotice from "@/components/ShutdownNotice.vue";
 import { CHILD_VERSION } from "@/constants/config";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
@@ -319,9 +320,30 @@ const goRotate = () => {
 };
 
 const updateNotificationRef = ref(null);
+const shutdownNoticeRef = ref(null);
+const pendingAfterShutdownAction = ref(null);
 // 修改 checkUpdates 方法，添加回调函数参数
 // 在 checkUpdates 方法中添加一个变量来跟踪是否需要等待更新
 const needUpdate = ref(false);
+
+const showShutdownNoticeThen = (nextAction) => {
+  pendingAfterShutdownAction.value = nextAction || null;
+  if (shutdownNoticeRef.value?.showNotice) {
+    shutdownNoticeRef.value.showNotice();
+    return;
+  }
+  if (nextAction) {
+    nextAction();
+  }
+};
+
+const handleShutdownNoticeClosed = async () => {
+  const action = pendingAfterShutdownAction.value;
+  pendingAfterShutdownAction.value = null;
+  if (action) {
+    await action();
+  }
+};
 
 // 修改 checkUpdates 方法
 const checkUpdates = (callback) => {
@@ -371,14 +393,16 @@ const handleUpdateLater = async () => {
   // 如果有等待的回调，执行它
   needUpdate.value = false;
   chatStore.setVersionInfo({ show: false }); // 确保更新提示框被关闭
-  const global = await getState(); // 获取全局状态
-  if (global && global.userInfo) {
-    console.log("稍后更新，继续进入应用");
-    await init(global.userInfo.id);
-  } else {
-    console.log("未登录状态，显示登录界面");
-    showLogin.value = true;
-  }
+  showShutdownNoticeThen(async () => {
+    const global = await getState(); // 获取全局状态
+    if (global && global.userInfo) {
+      console.log("稍后更新，继续进入应用");
+      await init(global.userInfo.id);
+    } else {
+      console.log("未登录状态，显示登录界面");
+      showLogin.value = true;
+    }
+  });
 };
 // 修改 checkToken 方法
 const checkToken = async () => {
@@ -431,7 +455,9 @@ const initialize = async () => {
   // 先检查更新，然后再进行其他操作
   checkUpdates(async (canProceed) => {
     if (canProceed) {
-      await checkToken();
+      showShutdownNoticeThen(async () => {
+        await checkToken();
+      });
     }
   });
 };
@@ -714,6 +740,12 @@ getVersion();
     <UpdateNotification
       ref="updateNotificationRef"
       @update-later="handleUpdateLater"
+    />
+    <ShutdownNotice
+      ref="shutdownNoticeRef"
+      :auto-show-on-mount="false"
+      :show-on-window-focus="false"
+      @closed="handleShutdownNoticeClosed"
     />
   </div>
 </template>

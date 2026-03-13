@@ -38,12 +38,25 @@ import { ref, onMounted, onUnmounted } from "vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
+const props = defineProps({
+  autoShowOnMount: {
+    type: Boolean,
+    default: true,
+  },
+  showOnWindowFocus: {
+    type: Boolean,
+    default: true,
+  },
+});
+const emit = defineEmits(["closed"]);
+
 const { ipcRenderer } = window.electron;
 
 const visible = ref(false);
 
 const handleClose = () => {
   visible.value = false;
+  emit("closed");
 };
 
 const showNotice = () => {
@@ -51,12 +64,20 @@ const showNotice = () => {
 };
 
 onMounted(() => {
-  showNotice();
-  ipcRenderer.on("main-window-focused", showNotice);
+  if (props.autoShowOnMount) {
+    showNotice();
+  }
+  if (props.showOnWindowFocus) {
+    ipcRenderer.on("main-window-focused", showNotice);
+  }
 });
 
 onUnmounted(() => {
   ipcRenderer.removeListener("main-window-focused", showNotice);
+});
+
+defineExpose({
+  showNotice,
 });
 </script>
 

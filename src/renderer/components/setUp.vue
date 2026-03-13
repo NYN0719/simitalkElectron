@@ -28,6 +28,8 @@ const logout = () => {
     confirmButtonText: getI18nPath("confirm"),
     cancelButtonText: getI18nPath("cancel"),
     type: "warning",
+    customClass: "logout-confirm-no-drag",
+    modalClass: "logout-confirm-overlay-no-drag",
   })
     .then(() => {
       logoutFunction();
@@ -107,7 +109,7 @@ const handleTranslateLanguageChange = () => {
 <template>
   <div>
     <el-dialog
-      style="border-radius: 8px; width: 470px"
+      style="border-radius: 8px; width: 470px; "
       :model-value="setUpModelShow"
       :title="getI18nPath('set')"
       @close="cancleSetUp"
@@ -190,6 +192,13 @@ const handleTranslateLanguageChange = () => {
 </template>
 
 <style scoped lang="less">
+
+.content,
+.content * {
+  app-region: no-drag !important;
+  -webkit-app-region: no-drag !important;
+}
+
 .content {
   .user-info {
     display: flex;
@@ -256,10 +265,31 @@ const handleTranslateLanguageChange = () => {
   padding: 0 20px 20px;
 }
 
+:deep(.el-dialog),
+:deep(.el-dialog__header),
+:deep(.el-dialog__body),
+:deep(.el-dialog__footer),
+:deep(.el-overlay),
+:deep(.logout-confirm-no-drag),
+:deep(.logout-confirm-no-drag *) {
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+
 
 
 :deep(.el-dropdown) {
   margin-left: auto;
 }
 
+</style>
+
+<style lang="less">
+.logout-confirm-overlay-no-drag,
+.logout-confirm-overlay-no-drag *,
+.logout-confirm-no-drag,
+.logout-confirm-no-drag * {
+  app-region: no-drag !important;
+  -webkit-app-region: no-drag !important;
+}
 </style>
