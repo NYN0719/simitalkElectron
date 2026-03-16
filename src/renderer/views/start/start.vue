@@ -7,6 +7,7 @@ import {
   onMounted,
   onUnmounted,
   computed,
+  watch,
 } from "vue";
 const { ipcRenderer } = window.electron;
 import { useRouter } from "vue-router";
@@ -74,10 +75,35 @@ onMounted(() => {
   setTimeout(() => {
     document.documentElement.addEventListener("click", documentClickEvt, false);
   }, 800);
-  if (localStorage.getItem("phoneNumber")) {
-    loginUsername.value = localStorage.getItem("phoneNumber");
-    schemaPopoverData.default = localStorage.getItem("countryCode");
+
+  // 恢复上次登录类型和账号信息
+  const lastLoginType = localStorage.getItem("lastLoginType");
+  const lastLoginAccount = localStorage.getItem("lastLoginAccount");
+
+  if (lastLoginType !== null) {
+    skipLoginTypeWatch = true;
+    loginType.value = parseInt(lastLoginType);
+
+    if (loginType.value === 1) {
+      // 邮箱登录
+      if (lastLoginAccount) {
+        loginUsername.value = lastLoginAccount;
+      }
+    } else {
+      // 手机号登录
+      if (localStorage.getItem("phoneNumber")) {
+        loginUsername.value = localStorage.getItem("phoneNumber");
+        schemaPopoverData.default = localStorage.getItem("countryCode");
+      }
+    }
+  } else {
+    // 兼容旧逻辑：如果没有 lastLoginType，则使用原有的手机号恢复逻辑
+    if (localStorage.getItem("phoneNumber")) {
+      loginUsername.value = localStorage.getItem("phoneNumber");
+      schemaPopoverData.default = localStorage.getItem("countryCode");
+    }
   }
+
   // 调用初始化函数
   initialize();
   ipcRenderer.on("data-update-percentage", (event, percentage) => {
@@ -101,6 +127,10 @@ const tabBar = ref(1);
 const showLogin = ref(false);
 const privacyCheck = ref(true);
 const isRotate = ref(false);
+// 登录类型：0-手机号，1-邮箱
+const loginType = ref(0);
+const registerType = ref(0);
+const forgetPwdType = ref(0);
 
 // 登录用到的变量
 const loginUsername = ref("");
@@ -185,7 +215,7 @@ const onLogin = async () => {
     }
 
     if (!loginUsername.value) {
-      createMessage(getI18nPath("inputPhone"));
+      createMessage(loginType.value === 1 ? '请输入邮箱' : getI18nPath("inputPhone"));
       return;
     }
 
@@ -194,26 +224,48 @@ const onLogin = async () => {
       return;
     }
 
+    // 邮箱登录时，先检测账号是否注册
+    if (loginType.value === 1) {
+      await onCheckAccountExist(loginUsername.value, schemaPopoverData.default);
+
+      // 如果已检查且未注册，阻止登录
+      if (hasCheckedAccount.value && !isAccountRegistered.value) {
+        return;
+      }
+    }
+
     // 防止重复点击
     if (loading.value) {
       return;
     }
     loading.value = true;
-    // $message.info("正在登录，请稍候...");
 
-    const reData = {
-      userName: displacementEncrypt(String(loginUsername.value)),
-      password: md5(loginPassword.value),
-      deviceType: 2,
-      countryCode: schemaPopoverData.default,
-    };
-    let loginObj = await useAsyncData("userLoginByChainless", reData);
+    let loginObj;
+
+    if (loginType.value === 1) {
+      // 邮箱登录
+      const requestSessionId = `${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
+      const reData = {
+        email: loginUsername.value,
+        password: md5(loginPassword.value),
+        requestSessionId: requestSessionId,
+      };
+      loginObj = await useAsyncData("loginByEmail", reData);
+    } else {
+      // 手机号登录
+      const reData = {
+        userName: displacementEncrypt(String(loginUsername.value)),
+        password: md5(loginPassword.value),
+        deviceType: 2,
+        countryCode: schemaPopoverData.default,
+      };
+      loginObj = await useAsyncData("userLoginByChainless", reData);
+    }
 
     if (loginObj.resultCode === "345") {
       dialogVisible.value = true;
       loading.value = false;
     } else if (loginObj.resultCode === "200") {
-      // $message.info("正在初始化数据，请稍候...");
       const global = await getState();
       let newGlobal = Object.assign({}, global);
       newGlobal.token = loginObj.content.token;
@@ -227,14 +279,18 @@ const onLogin = async () => {
       });
       localStorage.setItem("phoneNumber", loginUsername.value);
       localStorage.setItem("countryCode", schemaPopoverData.default);
-      
+      localStorage.setItem("lastLoginType", String(loginType.value));
+      if (loginType.value === 1) {
+        localStorage.setItem("lastLoginAccount", loginUsername.value);
+      }
+
       // 登录成功后，如果社区窗口已打开，更新其模式
       try {
         await ipcRenderer.invoke('update-community-window-mode');
       } catch (error) {
         console.error('更新社区窗口模式失败:', error);
       }
-      
+
       loading.value = false;
     } else if (loginObj.resultNewCode === "ER531") {
       // 账号被封禁，展示提示弹框（固定内容）
@@ -259,6 +315,33 @@ const signupUsername = ref("");
 const signupPassword = ref("");
 const resetConfirmPassword = ref("");
 const signupCode = ref("");
+const signupSendCodeRef = ref(null);
+
+// 监听登录类型切换，清空输入框
+let skipLoginTypeWatch = false;
+watch(loginType, () => {
+  if (skipLoginTypeWatch) {
+    skipLoginTypeWatch = false;
+    return;
+  }
+  loginUsername.value = "";
+});
+
+// 监听注册类型切换，清空输入框
+watch(registerType, () => {
+  signupUsername.value = "";
+});
+
+// 监听忘记密码类型切换，清空输入框
+let skipForgetPwdWatch = false;
+watch(forgetPwdType, () => {
+  if (skipForgetPwdWatch) {
+    skipForgetPwdWatch = false;
+    return;
+  }
+  loginUsername.value = "";
+});
+
 //注册
 const onSignup = async () => {
   try {
@@ -275,8 +358,7 @@ const onSignup = async () => {
     }
 
     if (!signupUsername.value) {
-      // 判断手机号是否合法
-      createMessage(getI18nPath("inputPhone"));
+      createMessage(registerType.value === 1 ? '请输入邮箱' : getI18nPath("inputPhone"));
       return;
     }
 
@@ -294,17 +376,30 @@ const onSignup = async () => {
 
     loading.value = true;
 
-    const reData = {
-      countryCode: schemaPopoverData.default,
-      userAccount: displacementEncrypt(String(signupUsername.value)),
-      userPassWord: md5(signupPassword.value),
-      smsCode: signupCode.value,
-      deviceType: 2,
-    };
+    let registerObj;
 
-    let registerObj = await useAsyncData("userRegisterByChainless", reData);
+    if (registerType.value === 1) {
+      // 邮箱注册
+      const reData = {
+        email: signupUsername.value,
+        userPassWord: md5(signupPassword.value),
+        requestSessionId: signupSendCodeRef.value?.getRequestSessionId() || '',
+        emailCode: signupCode.value,
+      };
+      registerObj = await useAsyncData("registerByEmail", reData);
+    } else {
+      // 手机号注册
+      const reData = {
+        countryCode: schemaPopoverData.default,
+        userAccount: displacementEncrypt(String(signupUsername.value)),
+        userPassWord: md5(signupPassword.value),
+        smsCode: signupCode.value,
+        deviceType: 2,
+      };
+      registerObj = await useAsyncData("userRegisterByChainless", reData);
+    }
 
-    if (registerObj.resultCode === 200) {
+    if (registerObj.resultCode === 200 || registerObj.resultCode === '200') {
       loading.value = false;
       $message({
         message: code2Translate(registerObj.resultCode, registerObj.resultDesc),
@@ -332,9 +427,9 @@ const onSignup = async () => {
       });
     }
   } catch (error) {
-    loading.value = false; // 确保在发生错误时停止加载状态
-    console.error("注册过程中发生错误:", error); // 打印错误信息
-    $message.error(getI18nPath("registFail")); // 提示用户
+    loading.value = false;
+    console.error("注册过程中发生错误:", error);
+    $message.error(getI18nPath("registFail"));
   }
 };
 // 去登录
@@ -358,22 +453,24 @@ const gotoSignup = () => {
 // 忘记密码
 const gotoForgot = async () => {
    signupCode.value = "";
-  // 如果手机号为空，提示输入手机号
+  // 如果输入框为空，提示输入
   if (!loginUsername.value) {
-    createMessage(getI18nPath("inputPhone"));
+    createMessage(loginType.value === 1 ? '请输入邮箱' : getI18nPath("inputPhone"));
     return;
   }
-  
-  // 校验手机号是否注册
+
+  // 校验账号是否注册（手机号/邮箱）
   await onCheckAccountExist(loginUsername.value, schemaPopoverData.default);
-  
+
   // 如果已检查且未注册，提示并阻止进入
   if (hasCheckedAccount.value && !isAccountRegistered.value) {
-    // $message.error(getI18nPath("noPhoneTips"))
     return
   }
-  
+
   // goRotate();
+  // 同步登录页面的类型到忘记密码页面
+  skipForgetPwdWatch = true;
+  forgetPwdType.value = loginType.value;
   setTimeout(() => {
     tabBar.value = 3;
   }, 200);
@@ -545,10 +642,20 @@ const initialize = async () => {
 };
 
 const validateInput = () => {
-  loginUsername.value = loginUsername.value.replace(/[^0-9]/g, "");
+  // 登录页面根据类型过滤
+  if (loginType.value === 0) {
+    // 手机号只允许数字
+    loginUsername.value = loginUsername.value.replace(/[^0-9]/g, "");
+  }
+  // 邮箱不过滤
 };
 const resgisInput = () => {
-  signupUsername.value = signupUsername.value.replace(/[^0-9]/g, "");
+  // 注册页面根据类型过滤
+  if (registerType.value === 0) {
+    // 手机号只允许数字
+    signupUsername.value = signupUsername.value.replace(/[^0-9]/g, "");
+  }
+  // 邮箱不过滤，允许英文、数字、@、.等字符
 };
 onMounted(() => {});
 // 查看日志
@@ -608,8 +715,10 @@ const dateUpdatePercentage = ref(1);
 
 // 忘记密码页验证码（从子组件读取）
 const sendCodeRef = ref(null)
-// 通过“下一步”校验成功后缓存验证码，供重置密码使用
+// 通过”下一步”校验成功后缓存验证码，供重置密码使用
 const verifiedCode = ref("")
+// 缓存邮箱验证的 requestSessionId
+const verifiedSessionId = ref("")
 
 // 账号是否已注册标记（用于控制忘记密码按钮）
 const isAccountRegistered = ref(false)
@@ -701,6 +810,14 @@ const onForgotNext = async () => {
       return;
     }
 
+    // 邮箱类型暂不调用验证码校验接口，直接进入重置密码
+    if (forgetPwdType.value === 1) {
+      verifiedCode.value = code
+      verifiedSessionId.value = sendCodeRef.value?.getRequestSessionId() || ''
+      gotoResetPassword()
+      return
+    }
+
     const reData = {
       countryCode: schemaPopoverData.default,
       userName: displacementEncrypt(String(loginUsername.value)),
@@ -746,14 +863,33 @@ const onResetDone = async () => {
       return;
     }
 
-    const reData = {
-      countryCode: schemaPopoverData.default,
-      userAccount: displacementEncrypt(String(loginUsername.value)),
-      userPassWord: md5(signupPassword.value),
-      smsCode: code,
-    };
+    let res;
+    if (forgetPwdType.value === 1) {
+      // 通过邮箱重置密码
+      const requestSessionId = verifiedSessionId.value;
+      if (!requestSessionId) {
+        createMessage('请先获取验证码');
+        return;
+      }
+      const reData = {
+        email: loginUsername.value,
+        userPassWord: md5(signupPassword.value),
+        code: code,
+        requestSessionId: requestSessionId,
+        type: 'changePassword'
+      };
+      res = await useAsyncData("resetPasswordByEmail", reData)
+    } else {
+      // 通过手机号重置密码
+      const reData = {
+        countryCode: schemaPopoverData.default,
+        userAccount: displacementEncrypt(String(loginUsername.value)),
+        userPassWord: md5(signupPassword.value),
+        smsCode: code,
+      };
+      res = await useAsyncData("userResetPassword", reData)
+    }
 
-    const res = await useAsyncData("userResetPassword", reData)
     if (res?.resultCode === 200 || res?.resultCode === "200") {
       // $message({ type: 'success', message: getI18nPath('resetSuccess') })
       createMessage(getI18nPath('resetSuccess'))
@@ -776,13 +912,25 @@ const onResetDone = async () => {
 // 失去焦点检测账号是否存在
 const onCheckAccountExist = async (phone, countryCode) => {
   try {
-    const userName = displacementEncrypt(String(phone)) 
-    if (!userName) {
-      isAccountRegistered.value = false
-      hasCheckedAccount.value = false
-      return
+    let params;
+    if (loginType.value === 1) {
+      // 邮箱：明文传递，附加 verifyType: 2
+      if (!phone) {
+        isAccountRegistered.value = false
+        hasCheckedAccount.value = false
+        return
+      }
+      params = { userName: phone, countryCode, verifyType: 2 }
+    } else {
+      // 手机号：加密传递
+      const userName = displacementEncrypt(String(phone))
+      if (!userName) {
+        isAccountRegistered.value = false
+        hasCheckedAccount.value = false
+        return
+      }
+      params = { userName, countryCode }
     }
-    const params = { userName, countryCode }
     const res = await useAsyncData('checkAccountExist', params)
     const rc = res?.resultCode
     
@@ -794,8 +942,9 @@ const onCheckAccountExist = async (phone, countryCode) => {
       // 账号未注册
       isAccountRegistered.value = false
       hasCheckedAccount.value = true
-      // ElMessage.error(getI18nPath('noPhoneTips'))
-      createMessage(getI18nPath('noPhoneTips'))
+      // 根据登录类型显示不同的提示
+      const message = loginType.value === 1 ? '邮箱未注册' : getI18nPath('noPhoneTips')
+      createMessage(message)
     } else if (rc === "ER531") {
       // 账号被封禁
       isAccountRegistered.value = false
@@ -830,6 +979,7 @@ const tallMe  = () => {
       <div class="login-area" :class="{ rotate: isRotate }">
         <div class="box" v-if="tabBar === 1">
           <vue3-country-intl
+            v-if="loginType === 0"
             schema="popover"
             popover-class="popover-class1111"
             v-model="schemaPopoverData.default"
@@ -862,11 +1012,16 @@ const tallMe  = () => {
               {{ getI18nPath("guestMode") }}
             </span>
           </div>
+          <div class="login-type">
+            <span :class="{ active: loginType === 0 }" @click="loginType = 0">手机号登录</span>
+            <span :class="{ active: loginType === 1 }" @click="loginType = 1">邮箱登录</span>
+          </div>
           <input
             type="text"
-            :placeholder="getI18nPath('account')"
+            :placeholder="loginType === 0 ? getI18nPath('account') : '请输入邮箱'"
             v-model="loginUsername"
             class="accountNumber"
+            :style="loginType === 1 ? 'padding-left: 20px !important;' : ''"
             @input="validateInput"
             @keyup.enter="onLogin"
           />
@@ -935,6 +1090,7 @@ const tallMe  = () => {
         </div>
         <div class="box" v-else-if="tabBar === 2">
           <vue3-country-intl
+            v-if="registerType === 0"
             schema="popover"
             popover-class="popover-class1111"
             v-model="schemaPopoverData.default"
@@ -960,12 +1116,17 @@ const tallMe  = () => {
             </button>
           </vue3-country-intl>
           <p class="box-title">{{ getI18nPath("registAccount") }}</p>
+          <div class="login-type">
+            <span :class="{ active: registerType === 0 }" @click="registerType = 0">手机号注册</span>
+            <span :class="{ active: registerType === 1 }" @click="registerType = 1">邮箱注册</span>
+          </div>
           <input
             type="text"
             @input="resgisInput"
-            :placeholder="getI18nPath('inputPhone')"
+            :placeholder="registerType === 0 ? getI18nPath('inputPhone') : '请输入邮箱'"
             v-model="signupUsername"
             class="accountNumber"
+            :style="registerType === 1 ? 'padding-left: 20px !important;' : ''"
             @keyup.enter="onSignup"
           />
           <div class="input-box">
@@ -977,11 +1138,13 @@ const tallMe  = () => {
               @keyup.enter="onSignup"
             />
             <send-code
+              ref="signupSendCodeRef"
               class="sendCode"
               :phone="signupUsername"
               :type="1"
               :countryCode="schemaPopoverData.default"
               :isSignup="true"
+              :accountType="registerType"
             ></send-code>
           </div>
           <div class="password-container">
@@ -1038,7 +1201,12 @@ const tallMe  = () => {
         </div>
         <div class="box" v-else-if="tabBar === 3"> <!--忘记密码窗口-->
           <p class="box-title">{{ getI18nPath("forgetPwd") }}</p>
+          <div class="login-type">
+            <span :class="{ active: forgetPwdType === 0 }" @click="forgetPwdType = 0">手机号</span>
+            <span :class="{ active: forgetPwdType === 1 }" @click="forgetPwdType = 1">邮箱</span>
+          </div>
           <vue3-country-intl
+            v-if="forgetPwdType === 0"
             schema="popover"
             popover-class="popover-class1111"
             v-model="schemaPopoverData.default"
@@ -1066,14 +1234,14 @@ const tallMe  = () => {
           </vue3-country-intl>
           <input
             type="text"
-            :placeholder="getI18nPath('account')"
+            :placeholder="forgetPwdType === 0 ? getI18nPath('account') : '请输入邮箱'"
             v-model="loginUsername"
             class="accountNumber"
-            :readonly="true"
+            :readonly="forgetPwdType === 0"
             @input="validateInput"
             @keyup.enter="onLogin"
-            @click="createMessage(getI18nPath('noFixPhone'))"
-            style="cursor: pointer;"
+            @click="forgetPwdType === 0 ? createMessage(getI18nPath('noFixPhone')) : null"
+            :style="forgetPwdType === 0 ? 'cursor: pointer;' : 'padding-left: 20px !important;'"
           />
           <div class="input-box">
             <input
@@ -1083,11 +1251,13 @@ const tallMe  = () => {
               v-model="signupCode"
               @keyup.enter="onSignup"
             />
-            <sendCode 
+            <sendCode
               ref="sendCodeRef"
-              :phone="loginUsername" 
-              :type="1" 
+              :phone="loginUsername"
+              :type="1"
               :countryCode="schemaPopoverData.default"
+              :accountType="forgetPwdType"
+              emailCodeType="changePassword"
             />
           </div>
           <div class="login-options">
@@ -1412,6 +1582,7 @@ const tallMe  = () => {
     display: flex;
     align-items: center;
     justify-content: center;
+    height: 74px !important;
   }
   .vue-country-intl-schema-popover {
     top: 56px;
@@ -1478,7 +1649,7 @@ const tallMe  = () => {
         font-weight: 500;
         font-size: calc(var(--global-font-size) * 1.125);
         color: #1a1a1a;
-        margin-bottom: 36px;
+        margin-bottom: 15px;
       }
       .guest-mode-btn {
         position: absolute;
@@ -1978,5 +2149,24 @@ cursor: pointer;
 .fj-message span:last-child{
   color:#3D8AF5;
   cursor: pointer;
+}
+
+.login-type{
+  display: flex;
+  width: 85%;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+.login-type span {
+  cursor: pointer;
+  transition: color 0.3s;
+  color: #191919;
+}
+.login-type span.active {
+  color: #3D8AF5 !important;
 }
 </style>

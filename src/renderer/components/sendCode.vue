@@ -16,11 +16,12 @@ const slideImages = [verify01, verify02, verify03, verify04]
 
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
-const props = defineProps(['phone', 'type', 'countryCode', 'isSignup'])
+const props = defineProps(['phone', 'type', 'countryCode', 'isSignup', 'accountType', 'emailCodeType'])
 const btnText = ref(getI18nPath('sendCode'))
 const isDisabled = ref(false)
 const sendCodeInput = ref('')
 const showCaptcha = ref(false)
+const emailSessionId = ref('')
 
 function openCaptchaThenSend() {
 	if (isDisabled.value) return
@@ -52,17 +53,38 @@ function handleCodeInput(event) {
 const sendCode = async () => {
 	if (props.phone) {
 		countdown(60)
-		const reData = {
-			type: props.type,
-			countryCode: props.countryCode,
-			phone: displacementEncrypt(props.phone),
-		}
-		let sendSmsCodeObj = await useAsyncData('userSendSmsCodeByChainless', reData)
-		console.log('sendSmsCodeObj==>', sendSmsCodeObj)
-		if (sendSmsCodeObj?.resultCode === 'ER558') {
-			createMessage(getI18nPath('reGetCodeTips'))
-		} else if (sendSmsCodeObj?.resultCode === '200') {
-			createMessage(getI18nPath('sendSuccess'))
+
+		// 判断是邮箱还是手机号
+		if (props.accountType === 1) {
+			// 邮箱验证码
+			// 生成随机的 requestSessionId
+			emailSessionId.value = `${Date.now()}_${Math.random().toString(36).substring(2, 15)}`
+			const reData = {
+				email: props.phone,
+				type: props.emailCodeType || 'register',
+				requestSessionId: emailSessionId.value
+			}
+			let sendEmailCodeObj = await useAsyncData('sendEmailCode', reData)
+			console.log('sendEmailCodeObj==>', sendEmailCodeObj)
+			if (sendEmailCodeObj?.resultCode === 'ER558') {
+				createMessage(getI18nPath('reGetCodeTips'))
+			} else if (sendEmailCodeObj?.resultCode === '200') {
+				createMessage(getI18nPath('sendSuccess'))
+			}
+		} else {
+			// 手机号验证码
+			const reData = {
+				type: props.type,
+				countryCode: props.countryCode,
+				phone: displacementEncrypt(props.phone),
+			}
+			let sendSmsCodeObj = await useAsyncData('userSendSmsCodeByChainless', reData)
+			console.log('sendSmsCodeObj==>', sendSmsCodeObj)
+			if (sendSmsCodeObj?.resultCode === 'ER558') {
+				createMessage(getI18nPath('reGetCodeTips'))
+			} else if (sendSmsCodeObj?.resultCode === '200') {
+				createMessage(getI18nPath('sendSuccess'))
+			}
 		}
 	} else {
 		createMessage(getI18nPath('phoneErrorTips'))
@@ -86,7 +108,8 @@ function countdown(second) {
 
 // 向父组件暴露方法：获取当前输入的验证码
 defineExpose({
-	getCode: () => sendCodeInput.value
+	getCode: () => sendCodeInput.value,
+	getRequestSessionId: () => emailSessionId.value
 })
 </script>
 <template>
