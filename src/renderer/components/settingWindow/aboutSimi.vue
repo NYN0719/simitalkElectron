@@ -379,6 +379,7 @@ onMounted(() => {
   height: 92%;
   background: #f5f5f5;
   overflow: hidden;
+  gap: 12px;
 }
 
 // 版本信息卡片
@@ -391,6 +392,13 @@ onMounted(() => {
   border-radius: 12px;
   margin-bottom: 12px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  width: 90%;
+  margin: 0 auto;
+  border-radius: 12px;
+  cursor: pointer;
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
 
   .version-info {
     flex: 1;

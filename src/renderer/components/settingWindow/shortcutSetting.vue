@@ -1206,14 +1206,20 @@ onBeforeUnmount(() => {
 
 <style scoped lang="less">
 .tab-content {
-  padding: 20px;
   background: #f5f5f5;
   overflow-y: auto;
   overflow-x: visible; // 允许水平方向超出，但不显示滚动条
+  width: 90%;
+  margin: 0 auto;
+  border-radius: 12px;
+  cursor: pointer;
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
 }
 
 .shortcut-section {
-  margin-bottom: 30px;
+  // margin-bottom: 30px;
 
   .section-title {
     font-size: 16px;

@@ -66,7 +66,13 @@ onUnmounted(() => {
 
 <style scoped lang="less">
 .tab-content {
-    padding: 20px;
+  width: 90%;
+  margin: 0 auto;
+  border-radius: 12px;
+     cursor: pointer;
+      &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
 }
 
 .setting-group {
