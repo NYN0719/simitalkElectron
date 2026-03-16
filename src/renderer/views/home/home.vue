@@ -29,6 +29,7 @@ import {
 // 通知抽屉
 const showNoticeDrawer = ref(false);
 const hasUnreadNotice = ref(0); // 未读订阅通知数量
+const hasUnreadCommunity = ref(0); // 未读社区通知数量
 const openNoticeDrawer = async () => {
   showNoticeDrawer.value = !showNoticeDrawer.value;
   if (showNoticeDrawer.value) {
@@ -44,6 +45,10 @@ const closeNoticeDrawer = () => {
   showNoticeDrawer.value = false;
 };
 
+const clearCommunityUnread = () => {
+  hasUnreadCommunity.value = 0;
+};
+
 // 查询未读通知，第一次需要查询，防止切换账号后未读状态不正确
 const queryUnread = async () => {
   const res = await useAsyncData("unreadCount",{
@@ -53,6 +58,16 @@ const queryUnread = async () => {
   if (res.resultCode === "200") {
     const count = res.content.unreadCount
     hasUnreadNotice.value = count
+  }
+};
+
+// 查询社区未读通知数量（readType:6）
+const queryCommunityUnread = async () => {
+  const res = await useAsyncData("unreadCount", {
+    readType: 6,
+  });
+  if (res.resultCode === "200" || res.resultCode === 200) {
+    hasUnreadCommunity.value = res.content.unreadCount || 0;
   }
 };
 
@@ -155,6 +170,7 @@ const initTranslateLanguage = async () => {
 onMounted(() => {
   initTranslateLanguage()
   queryUnread();
+  queryCommunityUnread();
   
   if (process.env.NODE_ENV === 'development') {
     ipcRenderer.send("get-session-list");
@@ -175,8 +191,9 @@ onMounted(() => {
   ipcRenderer.on('subscription-notice', (event, message) => {
     console.log('收到订阅通知:', message);
     if (message.messageType === 1) {
-      // 有新的未读订阅消息，重新查询未读数
+      // 有新的未读消息，重新查询通知和社区未读数
       queryUnread();
+      queryCommunityUnread();
     } else if (message.messageType === 2) {
       // 消息都已读
       hasUnreadNotice.value = 0;
@@ -241,8 +258,10 @@ const handleLinkClick = async (event) => {
   <div class="home">
     <draggable-region 
       :hasUnreadNotice="hasUnreadNotice"
+      :hasUnreadCommunity="hasUnreadCommunity"
       @open-notice-drawer="openNoticeDrawer"
       @close-notice-drawer="closeNoticeDrawer"
+      @clear-community-unread="clearCommunityUnread"
     ></draggable-region>
     <home-main v-show="navIndex === 1"></home-main>
     <keep-alive>
