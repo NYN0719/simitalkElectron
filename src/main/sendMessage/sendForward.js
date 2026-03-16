@@ -340,18 +340,6 @@ async function sendForwardOneByOne(data) {
     try {
       if (totalCount === 1) {
         const first = Array.isArray(messageList) ? messageList?.[0]?.[0] : null;
-        console.log(
-          "[forward][originAuthor-json v1] first.messageOriginAuthor:",
-          first?.messageBody?.messageOriginAuthor
-        );
-        console.log(
-          "[forward][originAuthor-json v1] computed originAuthor:",
-          debugOriginAuthor
-        );
-        console.log(
-          "[forward][originAuthor-json v1] outgoing payload:",
-          JSON.stringify(redactForwardPayload(socketMsg), null, 2)
-        );
       }
     } catch (e) {
       // ignore debug print errors

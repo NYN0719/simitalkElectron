@@ -94,7 +94,7 @@ async function insertPersonChart(data) {
         senderID: userInfo.id,
         msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
         msgType: data.messageType,
-        msgState: 71, //消息状态  0原生  1  发送中  2 成功  3 失败
+        msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
         msgTime: timestamp,
         //文本消息内容
         msgContent: data.msgContent,
@@ -120,7 +120,7 @@ async function insertGroupChat(data) {
         senderID: userInfo.id,
         msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
         msgType: data.messageType,
-        msgState: 71, //消息状态  0原生  1  发送中  2 成功  3 失败
+        msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
         msgTime: timestamp,
         //文本消息内容
         msgContent: data.msgContent,

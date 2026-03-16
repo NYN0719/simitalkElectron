@@ -30,7 +30,6 @@ import '../localMessage/index'
 import FileDownloader from '../file/commonFileSliceDown'
 function notifyRenderer(methodName, data) {
   const windows = BrowserWindow.getAllWindows();
-  myWindow.webContents.send(methodName, data);
   windows.forEach((win) => {
     if (!win.isDestroyed()) {
       try {
