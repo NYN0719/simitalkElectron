@@ -866,7 +866,10 @@ export default {
           removePinMsgTips:'移除了一条置顶消息',
           addSpecial: "设为特别关注",
           removeSpecial: "取消特别关注",
-          special: "特别关注"
+          special: "特别关注",
+          visitorView: "允许游客查看",
+          closeVisitorViewConfirm: "关闭后，群聊将对未加入的用户完全隐藏，是否继续？",
+
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
