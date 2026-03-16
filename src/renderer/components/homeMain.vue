@@ -779,6 +779,20 @@ const toggleVisitorView = async () => {
   const currentStatus = moredrawerObj.value.allowVisitorView || 0;
   const newStatus = currentStatus === 1 ? 0 : 1;
 
+  // 如果是关闭操作，先弹出确认框
+  if (newStatus === 0) {
+    try {
+      await ElMessageBox.confirm(getI18nPath("closeVisitorViewConfirm"), {
+        confirmButtonText: getI18nPath("confirm"),
+        cancelButtonText: getI18nPath("cancel"),
+        center: true,
+      });
+    } catch {
+      // 用户取消操作
+      return;
+    }
+  }
+
   // 先更新 UI，提供即时反馈
   moredrawerObj.value.allowVisitorView = newStatus;
 
