@@ -1695,6 +1695,8 @@ const submitForwardMerged = async () => {
 
 const buildOriginAuthor = async (src) => {
   const userInfo = await getState(`state.userInfo`).catch(() => ({}));
+  // 收藏转发出来的消息不需要添加转发来源信息
+  if (src.__skipOriginAuthor) return null;
   // 如果消息已经有 messageOriginAuthor，直接返回它（保留原始转自信息）
   const originStr = src.messageOriginAuthor || src.messageOrigin;
   if (originStr) {

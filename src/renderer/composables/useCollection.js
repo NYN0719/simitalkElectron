@@ -305,6 +305,12 @@ export function useCollection() {
           forwardMsg = createTextMessage(item, userInfo)
           break
       }
+      // 保留收藏中的转发来源信息；若无则标记跳过，避免被当成当前用户发出的转发
+      if (item.messageOrigin) {
+        forwardMsg = forwardMsg.map(msg => ({ ...msg, messageOriginAuthor: item.messageOrigin }))
+      } else {
+        forwardMsg = forwardMsg.map(msg => ({ ...msg, __skipOriginAuthor: true }))
+      }
       return forwardMsg
   }
   // 处理转发收藏
@@ -856,6 +862,10 @@ export async function collectMessage(chatItem, nowSession) {
       content: getChatContent(chatItem, nowSession, userInfo),
       width: chatItem.thumbWidth || chatItem.videoImageWidth|| '',
       height: chatItem.thumbHeight || chatItem.videoImageHeight ||'',
+    }
+    const messageOrigin = chatItem.messageOriginAuthor || chatItem.messageBody?.messageOriginAuthor || null;
+    if (messageOrigin) {
+      collectData.messageOrigin = messageOrigin;
     }
     // 语音消息
     if(chatItem.msgType == MESSAGE_TYPE.VOICE){
