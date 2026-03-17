@@ -352,7 +352,8 @@ export async function searchChatHistory(
         const textType = MESSAGETYPE.TEXT;
         const fileType = MESSAGETYPE.FILE;
         const quoteType = MESSAGETYPE.QUOTE;
-        const allowedTypesSql = `${textType},${fileType},${quoteType}`;
+        const sysForwardType = MESSAGETYPE.SYSTEM_FORWARD;
+        const allowedTypesSql = `${textType},${fileType},${quoteType},${sysForwardType}`;
 
         // 这里的 friendIds 表示：搜索词命中了联系人昵称/备注名时，需要把该联系人(及其在群里的发言)纳入聊天记录匹配范围
         const friendIds: number[] = [];
@@ -375,7 +376,7 @@ export async function searchChatHistory(
                 AND senderID = sessionID
                 AND (
                   msgType = ${textType}
-                  OR (msgType IN (${fileType},${quoteType}) AND LOWER(msgContent) LIKE ${likeSql})
+                  OR (msgType IN (${fileType},${quoteType},${sysForwardType}) AND LOWER(msgContent) LIKE ${likeSql})
                 )
             )`
             : '';
@@ -385,10 +386,9 @@ export async function searchChatHistory(
             : `(${friendContentMatch})`;
 
         const friendCountsSql = `
-            SELECT sessionID as sessionID, COUNT(DISTINCT ID) as cnt
+            SELECT sessionID, ID, msgContent, msgType, senderUserMarkName as markName
             FROM msgTable
             WHERE chatType = 0 AND ${friendWhere}
-            GROUP BY sessionID
         `;
 
         const groupContentMatch = `(msg.msgType IN (${allowedTypesSql}) AND LOWER(msg.msgContent) LIKE ${likeSql})`;
@@ -400,36 +400,55 @@ export async function searchChatHistory(
         // 复用旧逻辑：当命中群成员昵称/备注/好友ID时，统计该成员的文本消息全部计入；文件/引用消息仅在内容命中时计入
         const groupUserMsgMatch = `(
             msg.msgType = ${textType}
-            OR (msg.msgType IN (${fileType},${quoteType}) AND LOWER(msg.msgContent) LIKE ${likeSql})
+            OR (msg.msgType IN (${fileType},${quoteType},${sysForwardType}) AND LOWER(msg.msgContent) LIKE ${likeSql})
         )`;
         const groupUserMatch = `(${groupUserMatchBase} AND ${groupUserMsgMatch})`;
 
         const groupCountsSql = `
-            SELECT msg.sessionID as sessionID, COUNT(DISTINCT msg.ID) as cnt
+            SELECT msg.sessionID as sessionID, msg.ID, msg.msgContent, msg.msgType, msg.senderUserMarkName as markName
             FROM msgTable msg
             LEFT JOIN groupUserTable gu
               ON msg.senderId = gu.userId AND gu.groupId = msg.sessionID
             WHERE msg.chatType = 1 AND (${groupContentMatch} OR ${groupUserMatch})
-            GROUP BY msg.sessionID
         `;
 
-        const [friendRows, groupRows] = await Promise.all([
+        const systemAllSql = `
+            SELECT ID, msgContent, msgType
+            FROM msgTable
+            WHERE sessionID = 'system'
+            AND LOWER(msgContent) LIKE ${likeSql}
+        `;
+
+        const [friendRows, groupRows, systemAllRows] = await Promise.all([
             asyncSql(db, friendCountsSql, 'all'),
             asyncSql(db, groupCountsSql, 'all'),
+            asyncSql(db, systemAllSql, 'all'),
         ]);
 
+        // 用 filterMsgType 精确过滤后按 sessionID 计数，确保和详情列表一致
         const friendCountMap = new Map<number, number>();
         for (const row of (friendRows || [])) {
+            if (!filterMsgType(row, searchText)) continue;
             const id = Number(row.sessionID);
-            const cnt = Number(row.cnt);
-            if (!Number.isNaN(id) && cnt > 0) friendCountMap.set(id, cnt);
+            if (!Number.isNaN(id)) friendCountMap.set(id, (friendCountMap.get(id) || 0) + 1);
         }
 
         const groupCountMap = new Map<number, number>();
+        const groupSeenIds = new Set<string>();
         for (const row of (groupRows || [])) {
+            // LEFT JOIN 可能产生重复行，按 ID 去重
+            const key = `${row.sessionID}-${row.ID}`;
+            if (groupSeenIds.has(key)) continue;
+            groupSeenIds.add(key);
+            if (!filterMsgType(row, searchText)) continue;
             const id = Number(row.sessionID);
-            const cnt = Number(row.cnt);
-            if (!Number.isNaN(id) && cnt > 0) groupCountMap.set(id, cnt);
+            if (!Number.isNaN(id)) groupCountMap.set(id, (groupCountMap.get(id) || 0) + 1);
+        }
+
+        // 复用 filterMsgType 做精确计数，确保和详情列表一致
+        let systemCount = 0;
+        for (const row of (systemAllRows || [])) {
+            if (filterMsgType(row, searchText)) systemCount++;
         }
 
         const result: HistoryResult[] = [];
@@ -459,6 +478,28 @@ export async function searchChatHistory(
                 markName: group.groupName,
                 count: cnt,
             } as HistoryResult);
+        }
+
+        // 系统通知（官方账号）内容搜索
+        if (systemCount > 0) {
+            try {
+                const systemConfig = store.get('systemNoticeConfig') || {};
+                const locale = getLocalLanguage();
+                const sysConf = systemConfig[locale] || systemConfig['zh_CN'] || null;
+                if (sysConf) {
+                    result.unshift({
+                        type: 'system',
+                        avatar: sysConf.head_url || '',
+                        id: 'system',
+                        nickName: sysConf.name || 'SimiTalk',
+                        markName: sysConf.name || 'SimiTalk',
+                        count: systemCount,
+                        isSystem: true,
+                    } as any);
+                }
+            } catch (sysErr) {
+                console.error('searchChatHistory system entry error', sysErr);
+            }
         }
 
     switch (resolvedWindowSource) {
@@ -494,7 +535,10 @@ export async function searchChatDetails(data:SearchDetailsParams) {
         groupList:any[] = await initGroupList(),
         currentUser = (store.get("state") as any)?.userInfo;
         
-    if(data.type === "group") {
+    if(data.type === "system") {
+        const escapedLower = escapeSqlLike(data.searchText.toLowerCase());
+        sql = `SELECT * FROM msgTable WHERE sessionID = 'system' AND LOWER(msgContent) LIKE '%${escapedLower}%' ORDER BY msgTime DESC;`;
+    } else if(data.type === "group") {
         const friendIds:number[] = [];
         for(const friend of friendList) {
             if(friend.markName.indexOf(data.searchText) > -1 || friend.userNick.indexOf(data.searchText) > -1) {
@@ -507,10 +551,11 @@ export async function searchChatDetails(data:SearchDetailsParams) {
         
         const friendList: any[] = await initFriendList();
         const friend = friendList.find(f=> f.userId === data.id);
+        const escapedFriend = escapeSqlLike(data.searchText.toLowerCase());
         if(friend.markName.indexOf(data.searchText) > -1 || friend.userNick.indexOf(data.searchText) > -1) {
-            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND (senderID = ${data.id} OR LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%') ORDER BY msgTime DESC;`
+            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND (senderID = ${data.id} OR LOWER(msgContent) LIKE '%${escapedFriend}%') ORDER BY msgTime DESC;`
         }else{
-            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%' ORDER BY msgTime DESC;`
+            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND LOWER(msgContent) LIKE '%${escapedFriend}%' ORDER BY msgTime DESC;`
         }
         
     }
@@ -549,6 +594,18 @@ export async function searchChatDetails(data:SearchDetailsParams) {
                     avatar: groupUserInfo.userHeadUrl,
                     userNick: groupUserInfo.userNick,
                     markName: userInfo?userInfo.markName:null,
+                }
+            }else if(data.type === "system"){
+                const systemConfig = store.get('systemNoticeConfig') || {};
+                const locale = getLocalLanguage();
+                const sysConf = (systemConfig[locale] || systemConfig['zh_CN'] || {}) as any;
+                item.userInfo = {
+                    userId: 'system',
+                    avatar: sysConf.head_url || '',
+                    userNick: sysConf.name || 'SimiTalk',
+                    markName: sysConf.name || 'SimiTalk',
+                    iconUrl: sysConf.iconUrl || '',
+                    isSystem: true,
                 }
             }
         }
@@ -651,6 +708,34 @@ function filterMsgType(chatItem,searchText){
             if(obj.text.toLowerCase().indexOf(searchText.toLowerCase()) > -1){
                 return true;
             }
+        }
+        if(chatItem.msgType === MESSAGETYPE.SYSTEM_FORWARD || chatItem.msgType === 100){
+            const lowerSearch = searchText.toLowerCase();
+            let parsed = obj;
+            // 兼容 double-stringify：messageContent 可能是字符串再 JSON.parse 一次
+            if (typeof parsed === 'string') {
+                try { parsed = JSON.parse(parsed); } catch { /* ignore */ }
+            }
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                // msgContent 是按语言嵌套的结构 { zh_cn: { title, mainBody }, english: { ... }, ... }
+                for (const key of Object.keys(parsed)) {
+                    const localeContent = parsed[key];
+                    if (localeContent && typeof localeContent === 'object' && !Array.isArray(localeContent)) {
+                        const title = (localeContent.title || '').toLowerCase();
+                        const mainBody = (localeContent.mainBody || '').toLowerCase();
+                        if (title.indexOf(lowerSearch) > -1 || mainBody.indexOf(lowerSearch) > -1) {
+                            return true;
+                        }
+                    }
+                }
+                // 兼容扁平结构
+                const title = (parsed.title || '').toLowerCase();
+                const mainBody = (parsed.mainBody || '').toLowerCase();
+                if (title.indexOf(lowerSearch) > -1 || mainBody.indexOf(lowerSearch) > -1) {
+                    return true;
+                }
+            }
+            return false;
         }
     }catch (e) {
         // console.error("filterMsgType Error:", e, chatItem);
