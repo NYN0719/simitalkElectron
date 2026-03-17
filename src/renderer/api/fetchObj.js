@@ -892,5 +892,79 @@ export default {
   moveFile:{
     method: 'post',
     glbUrl: '/space/moveFile'
+  },
+  //邮箱验证码接口
+  sendEmailCode:{
+    method: 'post',
+    glbUrl: '/v1/login/sendEmailCode'
+  },
+
+  //邮箱注册接口
+  registerByEmail:{
+    method: 'post',
+    glbUrl: '/v1/login/emailRegister '
+  },
+
+  //邮箱登录接口
+  loginByEmail:{
+    method: 'post',
+    glbUrl: '/v1/login/emailLogin '
+  },
+
+  //获取验证方式
+  getVerifyType:{
+    method: 'get',
+    glbUrl: '/v1/user/getVerifyType '
+  },
+  //获取账号绑定信息
+  getAccountBindInfo:{
+    method: 'get',
+    glbUrl: '/v1/user/getUserAccountInfo '
+  },
+
+  //设置邮箱
+  setEmail:{
+    method: 'post',
+    glbUrl: '/v1/user/setEmail'
+  },
+  //校验验证码
+  checkCode:{
+    method: 'post',
+    glbUrl: '/v1/user/verifyCode'
+  },
+
+  //校验邮箱验证码
+  checkEmailCode:{
+    method: 'post',
+    glbUrl: '/v1/user/checkEmailCode'
+  },
+
+  //换绑 邮箱 手机
+  changeBind:{
+    method: 'post',
+    glbUrl: '/v1/user/modifyBindAccount'
+  },
+  //记住密码下，修改密码
+  changePassword:{
+    method: 'post',
+    glbUrl: '/v1/user/modifyPassword'
+  },
+
+  //通过邮箱重置密码
+  resetPasswordByEmail:{
+    method: 'post',
+    glbUrl: '/v1/user/updatePasswordByEmail'
+  },
+  //通过手机号重置密码
+  resetPasswordByPhone:{
+    method: 'post',
+    glbUrl: '/v1/user/retrievePassword'
+  },
+  //允许游客查看开关
+  visitorView:{
+    method: 'post',
+    glbUrl: '/v1/group/ownerChangeSettings'
   }
 };
+
+
