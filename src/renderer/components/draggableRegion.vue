@@ -27,12 +27,16 @@ const { ipcRenderer } = window.electron;
 
 const props = defineProps({
   hasUnreadNotice: {
-    type: Boolean,
-    default: false
+    type: Number,
+    default: 0
+  },
+  hasUnreadCommunity: {
+    type: Number,
+    default: 0
   }
 });
 
-const emit = defineEmits(['open-notice-drawer','close-notice-drawer']);
+const emit = defineEmits(['open-notice-drawer','close-notice-drawer','clear-community-unread']);
 
 const menuRef = ref(null);
 
@@ -82,8 +86,18 @@ const toggleNav = (ind) => {
   _stat.push("toggleNav",ind);
 };
 // 统一处理侧边栏导航点击：先关闭通知抽屉，再执行原有行为
-const handleNavClick = (ind) => {
+const handleNavClick = async (ind) => {
   emit('close-notice-drawer');
+  if (ind === 4) {
+    try {
+      await useAsyncData('notifyAllRead', {
+        readType: 6,
+      });
+      emit('clear-community-unread');
+    } catch (error) {
+      console.error('清除社区未读消息数失败:', error);
+    }
+  }
   if (ind === 1) {
     if (navInd === 1 || navInd.value === 1) {
       jumpUnreadSession();
@@ -146,8 +160,12 @@ const friendReqNum = computed(() => {
 });
 
 // 打开通知抽屉
-const openNoticeDrawer = () => {
+const openNoticeDrawer = async () => {
   emit('open-notice-drawer');
+  // 调用全部已读接口
+  await useAsyncData('notifyAllRead', {
+    readType: 5
+  });
 };
 
 // 获取用户个人信息
@@ -370,6 +388,7 @@ onBeforeUnmount(() => {
             class="icon-nav icon-shequ"
           />
         </div>
+        <span class="notice-badge" v-if="hasUnreadCommunity > 0">{{ hasUnreadCommunity <= 99 ? hasUnreadCommunity : '99+' }}</span>
       </li>
     </ul>
     <!-- 通知 -->
@@ -379,7 +398,7 @@ onBeforeUnmount(() => {
           src="../assets/images/notice.png"
           alt="通知"
         />
-        <span class="notice-dot" v-if="hasUnreadNotice"></span>
+        <span class="notice-badge" v-if="hasUnreadNotice > 0">{{ hasUnreadNotice <= 99 ? hasUnreadNotice : '99+' }}</span>
       </div>
     </div>
     <!-- 社区管理 -->
@@ -529,6 +548,26 @@ onBeforeUnmount(() => {
         justify-content: center;
         box-sizing: border-box;
       }
+      .notice-badge {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 8px;
+        background-color: #ff4d4f;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 16px;
+        text-align: center;
+        transform: translate(50%, -50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+      }
     }
   }
   .notification-icon {
@@ -557,14 +596,24 @@ onBeforeUnmount(() => {
       height: 32px;
       object-fit: contain;
     }
-    .notice-dot {
+    .notice-badge {
       position: absolute;
       top: 2px;
       right: 2px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background-color: #ff0000;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 8px;
+      background-color: #ff4d4f;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 16px;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
     }
   }
   .community-management {
