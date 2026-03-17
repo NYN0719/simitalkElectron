@@ -582,7 +582,6 @@ async function sendMergedForward(data) {
       try {
         const first = Array.isArray(msgList) ? msgList[0] : null;
         if (first && first.messageOrigin != null) {
-          console.log('合并转发messageOrigin类型:', typeof first.messageOrigin, first.messageOrigin);
         }
       } catch (e) {
         // ignore debug errors
