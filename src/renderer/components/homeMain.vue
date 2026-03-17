@@ -780,10 +780,10 @@ const toggleVisitorView = async () => {
   const currentStatus = moredrawerObj.value.allowVisitorView || 0;
   const newStatus = currentStatus === 1 ? 0 : 1;
 
-  // 如果是关闭操作，先弹出确认框
-  if (newStatus === 0) {
+  // 仅在开启操作时弹出确认框
+  if (newStatus === 1) {
     try {
-      await ElMessageBox.confirm(getI18nPath("closeVisitorViewConfirm"), {
+      await ElMessageBox.confirm(getI18nPath("openVisitorViewConfirm"), {
         confirmButtonText: getI18nPath("confirm"),
         cancelButtonText: getI18nPath("cancel"),
         center: true,

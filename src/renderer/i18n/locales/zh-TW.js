@@ -875,7 +875,7 @@ export default {
           removeSpecial: "取消特別關注",
           special: "特別關注",
           visitorView: "允許遊客查看",
-          closeVisitorViewConfirm: "關閉後，群聊將對未加入的用戶完全隱藏，是否繼續？",
+          openVisitorViewConfirm: "開啟後，群聊將對未加入的用戶完全展示，是否繼續？",
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",

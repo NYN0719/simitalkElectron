@@ -868,7 +868,7 @@ export default {
           removeSpecial: "取消特别关注",
           special: "特别关注",
           visitorView: "允许游客查看",
-          closeVisitorViewConfirm: "关闭后，群聊将对未加入的用户完全隐藏，是否继续？",
+          openVisitorViewConfirm: "开启后，群聊将对未加入的用户完全展示，是否继续？",
 
         },
         MultiSelectBar: {
