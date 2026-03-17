@@ -1846,7 +1846,7 @@ const sendForwardMerged = async (propsData) => {
       data.msgType = 0;
       data.msgContent = JSON.parse(data.msgContent).text;
     }
-    if (msgType === MESSAGE_TYPE.SYSTEM_FORWARD) {
+    if (msgType === MESSAGE_TYPE.SYSTEM_FORWARD && nowSession?.value.thirdID === 'system') {
       data.userNick = geCollectI18nPath('systemForward');
       data.userHeadUrl = chatStore.systemNoticeConfig?.head_url || '';
     }
@@ -1953,7 +1953,7 @@ const getMergedForwardMsg = async () => {
     } else {
       let userNick = item.userNick || "";
       let avatar = item.userHeadUrl ?? item.avatar
-      if(item.msgType === MESSAGE_TYPE.SYSTEM_FORWARD){
+      if(item.msgType === MESSAGE_TYPE.SYSTEM_FORWARD && nowSession?.value.thirdID === 'system' ){
         userNick = geCollectI18nPath('systemForward');
         avatar = chatStore.systemNoticeConfig?.head_url || '';
       }
