@@ -883,7 +883,7 @@ export default {
           removeSpecial: "Remove Special Focus",
           special: "Special Focus",
           visitorView: "Allow visitors to view",
-          closeVisitorViewConfirm: "After closing, the group chat will be completely hidden from users who have not joined. Continue?",
+          openVisitorViewConfirm: "Are you sure you want to allow visitors to view this group chat?",
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",

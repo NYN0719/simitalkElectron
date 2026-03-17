@@ -2,7 +2,7 @@
   <div>
     <!-- 别人发送的文件消息 -->
     <div
-      class="content-file"
+      :class="{ 'content-file': true, 'content-file-forwarded': isForwardedMessage }"
       v-if="chatItem.msgBelong === 1"
       @click="handleFileClick"
       :style="{ cursor: 'pointer' }"
@@ -75,7 +75,7 @@
 
     <!-- 自己发送的文件消息 -->
     <div
-      class="content-file"
+      :class="{ 'content-file': true, 'content-file-forwarded': isForwardedMessage }"
       style="position: relative; cursor: pointer"
       v-else
       @click="handleFileClick"
@@ -197,6 +197,15 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  originAuthor: {
+    type: Object,
+    default: null,
+  },
+});
+
+// 判断是否为转自消息
+const isForwardedMessage = computed(() => {
+  return !!props.originAuthor;
 });
 
 // 添加处理文件名的函数

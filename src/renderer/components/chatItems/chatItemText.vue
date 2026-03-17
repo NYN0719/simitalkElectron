@@ -1,7 +1,7 @@
 <template>
   <div v-if="chatItem.msgContent">
     <!-- 文字消息 -->
-    <div class="content-text my-text" v-if="chatItem.msgBelong === 0">
+    <div class="content-text" v-if="chatItem.msgBelong === 0" :class="{ 'my-text': !hasOriginAuthor }">
       <pre v-html="formattedMessage"></pre>
     </div>
     <div
@@ -34,9 +34,18 @@ const props = defineProps({
   multiSelect: {
     type: Boolean,
     default: false
+  },
+  originAuthor: {
+    type: Object,
+    default: null
   }
 });
 const foldedLength = ref(28);
+
+// 判断是否有转自信息
+const hasOriginAuthor = computed(() => {
+  return !!props.originAuthor;
+});
 
 // 统一的 URL 正则，覆盖查询参数等场景
 // 统一的 URL 正则，覆盖查询参数、无协议的 www. 域名等场景
@@ -184,7 +193,6 @@ const showMore = async () => {
     const messageElement = document.querySelector(
       `[data-msg-id="${props.chatItem.clientMsgID}"]`
     );
-    console.log(messageElement);
     if (messageElement) {
       // 滚动到元素位置，保持在可视区域内
       setTimeout(() => {
@@ -224,19 +232,14 @@ pre {
   word-wrap: break-word;
   color: #1a1a1a;
   font-size: var(--global-font-size);
-  line-height:  calc(var(--global-font-size) * 1.5);
+  line-height: calc(var(--global-font-size) * 1.5);
   user-select: text;
-
+  &.my-text{
+    color: #fff;
+  }
   .more {
     color: #3d8af5;
     cursor: pointer;
-  }
-}
-.my-text {
-  color: #fff !important;
-
-  :deep(.message-link) {
-    color: #fff !important;
   }
 }
 </style>

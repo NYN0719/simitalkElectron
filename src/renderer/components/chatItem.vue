@@ -70,10 +70,35 @@ const showCard = async (event, id, objInfo) => {
   objInfo.isFriend = friend?true:false;
   objInfo.userHeadUrl = objInfo.avatar
   objInfo.userId = id;
+  
+  // 计算弹框位置，确保不超出屏幕边界
+  let x = event.pageX;
+  let y = event.pageY > 410 ? event.pageY - 200 : event.pageY;
+  
+  // 获取屏幕宽度和高度
+  const screenWidth = window.innerWidth;
+  const screenHeight = window.innerHeight;
+  const cardWidth = 300; // 用户卡片宽度
+  const cardHeight = 400; // 用户卡片高度
+  
+  // 调整 x 坐标，防止超出右边界
+  if (x + cardWidth > screenWidth) {
+    x = screenWidth - cardWidth - 10;
+  }
+  
+  // 调整 y 坐标，防止超出下边界
+  if (y + cardHeight > screenHeight) {
+    y = screenHeight - cardHeight - 10;
+  }
+  
+  // 确保不超出左边界和上边界
+  if (x < 10) x = 10;
+  if (y < 10) y = 10;
+  
   chatStore.setUserInfoCard({
     show: true,
-    x: event.pageX,
-    y: event.pageY>410 ? event.pageY - 200 : event.pageY,
+    x: x,
+    y: y,
     userInfo: {
       ...(friend ? friend : objInfo),
       isFriend: isMyFriend,
@@ -83,8 +108,8 @@ const showCard = async (event, id, objInfo) => {
   if (friend) {
     const userInfoCardObj = {
       show: true,
-      x: event.pageX,
-      y: event.pageY>410 ? event.pageY - 200 : event.pageY ,
+      x: x,
+      y: y,
       userInfo: {
         isFriend: isMyFriend,
         isMe: false,
@@ -109,8 +134,8 @@ const showCard = async (event, id, objInfo) => {
     if (userUserInfoObj.resultCode === "200") {
       const userInfoCardObj = {
         show: userInfo.id == id ? false : true,
-        x: userInfo.id != id ? event.pageX : event.pageX - 300,
-        y: event.pageY>410 ? event.pageY - 200 : event.pageY,
+        x: userInfo.id != id ? x : x - 300,
+        y: userInfo.id != id ? y : y,
         userInfo: {
           isFriend: isMyFriend,
           isMe: userInfo.id == id ? true : false,
@@ -213,7 +238,12 @@ const contentTextStyle = computed(() => {
       chatItem.msgType
     )
   ) {
-    padding = "0";
+    // 检查是否有转自信息
+    const hasOriginAuthor = 
+      chatItem?.messageOriginAuthor || 
+      chatItem?.messageBody?.messageOriginAuthor;
+    // 如果是转自消息，保留 padding；否则设为 0
+    padding = hasOriginAuthor ? "8px" : "0";
     borderRadius = "5px";
     if ([MESSAGE_TYPE.VIDEO, MESSAGE_TYPE.IMAGE].includes(chatItem.msgType)) {
       border = "0.5px solid #e7e7e7e";
@@ -230,6 +260,40 @@ const contentTextStyle = computed(() => {
     borderRadius,
     border,
   };
+});
+
+const originAuthor = computed(() => {
+  const raw =
+    props.chatItem?.messageOriginAuthor ??
+    props.chatItem?.messageBody?.messageOriginAuthor ??
+    null;
+  if (!raw) return null;
+  if (typeof raw === "object") return raw;
+  if (typeof raw !== "string") return { name: String(raw) };
+
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : { name: raw };
+  } catch (e) {
+    return { name: raw };
+  }
+});
+
+const originAuthorDisplayName = computed(() => {
+  const oa = originAuthor.value;
+  if (!oa) return "";
+  return (
+    oa.name ||
+    oa.userNick ||
+    oa.nickName ||
+    oa.userName ||
+    oa.markName ||
+    (oa.userId != null ? String(oa.userId) : "")
+  );
+});
+
+const isShowOriginAuthor = computed(() => {
+  return !!originAuthor.value && !!originAuthorDisplayName.value;
 });
 
 const isShowMultiSelectCheckbox = computed(() => {
@@ -597,17 +661,34 @@ const addFriend = () => {
                 :style="contentTextStyle"
                 @contextmenu.prevent="showMenu($event, chatItem)"
               >
+                <div v-if="isShowOriginAuthor" class="forward-origin">
+                  <span class="forward-origin-label">转自:</span>
+                  <div v-if="originAuthor.sourceType" class="forward-origin-name">
+                    <span v-if="originAuthor.sourceType ==2 "  class="forward-origin-name">[广场]</span>
+                    <span v-else-if="originAuthor.sourceType ==1"  class="forward-origin-name">[{{ originAuthor.information }}]</span>
+                    <span v-else class="forward-origin-name">[个人中心]</span>
+                  </div>
+                  <div class="forward-origin-avatar" @click="showCard($event, originAuthor.userId, originAuthor)" style="cursor: pointer;">
+                    <AvatarImage
+                      :src="originAuthor.avatar"
+                      :name="`origin-${originAuthor.userId || originAuthorDisplayName}`"
+                    />
+                  </div>
+                  <span class="forward-origin-name" @click="showCard($event, originAuthor.userId, originAuthor)" style="cursor: pointer;">{{ originAuthorDisplayName }}</span>
+                </div>
                 <!-- 消息类型组件 -->
                 <ChatItemText
                   v-if="chatItem.msgType === MESSAGE_TYPE.TEXT"
                   :chatItem="chatItem"
                   :multiSelect="chatStore.multiSelect"
+                  :originAuthor="originAuthor"
                 />
                 <ChatItemImage
                   v-else-if="chatItem.msgType === MESSAGE_TYPE.IMAGE"
                   :chatItem="chatItem"
                   :nowSession="nowSession"
                   :multiSelect="chatStore.multiSelect"
+                  :originAuthor="originAuthor"
                   @updateChatItemSelected="updateChatItemSelected"
                 />
                 <ChatItemVideo
@@ -615,6 +696,7 @@ const addFriend = () => {
                   :chatItem="chatItem"
                   :nowSession="nowSession"
                   :multiSelect="chatStore.multiSelect"
+                  :originAuthor="originAuthor"
                   @updateChatItemSelected="updateChatItemSelected"
                 />
                 <ChatItemFile
@@ -622,6 +704,7 @@ const addFriend = () => {
                   :chatItem="chatItem"
                   :nowSession="nowSession"
                   :multiSelect="chatStore.multiSelect"
+                  :originAuthor="originAuthor"
                   @updateChatItemSelected="updateChatItemSelected"
                 />
                 <ChatItemVoice
@@ -853,10 +936,47 @@ const addFriend = () => {
         box-sizing: border-box;
         padding: 7px 12px;
         background-color: #fff;
-        overflow: hidden;
+        overflow: visible;
         display: inline-block;
         max-width: 100%;
         min-height: 20px;
+
+
+        .forward-origin {
+          display: flex;
+          align-items: center;
+          justify-content: flex-start !important;
+          gap: 6px;
+          font-size: calc(var(--global-font-size) * 0.75);
+          line-height: 1.2;
+          // padding: 8px 8px 0;
+          color: #000 !important;
+          user-select: text;
+          position: relative;
+          z-index: 10;
+          padding: 7px 0;
+
+          .forward-origin-label {
+            flex-shrink: 0;
+            color: #000;
+          }
+          .forward-origin-avatar {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+          }
+          .forward-origin-name {
+            min-width: 0;
+            max-width: 260px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #3d8af5;
+            font-weight: 500;
+          }
+        }
       }
     }
   }
@@ -870,7 +990,35 @@ const addFriend = () => {
     .content {
       align-items: flex-end;
       .content-box {
-        background-color: #3d8af5;
+        overflow: visible;
+
+        &:has(.forward-origin) {
+          background-color: #fff;
+        }
+
+        &:not(:has(.forward-origin)) {
+          background-color: #3d8af5;
+        }
+
+        .forward-origin {
+          * {
+            color: #000 !important;
+          }
+          color: #000 !important;
+          justify-content: flex-start !important;
+          background-color: #fff;
+          // margin: -7px -12px 6px -12px;
+          // padding: 6px 12px;
+          // border-bottom: 1px solid #f0f0f0;
+
+          .forward-origin-label {
+            color: #000;
+          }
+          .forward-origin-name {
+            color: #3d8af5 !important;
+            font-weight: 500;
+          }
+        }
 
         .content-file {
           width: calc(100% + 28px);

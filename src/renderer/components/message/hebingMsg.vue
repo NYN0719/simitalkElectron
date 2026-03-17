@@ -14,12 +14,12 @@
       <div v-for="(msg, index) in messages" :key="index" class="message-item">
         <div class="message-header-left" v-if="!isSameUserAsPrevious(index)">
           <img v-if="msg.messageType==71" :src="msg.user.avatar" alt="">
-          <CommonAvatarImage v-else class="message-header-left_img" :url="msg.user.avatar" :name="`user-${msg.user._id}`" />
+          <CommonAvatarImage v-else class="message-header-left_img" :url="msg.user.avatar" :name="`user-${msg.user._id}`" @click="showCard($event, msg.user._id, msg.user)" style="cursor: pointer" />
         </div>
         <div class="message-header-left-placeholder" v-else></div>
         <div class="message-header-right">
           <div class="message-header-right_top">
-            <div class="user-name">
+            <div class="user-name" @click="showCard($event, msg.user._id, msg.user)" style="cursor: pointer">
               <authBadge 
               :nickname="msg.user.userNick"
               :userId="msg.user._id"
@@ -32,6 +32,17 @@
             class="message-header-right_bot"
             @contextmenu.prevent="(e) => handleContextMenu(e, msg)"
           >
+            <!-- 转自信息 -->
+            <div v-if="msg.originAuthor" class="hebing-origin">
+              <span class="hebing-origin-label">转自:</span>
+              <div class="hebing-origin-avatar" @click="showCard($event, msg.originAuthor.userId || msg.originAuthor.id, msg.originAuthor)">
+                <AvatarImage
+                  :src="msg.originAuthor.avatar"
+                  :name="`origin-${msg.originAuthor.userId || msg.originAuthor.id}`"
+                />
+              </div>
+              <span class="hebing-origin-name" @click="showCard($event, msg.originAuthor.userId || msg.originAuthor.id, msg.originAuthor)">{{ msg.originAuthor.name || msg.originAuthor.userNick }}</span>
+            </div>
             <!-- 文本 -->
             <textHebingMsg :msg="msg" v-if="msg.messageType == 0" />
             <!-- 图片 -->
@@ -93,11 +104,103 @@ import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import outLinkHebingMsg from "@/components/message/outLinkHebingMsg.vue";
 import authBadge from "@/components/authBadge.vue";
 import systemNoticeHebingMsg from "@/components/message/systemNoticeHebingMsg.vue";
+import { useAsyncData } from "@/api";
+import { getUserInfo, getState } from "@/store";
+import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
+import AvatarImage from "@/components/AvatarImage.vue";
 // import cardHebingMsg from "./cardHebingMsg.vue";
 
 // 添加上下文菜单相关变量
 const contextMenuRef = ref(null);
 const currentContextContent = ref({});
+
+const showCard = async (event, id, objInfo) => {
+  const userInfo = await getUserInfo();
+  if (userInfo.id == id) return;
+  const friend = await window.api.getFriendByUserId(id)
+  const isMyFriend = await chatStore.getIsFriendFn(id);
+  objInfo.isFriend = friend?true:false;
+  objInfo.userHeadUrl = objInfo.avatar
+  objInfo.userId = id;
+  
+  // 计算弹框位置，确保不超出屏幕边界
+  let x = event.pageX;
+  let y = event.pageY > 410 ? event.pageY - 200 : event.pageY;
+  
+  // 获取屏幕宽度和高度
+  const screenWidth = window.innerWidth;
+  const screenHeight = window.innerHeight;
+  const cardWidth = 300; // 用户卡片宽度
+  const cardHeight = 400; // 用户卡片高度
+  
+  // 调整 x 坐标，防止超出右边界
+  if (x + cardWidth > screenWidth) {
+    x = screenWidth - cardWidth - 10;
+  }
+  
+  // 调整 y 坐标，防止超出下边界
+  if (y + cardHeight > screenHeight) {
+    y = screenHeight - cardHeight - 10;
+  }
+  
+  // 确保不超出左边界和上边界
+  if (x < 10) x = 10;
+  if (y < 10) y = 10;
+  
+  chatStore.setUserInfoCard({
+    show: true,
+    x: x,
+    y: y,
+    userInfo: {
+      ...(friend ? friend : objInfo),
+      isFriend: isMyFriend,
+    },
+  });
+  let userUserInfoObj = await useAsyncData("userUserInfo", { userId: id });
+  if (friend) {
+    const userInfoCardObj = {
+      show: true,
+      x: x,
+      y: y,
+      userInfo: {
+        isFriend: isMyFriend,
+        isMe: false,
+        isDeputyGroupMaster: objInfo.isDeputyGroupMaster,
+        isGroupMaster: objInfo.isGroupMaster,
+        labels: userUserInfoObj.content.data.labels || [],
+        ...friend,
+      },
+    };
+    //如果是好友，则更新会话列表备注名和头像等信息 并更新会话列表备注名和头像等信息
+    // 后续需支持socket可以实施更新
+    const sessionItem = chatStore.sessionList.find(
+      (item) => item.thirdID === userUserInfoObj.content.data.userId
+    );
+    if (sessionItem) {
+      sessionItem.sessionName =
+        userInfoCardObj.userInfo.markName || userInfoCardObj.userInfo.userNick;
+      updateSessionobj(sessionItem);
+    }
+    chatStore.setUserInfoCard(userInfoCardObj);
+  } else {
+    if (userUserInfoObj.resultCode === "200") {
+      const userInfoCardObj = {
+        show: userInfo.id == id ? false : true,
+        x: userInfo.id != id ? x : x - 300,
+        y: userInfo.id != id ? y : y,
+        userInfo: {
+          isFriend: isMyFriend,
+          isMe: userInfo.id == id ? true : false,
+          ...userUserInfoObj.content.data,
+          userNick: objInfo.nickName || userUserInfoObj.content.data.userNick,
+          labels: userUserInfoObj.content.data.labels || [],
+        },
+      };
+      chatStore.setUserInfoCard(userInfoCardObj);
+    }
+  }
+  window.api.downloadAvatar(`user-${id}`, userUserInfoObj.content.data.userHeadUrl);
+};
 
 // 处理上下文菜单
 const handleContextMenu = (event, msg) => {
@@ -146,7 +249,28 @@ watch(dialogVisible, (newVal) => {
 });
 
 
-const messages = computed(() => chatStore.hebingMsgData.messages || []);
+const messages = computed(() => {
+  const msgs = chatStore.hebingMsgData.messages || [];
+  return msgs.map((msg) => {
+     let originAuthor = null;
+     const originStr = msg.messageOrigin || msg.messageOriginAuthor;
+     if (originStr) {
+       if (typeof originStr === "object") {
+         originAuthor = originStr;
+       } else {
+         try {
+           originAuthor = JSON.parse(originStr);
+         } catch (e) {
+           console.error("Parse messageOrigin error:", e);
+         }
+       }
+     }
+    return {
+      ...msg,
+      originAuthor,
+    };
+  });
+});
 const chatItemData = computed(() => chatStore.hebingMsgData.data || []);
 const nowSession = computed(()=> chatStore.hebingMsgData.nowSession || {})
 const handleClose = () => {
@@ -283,5 +407,36 @@ onBeforeUnmount(() => {
 .noSupportMsgType{
   padding: 10px 0;
 }
-
+.hebing-origin {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #999;
+  margin: 8px 0 4px;
+  .hebing-origin-label {
+    flex-shrink: 0;
+  }
+  .hebing-origin-avatar {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    cursor: pointer;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  .hebing-origin-name {
+    color: #3d8af5;
+    font-weight: 500;
+    cursor: pointer;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
 </style>

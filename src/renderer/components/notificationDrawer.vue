@@ -19,20 +19,38 @@ const props = defineProps({
     default: false,
   },
   hasUnreadNotice: {
-    type: Boolean,
-    default: false,
+    type: Number,
+    default: 0,
   },
 });
 
 const emit = defineEmits(["update:modelValue", "close"]);
 const visible = computed(() => props.modelValue);
 const activeTab = ref("all");
-const tabList = computed(() => [
-  { label: getI18nPath('tabAll'), value: "all" },
-  { label: getI18nPath('tabInteraction'), value: "3" },
-  { label: getI18nPath('tabCommunity'), value: "2" },
-  { label: getI18nPath('tabFollow'), value: "5" },// 5代表关注通知
-]);
+
+// 各个tab的未读消息数
+const unreadCounts = ref({
+  '3': 0, // 互动通知
+  '2': 0, // 社区通知
+  '5': 0, // 关注通知
+});
+
+const tabList = computed(() => {
+  const counts = unreadCounts.value;
+  return [
+    { label: getI18nPath('tabAll'), value: "all", unread: 0 },
+    { label: getI18nPath('tabInteraction'), value: "3", unread: counts['3'] || 0 },
+    { label: getI18nPath('tabCommunity'), value: "2", unread: counts['2'] || 0 },
+    { label: getI18nPath('tabFollow'), value: "5", unread: counts['5'] || 0 },
+  ];
+});
+
+// 检查是否有任何未读项
+const hasAnyUnread = computed(() => {
+  return notices.value.some(section => 
+    section.items.some(item => item.isRead === 0)
+  );
+});
 const notices = ref([]);
 
 // 扁平化的通知列表用于虚拟滚动
@@ -165,6 +183,41 @@ const formatNoticeTime = (msgTime) => {
   }
 };
 const loading = ref(false);
+
+// 获取各个tab的未读消息数
+const fetchUnreadCounts = async () => {
+  try {
+    // 互动通知
+    const interactionRes = await useAsyncData("unreadCount", {
+      readType: 2,
+      noticeType: 3
+    });
+    if (interactionRes.resultCode === "200") {
+      unreadCounts.value['3'] = interactionRes.content.unreadCount || 0;
+    }
+    
+    // 社区通知
+    const communityRes = await useAsyncData("unreadCount", {
+      readType: 2,
+      noticeType: 2
+    });
+    if (communityRes.resultCode === "200") {
+      unreadCounts.value['2'] = communityRes.content.unreadCount || 0;
+    }
+    
+    // 关注通知
+    const followRes = await useAsyncData("unreadCount", {
+      readType: 2,
+      noticeType: 5
+    });
+    if (followRes.resultCode === "200") {
+      unreadCounts.value['5'] = followRes.content.unreadCount || 0;
+    }
+  } catch (error) {
+    console.error('获取未读消息数失败:', error);
+  }
+};
+
 const getNoticeListByType = async (type="all") => {
   const params = {page:1, size:99999};
   if(type !== 'all'){
@@ -256,6 +309,10 @@ const handleClickNotice = async (item) => {
   // 标记为已读
   if (!item.isRead) {
     readNoticeById(item);
+    // 点击时递减对应tab的未读数
+    if (item.noticeType && unreadCounts.value[item.noticeType] > 0) {
+      unreadCounts.value[item.noticeType]--;
+    }
   }
   
   // 如果是不支持的通知类型，只标记已读，不做其他处理
@@ -452,15 +509,31 @@ const getNoticeContent = item => {
 watch(visible, (newVal) => {
   if (newVal) {
     activeTab.value = "all";
+    fetchUnreadCounts(); // 获取未读消息数
     getNoticeListByType(activeTab.value);
   }
 },{
   immediate: true
 });
 
-watch(activeTab, (newVal) => {
+watch(activeTab, async (newVal) => {
   getNoticeListByType(newVal);
   handleScroll({ target: { scrollTop: 0 } });
+  
+  // 点击tab时只清除tab上的未读消息数（调用接口），不清除列表项的红点
+  if (newVal !== 'all') {
+    try {
+      await useAsyncData("notifyAllRead", {
+        readType: 2,
+        noticeType: parseInt(newVal)
+      });
+      // 清除本地tab上的未读数
+      unreadCounts.value[newVal] = 0;
+      // 注意：不在这里清除列表项的isRead状态，让用户点击具体项时再清除
+    } catch (error) {
+      console.error('清除未读消息数失败:', error);
+    }
+  }
 });
 
 const markAllAsRead = async () => {
@@ -477,13 +550,20 @@ const markAllAsRead = async () => {
     
     loading.value = true;
     try {
-      await useAsyncData("notifyAllRead", {});
+      // 调用全部已读接口
+      await useAsyncData("oldNotifyAllRead");
+      
       // 全部标记已读后，更新本地状态
       notices.value.forEach(section => {
         section.items.forEach(item => {
           item.isRead = 1;
         });
       });
+      
+      // 清除所有tab的未读数
+      unreadCounts.value['3'] = 0;
+      unreadCounts.value['2'] = 0;
+      unreadCounts.value['5'] = 0;
     } finally {
       loading.value = false;
     }
@@ -502,7 +582,7 @@ const markAllAsRead = async () => {
         <div class="notice-panel" @click.stop>
           <div class="noticeHeader">
             {{ getI18nPath('title') }}
-            <el-link type="primary" underline="never" @click="markAllAsRead" :disabled="!hasUnreadNotice">{{ getI18nPath('markAllAsRead') }}</el-link>
+            <el-link type="primary" underline="never" @click="markAllAsRead" :disabled="!hasAnyUnread">{{ getI18nPath('markAllAsRead') }}</el-link>
           </div>
           <header class="notice-header">
             <el-tabs v-model="activeTab" class="tabs">
@@ -512,7 +592,10 @@ const markAllAsRead = async () => {
                 :name="tab.value"
               >
                 <template #label>
-                  <span class="tab-label">{{ tab.label }}</span>
+                  <span class="tab-label">
+                    {{ tab.label }}
+                    <span v-if="tab.unread > 0" class="tab-badge">{{ tab.unread <= 99 ? tab.unread : '99+' }}</span>
+                  </span>
                 </template>
               </el-tab-pane>
             </el-tabs>
@@ -679,7 +762,7 @@ const markAllAsRead = async () => {
     }
     :deep(.el-tabs__nav-scroll) {
       width: 100%;
-      overflow: hidden;
+      overflow: visible;
     }
     :deep(.el-tabs__nav) {
       display: flex;
@@ -692,13 +775,15 @@ const markAllAsRead = async () => {
       // flex: 1;
       width: 33.3%!important;
       padding: 0;
-      height: 36px;
-      line-height: 36px;
+      height: 50px;
+      line-height: 50px;
       font-weight: 600;
       font-size: 14px;
       color: #444;
+      // padding: 10px 0;
       text-align: left;
       justify-content: center;
+      overflow: visible;
     }
     
     // 第一个靠左对齐
@@ -720,9 +805,30 @@ const markAllAsRead = async () => {
     }
     :deep(.el-tabs__item .tab-label) {
       position: relative;
-      display: inline-flex;
-      align-items: center;
+      display: inline-block;
       height: 100%;
+      z-index: 9999;
+      
+      .tab-badge {
+        position: absolute;
+        top: 8px;
+        right: -12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 8px;
+        background-color: #ff4d4f;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 16px;
+        text-align: center;
+        box-sizing: border-box;
+        white-space: nowrap;
+      }
     }
     :deep(.el-tabs__item.is-active .tab-label::after) {
       content: '';

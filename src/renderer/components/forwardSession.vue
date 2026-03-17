@@ -285,12 +285,14 @@
                     v-if="item.msgType == 1"
                     class="contentClass image-content"
                   >
-                    <img
-                      :src="`file://${item.localUrl}`"
-                      fit="cover"
-                      style="width: 120px; height: 120px; object-fit: contain; cursor: pointer"
-                      @click="handlePreviewImage(item)"
-                    />
+                    <div class="media-container">
+                      <img
+                        :src="`file://${item.localUrl}`"
+                        fit="cover"
+                        style="width: 120px; height: 120px; object-fit: contain; cursor: pointer"
+                        @click="handlePreviewImage(item)"
+                      />
+                    </div>
                   </div>
                   <div v-if="item.msgType == 2" class="contentClass">
                     {{ getI18nPath("voiceMsg") }}
@@ -299,20 +301,22 @@
                     {{ getI18nPath("voiceCallMsg") }}
                   </div>
                   <div v-if="item.msgType == 13" class="contentClass video-content" @click="handlePreviewVideo(item)" style="cursor: pointer;">
-                    <div v-if="getVideoImageUrl(item)" class="video-thumbnail">
-                      <img
-                        :src="`file://${getVideoImageUrl(item)}`"
-                        fit="cover"
-                        style="width: 120px; height: 120px; object-fit: cover; border-radius: 4px;"
-                        @error="handleVideoImageError"
-                      />
-                      <div class="video-play-icon">
-                        <el-icon><VideoPlay /></el-icon>
+                    <div class="media-container">
+                      <div v-if="getVideoImageUrl(item)" class="video-thumbnail">
+                        <img
+                          :src="`file://${getVideoImageUrl(item)}`"
+                          fit="cover"
+                          style="width: 120px; height: 120px; object-fit: cover; border-radius: 4px;"
+                          @error="handleVideoImageError"
+                        />
+                        <div class="video-play-icon">
+                          <el-icon><VideoPlay /></el-icon>
+                        </div>
                       </div>
-                    </div>
-                    <div v-else class="video-placeholder">
-                      <el-icon class="video-icon"><VideoPlay /></el-icon>
-                      <span>{{ getI18nPath("audioMsg") }}</span>
+                      <div v-else class="video-placeholder">
+                        <el-icon class="video-icon"><VideoPlay /></el-icon>
+                        <span>{{ getI18nPath("audioMsg") }}</span>
+                      </div>
                     </div>
                   </div>
                   <div v-if="item.msgType == 5" class="contentClass">
@@ -749,7 +753,6 @@ const toggleRecentUser = (user) => {
   
   // 强制触发响应式更新
   nextTick(() => {
-    console.log('DOM 已更新');
   });
 };
 
@@ -1691,6 +1694,56 @@ const submitForwardMerged = async () => {
   createMessage(getI18nPath("forwardSuccess"))
 };
 
+const buildOriginAuthor = async (src, forceGenerate = false) => {
+  const userInfo = await getState(`state.userInfo`).catch(() => ({}));
+  // 收藏转发出来的消息不需要添加转发来源信息
+  if (src.__skipOriginAuthor) return null;
+  // 如果消息已经有 messageOriginAuthor 或 messageOrigin，直接返回它（保留原始转自信息）
+  const originStr = src.messageOriginAuthor || src.messageOrigin;
+  if (originStr) {
+    if (typeof originStr === 'string') {
+      try {
+        return JSON.parse(originStr);
+      } catch (e) {
+        return { name: originStr };
+      }
+    }
+    return originStr;
+  }
+  
+  // 如果没有转自信息且不强制生成，则返回 null
+  if (!forceGenerate) return null;
+
+  // 如果强制生成（逐条转发场景），则根据消息发送者构建
+  const isSelf = src.msgBelong === 0 || src.isSelf === true;
+  if (isSelf) {
+    if (!userInfo?.id) return null;
+    return {
+      avatar: userInfo.userHeadUrl,
+      name: userInfo.userNick || userInfo.userName || "",
+      userId: userInfo.id,
+    };
+  }
+  
+  // 增加对 src.user 的判断，适配从合并转发列表中提取的消息结构
+  const user = src.user || {};
+  const userId = src.userId ?? src.senderID ?? src.senderId ?? src.sendUserId ?? user._id ?? user.userId ?? user.id;
+  const avatar = src.userHeadUrl ?? src.avatar ?? user.avatar ?? user.userHeadUrl ?? "";
+  const name =
+    src.markName ||
+    src.userGroupNick ||
+    src.userNick ||
+    src.userName ||
+    src.nickName ||
+    user.userNick ||
+    user.name ||
+    user.userName ||
+    "";
+    
+  if (!userId && !name && !avatar) return null;
+  return { avatar, name, userId };
+};
+
 const sendForwardOneByOne = async (propsData) => {
   const messageManager = new MessageManager();
   
@@ -1711,6 +1764,8 @@ const sendForwardOneByOne = async (propsData) => {
   
   for (let i = 0; i < messageList.length; i++) {
     const { msgContent, msgType, localUrl, thumbnailImagesPreview } = messageList[i];
+    const originAuthor = await buildOriginAuthor(messageList[i], true);
+    const originAuthorJson = originAuthor ? JSON.stringify(originAuthor) : null;
     
     // 获取转发消息的类型和内容
     sendForwardMessage.messageList.push([]);
@@ -1754,6 +1809,9 @@ const sendForwardOneByOne = async (propsData) => {
       }
       
       const message = messageManager.getMessage(data);
+      if (originAuthorJson && message?.messageBody?.messageOriginAuthor == null) {
+        message.messageBody.messageOriginAuthor = originAuthorJson;
+      }
       sendForwardMessage.messageList[i].push(message);
     });
   }
@@ -1768,11 +1826,21 @@ const sendForwardMerged = async (propsData) => {
   const messageList = propsData.sort(
     (a, b) => a.msgTime - b.msgTime
   );
-  messageList.forEach((item) => {
+  
+  for (let i = 0; i < messageList.length; i++) {
+    const item = messageList[i];
     const { msgType } = item;
+    const originAuthor = await buildOriginAuthor(item);
     const data = {
       ...item,
     };
+    
+    if (originAuthor) {
+      data.messageOrigin = JSON.stringify(originAuthor);
+    } else {
+      delete data.messageOrigin;
+      delete data.messageOriginAuthor;
+    }
 
     if (msgType === MESSAGE_TYPE.QUOTE) {
       data.msgType = 0;
@@ -1783,7 +1851,7 @@ const sendForwardMerged = async (propsData) => {
       data.userHeadUrl = chatStore.systemNoticeConfig?.head_url || '';
     }
     sendForwardMessage.messageList.push(data);
-  });
+  }
   const userList = selectList.value.map((item) => {
     return {
       ...item,
@@ -1797,7 +1865,8 @@ const sendForwardMerged = async (propsData) => {
 
   sendForwardMessage.userList = userList;
   sendForwardMessage.forwardMsgType = FORWARD_MSG_TYPE.MERGED;
-  messageManager.sendMessage(JSON.parse(JSON.stringify(sendForwardMessage)));
+  const finalMergedMsg = JSON.parse(JSON.stringify(sendForwardMessage));
+  messageManager.sendMessage(finalMergedMsg);
 };
 
 const sendLeaveMessage = async () => {
@@ -1867,7 +1936,10 @@ const getMergedForwardMsg = async () => {
     (a, b) => a.msgTime - b.msgTime
   );
   const userInfo = await getState(`state.userInfo`);
-  const msgList = messageList.map((item) => {
+  const msgList = [];
+  
+  for (let i = 0; i < messageList.length; i++) {
+    const item = messageList[i];
     let user = {};
     // 自己发的
     if (item.msgBelong === 0) {
@@ -1894,6 +1966,9 @@ const getMergedForwardMsg = async () => {
         userNick: userNick,
       };
     }
+    
+    const originAuthor = await buildOriginAuthor(item);
+    
     if (item.msgType === MESSAGE_TYPE.QUOTE) {
       item.msgType = 0;
       item.msgContent = JSON.parse(item.msgContent).text;
@@ -1906,6 +1981,7 @@ const getMergedForwardMsg = async () => {
       user,
       quoteData: item.quoteData ? JSON.stringify(item.quoteData) : null,
       createdAt: item.msgTime || Date.now(),
+      messageOrigin: originAuthor ? JSON.stringify(originAuthor) : null,
     };
     
     // 为文件消息添加完整的数据结构
@@ -2004,8 +2080,8 @@ const getMergedForwardMsg = async () => {
       target.content = item.content;
     }
     
-    return target;
-  });
+    msgList.push(target);
+  }
   const forwardMsg = {
     objectType: "1",
     msgType: 30,
@@ -2413,10 +2489,20 @@ watch(recentForwardUsers, () => {
 }
 .image-content {
   text-align: center;
+  
+  .media-container {
+    display: inline-block;
+    padding: 0;
+    background-color: transparent;
+    border-radius: 12px;
+    border: 2px solid #3d8af5;
+    overflow: hidden;
+  }
+  
   .el-image {
-    border: 1px solid #e4e4e4;
-    padding: 10px;
-    border-radius: 5px;
+    border: none;
+    padding: 0;
+    border-radius: 10px;
   }
 }
 
@@ -2474,6 +2560,14 @@ watch(recentForwardUsers, () => {
 .video-content {
   text-align: center;
   margin-top: 10px;
+  
+  .media-container {
+    display: inline-block;
+    padding: 8px;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+    border: 1px solid #e4e4e4;
+  }
   
   .video-thumbnail {
     position: relative;

@@ -48,6 +48,7 @@ async function insertFileChat(data) {
     msgState: data.msgState||1, //消息状态  0原生  1  发送中  2 成功  3 失败 
     msgTime: timestamp,
     msgContent: msgContentString,
+    messageOriginAuthor: data?.messageBody?.messageOriginAuthor || null,
   }
 
   if (data.chartType === 0) {
