@@ -11,6 +11,7 @@
       videoItemHasImg: videoCoverImage && videoImageExists,
       videoNotDownload: !isVideoDownload || chatItem.fileState == 0||chatItem.fileState == 2,
       downloading: !isVideoDownload && imgDownloading,
+      'videoItem-forwarded': isForwardedMessage,
     }"
     @click="handleVideoClick"
   >
@@ -99,9 +100,19 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  originAuthor: {
+    type: Object,
+    default: null,
+  },
 });
 
 const emit = defineEmits(["updateChatItemSelected"]);
+
+// 判断是否为转自消息
+const isForwardedMessage = computed(() => {
+  return !!props.originAuthor;
+});
+
 const handleVideoClick = async () => {
   if (!videoCoverImage.value && !videoImageExists.value) {
     downloadVideoImage();
@@ -475,6 +486,12 @@ onMounted(async () => {
   background: #ebebeb;
   border-radius: 4px 4px;
   vertical-align: bottom;
+
+  &.videoItem-forwarded {
+    // border: 2px solid #3d8af5;
+    border-radius: 12px;
+    padding: 12px;
+  }
 
   .videoCoverImage {
     width: 100%;

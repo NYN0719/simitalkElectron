@@ -285,12 +285,14 @@
                     v-if="item.msgType == 1"
                     class="contentClass image-content"
                   >
-                    <img
-                      :src="`file://${item.localUrl}`"
-                      fit="cover"
-                      style="width: 120px; height: 120px; object-fit: contain; cursor: pointer"
-                      @click="handlePreviewImage(item)"
-                    />
+                    <div class="media-container">
+                      <img
+                        :src="`file://${item.localUrl}`"
+                        fit="cover"
+                        style="width: 120px; height: 120px; object-fit: contain; cursor: pointer"
+                        @click="handlePreviewImage(item)"
+                      />
+                    </div>
                   </div>
                   <div v-if="item.msgType == 2" class="contentClass">
                     {{ getI18nPath("voiceMsg") }}
@@ -299,20 +301,22 @@
                     {{ getI18nPath("voiceCallMsg") }}
                   </div>
                   <div v-if="item.msgType == 13" class="contentClass video-content" @click="handlePreviewVideo(item)" style="cursor: pointer;">
-                    <div v-if="getVideoImageUrl(item)" class="video-thumbnail">
-                      <img
-                        :src="`file://${getVideoImageUrl(item)}`"
-                        fit="cover"
-                        style="width: 120px; height: 120px; object-fit: cover; border-radius: 4px;"
-                        @error="handleVideoImageError"
-                      />
-                      <div class="video-play-icon">
-                        <el-icon><VideoPlay /></el-icon>
+                    <div class="media-container">
+                      <div v-if="getVideoImageUrl(item)" class="video-thumbnail">
+                        <img
+                          :src="`file://${getVideoImageUrl(item)}`"
+                          fit="cover"
+                          style="width: 120px; height: 120px; object-fit: cover; border-radius: 4px;"
+                          @error="handleVideoImageError"
+                        />
+                        <div class="video-play-icon">
+                          <el-icon><VideoPlay /></el-icon>
+                        </div>
                       </div>
-                    </div>
-                    <div v-else class="video-placeholder">
-                      <el-icon class="video-icon"><VideoPlay /></el-icon>
-                      <span>{{ getI18nPath("audioMsg") }}</span>
+                      <div v-else class="video-placeholder">
+                        <el-icon class="video-icon"><VideoPlay /></el-icon>
+                        <span>{{ getI18nPath("audioMsg") }}</span>
+                      </div>
                     </div>
                   </div>
                   <div v-if="item.msgType == 5" class="contentClass">
@@ -1695,7 +1699,19 @@ const sendForwardOneByOne = async (propsData) => {
 
   const userInfo = await getState(`state.userInfo`).catch(() => ({}));
   const buildOriginAuthor = (src) => {
-    if (!src) return null;
+    // 如果消息已经有 messageOriginAuthor，直接返回它（保留原始转自信息）
+    if (src.messageOriginAuthor) {
+      if (typeof src.messageOriginAuthor === 'string') {
+        try {
+          return JSON.parse(src.messageOriginAuthor);
+        } catch (e) {
+          return { name: src.messageOriginAuthor };
+        }
+      }
+      return src.messageOriginAuthor;
+    }
+    
+    // 如果没有 messageOriginAuthor，才根据当前消息的发送者构建
     const isSelf = src.msgBelong === 0 || src.isSelf === true;
     if (isSelf) {
       if (!userInfo?.id) return null;
@@ -2432,10 +2448,20 @@ watch(recentForwardUsers, () => {
 }
 .image-content {
   text-align: center;
+  
+  .media-container {
+    display: inline-block;
+    padding: 0;
+    background-color: transparent;
+    border-radius: 12px;
+    border: 2px solid #3d8af5;
+    overflow: hidden;
+  }
+  
   .el-image {
-    border: 1px solid #e4e4e4;
-    padding: 10px;
-    border-radius: 5px;
+    border: none;
+    padding: 0;
+    border-radius: 10px;
   }
 }
 
@@ -2493,6 +2519,14 @@ watch(recentForwardUsers, () => {
 .video-content {
   text-align: center;
   margin-top: 10px;
+  
+  .media-container {
+    display: inline-block;
+    padding: 8px;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+    border: 1px solid #e4e4e4;
+  }
   
   .video-thumbnail {
     position: relative;
