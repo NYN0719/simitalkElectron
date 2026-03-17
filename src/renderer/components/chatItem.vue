@@ -663,6 +663,11 @@ const addFriend = () => {
               >
                 <div v-if="isShowOriginAuthor" class="forward-origin">
                   <span class="forward-origin-label">转自:</span>
+                  <div v-if="originAuthor.sourceType" class="forward-origin-name">
+                    <span v-if="originAuthor.sourceType ==2 "  class="forward-origin-name">[广场]</span>
+                    <span v-else-if="originAuthor.sourceType ==1"  class="forward-origin-name">[{{ originAuthor.information }}]</span>
+                    <span v-else class="forward-origin-name">[个人中心]</span>
+                  </div>
                   <div class="forward-origin-avatar" @click="showCard($event, originAuthor.userId, originAuthor)" style="cursor: pointer;">
                     <AvatarImage
                       :src="originAuthor.avatar"

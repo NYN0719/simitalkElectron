@@ -1850,7 +1850,6 @@ const sendForwardMerged = async (propsData) => {
   sendForwardMessage.userList = userList;
   sendForwardMessage.forwardMsgType = FORWARD_MSG_TYPE.MERGED;
   const finalMergedMsg = JSON.parse(JSON.stringify(sendForwardMessage));
-  console.log('合并转发消息体:', JSON.stringify(finalMergedMsg, null, 2));
   messageManager.sendMessage(finalMergedMsg);
 };
 
