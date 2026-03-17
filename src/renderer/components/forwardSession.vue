@@ -1693,7 +1693,7 @@ const submitForwardMerged = async () => {
   createMessage(getI18nPath("forwardSuccess"))
 };
 
-const buildOriginAuthor = async (src) => {
+const buildOriginAuthor = async (src, forceGenerate = false) => {
   const userInfo = await getState(`state.userInfo`).catch(() => ({}));
   // 收藏转发出来的消息不需要添加转发来源信息
   if (src.__skipOriginAuthor) return null;
@@ -1710,8 +1710,37 @@ const buildOriginAuthor = async (src) => {
     return originStr;
   }
   
-  // 如果没有转自信息，则不生成新的转自信息
-  return null;
+  // 如果没有转自信息且不强制生成，则返回 null
+  if (!forceGenerate) return null;
+
+  // 如果强制生成（逐条转发场景），则根据消息发送者构建
+  const isSelf = src.msgBelong === 0 || src.isSelf === true;
+  if (isSelf) {
+    if (!userInfo?.id) return null;
+    return {
+      avatar: userInfo.userHeadUrl,
+      name: userInfo.userNick || userInfo.userName || "",
+      userId: userInfo.id,
+    };
+  }
+  
+  // 增加对 src.user 的判断，适配从合并转发列表中提取的消息结构
+  const user = src.user || {};
+  const userId = src.userId ?? src.senderID ?? src.senderId ?? src.sendUserId ?? user._id ?? user.userId ?? user.id;
+  const avatar = src.userHeadUrl ?? src.avatar ?? user.avatar ?? user.userHeadUrl ?? "";
+  const name =
+    src.markName ||
+    src.userGroupNick ||
+    src.userNick ||
+    src.userName ||
+    src.nickName ||
+    user.userNick ||
+    user.name ||
+    user.userName ||
+    "";
+    
+  if (!userId && !name && !avatar) return null;
+  return { avatar, name, userId };
 };
 
 const sendForwardOneByOne = async (propsData) => {
@@ -1734,7 +1763,7 @@ const sendForwardOneByOne = async (propsData) => {
   
   for (let i = 0; i < messageList.length; i++) {
     const { msgContent, msgType, localUrl, thumbnailImagesPreview } = messageList[i];
-    const originAuthor = await buildOriginAuthor(messageList[i]);
+    const originAuthor = await buildOriginAuthor(messageList[i], true);
     const originAuthorJson = originAuthor ? JSON.stringify(originAuthor) : null;
     
     // 获取转发消息的类型和内容
