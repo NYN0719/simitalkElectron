@@ -506,43 +506,14 @@ const sessionList = ref([]);
 const myCreatedCommunities = ref([]); // 我创建的社区 (type: 1)
 const myJoinedCommunities = ref([]);   // 我加入的社区 (type: 2)
 
-// 合并社区列表数据（用于显示）
-const communityList = computed(() => {
-  const map = selectedCommunityMap.value;
-  const allCommunities = [
-    ...(myCreatedCommunities.value || []),
-    ...(myJoinedCommunities.value || [])
-  ];
-  
-  // 为每个社区添加必要的属性以适配现有的选择逻辑
-  return allCommunities.map(community => {
-    const id = community.id || community.communityId;
-    return {
-      ...community,
-      // 确保有唯一标识
-      uniqueKey: id || `community-${Math.random()}`,
-      // 映射社区属性到用户属性以复用现有逻辑
-      userId: null, // 社区不是用户
-      id,
-      groupName: community.name || community.communityName,
-      groupHeadUrl: community.headUrl || community.avatar || community.icon || community.coverImage,
-      markName: community.name || community.communityName,
-      userNick: null,
-      checkBox: map.has(id),
-      // 社区类型标识
-      isCommunity: true
-    };
-  });
-});
-
 // 分别处理创建的和加入的社区数据
 const createdCommunitiesList = computed(() => {
   const map = selectedCommunityMap.value;
-  return (myCreatedCommunities.value || []).map(community => {
+  return (myCreatedCommunities.value || []).map((community, index) => {
     const id = community.id || community.communityId;
     return {
       ...community,
-      uniqueKey: id || `created-${Math.random()}`,
+      uniqueKey: id || `created-${index}`,
       userId: null,
       id,
       groupName: community.name || community.communityName,
@@ -558,11 +529,11 @@ const createdCommunitiesList = computed(() => {
 
 const joinedCommunitiesList = computed(() => {
   const map = selectedCommunityMap.value;
-  return (myJoinedCommunities.value || []).map(community => {
+  return (myJoinedCommunities.value || []).map((community, index) => {
     const id = community.id || community.communityId;
     return {
       ...community,
-      uniqueKey: id || `joined-${Math.random()}`,
+      uniqueKey: id || `joined-${index}`,
       userId: null,
       id,
       groupName: community.name || community.communityName,
@@ -1275,6 +1246,11 @@ const filteredList = computed(() => {
     return result;
   } else {
     // 如果没有会话列表，优先按最近转发排序，再按名称排序
+    const recentMap = new Map();
+    recentForwardUsers.value.forEach((u, idx) => {
+      const key = u.userId ? `user-${u.userId}` : `group-${u.id}`;
+      recentMap.set(key, idx);
+    });
     const result = fList.sort((a, b) => {
       const aRecentKey = a.userId ? `user-${a.userId}` : `group-${a.id}`;
       const bRecentKey = b.userId ? `user-${b.userId}` : `group-${b.id}`;
@@ -2330,26 +2306,7 @@ const handleForwardDataUpdate = (event, data) => {
   }
 };
 
-// 监听对话框显示状态，打开时聚焦搜索框
-watch(
-  () => true, // 始终监听，因为现在没有 props.forwardSessionShow
-  () => {
-    nextTick(() => {
-      try {
-        if (searchInputRef.value) {
-          searchInputRef.value.focus();
-          const inputElement = searchInputRef.value.$el?.querySelector("input");
-          if (inputElement && inputElement.focus) {
-            inputElement.focus();
-          }
-        }
-      } catch (error) {
-        console.warn("聚焦搜索框失败:", error);
-      }
-    }, 200); // 增加延迟时间
-  },
-  { immediate: true }
-);
+
 
 // 监听最近转发用户列表变化，更新滚动按钮状态
 watch(recentForwardUsers, () => {
@@ -2358,14 +2315,7 @@ watch(recentForwardUsers, () => {
   });
 }, { deep: true });
 
-// 监听 chatSelectedList 变化
-watch(
-  chatSelectedList,
-  (newList) => {
-    // 监听变化
-  },
-  { deep: true }
-);
+
 
 // 监听选中用户列表变化，更新滚动按钮状态
 watch(selectList, () => {
@@ -2411,11 +2361,23 @@ onMounted(async () => {
   // 加载社区列表
   await loadCommunityLists();
 
-  // 延迟检查滚动按钮状态，确保 DOM 已渲染
+  // 延迟检查滚动按钮状态 + 聚焦搜索框，确保 DOM 已渲染
   nextTick(() => {
     setTimeout(checkScrollButtons, 100);
     setTimeout(checkScrollButtonsSelected, 100);
     setTimeout(checkScrollButtonsCommunity, 100);
+    // 聚焦搜索框
+    try {
+      if (searchInputRef.value) {
+        searchInputRef.value.focus();
+        const inputElement = searchInputRef.value.$el?.querySelector("input");
+        if (inputElement && inputElement.focus) {
+          inputElement.focus();
+        }
+      }
+    } catch (error) {
+      // ignore
+    }
   });
 });
 
