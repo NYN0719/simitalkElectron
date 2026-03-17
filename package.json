@@ -26,30 +26,24 @@
     "build:mac:arm64": "npm run build && electron-builder --mac --arm64 -c electron-builder.yml",
     "build:mac:x64": "npm run build && electron-builder --mac --x64 -c electron-builder.yml",
     "build:linux": "npm run build && electron-builder --linux -c electron-builder.yml",
-    
     "dev:prod:global": "electron-vite dev --mode globalProduction",
     "dev:test:global": "electron-vite dev --mode globalTest",
     "dev:global": "electron-vite dev --mode globalDev",
-
     "build:dev:global": "electron-vite build --mode globalDev",
     "build:global": "electron-vite build --mode globalProduction",
     "build:test:global": "electron-vite build --mode globalTest",
-
     "build:win:dev:global": "npm run build:dev:global && electron-builder --win -c electron-builder-global.dev.yml",
     "build:mac:dev:global": "npm run build:dev:global && electron-builder --mac -c electron-builder-global.dev.yml",
     "build:linux:dev:global": "npm run build:dev:global && electron-builder --linux -c electron-builder-global.dev.yml",
     "build:mac:dev:global:noSign": "npm run build:dev:global && electron-builder --mac -c electron-builder-global.dev.noSign.yml",
-
     "build:win:test:global": "npm run build:test:global && electron-builder --win -c electron-builder-global.dev.yml",
     "build:mac:test:global": "npm run build:test:global && electron-builder --mac -c electron-builder-global.dev.yml",
     "build:linux:test:global": "npm run build:test:global && electron-builder --linux -c electron-builder-global.dev.yml",
     "build:mac:test:global:noSign": "npm run build:test:global && electron-builder --mac -c electron-builder-global.dev.noSign.yml",
-
     "build:mac:global": "npm run build:global && electron-builder --mac -c electron-builder-global.yml",
     "build:mac:global:noSign": "npm run build:global && electron-builder --mac -c electron-builder-global.noSign.yml",
     "build:win:global": "npm run build:global && electron-builder --win -c electron-builder-global.yml",
     "build:linux:global": "npm run build:global && electron-builder --linux -c electron-builder-global.yml",
-
     "i18n:check:equal:report": "node scripts/i18n-checker.js --output i18n-equal-report.json",
     "i18n:check:missing": "node scripts/i18n-missing-checker.js --output i18n-missing-report.json"
   },
@@ -78,7 +72,7 @@
     "intl-tel-code": "^1.1.0",
     "js-md5": "^0.8.3",
     "js-web-screen-shot": "^1.9.9-rc.20",
-    "jsdom": "27.0.0",
+    "jsdom": "26.1.0",
     "mime": "^4.0.4",
     "mime-types": "^2.1.35",
     "mitt": "^3.0.1",
