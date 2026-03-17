@@ -178,7 +178,6 @@ function getImageMsg(data) {
   } else if (data.chartType === 1) {
     socketMsg.groupId = data.targetID
   }
-  console.log('socketMsg', socketMsg)
   return socketMsg
 }
 

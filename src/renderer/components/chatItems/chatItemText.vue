@@ -193,7 +193,6 @@ const showMore = async () => {
     const messageElement = document.querySelector(
       `[data-msg-id="${props.chatItem.clientMsgID}"]`
     );
-    console.log(messageElement);
     if (messageElement) {
       // 滚动到元素位置，保持在可视区域内
       setTimeout(() => {

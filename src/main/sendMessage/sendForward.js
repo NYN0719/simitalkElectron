@@ -197,6 +197,34 @@ function ensureOriginAuthorOnSocketMsg(socketMsg, originAuthor) {
   socketMsg.messageBody.messageOriginAuthor = originAuthorJson;
 }
 
+function normalizeOriginAuthorToObject(raw) {
+  if (raw == null) return null;
+  if (typeof raw === "object") return raw;
+  if (typeof raw !== "string") return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function normalizeOriginAuthorInForwardList(messageList) {
+  if (!Array.isArray(messageList)) return;
+  messageList.forEach((group) => {
+    if (!Array.isArray(group)) return;
+    group.forEach((msg) => {
+      if (!msg || typeof msg !== "object") return;
+      const body = msg.messageBody;
+      if (!body || typeof body !== "object") return;
+      const normalized = normalizeOriginAuthorToObject(body.messageOriginAuthor);
+      if (normalized) {
+        body.messageOriginAuthor = normalized;
+      }
+    });
+  });
+}
+
 function redactForwardPayload(payload) {
   const seen = new WeakSet();
   const redactKey = (key) => /authorization|signature/i.test(String(key));
@@ -325,7 +353,6 @@ async function sendForwardOneByOne(data) {
           localData.isForwarding = true;
           await insertChart(localData);
           await updateChartSession(localData);
-          console.log('value[i]', getCardMsg(value[i]))
           value[i] = getCardMsg(value[i]);
           ensureOriginAuthorOnSocketMsg(value[i], originAuthor);
         } else if (value[i].messageType === MESSAGETYPE.SYSTEM_FORWARD) {
@@ -335,9 +362,11 @@ async function sendForwardOneByOne(data) {
         }
       }
     }
+    normalizeOriginAuthorInForwardList(messageList);
     const socketMsg = getSendForwardMessage(messageList);
     // 仅在“转发 1 条消息”时打印完整消息体（带脱敏），避免刷屏/泄露敏感信息
     try {
+    
       if (totalCount === 1) {
         const first = Array.isArray(messageList) ? messageList?.[0]?.[0] : null;
       }
@@ -518,17 +547,21 @@ async function sendMergedForward(data) {
         userPk: userInfo.userPk,
       },
       messageBody: {
-        clientMessageId: item.clientMessageId,
-        messageContent: JSON.stringify(msgList),
         messageId: item.messageId,
+        clientMessageId: item.clientMessageId,
+        msgContent: JSON.stringify(msgList),
+        msgTime: msgTime,
+        messageType: 30,
+        chartType: item.chartType,
+        sendUserId: userInfo.id,
+        userIdList: [],
+        msgRiskInfo: item.msgRiskInfo,
       },
     };
-    // 用户
     if (item.chartType === 0) {
-      socketMsg.friendUserId = item.targetID;
-    } else {
-      // 群聊
-      socketMsg.groupId = item.targetID;
+      socketMsg.friendUserId = item.targetID
+    } else if (item.chartType === 1) {
+      socketMsg.groupId = item.targetID
     }
     sendMsg(socketMsg);
     // 接受消息，和发送一样处理

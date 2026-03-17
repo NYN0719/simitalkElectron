@@ -752,7 +752,6 @@ const toggleRecentUser = (user) => {
   
   // 强制触发响应式更新
   nextTick(() => {
-    console.log('DOM 已更新');
   });
 };
 
@@ -1850,7 +1849,9 @@ const sendForwardMerged = async (propsData) => {
 
   sendForwardMessage.userList = userList;
   sendForwardMessage.forwardMsgType = FORWARD_MSG_TYPE.MERGED;
-  messageManager.sendMessage(JSON.parse(JSON.stringify(sendForwardMessage)));
+  const finalMergedMsg = JSON.parse(JSON.stringify(sendForwardMessage));
+  console.log('合并转发消息体:', JSON.stringify(finalMergedMsg, null, 2));
+  messageManager.sendMessage(finalMergedMsg);
 };
 
 const sendLeaveMessage = async () => {

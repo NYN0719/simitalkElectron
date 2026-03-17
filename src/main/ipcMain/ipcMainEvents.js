@@ -206,7 +206,6 @@ ipcMain.handle('download-file', async (event, fileUrl) => {
 
 ipcMain.handle('save-image-by-base64', async (event, base64) => {
   const reData = await saveImageByBase64(base64)
-  console.log(reData)
   return reData
 });
 
@@ -384,9 +383,7 @@ ipcMain.on('get-session-list', () => {
 ipcMain.on('initSensitiveWords', async () => {
   // 初始化敏感词数据库
   try {
-    console.log('正在初始化敏感词数据库...');
     await sensitiveWordsManager.initialize();
-    console.log('敏感词数据库初始化成功');
   } catch (error) {
     console.error('敏感词数据库初始化失败:', error);
   }
