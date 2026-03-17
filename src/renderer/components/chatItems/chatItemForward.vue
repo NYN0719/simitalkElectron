@@ -83,10 +83,14 @@ const messages = computed(() => {
       let originAuthor = null;
       const originStr = e.messageOrigin || e.messageOriginAuthor;
       if (originStr) {
-        try {
-          originAuthor = JSON.parse(originStr);
-        } catch (error) {
-          console.error("Parsing messageOrigin failed:", error);
+        if (typeof originStr === "object") {
+          originAuthor = originStr;
+        } else {
+          try {
+            originAuthor = JSON.parse(originStr);
+          } catch (error) {
+            console.error("Parsing messageOrigin failed:", error);
+          }
         }
       }
       return {

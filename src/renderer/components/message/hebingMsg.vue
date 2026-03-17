@@ -254,10 +254,14 @@ const messages = computed(() => {
      let originAuthor = null;
      const originStr = msg.messageOrigin || msg.messageOriginAuthor;
      if (originStr) {
-       try {
-         originAuthor = JSON.parse(originStr);
-       } catch (e) {
-         console.error("Parse messageOrigin error:", e);
+       if (typeof originStr === "object") {
+         originAuthor = originStr;
+       } else {
+         try {
+           originAuthor = JSON.parse(originStr);
+         } catch (e) {
+           console.error("Parse messageOrigin error:", e);
+         }
        }
      }
     return {

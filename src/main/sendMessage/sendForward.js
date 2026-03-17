@@ -225,6 +225,18 @@ function normalizeOriginAuthorInForwardList(messageList) {
   });
 }
 
+function normalizeMergedOriginAuthors(msgList) {
+  if (!Array.isArray(msgList)) return;
+  msgList.forEach((msg) => {
+    if (!msg || typeof msg !== "object") return;
+    const raw = msg.messageOrigin;
+    const normalized = normalizeOriginAuthorToObject(raw);
+    if (normalized) {
+      msg.messageOrigin = normalized;
+    }
+  });
+}
+
 function redactForwardPayload(payload) {
   const seen = new WeakSet();
   const redactKey = (key) => /authorization|signature/i.test(String(key));
@@ -449,7 +461,10 @@ async function sendMergedForward(data) {
       quoteData: JSON.stringify(quoteData)
     };
     const originAuthorRaw = item.messageOrigin || item.messageOriginAuthor;
-    if (originAuthorRaw != null) {
+    const originAuthorObj = normalizeOriginAuthorToObject(originAuthorRaw);
+    if (originAuthorObj) {
+      target.messageOrigin = originAuthorObj;
+    } else if (originAuthorRaw != null) {
       if (typeof originAuthorRaw === "string") {
         target.messageOrigin = originAuthorRaw;
       } else {
@@ -526,6 +541,7 @@ async function sendMergedForward(data) {
     }
     return target;
   });
+  normalizeMergedOriginAuthors(msgList);
   let msgTime = Date.now();
   for (let i = 0; i < userList.length; i++) {
     const item = userList[i]
@@ -563,6 +579,14 @@ async function sendMergedForward(data) {
     } else if (item.chartType === 1) {
       socketMsg.groupId = item.targetID
     }
+      try {
+        const first = Array.isArray(msgList) ? msgList[0] : null;
+        if (first && first.messageOrigin != null) {
+          console.log('合并转发messageOrigin类型:', typeof first.messageOrigin, first.messageOrigin);
+        }
+      } catch (e) {
+        // ignore debug errors
+      }
     sendMsg(socketMsg);
     // 接受消息，和发送一样处理
     await sendHeBingMessage(socketMsg);
