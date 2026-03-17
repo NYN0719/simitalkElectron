@@ -7,6 +7,7 @@ import {getDatabaseConnection} from "../SQLite/SQLiteUtils";
 import {store} from "../ele-store";
 import { useAsyncData } from "../http/index";
 import { MESSAGETYPE } from "../constant";
+import { getLocalLanguage } from "../utils/i18n";
 
 export default async function mainSearch(searchText: string, requestId?: number) {
     const meta = typeof requestId === 'number'
@@ -48,7 +49,7 @@ async function mapLimit<T, R>(items: T[], limit: number, mapper: (item: T) => Pr
 
 async function searchFriends(searchText, friendList: any[], meta?: { requestId: number; searchText: string }) {
     try {
-    const result = friendList?.filter(item => {
+    let result = friendList?.filter(item => {
         let searchIndex = item.markName.indexOf(searchText);
         if (searchIndex > -1) {
             item.highLight = {start: searchIndex, length: searchText.length};
@@ -80,6 +81,46 @@ async function searchFriends(searchText, friendList: any[], meta?: { requestId: 
         
         return false;
     })
+
+    // 官方 SimiTalk 账号支持搜索，命中时置于联系人第一位
+    try {
+        const systemConfig = store.get('systemNoticeConfig') || {};
+        const locale = getLocalLanguage();
+        const sysConf = systemConfig[locale] || systemConfig['zh_CN'] || null;
+        if (sysConf) {
+            const sysName: string = sysConf.name || '';
+            let sysMatch = false;
+            let highLight: { start: number; length: number } | null = null;
+
+            const directIdx = sysName.indexOf(searchText);
+            if (directIdx > -1) {
+                sysMatch = true;
+                highLight = { start: directIdx, length: searchText.length };
+            }
+            if (!sysMatch && sysName) {
+                const matchResult = match(sysName, searchText, { continuous: true });
+                if (matchResult) {
+                    sysMatch = true;
+                    highLight = { start: matchResult[0], length: (matchResult as number[]).length };
+                }
+            }
+            if (sysMatch) {
+                const sysEntry = {
+                    userId: 'system',
+                    markName: sysName,
+                    userNick: sysName,
+                    userHeadUrl: sysConf.head_url || '',
+                    iconUrl: sysConf.iconUrl || '',
+                    highLight,
+                    matchType: 'markName',
+                    isSystem: true,
+                };
+                result = [sysEntry, ...(result || [])];
+            }
+        }
+    } catch (sysErr) {
+        console.error('searchFriends system entry error', sysErr);
+    }
 
     notifyRenderer(
         "search-result-friends",

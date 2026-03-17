@@ -122,6 +122,23 @@ const sendToCurrentSession = async (msgList) => {
 
 const sendForwardOneByOne = async (propsData) => {
   const messageManager = new MessageManager();
+
+  const userInfo = await getMainPiniaData(`state.userInfo`).catch(() => ({}));
+  const buildOriginAuthor = (src) => {
+    if (!src) return null;
+    const originStr = src.messageOriginAuthor || src.messageOrigin;
+    if (originStr) {
+      if (typeof originStr === 'string') {
+        try {
+          return JSON.parse(originStr);
+        } catch (e) {
+          return { name: originStr };
+        }
+      }
+      return originStr;
+    }
+    return null;
+  };
   
   //获取转发消息
   const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
@@ -139,6 +156,8 @@ const sendForwardOneByOne = async (propsData) => {
   });
   for (let i = 0; i < messageList.length; i++) {
     const { msgContent, msgType, localUrl, thumbnailImagesPreview } = messageList[i];
+    const originAuthor = buildOriginAuthor(messageList[i]);
+    const originAuthorJson = originAuthor ? JSON.stringify(originAuthor) : null;
     
     // 获取转发消息的类型和内容
     sendForwardMessage.messageList.push([]);
@@ -168,6 +187,9 @@ const sendForwardOneByOne = async (propsData) => {
       }
       
       const message = messageManager.getMessage(data);
+      if (originAuthorJson && message?.messageBody?.messageOriginAuthor == null) {
+        message.messageBody.messageOriginAuthor = originAuthorJson;
+      }
       sendForwardMessage.messageList[i].push(message);
     });
   }
@@ -180,18 +202,28 @@ const sendForwardMerged = async (propsData) => {
   const messageList = propsData.sort(
     (a, b) => a.msgTime - b.msgTime
   );
-  messageList.forEach((item) => {
+  
+  for (let i = 0; i < messageList.length; i++) {
+    const item = messageList[i];
     const { msgType } = item;
+    const originAuthor = buildOriginAuthor(item);
     const data = {
       ...item,
     };
+    
+    if (originAuthor) {
+      data.messageOrigin = JSON.stringify(originAuthor);
+    } else {
+      delete data.messageOrigin;
+      delete data.messageOriginAuthor;
+    }
 
     if (msgType === MESSAGE_TYPE.QUOTE) {
       data.msgType = 0;
       data.msgContent = JSON.parse(data.msgContent).text;
     }
     sendForwardMessage.messageList.push(data);
-  });
+  }
   const userList = selectList.value.map((item) => {
     return {
       ...item,

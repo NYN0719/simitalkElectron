@@ -70,7 +70,7 @@ export default {
         other: "Другое",
       },
       utils: {
-        systemForward: '[Системная пересылка]',
+        systemForward: '[Официальный аккаунт SimiTalk]',
         onCall: "Идет звонок",
         notFriend: "Собеседник не является другом",
         noNetwork: "Текущая сеть недоступна, голосовой чат невозможен, проверьте настройки сети и попробуйте снова",
@@ -176,7 +176,7 @@ export default {
             audio: "[Видео]",
             article: "[Статья]",
             voiceCall: "[Голосовой звонок]",
-            systemNotice: "[Официальное содержание сообщения]",
+            systemNotice: "[Официальный аккаунт SimiTalk]",
             noSupportMsgType: "Этот тип сообщения пока не поддерживается",
           },
           voiceNode: {
@@ -250,7 +250,7 @@ export default {
             groupChat: "Групповой чат",
             and: "и",
             outLink: "[Внешняя пересылка]",
-            systemNotice: "[Официальное содержание сообщения]",
+            systemNotice: "[Официальный аккаунт SimiTalk]",
           },
           chatItemImage: {
             //图片消息
@@ -270,7 +270,7 @@ export default {
             and: "и",
             noSupportMsgType: "Этот тип сообщения пока не поддерживается",
             outLink: "[Внешняя пересылка]",
-            systemNotice: "【Официальное содержание сообщения】",
+            systemNotice: "[Официальный аккаунт SimiTalk]",
             noFileTips: "Файл не существует, пожалуйста, загрузите заново",
             openFileFail: "не удалось открыть файл",
           },
@@ -628,7 +628,7 @@ export default {
           messageTooLong: 'Сообщение слишком длинное, пожалуйста, введите заново!',
           notActive: 'Не зарегистрирован',
           outLink: '【Внешняя пересылка】',
-          systemNotice: '【Официальное содержание сообщения】',
+          systemNotice: '【Официальный аккаунт SimiTalk】',
           sendTips: 'Вы можете изменить способ отправки сообщений, нажав здесь',
           enterSend: 'Нажмите Enter для отправки',
           ctrlEnterSend: 'Нажмите Ctrl + Enter для отправки',
@@ -940,7 +940,7 @@ export default {
           chatHistory: "История чата",
           chatHistoryTips: "связанных записей чата",
           noResult: "Пока нет результатов",
-          noResultTips: "Контакты/название группы/история чата/имя файла",
+          noResultTips: "Контакты/название группы/история чата",
           seeAll: "Показать все",
         },
         sendCode: {
@@ -1193,7 +1193,7 @@ export default {
             syncing: "Содержимое синхронизируется",
             openFailed: "Не удалось открыть",
             maxSelectCount: "Превышено максимальное количество 99 элементов",
-            systemForward: "Официальное описание содержания"
+            systemForward: "Официальный аккаунт SimiTalk"
           },
           collectCard: {
             unknownUser: "Неизвестный пользователь",

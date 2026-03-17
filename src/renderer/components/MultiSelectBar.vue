@@ -16,6 +16,9 @@ const chatStore = useChatStore();
 const selectedMessages = computed(() => chatStore.multiSelectMessages);
 
 const selectedCount = computed(() => selectedMessages.value.length);
+
+// 是否为 SimiTalk 系统通知会话
+const isSystemSession = computed(() => chatStore.nowSession?.thirdType === 2);
 //窗口可拖动
 const isDragging = ref(false);
 const startY = ref(0);
@@ -126,10 +129,6 @@ const collect = async () => {
     return;
   }
   const list = chatStore.multiSelectMessages
-  if(list.some(item=> item.msgType === MESSAGE_TYPE.SYSTEM_FORWARD)){
-    createMessage(getI18nPath('collectSystemNoticeNotSupport'))
-    return
-  }
   try {
     await collectMultipleMessages(list,chatStore.nowSession)
     createMessage(getI18nPath('collectSuccess'))
@@ -168,13 +167,13 @@ const collect = async () => {
             </div>
             <span>{{ getI18nPath('collect') }}</span>
           </div>
-          <div class="action-item" @click="saveToComputer">
+          <div class="action-item" v-if="!isSystemSession" @click="saveToComputer">
             <div class="action-icon">
               <img src="@/assets/images/forward/save.png" :alt="getI18nPath('save')" />
             </div>
             <span>{{ getI18nPath('save') }}</span>
           </div>
-          <div class="action-item" @click="deleteMessages">
+          <div class="action-item" v-if="!isSystemSession" @click="deleteMessages">
             <div class="action-icon">
               <img src="@/assets/images/forward/delete.png" :alt="getI18nPath('delete')" />
             </div>

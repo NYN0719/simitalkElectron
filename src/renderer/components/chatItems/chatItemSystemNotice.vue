@@ -1,5 +1,19 @@
 <template>
     <div class="time">{{ formatTimestamp(chatItem.msgTime) }}</div>
+    <div
+        class="multiple-box"
+        :class="{ 'choosed-box': chatItem.isSelected }"
+        @click="handleClickItem($event)"
+    >
+        <div class="checkbox-container">
+            <el-checkbox
+               v-if="isMultiSelectMode"
+                v-model="chatItem.isSelected"
+                class="chat-item-checkbox"
+                @change="handleCheckboxChange"
+                @click.stop
+            />
+        </div>
     <div class="chat-item-system-notice">
         <div class="content">
             <div class="configTitle">
@@ -24,7 +38,8 @@
             <div class="title" @contextmenu.prevent="showContextMenu($event, 'title')">{{ msgContent.title }}</div>
             <div class="mainBody" @contextmenu.prevent="showContextMenu($event, 'mainBody')">{{ msgContent.mainBody }}</div>
         </div>
-        <div class="button" @click="handleRead" v-if="chatItem.isUnread == 1">{{ getI18nPath('know') }}</div>
+        <div class="button" @click.stop="handleRead" v-if="chatItem.isUnread == 1">{{ getI18nPath('know') }}</div>
+    </div>
     </div>
     <!-- 右键菜单 -->
     <div v-if="contextMenuVisible" class="context-menu-overlay" @click="hideContextMenu">
@@ -36,6 +51,8 @@
             <ul>
                 <li @click="forwardText" v-if="msgContent.images.length > 0 || msgContent.videoCover">{{ getI18nPath('forward') }}</li>
                 <li @click="copyText" v-if="currentContextType === 'mainBody' || currentContextType === 'title'">{{ getI18nPath('copy') }}</li>
+                <li @click="multiSelectItem" v-if="msgContent.images.length > 0 || msgContent.videoCover">{{ getContextMenuI18nPath('multiSelect') }}</li>
+                <li @click="collectCurrentMessage" v-if="msgContent.images.length > 0 || msgContent.videoCover">{{ getContextMenuI18nPath('collect') }}</li>
             </ul>
         </div>
     </div>
@@ -43,16 +60,19 @@
 <script setup>
 import { computed, ref,watch } from 'vue'
 import { PREVIEW_SOURCE } from '@/constants/index';
-import { formatTimestamp } from '@/common/utils';
+import { formatTimestamp, isMsgCanSelect } from '@/common/utils';
+import { collectMessage, canCollectMessage } from '@/composables/useCollection';
 import { useChatStore } from "@/store/pinia";
 import useI18nPath from "@/hook/useI18n";
 import { MESSAGE_TYPE } from '@/constants/index';
 import { createMessage } from "@/common/plugins/globalMessage";
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
-
+const { getI18nPath: getContextMenuI18nPath } = useI18nPath('message.renderer.components.contextMenu');
 const ipcRenderer = window.electron.ipcRenderer;
 const chatStore = useChatStore();
+const nowSession = computed(() => chatStore.nowSession);
+const isMultiSelectMode = computed(() => chatStore.multiSelect);
 
 const props = defineProps({
     chatItem: {
@@ -104,6 +124,7 @@ const handleRead = () => {
 }
 
 const previewImages = () => {
+    if (isMultiSelectMode.value) return;
     // console.log("imageError", imageError.value)
     if(false && imageError.value) {
         loading.value = true;
@@ -146,10 +167,14 @@ const currentContextType = ref(''); // 'title', 'mainBody', 'images' 或 'video'
 
 const showContextMenu = (event, type) => {
     currentContextType.value = type;
-    contextMenuPosition.value = {
-        x: event.clientX,
-        y: event.clientY
-    };
+    // 计算菜单位置，避免超出屏幕
+    const estimatedMenuWidth = 150;
+    const estimatedMenuHeight = 160;
+    let x = event.clientX;
+    let y = event.clientY;
+    if (x + estimatedMenuWidth > window.innerWidth) x = window.innerWidth - estimatedMenuWidth - 10;
+    if (y + estimatedMenuHeight > window.innerHeight) y = window.innerHeight - estimatedMenuHeight - 10;
+    contextMenuPosition.value = { x, y };
     contextMenuVisible.value = true;
 };
 
@@ -210,6 +235,64 @@ const forwardText = () => {
     hideContextMenu();
 };
 
+// 多选切换
+const handleCheckboxChange = () => {
+    let multiSelectMessages = chatStore.multiSelectMessages;
+    if (props.chatItem.isSelected) {
+        multiSelectMessages.push(generateForwardMsg());
+    } else {
+        multiSelectMessages = multiSelectMessages.filter(
+            (item) => item.clientMsgID !== props.chatItem.clientMsgID
+        );
+    }
+    chatStore.setMultiSelectMessages(multiSelectMessages);
+};
+
+const handleClickItem = (event) => {
+    if (isMultiSelectMode.value) {
+        props.chatItem.isSelected = !props.chatItem.isSelected;
+        handleCheckboxChange();
+    }
+};
+
+// 多选
+const multiSelectItem = () => {
+    chatStore.setMultiSelect(true);
+    chatStore.setMultiSelectMessages([generateForwardMsg()]);
+    hideContextMenu();
+};
+const generateForwardMsg = () => {
+    // 图片或视频区域转发：转发完整的系统通知数据
+    const forwardData = {
+        images: msgContent.value.images || [],
+        videoCover: msgContent.value.videoCover || '',
+        video: msgContent.value.video || '',
+        title: msgContent.value.title || '',
+        mainBody: msgContent.value.mainBody || ''
+    };
+    
+   const forwardMsg = {
+        msgType: MESSAGE_TYPE.SYSTEM_FORWARD, // 图片/视频消息类型
+        msgContent: JSON.stringify(forwardData),
+        clientMsgID: props.chatItem.clientMsgID,
+        msgTime: props.chatItem.msgTime,
+        senderID: props.chatItem.senderID,
+        msgBelong: 1, // 表示接收的消息
+    };
+    return forwardMsg;
+};
+
+// 收藏
+const collectCurrentMessage = async () => {
+    try {
+        await collectMessage(generateForwardMsg(), nowSession.value);
+        createMessage(getContextMenuI18nPath('collectSuccess'));
+    } catch (error) {
+        createMessage(error.message || getContextMenuI18nPath('collectFailed'));
+    }
+    hideContextMenu();
+};
+
 const copyText = () => {
     let textContent = '';
     if (currentContextType.value === 'title') {
@@ -231,6 +314,36 @@ const copyText = () => {
 };
 </script>
 <style scoped lang="less">
+.multiple-box {
+    display: flex;
+    justify-content: flex-start;
+    padding: 0 4px 0 12px;
+    box-sizing: border-box;
+    width: 100%;
+    .checkbox-container {
+        width: 32px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: flex-start;
+        padding-top: 20px;
+        .chat-item-checkbox {
+            margin: 6px 5px 0 5px;
+            :deep(.el-checkbox__inner) {
+                width: 20px;
+                height: 20px;
+                border-radius: 20px;
+                transition: all 0s;
+                border: 1px solid #b0b0b0;
+                &::after {
+                    transition: all 0s;
+                }
+            }
+        }
+    }
+}
+.choosed-box {
+    background-color: #dddddd;
+}
 .time{
     font-size: 12px;
     color: #999;

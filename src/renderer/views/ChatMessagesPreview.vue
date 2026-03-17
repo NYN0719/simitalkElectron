@@ -8,7 +8,8 @@
             <template v-if="messages.length">
                 <div v-for="(msg, index) in messages" :key="index" class="message-item">
                     <div class="message-header-left" v-if="!isSameUserAsPrevious(index)">
-                        <CommonAvatarImage class="message-header-left_img" :url="msg.user.avatar"
+                        <img class="message-header-left_img" v-if="msg.messageType==71" :src="msg.user.avatar" alt="">
+                        <CommonAvatarImage v-else class="message-header-left_img" :url="msg.user.avatar"
                             :name="`user-${msg.user._id}`" />
                     </div>
                     <div class="message-header-left-placeholder" v-else></div>
@@ -38,6 +39,8 @@
                             <VoiceCallHebingMsg :msg="msg" v-else-if="msg.messageType == 131" />
                             <!-- 外部转发 -->
                             <OutLinkHebingMsg :msg="msg" v-else-if="msg.messageType == 70" />
+                            <!-- 系统公告 -->
+                            <SystemNoticeHebingMsg :msg="msg" v-else-if="msg.messageType == 71" />
                             <div v-else class="noSupportMsgType">{{ getI18nPath('noSupportMsgType') }}</div>
                         </div>
                     </div>
@@ -59,7 +62,7 @@ import { ref, onMounted, onBeforeUnmount } from "vue";
 import { useRoute } from "vue-router";
 import {
     TextHebingMsg, ImgHebingMsg, VideoHebingMsg, VoiceHebingMsg, FileHebingMsg,
-    VoiceCallHebingMsg, ArticleHebingMsg, OutLinkHebingMsg
+    VoiceCallHebingMsg, ArticleHebingMsg, OutLinkHebingMsg, SystemNoticeHebingMsg
 } from "@/components/collect/HeBingMessage/index";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import contextMenuPreview from "@/components/message/contextMenuPreview.vue";

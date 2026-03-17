@@ -70,7 +70,7 @@ export default {
         other: "其他",
       },
       utils: {
-        systemForward: "[系統轉發]",
+        systemForward: "[官方SimiTalk帳號]",
         onCall: "正在通話中",
         notFriend: "對方不是好友",
         removeChat: "撤回了一條消息",
@@ -176,7 +176,7 @@ export default {
             audio: "[視頻]",
             article: "[文章]",
             voiceCall: "[語音通話]",
-            systemNotice: "[官方內容介紹]",
+            systemNotice: "[官方SimiTalk帳號]",
             noSupportMsgType: "暫不支持該消息類型",
           },
           voiceNode: {
@@ -250,7 +250,7 @@ export default {
             groupChat: "群組聊天",
             and: "與",
             outLink: "[外部转发]",
-            systemNotice: "[官方內容介紹]",
+            systemNotice: "[官方SimiTalk帳號]",
           },
           chatItemImage: {
             //圖片消息
@@ -270,7 +270,7 @@ export default {
             and: "與",
             noSupportMsgType: "暫不支持該消息類型",
             outLink: "【外部转发】",
-            systemNotice: "【官方內容介紹】",
+            systemNotice: "[官方SimiTalk帳號]",
             noFileTips: "文件不存在,請重新下載",
             openFileFail: "打開文件失敗",
           },
@@ -628,7 +628,7 @@ export default {
           messageTooLong: "消息過長，請重新輸入！",
           notActive: "未注册",
           outLink: "[外部转发]",
-          systemNotice: "【官方内容介紹】",
+          systemNotice: "【官方SimiTalk帳號】",
           sendTips: "您可通過點擊此處更換消息發送方式",
           enterSend: "按 Enter 發送",
           ctrlEnterSend: "按 Ctrl + Enter 發送",
@@ -941,7 +941,7 @@ export default {
           chatHistory: "聊天記錄",
           chatHistoryTips: "條相關聊天記錄",
           noResult: "暫無結果",
-          noResultTips: "聯絡人/群名/聊天記錄/文件名",
+          noResultTips: "聯絡人/群名/聊天記錄",
           seeAll: "查看全部",
         },
         sendCode: {
@@ -1168,7 +1168,7 @@ export default {
             syncing: '內容同步中',
             openFailed: '打開失敗',
             maxSelectCount: '超出最大選中數量99條',
-            systemForward: "官方内容介紹",
+            systemForward: "官方 SimiTalk 帳號",
           },
           collectCard: {
             unknownUser: "未知用戶",

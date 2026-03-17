@@ -153,6 +153,8 @@ export interface ChatDataStruct {
   msgState: 0 | 1 | 2 | 3;
   msgTime: number;
   msgContent?: string;
+  // 转发来源作者（JSON字符串），用于渲染端展示“转自: ...”
+  messageOriginAuthor?: string | null;
   messageTranslateContent?: string;
   messageTranslateStatus?: number;
   callIdList?: string;
@@ -183,6 +185,7 @@ class ChatManager {
     msgState: "INTEGER",
     msgTime: "INTEGER",
     msgContent: "VARCHAR",
+    messageOriginAuthor: "VARCHAR",
     messageTranslateContent: "VARCHAR",
     messageTranslateStatus: "INTEGER",
     callIdList: "VARCHAR",
@@ -219,6 +222,7 @@ class ChatManager {
             msgTime INTEGER,
             msgRiskInfo VARCHAR,
             msgContent VARCHAR,
+            messageOriginAuthor VARCHAR,
             messageTranslateContent VARCHAR,
             messageTranslateStatus INTEGER,
             callIdList TEXT,
@@ -274,8 +278,8 @@ class ChatManager {
   async insertChatData(item: ChatDataStruct): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       const sql = `INSERT OR REPLACE INTO ${this.tableName} 
-                (sessionID,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList,isUnread,thumbnailImagesPreview,senderUserName,senderUserNick,senderUserGroupNick,senderUserMarkName,senderUserHeadUrl,senderIsDeputyGroupMaster,senderIsGroupMaster) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+                (sessionID,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent, messageOriginAuthor, messageTranslateContent, messageTranslateStatus, callIdList, isUnread, thumbnailImagesPreview, senderUserName, senderUserNick, senderUserGroupNick, senderUserMarkName, senderUserHeadUrl, senderIsDeputyGroupMaster, senderIsGroupMaster) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
       const params = [
         item.sessionID,
         item.chatType,
@@ -287,6 +291,7 @@ class ChatManager {
         item.msgState,
         item.msgTime,
         item.msgContent,
+        item.messageOriginAuthor || null,
         item.messageTranslateContent,
         item.messageTranslateStatus,
         item.callIdList || "",
@@ -332,8 +337,8 @@ class ChatManager {
           }
 
           const sql = `INSERT OR REPLACE INTO ${this.tableName} 
-                        (sessionID,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList,isUnread,senderUserName,senderUserNick,senderUserGroupNick,senderUserMarkName,senderUserHeadUrl,senderIsDeputyGroupMaster,senderIsGroupMaster) 
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+                        (sessionID,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent, messageOriginAuthor, messageTranslateContent, messageTranslateStatus, callIdList, isUnread, thumbnailImagesPreview, senderUserName, senderUserNick, senderUserGroupNick, senderUserMarkName, senderUserHeadUrl, senderIsDeputyGroupMaster, senderIsGroupMaster) 
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
           const stmt = db.prepare(sql);
           let errorOccurred = false;
@@ -351,10 +356,12 @@ class ChatManager {
               item.msgState,
               item.msgTime,
               item.msgContent,
+              item.messageOriginAuthor || null,
               item.messageTranslateContent,
               item.messageTranslateStatus,
               item.callIdList || "",
               item?.isUnread || 0,
+              (item as any).thumbnailImagesPreview || null,
               item.senderUserName || "",
               item.senderUserNick || "",
               item.senderUserGroupNick || "",
@@ -460,6 +467,23 @@ class ChatManager {
       db?.get(sql, params, (err, row: ChatDataStruct) => {
         if (err) {
           console.error("getChatDataByClientMsgID error:", err);
+          reject(err);
+        } else {
+          resolve(row || null);
+        }
+      });
+    });
+  }
+
+  // 回执等场景可能缺少 sessionID，这里按 clientMsgID 跨会话兜底查找
+  async getChatDataByClientMsgIDAnySession(clientMsgID: string): Promise<ChatDataStruct | null> {
+    return new Promise((resolve, reject) => {
+      const sql = `SELECT * FROM ${this.tableName} WHERE clientMsgID = ? ORDER BY msgTime DESC LIMIT 1`;
+      const params = [clientMsgID];
+      const db = getDatabaseConnection();
+      db?.get(sql, params, (err, row: ChatDataStruct) => {
+        if (err) {
+          console.error("getChatDataByClientMsgIDAnySession error:", err);
           reject(err);
         } else {
           resolve(row || null);
@@ -1043,12 +1067,55 @@ class ChatManager {
     await this.createTable();
 
     // 4. 导入数据
+    const oldColumns: string[] = await new Promise((resolve) => {
+      db?.all(`PRAGMA table_info(msgTable_old);`, (err, rows: any[]) => {
+        if (err) {
+          resolve([]);
+          return;
+        }
+        resolve((rows || []).map((r) => r.name).filter(Boolean));
+      });
+    });
+
+    const desiredColumns = [
+      "sessionID",
+      "chatType",
+      "clientMsgID",
+      "serverMsgID",
+      "senderID",
+      "msgBelong",
+      "msgType",
+      "msgState",
+      "msgTime",
+      "msgRiskInfo",
+      "msgContent",
+      "messageOriginAuthor",
+      "messageTranslateContent",
+      "messageTranslateStatus",
+      "callIdList",
+      "isUnread",
+      "thumbnailImagesPreview",
+      "senderUserName",
+      "senderUserNick",
+      "senderUserGroupNick",
+      "senderUserMarkName",
+      "senderUserHeadUrl",
+      "senderIsDeputyGroupMaster",
+      "senderIsGroupMaster",
+    ];
+
+    const copyColumns = desiredColumns.filter((c) => oldColumns.includes(c));
+
     await new Promise<void>((resolve, reject) => {
+      if (!copyColumns.length) {
+        resolve();
+        return;
+      }
       db?.run(
         `
             INSERT INTO msgTable
-            (sessionID, chatType, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList, isUnread)
-            SELECT sessionID, chatType, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList, isUnread
+            (${copyColumns.join(", ")})
+            SELECT ${copyColumns.join(", ")}
             FROM msgTable_old;
           `,
         (err) => (err ? reject(err) : resolve())

@@ -310,6 +310,9 @@ async function sendMessage(data) {
         case 70:
             sendData = data;
             break;
+        case 71:
+            sendData = data;
+            break;
         case 50:
             sendData = data;
             break;

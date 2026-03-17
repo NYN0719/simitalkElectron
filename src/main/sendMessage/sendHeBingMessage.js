@@ -17,7 +17,13 @@ async function sendHeBingMessage(msgItem, isHistory) {
   const senderID = Number(
     msgItem.userId || msgItem.sendUserId || msgItem.friendUserId
   );
-  let messageList = JSON.parse(msgItem.messageBody.messageContent);
+  const rawContent =
+    msgItem?.messageBody?.messageContent ?? msgItem?.messageBody?.msgContent;
+  if (!rawContent) {
+    console.error("sendHeBingMessage missing messageContent", msgItem?.messageBody);
+    return;
+  }
+  let messageList = JSON.parse(rawContent);
   let msgData = {
     clientMsgID: msgItem.messageBody.clientMessageId,
     serverMsgID: msgItem.messageBody.messageId,

@@ -11,6 +11,22 @@ import { store } from "../../ele-store";
 export function videoMsgToSocketMsg(data) {
     const { messageBody } = data;
     const userInfo = store.get(`state.userInfo`);
+    let messageOriginAuthorJson = null;
+    if (messageBody?.messageOriginAuthor != null) {
+        if (typeof messageBody.messageOriginAuthor === 'string') {
+            messageOriginAuthorJson = messageBody.messageOriginAuthor;
+        } else {
+            try {
+                messageOriginAuthorJson = JSON.stringify(messageBody.messageOriginAuthor);
+            } catch (e) {
+                try {
+                    messageOriginAuthorJson = String(messageBody.messageOriginAuthor);
+                } catch (e2) {
+                    messageOriginAuthorJson = null;
+                }
+            }
+        }
+    }
     let socketMsg = {
         objectType: 1,
         messageType: data.messageType,
@@ -33,6 +49,9 @@ export function videoMsgToSocketMsg(data) {
             videoImageWidth: messageBody.videoImageWidth,
             videoImageHeight: messageBody.videoImageHeight,
             videoImageUrl: messageBody.videoImageUrl,
+            ...(messageOriginAuthorJson != null
+                ? { messageOriginAuthor: messageOriginAuthorJson }
+                : {}),
         }
     }
 

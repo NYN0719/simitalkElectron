@@ -70,7 +70,7 @@ export default {
         other: "Other",
       },
       utils: {
-        systemForward: '[System forward]',
+        systemForward: '[Official SimiTalk Account]',
         onCall: "On call",
         notFriend: "The other party is not a friend",
         removeChat: "Withdrew a message",
@@ -177,7 +177,7 @@ export default {
             audio: "[Video]",
             article: "[Article]",
             voiceCall: "[Voice call]",
-            systemNotice: "[Official content introduction]",
+            systemNotice: "[Official SimiTalk Account]",
             noSupportMsgType: "This message type is not supported",
           },
           voiceNode: {
@@ -253,7 +253,7 @@ export default {
             groupChat: "Group chat",
             and: "and",
             outLink: "[Out forward]",
-            systemNotice: "[Official content introduction]",
+            systemNotice: "[Official SimiTalk Account]",
           },
           chatItemImage: {
             //Image message
@@ -273,7 +273,7 @@ export default {
             and: "and",
             noSupportMsgType: "This message type is not supported",
             outLink: "【Out forward】",
-            systemNotice: "【Official content introduction】",
+            systemNotice: "[Official SimiTalk Account]",
             noFileTips: "File does not exist, please re-download",
             openFileFail: "fail to open file",
           },
@@ -626,7 +626,7 @@ export default {
           messageTooLong: "Message too long, please re-enter!",
           notActive: "Unregistered",
           outLink: "【Out forward】",
-          systemNotice: "【Official content introduction】",
+          systemNotice: "【Official SimiTalk Account】",
           sendTips:
             "You can change the message sending method by clicking here",
           enterSend: "Press Enter to send",
@@ -951,7 +951,7 @@ export default {
           chatHistory: "Chat history",
           chatHistoryTips: "related chat records",
           noResult: "No results",
-          noResultTips: "Contact/group name/chat history/file name",
+          noResultTips: "Contact/group name/chat history",
           seeAll: "See all",
         },
         sendCode: {
@@ -1187,7 +1187,7 @@ export default {
             syncing: "Content syncing",
             openFailed: "Open failed",
             maxSelectCount: "Maximum selection of 99 items exceeded",
-            systemForward: "Official content introduction"
+            systemForward: "Official SimiTalk Account"
           },
           collectCard: {
             unknownUser: "Unknown user",
@@ -1755,7 +1755,6 @@ export default {
           collect: "Collect",
           copySuccess: "Copied successfully",
           copyFailed: "Copy failed",
-          collectSuccess: "Collected successfully",
           collectFailed: "Collect failed",
           locateFailed: "Locate failed",
           fileNotFound: "File not found",

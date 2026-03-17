@@ -103,6 +103,7 @@ const handleLogoError = () => {
     // width: 256px;
     background-color: #fff;
     cursor: pointer;
+    color: #191919 !important;
     .title{
       width: 100%;
       overflow: hidden;

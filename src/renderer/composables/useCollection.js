@@ -4,8 +4,10 @@ import { useAsyncData } from '@/api'
 const { ipcRenderer } = window.electron;
 import { MESSAGE_TYPE, FORWARD_MSG_TYPE } from '@/constants'
 import { getState, getUserInfo } from "@/store";
+import { useChatStore } from "@/store/pinia";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath, code2Translate } = useI18nPath('message.renderer.composables.useCollection');
+const { getI18nPath: getCollectI18nPath } = useI18nPath('message.renderer.components.collect.index');
 import { createMessage } from "@/common/plugins/globalMessage";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { formatBytes } from "@/common/utils";
@@ -304,6 +306,12 @@ export function useCollection() {
           // 默认作为文本消息处理
           forwardMsg = createTextMessage(item, userInfo)
           break
+      }
+      // 保留收藏中的转发来源信息；若无则标记跳过，避免被当成当前用户发出的转发
+      if (item.messageOrigin) {
+        forwardMsg = forwardMsg.map(msg => ({ ...msg, messageOriginAuthor: item.messageOrigin }))
+      } else {
+        forwardMsg = forwardMsg.map(msg => ({ ...msg, __skipOriginAuthor: true }))
       }
       return forwardMsg
   }
@@ -857,6 +865,10 @@ export async function collectMessage(chatItem, nowSession) {
       width: chatItem.thumbWidth || chatItem.videoImageWidth|| '',
       height: chatItem.thumbHeight || chatItem.videoImageHeight ||'',
     }
+    const messageOrigin = chatItem.messageOriginAuthor || chatItem.messageBody?.messageOriginAuthor || null;
+    if (messageOrigin) {
+      collectData.messageOrigin = messageOrigin;
+    }
     // 语音消息
     if(chatItem.msgType == MESSAGE_TYPE.VOICE){
       collectData.sendUserId = nowSession.thirdType == 0 ? chatItem.senderID : nowSession.thirdID
@@ -888,10 +900,13 @@ export async function collectMultipleMessages(chatItems, nowSession) {
   if (chatItems.length === 1) {
     return await collectMessage(chatItems[0], nowSession)
   }
+   // 系统消息
+  const isSystemForward = nowSession.thirdID === 'system'
   const messageList = chatItems.sort(
     (a, b) => a.msgTime - b.msgTime
   );
   const userInfo = await getState(`state.userInfo`);
+  const chatStore = useChatStore()
   const msgList = messageList.map((item) => {
     let user = {};
     // 自己发的
@@ -904,13 +919,16 @@ export async function collectMultipleMessages(chatItems, nowSession) {
         userNick: userInfo.userNick,
       };
     } else {
+      console.log('item.userId', item)
+      let name = isSystemForward ? getCollectI18nPath('systemForward') : item.userNick ?? ''
+      const avatar = isSystemForward ? chatStore.systemNoticeConfig?.head_url || '' : (item.userHeadUrl ?? item.avatar)
       // 别人发的
       user = {
         _id: item.userId ? item.userId : item.senderID,
-        name: item.userNick ?? item.userNick,
-        avatar: item.userHeadUrl ?? item.avatar,
+        name: name,
+        avatar: avatar,
         userGroupNick: item.userGroupNick ?? "",
-        userNick: item.userNick ?? "",
+        userNick: name,
       };
     }
     const quoteData = generateQuoteData(item)
@@ -980,6 +998,13 @@ export async function collectMultipleMessages(chatItems, nowSession) {
         };
         Object.assign(target, outLinkMsg);
       }
+      else if (item.msgType === MESSAGE_TYPE.SYSTEM_FORWARD) {
+        const sysMsg = {
+          msgContent: item.msgContent,
+          simiOfficialContent: item.msgContent,
+        };
+        Object.assign(target, sysMsg);
+      }
       else if (item.msgType === MESSAGE_TYPE.QUOTE) {
         const quoteMsg = {
           messageType: MESSAGE_TYPE.TEXT,
@@ -999,7 +1024,10 @@ export async function collectMultipleMessages(chatItems, nowSession) {
     return target;
   });
   let fileName = nowSession.sessionNam
-  if (nowSession.thirdType == 0) {
+ 
+  if(isSystemForward){
+    fileName = `${getCollectI18nPath('systemForward')}`
+  } else if (nowSession.thirdType == 0) {
     const friend = await window.api.getFriendByUserId(nowSession.thirdID)
     fileName = `${getI18nPath('chatMessages', { friendName: friend.userNick, userName: userInfo.userNick })}`
   } else {
@@ -1018,9 +1046,14 @@ export async function collectMultipleMessages(chatItems, nowSession) {
     oriFileUrl = firstMetaMessage.video
     iconType = 2
   }
-
+  let sendUserId = nowSession.thirdID
+  // 系统转发消息，发送人id固定为100，服务端根据这个id区分是否展示官方转发标签,和移动端保持一致
+  if(isSystemForward){
+    const firstMsg = messageList[0]
+    sendUserId = 100
+  }
   const collectData = {
-    sendUserId: nowSession.thirdID,
+    sendUserId: sendUserId,
     userId: userInfo.id,
     fileName: fileName,
     type: nowSession.thirdType == 0 ? 9 : 10,

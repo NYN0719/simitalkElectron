@@ -70,7 +70,7 @@ export default {
         other: "其他",
       },
       utils: {
-        systemForward: '[官方内容介绍]',
+        systemForward: '[官方SimiTalk账号]',
         onCall: "正在通话中",
         notFriend: "对方不是好友",
         noNetwork: "当前网络不可用，无法语音聊天，检查网络设置后再试",
@@ -176,7 +176,7 @@ export default {
             audio: "[视频]",
             article: "[文章]",
             voiceCall: "[语音通话]",
-            systemNotice: "[官方内容介绍]",
+            systemNotice: "[官方SimiTalk账号]",
             noSupportMsgType: "暂不支持该消息类型",
           },
           voiceNode: {
@@ -250,7 +250,7 @@ export default {
             groupChat: "群聊",
             and: "与",
             outLink: "[外部转发]",
-            systemNotice: "[系统公告]",
+            systemNotice: "[官方SimiTalk账号]",
           },
           chatItemImage: {
             //图片消息
@@ -270,7 +270,7 @@ export default {
             and: "与",
             noSupportMsgType: "暂不支持该消息类型",
             outLink: "[外部转发]",
-            systemNotice: "【官方内容介绍】",
+            systemNotice: "[官方SimiTalk账号]",
             noFileTips: "文件不存在,请重新下载",
             openFileFail: "打开文件失败",
           },
@@ -620,7 +620,7 @@ export default {
           messageTooLong: "消息过长，请重新输入！",
           notActive: "未注册",
           outLink: "【外部转发】",
-          systemNotice: "【官方内容介绍】",
+          systemNotice: "【官方SimiTalk账号】",
           sendTips: "您可通过点击此处更换消息发送方式",
           enterSend: "按 Enter 发送",
           ctrlEnterSend: "按 Ctrl + Enter 发送",
@@ -934,7 +934,7 @@ export default {
           chatHistory: "聊天记录",
           chatHistoryTips: "条相关聊天记录",
           noResult: "暂无结果",
-          noResultTips: "联系人/群名/聊天记录/文件名",
+          noResultTips: "联系人/群名/聊天记录",
           seeAll: "查看全部",
         },
         sendCode: {
@@ -1163,7 +1163,7 @@ export default {
             syncing: "内容同步中",
             openFailed: "打开失败",
             maxSelectCount: "超出最大选中数量99条",
-            systemForward: "官方内容介绍"
+            systemForward: "官方SimiTalk账号"
           },
           collectCard: {
             unknownUser: "未知用户",

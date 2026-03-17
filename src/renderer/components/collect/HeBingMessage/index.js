@@ -9,4 +9,4 @@ export { default as TextHebingMsg } from '@/components/message/textHebingMsg.vue
 export { default as OutLinkHebingMsg } from '@/components/message/outLinkHebingMsg.vue'
 export { default as VoiceCallHebingMsg } from '@/components/message/voiceCallHebingMsg.vue'
 export { default as ArticleHebingMsg } from '@/components/message/articleHebingMsg.vue'
-
+export { default as SystemNoticeHebingMsg } from '@/components/message/systemNoticeHebingMsg.vue'
