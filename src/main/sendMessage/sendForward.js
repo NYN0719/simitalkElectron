@@ -461,10 +461,7 @@ async function sendMergedForward(data) {
       quoteData: JSON.stringify(quoteData)
     };
     const originAuthorRaw = item.messageOrigin || item.messageOriginAuthor;
-    const originAuthorObj = normalizeOriginAuthorToObject(originAuthorRaw);
-    if (originAuthorObj) {
-      target.messageOrigin = originAuthorObj;
-    } else if (originAuthorRaw != null) {
+    if (originAuthorRaw != null) {
       if (typeof originAuthorRaw === "string") {
         target.messageOrigin = originAuthorRaw;
       } else {
@@ -474,6 +471,9 @@ async function sendMergedForward(data) {
           // ignore invalid origin payload
         }
       }
+    } else {
+      // 如果没有转自信息，确保不携带该字段
+      delete target.messageOrigin;
     }
     // 图片
     if (item.msgContent) {
@@ -541,7 +541,6 @@ async function sendMergedForward(data) {
     }
     return target;
   });
-  normalizeMergedOriginAuthors(msgList);
   let msgTime = Date.now();
   for (let i = 0; i < userList.length; i++) {
     const item = userList[i]
@@ -565,7 +564,7 @@ async function sendMergedForward(data) {
       messageBody: {
         messageId: item.messageId,
         clientMessageId: item.clientMessageId,
-        msgContent: JSON.stringify(msgList),
+        messageContent: JSON.stringify(msgList),
         msgTime: msgTime,
         messageType: 30,
         chartType: item.chartType,
@@ -579,13 +578,7 @@ async function sendMergedForward(data) {
     } else if (item.chartType === 1) {
       socketMsg.groupId = item.targetID
     }
-      try {
-        const first = Array.isArray(msgList) ? msgList[0] : null;
-        if (first && first.messageOrigin != null) {
-        }
-      } catch (e) {
-        // ignore debug errors
-      }
+    console.log('合并转发最终Socket消息:', JSON.stringify(socketMsg, null, 2));
     sendMsg(socketMsg);
     // 接受消息，和发送一样处理
     await sendHeBingMessage(socketMsg);

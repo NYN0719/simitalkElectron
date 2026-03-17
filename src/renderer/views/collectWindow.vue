@@ -126,26 +126,18 @@ const sendForwardOneByOne = async (propsData) => {
   const userInfo = await getMainPiniaData(`state.userInfo`).catch(() => ({}));
   const buildOriginAuthor = (src) => {
     if (!src) return null;
-    const isSelf = src.msgBelong === 0 || src.isSelf === true;
-    if (isSelf) {
-      if (!userInfo?.id) return null;
-      return {
-        avatar: userInfo.userHeadUrl,
-        name: userInfo.userNick || userInfo.userName || "",
-        userId: userInfo.id,
-      };
+    const originStr = src.messageOriginAuthor || src.messageOrigin;
+    if (originStr) {
+      if (typeof originStr === 'string') {
+        try {
+          return JSON.parse(originStr);
+        } catch (e) {
+          return { name: originStr };
+        }
+      }
+      return originStr;
     }
-    const userId = src.userId ?? src.senderID ?? src.senderId ?? src.sendUserId;
-    const avatar = src.userHeadUrl ?? src.avatar ?? "";
-    const name =
-      src.markName ||
-      src.userGroupNick ||
-      src.userNick ||
-      src.userName ||
-      src.nickName ||
-      "";
-    if (!userId && !name && !avatar) return null;
-    return { avatar, name, userId };
+    return null;
   };
   
   //获取转发消息
@@ -210,18 +202,28 @@ const sendForwardMerged = async (propsData) => {
   const messageList = propsData.sort(
     (a, b) => a.msgTime - b.msgTime
   );
-  messageList.forEach((item) => {
+  
+  for (let i = 0; i < messageList.length; i++) {
+    const item = messageList[i];
     const { msgType } = item;
+    const originAuthor = buildOriginAuthor(item);
     const data = {
       ...item,
     };
+    
+    if (originAuthor) {
+      data.messageOrigin = JSON.stringify(originAuthor);
+    } else {
+      delete data.messageOrigin;
+      delete data.messageOriginAuthor;
+    }
 
     if (msgType === MESSAGE_TYPE.QUOTE) {
       data.msgType = 0;
       data.msgContent = JSON.parse(data.msgContent).text;
     }
     sendForwardMessage.messageList.push(data);
-  });
+  }
   const userList = selectList.value.map((item) => {
     return {
       ...item,
