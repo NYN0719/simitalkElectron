@@ -1985,7 +1985,6 @@ const handleOutLinkLogoError = (index) => {
 
 // 解析文章消息内容
 const parseArticleContent = (item) => {
-  console.log('解析文章消息结果:', item);
   const normalizeOriginAuthor = (originAuthor) => {
     if (!originAuthor) return null;
     let originObj = originAuthor;
