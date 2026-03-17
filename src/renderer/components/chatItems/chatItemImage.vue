@@ -1,5 +1,6 @@
 <template>
   <div
+    :class="{ 'image-container-forwarded': isForwardedMessage }"
     style="
       display: flex;
       align-items: center;
@@ -22,7 +23,7 @@
           <!-- <el-icon v-else class="loading-spin" @click.top><Loading /></el-icon> -->
         </div>
       </div>
-      <div v-else :key="'image'" :style="imageStyle" class="image-wrapper">
+      <div v-else :key="'image'" :style="imageStyle" :class="{ 'image-wrapper-forwarded': isForwardedMessage }" class="image-wrapper">
         <img
           :src="encodeFileUrl(chatItem.localUrl)"
           class="content-img"
@@ -55,7 +56,17 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  originAuthor: {
+    type: Object,
+    default: null,
+  },
 });
+
+// 判断是否为转自消息
+const isForwardedMessage = computed(() => {
+  return !!props.originAuthor;
+});
+
 const loading = ref(false);
 const againLocalUrl = async () => {
   props.chatItem.downloadStatus = 1;
@@ -189,6 +200,11 @@ const imageStyle = computed(() => {
   align-items: center;
   justify-content: center;
 }
+.image-wrapper-forwarded {
+  // border: 2px solid #3d8af5;
+  border-radius: 12px;
+  overflow: hidden;
+}
 .content-img {
   width: 100%;
   height: 100%;
@@ -266,4 +282,5 @@ const imageStyle = computed(() => {
   opacity: 1;
   transform: translateY(0);
 }
+
 </style>

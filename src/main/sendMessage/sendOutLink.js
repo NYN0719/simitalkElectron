@@ -21,7 +21,8 @@ async function insertPersonChart(data) {
     msgState: data.msgState||2, //消息状态  0原生  1  发送中  2 成功  3 失败
     msgTime: timestamp,
     //文本消息内容
-    msgContent: data.msgContent
+    msgContent: data.msgContent,
+    messageOriginAuthor: data?.messageBody?.messageOriginAuthor || null,
   };
   // 插入好友消息
   try {
@@ -46,6 +47,7 @@ async function insertGroupChat(data) {
     msgTime: timestamp,
     //文本消息内容
     msgContent: data.msgContent,
+    messageOriginAuthor: data?.messageBody?.messageOriginAuthor || null,
     callIdList: JSON.stringify([]),
   };
 

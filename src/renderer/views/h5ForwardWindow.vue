@@ -1057,7 +1057,6 @@ function checkChange(val, i) {
           communityType: val.communityType || (myCreatedCommunities.value.some(c => (c.id || c.communityId) === (val.id || val.communityId)) ? 'created' : 'joined'),
           id: val.id || val.communityId,
           markName: val.name || val.markName || val.groupName || val.communityName,
-          groupName: val.name || val.groupName || val.communityName,
           checkBox: true
         }
       : val;
@@ -1583,8 +1582,69 @@ const submitForwardMerged = async () => {
   }, 1000);
 };
 
+const buildOriginAuthor = (src) => {
+  if (!src) return null;
+  const originStr = src.messageOriginAuthor || src.messageOrigin || src?.messageBody?.messageOriginAuthor;
+  if (originStr) {
+    if (typeof originStr === 'string') {
+      try {
+        return JSON.parse(originStr);
+      } catch (e) {
+        return { name: originStr };
+      }
+    }
+    return originStr;
+  }
+  return null;
+};
+
+const fillOriginAuthor = (originAuthor, userInfo, src) => {
+  if (!originAuthor || typeof originAuthor !== 'object') return originAuthor;
+  const info = userInfo || chatStore?.userInfo || {};
+  const pickFirstNonEmpty = (...values) => {
+    for (const value of values) {
+      if (value != null && String(value).trim() !== '') return value;
+    }
+    return '';
+  };
+  const name = pickFirstNonEmpty(
+    originAuthor.name,
+    info.userNick,
+    info.userName,
+    info.name,
+    src?.senderUserNick,
+    src?.senderUserName,
+    src?.userNick,
+    src?.nickName,
+    src?.userName
+  );
+  const avatar = pickFirstNonEmpty(
+    originAuthor.avatar,
+    info.userHeadUrl,
+    info.avatar,
+    src?.senderUserHeadUrl,
+    src?.userHeadUrl,
+    src?.avatar
+  );
+  const userId = pickFirstNonEmpty(
+    originAuthor.userId,
+    info.id,
+    info.userId,
+    src?.senderID,
+    src?.userId
+  );
+  return {
+    ...originAuthor,
+    name,
+    avatar,
+    userId
+  };
+};
+
 const sendForwardOneByOne = async (propsData) => {
   const messageManager = new MessageManager();
+
+  const userInfo = await getState(`state.userInfo`).catch(() => ({}));
 
   //获取转发消息
   const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
@@ -1603,6 +1663,8 @@ const sendForwardOneByOne = async (propsData) => {
 
   for (let i = 0; i < messageList.length; i++) {
     const { msgContent, msgType, localUrl, thumbnailImagesPreview } = messageList[i];
+    const originAuthor = fillOriginAuthor(buildOriginAuthor(messageList[i]), userInfo, messageList[i]);
+    const originAuthorJson = originAuthor ? JSON.stringify(originAuthor) : null;
 
     // 获取转发消息的类型和内容
     sendForwardMessage.messageList.push([]);
@@ -1646,6 +1708,9 @@ const sendForwardOneByOne = async (propsData) => {
       }
 
       const message = messageManager.getMessage(data);
+      if (originAuthorJson && message?.messageBody?.messageOriginAuthor == null) {
+        message.messageBody.messageOriginAuthor = originAuthorJson;
+      }
       sendForwardMessage.messageList[i].push(message);
     });
   }
@@ -1656,22 +1721,33 @@ const sendForwardOneByOne = async (propsData) => {
 
 const sendForwardMerged = async (propsData) => {
   const messageManager = new MessageManager();
+  const userInfo = await getState(`state.userInfo`).catch(() => ({}));
   const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
   const messageList = propsData.sort(
     (a, b) => a.msgTime - b.msgTime
   );
-  messageList.forEach((item) => {
+  
+  for (let i = 0; i < messageList.length; i++) {
+    const item = messageList[i];
     const { msgType } = item;
+    const originAuthor = fillOriginAuthor(buildOriginAuthor(item), userInfo, item);
     const data = {
       ...item,
     };
+    
+    if (originAuthor) {
+      data.messageOrigin = JSON.stringify(originAuthor);
+    } else {
+      delete data.messageOrigin;
+      delete data.messageOriginAuthor;
+    }
 
     if (msgType === MESSAGE_TYPE.QUOTE) {
       data.msgType = 0;
       data.msgContent = JSON.parse(data.msgContent).text;
     }
     sendForwardMessage.messageList.push(data);
-  });
+  }
   const userList = selectList.value.map((item) => {
     return {
       ...item,
@@ -1909,7 +1985,50 @@ const handleOutLinkLogoError = (index) => {
 
 // 解析文章消息内容
 const parseArticleContent = (item) => {
+  console.log('解析文章消息结果:', item);
+  const normalizeOriginAuthor = (originAuthor) => {
+    if (!originAuthor) return null;
+    let originObj = originAuthor;
+    if (typeof originObj === 'string') {
+      try {
+        originObj = JSON.parse(originObj);
+      } catch (e) {
+        originObj = { name: originObj };
+      }
+    }
+    if (!originObj || typeof originObj !== 'object') return null;
+    const sourceType = Number(originObj.sourceType);
+    const currentUser = chatStore?.userInfo || {};
+    const base = {
+      name: originObj.name || currentUser.userNick || currentUser.userName || currentUser.name || '',
+      avatar: originObj.avatar || currentUser.userHeadUrl || currentUser.avatar || '',
+      userId: originObj.userId || currentUser.id || currentUser.userId || ''
+    };
+    if (sourceType === 2) {
+      return {
+        ...base,
+        sourceType: 2
+      };
+    }
+    if (sourceType === 1 || sourceType === 3) {
+      return {
+        ...base,
+        sourceType,
+        information: originObj.information,
+        id: originObj.id
+      };
+    }
+    return originObj;
+  };
+
   try {
+    const originAuthor = item?.messageBody?.messageOriginAuthor ?? item?.messageOriginAuthor;
+    const normalized = normalizeOriginAuthor(originAuthor);
+    if (normalized) {
+      if (!item.messageBody) item.messageBody = {};
+      item.messageBody.messageOriginAuthor = normalized;
+      item.messageOriginAuthor = normalized;
+    }
     if (item.msgContent) {
       return JSON.parse(item.msgContent);
     }

@@ -80,12 +80,26 @@ const messages = computed(() => {
       return [];
     }
     const transParsed = parsed.map((e) => {
+      let originAuthor = null;
+      const originStr = e.messageOrigin || e.messageOriginAuthor;
+      if (originStr) {
+        if (typeof originStr === "object") {
+          originAuthor = originStr;
+        } else {
+          try {
+            originAuthor = JSON.parse(originStr);
+          } catch (error) {
+            console.error("Parsing messageOrigin failed:", error);
+          }
+        }
+      }
       return {
         ...e,
         // 记录外层的消息id
         originClientMsgID: props.chatItem.clientMsgID,
         isForward: true,
         msgContentJson: e.msgContent ? JSON.parse(e.msgContent) : {},
+        originAuthor: originAuthor,
       };
     });
     // 检查解析结果是否为数组
@@ -244,7 +258,8 @@ const processUserArray = (userArray) => {
 
 .forward-info {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   width: 100%;
   color: #b2b2b2;
   white-space: wrap;
@@ -252,6 +267,12 @@ const processUserArray = (userArray) => {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2; /* 限制文本显示为2行 */
   overflow: hidden;
+}
+
+.forward-origin {
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 4px;
 }
 
 .forward-name {

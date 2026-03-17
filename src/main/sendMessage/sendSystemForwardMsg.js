@@ -98,6 +98,7 @@ async function insertPersonChart(data) {
         msgTime: timestamp,
         //文本消息内容
         msgContent: data.msgContent,
+        messageOriginAuthor: data?.messageBody?.messageOriginAuthor || null,
     };
 
     // 插入好友消息
@@ -123,6 +124,7 @@ async function insertGroupChat(data) {
         msgTime: timestamp,
         //文本消息内容
         msgContent: data.msgContent,
+        messageOriginAuthor: data?.messageBody?.messageOriginAuthor || null,
         callIdList: JSON.stringify([]),
     };
 

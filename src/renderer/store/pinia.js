@@ -723,19 +723,23 @@ export const useChatStore = defineStore("SimiTalk", () => {
     }
     return msgContent;
   };
-  // 转发消息,type 为 merged 时，合并转发，为 single 时，逐条转发
-  function setForwardMsgList(list,type) {
+  function setForwardMsgList(list, type) {
     const copyList = JSON.parse(JSON.stringify(list));
     if (copyList.length > 0) {
-      copyList.forEach((item) => {
+      copyList.forEach((item, index) => {
+        const originalItem = list[index];
         item.msgContent = item.msgContent.replace(/<br\s*\/?>/gi, "");
         // 单条转发时，合并翻译内容，合并转发时，不合并翻译内容
-        if(type === 'single'){
+        if (type === 'single') {
           item.msgContent = mergeContentAndTranslateContent(
             item.msgContent,
             item
           );
         }
+        // 确保 messageOrigin / messageOriginAuthor 字段在合并转发时被保留
+         if (originalItem.messageOrigin || originalItem.messageOriginAuthor) {
+           item.messageOrigin = originalItem.messageOrigin || originalItem.messageOriginAuthor;
+         }
       });
       forwardMsgList.value = copyList;
     } else {

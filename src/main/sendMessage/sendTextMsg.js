@@ -24,6 +24,7 @@ async function sendTextMsg(data) {
       msgTime: timestamp,
       //文本消息内容
       msgContent: data.msgContent,
+      messageOriginAuthor: data?.messageBody?.messageOriginAuthor || null,
     };
     const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData)
     msgData.msgRiskInfo = msgRiskInfo
@@ -89,6 +90,7 @@ async function sendTextMsg(data) {
       msgTime: timestamp,
       //文本消息内容
       msgContent: data.msgContent,
+      messageOriginAuthor: data?.messageBody?.messageOriginAuthor || null,
       // callIdList:data.messageBody.callIdList? JSON.stringify(data.messageBody?.callIdList) :[],
     };
     const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData,'group')
@@ -184,6 +186,7 @@ async function insertPersonChart(data) {
     msgTime: timestamp,
     //文本消息内容
     msgContent: data.msgContent,
+    messageOriginAuthor: data?.messageBody?.messageOriginAuthor || null,
   };
   const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData)
   msgData.msgRiskInfo = msgRiskInfo
@@ -210,6 +213,7 @@ async function insertGroupChat(data) {
     msgTime: timestamp,
     //文本消息内容
     msgContent: data.msgContent,
+    messageOriginAuthor: data?.messageBody?.messageOriginAuthor || null,
     callIdList: JSON.stringify([]),
   };
   const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData,'group')

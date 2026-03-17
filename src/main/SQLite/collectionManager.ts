@@ -26,6 +26,7 @@ interface CollectionDataStruct {
   firstChatMessage?: string; // 第一条聊天消息
   iconType?: string; // 图标类型
   isDeleted: boolean; // 是否删除
+  messageOrigin?: string | null; // 转发来源作者（JSON字符串）
 }
 
 class CollectionManager {
@@ -60,6 +61,7 @@ class CollectionManager {
     videoImageDownloadStatus: "VARCHAR",
     localUrl: "VARCHAR",
     downloadStatus: "VARCHAR",
+    messageOrigin: "TEXT",
   };
 
   constructor() {}
@@ -118,8 +120,8 @@ class CollectionManager {
   async addCollection(item: CollectionDataStruct): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       const sql = `INSERT OR REPLACE INTO ${this.tableName} 
-        (id,sendUserId, userId, fileName, fileType, fileSizeStr, fileSize, oriFileUrl, fileUrl, linkIconUrl, content, width, height, createTime, operateTime, sendUserName, extractChatContent, extractUserName,chatContent, firstChatMessage, iconType, isDeleted, downloadStatus) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+        (id,sendUserId, userId, fileName, fileType, fileSizeStr, fileSize, oriFileUrl, fileUrl, linkIconUrl, content, width, height, createTime, operateTime, sendUserName, extractChatContent, extractUserName,chatContent, firstChatMessage, iconType, isDeleted, downloadStatus, messageOrigin) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
       const params = [
         item.id || null,
@@ -145,6 +147,7 @@ class CollectionManager {
         item.iconType || null,
         item.isDeleted ? 1 : 0,
         "silence",
+        item.messageOrigin || null,
       ];
 
       const db = getDatabaseConnection();
@@ -165,8 +168,8 @@ class CollectionManager {
       db?.serialize(() => {
         // 使用 UPSERT 语法，保留指定字段的原值
         const upsertSql = `INSERT INTO ${this.tableName} 
-          (id, sendUserId, userId, fileName, fileType, fileSizeStr, fileSize, oriFileUrl, fileUrl, linkIconUrl, content, width, height, createTime, operateTime, sendUserName, extractChatContent, extractUserName,chatContent, firstChatMessage, iconType, isDeleted)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          (id, sendUserId, userId, fileName, fileType, fileSizeStr, fileSize, oriFileUrl, fileUrl, linkIconUrl, content, width, height, createTime, operateTime, sendUserName, extractChatContent, extractUserName,chatContent, firstChatMessage, iconType, isDeleted, messageOrigin)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(id) DO UPDATE SET
             sendUserId = excluded.sendUserId,
             userId = excluded.userId,
@@ -187,7 +190,8 @@ class CollectionManager {
             extractUserName = excluded.extractUserName,
             firstChatMessage = excluded.firstChatMessage,
             iconType = excluded.iconType,
-            isDeleted = excluded.isDeleted`;
+            isDeleted = excluded.isDeleted,
+            messageOrigin = COALESCE(excluded.messageOrigin, messageOrigin)`;
 
         let completedCount = 0;
         const totalCount = items.length;
@@ -216,6 +220,7 @@ class CollectionManager {
             item.firstChatMessage || null,
             item.iconType || null,
             item.isDeleted ? 1 : 0,
+            item.messageOrigin || null,
           ];
 
           db?.run(upsertSql, params, function (err) {
