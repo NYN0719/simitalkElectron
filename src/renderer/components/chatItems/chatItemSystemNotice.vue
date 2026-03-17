@@ -51,8 +51,8 @@
             <ul>
                 <li @click="forwardText" v-if="msgContent.images.length > 0 || msgContent.videoCover">{{ getI18nPath('forward') }}</li>
                 <li @click="copyText" v-if="currentContextType === 'mainBody' || currentContextType === 'title'">{{ getI18nPath('copy') }}</li>
-                <li @click="multiSelectItem">{{ getContextMenuI18nPath('multiSelect') }}</li>
-                <li @click="collectCurrentMessage">{{ getContextMenuI18nPath('collect') }}</li>
+                <li @click="multiSelectItem" v-if="msgContent.images.length > 0 || msgContent.videoCover">{{ getContextMenuI18nPath('multiSelect') }}</li>
+                <li @click="collectCurrentMessage" v-if="msgContent.images.length > 0 || msgContent.videoCover">{{ getContextMenuI18nPath('collect') }}</li>
             </ul>
         </div>
     </div>
