@@ -2808,7 +2808,7 @@ const groupFilesClick = () => {
                   <img src="../assets/images/icon_arrow.png" alt="" />
                 </div>
               </div>
-              <div class="moredrawer-top-box">
+              <div class="moredrawer-top-box" v-if="moredrawerObj.isGroupMaster || moredrawerObj.isDeputyGroupMaster">
                 <div style="cursor:pointer">
                   <div>
                     <p class="top-box-title">{{getI18nPath("visitorView")}}</p>
