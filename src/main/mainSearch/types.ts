@@ -21,7 +21,7 @@ export type HistoryResult = {
 
 export type SearchDetailsParams = {
     searchText: string,
-    type: "group" | "friend",
+    type: "group" | "friend" | "system",
     id: number,
     windowSource: string,
 }
