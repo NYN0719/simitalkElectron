@@ -1694,45 +1694,53 @@ const submitForwardMerged = async () => {
   createMessage(getI18nPath("forwardSuccess"))
 };
 
+const buildOriginAuthor = async (src) => {
+  const userInfo = await getState(`state.userInfo`).catch(() => ({}));
+  // 如果消息已经有 messageOriginAuthor，直接返回它（保留原始转自信息）
+  const originStr = src.messageOriginAuthor || src.messageOrigin;
+  if (originStr) {
+    if (typeof originStr === 'string') {
+      try {
+        return JSON.parse(originStr);
+      } catch (e) {
+        return { name: originStr };
+      }
+    }
+    return originStr;
+  }
+  
+  // 如果没有 messageOriginAuthor，才根据当前消息的发送者构建
+  const isSelf = src.msgBelong === 0 || src.isSelf === true;
+  if (isSelf) {
+    if (!userInfo?.id) return null;
+    return {
+      avatar: userInfo.userHeadUrl,
+      name: userInfo.userNick || userInfo.userName || "",
+      userId: userInfo.id,
+    };
+  }
+  
+  // 增加对 src.user 的判断，适配从合并转发列表中提取的消息结构
+  const user = src.user || {};
+  const userId = src.userId ?? src.senderID ?? src.senderId ?? src.sendUserId ?? user._id ?? user.userId ?? user.id;
+  const avatar = src.userHeadUrl ?? src.avatar ?? user.avatar ?? user.userHeadUrl ?? "";
+  const name =
+    src.markName ||
+    src.userGroupNick ||
+    src.userNick ||
+    src.userName ||
+    src.nickName ||
+    user.userNick ||
+    user.name ||
+    user.userName ||
+    "";
+    
+  if (!userId && !name && !avatar) return null;
+  return { avatar, name, userId };
+};
+
 const sendForwardOneByOne = async (propsData) => {
   const messageManager = new MessageManager();
-
-  const userInfo = await getState(`state.userInfo`).catch(() => ({}));
-  const buildOriginAuthor = (src) => {
-    // 如果消息已经有 messageOriginAuthor，直接返回它（保留原始转自信息）
-    if (src.messageOriginAuthor) {
-      if (typeof src.messageOriginAuthor === 'string') {
-        try {
-          return JSON.parse(src.messageOriginAuthor);
-        } catch (e) {
-          return { name: src.messageOriginAuthor };
-        }
-      }
-      return src.messageOriginAuthor;
-    }
-    
-    // 如果没有 messageOriginAuthor，才根据当前消息的发送者构建
-    const isSelf = src.msgBelong === 0 || src.isSelf === true;
-    if (isSelf) {
-      if (!userInfo?.id) return null;
-      return {
-        avatar: userInfo.userHeadUrl,
-        name: userInfo.userNick || userInfo.userName || "",
-        userId: userInfo.id,
-      };
-    }
-    const userId = src.userId ?? src.senderID ?? src.senderId ?? src.sendUserId;
-    const avatar = src.userHeadUrl ?? src.avatar ?? "";
-    const name =
-      src.markName ||
-      src.userGroupNick ||
-      src.userNick ||
-      src.userName ||
-      src.nickName ||
-      "";
-    if (!userId && !name && !avatar) return null;
-    return { avatar, name, userId };
-  };
   
   //获取转发消息
   const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
@@ -1751,7 +1759,7 @@ const sendForwardOneByOne = async (propsData) => {
   
   for (let i = 0; i < messageList.length; i++) {
     const { msgContent, msgType, localUrl, thumbnailImagesPreview } = messageList[i];
-    const originAuthor = buildOriginAuthor(messageList[i]);
+    const originAuthor = await buildOriginAuthor(messageList[i]);
     const originAuthorJson = originAuthor ? JSON.stringify(originAuthor) : null;
     
     // 获取转发消息的类型和内容
@@ -1813,10 +1821,14 @@ const sendForwardMerged = async (propsData) => {
   const messageList = propsData.sort(
     (a, b) => a.msgTime - b.msgTime
   );
-  messageList.forEach((item) => {
+  
+  for (let i = 0; i < messageList.length; i++) {
+    const item = messageList[i];
     const { msgType } = item;
+    const originAuthor = await buildOriginAuthor(item);
     const data = {
       ...item,
+      messageOrigin: originAuthor ? JSON.stringify(originAuthor) : null,
     };
 
     if (msgType === MESSAGE_TYPE.QUOTE) {
@@ -1824,7 +1836,7 @@ const sendForwardMerged = async (propsData) => {
       data.msgContent = JSON.parse(data.msgContent).text;
     }
     sendForwardMessage.messageList.push(data);
-  });
+  }
   const userList = selectList.value.map((item) => {
     return {
       ...item,
@@ -1908,7 +1920,10 @@ const getMergedForwardMsg = async () => {
     (a, b) => a.msgTime - b.msgTime
   );
   const userInfo = await getState(`state.userInfo`);
-  const msgList = messageList.map((item) => {
+  const msgList = [];
+  
+  for (let i = 0; i < messageList.length; i++) {
+    const item = messageList[i];
     let user = {};
     // 自己发的
     if (item.msgBelong === 0) {
@@ -1929,6 +1944,9 @@ const getMergedForwardMsg = async () => {
         userNick: item.userNick ?? "",
       };
     }
+    
+    const originAuthor = await buildOriginAuthor(item);
+    
     if (item.msgType === MESSAGE_TYPE.QUOTE) {
       item.msgType = 0;
       item.msgContent = JSON.parse(item.msgContent).text;
@@ -1941,6 +1959,7 @@ const getMergedForwardMsg = async () => {
       user,
       quoteData: item.quoteData ? JSON.stringify(item.quoteData) : null,
       createdAt: item.msgTime || Date.now(),
+      messageOrigin: originAuthor ? JSON.stringify(originAuthor) : null,
     };
     
     // 为文件消息添加完整的数据结构
@@ -2039,8 +2058,8 @@ const getMergedForwardMsg = async () => {
       target.content = item.content;
     }
     
-    return target;
-  });
+    msgList.push(target);
+  }
   const forwardMsg = {
     objectType: "1",
     msgType: 30,

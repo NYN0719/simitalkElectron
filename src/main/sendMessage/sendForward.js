@@ -419,6 +419,18 @@ async function sendMergedForward(data) {
       earlywarningKeyword: msgRiskInfoToEarlywarningKeyword(item.msgRiskInfo),
       quoteData: JSON.stringify(quoteData)
     };
+    const originAuthorRaw = item.messageOrigin || item.messageOriginAuthor;
+    if (originAuthorRaw != null) {
+      if (typeof originAuthorRaw === "string") {
+        target.messageOrigin = originAuthorRaw;
+      } else {
+        try {
+          target.messageOrigin = JSON.stringify(originAuthorRaw);
+        } catch (e) {
+          // ignore invalid origin payload
+        }
+      }
+    }
     // 图片
     if (item.msgContent) {
       if (item.msgType === MESSAGETYPE.IMAGE) {
