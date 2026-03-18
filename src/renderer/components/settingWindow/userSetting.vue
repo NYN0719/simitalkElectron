@@ -487,12 +487,24 @@ onMounted(() => {
 
 const onBindPhone = async () => {
   bindTarget.value = 'phone';
-  await handleBind('为保障账号安全，手机号每30天仅可更新一次');
+  if (bindInfo.value.phoneAccount) {
+    // 已绑定，修改操作，弹出提示
+    await handleBind('为保障账号安全，手机号每30天仅可更新一次');
+  } else {
+    // 首次绑定，直接进入绑定流程
+    await handleBindDirect();
+  }
 };
 
 const onBindEmail = async () => {
   bindTarget.value = 'email';
-  await handleBind('为保障账号安全，邮箱每30天仅可更新一次');
+  if (bindInfo.value.emailAccount) {
+    // 已绑定，修改操作，弹出提示
+    await handleBind('为保障账号安全，邮箱每30天仅可更新一次');
+  } else {
+    // 首次绑定，直接进入绑定流程
+    await handleBindDirect();
+  }
 };
 
 // 合并绑定逻辑
@@ -522,6 +534,24 @@ const handleBind = async (confirmText) => {
     }
   } catch (e) {
     console.log('用户取消或获取验证方式失败:', e);
+  }
+};
+
+// 首次绑定，跳过安全提示和验证，直接打开设置弹窗
+const handleBindDirect = async () => {
+  if (bindTarget.value === 'phone') {
+    newPhone.value = '';
+    newPhoneCode.value = '';
+    newPhoneCodeBtnText.value = '获取验证码';
+    newPhoneCodeDisabled.value = false;
+    newPhoneCountryCode.value = bindInfo.value.countryCode || '86';
+    newPhoneDialogVisible.value = true;
+  } else if (bindTarget.value === 'email') {
+    newEmail.value = '';
+    newEmailCode.value = '';
+    newEmailCodeBtnText.value = '获取验证码';
+    newEmailCodeDisabled.value = false;
+    newEmailDialogVisible.value = true;
   }
 };
 
