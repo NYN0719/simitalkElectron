@@ -135,6 +135,8 @@ const forgetPwdType = ref(1);
 // 登录用到的变量
 const loginUsername = ref("");
 const loginPassword = ref("");
+const loginPhoneCache = ref(""); // 缓存手机号输入
+const loginEmailCache = ref(""); // 缓存邮箱输入
 const loading = ref(false);
 // 手机未注册弹窗是否展示
 const dialogVisible = ref(false);
@@ -322,30 +324,63 @@ const signupPassword = ref("");
 const resetConfirmPassword = ref("");
 const signupCode = ref("");
 const signupSendCodeRef = ref(null);
+const signupPhoneCache = ref(""); // 缓存注册手机号
+const signupEmailCache = ref(""); // 缓存注册邮箱
 
-// 监听登录类型切换，清空输入框
+// 监听登录类型切换，缓存并恢复输入框内容
 let skipLoginTypeWatch = false;
-watch(loginType, () => {
+watch(loginType, (newVal, oldVal) => {
   if (skipLoginTypeWatch) {
     skipLoginTypeWatch = false;
     return;
   }
-  loginUsername.value = "";
+  // 保存旧类型的输入内容
+  if (oldVal === 0) {
+    loginPhoneCache.value = loginUsername.value;
+  } else if (oldVal === 1) {
+    loginEmailCache.value = loginUsername.value;
+  }
+  // 恢复新类型的缓存内容
+  if (newVal === 0) {
+    loginUsername.value = loginPhoneCache.value;
+  } else if (newVal === 1) {
+    loginUsername.value = loginEmailCache.value;
+  }
 });
 
-// 监听注册类型切换，清空输入框
-watch(registerType, () => {
-  signupUsername.value = "";
+// 监听注册类型切换，缓存并恢复输入框内容
+watch(registerType, (newVal, oldVal) => {
+  if (oldVal === 0) {
+    signupPhoneCache.value = signupUsername.value;
+  } else if (oldVal === 1) {
+    signupEmailCache.value = signupUsername.value;
+  }
+  if (newVal === 0) {
+    signupUsername.value = signupPhoneCache.value;
+  } else if (newVal === 1) {
+    signupUsername.value = signupEmailCache.value;
+  }
 });
 
-// 监听忘记密码类型切换，清空输入框
+// 监听忘记密码类型切换，缓存并恢复输入框内容
 let skipForgetPwdWatch = false;
-watch(forgetPwdType, () => {
+const forgetPhoneCache = ref("");
+const forgetEmailCache = ref("");
+watch(forgetPwdType, (newVal, oldVal) => {
   if (skipForgetPwdWatch) {
     skipForgetPwdWatch = false;
     return;
   }
-  loginUsername.value = "";
+  if (oldVal === 0) {
+    forgetPhoneCache.value = loginUsername.value;
+  } else if (oldVal === 1) {
+    forgetEmailCache.value = loginUsername.value;
+  }
+  if (newVal === 0) {
+    loginUsername.value = forgetPhoneCache.value;
+  } else if (newVal === 1) {
+    loginUsername.value = forgetEmailCache.value;
+  }
 });
 
 //注册
