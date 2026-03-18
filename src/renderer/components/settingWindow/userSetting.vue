@@ -1052,9 +1052,22 @@ const onSubmitNewEmail = async () => {
       type: 'changeBind'
     });
     if (res?.resultCode === '200' || res?.resultCode === 200) {
-      createMessage('邮箱修改成功');
+      createMessage('邮箱修改成功，请重新登录');
       newEmailDialogVisible.value = false;
-      fetchBindInfo();
+
+      // 延迟1秒后执行退出登录
+      setTimeout(() => {
+        ipcRenderer.send("sendMessageToWindowByName", {
+          name: "voice-call",
+          data: {
+            type: "execute-logout",
+          },
+        });
+        ipcRenderer.send("messageToMain", {
+          type: "execute-logout",
+        });
+        window.close();
+      }, 1000);
     } else if (res?.resultCode === 'ER676' || res?.resultNewCode === 'ER676') {
       createMessage('该邮箱已被绑定');
     } else if (res?.resultCode === '407' || res?.resultCode === 407) {
@@ -1127,9 +1140,22 @@ const onSubmitNewPhone = async () => {
       countryCode: newPhoneCountryCode.value
     });
     if (res?.resultCode === '200' || res?.resultCode === 200) {
-      createMessage('手机号修改成功');
+      createMessage('手机号修改成功，请重新登录');
       newPhoneDialogVisible.value = false;
-      fetchBindInfo();
+
+      // 延迟1秒后执行退出登录
+      setTimeout(() => {
+        ipcRenderer.send("sendMessageToWindowByName", {
+          name: "voice-call",
+          data: {
+            type: "execute-logout",
+          },
+        });
+        ipcRenderer.send("messageToMain", {
+          type: "execute-logout",
+        });
+        window.close();
+      }, 1000);
     } else if (res?.resultCode === 'ER675' || res?.resultNewCode === 'ER675') {
       createMessage('手机号已被绑定');
     } else if (res?.resultCode === '407' || res?.resultCode === 407) {
