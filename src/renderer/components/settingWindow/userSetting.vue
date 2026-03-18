@@ -639,8 +639,8 @@ const onSubmitPassword = async () => {
     createMessage('请输入新密码');
     return;
   }
-  if (newPassword.value.length < 8 || newPassword.value.length > 16) {
-    createMessage('密码长度要求8-16位字符');
+  if (newPassword.value.length < 6) {
+    createMessage('密码长度不能少于6位');
     return;
   }
   if (!confirmPassword.value) {
@@ -678,6 +678,8 @@ const onSubmitPassword = async () => {
         });
         window.close();
       }, 1000);
+    } else if (res?.resultNewCode === 'ER652') {
+      createMessage('旧密码错误');
     } else {
       createMessage(res?.resultMsg || '修改密码失败，请稍后重试');
     }
@@ -730,8 +732,8 @@ const onSubmitResetPassword = async () => {
     createMessage('请输入新密码');
     return;
   }
-  if (resetNewPassword.value.length < 8 || resetNewPassword.value.length > 16) {
-    createMessage('密码长度要求8-16位字符');
+  if (resetNewPassword.value.length < 6) {
+    createMessage('密码长度不能少于6位');
     return;
   }
   if (!resetConfirmPassword.value) {
