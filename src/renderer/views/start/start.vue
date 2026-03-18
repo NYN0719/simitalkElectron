@@ -296,6 +296,12 @@ const onLogin = async () => {
       // 账号被封禁，展示提示弹框（固定内容）
       banDialogVisible.value = true;
       loading.value = false;
+    } else if (loginObj.resultNewCode === "347") {
+      createMessage('密码错误');
+      loading.value = false;
+    } else if (loginObj.resultNewCode === "ER568") {
+      createMessage('错误次数过多，请3分钟后重试！');
+      loading.value = false;
     }else {
       const { resultCode, resultDesc } = loginObj;
       $message.error(code2Translate(resultCode, resultDesc));
