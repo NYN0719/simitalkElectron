@@ -41,7 +41,7 @@
                   :name="`origin-${msg.originAuthor.userId || msg.originAuthor.id}`"
                 />
               </div>
-              <span class="hebing-origin-name" @click="showCard($event, msg.originAuthor.userId || msg.originAuthor.id, msg.originAuthor)">{{ msg.originAuthor.name || msg.originAuthor.userNick }}</span>
+              <span class="hebing-origin-name" @click="showCard($event, msg.originAuthor.userId || msg.originAuthor.id, msg.originAuthor)">{{ formatOriginName(msg.originAuthor.name || msg.originAuthor.userNick) }}</span>
             </div>
             <!-- 文本 -->
             <textHebingMsg :msg="msg" v-if="msg.messageType == 0" />
@@ -273,6 +273,16 @@ const messages = computed(() => {
 });
 const chatItemData = computed(() => chatStore.hebingMsgData.data || []);
 const nowSession = computed(()=> chatStore.hebingMsgData.nowSession || {})
+
+const formatOriginName = (name) => {
+  if (!name) return "";
+  const nameStr = String(name);
+  if (nameStr.length > 8) {
+    return nameStr.substring(0, 8) + "...";
+  }
+  return nameStr;
+};
+
 const handleClose = () => {
   dialogVisible.value = false;
   chatStore.setHebingMsgData({ show: false, messages: [] });

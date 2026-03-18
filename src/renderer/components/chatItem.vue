@@ -282,7 +282,7 @@ const originAuthor = computed(() => {
 const originAuthorDisplayName = computed(() => {
   const oa = originAuthor.value;
   if (!oa) return "";
-  return (
+  const name = (
     oa.name ||
     oa.userNick ||
     oa.nickName ||
@@ -290,6 +290,10 @@ const originAuthorDisplayName = computed(() => {
     oa.markName ||
     (oa.userId != null ? String(oa.userId) : "")
   );
+  if (name.length > 8) {
+    return name.substring(0, 8) + "...";
+  }
+  return name;
 });
 
 const isShowOriginAuthor = computed(() => {
