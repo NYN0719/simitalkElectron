@@ -718,17 +718,21 @@ function filterMsgType(chatItem,searchText){
             }
             if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
                 // msgContent 是按语言嵌套的结构 { zh_cn: { title, mainBody }, english: { ... }, ... }
-                for (const key of Object.keys(parsed)) {
-                    const localeContent = parsed[key];
-                    if (localeContent && typeof localeContent === 'object' && !Array.isArray(localeContent)) {
-                        const title = (localeContent.title || '').toLowerCase();
-                        const mainBody = (localeContent.mainBody || '').toLowerCase();
-                        if (title.indexOf(lowerSearch) > -1 || mainBody.indexOf(lowerSearch) > -1) {
-                            return true;
-                        }
+                // 只搜索当前用户语言对应的字段，避免跨语言误匹配
+                const localeToKey: Record<string, string> = {
+                    zh_CN: 'zh_cn', en_US: 'english', zh_TW: 'zh_hk', ru: 'ru',
+                };
+                const currentLocale = getLocalLanguage();
+                const contentKey = localeToKey[currentLocale] || 'zh_cn';
+                const localeContent = parsed[contentKey] || parsed['zh_cn'] || parsed;
+                if (localeContent && typeof localeContent === 'object' && !Array.isArray(localeContent)) {
+                    const title = (localeContent.title || '').toLowerCase();
+                    const mainBody = (localeContent.mainBody || '').toLowerCase();
+                    if (title.indexOf(lowerSearch) > -1 || mainBody.indexOf(lowerSearch) > -1) {
+                        return true;
                     }
                 }
-                // 兼容扁平结构
+                // 兼容扁平结构（无语言嵌套）
                 const title = (parsed.title || '').toLowerCase();
                 const mainBody = (parsed.mainBody || '').toLowerCase();
                 if (title.indexOf(lowerSearch) > -1 || mainBody.indexOf(lowerSearch) > -1) {
