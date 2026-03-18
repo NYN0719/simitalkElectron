@@ -81,19 +81,34 @@ onMounted(() => {
   const lastLoginAccount = localStorage.getItem("lastLoginAccount");
 
   if (lastLoginType !== null) {
-    skipLoginTypeWatch = true;
-    loginType.value = parseInt(lastLoginType);
-
-    if (loginType.value === 1) {
-      // 邮箱登录
-      if (lastLoginAccount) {
+    const parsedType = parseInt(lastLoginType);
+    if (parsedType === loginType.value) {
+      // 值没变，watch 不会触发，直接设置缓存
+      if (parsedType === 1 && lastLoginAccount) {
         loginUsername.value = lastLoginAccount;
-      }
-    } else {
-      // 手机号登录
-      if (localStorage.getItem("phoneNumber")) {
+        loginEmailCache.value = lastLoginAccount;
+      } else if (parsedType === 0 && localStorage.getItem("phoneNumber")) {
         loginUsername.value = localStorage.getItem("phoneNumber");
         schemaPopoverData.default = localStorage.getItem("countryCode");
+        loginPhoneCache.value = loginUsername.value;
+      }
+    } else {
+      skipLoginTypeWatch = true;
+      loginType.value = parsedType;
+
+      if (parsedType === 1) {
+        // 邮箱登录
+        if (lastLoginAccount) {
+          loginUsername.value = lastLoginAccount;
+          loginEmailCache.value = lastLoginAccount;
+        }
+      } else {
+        // 手机号登录
+        if (localStorage.getItem("phoneNumber")) {
+          loginUsername.value = localStorage.getItem("phoneNumber");
+          schemaPopoverData.default = localStorage.getItem("countryCode");
+          loginPhoneCache.value = loginUsername.value;
+        }
       }
     }
   } else {
@@ -101,6 +116,7 @@ onMounted(() => {
     if (localStorage.getItem("phoneNumber")) {
       loginUsername.value = localStorage.getItem("phoneNumber");
       schemaPopoverData.default = localStorage.getItem("countryCode");
+      loginPhoneCache.value = loginUsername.value;
     }
   }
 
