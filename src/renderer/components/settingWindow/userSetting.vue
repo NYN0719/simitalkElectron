@@ -267,7 +267,7 @@
       <div class="change-password-content">
         <h3 class="verify-title">新密码设置</h3>
         <p class="password-tips">
-          密码可由数字、大写英文字母、小写英文字母、特殊字符组成，至少包含两种类型，长度要求8-16位字符。
+          密码可由数字、大写英文字母、小写英文字母、特殊字符组成，长度要求最少 6 位字符。
         </p>
         <div class="password-input-wrapper">
           <input
@@ -325,7 +325,7 @@
       <div class="change-password-content">
         <h3 class="verify-title">重置密码</h3>
         <p class="password-tips">
-          密码可由数字、大写英文字母、小写英文字母、特殊字符组成，至少包含两种类型，长度要求8-16位字符。
+          密码可由数字、大写英文字母、小写英文字母、特殊字符组成，长度要求最少 6 位字符。
         </p>
         <div class="password-input-wrapper">
           <input
