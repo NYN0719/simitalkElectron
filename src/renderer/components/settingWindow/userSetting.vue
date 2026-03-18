@@ -1053,8 +1053,8 @@ const onSubmitNewEmail = async () => {
       createMessage('邮箱修改成功');
       newEmailDialogVisible.value = false;
       fetchBindInfo();
-    } else if (res?.resultCode === 'ER676') {
-      createMessage('邮箱已绑定他人');
+    } else if (res?.resultCode === 'ER676' || res?.resultNewCode === 'ER676') {
+      createMessage('该邮箱已被绑定');
     } else if (res?.resultCode === '407' || res?.resultCode === 407) {
       createMessage('短信验证码错误');
     } else {
@@ -1128,7 +1128,7 @@ const onSubmitNewPhone = async () => {
       createMessage('手机号修改成功');
       newPhoneDialogVisible.value = false;
       fetchBindInfo();
-    } else if (res?.resultCode === 'ER675') {
+    } else if (res?.resultCode === 'ER675' || res?.resultNewCode === 'ER675') {
       createMessage('手机号已被绑定');
     } else if (res?.resultCode === '407' || res?.resultCode === 407) {
       createMessage('短信验证码错误');
