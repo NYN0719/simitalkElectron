@@ -128,9 +128,9 @@ const showLogin = ref(false);
 const privacyCheck = ref(true);
 const isRotate = ref(false);
 // 登录类型：0-手机号，1-邮箱
-const loginType = ref(0);
-const registerType = ref(0);
-const forgetPwdType = ref(0);
+const loginType = ref(1);
+const registerType = ref(1);
+const forgetPwdType = ref(1);
 
 // 登录用到的变量
 const loginUsername = ref("");
@@ -1013,8 +1013,8 @@ const tallMe  = () => {
             </span>
           </div>
           <div class="login-type">
-            <span :class="{ active: loginType === 0 }" @click="loginType = 0">手机号登录</span>
             <span :class="{ active: loginType === 1 }" @click="loginType = 1">邮箱登录</span>
+            <span :class="{ active: loginType === 0 }" @click="loginType = 0">手机号登录</span>
           </div>
           <input
             type="text"
@@ -1117,8 +1117,8 @@ const tallMe  = () => {
           </vue3-country-intl>
           <p class="box-title">{{ getI18nPath("registAccount") }}</p>
           <div class="login-type">
-            <span :class="{ active: registerType === 0 }" @click="registerType = 0">手机号注册</span>
             <span :class="{ active: registerType === 1 }" @click="registerType = 1">邮箱注册</span>
+            <span :class="{ active: registerType === 0 }" @click="registerType = 0">手机号注册</span>
           </div>
           <input
             type="text"
@@ -1202,8 +1202,8 @@ const tallMe  = () => {
         <div class="box" v-else-if="tabBar === 3"> <!--忘记密码窗口-->
           <p class="box-title">{{ getI18nPath("forgetPwd") }}</p>
           <div class="login-type">
-            <span :class="{ active: forgetPwdType === 0 }" @click="forgetPwdType = 0">手机号</span>
             <span :class="{ active: forgetPwdType === 1 }" @click="forgetPwdType = 1">邮箱</span>
+            <span :class="{ active: forgetPwdType === 0 }" @click="forgetPwdType = 0">手机号</span>
           </div>
           <vue3-country-intl
             v-if="forgetPwdType === 0"

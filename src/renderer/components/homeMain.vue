@@ -813,8 +813,10 @@ const toggleVisitorView = async () => {
       // 根据错误码显示不同的提示
       if (res.resultCode === 'ER579') {
         createMessage('已开启邀请确认，不可开启游客查看');
+      } else if (res.resultCode === 'ER403' || res.resultCode === 403) {
+        createMessage('暂无管理员权限');
       } else {
-        createMessage('操作失败');
+        createMessage('暂无管理员权限');
       }
     }
   } catch (error) {

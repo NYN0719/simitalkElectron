@@ -601,8 +601,8 @@ const initFriendList = async () => {
     pageLoading.value = true;
 
     // 如果有预加载的好友列表，直接使用
-    if (props.preloadedFriendList && props.preloadedFriendList.length > 0) {
-      friendList.value = props.preloadedFriendList;
+    if (props.preloadedFriendList.value && props.preloadedFriendList.value.length > 0) {
+      friendList.value = props.preloadedFriendList.value;
       return;
     }
 
@@ -1200,8 +1200,8 @@ const filteredList = computed(() => {
             ele.userNick?.toLowerCase().includes(searchKeyLower)
         );
 
-      if (props.forwardMsgList.length == 1 && props.forwardMsgList[0].msgType == 6) {
-        const userInfo = JSON.parse(props.forwardMsgList[0].msgContent);
+      if (props.forwardMsgList.value.length == 1 && props.forwardMsgList.value[0].msgType == 6) {
+        const userInfo = JSON.parse(props.forwardMsgList.value[0].msgContent);
         filteredData = filteredData.filter(ele => ele.userId != userInfo.userId);
       }
 
@@ -1999,13 +1999,13 @@ const parseArticleContent = (item) => {
   try {
     const originAuthor = item?.messageBody?.messageOriginAuthor ?? item?.messageOriginAuthor;
     const normalized = normalizeOriginAuthor(originAuthor);
-    if (normalized) {
-      if (!item.messageBody) item.messageBody = {};
-      item.messageBody.messageOriginAuthor = normalized;
-      item.messageOriginAuthor = normalized;
-    }
     if (item.msgContent) {
-      return JSON.parse(item.msgContent);
+      const parsed = JSON.parse(item.msgContent);
+      if (normalized) {
+        parsed.userHeadUrl = normalized.avatar;
+        parsed.userNick = normalized.name;
+      }
+      return parsed;
     }
     return {};
   } catch (e) {
