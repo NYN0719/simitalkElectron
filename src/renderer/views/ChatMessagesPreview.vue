@@ -23,6 +23,17 @@
                         <div class="message-header-right_bot"
                             @contextmenu.prevent="(e) => handleContextMenu(e, msg)"
                            >
+                            <!-- 转自信息 -->
+                            <div v-if="msg.originAuthor" class="hebing-origin">
+                                <span class="hebing-origin-label">转自:</span>
+                                <div class="hebing-origin-avatar">
+                                    <AvatarImage
+                                        :src="msg.originAuthor.avatar"
+                                        :name="`origin-${msg.originAuthor.userId || msg.originAuthor.id}`"
+                                    />
+                                </div>
+                                <span class="hebing-origin-name">{{ formatOriginName(msg.originAuthor.name || msg.originAuthor.userNick) }}</span>
+                            </div>
                             <!-- 文本 -->
                             <TextHebingMsg :msg="msg" v-if="msg.messageType == 0" />
                             <!-- 图片 -->
@@ -65,6 +76,7 @@ import {
     VoiceCallHebingMsg, ArticleHebingMsg, OutLinkHebingMsg, SystemNoticeHebingMsg
 } from "@/components/collect/HeBingMessage/index";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import AvatarImage from "@/components/AvatarImage.vue";
 import contextMenuPreview from "@/components/message/contextMenuPreview.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
@@ -108,7 +120,23 @@ const loadChatMessages = async (chatId) => {
         loading.value = true
         const result = await ipcRenderer.invoke('get-collected-chat-messages', chatId);
         if (result && result.messages) {
-            messages.value = result.messages;
+            messages.value = result.messages.map((msg) => {
+                let originAuthor = null;
+                const originStr = msg.messageOrigin || msg.messageOriginAuthor
+                    || msg.messageBody?.messageOriginAuthor || msg.messageBody?.messageOrigin;
+                if (originStr) {
+                    if (typeof originStr === "object") {
+                        originAuthor = originStr;
+                    } else {
+                        try {
+                            originAuthor = JSON.parse(originStr);
+                        } catch (e) {
+                            console.error("Parse messageOrigin error:", e);
+                        }
+                    }
+                }
+                return { ...msg, originAuthor };
+            });
             // console.log('加载的聊天记录:', result.messages);
         }
     } catch (error) {
@@ -124,6 +152,15 @@ const isSameUserAsPrevious = (currentIndex) => {
     const currentMsg = messages.value[currentIndex];
     const previousMsg = messages.value[currentIndex - 1];
     return (currentMsg.user?.name || currentMsg.user?.userNick) === (previousMsg.user?.name || previousMsg.user?.userNick);
+};
+
+const formatOriginName = (name) => {
+    if (!name) return "";
+    const nameStr = String(name);
+    if (nameStr.length > 8) {
+        return nameStr.substring(0, 8) + "...";
+    }
+    return nameStr;
 };
 
 // 处理右键菜单
@@ -320,6 +357,44 @@ const handleLinkClick = async (event) => {
     color: #666;
     font-size: 14px;
     font-style: italic;
+}
+
+.hebing-origin {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: #999;
+    margin: 8px 0 4px;
+
+    .hebing-origin-label {
+        flex-shrink: 0;
+    }
+
+    .hebing-origin-avatar {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        overflow: hidden;
+        flex-shrink: 0;
+        cursor: pointer;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    .hebing-origin-name {
+        color: #3d8af5;
+        font-weight: 500;
+        cursor: pointer;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
 }
 
 </style>

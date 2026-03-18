@@ -315,6 +315,36 @@ const isShowOriginAuthor = computed(() => {
   return !!originAuthor.value && !!originAuthorDisplayName.value;
 });
 
+const { ipcRenderer } = window.electron;
+const openPersonalCenter = async (userId) => {
+  try {
+    await ipcRenderer.invoke('open-community-window', {
+      openPersonalCenter: true,
+      userId: userId
+    });
+  } catch (error) {
+    console.error('打开个人中心失败:', error);
+  }
+};
+
+const openCommunitySquare = async () => {
+  try {
+    await ipcRenderer.invoke('open-community-window');
+  } catch (error) {
+    console.error('打开广场失败:', error);
+  }
+};
+
+const openCommunityById = async (communityId) => {
+  try {
+    await ipcRenderer.invoke('open-community-window', {
+      communityHomeId: communityId
+    });
+  } catch (error) {
+    console.error('打开社区失败:', error);
+  }
+};
+
 const isShowMultiSelectCheckbox = computed(() => {
   return isMsgCanSelect(props.chatItem);
 });
@@ -683,9 +713,9 @@ const addFriend = () => {
                 <div v-if="isShowOriginAuthor" class="forward-origin">
                   <span class="forward-origin-label">转自:</span>
                   <div v-if="originAuthor.sourceType" class="forward-origin-name">
-                    <span v-if="originAuthor.sourceType ==2 "  class="forward-origin-name">[广场]</span>
-                    <span v-else-if="originAuthor.sourceType ==1"  class="forward-origin-name">[{{ originAuthor.information }}]</span>
-                    <span v-else class="forward-origin-name">[个人中心]</span>
+                    <span v-if="originAuthor.sourceType ==2 "  class="forward-origin-name" style="cursor: pointer;" @click="openCommunitySquare">[广场]</span>
+                    <span v-else-if="originAuthor.sourceType ==1"  class="forward-origin-name" style="cursor: pointer;" @click="openCommunityById(originAuthor.id)">[{{ originAuthor.information }}]</span>
+                    <span v-else class="forward-origin-name" style="cursor: pointer;" @click="openPersonalCenter(originAuthor.userId)">[个人中心]</span>
                   </div>
                   <div class="forward-origin-avatar" @click="showCard($event, originAuthor.userId, originAuthor)" style="cursor: pointer;">
                     <AvatarImage
