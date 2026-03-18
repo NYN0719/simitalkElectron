@@ -64,7 +64,7 @@ import { formatTimestamp, isMsgCanSelect } from '@/common/utils';
 import { collectMessage, canCollectMessage } from '@/composables/useCollection';
 import { useChatStore } from "@/store/pinia";
 import useI18nPath from "@/hook/useI18n";
-import { MESSAGE_TYPE } from '@/constants/index';
+import { MESSAGE_TYPE, FORWARD_MSG_TYPE } from '@/constants/index';
 import { createMessage } from "@/common/plugins/globalMessage";
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
@@ -229,7 +229,8 @@ const forwardText = () => {
         };
     }
     
-    // 调用 store 的转发功能
+    // 调用 store 的转发功能，重置为单条转发模式
+    chatStore.setForwardMsgType(FORWARD_MSG_TYPE.SINGLE);
     chatStore.setForwardMsgList([forwardMsg], 'single');
     
     hideContextMenu();
