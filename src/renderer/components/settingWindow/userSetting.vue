@@ -1200,13 +1200,13 @@ const submitQuestion = async () => {
     fileUrl: fileUrl.value
   }).then(res => {
     if (res.resultCode == 200) {
-      createMessage(getI18nPath('questionFeedbackSuccess'));
+      createMessage('问题反馈成功');
       dialogQuestionVisible.value = false;
     } else {
       if (res?.resultCode == 'E001') {
-        createMessage(getI18nPath('questionFeedbackFailed') + getI18nPath('operationTooFrequent'));
+        createMessage('问题反馈失败' + '操作过于频繁');
       } else {
-        createMessage(getI18nPath('questionFeedbackFailed'));
+        createMessage('问题反馈失败');
       }
     }
   }).finally(() => {
