@@ -7,7 +7,7 @@
     >
         <div class="checkbox-container">
             <el-checkbox
-               v-if="isMultiSelectMode"
+               v-if="isMultiSelectMode && (msgContent.images.length > 0 || msgContent.videoCover)"
                 v-model="chatItem.isSelected"
                 class="chat-item-checkbox"
                 @change="handleCheckboxChange"
@@ -250,6 +250,8 @@ const handleCheckboxChange = () => {
 
 const handleClickItem = (event) => {
     if (isMultiSelectMode.value) {
+        // 纯文本消息不支持勾选
+        if (!msgContent.value.images?.length && !msgContent.value.videoCover) return;
         props.chatItem.isSelected = !props.chatItem.isSelected;
         handleCheckboxChange();
     }

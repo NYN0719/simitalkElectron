@@ -79,6 +79,10 @@
                                         <ForwardNode v-else-if="item.msgType === MESSAGE_TYPE.FORWARD" :chatItem="item" />
                                         <QuoteNode v-else-if="item.msgType === MESSAGE_TYPE.QUOTE" :chatItem="item" />
                                         <CallNode v-else-if="item.msgType === MESSAGE_TYPE.VOICECALL" :chatItem="item" />
+                                        <div v-else-if="item.msgType === MESSAGE_TYPE.SYSTEM_FORWARD || item.msgType === 100" class="system-forward-content">
+                                            <span v-if="parseSystemContent(item.msgContent).title">{{ parseSystemContent(item.msgContent).title }}</span>
+                                            <span v-if="parseSystemContent(item.msgContent).mainBody">{{ parseSystemContent(item.msgContent).mainBody }}</span>
+                                        </div>
                                         <div v-else class="unsupported-message-type">
                                             {{ getI18nPath('noSupportMsgView') }} ({{ item.msgType }})
                                         </div>
@@ -138,9 +142,15 @@ onMounted(() => {
     
     ipcRenderer.on('search-result-history-counts', (e, data) => {
         countList.value = data || [];
+        console.log('Received search-result-history-counts:', data);
     });
     ipcRenderer.on('search-result-history-details', (e, data) => {
         historyList.value = data || [];
+        // 用实际详情条数修正左侧计数（SQL LIKE 粗筛数 > filterMsgType 精确过滤数）
+        if (selected.value && Array.isArray(countList.value)) {
+            const item = countList.value.find(c => c.id === selected.value.id);
+            if (item) item.count = (data || []).length;
+        }
     });
 
     ipcRenderer.on("initData",(e,data)=>{
@@ -199,12 +209,14 @@ function formatTime(item){
 
 function changeSession(){
     if(!selected) return;
+    const type = selected.value.type;
+    const chartType = type === 'system' ? 2 : (type === 'friend' ? 0 : 1);
     ipcRenderer.send("notifyMainWindowOnly",{
         method: "changeNowSession",
         focus: true,
         data: {
             thirdID: selected.value.id,
-            chartType: selected.value.type === "friend" ? 0 :1,
+            chartType,
             sessionPic: selected.value.avatar,
             sessionName: selected.value.name,
         }
@@ -213,18 +225,34 @@ function changeSession(){
 
 function locate(item){
     if(!selected) return;
+    const type = selected.value.type;
+    const chartType = type === 'system' ? 2 : (type === 'friend' ? 0 : 1);
     ipcRenderer.send("notifyMainWindowOnly",{
         method: "changeNowSession",
         focus: true,
         data: {
             thirdID: selected.value.id,
-            chartType: selected.value.type === "friend" ? 0 :1,
+            chartType,
             sessionPic: selected.value.avatar,
             sessionName: selected.value.name,
             locateMsgId: item.clientMsgID,
             isFirst: true
         }
     })
+}
+
+function parseSystemContent(content) {
+    try {
+        let obj = typeof content === 'string' ? JSON.parse(content) : content;
+        // 兼容 double-stringify
+        if (typeof obj === 'string') obj = JSON.parse(obj);
+        const locale = localStorage.getItem('language') || 'zh_CN';
+        const localeMap = { zh_CN: 'zh_cn', en_US: 'english', zh_TW: 'zh_hk', ru: 'ru' };
+        const localeContent = obj[localeMap[locale]] || obj['zh_cn'] || obj;
+        return { title: localeContent.title || '', mainBody: localeContent.mainBody || '' };
+    } catch {
+        return { title: '', mainBody: content || '' };
+    }
 }
 </script>
 

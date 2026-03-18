@@ -578,7 +578,6 @@ async function sendMergedForward(data) {
     } else if (item.chartType === 1) {
       socketMsg.groupId = item.targetID
     }
-    console.log('合并转发最终Socket消息:', JSON.stringify(socketMsg, null, 2));
     sendMsg(socketMsg);
     // 接受消息，和发送一样处理
     await sendHeBingMessage(socketMsg);

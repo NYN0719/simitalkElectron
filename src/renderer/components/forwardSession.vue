@@ -1715,6 +1715,15 @@ const buildOriginAuthor = async (src, forceGenerate = false) => {
   if (!forceGenerate) return null;
 
   // 如果强制生成（逐条转发场景），则根据消息发送者构建
+  // 如果消息来自 SimiTalk 官方会话，转自为当前用户（是用户在转发官方消息）
+  if (String(nowSession?.value?.thirdID) === 'system' && src.msgType === MESSAGE_TYPE.SYSTEM_FORWARD) {
+    if (!userInfo?.id) return null;
+    return {
+      avatar: userInfo.userHeadUrl,
+      name: userInfo.userNick || userInfo.userName || "",
+      userId: userInfo.id,
+    };
+  }
   const isSelf = src.msgBelong === 0 || src.isSelf === true;
   if (isSelf) {
     if (!userInfo?.id) return null;
@@ -1846,7 +1855,7 @@ const sendForwardMerged = async (propsData) => {
       data.msgType = 0;
       data.msgContent = JSON.parse(data.msgContent).text;
     }
-    if (msgType === MESSAGE_TYPE.SYSTEM_FORWARD) {
+    if (msgType === MESSAGE_TYPE.SYSTEM_FORWARD && nowSession?.value.thirdID === 'system') {
       data.userNick = geCollectI18nPath('systemForward');
       data.userHeadUrl = chatStore.systemNoticeConfig?.head_url || '';
     }
@@ -1953,7 +1962,7 @@ const getMergedForwardMsg = async () => {
     } else {
       let userNick = item.userNick || "";
       let avatar = item.userHeadUrl ?? item.avatar
-      if(item.msgType === MESSAGE_TYPE.SYSTEM_FORWARD){
+      if(item.msgType === MESSAGE_TYPE.SYSTEM_FORWARD && nowSession?.value.thirdID === 'system' ){
         userNick = geCollectI18nPath('systemForward');
         avatar = chatStore.systemNoticeConfig?.head_url || '';
       }
