@@ -279,26 +279,10 @@ const originAuthor = computed(() => {
   }
 });
 
-// 异步获取原作者好友备注名
-const originAuthorMarkName = ref("");
-watch(originAuthor, async (oa) => {
-  if (!oa?.userId) {
-    originAuthorMarkName.value = "";
-    return;
-  }
-  try {
-    const friend = await window.api.getFriendByUserId(oa.userId);
-    originAuthorMarkName.value = friend?.markName || "";
-  } catch {
-    originAuthorMarkName.value = "";
-  }
-}, { immediate: true });
-
 const originAuthorDisplayName = computed(() => {
   const oa = originAuthor.value;
   if (!oa) return "";
   const name = (
-    originAuthorMarkName.value ||
     oa.name ||
     oa.userNick ||
     oa.nickName ||
