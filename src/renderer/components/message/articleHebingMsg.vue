@@ -54,7 +54,12 @@ const articleImage = computed(() => {
 
 const parsedData = computed(() => {
   try {
-    // 尝试解析 linkContent（合并转发中的字段）
+    // 尝试解析 articleContent（移动端合并转发中的字段）
+    if (props.msg.articleContent) {
+      const data = typeof props.msg.articleContent === 'string' ? JSON.parse(props.msg.articleContent) : props.msg.articleContent;
+      return data;
+    }
+    // 尝试解析 linkContent
     if (props.msg.linkContent) {
       const data = JSON.parse(props.msg.linkContent);
       return data;
@@ -158,6 +163,10 @@ const parsedData = computed(() => {
       font-size: 12px;
       color: #191919;
       margin-left: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 120px;
     }
   }
 }
