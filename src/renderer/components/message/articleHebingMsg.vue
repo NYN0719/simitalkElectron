@@ -40,8 +40,32 @@ const props = defineProps({
 });
 
 // 处理文章点击
-const handleArticleClick = () => {
-  createMessage(getI18nPath('SeeArticleTips') || '请前往手机端查看');
+const handleArticleClick = async () => {
+  const articleId = parsedData.value?.articleId;
+  if (!articleId && parsedData.value?.content) {
+    const match = parsedData.value.content.match(/articledetail\/(\d+)/);
+    if (match && match[1]) {
+      try {
+        await window.electron.ipcRenderer.invoke('open-community-window', {
+          articleId: match[1]
+        });
+        return;
+      } catch (error) {
+        console.error('打开文章失败:', error);
+      }
+    }
+  }
+  if (articleId) {
+    try {
+      await window.electron.ipcRenderer.invoke('open-community-window', {
+        articleId: articleId
+      });
+    } catch (error) {
+      console.error('打开文章失败:', error);
+    }
+  } else {
+    createMessage(getI18nPath('SeeArticleTips') || '请前往手机端查看');
+  }
 };
 
 // 计算文章图片
